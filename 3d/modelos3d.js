@@ -608,10 +608,89 @@ const Modelos3D = (() => {
     };
     return r;
   }
+  // ---------------- 🐍 cobras e larvas em GOMOS (pedido da Lady Ingrid: "essas minhocas estão mal feitas, bugam no mapa e não
+  // rastejam direito"). O corpo é uma fila de gomos que segue a cabeça: cada gomo fica colado no chão do lugar onde está
+  // (morro, duna, praia), a cobra ondula para os lados e a larva anda "em sanfona" (o corpo sobe e desce). Um desenho
+  // por parte (instâncias): leve no celular.
+  const GOMOS = {
+    serpe: { cobra: true, n: 16, c1: 0x3a2a4a, c2: 0x6a4a8a, olho: 0xc18bff, esp: 0xb070ff, comp: 3.0, gros: 0.17 },
+    serpenteOnda: { cobra: true, n: 18, c1: 0x1a7a8a, c2: 0x8ae0d0, olho: 0x9affff, esp: 0x40d0c0, comp: 2.9, gros: 0.19, nadadeira: true },
+    pompom: { n: 7, c1: 0x5c6650, c2: 0x8a9476, core: 0xffaa5a, comp: 1.3, gros: 0.3 },
+    besouro: { n: 7, c1: 0x4e5662, c2: 0x7a8496, core: 0xc88cff, comp: 1.3, gros: 0.3, cristal: true },
+    larva: { n: 9, c1: 0x56604a, c2: 0x7e8a6a, core: 0xffaa5a, comp: 1.8, gros: 0.3, patas: true },
+    verme: { n: 9, c1: 0x5c6650, c2: 0x8a9476, core: 0xffaa5a, comp: 1.8, gros: 0.3, patas: true, armadura: true },
+    larvaMae: { n: 10, c1: 0x5a3a66, c2: 0x8a6a9a, core: 0xff7ad0, comp: 2.0, gros: 0.34, patas: true, armadura: true },
+    larvaFogo: { n: 9, c1: 0x5a2a1a, c2: 0x8a4a2a, core: 0xff7828, comp: 1.8, gros: 0.3, patas: true },
+    larvaCinza: { n: 9, c1: 0x4a4446, c2: 0x6e6668, core: 0xff7a3a, comp: 1.8, gros: 0.3, patas: true, armadura: true },
+    larvaPernalta: { n: 9, c1: 0x3e3a34, c2: 0x6e665a, core: 0x9a7aff, comp: 2.0, gros: 0.3, patas: true, pernas: true },
+    larvaCristal: { n: 9, c1: 0x2c2638, c2: 0x544468, core: 0xd070ff, comp: 1.9, gros: 0.3, patas: true, cristal: true },
+    larvaAntiga: { n: 10, c1: 0x4a4238, c2: 0x9a907e, core: 0xffd070, comp: 2.0, gros: 0.32, patas: true, armadura: true },
+    larvaAbismo: { n: 10, c1: 0x1a1030, c2: 0x3a2060, core: 0xb070ff, comp: 2.0, gros: 0.32, patas: true, cristal: true },
+  };
+  const _q = new THREE.Quaternion(), _m4 = new THREE.Matrix4(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler();
+  function gomosMob(type, t, r) {
+    const o = GOMOS[t], d = SPR_MOBS[type] || SPR_MOBS[t] || { h: 1.2 }, root = new THREE.Group(); r.g.add(root);
+    const n = o.n, comp = o.comp * ((d.h || 1.2) / (o.cobra ? 1.2 : 1.2)) * (o.cobra ? 1 : 1.1), esp = comp / n, G0 = o.gros * (d.h || 1.2) / 1.2;
+    const pele = lit(M(o.c1, { roughness: .55 })), barriga = lit(M(o.c2, { roughness: .6 }));
+    const corpo = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), pele, n); corpo.frustumCulled = false; root.add(corpo);
+    const listra = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.42), barriga, n); listra.frustumCulled = false; root.add(listra);
+    const brilho = o.core ? new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: o.core, transparent: true, opacity: .85 }), n) : null; if (brilho) { brilho.frustumCulled = false; root.add(brilho); }
+    const extras = o.cristal || o.armadura || o.cobra ? new THREE.InstancedMesh(o.cristal ? GEO.crystal : o.armadura ? new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2) : new THREE.ConeGeometry(1, 1, 5), o.cristal ? MATX.crystalV : o.armadura ? lit(M(0x3a3640, { metalness: .5, roughness: .4 })) : new THREE.MeshBasicMaterial({ color: o.esp }), n) : null; if (extras) { extras.frustumCulled = false; root.add(extras); }
+    const patas = o.patas ? new THREE.InstancedMesh(new THREE.CylinderGeometry(.02, .015, 1, 4), pele, n * 2) : null; if (patas) { patas.frustumCulled = false; root.add(patas); }
+    // cabeça
+    const cab = new THREE.Group(); root.add(cab);
+    const raio = gi => G0 * (o.cobra ? (gi === 0 ? 1.05 : 1 - Math.pow(gi / n, 1.6) * 0.85) : (1 - gi / n * 0.55));
+    const R0 = raio(0);
+    addS(cab, GEO.sph, pele, 0, 0, R0 * 0.25, R0 * (o.cobra ? 1.05 : 1.15), R0 * (o.cobra ? 0.75 : 1), R0 * (o.cobra ? 1.5 : 1.1));
+    for (const sx of [-1, 1]) { addS(cab, GEO.sph, B(o.olho || 0xff3a2a), sx * R0 * 0.55, R0 * 0.35, R0 * 0.9, R0 * 0.2, R0 * 0.22, R0 * 0.16); addS(cab, GEO.sph, B(0x000000), sx * R0 * 0.6, R0 * 0.37, R0 * 1.02, R0 * 0.08, R0 * 0.14, R0 * 0.05); }
+    const maxila = new THREE.Group(); maxila.position.set(0, -R0 * 0.2, R0 * 0.5); cab.add(maxila);
+    if (o.cobra) { addS(maxila, GEO.sph, barriga, 0, -R0 * 0.1, R0 * 0.7, R0 * 0.85, R0 * 0.28, R0 * 1.1); const lg = addS(cab, GEO.box, B(0xff3060), 0, -R0 * 0.15, R0 * 1.9, R0 * 0.08, R0 * 0.03, R0 * 0.7); cab.userData.lingua = lg;
+      for (const sx of [-1, 1]) addS(cab, GEO.cone, B(0xf2ead8), sx * R0 * 0.35, -R0 * 0.25, R0 * 1.55, R0 * 0.07, R0 * 0.3, R0 * 0.07).rotation.x = Math.PI;
+      if (o.nadadeira) for (const sx of [-1, 1]) { const f = addS(cab, GEO.cone, B(o.esp), sx * R0 * 0.9, R0 * 0.2, -R0 * 0.1, R0 * 0.25, R0 * 0.9, R0 * 0.05); f.rotation.z = -sx * 1.1; } }
+    else { add(cab, new THREE.TorusGeometry(R0 * 0.5, R0 * 0.14, 6, 14), M(0x2a1410), 0, 0, R0 * 1.1, false); add(cab, new THREE.CircleGeometry(R0 * 0.5, 14), B(0x120404), 0, 0, R0 * 1.12, false);
+      for (const sx of [-1, 1]) { const mn = addS(maxila, GEO.cone, M(0xd8c8a0), sx * R0 * 0.45, 0, R0 * 0.75, R0 * 0.12, R0 * 0.6, R0 * 0.12); mn.rotation.set(Math.PI / 2, 0, -sx * 0.5); } }
+    // caminho: posições antigas da cabeça (o corpo passa pelos mesmos lugares, como cobra de verdade)
+    const trilha = []; let fase = Math.random() * 10, ultimo = null;
+    const ph = Math.random() * 10, cast = !TOUCH;
+    root.traverse(m => { if (m.isMesh) m.castShadow = cast; });
+    r.m3 = true; r.mats = []; r.h = G0 * 2.6 + 0.3; r.body = root;
+    r.anim = (m, time) => {
+      const dt = ultimo === null ? 0.016 : Math.min(0.1, time - ultimo); ultimo = time;
+      const mv = m.moving, sw = m.swing || 0, ry = r.g.rotation.y, sy = Math.sin(ry), cy = Math.cos(ry);
+      fase += dt * (mv ? (o.cobra ? 7 : 5) : 1.2);
+      const gx = r.g.position.x, gz = r.g.position.z, gy = r.g.position.y, ks = r.g.scale.y || 1;   // o bicho pode estar maior (variação de tamanho): converte para o tamanho dele
+      const chao = (lx, lz) => { const wx = gx + (lx * cy + lz * sy) * ks, wz = gz + (-lx * sy + lz * cy) * ks; return ((typeof groundY === 'function' ? groundY(wx, wz) : gy) - gy) / ks; };   // altura do chão sob cada gomo
+      const amp = o.cobra ? (mv ? 0.32 : 0.12) * comp / 3 : 0.04, onda = o.cobra ? 0.55 : 0.7;
+      // bote: a cabeça avança e (cobra) se ergue
+      const bote = Math.sin(Math.min(1, sw) * Math.PI), ergue = o.cobra ? bote * G0 * 2.2 : bote * G0 * 0.8;
+      let yAnt = 0;
+      for (let i = 0; i < n; i++) {
+        const t2 = i / n, z = -i * esp + bote * esp * 3 * (1 - t2), x = Math.sin(fase - i * onda) * amp * (o.cobra ? (0.3 + t2) : 1);
+        const R1 = raio(i), sanfona = o.cobra ? 0 : Math.max(0, Math.sin(fase * 1.6 - i * 0.9)) * (mv ? G0 * 0.55 : G0 * 0.12);
+        let y = chao(x, z) + R1 * (o.cobra ? 0.7 : 0.85) + sanfona + (i < 4 ? ergue * (1 - i / 4) : 0);
+        if (i > 0) y = Math.max(yAnt - esp * 0.6, Math.min(yAnt + esp * 0.6, y)); yAnt = y;   // num barranco o corpo continua ligado (antes os gomos se soltavam)
+        const ang = Math.cos(fase - i * onda) * amp * 1.2;
+        _p.set(x, y, z); _q.setFromEuler(_e.set(0, ang, 0)); _s.set(R1 * (o.cobra ? 1 : 1.12), R1 * (o.cobra ? 0.8 : 0.95), Math.max(R1 * (o.cobra ? 1.25 : 1), esp * 0.72)); corpo.setMatrixAt(i, _m4.compose(_p, _q, _s));
+        _p.set(x, y + R1 * 0.12, z); _s.set(R1 * 0.82, R1 * 0.72, R1 * (o.cobra ? 1.15 : 0.9)); listra.setMatrixAt(i, _m4.compose(_p, _q, _s));
+        if (brilho) { _p.set(x + R1 * 0.82, y, z); _s.setScalar(i % 2 ? 0.001 : R1 * 0.28); brilho.setMatrixAt(i, _m4.compose(_p, _q, _s)); }
+        if (extras) { const on = o.cobra ? i % 2 === 0 && i < n - 2 : o.cristal ? i % 2 === 0 : i % 2 === 1;
+          _p.set(x, y + R1 * (o.armadura ? 0.15 : 0.9), z); _s.set(on ? R1 * (o.cobra ? 0.18 : o.cristal ? 1.4 : 1.15) : 0.001, on ? R1 * (o.cobra ? 0.55 : o.cristal ? 2.6 : 1.05) : 0.001, on ? R1 * (o.cobra ? 0.18 : o.cristal ? 1.4 : 1.1) : 0.001); extras.setMatrixAt(i, _m4.compose(_p, _q, _s)); }
+        if (patas) for (const k of [0, 1]) { const sx = k ? 1 : -1, passo = mv ? Math.sin(fase * 2 + i + k * Math.PI) * 0.6 : 0, alt = o.pernas ? R1 * 2.4 : R1 * 1.1;
+          _p.set(x + sx * R1 * 0.85, y - R1 * 0.5, z); _q.setFromEuler(_e.set(passo, 0, sx * (o.pernas ? 0.35 : 0.9))); _s.set(R1 * 1.4, i > 0 && i < n - 1 ? alt : 0.001, R1 * 1.4); patas.setMatrixAt(i * 2 + k, _m4.compose(_p, _q, _s)); _q.setFromEuler(_e.set(0, ang, 0)); }
+        if (i === 0) { cab.position.set(x, y + (o.cobra ? ergue * 0.2 : 0), z + R1 * 0.4); cab.rotation.set(o.cobra ? -bote * 0.5 : -bote * 0.2, ang * 1.5, 0); }
+      }
+      for (const im of [corpo, listra, brilho, extras, patas]) if (im) im.instanceMatrix.needsUpdate = true;
+      maxila.rotation.x = 0.15 + bote * 0.7 + (o.cobra ? 0 : Math.max(0, Math.sin(time * 6 + ph)) * 0.2);
+      if (cab.userData.lingua) cab.userData.lingua.visible = Math.sin(time * 5 + ph) > 0.6;
+      root.scale.setScalar(m.flash > 0 ? 1.08 : 1);
+    };
+    return r;
+  }
   // ---------------- um monstro no mundo
   function mob(type, r) {
     if (CRAB[baseOf(type)]) return crabMob(type, baseOf(type), r);
     if (CAV[baseOf(type)]) return cavMob(type, baseOf(type), r);
+    if (GOMOS[baseOf(type)]) return gomosMob(type, baseOf(type), r);
     const t = baseOf(type), K = bake(t), d = SPR_MOBS[type] || SPR_MOBS[t] || { h: 1.5 };
     const H = (d.h || 1.5) * (SIDE.has(t) ? 0.85 : 1), k = SIDE.has(t) ? (d.h || 1.5) * 1.45 / K.len : H / K.h;
     const body = new THREE.Group(); body.scale.setScalar(k); body.position.y = -K.minY * k; r.g.add(body);

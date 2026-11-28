@@ -71,7 +71,7 @@ const AutoCaca = (() => {
     if (P.dead) return;
     { const perto = pertoTipos(); C.bichos = C.bichos.filter(t => perto[t]); }
     if (!C.bichos.length) { log('🤖 Escolha pelo menos um bicho para caçar.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
-    const z = zoneOf(P.x, P.z); if (ZONES[z] && ZONES[z].town) { log('🤖 Na cidade não tem o que caçar: vá até um mapa de caça.', 'bad'); Audio8.sfx('miss'); return; }
+    if (typeof naCidadeXZ === 'function' ? naCidadeXZ(P.x, P.z) : (ZONES[zoneOf(P.x, P.z)] || {}).town) {   /* na Praia só a vila conta como cidade (antes a praia inteira: 'na cidade não tem o que caçar') */ log('🤖 Na cidade não tem o que caçar: vá até um mapa de caça.', 'bad'); Audio8.sfx('miss'); return; }
     if (typeof autoStop === 'function' && typeof AUTO !== 'undefined' && AUTO.on) autoStop('');
     on = true; centro = { x: P.x, z: P.z }; mortes0 = P.kills || 0; t0 = Date.now(); P.caca = null;
     log(`🤖 <b>Caça automática</b> ligada: ${C.bichos.map(t => MOBDEF[t].name).join(', ')}. Mexa o personagem para parar.`, 'gold'); marcar();

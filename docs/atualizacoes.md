@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 28/11
+
+- **🐍 Cobras e larvas novas**: A **Serpente das Ondas**, a **Sombra Errante** e todas as **larvas** foram refeitas: agora o corpo é feito de **gomos que seguem a cabeça**, colados no chão (duna, morro, praia). As cobras **ondulam para os lados** e dão o bote erguendo a cabeça; as larvas andam **em sanfona**, com perninhas. E a **caça automática** agora funciona na **Praia de Cômodo** (antes dizia "na cidade não tem o que caçar" na praia inteira).
+
 ## 27/11
 
 - **🔥 O Grande Ciclo: Renascimento e 4ª classe**: Quem chega ao **nível 110 com a 3ª classe** pode pedir ao **Vigia Morvan** (Cidadela) **O Grande Ciclo**: matar **400 de cada um de 10 bichos** (do nível 62 ao 106), **20 mini-chefes** e **10 MVPs**. No fim, uma cena especial e você **renasce no nível 1**: guarda classe, itens, casa e coroas; atributos e habilidades recomeçam e o **XP vale só 40%**. Em troca, para sempre: **+15% de HP e SP, +10% de dano, +30 pontos de atributo**, aura dourada no chão e o título **« Renascido do Ciclo »**. Chegando de novo ao 110: a **4ª classe** (Kravenox Renascido, Thornox Eterno, Memória Viva, Seraphyne do Ciclo, Erya Renascida, Mãe do Recomeço) com **5 habilidades novas** e mais pontos. O jogo todo fica sabendo quando alguém renasce. Ideia do Rone.
