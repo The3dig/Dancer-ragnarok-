@@ -170,9 +170,14 @@ function autoStop(msg) { if (!AUTO.on) return; AUTO.on = false; document.body.cl
 function capitalWp(T) {
   const C = CAPITAL, den = (x, z) => x > C.x0 && x < C.x1 && z > C.z0 && z < C.z1;
   if (!T || inTower(P.z) || inTower(T.z)) return null;
-  const a = den(P.x, P.z), b = den(T.x, T.z); if (a === b) return null;
+  const a = den(P.x, P.z), b = den(T.x, T.z);
+  // fora dos dois lados (ex.: do Sítio, a oeste, para a Passagem do Norte, a leste): o muro está no meio, então ENTRA pelo
+  // portão do seu lado e depois sai pelo outro (pedido do Rone: a Lady travou no portão indo caçar a Larva Antiga)
+  const lado = x => x <= C.x0 ? -1 : x >= C.x1 ? 1 : 0;   /* o muro vai quase de ponta a ponta do mapa: só o lado importa */
+  const atravessa = !a && !b && lado(P.x) * lado(T.x) < 0;
+  if (a === b && !atravessa) return null;
   const custo = o => Math.hypot(P.x - o.x, P.z - VIL.z) + Math.hypot(T.x - o.x, T.z - VIL.z);
-  const g = [{ x: C.x0, s: -1 }, { x: C.x1, s: 1 }].reduce((m, o) => custo(o) < custo(m) ? o : m);
+  const g = atravessa ? (lado(P.x) < 0 ? { x: C.x0, s: -1 } : { x: C.x1, s: 1 }) : [{ x: C.x0, s: -1 }, { x: C.x1, s: 1 }].reduce((m, o) => custo(o) < custo(m) ? o : m);
   const zc = Math.max(VIL.z - 8, Math.min(VIL.z + 8, P.z)), dentro = { x: g.x - g.s * 4, z: zc }, fora = { x: g.x + g.s * 4, z: zc };
   const ini = a ? dentro : fora, fim = a ? fora : dentro;
   return Math.hypot(P.x - ini.x, P.z - ini.z) > 2.5 && Math.abs(P.x - g.x) > 3 ? ini : fim;
