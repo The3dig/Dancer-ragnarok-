@@ -387,14 +387,14 @@ const Kvx = (() => {
   }
   // Eclipse: o topo escurece; só quem está dentro de um dos círculos de luz não leva o golpe
   function eclipse(m) {
-    const A = AR(), seguros = [0, 1, 2].map(k => { const a = rand(0, TAU) + k * TAU / 3, r = rand(8, 22); return { x: A.x + Math.sin(a) * r, z: A.z + Math.cos(a) * r, r: 4.5 }; });
-    for (const sg of seguros) telegraph(sg.x, sg.z, sg.r, 3.2, 0, 0xffd860);
+    const A = AR(), seguros = [0, 1, 2, 3].map(k => { const a = rand(0, TAU / 4) + k * TAU / 4, r = rand(7, 17); return { x: A.x + Math.sin(a) * r, z: A.z + Math.cos(a) * r, r: 5 }; });   // 4 luzes mais perto e 4,5 s (eram 3 luzes até 22 m e 3,2 s: não dava tempo)
+    for (const sg of seguros) telegraph(sg.x, sg.z, sg.r, 4.5, 0, 0xffd860);
     if (naArena()) { log('🌑 <b>ECLIPSE!</b> Corra para um <b>círculo de luz dourada</b>!', 'bad'); banner('🌑 ECLIPSE 🌑'); flashTela('rgba(10,0,20,.55)', 3.4); }
     setTimeout(() => {
       if (!boss) return;
       if (naArena()) { Audio8.sfx('boom'); tremer(0.8); flashTela('rgba(255,40,40,.45)', 0.5); if (!seguros.some(sg => Math.hypot(P.x - sg.x, P.z - sg.z) < sg.r)) hurtPlayer(m, 2.6); }
       for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; spikeRing(A.x + Math.sin(a) * 18, A.z + Math.cos(a) * 18, 4); }
-    }, 3200);
+    }, 4500);
   }
   // Correntes do Cisma: puxa quem está perto para junto dele e explode em seguida
   function correntes(m) {
