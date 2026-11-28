@@ -573,7 +573,7 @@ const Modelos3D = (() => {
     const [quadril, peito, cabeca, ombroD, cotoveloD, ombroE, cotoveloE, coxaD, joelhoD, coxaE, joelhoE, capa] = ossos;
     const G = GOLPE[TIPO_GOLPE[o.arma] || 'corte'], ph = Math.random() * 10, base = quadril.position.y;
     const doisMaos = o.arma === 'montante' || (o.arma === 'machado' && o.grande);
-    r.m3 = true; r.mats = []; r.h = H; r.body = body;
+    r.g.addEventListener('removed', () => sk.skeleton.dispose());   /* cavaleiro saiu do mapa: apaga a textura dos ossos */ r.m3 = true; r.mats = []; r.h = H; r.body = body;
     let fase = ph, ultimo = null;
     r.anim = (m, time) => {
       const dt = ultimo === null ? 0 : Math.min(0.1, time - ultimo); ultimo = time;
@@ -627,33 +627,40 @@ const Modelos3D = (() => {
     larvaAntiga: { n: 10, c1: 0x4a4238, c2: 0x9a907e, core: 0xffd070, comp: 2.0, gros: 0.32, patas: true, armadura: true },
     larvaAbismo: { n: 10, c1: 0x1a1030, c2: 0x3a2060, core: 0xb070ff, comp: 2.0, gros: 0.32, patas: true, cristal: true },
   };
+  // 💾 formas e cores COMPARTILHADAS entre todas as cobras e larvas (antes cada bicho criava as suas e, como nada era apagado
+  // quando ele morria, a memória de vídeo do iPhone enchia caçando no AUTO até a imagem travar)
+  const GG = {}, GM = {};
+  const gGeo = (k, f) => GG[k] || (GG[k] = f());
+  const gMat = (k, f) => GM[k] || (GM[k] = f());
+  const gB = c => gMat('b' + c, () => new THREE.MeshBasicMaterial({ color: c }));
   const _q = new THREE.Quaternion(), _m4 = new THREE.Matrix4(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler();
   function gomosMob(type, t, r) {
     const o = GOMOS[t], d = SPR_MOBS[type] || SPR_MOBS[t] || { h: 1.2 }, root = new THREE.Group(); r.g.add(root);
     const n = o.n, comp = o.comp * ((d.h || 1.2) / (o.cobra ? 1.2 : 1.2)) * (o.cobra ? 1 : 1.1), esp = comp / n, G0 = o.gros * (d.h || 1.2) / 1.2;
     const pele = lit(M(o.c1, { roughness: .55 })), barriga = lit(M(o.c2, { roughness: .6 }));
-    const corpo = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), pele, n); corpo.frustumCulled = false; root.add(corpo);
-    const listra = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.42), barriga, n); listra.frustumCulled = false; root.add(listra);
-    const brilho = o.core ? new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshBasicMaterial({ color: o.core, transparent: true, opacity: .85 }), n) : null; if (brilho) { brilho.frustumCulled = false; root.add(brilho); }
-    const extras = o.cristal || o.armadura || o.cobra ? new THREE.InstancedMesh(o.cristal ? GEO.crystal : o.armadura ? new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2) : new THREE.ConeGeometry(1, 1, 5), o.cristal ? MATX.crystalV : o.armadura ? lit(M(0x3a3640, { metalness: .5, roughness: .4 })) : new THREE.MeshBasicMaterial({ color: o.esp }), n) : null; if (extras) { extras.frustumCulled = false; root.add(extras); }
-    const patas = o.patas ? new THREE.InstancedMesh(new THREE.CylinderGeometry(.02, .015, 1, 4), pele, n * 2) : null; if (patas) { patas.frustumCulled = false; root.add(patas); }
+    const corpo = new THREE.InstancedMesh(GEO.sph, pele, n); corpo.frustumCulled = false; root.add(corpo);
+    const listra = new THREE.InstancedMesh(gGeo('listra', () => new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.42)), barriga, n); listra.frustumCulled = false; root.add(listra);
+    const brilho = o.core ? new THREE.InstancedMesh(gGeo('brilho', () => new THREE.SphereGeometry(1, 8, 6)), gMat('core' + o.core, () => new THREE.MeshBasicMaterial({ color: o.core, transparent: true, opacity: .85 })), n) : null; if (brilho) { brilho.frustumCulled = false; root.add(brilho); }
+    const extras = o.cristal || o.armadura || o.cobra ? new THREE.InstancedMesh(o.cristal ? GEO.crystal : o.armadura ? gGeo('armadura', () => new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2)) : gGeo('espinho', () => new THREE.ConeGeometry(1, 1, 5)), o.cristal ? MATX.crystalV : o.armadura ? gMat('armadura', () => lit(M(0x3a3640, { metalness: .5, roughness: .4 }))) : gB(o.esp), n) : null; if (extras) { extras.frustumCulled = false; root.add(extras); }
+    const patas = o.patas ? new THREE.InstancedMesh(gGeo('pata', () => new THREE.CylinderGeometry(.02, .015, 1, 4)), pele, n * 2) : null; if (patas) { patas.frustumCulled = false; root.add(patas); }
     // cabeça
     const cab = new THREE.Group(); root.add(cab);
     const raio = gi => G0 * (o.cobra ? (gi === 0 ? 1.05 : 1 - Math.pow(gi / n, 1.6) * 0.85) : (1 - gi / n * 0.55));
     const R0 = raio(0);
     addS(cab, GEO.sph, pele, 0, 0, R0 * 0.25, R0 * (o.cobra ? 1.05 : 1.15), R0 * (o.cobra ? 0.75 : 1), R0 * (o.cobra ? 1.5 : 1.1));
-    for (const sx of [-1, 1]) { addS(cab, GEO.sph, B(o.olho || 0xff3a2a), sx * R0 * 0.55, R0 * 0.35, R0 * 0.9, R0 * 0.2, R0 * 0.22, R0 * 0.16); addS(cab, GEO.sph, B(0x000000), sx * R0 * 0.6, R0 * 0.37, R0 * 1.02, R0 * 0.08, R0 * 0.14, R0 * 0.05); }
+    for (const sx of [-1, 1]) { addS(cab, GEO.sph, gB(o.olho || 0xff3a2a), sx * R0 * 0.55, R0 * 0.35, R0 * 0.9, R0 * 0.2, R0 * 0.22, R0 * 0.16); addS(cab, GEO.sph, gB(0x000000), sx * R0 * 0.6, R0 * 0.37, R0 * 1.02, R0 * 0.08, R0 * 0.14, R0 * 0.05); }
     const maxila = new THREE.Group(); maxila.position.set(0, -R0 * 0.2, R0 * 0.5); cab.add(maxila);
-    if (o.cobra) { addS(maxila, GEO.sph, barriga, 0, -R0 * 0.1, R0 * 0.7, R0 * 0.85, R0 * 0.28, R0 * 1.1); const lg = addS(cab, GEO.box, B(0xff3060), 0, -R0 * 0.15, R0 * 1.9, R0 * 0.08, R0 * 0.03, R0 * 0.7); cab.userData.lingua = lg;
-      for (const sx of [-1, 1]) addS(cab, GEO.cone, B(0xf2ead8), sx * R0 * 0.35, -R0 * 0.25, R0 * 1.55, R0 * 0.07, R0 * 0.3, R0 * 0.07).rotation.x = Math.PI;
-      if (o.nadadeira) for (const sx of [-1, 1]) { const f = addS(cab, GEO.cone, B(o.esp), sx * R0 * 0.9, R0 * 0.2, -R0 * 0.1, R0 * 0.25, R0 * 0.9, R0 * 0.05); f.rotation.z = -sx * 1.1; } }
-    else { add(cab, new THREE.TorusGeometry(R0 * 0.5, R0 * 0.14, 6, 14), M(0x2a1410), 0, 0, R0 * 1.1, false); add(cab, new THREE.CircleGeometry(R0 * 0.5, 14), B(0x120404), 0, 0, R0 * 1.12, false);
-      for (const sx of [-1, 1]) { const mn = addS(maxila, GEO.cone, M(0xd8c8a0), sx * R0 * 0.45, 0, R0 * 0.75, R0 * 0.12, R0 * 0.6, R0 * 0.12); mn.rotation.set(Math.PI / 2, 0, -sx * 0.5); } }
+    if (o.cobra) { addS(maxila, GEO.sph, barriga, 0, -R0 * 0.1, R0 * 0.7, R0 * 0.85, R0 * 0.28, R0 * 1.1); const lg = addS(cab, GEO.box, gB(0xff3060), 0, -R0 * 0.15, R0 * 1.9, R0 * 0.08, R0 * 0.03, R0 * 0.7); cab.userData.lingua = lg;
+      for (const sx of [-1, 1]) addS(cab, GEO.cone, gB(0xf2ead8), sx * R0 * 0.35, -R0 * 0.25, R0 * 1.55, R0 * 0.07, R0 * 0.3, R0 * 0.07).rotation.x = Math.PI;
+      if (o.nadadeira) for (const sx of [-1, 1]) { const f = addS(cab, GEO.cone, gB(o.esp), sx * R0 * 0.9, R0 * 0.2, -R0 * 0.1, R0 * 0.25, R0 * 0.9, R0 * 0.05); f.rotation.z = -sx * 1.1; } }
+    else { add(cab, gGeo('toro' + R0.toFixed(3), () => new THREE.TorusGeometry(R0 * 0.5, R0 * 0.14, 6, 14)), gMat('boca', () => M(0x2a1410)), 0, 0, R0 * 1.1, false); add(cab, gGeo('disco' + R0.toFixed(3), () => new THREE.CircleGeometry(R0 * 0.5, 14)), gB(0x120404), 0, 0, R0 * 1.12, false);
+      for (const sx of [-1, 1]) { const mn = addS(maxila, GEO.cone, gMat('mand', () => M(0xd8c8a0)), sx * R0 * 0.45, 0, R0 * 0.75, R0 * 0.12, R0 * 0.6, R0 * 0.12); mn.rotation.set(Math.PI / 2, 0, -sx * 0.5); } }
     // caminho: posições antigas da cabeça (o corpo passa pelos mesmos lugares, como cobra de verdade)
     const trilha = []; let fase = Math.random() * 10, ultimo = null;
     const ph = Math.random() * 10, cast = !TOUCH;
     root.traverse(m => { if (m.isMesh) m.castShadow = cast; });
     r.m3 = true; r.mats = []; r.h = G0 * 2.6 + 0.3; r.body = root;
+    r.g.addEventListener('removed', () => { for (const im of [corpo, listra, brilho, extras, patas]) if (im) im.dispose(); });   // saiu do mapa (morreu, sumiu): apaga a parte de cada bicho da memória de vídeo
     r.anim = (m, time) => {
       const dt = ultimo === null ? 0.016 : Math.min(0.1, time - ultimo); ultimo = time;
       const mv = m.moving, sw = m.swing || 0, ry = r.g.rotation.y, sy = Math.sin(ry), cy = Math.cos(ry);

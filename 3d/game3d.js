@@ -3104,7 +3104,8 @@ const BigMap = (() => {
     P.qGo = { x, z, name, ...(extra || {}) }; log(`🧭 Indo até <b>${name}</b>. Mexa o joystick para parar.`, 'sys');
     if (typeof autoStart === 'function') autoStart(); $('quest').dataset.h = '';
   }
-  function hide() { if (box) box.classList.add('hidden'); open = false; }
+  function hide() { if (box) box.classList.add('hidden'); open = false;
+    if (cv) cv.width = cv.height = 1; if (fundoCv) { fundoCv.width = fundoCv.height = 1; fundoChave = ''; } }   // fechou: devolve a memória das imagens grandes do mapa (no iPhone ela é pouca)
   // 🔍 zoom no mapa (pedido do Rone: no celular as letras ficavam pequenas demais para ler).
   // Pinça com dois dedos, ➕/➖, roda do mouse ou pinça do trackpad; com um dedo (ou o mouse) arrasta o mapa ampliado.
   // Durante o gesto só estica o desenho (rápido); quando solta, redesenha nítido no tamanho novo.
