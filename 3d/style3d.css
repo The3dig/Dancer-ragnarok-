@@ -672,7 +672,7 @@ body.touch .dmg.item { font-size: 11px; }
 #invwin .igrid { flex: 1 1 auto; min-height: 92px; max-height: none; }
 /* setas para encolher o quadro de mensagens e o de missões */
 /* setas de encolher os quadros: botãozinho redondo de vidro escuro com aro dourado e uma divisa (chevron) desenhada */
-.enc-seta { position: fixed; z-index: 40; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1.5px solid rgba(242,200,106,.75); background: radial-gradient(circle at 35% 30%, rgba(70,56,90,.92), rgba(16,12,26,.92)); box-shadow: 0 2px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12); cursor: pointer; pointer-events: auto; transition: transform .15s, box-shadow .15s; }
+.enc-seta { position: fixed; z-index: 3; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 1.5px solid rgba(242,200,106,.75); background: radial-gradient(circle at 35% 30%, rgba(70,56,90,.92), rgba(16,12,26,.92)); box-shadow: 0 2px 6px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.12); cursor: pointer; pointer-events: auto; transition: transform .15s, box-shadow .15s; }
 .enc-seta::before { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-top: 2px solid #f2c86a; border-right: 2px solid #f2c86a; border-radius: 1px; transform: translate(-65%, -50%) rotate(45deg); transition: transform .2s; }
 .enc-seta[data-dir="esq"]::before { transform: translate(-35%, -50%) rotate(-135deg); }
 .enc-seta:hover, .enc-seta:active { transform: scale(1.12); box-shadow: 0 2px 10px rgba(242,200,106,.45), inset 0 1px 0 rgba(255,255,255,.15); }
