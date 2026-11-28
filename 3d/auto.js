@@ -86,7 +86,8 @@ const AutoCaca = (() => {
   }
   function marcar() { for (const id of ['btn-auto', 't-auto']) { const b = $(id); if (b) b.classList.toggle('on', on); } }
   const mexeu = () => (typeof joy !== 'undefined' && (joy.x || joy.y)) || keys.w || keys.a || keys.s || keys.d || keys.arrowup || keys.arrowdown || (typeof Controle !== 'undefined' && (Controle.x || Controle.y));
-  function alvo() {
+  const segue = () => { const id = typeof Jogadores !== 'undefined' && Jogadores.seguindo; if (!id || typeof Net === 'undefined' || !Net.peers) return null; return Net.peers().find(r => r.peer === id) || null; };
+  function alvo(lider) {
     const C = cfg();
     // quem está me atacando vem primeiro (mesmo que não seja da lista)
     let best = null, bd = 1e9;
@@ -96,7 +97,7 @@ const AutoCaca = (() => {
       if (m.state !== 'chase' && typeof CAPITAL !== 'undefined' && !inTower(m.z) && !inTower(P.z)) { const den = (x, z) => x > CAPITAL.x0 && x < CAPITAL.x1 && z > CAPITAL.z0 && z < CAPITAL.z1; if (den(m.x, m.z) !== den(P.x, P.z)) continue; }   // do outro lado do muro de Solmira: não escolhe (ficava empurrando o muro)
       if (m.dead || m.isPeer || m.d.world || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < 4))) continue;   // não deu para chegar: tenta outro por 30 s
       const dP = Math.hypot(m.x - P.x, m.z - P.z), dC = Math.hypot(m.x - centro.x, m.z - centro.z);
-      const ameaca = m.state === 'chase' && dP < 6, quero = C.bichos.includes(m.type) && dC < C.raio;
+      const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && !m.d.boss && !m.d.mini && !m.d.field : C.bichos.includes(m.type) && dC < C.raio;   /* seguindo: qualquer bicho perto de você e de quem você segue */
       if (!ameaca && !quero) continue;
       const sc = dP - (ameaca ? 100 : 0); if (sc < bd) { bd = sc; best = m; }
     }
@@ -118,7 +119,14 @@ const AutoCaca = (() => {
       for (const { s, i } of curas()) { if ((P.cds[s.id] || 0) > 0) continue; const sc = typeof scaleSkill === 'function' ? scaleSkill(s, P.skillLv[s.id]) : s; if (P.sp < (sc.sp || 0)) continue; tick.curaT = time; useSkill(i); break; }
     }
     // alvo
-    if (!P.caca || P.caca.dead || !mobs.includes(P.caca)) P.caca = alvo();
+    // 🚶 seguindo alguém (pedido do Rone: com o AUTO ligado e seguindo o Ludi, a caça mandava voltar ao "ponto de caça" e o
+    // seguir mandava ir até ele, trocando a cada 0,3 s: a Lady ficava virando de lado e não saía do lugar).
+    // Agora quem manda no caminho é o seguir: o ponto de caça anda junto com quem você segue e a caça só ataca bicho por perto.
+    const lider = segue();
+    if (lider) { centro = { x: lider.x, z: lider.z }; const dl = Math.hypot(lider.x - P.x, lider.z - P.z);
+      if (dl > 14) { if (P.caca && !(P.caca.state === 'chase' && Math.hypot(P.caca.x - P.x, P.caca.z - P.z) < 4)) P.caca = null; return; } }
+    if (!P.caca || P.caca.dead || !mobs.includes(P.caca)) P.caca = alvo(lider);
+    if (!P.caca && lider) return;                                         // sem bicho perto: o seguir continua levando
     if (!P.caca) { const d = Math.hypot(P.x - centro.x, P.z - centro.z); if (d > 4) P.qGo = { x: centro.x, z: centro.z, name: 'o ponto de caça' }; return; }
     // habilidades marcadas: buff quando não está ativo, cura quando a vida cai, ataque quando o alvo está perto
     if (time - skT > 0.35) {
