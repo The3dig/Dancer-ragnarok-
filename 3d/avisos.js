@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n213', data: '28/11', t: '🔄 Aviso de versão nova', d: 'Quando sai uma <b>versão nova</b>, aparece o anúncio grande (como o do Kravenox); ele sobe e vira um <b>ícone 🔄 piscando ao lado do mapa</b>. Você atualiza <b>quando quiser</b>, tocando no ícone. Se estiver na <b>Torre</b> (o jogo diz o andar), no Abismo, numa masmorra ou em casa, ele <b>avisa antes</b> que você vai voltar para fora. Ideia do Rone (atualizou no 26º andar e saiu da Torre).' },
     { id: 'n212', data: '28/11', t: '🚶🤖 Seguir com o AUTO ligado', d: 'Seguindo alguém com a <b>caça automática</b> ligada, o personagem ficava <b>virando de lado</b> e não saía do lugar: a caça mandava voltar ao ponto de caça e o seguir mandava ir até a pessoa, trocando a cada instante. Agora quem manda no caminho é o <b>seguir</b>: o ponto de caça anda junto com quem você segue, e a caça só ataca <b>bichos comuns perto de você e dele</b> (chefe, só se vier atacar você). Quando a pessoa se afasta, você para de caçar e vai atrás.' },
     { id: 'n211', data: '28/11', t: '🚶 Andar sozinho atravessa Solmira', d: 'Quem estava <b>fora do muro do lado oeste</b> (Sítio, casa, mata) e mandava ir para algo do <b>lado leste</b> (Passagem do Norte, Valdora, Floresta, Torre, Oásis) ficava <b>travado no portão</b>: o caminho ia reto contra o muro. Agora o personagem entra pelo portão oeste, atravessa a cidade e sai pelo portão leste (e o contrário também).' },
     { id: 'n210', data: '28/11', t: '🔧 "A imagem do jogo travou" consertado', d: 'As <b>cobras e larvas novas</b> (versão 158) gastavam um pouco da <b>memória de vídeo</b> a cada bicho que nascia e nunca devolviam quando ele morria. Caçando muito (principalmente no AUTO), o iPhone enchia e aparecia a tela <b>"A imagem do jogo travou"</b>. Agora elas dividem as mesmas formas entre si e devolvem a memória quando somem; os cavaleiros também. O mapa grande devolve a memória das imagens quando é fechado. Se o 🐢 <b>Modo leve</b> ligou sozinho, dá para desligar de novo na ❓ Ajuda.' },
@@ -276,12 +277,46 @@ const Avisos = (() => {
       avisado = true; mostrarFaixa(m[1].trim());
     } catch (e) { }
   }
+  // 🔄 pedido do Rone: a faixa no alto fazia atualizar na hora (ele estava no 26º andar da Torre, atualizou e saiu da Torre).
+  // Agora: aparece o anúncio grande (como o do Kravenox), ele sobe e vira um ícone 🔄 piscando ao lado do mapa;
+  // a pessoa atualiza quando quiser, e o jogo avisa antes se ela está num lugar de onde vai sair.
+  function atualizar(f) { if (f) f.textContent = '🔄 Salvando e atualizando...'; try { if (typeof save === 'function') save(); } catch (e) { } const ir = () => location.reload(); try { if (typeof Nuvem !== 'undefined' && Nuvem.enviar && typeof Contas !== 'undefined' && typeof running !== 'undefined' && running) { Nuvem.enviar(Contas.slot, true).finally(ir); setTimeout(ir, 4000); return; } } catch (e) { } ir(); }
+  function ondeSai() {
+    try {
+      if (typeof inTower === 'function' && inTower(P.z)) { const f = typeof floorAt === 'function' ? floorAt(P.x, P.z) : null;
+        if (f && f.casa) return 'da sua <b>casa</b>'; if (f && f.mina) return 'da <b>masmorra</b>';
+        if (f && typeof f.i === 'number') return f.i >= 100 ? 'do <b>Abismo</b>' : `do <b>${f.i + 1}º andar da Torre</b>`;
+        return 'deste lugar fechado (Torre, masmorra, castelo ou casa)'; }
+      if (typeof Templo !== 'undefined' && Templo.dentro && Templo.dentro()) return 'do <b>Templo do Eco Selado</b>';
+    } catch (e) { }
+    return '';
+  }
+  function pedir(v) {
+    if (typeof dialog !== 'function' || typeof running === 'undefined' || !running) return atualizar();
+    const sai = ondeSai(), luta = typeof P !== 'undefined' && P.caca && !P.caca.dead;
+    dialog('🔄 Versão nova do jogo', `Saiu a versão <b>${v}</b>. Para pegar as novidades, o jogo salva e recarrega (leva alguns segundos).${sai ? `<br><br>⚠️ <b>Atenção:</b> ao atualizar agora você sai ${sai} e volta do lado de fora.` : ''}${luta ? '<br><br>⚔️ Você está no meio de uma luta.' : ''}<br><br><small>Se preferir, atualize depois: o ícone 🔄 continua piscando ao lado do mapa.</small>`,
+      [{ label: '🔄 Atualizar agora', fn: () => { atualizar(); } }, { label: 'Depois' }]);
+  }
+  function icone(v) {
+    if (document.getElementById('versao-ic')) return;
+    const box = document.getElementById('mapbox'), b = document.createElement('button'); b.id = 'versao-ic'; b.type = 'button'; b.title = 'Versão nova: toque para atualizar'; b.innerHTML = '🔄<i>NOVA</i>';
+    b.addEventListener('click', e => { e.stopPropagation(); pedir(v); });
+    (box || document.body).appendChild(b); if (!box) b.classList.add('solto');
+  }
   function mostrarFaixa(v) {
+    v = v.replace('versão ', '');
+    if (typeof Anuncio !== 'undefined' && typeof running !== 'undefined' && running) {
+      Anuncio.mostrar({ ic: '✨', cor: 'ouro', tag: 'VERSÃO NOVA', titulo: 'Saiu uma atualização do jogo', sub: 'Atualize quando quiser: o ícone 🔄 fica piscando ao lado do mapa.', botao: '🔄 Atualizar', acao: () => pedir(v), seg: 8, som: 'level' });
+      setTimeout(() => icone(v), 8500); return;                         // o anúncio sobe e o ícone aparece ao lado do mapa
+    }
+    // ainda na tela de entrada: aí pode atualizar direto (não perde nada)
     const f = document.createElement('div'); f.id = 'versao-nova';
-    f.innerHTML = `✨ Saiu uma <b>versão nova</b> do jogo (${v.replace('versão ', '')}). <u>Toque aqui para atualizar</u>`;
+    f.innerHTML = `✨ Saiu uma <b>versão nova</b> do jogo (${v}). <u>Toque aqui para atualizar</u>`;
     f.style.cssText = 'position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9999;background:linear-gradient(90deg,#8a5a10,#d9a63a);color:#fff;font:800 14px Nunito,sans-serif;padding:9px 16px;border-radius:12px;box-shadow:0 4px 18px rgba(0,0,0,.5);cursor:pointer;max-width:92vw;text-align:center';
-    f.onclick = () => { f.textContent = '🔄 Salvando e atualizando...'; try { if (typeof save === 'function') save(); } catch (e) { } const ir = () => location.reload(); try { if (typeof Nuvem !== 'undefined' && Nuvem.enviar && typeof Contas !== 'undefined' && typeof running !== 'undefined' && running) { Nuvem.enviar(Contas.slot, true).finally(ir); setTimeout(ir, 4000); return; } } catch (e) { } setTimeout(ir, 300); };   // manda o progresso para a nuvem antes de recarregar
+    f.onclick = () => atualizar(f);
     document.body.appendChild(f);
+    // se entrar no jogo com a faixa ainda aberta, ela vira o ícone
+    const t = setInterval(() => { if (typeof running !== 'undefined' && running) { clearInterval(t); f.remove(); icone(v); } }, 2000);
   }
   setInterval(conferir, 3 * 60e3);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) conferir(); });
