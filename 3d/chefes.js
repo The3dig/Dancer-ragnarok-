@@ -25,7 +25,7 @@ const Chefes = (() => {
     SPR_MOBS[k] = { img: B.img, h: B.h };
   }
 
-  const SLOT = 20 * 60e3, START = 3 * 60e3, LIFE = 15 * 60e3;   // ms: a cada 20 min, aparece aos 3 min e fica 15
+  const SLOT = 20 * 60e3, START = 1 * 60e3, LIFE = 17 * 60e3;   // (era 3 + 15 min: o Balhuk tirou metade da Larva-Mãe e ela foi embora no meio da luta)   // ms: a cada 20 min, aparece aos 3 min e fica 15
   const KEYS = Object.keys(BOSSES);
   const hash = n => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
   let cur = null, curSlot = -1, warned = -1, preWarned = -1;
@@ -66,9 +66,11 @@ const Chefes = (() => {
   }
   function update(dt) {
     if (!running) return;
-    const s = slotNow(), t = tIn(), { k, B, spot } = plan(s), alive = t >= START && t < START + LIFE && P.fbDone !== s;
+    const s = slotNow(), t = tIn(), { k, B, spot } = plan(s);
+    const lutando = cur && !cur.dead && curSlot === s && cur.lastHit && time - cur.lastHit < 30 && t < SLOT - 20e3;   // no meio da luta ele não vai embora (até o fim da janela de 20 min)
+    const alive = ((t >= START && t < START + LIFE) || lutando) && P.fbDone !== s;
     if (!alive) {
-      if (cur && !cur.dead) remove(cur, `💨 <b>${cur.d.name}</b> foi embora. Outro chefe aparece em alguns minutos.`);
+      if (cur && !cur.dead) { const nm = cur.d.name; remove(cur, `💨 <b>${nm}</b> foi embora (o tempo dele acabou). Outro chefe aparece em poucos minutos: veja no 👑.`); if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ ic: '💨', cor: 'azul', tag: 'CHEFE DE CAMPO', titulo: `${nm} foi embora`, sub: 'O tempo dele acabou. O próximo chefe aparece em poucos minutos (veja no 👑).', seg: 7 }); }
       cur = null;
       if (t < START && t > START - 30e3 && preWarned !== s) { preWarned = s; log(`🌑 A terra treme ${B.where}... um chefe de campo vai aparecer.`, 'sys'); }
       return;
@@ -82,7 +84,9 @@ const Chefes = (() => {
       return;
     }
     cur.hp = Math.min(cur.hp, hp);
-    if (t > START + LIFE - 120e3 && warned !== s) { warned = s; log(`⏳ <b>${cur.d.name}</b> vai embora em 2 minutos.`, 'sys'); }
+    if (t > START + LIFE - 180e3 && warned !== s) { warned = s; log(`⏳ <b>${cur.d.name}</b> vai embora em 3 minutos (se estiverem lutando com ele, ele fica até o fim da luta).`, 'bad'); if (typeof banner === 'function') banner(`⏳ ${cur.d.name.toUpperCase()}: 3 MINUTOS`); }
+    { const resta = Math.max(0, Math.ceil(((lutando && t >= START + LIFE ? SLOT - 20e3 : START + LIFE) - t) / 60e3)), sp = cur.lab && cur.lab.querySelector('span'), txt = `${cur.d.name} <small>Nv ${cur.d.lv} · ⏳ ${resta} min</small>`;
+      if (sp && sp.dataset.t !== txt) { sp.dataset.t = txt; sp.innerHTML = txt; } }   // o nome mostra quanto tempo ele ainda fica
   }
   // para a ajuda
   function status() {
