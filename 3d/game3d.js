@@ -2935,10 +2935,16 @@ const BigMap = (() => {
     show(null, T.id === aqui ? null : T.id);
   }
   // ---------------- desenho (a parte que não muda fica guardada numa imagem)
-  let fundoMundo = null;
+  let fundoMundo = null, textosMundo = [];
   const semente = n => { let x = n * 9301 + 49297; return () => { x = (x * 9301 + 49297) % 233280; return x / 233280; }; };
-  function desenharFundo(W, H) {
+  function desenharFundo(W, H, semTexto) {
     const c = document.createElement('canvas'); c.width = W; c.height = H; const gg = c.getContext('2d'), f = Math.max(14, W / 60), Gd = grade(W, H), L = layout(W, H), rn = semente(7);
+    // 🔍 os textos não vão para o desenho: ficam guardados (em fração do tamanho) e são escritos por cima a cada quadro,
+    // na resolução da tela, para continuarem nítidos com o mapa ampliado
+    const txts = []; if (semTexto) textosMundo = txts;
+    const grava = op => function (t, x, y) { const m = gg.getTransform(), q = m.transformPoint(new DOMPoint(x, y)), fs = /(\d+(?:\.\d+)?)px/.exec(gg.font);
+      txts.push({ op, t, x: q.x / W, y: q.y / H, font: gg.font.replace(/(\d+(?:\.\d+)?)px/, '§px'), fs: fs ? +fs[1] / W : 0.01, fill: gg.fillStyle, stroke: gg.strokeStyle, lw: gg.lineWidth / W, lj: gg.lineJoin, al: gg.textAlign }); };
+    if (semTexto) { gg.fillText = grava('f'); gg.strokeText = grava('s'); }   // a mesa do castelo usa o desenho com os nomes
     // 1) o chão: mar, vazio do leste e os territórios, pintados ponto a ponto (meia resolução)
     const img = gg.createImageData(Gd.gw, Gd.gh), d = img.data;
     for (let j = 0; j < Gd.gh; j++) for (let i = 0; i < Gd.gw; i++) {
@@ -3034,8 +3040,10 @@ const BigMap = (() => {
   const shade = (hex, d) => { const n = parseInt(hex.slice(1), 16), cl = v => Math.max(0, Math.min(255, v)); return `rgb(${cl((n >> 16) + d)},${cl(((n >> 8) & 255) + d)},${cl((n & 255) + d)})`; };
   function drawMundo() {
     const W = cv.width, H = cv.height, aqui = regDe(), t = performance.now() / 1000, f = Math.max(14, W / 60);
-    if (!fundoMundo) fundoMundo = desenharFundo(1600, 900);   // tamanho fixo e ampliado (na tela Retina do iMac desenhava 3.600 px ponto a ponto e demorava a abrir)
+    if (!fundoMundo) fundoMundo = desenharFundo(1600, 900, true);   // tamanho fixo e ampliado (na tela Retina do iMac desenhava 3.600 px ponto a ponto e demorava a abrir)
     g.imageSmoothingEnabled = true; g.drawImage(fundoMundo, 0, 0, W, H);
+    for (const o of textosMundo) { g.font = o.font.replace('§', Math.max(1, Math.round(o.fs * W))); g.textAlign = o.al; g.lineJoin = o.lj;   // nomes nítidos em qualquer zoom
+      if (o.op === 's') { g.strokeStyle = o.stroke; g.lineWidth = o.lw * W; g.strokeText(o.t, o.x * W, o.y * H); } else { g.fillStyle = o.fill; g.fillText(o.t, o.x * W, o.y * H); } }
     const L = layout(W, H), T = L[aqui];
     const pxy = aqui === 'torre' ? [L.torre.cx, L.torre.cy] : T ? ptQ(T, P.x, P.z) : null;
     if (pxy) { const [px, py] = pxy, pul = 1 + Math.sin(t * 5) * 0.25; g.fillStyle = 'rgba(220,40,90,.3)'; g.beginPath(); g.arc(px, py, f * 1.1 * pul, 0, TAU); g.fill(); g.fillStyle = '#e0306a'; g.beginPath(); g.arc(px, py, f * 0.4, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke();
@@ -3047,14 +3055,17 @@ const BigMap = (() => {
     build();
     if (!box) {
       box = document.createElement('div'); box.id = 'bigmap';
-      box.innerHTML = '<div class="bm-in"><div class="bm-t"><button class="bm-back">← Reino</button><span class="bm-n">🗺️ Mapa do Reino</span><button class="bm-x" title="Fechar">✕</button></div><div class="bm-body"><canvas></canvas><div class="bm-list"></div></div><div class="bm-leg"></div></div>';
-      $('hud').appendChild(box); cv = box.querySelector('canvas'); g = cv.getContext('2d');
+      box.innerHTML = '<div class="bm-in"><div class="bm-t"><button class="bm-back">← Reino</button><span class="bm-n">🗺️ Mapa do Reino</span><span class="bm-zoom"><button class="bm-zm" title="Diminuir">➖</button><button class="bm-zp" title="Ampliar">➕</button></span><button class="bm-x" title="Fechar">✕</button></div><div class="bm-body"><div class="bm-cv"><canvas></canvas></div><div class="bm-list"></div></div><div class="bm-leg"></div></div>';
+      $('hud').appendChild(box); cv = box.querySelector('canvas'); g = cv.getContext('2d'); prepararZoom();
       box.addEventListener('click', e => {
+        if (e.target.closest('.bm-zp')) { Audio8.sfx('click'); zoomBotao(1.5); return; }
+        if (e.target.closest('.bm-zm')) { Audio8.sfx('click'); zoomBotao(1 / 1.5); return; }
         if (e.target.closest('.bm-x') || e.target === box) { Audio8.sfx('click'); hide(); return; }
         if (e.target.closest('.bm-back')) { Audio8.sfx('click'); if (view && view !== 'mundo') show(null); else show('mundo'); return; }
         const it = e.target.closest('[data-npc]'); if (it) { const n = NPCS[+it.dataset.npc]; go(n.x, n.z, n.name); return; }
       });
       cv.addEventListener('click', e => {
+        if (arrastou) { arrastou = false; return; }                              // foi arrasto ou pinça no mapa ampliado, não clique
         if (view === 'mundo') { const r = rectReal(cv); cliqueMundo((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); return; }
         const r = rectReal(cv), A = area(), wx = A.x0 + (e.clientX - r.left) / r.width * A.w, wz = A.z0 + (e.clientY - r.top) / r.height * A.h;
         if (!view) { const c = cities().find(c => Math.hypot(wx - c.c.x, wz - c.c.z) < 14); if (c) { Audio8.sfx('click'); show(c); return; } }
@@ -3078,12 +3089,12 @@ const BigMap = (() => {
     const list = box.querySelector('.bm-list');
     if (view) { list.style.display = ''; list.innerHTML = '<h4>Moradores</h4>' + npcsOf(view).map(n => `<div class="bm-npc" data-npc="${NPCS.indexOf(n)}"><span>${ICON[n.id] || '•'}</span><b>${n.name}</b><em>ir ›</em></div>`).join('') || '<i>Ninguém aqui.</i>'; }
     else list.style.display = 'none';
-    box.querySelector('.bm-leg').innerHTML = view ? '<span>Toque num morador (lista ou mapa) e o personagem vai sozinho até ele.</span>' : '<span>👆 toque num ponto: o personagem vai sozinho até lá (mesmo em outro mapa) · toque numa cidade: abre o mapa dela</span><span>☠ chefe</span><span>★ chefe de campo</span><span>📍 você</span>';
+    box.querySelector('.bm-leg').innerHTML = view ? '<span>Toque num morador (lista ou mapa) e o personagem vai sozinho até ele.</span>' : '<span>👆 toque num ponto: o personagem vai sozinho até lá (mesmo em outro mapa) · toque numa cidade: abre o mapa dela · 🤏 pinça ou ➕ amplia, arraste para mover</span><span>☠ chefe</span><span>★ chefe de campo</span><span>📍 você</span>';
     const A = area(), listW = view ? Math.min(220, innerWidth * 0.3) : 0;
     const r = Math.min((innerWidth - 40 - listW) / A.w, (innerHeight - 100) / A.h);
-    cv.width = Math.round(A.w * r * (devicePixelRatio > 1 ? 1.5 : 1)); cv.height = Math.round(cv.width * A.h / A.w);
-    cv.style.width = Math.round(A.w * r) + 'px'; cv.style.height = Math.round(A.h * r) + 'px'; cv.style.margin = view ? '' : '0 auto';   // mapa estreito (Valdora) no meio, não encostado no canto
-    box.classList.remove('hidden'); open = true; draw();
+    tam = { w: Math.round(A.w * r), h: Math.round(A.h * r), rf: devicePixelRatio > 1 ? 1.5 : 1 }; zoom = 1;
+    wrap.style.margin = view ? '' : '0 auto';   // mapa estreito (Valdora) no meio, não encostado no canto
+    box.classList.remove('hidden'); open = true; ajustar();
   }
   function go(x, z, name, extra) {
     Audio8.sfx('click'); hide();
@@ -3093,16 +3104,50 @@ const BigMap = (() => {
     if (typeof autoStart === 'function') autoStart(); $('quest').dataset.h = '';
   }
   function hide() { if (box) box.classList.add('hidden'); open = false; }
+  // 🔍 zoom no mapa (pedido do Rone: no celular as letras ficavam pequenas demais para ler).
+  // Pinça com dois dedos, ➕/➖, roda do mouse ou pinça do trackpad; com um dedo (ou o mouse) arrasta o mapa ampliado.
+  // Durante o gesto só estica o desenho (rápido); quando solta, redesenha nítido no tamanho novo.
+  let zoom = 1, tam = null, wrap = null, arrastou = false, tNitido = 0;
+  const ZMAX = 4;
+  function ajustar(soEsticar) {
+    if (!tam || !wrap) return;
+    wrap.style.width = tam.w + 'px'; wrap.style.height = tam.h + 'px';
+    cv.style.width = Math.round(tam.w * zoom) + 'px'; cv.style.height = Math.round(tam.h * zoom) + 'px';
+    box.querySelector('.bm-zm').disabled = zoom <= 1.001; box.querySelector('.bm-zp').disabled = zoom >= ZMAX - 0.001;
+    if (soEsticar) { clearTimeout(tNitido); tNitido = setTimeout(() => ajustar(), 220); return; }
+    const W = tam.w * zoom * (zoom > 1.4 ? Math.min(tam.rf, 1.25) : tam.rf), lim = Math.min(1, 3000 / W, 3000 / (W * tam.h / tam.w));   // ampliado já fica grande: menos pixels por ponto (o mapa é redesenhado a cada quadro)
+    cv.width = Math.round(W * lim); cv.height = Math.round(cv.width * tam.h / tam.w); draw(true);
+  }
+  const escala = () => { const r = rectReal(wrap); return { r, k: r.width / (wrap.clientWidth || 1) }; };   // pixels de tela por pixel do mapa (a barra pode estar com zoom)
+  function zoomEm(novo, cx, cy, soEsticar) {
+    novo = Math.max(1, Math.min(ZMAX, novo)); if (Math.abs(novo - zoom) < 1e-3) return;
+    const { r, k } = escala(), ox = (cx - r.left) / k, oy = (cy - r.top) / k, px = (wrap.scrollLeft + ox) / zoom, py = (wrap.scrollTop + oy) / zoom;
+    zoom = novo; ajustar(soEsticar); wrap.scrollLeft = px * zoom - ox; wrap.scrollTop = py * zoom - oy;   // o ponto debaixo dos dedos fica parado
+  }
+  function zoomBotao(f) { const { r } = escala(); zoomEm(zoom * f, r.left + r.width / 2, r.top + r.height / 2); }
+  function prepararZoom() {
+    wrap = box.querySelector('.bm-cv'); const pts = new Map(); let ini = null, pin = null;
+    const recomeca = () => { const [a] = [...pts.values()]; ini = a ? { x: a.x, y: a.y, sl: wrap.scrollLeft, st: wrap.scrollTop } : null; };
+    wrap.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) { arrastou = false; recomeca(); }
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pin = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: zoom }; arrastou = true; } });
+    wrap.addEventListener('pointermove', e => { const q = pts.get(e.pointerId); if (!q) return; q.x = e.clientX; q.y = e.clientY;
+      if (pts.size >= 2 && pin) { const [a, b] = [...pts.values()]; zoomEm(pin.z * Math.hypot(a.x - b.x, a.y - b.y) / pin.d, (a.x + b.x) / 2, (a.y + b.y) / 2, true); return; }
+      if (ini && pts.size === 1) { const dx = q.x - ini.x, dy = q.y - ini.y; if (Math.hypot(dx, dy) > 7) arrastou = true;
+        if (arrastou && zoom > 1) { const { k } = escala(); wrap.scrollLeft = ini.sl - dx / k; wrap.scrollTop = ini.st - dy / k; } } });
+    const solta = e => { if (!pts.delete(e.pointerId)) return; if (pts.size < 2) pin = null; recomeca(); };
+    wrap.addEventListener('pointerup', solta); wrap.addEventListener('pointercancel', solta); wrap.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') solta(e); });
+    wrap.addEventListener('wheel', e => { e.preventDefault(); zoomEm(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0025)), e.clientX, e.clientY, true); }, { passive: false });
+  }
   function showMundo() {
     build(); view = 'mundo';
     box.querySelector('.bm-back').style.display = 'none';
     box.querySelector('.bm-n').textContent = '🌍 Mapa do Mundo';
     box.querySelector('.bm-list').style.display = 'none';
-    box.querySelector('.bm-leg').innerHTML = '<span>👆 Toque num lugar para abrir o mapa dele ampliado e escolher para onde ir · 🚪 passagens · 🧭 Guias de Viagem levam entre cidades</span>';
+    box.querySelector('.bm-leg').innerHTML = '<span>👆 Toque num lugar para abrir o mapa dele ampliado e escolher para onde ir · 🤏 pinça ou ➕ amplia, arraste para mover · 🚪 passagens · 🧭 Guias de Viagem levam entre cidades</span>';
     const r = Math.min((innerWidth - 40) / 16, (innerHeight - 110) / 9);
-    cv.width = Math.min(2400, Math.round(16 * r * (devicePixelRatio > 1 ? 2 : 1))); cv.height = Math.round(cv.width * 9 / 16);
-    cv.style.width = Math.round(16 * r) + 'px'; cv.style.height = Math.round(9 * r) + 'px'; cv.style.margin = '0 auto';
-    box.classList.remove('hidden'); open = true; draw();
+    tam = { w: Math.round(16 * r), h: Math.round(9 * r), rf: devicePixelRatio > 1 ? 2 : 1, max: 2400 }; zoom = 1;
+    wrap.style.margin = '0 auto';
+    box.classList.remove('hidden'); open = true; ajustar();
   }
   let papel = null, fundoCv = null, fundoChave = '';
   function pergaminho(W, H) {
@@ -3185,8 +3230,10 @@ const BigMap = (() => {
       g.fillStyle = '#e8dcc0'; g.fillRect(cx - w / 2, cy - w * 0.7, w, w * 0.7); g.strokeStyle = '#3a2410'; g.lineWidth = 1; g.strokeRect(cx - w / 2, cy - w * 0.7, w, w * 0.7);
       g.fillStyle = ['#a85a44', '#8a4a3a', '#b06a48'][k]; g.beginPath(); g.moveTo(cx - w * 0.65, cy - w * 0.68); g.lineTo(cx, cy - w * 1.25); g.lineTo(cx + w * 0.65, cy - w * 0.68); g.closePath(); g.fill(); g.stroke(); }
   }
-  function draw() {
+  let ultDraw = 0;
+  function draw(forca) {
     if (!open) return;
+    const agora = performance.now(); if (!forca && zoom > 1 && agora - ultDraw < 150) return; ultDraw = agora;   // ampliado: redesenha só ~7 vezes por segundo (é só o "VOCÊ" piscando)
     if (view === 'mundo') return drawMundo();
     const A = area(), k = cv.width / A.w, X = x => (x - A.x0) * k, Z = z => (z - A.z0) * k, u = view ? 3 : 1;
     const M = vmMap(), B = M.base || base; g.imageSmoothingEnabled = true;
@@ -3233,7 +3280,7 @@ const BigMap = (() => {
     g.fillStyle = '#fff'; g.strokeStyle = '#ff4fa3'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -5); g.lineTo(3.4, 3.4); g.lineTo(-3.4, 3.4); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
   // prepara o mapa do mundo em segundo plano, um pouco depois que o jogo abre (assim ele abre na hora)
-  setTimeout(function pre() { if (typeof running === 'undefined' || !running) return setTimeout(pre, 3000); if (!fundoMundo) try { fundoMundo = desenharFundo(1600, 900); } catch (e) { } }, 12000);
+  setTimeout(function pre() { if (typeof running === 'undefined' || !running) return setTimeout(pre, 3000); if (!fundoMundo) try { fundoMundo = desenharFundo(1600, 900, true); } catch (e) { } }, 12000);
   return { rota, show: () => show('mundo'), regiao: () => show(null, null), hide, draw, fundo: (W, H) => desenharFundo(W, H), get open() { return open; } };
 })();
 function entradaDe(t) {

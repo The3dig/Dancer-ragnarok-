@@ -537,6 +537,11 @@ body.touch #kvx { font-size: 10px; }
 
 #bigmap .bm-back { font: 800 12px Nunito, sans-serif; padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(242,200,106,.6); background: rgba(242,200,106,.12); color: #f7e2a8; }
 #bigmap .bm-n { flex: 1; text-align: center; }
+#bigmap .bm-cv { position: relative; overflow: hidden; touch-action: none; border-radius: 6px; flex-shrink: 0; }
+#bigmap .bm-cv canvas { max-width: none; }
+#bigmap .bm-zoom { display: flex; gap: 6px; margin-right: 8px; }
+#bigmap .bm-zoom button { font-size: 15px; width: 40px; height: 30px; border-radius: 8px; border: 1px solid rgba(242,200,106,.6); background: rgba(242,200,106,.12); color: #f7e2a8; cursor: pointer; }
+#bigmap .bm-zoom button:disabled { opacity: .35; }
 #bigmap .bm-body { display: flex; gap: 8px; align-items: flex-start; }
 #bigmap canvas { cursor: crosshair; }
 #bigmap .bm-list { width: min(220px, 30vw); max-height: calc(100vh - 110px); overflow-y: auto; font: 700 12px Nunito, sans-serif; color: #e8e0cc; }
