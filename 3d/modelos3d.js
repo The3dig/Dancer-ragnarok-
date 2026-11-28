@@ -659,7 +659,10 @@ const Modelos3D = (() => {
       const mv = m.moving, sw = m.swing || 0, ry = r.g.rotation.y, sy = Math.sin(ry), cy = Math.cos(ry);
       fase += dt * (mv ? (o.cobra ? 7 : 5) : 1.2);
       const gx = r.g.position.x, gz = r.g.position.z, gy = r.g.position.y, ks = r.g.scale.y || 1;   // o bicho pode estar maior (variação de tamanho): converte para o tamanho dele
-      const chao = (lx, lz) => { const wx = gx + (lx * cy + lz * sy) * ks, wz = gz + (-lx * sy + lz * cy) * ks; return ((typeof groundY === 'function' ? groundY(wx, wz) : gy) - gy) / ks; };   // altura do chão sob cada gomo
+      const chao1 = (lx, lz) => { const wx = gx + (lx * cy + lz * sy) * ks, wz = gz + (-lx * sy + lz * cy) * ks; let h = typeof groundY === 'function' ? groundY(wx, wz) : gy;
+        if (o.nadadeira && typeof inPraia === 'function' && inPraia(wx, wz)) h = Math.max(h, MAR_Y - G0 * ks * 0.45);   // no mar a Serpente nada na superfície (antes ia para o fundo, debaixo da água)
+        return (h - gy) / ks; };
+      const chao = (lx, lz, rr) => Math.max(chao1(lx, lz), chao1(lx, lz + rr), chao1(lx, lz - rr));   // o ponto mais alto debaixo do gomo: no morro ele não entra na terra
       const amp = o.cobra ? (mv ? 0.32 : 0.12) * comp / 3 : 0.04, onda = o.cobra ? 0.55 : 0.7;
       // bote: a cabeça avança e (cobra) se ergue
       const bote = Math.sin(Math.min(1, sw) * Math.PI), ergue = o.cobra ? bote * G0 * 2.2 : bote * G0 * 0.8;
@@ -667,8 +670,9 @@ const Modelos3D = (() => {
       for (let i = 0; i < n; i++) {
         const t2 = i / n, z = -i * esp + bote * esp * 3 * (1 - t2), x = Math.sin(fase - i * onda) * amp * (o.cobra ? (0.3 + t2) : 1);
         const R1 = raio(i), sanfona = o.cobra ? 0 : Math.max(0, Math.sin(fase * 1.6 - i * 0.9)) * (mv ? G0 * 0.55 : G0 * 0.12);
-        let y = chao(x, z) + R1 * (o.cobra ? 0.7 : 0.85) + sanfona + (i < 4 ? ergue * (1 - i / 4) : 0);
-        if (i > 0) y = Math.max(yAnt - esp * 0.6, Math.min(yAnt + esp * 0.6, y)); yAnt = y;   // num barranco o corpo continua ligado (antes os gomos se soltavam)
+        const piso = chao(x, z, R1 * 0.9) + R1 * (o.cobra ? 0.7 : 0.85);
+        let y = piso + sanfona + (i < 4 ? ergue * (1 - i / 4) : 0);
+        if (i > 0) y = Math.min(yAnt + esp * 0.6, y); y = Math.max(y, piso); yAnt = y;   // num barranco o corpo fica ligado, mas NUNCA abaixo do chão (antes a trava deixava os gomos dentro do morro)
         const ang = Math.cos(fase - i * onda) * amp * 1.2;
         _p.set(x, y, z); _q.setFromEuler(_e.set(0, ang, 0)); _s.set(R1 * (o.cobra ? 1 : 1.12), R1 * (o.cobra ? 0.8 : 0.95), Math.max(R1 * (o.cobra ? 1.25 : 1), esp * 0.72)); corpo.setMatrixAt(i, _m4.compose(_p, _q, _s));
         _p.set(x, y + R1 * 0.12, z); _s.set(R1 * 0.82, R1 * 0.72, R1 * (o.cobra ? 1.15 : 0.9)); listra.setMatrixAt(i, _m4.compose(_p, _q, _s));

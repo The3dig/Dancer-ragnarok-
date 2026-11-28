@@ -2,7 +2,7 @@
 //  Praia de Cômodo — lugar tranquilo, criado para o jogo (não está no livro).
 //  Pedido do Rone: um amigo dele nasceu lá. Sem monstros: areia, mar,
 //  vila de pescadores, píer com pesca, barcos, palmeiras e um farol.
-//  Mapa a oeste (x < -250, z < -300). Passagem no oeste do Reino, perto
+//  Mapa a oeste (x < -250, z < -300). Passagem no Reino a leste de Solmira (antes no oeste), perto
 //  da Vila de Solmira; a viagem rápida também leva até aqui.
 // =====================================================================
 'use strict';
@@ -62,7 +62,7 @@ const Praia = (() => {
 
   // mar até o horizonte, com a espuma das ondas na beira
   const mar = new THREE.Mesh(new THREE.PlaneGeometry(900, 900).rotateX(-Math.PI / 2), waterMat.clone());
-  mar.material.color.setHex(0x2a7a9a); mar.material.opacity = 0.9; mar.position.set(B.x0 - 300, -0.35, B.z0 + B.h / 2); G.add(mar);
+  mar.material.color.setHex(0x2a7a9a); mar.material.opacity = 0.9; mar.position.set(B.x0 - 300, MAR_Y, B.z0 + B.h / 2); G.add(mar);
   const ESPUMA = ctex(64, 256, g => { const r = g.createLinearGradient(0, 0, 64, 0); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(0.55, 'rgba(255,255,255,.85)'); r.addColorStop(0.7, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 256); });
   const espumas = [];
   for (const k of [0, 1]) {                                                       // duas linhas de onda que vão e vêm
