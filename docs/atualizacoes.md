@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 28/11
 
+- **🎯 Itens de missão caem mais**: Os itens raros que uma **etapa aberta** das aventuras ainda pede agora **caem em dobro** enquanto faltarem (por exemplo Coral Rubro, Runa da Ordem, Cristal Puro e Lágrima Sombria). Também subiu a chance normal: **Coral Rubro** na Serpente das Ondas (1,2% → 3,5%), na Tartaruga Espinhosa (1% → 2,5%) e na Medusa (0,6% → 2%); **Runa da Ordem** na Larva Antiga (1% → 3%). A Coroa do Rei Caranguejo continua caindo sempre que ele morre (ele volta a cada 5 minutos).
 - **🐍 Cobras e larvas novas**: A **Serpente das Ondas**, a **Sombra Errante** e todas as **larvas** foram refeitas: agora o corpo é feito de **gomos que seguem a cabeça**, colados no chão (duna, morro, praia). As cobras **ondulam para os lados** e dão o bote erguendo a cabeça; as larvas andam **em sanfona**, com perninhas. E a **caça automática** agora funciona na **Praia de Cômodo** (antes dizia "na cidade não tem o que caçar" na praia inteira).
 
 ## 27/11

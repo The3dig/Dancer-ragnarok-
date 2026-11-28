@@ -340,5 +340,7 @@ const Desafios = (() => {
   function repor() { const s = S(); if (typeof Cos === 'undefined' || !Cos.dar) return; for (const d of TODOS) if (s.feito[d.id]) for (const [c, k] of d.da.v || []) if (!Cos.tem(c, k)) Cos.dar(c, k); }
   // dano no Kravenox: só conta para a última etapa do Nosferatur, depois que ela abre
   function danoKvx(v) { const s = S(); s.kvx = s.kvx || {}; for (const d of TODOS) if (d.pede.p && d.pede.p.kvx && !s.feito[d.id] && (!d.req || s.feito[d.req])) s.kvx[d.id] = (s.kvx[d.id] || ((d.id === 'n7' && s.kvxN) || 0)) + v; }
-  return { painel, abrirFoco, talk, mark, onKill, repor, danoKvx, amigos, amigosAviso, AMIGOS, MESTRES, S };
+  // 🎯 item raro que uma etapa aberta (destravada e não concluída) ainda pede: cai em dobro (pedido do Rone: "difícil cair esses itens")
+  function falta(id) { const s = S(); return TODOS.some(d => d.pede.i && d.pede.i[id] && !s.feito[d.id] && (!d.req || s.feito[d.req]) && (P.inv[id] || 0) < d.pede.i[id]); }
+  return { falta, painel, abrirFoco, talk, mark, onKill, repor, danoKvx, amigos, amigosAviso, AMIGOS, MESTRES, S };
 })();

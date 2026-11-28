@@ -219,7 +219,7 @@ const Vida = (() => {
     larvaPernalta: [['pele_larva', 0.3], ['seiva_branca', 0.08], ['erva_vermelha', 0.12], ['coracao_floresta', 0.006]],
     raizOssuda: [['casca', 0.35], ['membrana', 0.12], ['seiva_branca', 0.1], ['coracao_floresta', 0.012]],
     larvaCristal: [['cristal_puro', 0.03], ['erva_azul', 0.12], ['membrana', 0.15], ['fragmento_dourado', 0.006]],
-    larvaAntiga: [['escama', 0.25], ['placa_vazio', 0.12], ['seiva_branca', 0.1], ['runa_ordem', 0.01]],
+    larvaAntiga: [['escama', 0.25], ['placa_vazio', 0.12], ['seiva_branca', 0.1], ['runa_ordem', 0.03]],
     memoria: [['po_estelar', 0.03], ['erva_azul', 0.15], ['fragmento_dourado', 0.012]],
     guardiaoBranco: [['runa_ordem', 1], ['coracao_floresta', 0.5], ['fragmento_dourado', 0.4]],
     raizSuspensa: [['luz_suspensa', 0.1], ['casca', 0.3], ['cristal_tres', 0.005]],
@@ -238,9 +238,9 @@ const Vida = (() => {
     guardaOssos: [['placa_antiga', 0.2], ['flor_tumulo', 0.1], ['nucleo_ferro', 0.02]],
     primeiroGuardiao: [['cristal_memoria', 0.8], ['fragmento_dourado', 0.5], ['runa_ordem', 1]],
     caranguejo: [['agua_coco', 0.1]],                                              // os peixes e pérolas entram em praia.js
-    medusa: [['erva_azul', 0.15], ['coral', 0.006]],
-    tartaruga: [['agua_coco', 0.15], ['coral', 0.01]],
-    serpenteOnda: [['escama', 0.15], ['coral', 0.012]],
+    medusa: [['erva_azul', 0.15], ['coral', 0.02]],
+    tartaruga: [['agua_coco', 0.15], ['coral', 0.025]],
+    serpenteOnda: [['escama', 0.15], ['coral', 0.035]],
     reiCaranguejo: [['coral', 0.8]],
   };
   for (const [t, l] of Object.entries(MOB_LOOT)) if (MOBDEF[t]) for (const d of l) if (ITEMS[d[0]]) MOBDEF[t].drops.push(d);
