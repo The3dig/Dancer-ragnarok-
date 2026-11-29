@@ -458,6 +458,15 @@ const Catacumba = (() => {
       const anel = new THREE.Mesh(new THREE.RingGeometry(bur + 1.2, bur + 1.6, 40).rotateX(-Math.PI / 2), M.runa); anel.position.y = 0.04; dg.add(anel); dg.userData.anel = anel;
       vrd.push({ x: A.x + c.x, z: A.z + c.z, y: -2 });
     }
+    // ⚡ desempenho (revisão geral): o andar tinha uns 540 desenhos por quadro, um para cada sarcófago, braseiro, gaiola...
+    // As peças paradas viram um bloco só por material (fundir); o que se mexe fica separado
+    if (typeof fundir === 'function') {
+      const vivo = new THREE.Group(); vivo.position.copy(g.position); scene.add(vivo); g.updateMatrixWorld(true);
+      const mexe = []; g.traverse(o => { const u = o.userData; if (o !== g && (u.dança !== undefined || u.gira !== undefined || u.facho !== undefined || u.balanço !== undefined)) mexe.push(o); });
+      if (portaFinal && k === N - 1) mexe.push(portaFinal.esq.parent);
+      for (const o of mexe) if (!mexe.includes(o.parent)) vivo.attach(o);
+      fundir(g); g.add(vivo); vivo.position.set(0, 0, 0);
+    }
     G[k] = { g, chamas, brilhoM, tch, vrd };
     g.visible = false;
     return G[k];
