@@ -18,6 +18,9 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(RAIZ, '3d', 'arte')
 TAM = 128
 
+def _alfa(im, m):
+    al = Image.fromarray((m * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8)); im.putalpha(al); return im
+
 def fundo_para_alfa(im):
     im = im.convert('RGBA'); A = np.array(im).astype(int)
     a = A[..., 3]
@@ -28,6 +31,7 @@ def fundo_para_alfa(im):
     fundo = cores[np.argsort(-n)[:3]] + 6
     d = np.min([np.abs(rgb - c).sum(-1) for c in fundo], axis=0)
     m = np.clip((d - 14) / 22, 0, 1)                # perto da cor do fundo: transparente; longe: desenho (corte fino: item escuro não fura)
+    if os.environ.get('SEM_TAPAR'): return _alfa(im, m)   # ex.: colar com corrente (o vão de dentro é fundo de verdade)
     try:                                            # brilho branco dentro do desenho não é fundo: tapa os buracos de dentro
         from scipy import ndimage as nd
         cheio = nd.binary_fill_holes(nd.binary_closing(m > 0.5, iterations=2)); m = np.maximum(m, cheio.astype(float))
