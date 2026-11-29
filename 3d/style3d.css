@@ -1194,3 +1194,13 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 .lj-c.tranca { filter: grayscale(.4) brightness(.75); }
 .lj-c em { position: absolute; right: -3px; bottom: -4px; font-size: 12px; font-style: normal; }
 @keyframes ljPisca { 50% { transform: scale(1.08); } }
+
+/* 📦 baú (pedido da Lady Ingrid): com um item escolhido, a caixa dele e os botões ficavam POR CIMA da grade.
+   Agora a grade usa só o espaço que sobra na janela e rola dentro dele; a caixa e os botões ficam embaixo, sem encavalar. */
+#bauwin { overflow: hidden; }
+#bauwin .wt, #bauwin .itabs, #bauwin .idet, #bauwin .ibtn, #bauwin .foot, #bauwin .bau-n { flex: none; }
+#bauwin .bau-b { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+#bauwin .bau-c { display: flex; flex-direction: column; min-height: 0; }
+#bauwin .bau-c .igrid { flex: 1 1 auto; min-height: 48px; max-height: none; overflow-y: auto; }
+#bauwin .idet { max-height: 40%; overflow-y: auto; }
+#bauwin .bau-det small { display: inline; }

@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 30/11
+
+- **👥 Catacumbas em grupo, mais difíceis e 🎁 código**: **Catacumbas divididas:** agora todos que estão no mesmo andar veem e batem nos **mesmos monstros**; o servidor soma o dano de todos e o XP é dividido pela parte de cada um. E o **drop é repartido no sorteio**: cada item que cai vai para um dos que bateram no bicho, qualquer um, não importa quem deu mais dano (de 40 triângulos com 2 jogadores, cada um leva mais ou menos metade, na sorte). Bom para caçar e upar juntos (e o Rei é para grupo mesmo). **Mais difícil:** o 1º andar agora é **×4** em vida e dano (1,4 milhão de vida num bicho comum) e cada andar soma mais 1× (10º andar ×13). **🎁 Presente:** na 💎 Loja → "Usar um código de presente", o código **AMIGOSFH** dá **400 💎**, o suficiente para ativar o **Passe Premium** deste mês (agora também dá para ativar com Diamantes). E o **baú da casa** não encavala mais: com um item escolhido, a caixa dele e os botões ficam embaixo da grade.
+
 ## 29/11
 
 - **💎 Loja: Passe Mensal e Skins**: Botão novo **💎** lá em cima. **🎟️ Passe Mensal:** 30 níveis por mês, ganhando pontos ao caçar (2 por bicho, 10 alfa, 25 mini, 60 chefe) e 250 por entrar no jogo no dia. A trilha **grátis** dá coroas, poções, fragmentos e até 💎 Diamantes; a trilha **Premium** (paga) dá prêmios maiores, triângulos, Fragmentos Dourados, 25% mais pontos e, no nível 30, uma **skin exclusiva do mês**. **🎨 Skins:** mudam a cor do personagem inteiro (todos veem), com contorno brilhante; as épicas e lendárias têm aura, rastro e até asas de fogo (Fênix). Dá para **provar por 20 segundos** antes. São só aparência: nenhuma dá força. Os 💎 Diamantes são comprados pela **Google Play**, no app Android.
