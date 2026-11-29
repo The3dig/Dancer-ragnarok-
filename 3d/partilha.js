@@ -94,6 +94,8 @@ const Partilha = (() => {
       const longe = Math.hypot(mb.x - P.x, mb.z - P.z) > 35; if (longe && typeof mudo !== 'undefined') mudo++;   // luta longe de você: sem som
       try {
       if (m.by === me()) killMob(mb, { parte: Math.max(parte, 0.5) });       // último golpe: itens, coroas e pelo menos metade do XP
+      // 💀 Catacumbas (pedido do Rone): todo mundo que bateu leva o drop inteiro (sorteado no próprio jogo), mesmo quem deu menos dano; o XP continua pela parte do dano
+      else if (mb.cata && ((m.dano || {})[me()] || 0) > 0) killMob(mb, { parte: Math.max(parte, 0.1) });
       else if (grupo) killMob(mb, { ajuda: gq.parte, grupo: true, n: gq.n, w: gq.w });   // companheiro de grupo perto: a parte dele do XP e conta nas missões
       else if (gq && gq.leech) killMob(mb, { leech: true, lvK: gq.lvK, de: (Net.peers().find(r => r.peer === m.by) || {}).n });   // 🍼 carona: companheiro bem mais forte matou perto
       else if (parte > 0.02) killMob(mb, { ajuda: parte });
