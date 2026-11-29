@@ -10,6 +10,7 @@ const ARTE_ICONES = [
   'gosma', 'pele_larva', 'nucleo_lumen', 'po_eco', 'asa_eco', 'olho_eco', 'raiz', 'casca', 'muda', 'cristal', 'areia_rubra', 'carapaca', 'cristal_puro', 'fio', 'veu', 'lagrima',   // folha 02_materiais_iniciais
   'presa', 'lasca', 'escama', 'nucleo_ferro', 'essencia', 'estilhaco', 'po_estelar', 'garra', 'concha_rara', 'placa_vazio', 'olho_vazio', 'tentaculo', 'coral', 'fibra', 'seiva', 'espinho_negro',   // folha 03_materiais_medios
   'cinza', 'brasa', 'sino', 'casco', 'pele_cinza', 'ovo_cinza', 'escama_mar', 'perola', 'brasao', 'aco_valdora', 'coroa_caranguejo', 'lamina_carrasco', 'membrana', 'coracao_floresta', 'osso_raiz', 'cristal_carne',   // folha 04_materiais_valdora_praia
+  'fragmento_dourado', 'placa_antiga', 'runa_ordem', 'lembranca', 'unha_palida', 'cristal_memoria', 'eco_voz', 'veu_branco', 'sombra_densa', 'osso_ponte', 'raiz_suspensa', 'cristal_tres', 'lasca_cajado', 'estilhaco_vivo', 'eco_cidade', 'placa_submersa',   // folha 05_materiais_memorias
   // </ids>
 ];
 function aplicarArteIcones() {
