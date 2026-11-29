@@ -308,8 +308,8 @@ const Avisos = (() => {
   function mostrarFaixa(v) {
     v = v.replace('versão ', '');
     if (typeof Anuncio !== 'undefined' && typeof running !== 'undefined' && running) {
-      Anuncio.mostrar({ ic: '✨', cor: 'ouro', tag: 'VERSÃO NOVA', titulo: 'Saiu uma atualização do jogo', sub: 'Atualize quando quiser: o ícone 🔄 fica piscando ao lado do mapa.', botao: '🔄 Atualizar', acao: () => pedir(v), seg: 8, som: 'level' });
-      setTimeout(() => icone(v), 8500); return;                         // o anúncio sobe e o ícone aparece ao lado do mapa
+      Anuncio.mostrar({ ic: '✨', cor: 'ouro', tag: 'VERSÃO NOVA', titulo: 'Saiu uma atualização do jogo', sub: 'Atualize quando quiser: o ícone 🔄 fica piscando ao lado do mapa.', botao: '🔄 Atualizar', acao: () => pedir(v), seg: 3, som: 'level' });
+      setTimeout(() => icone(v), 3500);   /* 3 s na tela (pedido do Rone: 8 s era muito) */ return;                         // o anúncio sobe e o ícone aparece ao lado do mapa
     }
     // ainda na tela de entrada: aí pode atualizar direto (não perde nada)
     const f = document.createElement('div'); f.id = 'versao-nova';
