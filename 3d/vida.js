@@ -965,7 +965,14 @@ const Vida = (() => {
     return P.equip[I.slot] || null;
   }
   function ganho(id) { const cur = rival(id), sd = setDelta(id, cur), sv = o => { let v = 0; for (const k in o) v += o[k] * (W[k] || 0); return v; }; return score(id) + sv(sd.depois) - score(cur) - sv(sd.antes); }
-  const better = id => ITEMS[id] && ITEMS[id].kind === 'equip' && ganho(id) > 0.01;   // já conta o bônus de conjunto
+  const better = id => ITEMS[id] && ITEMS[id].kind === 'equip' && podeUsar(id) && ganho(id) > 0.01;
+  // 💀 peças das Catacumbas (catacumbas.js): cada uma é de UMA classe e só serve com a 4ª classe
+  function podeUsar(id, avisar) {
+    const I = ITEMS[id]; if (!I) return false;
+    if (I.cls && I.cls !== P.cls) { if (avisar) { log(`🚫 <b>${I.name}</b> é só para ${typeof className === 'function' ? className(I.cls, P.gender) : I.cls}.`, 'bad'); Audio8.sfx('miss'); } return false; }
+    if (I.tierMin && (P.tier || 0) < I.tierMin) { if (avisar) { log(`🚫 <b>${I.name}</b> só pode ser usada por quem tem a <b>${I.tierMin + 1}ª classe</b>.`, 'bad'); Audio8.sfx('miss'); } return false; }
+    return true;
+  }   // já conta o bônus de conjunto
   // bônus de conjunto antes e depois da troca (pedido do Rone: tirar uma peça da Irmandade Eterna perde o bônus de 8 peças,
   // e a comparação de peça com peça não mostrava isso)
   function setTot(sc) { const o = {}; for (const st in sc) { const B = setBonus(st, sc[st]); if (B) for (const k in B) o[k] = (o[k] || 0) + B[k]; } return o; }
@@ -1064,6 +1071,7 @@ const Vida = (() => {
     }
     if (a === 'tab') { tab = v; sel = null; }
     if (a === 'eq') sel = 'eq:' + v;
+    if (a === 'equip' && !podeUsar(v, true)) { renderInv(); return; }
     if (a === 'equip') { let sl = ITEMS[v].slot; P.equip = P.equip || {}; if (sl === 'anel') sl = !P.equip.anel1 ? 'anel1' : !P.equip.anel2 ? 'anel2' : 'anel1'; if (P.equip[sl]) add(P.equip[sl], 1); add(v, -1); P.equip[sl] = v; Audio8.sfx('buff'); log(`Equipou <b>${it(v).name}</b>.`, 'item'); sel = 'eq:' + sl; }
     if (a === 'unequip') { const id = P.equip[v]; if (id) { add(id, 1); P.equip[v] = null; log(`Tirou <b>${it(id).name}</b>.`, 'sys'); } }
     if (a === 'use') { use(v); if (!P.inv[v]) sel = null; }
@@ -1509,5 +1517,5 @@ const Vida = (() => {
     opts.push({ label: 'Cancelar' });
     dialog('🎒 Mostrar um item no chat', 'Escolha o item: ele aparece na mensagem e quem tocar no nome vê a ficha completa.', opts);
   }
-  return { cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
+  return { SETS, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
 })();

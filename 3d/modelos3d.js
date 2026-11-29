@@ -284,6 +284,15 @@ const Modelos3D = (() => {
     damaSemOlhos: () => makeDama({ c1: 0x3a3440 }),
     sombraVale: () => makeAlto({ c1: 0x14101a, eye: 0xff3030 }),
     guardaOssos: () => makeEsqueleto({ c1: 0xe0d6be, eye: 0x9affd8 }),
+    // 💀 Catacumbas do Ossário (catacumbas.js, criadas para o jogo, não estão no livro)
+    cataOssudo: () => makeEsqueleto({ c1: 0xcfc2a2, eye: 0xff4a30 }),
+    cataEspectro: () => makeNevoa({ c1: 0x6a8a82, eye: 0x7dff9a }),
+    cataVerme: () => makeLarva({ c1: 0xcfc2a2, c2: 0x8a7a5a, core: 0xff5030, long: true }),
+    cataCavaleiro: () => makeSentinel({ c1: 0x5a5448, c2: 0x2a2620, eye: 0x7dff6a }),     // (o desenho vem do CAV; aqui só marca que tem 3D)
+    cataCarrasco: () => makeSentinel({ c1: 0x2a2420, c2: 0x141010, eye: 0xff3020 }),
+    cataSacerdote: () => makeSentinel({ c1: 0x4a3a5a, c2: 0x201828, eye: 0x9affd0 }),
+    cataGuardiao: () => makeSentinel({ c1: 0xc8bc9a, c2: 0x5a5040, eye: 0xffd040 }),
+    cataRei: () => makeSentinel({ c1: 0x1a1816, c2: 0x0a0a0a, eye: 0x7dff6a }),
     primeiroGuardiao: () => {                                               // armadura branca, cajado e olhos dourados (livro I, cap. 8)
       const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner);
       const S = makeSentinel({ c1: 0xf4f4f8, c2: 0xc8c8d4, eye: 0xffd040 }); S.g.scale.setScalar(2.2); inner.add(S.g);
@@ -437,6 +446,12 @@ const Modelos3D = (() => {
     guardiaoBranco: { c1: 0xdcdce4, c2: 0xa4a4b2, eye: 0x7ad8ff, trim: 0x7ad8ff, semRosto: true, arma: 'lanca', capa: 0xe8e8f0, larg: 1.1 },
     guardiaoBrancoRio: { c1: 0xf4f4fa, c2: 0xc0c4d0, eye: 0x9af0ff, trim: 0xffe9a8, semRosto: true, arma: 'lanca', capa: 0xf0ece0, larg: 1.1 },
     primeiroGuardiao: { c1: 0xf4f4f8, c2: 0xc8c8d4, eye: 0xffd040, trim: 0xffd040, arma: 'cajado', capa: 0xc89a30, crista: 0xffd040, larg: 1.1 },
+    // 💀 Catacumbas do Ossário (catacumbas.js): armaduras de osso e ferro velho, olhos de fogo-fátuo
+    cataCavaleiro: { c1: 0x6a6252, c2: 0x2e2a22, eye: 0x7dff6a, trim: 0xb8a878, arma: 'montante', capa: 0x1c1c16, crista: 0x3a3a30, larg: 1.1 },
+    cataCarrasco: { c1: 0x2e2622, c2: 0x141010, eye: 0xff3020, semRosto: true, arma: 'machado', grande: true, larg: 1.25, chifres: true, capa: 0x3a0808 },
+    cataSacerdote: { c1: 0x4a3a5a, c2: 0x201828, eye: 0x9affd0, trim: 0x9affd0, semRosto: true, arma: 'cajado', capa: 0x2a1a3a },
+    cataGuardiao: { c1: 0xcfc2a2, c2: 0x5a5040, eye: 0xffd040, trim: 0xffd040, arma: 'alabarda', grande: true, larg: 1.3, capa: 0x4a1010, espinhos: true },
+    cataRei: { c1: 0x22201c, c2: 0x0c0b0a, eye: 0x7dff6a, trim: 0xffd040, arma: 'montante', grande: true, larg: 1.45, chifres: true, capa: 0x0a3a1a, crista: 0xffd040 },
   };
   const ALTURA_CAV = 1.95;                                                  // topo do elmo no molde
   function bakeCav(t) {
@@ -626,6 +641,7 @@ const Modelos3D = (() => {
     larvaCristal: { n: 9, c1: 0x2c2638, c2: 0x544468, core: 0xd070ff, comp: 1.9, gros: 0.3, patas: true, cristal: true },
     larvaAntiga: { n: 10, c1: 0x4a4238, c2: 0x9a907e, core: 0xffd070, comp: 2.0, gros: 0.32, patas: true, armadura: true },
     larvaAbismo: { n: 10, c1: 0x1a1030, c2: 0x3a2060, core: 0xb070ff, comp: 2.0, gros: 0.32, patas: true, cristal: true },
+    cataVerme: { n: 13, c1: 0xcfc2a2, c2: 0x8a7a5a, core: 0xff5030, comp: 2.8, gros: 0.36, patas: true, armadura: true },   // 💀 Verme de Ossos (catacumbas.js)
   };
   // 💾 formas e cores COMPARTILHADAS entre todas as cobras e larvas (antes cada bicho criava as suas e, como nada era apagado
   // quando ele morria, a memória de vídeo do iPhone enchia caçando no AUTO até a imagem travar)
