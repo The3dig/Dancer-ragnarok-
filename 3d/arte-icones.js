@@ -7,6 +7,7 @@
 const ARTE_ICONES = [
   // <ids>
   'red', 'red_m', 'red_g', 'red_x', 'blue', 'blue_m', 'blue_g', 'blue_x', 'seiva_branca', 'luz_suspensa', 'flor_tumulo', 'agua_coco', 'maca', 'mel', 'pena_fenix', 'asa_borboleta',   // folha 01_pocoes_comidas
+  'gosma', 'pele_larva', 'nucleo_lumen', 'po_eco', 'asa_eco', 'olho_eco', 'raiz', 'casca', 'muda', 'cristal', 'areia_rubra', 'carapaca', 'cristal_puro', 'fio', 'veu', 'lagrima',   // folha 02_materiais_iniciais
   // </ids>
 ];
 function aplicarArteIcones() {

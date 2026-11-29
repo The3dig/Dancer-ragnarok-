@@ -21,15 +21,13 @@ TAM = 128
 def fundo_para_alfa(im):
     im = im.convert('RGBA'); A = np.array(im).astype(int)
     a = A[..., 3]
-    if (a < 20).mean() > 0.15:                      # já veio transparente
-        return im
     rgb = A[..., :3]
     # cores do fundo: amostras das bordas (cobre fundo liso e xadrez de duas cores)
-    borda = np.concatenate([rgb[:6].reshape(-1, 3), rgb[-6:].reshape(-1, 3), rgb[:, :6].reshape(-1, 3), rgb[:, -6:].reshape(-1, 3)])
+    borda = np.concatenate([rgb[:8].reshape(-1, 3), rgb[-8:].reshape(-1, 3), rgb[:, :8].reshape(-1, 3), rgb[:, -8:].reshape(-1, 3)])
     q = (borda // 12) * 12; cores, n = np.unique(q, axis=0, return_counts=True)
     fundo = cores[np.argsort(-n)[:3]] + 6
     d = np.min([np.abs(rgb - c).sum(-1) for c in fundo], axis=0)
-    m = np.clip((d - 30) / 40, 0, 1)                # perto da cor do fundo: transparente; longe: desenho
+    m = np.clip((d - 14) / 22, 0, 1)                # perto da cor do fundo: transparente; longe: desenho (corte fino: item escuro não fura)
     try:                                            # brilho branco dentro do desenho não é fundo: tapa os buracos de dentro
         from scipy import ndimage as nd
         cheio = nd.binary_fill_holes(nd.binary_closing(m > 0.5, iterations=2)); m = np.maximum(m, cheio.astype(float))
@@ -41,17 +39,21 @@ def recortar(folha, nome, ids, lin=4, col=4):
     os.makedirs(os.path.join(ART, 'icones'), exist_ok=True); os.makedirs(os.path.join(ART, 'originais'), exist_ok=True)
     orig = os.path.join(ART, 'originais', f'icones_{nome}' + os.path.splitext(folha)[1].lower())
     if not os.path.exists(orig): shutil.copy(folha, orig)
-    im = fundo_para_alfa(Image.open(folha)); W, H = im.size
-    al = np.array(im.getchannel('A'))
+    bruto = Image.open(folha).convert('RGBA'); W, H = bruto.size
+    ja_transp = (np.array(bruto.getchannel('A')) < 20).mean() > 0.15
     prova = Image.new('RGBA', (col * (TAM + 8), lin * (TAM + 8)), (34, 26, 50, 255)); feitos = []
     for k, id in enumerate(ids):
         if id == '-' or k >= lin * col: continue
         r, c = divmod(k, col)
         x0, x1, y0, y1 = int(c * W / col), int((c + 1) * W / col), int(r * H / lin), int((r + 1) * H / lin)
-        sub = al[y0:y1, x0:x1]; ys, xs = np.where(sub > 40)
+        # cada quadro limpa o próprio fundo (folhas com quadradinhos de outra cor atrás de cada item)
+        ix, iy = int((x1 - x0) * 0.04), int((y1 - y0) * 0.04); x0, x1, y0, y1 = x0 + ix, x1 - ix, y0 + iy, y1 - iy
+        cel = bruto.crop((x0, y0, x1, y1)); cel = cel if ja_transp else fundo_para_alfa(cel)
+        im = Image.new('RGBA', (W, H), (0, 0, 0, 0)); im.alpha_composite(cel, (x0, y0))
+        sub = np.array(cel.getchannel('A')); ys, xs = np.where(sub > 150)   # enquadra pela parte firme (manchinhas do fundo não contam)
         if not len(xs): print('⚠️ quadro vazio:', k + 1, id); continue
         bx0, bx1, by0, by1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
-        lado = int(max(bx1 - bx0, by1 - by0) * 1.08); cx, cy = (bx0 + bx1) // 2 + x0, (by0 + by1) // 2 + y0
+        lado = int(max(bx1 - bx0, by1 - by0) * 1.14); cx, cy = (bx0 + bx1) // 2 + x0, (by0 + by1) // 2 + y0
         q = Image.new('RGBA', (lado, lado), (0, 0, 0, 0))
         q.alpha_composite(im.crop((max(x0, cx - lado // 2), max(y0, cy - lado // 2), min(x1, cx + lado // 2), min(y1, cy + lado // 2))),
                           (max(0, x0 - (cx - lado // 2)), max(0, y0 - (cy - lado // 2))))
