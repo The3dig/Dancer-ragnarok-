@@ -181,9 +181,14 @@ const Loja = (() => {
       { label: 'Fechar' }]);
   }
   function telaDiam() {
-    dialog('💎 Diamantes', `${cab()}Diamantes compram <b>skins</b> e são vendidos pela <b>Google Play</b>.`, [
-      ...Object.entries(PRODUTOS).filter(([, p]) => p.d).map(([sku, p]) => ({ label: `${p.ic} ${p.n} — ${p.preco}`, fn: () => { comprar(sku); return true; } })),
+    // 🖼️ cartões com a arte do Rone (baú de diamantes; o de 100 e o de 500 são recortes dos diamantes da frente do baú)
+    const base = window.GAME_BASE || '', bonus = { diamantes_500: 50, diamantes_1200: 200 };
+    const cards = Object.entries(PRODUTOS).filter(([, p]) => p.d).map(([sku, p], i) => `<button class="lj-pac${i === 2 ? ' top' : ''}" data-sku="${sku}">
+      ${bonus[sku] ? `<em>+${bonus[sku]} de bônus</em>` : ''}<img src="${base}arte/${sku.replace('diamantes_', 'diam_')}.webp" alt="">
+      <b>${fmt(p.d - (bonus[sku] || 0))}</b><span>💎 Diamantes</span><i>${p.preco}</i></button>`).join('');
+    dialog('💎 Diamantes', `${cab()}<div class="lj-pacs">${cards}</div><small>Diamantes compram <b>skins</b>, o <b>Passe Premium</b> e a <b>🌙 Caça offline</b>. São vendidos pela <b>Google Play</b>.</small>`, [
       { label: '← Voltar', fn: () => { abrir(); return true; } }]);
+    setTimeout(() => document.querySelectorAll('.lj-pac').forEach(b => b.onclick = () => { Audio8.sfx('click'); comprar(b.dataset.sku); }), 0);
   }
   function telaPasse() {
     const p = passe(), n = nivel(), sk = skinDoMes(), fim = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1), dias = Math.ceil((fim - Date.now()) / 864e5);
