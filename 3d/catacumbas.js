@@ -7,8 +7,9 @@
 //    (ossos, lamentações, sarcófagos, carrascos, alagado, cristal, raízes,
 //    gelo, forja e o trono), pedra com relevo, tochas de verdade, poeira e
 //    brasas no ar, fachos de luz, correntes, gaiolas e esqueletos;
-//  - monstros do nível 110 ao 140: no 1º andar os comuns têm 350 mil de vida,
-//    e a cada andar vida E dano multiplicam (2º ×2, 3º ×3... 10º ×10);
+//  - monstros do nível 110 ao 140: base de 350 mil de vida; o 1º andar já é ×4
+//    (vida E dano) e cada andar soma mais 1× (2º ×5 ... 10º ×13) — pedido do Rone (30/11)
+//    depois que o Ludi passou o 1º andar com facilidade;
 //  - no 10º andar, depois do Rei, a PORTA FINAL: os agradecimentos (o fim do
 //    jogo), com os nomes dos amigos subindo na tela. Depois o jogo continua.
 //  - drop especial: 🔺 Triângulo Vermelho, 🟩 Verde e 🟨 Amarelo, para juntar
@@ -493,7 +494,8 @@ const Catacumba = (() => {
   function luzesApagar() { particulasEsconder(); if (!luzes) return; for (const l of [...luzes.q, ...luzes.v]) { l.intensity = 0; l.userData.s = null; } }
 
   // ---------------------------------------------------------------- monstros
-  // 💀 dificuldade (pedido do Rone): no 1º andar os comuns têm 350 mil de vida; a cada andar vida E dano multiplicam (2º ×2 ... 10º ×10)
+  // 💀 dificuldade (pedido do Rone, 30/11): base de 350 mil; o 1º andar é ×4 em vida e dano e cada andar soma +1× (10º = ×13)
+  const MULT = k => k + 4;
   const VIDA1 = 350000, DANO1 = 900;
   const TIPOS = {
     cataOssudo: { name: 'Esqueleto do Ossário', v: 1, d: 1, def: 220, speed: 3.0, aggro: 15 },
@@ -510,7 +512,7 @@ const Catacumba = (() => {
     cataEspectro: { img: 'e_eco', h: 2.8, float: true }, cataVerme: { img: 'e_larvaLonga', h: 2.8 }, cataGuardiao: { img: 'e_semRosto', h: 5.6 }, cataRei: { img: 'e_semRosto', h: 7 } });
   const TRI = ['tri_vermelho', 'tri_verde', 'tri_amarelo'];
   function escalar(m, k, chefe) {
-    const L = LV[k], mult = k + 1, d0 = m.d, xpB = typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : 60000, rei = m.type === 'cataRei';
+    const L = LV[k], mult = MULT(k), d0 = m.d, xpB = typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : 60000, rei = m.type === 'cataRei';
     const p = Math.min(0.85, 0.35 + 0.05 * k), drops = [];
     if (chefe) { const n = rei ? 60 : 6 + 2 * k; for (const t of TRI) for (let q = 0; q < n; q++) drops.push([t, 1]); drops.push(['fragmento_dourado', rei ? 3 : 0.6], ['red_g', 1], ['blue_m', 1]); if (rei) drops.push(['fragmento_dourado', 1], ['fragmento_dourado', 1]); }
     else { for (const t of TRI) { drops.push([t, p]); if (k >= 3) drops.push([t, p * 0.5]); if (k >= 6) drops.push([t, p * 0.5]); } drops.push(['red_g', 0.25], ['blue_m', 0.25]); }
@@ -534,9 +536,31 @@ const Catacumba = (() => {
     // o chefe do andar: guarda a escada (no último andar, o Rei no salão do trono)
     const c = centro(A, L.F.i, L.F.j);
     v.push(k === N - 1 ? { x: c.x, z: c.z - 6, tipo: 'cataRei', chefe: true, m: null, t: 0, volta: 600 } : { x: c.x + 2, z: c.z + 5.4, tipo: 'cataGuardiao', chefe: true, m: null, t: 0, volta: 300 });
+    v.forEach((s, i) => { s.vi = i; });
     return (VAGAS[k] = v);
   }
-  function nascer(k, s) { const m = spawnMob(s.tipo, null, { x: s.x, z: s.z }); escalar(m, k, !!s.chefe); m.sx = s.x; m.sz = s.z; s.m = m; return m; }
+  // 👥 monstros DIVIDIDOS (pedido do Rone: "vamos caçar e upar juntos lá"): cada monstro tem um nome no servidor
+  // (dg:cata:*c<andar>:<vaga>:<geração>), e o servidor guarda a vida, soma o dano de todos e diz quem matou, igual às masmorras.
+  // Quem está mais perto controla o monstro; nos outros jogos ele só segue a posição. Sem internet, cada um tem os seus.
+  const online = () => typeof Net !== 'undefined' && Net.connected && Net.me && typeof Partilha !== 'undefined';
+  const pref = k => `dg:cata:*c${k}:`;
+  function nascer(k, s) {
+    const m = spawnMob(s.tipo, null, { x: s.x, z: s.z }); escalar(m, k, !!s.chefe); m.sx = s.x; m.sz = s.z; s.m = m;
+    if (online()) { const id = pref(k) + s.vi + ':' + Math.floor(Date.now() / 30000) + (s.chefe ? ':chefe' : '');   // mesma geração para quem renascer ao mesmo tempo: o servidor fica com um só
+      m.nid = id; m.dg = 'cata'; m.dono = Net.me; m.nx = m.x; m.nz = m.z;
+      Net.send({ t: 'semente+', l: [{ id, type: m.type, max: m.maxHp, hp: m.hp, resp: 3600, x: +m.x.toFixed(2), z: +m.z.toFixed(2) }] }); }
+    return m;
+  }
+  // monstro que outro jogador fez nascer (chega pelo servidor)
+  function criarRemoto(o) {
+    const p = String(o.id).split(':'), k = +String(p[2] || '').slice(2), s = (VAGAS[k] || [])[+p[3]];
+    if (o.vivo === false || k !== atual || !s) return null;
+    if (s.m && !s.m.dead) { if (s.m.nid === o.id) return s.m; if (s.m.nid && s.m.hp < s.m.maxHp) return null;   // o meu já está em luta: fica o meu
+      s.m.dead = true; mobs = mobs.filter(x => x !== s.m); scene.remove(s.m.model.g); s.m.lab.remove(); }   // tinha nascido igual no meu jogo: fica o do servidor
+    const m = spawnMob(o.type, null, { x: o.x, z: o.z }); escalar(m, k, !!s.chefe); m.sx = s.x; m.sz = s.z;
+    m.nid = o.id; m.dg = 'cata'; m.dono = o.dono; m.nx = o.x; m.nz = o.z; m.maxHp = Math.max(m.maxHp, o.max || 1); m.hp = Math.min(m.maxHp, o.hp ?? m.maxHp); s.m = m; s.t = 0;
+    return m;
+  }
   function limparMobs() { for (const m of mobs.filter(m => m.cata)) { m.dead = true; scene.remove(m.model.g); m.lab.remove(); } mobs = mobs.filter(m => !m.cata); for (const v of VAGAS) if (v) for (const s of v) { s.m = null; s.t = 0; } }
   const chefeVivo = k => { const s = (VAGAS[k] || []).find(s => s.chefe); return !!(s && s.m && !s.m.dead); };
 
@@ -577,7 +601,7 @@ const Catacumba = (() => {
   // ---------------------------------------------------------------- 🎬 abertura de cada andar (como filme)
   function abertura(k) {
     let el = document.getElementById('cata-titulo'); if (!el) { el = document.createElement('div'); el.id = 'cata-titulo'; document.body.appendChild(el); }
-    el.innerHTML = `<small>${k + 1}º ANDAR · NÍVEL ${LV[k]} · VIDA E DANO ${k + 1}×</small><b>${TEMAS[k].nome}</b><i>“${TEMAS[k].frase}”</i>`;
+    el.innerHTML = `<small>${k + 1}º ANDAR · NÍVEL ${LV[k]} · VIDA E DANO ${MULT(k)}×</small><b>${TEMAS[k].nome}</b><i>“${TEMAS[k].frase}”</i>`;
     el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 4600);
   }
   // ---------------------------------------------------------------- 👑 o fim do jogo: os agradecimentos subindo na tela
@@ -615,10 +639,13 @@ const Catacumba = (() => {
     P.x = c.x; P.z = onde === 'cima' ? c.z + 6.5 : c.z - 6; P.y = 0; P.vy = 0; P.face = Math.PI; camS.yaw = 0; camS.x = P.x; camS.z = P.z; camS.y = P.y; camS.dist = Math.min(camS.dist || 9, 10);
     P.protT = time + 3; armado = false; dentro = true; Audio8.sfx('warp');
     if (typeof autoStop === 'function') autoStop('');
-    for (const s of vagas(k)) if (Math.hypot(s.x - P.x, s.z - P.z) > 14) nascer(k, s); else s.t = time + 20;
+    const povoar = () => { if (atual !== k) return; for (const s of vagas(k)) { if (s.m && !s.m.dead) continue; if (Math.hypot(s.x - P.x, s.z - P.z) > 14) nascer(k, s); else s.t = time + 20; } };
+    vagas(k);
+    // online: primeiro pega os monstros que os amigos já têm nesse andar; só depois cria os que faltam
+    if (online()) { Net.send({ t: 'dgver', pref: pref(k) }); setTimeout(povoar, 1500); } else povoar();
     P.cataFundo = Math.max(P.cataFundo || 0, k + 1);
     abertura(k);
-    log(`💀 <b>${k + 1}º andar das Catacumbas</b> (${NOME_ANDAR[k]}): monstros do <b>nível ${LV[k]}</b>, força <b>${k + 1}×</b>. ${k < N - 1 ? 'A escada para baixo fica no ponto mais longe da entrada, guardada pelo <b>Guardião do Ossuário</b>.' : 'No salão do trono espera o <b>Rei das Catacumbas</b>. Atrás dele, a <b>Porta Final</b>.'}`, 'gold');
+    log(`💀 <b>${k + 1}º andar das Catacumbas</b> (${NOME_ANDAR[k]}): monstros do <b>nível ${LV[k]}</b>, força <b>${MULT(k)}×</b>. ${k < N - 1 ? 'A escada para baixo fica no ponto mais longe da entrada, guardada pelo <b>Guardião do Ossuário</b>.' : 'No salão do trono espera o <b>Rei das Catacumbas</b>. Atrás dele, a <b>Porta Final</b>.'}`, 'gold');
   }
   function entrar() {
     if (P.lv < LV[0]) { log(`💀 As Catacumbas são para o <b>nível ${LV[0]}</b> em diante. Lá embaixo os mortos não perdoam.`, 'bad'); Audio8.sfx('miss'); return; }
@@ -813,7 +840,7 @@ const Catacumba = (() => {
   function falar(n) {
     const eu = P.name, h = hoje(), q = typeof Renascer !== 'undefined' && Renascer.QUARTA ? Renascer.QUARTA[P.cls] : null;
     const tri = TRI.map(t => `${ITEMS[t].ic} <b>${(P.inv[t] || 0).toLocaleString('pt-BR')}</b>`).join(' · ');
-    dialog('💀 Mórbio, o Coveiro', `Shhh… ouviu? São eles, <b>${eu}</b>. Debaixo de cada cidade do Reino passam as galerias do <b>Ossário</b>, e eu tenho a chave. Hoje abri a entrada aqui em <b>${h.nome}</b>; amanhã estarei em outro lugar.<br><br>Lá embaixo são <b>${N} andares</b> de corredores sem fim, monstros do <b>nível ${LV[0]} ao ${LV[N - 1]}</b>, e cada andar é mais cruel que o de cima (1º ×1, 2º ×2… 10º ×10). O XP é o melhor do Reino, e os mortos guardam <b>triângulos</b> de três cores.<br><br>Você tem: ${tri}`, [
+    dialog('💀 Mórbio, o Coveiro', `Shhh… ouviu? São eles, <b>${eu}</b>. Debaixo de cada cidade do Reino passam as galerias do <b>Ossário</b>, e eu tenho a chave. Hoje abri a entrada aqui em <b>${h.nome}</b>; amanhã estarei em outro lugar.<br><br>Lá embaixo são <b>${N} andares</b> de corredores sem fim, monstros do <b>nível ${LV[0]} ao ${LV[N - 1]}</b>, e cada andar é mais cruel que o de cima (1º ×4, 2º ×5… 10º ×13). O XP é o melhor do Reino, e os mortos guardam <b>triângulos</b> de três cores.<br><br>Você tem: ${tri}`, [
       { label: P.lv >= LV[0] ? '💀 Descer às Catacumbas' : `🔒 Descer às Catacumbas (nível ${LV[0]}+)`, fn: () => { closeDialog(); entrar(); } },
       { label: `🔺 Trocar triângulos pelas peças${q ? ' de ' + q : ''}`, fn: () => { troca(); return true; } },
       { label: '📜 O que você faz, Mórbio?', fn: () => { sobre(); return true; } },
@@ -830,8 +857,8 @@ const Catacumba = (() => {
   }
   function perigo() {
     dialog('⚠️ Dificuldade EXTREMA', `<b style="color:#ff6a5a">Leia antes de descer.</b><br><br>
-      • No <b>1º andar</b> um monstro comum tem <b>350 mil de vida</b>.<br>
-      • A cada andar a <b>vida e o dano</b> multiplicam: 2º ×2, 3º ×3… até o <b>10º ×10</b> (3,5 milhões de vida num bicho comum).<br>
+      • No <b>1º andar</b> um monstro comum já tem <b>1,4 milhão de vida</b> (4 vezes a base) e bate 4 vezes mais forte.<br>
+      • A cada andar soma mais 1 vez: 2º ×5, 3º ×6… até o <b>10º ×13</b> (4,5 milhões de vida num bicho comum).<br>
       • Os <b>Guardiões</b> têm 14 vezes a vida de um comum do andar; o <b>Rei</b> tem 18 vezes, com a força do 10º andar.<br>
       • Sozinho, só os mais fortes passam do 2º andar. Do meio para baixo é coisa de <b>grupo</b>, com a <b>4ª classe</b>, o equipamento refinado e muitas poções.<br>
       • Morrer lá embaixo é como em qualquer lugar: você volta para a cidade onde o Mórbio está.<br><br>
@@ -871,7 +898,7 @@ const Catacumba = (() => {
         verPeca(id, custo); return true; } }] : []), { label: '← Voltar', fn: () => { troca(); return true; } }]);
   }
   function camFora(x, z, y) { const A = andarEm(x, z); return !!(A && (y > H - 0.8 || bloqueia(A, x, z, 0.35))); }
-  const api = { update, minimap, criarRemoto: () => null, pres: () => null, get saida() { return npc ? { x: npc.x + 2.5, z: npc.z + 2.5 } : { x: VIL.x, z: VIL.z + 10 }; }, sair };
+  const api = { update, minimap, criarRemoto, pres: () => null, get saida() { return npc ? { x: npc.x + 2.5, z: npc.z + 2.5 } : { x: VIL.x, z: VIL.z + 10 }; }, sair };
   MASMORRAS.cata = api;
   return { lugarDo, camFora, andarEm, bloqueia, npc: falar, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };
 })();

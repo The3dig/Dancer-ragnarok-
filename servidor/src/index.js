@@ -391,7 +391,8 @@ export class Mundo {
       for (const o of m.l.slice(0, 300)) {
         if (!o || typeof o.id !== "string" || typeof o.type !== "string" || this.mobs.has(o.id) || this.mobs.size >= 1500) continue;
         if (o.id.startsWith("dg:") && o.hp !== undefined && !(Number(o.hp) > 0)) continue;   // morto não volta
-        const max = Math.max(1, Math.min(5e6, Number(o.max) || 1));
+        // 💀 Catacumbas: o Rei do 10º andar passa de 80 milhões de vida (o limite de 5 milhões cortava a vida dos chefes de lá)
+        const max = Math.max(1, Math.min(o.id.startsWith("dg:cata:") ? 2e8 : 5e6, Number(o.max) || 1));
         const mob = { id: o.id, type: o.type, max, hp: Math.min(max, Number(o.hp) || max), resp: Math.max(5, Math.min(3600, Number(o.resp) || 20)), x: +o.x || 0, z: +o.z || 0, f: 0, st: 0, vivo: true, volta: 0, dono: d.peer, dano: {} };
         // monstro de masmorra em grupo ("dg:<zona>:<grupo>:..."): só o grupo controla, some quando morre e expira em 20 min
         if (o.id.startsWith("dg:")) { mob.gp = o.id.split(":")[2] || ""; mob.criado = agora; }

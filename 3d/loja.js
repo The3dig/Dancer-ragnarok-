@@ -22,7 +22,11 @@ const Loja = (() => {
     diamantes_1200: { n: '1.200 Diamantes (+200 de bônus)', ic: '💎', d: 1400, preco: 'R$ 39,90' },
     passe_premium: { n: 'Passe Premium do mês', ic: '🎟️', passe: true, preco: 'R$ 14,90' },
   };
-  const S = () => (P.loja = P.loja || { diam: 0, skins: {}, usa: null, passe: { mes: '', pts: 0, prem: false, pegou: {}, dia: '' }, compras: [] });
+  // 🎁 códigos de presente (fase de teste com os amigos, pedido do Rone): cada código vale uma vez por personagem.
+  // AMIGOSFH = os Diamantes certinhos para comprar o Passe Premium do mês
+  const PASSE_DIAM = 400;
+  const CODIGOS = { AMIGOSFH: { diam: PASSE_DIAM, t: `${PASSE_DIAM} 💎 de presente: dá para ativar o Passe Premium` } };
+  const S = () => (P.loja = P.loja || { diam: 0, skins: {}, usa: null, codigos: {}, passe: { mes: '', pts: 0, prem: false, pegou: {}, dia: '' }, compras: [] });
   const mesAtual = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
   const fmt = n => Math.round(n).toLocaleString('pt-BR');
   const salvar = () => { try { save(); } catch (e) { } };
@@ -158,6 +162,7 @@ const Loja = (() => {
       { label: `🎟️ Passe Mensal${temPremio() ? ' · ❗ prêmio para pegar' : ''}`, fn: () => { telaPasse(); return true; } },
       { label: '🎨 Skins', fn: () => { telaSkins(); return true; } },
       { label: '💎 Comprar Diamantes', fn: () => { telaDiam(); return true; } },
+      { label: '🎁 Usar um código de presente', fn: () => { codigo(); return true; } },
       { label: 'Fechar' }]);
   }
   function telaDiam() {
@@ -175,7 +180,9 @@ const Loja = (() => {
       <small>Linha de cima: <b>grátis</b> · linha dourada: <b>Premium</b> (no nível 30, a skin exclusiva <b>${sk.ic} ${sk.n}</b> + 200 💎). Toque num prêmio liberado para pegar.</small>`;
     dialog('🎟️ Passe Mensal', html, [
       { label: '🎁 Pegar todos os prêmios liberados', fn: () => { let q = 0; for (let i = 1; i <= n; i++) { if (pegar(i, false)) q++; if (p.prem && pegar(i, true)) q++; } if (!q) log('🎟️ Nenhum prêmio novo para pegar.', 'sys'); telaPasse(); return true; } },
-      ...(p.prem ? [] : [{ label: `⭐ Ativar o Passe Premium — ${PRODUTOS.passe_premium.preco}`, fn: () => { comprar('passe_premium'); return true; } }]),
+      ...(p.prem ? [] : [{ label: S().diam >= PASSE_DIAM ? `⭐ Ativar o Passe Premium com ${PASSE_DIAM} 💎` : `⭐ Ativar o Passe Premium: ${PASSE_DIAM} 💎 (faltam ${PASSE_DIAM - S().diam})`, fn: () => {
+        const s2 = S(); if (s2.diam < PASSE_DIAM) { telaDiam(); return true; } s2.diam -= PASSE_DIAM; entregar('passe_premium'); telaPasse(); return true; } },
+        { label: `⭐ Ativar pela Google Play — ${PRODUTOS.passe_premium.preco}`, fn: () => { comprar('passe_premium'); return true; } }]),
       { label: '← Voltar', fn: () => { abrir(); return true; } }]);
     const box = document.querySelector('#dialog .lj-passe'); if (box) { box.addEventListener('click', e => { const c = e.target.closest('[data-pg]'); if (!c) return; const k = c.dataset.pg; if (pegar(+k.slice(1), k[0] === 'p')) telaPasse(); }); const at = box.querySelectorAll('.lj-col.ok'); if (at.length) box.scrollLeft = Math.max(0, at[at.length - 1].offsetLeft - 120); }
   }
@@ -196,6 +203,14 @@ const Loja = (() => {
         : [{ label: '👀 Provar por 20 segundos', fn: () => { clearTimeout(provaT); const ant = s.usa; s.usa = id; s.skins[id] = s.skins[id] || 'prova'; closeDialog(); log(`👀 Provando <b>${k.n}</b> por 20 segundos.`, 'sys'); provaT = setTimeout(() => { if (s.skins[id] === 'prova') delete s.skins[id]; if (s.usa === id) s.usa = ant; log('👀 A prova acabou.', 'sys'); }, 20000); } },
           ...(!k.passe ? [{ label: s.diam >= preco ? `💎 Comprar por ${preco} Diamantes` : `💎 Faltam ${preco - s.diam} Diamantes`, fn: () => { if (s.diam < preco) { telaDiam(); return true; } s.diam -= preco; s.skins[id] = 1; s.usa = id; Audio8.sfx('level'); banner(`🎨 ${k.n.toUpperCase()}`); log(`🎨 Você comprou a skin <b>${k.ic} ${k.n}</b> e já está vestindo!`, 'gold'); salvar(); telaSkins(); return true; } }] : [])]),
       { label: '← Voltar', fn: () => { telaSkins(); return true; } }]);
+  }
+  function codigo() {
+    const txt = prompt('🎁 Digite o código de presente:'); if (!txt) { abrir(); return; }
+    const c = txt.trim().toUpperCase().replace(/\s+/g, ''), C = CODIGOS[c], s = S(); s.codigos = s.codigos || {};
+    if (!C) { log('🎁 Esse código não existe.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
+    if (s.codigos[c]) { log('🎁 Você já usou esse código neste personagem.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
+    s.codigos[c] = Date.now(); if (C.diam) s.diam += C.diam; salvar(); Audio8.sfx('level'); banner(`🎁 +${C.diam} DIAMANTES`);
+    log(`🎁 <b>Código aceito!</b> ${C.t}.`, 'gold'); abrir();
   }
   function marcar() { const b = document.getElementById('btn-loja'); if (b) b.classList.toggle('badge', temPremio()); }
   function init() {
