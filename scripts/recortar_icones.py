@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # =====================================================================
 #  🎨 Recorta uma folha de ícones (4×4 feita no GPT) em ícones separados do jogo.
-#  Uso:  python3 scripts/recortar_icones.py <folha.png> <nome_da_folha> id1 id2 ... id16
+#  Uso:  python3 scripts/recortar_icones.py [--grade=4x3] <folha.png> <nome_da_folha> id1 id2 ... id16
 #        (ids na ordem da folha: linha 1 da esquerda para a direita, depois linha 2…; "-" pula um quadro)
 #  O que faz:
 #   1. guarda a folha original em 3d/arte/originais/icones_<nome>.png (nunca apaga nada);
@@ -72,4 +72,6 @@ def recortar(folha, nome, ids, lin=4, col=4):
 
 if __name__ == '__main__':
     if len(sys.argv) < 4: print(__doc__ or 'uso: recortar_icones.py folha nome id1 id2 ...'); sys.exit(1)
-    recortar(sys.argv[1], sys.argv[2], sys.argv[3:])
+    args = sys.argv[1:]; lin = col = 4
+    if args[0].startswith('--grade='): col, lin = map(int, args.pop(0).split('=')[1].split('x'))   # ex.: --grade=4x3 (4 colunas, 3 linhas)
+    recortar(args[0], args[1], args[2:], lin, col)
