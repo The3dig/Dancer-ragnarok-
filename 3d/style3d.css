@@ -1278,3 +1278,24 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 /* ✨ itens dos amigos: aura dourada pulsando (mochila, baú, loja, troca) */
 .ico-lenda { animation: lendaAura 2.2s ease-in-out infinite; }
 @keyframes lendaAura { 0%, 100% { filter: drop-shadow(0 0 3px #ffcf40) drop-shadow(0 0 6px rgba(255, 190, 60, .7)); } 50% { filter: drop-shadow(0 0 6px #fff0a0) drop-shadow(0 0 14px rgba(255, 200, 70, .95)); } }
+
+/* 👑 tela de MVP mais bonita (pedido do Rone): cartões com foto grande, relógio à direita e barra de vida do chefe vivo */
+#dialog .mvp-lista { gap: 7px; }
+.mvp-l { background: linear-gradient(90deg, rgba(40,30,60,.85), rgba(20,16,34,.85)); border: 1px solid rgba(242,200,106,.18); padding: 7px 9px; }
+.mvp-c { border-color: rgba(242,200,106,.35); box-shadow: inset 0 0 18px rgba(242,200,106,.06); }
+.mvp-c .mvp-ic, .mvp-c .mvp-ic img { width: 60px; height: 60px; }
+.mvp-c .mvp-ic img { border: 1px solid rgba(242,200,106,.45); background: radial-gradient(circle at 50% 60%, rgba(255,160,60,.35), rgba(20,10,30,.6) 70%); }
+.mvp-n b { font: 800 14px 'Cinzel', Georgia, serif; color: #ffe6a8; }
+.mvp-nv { padding: 1px 6px; border-radius: 6px; background: rgba(242,200,106,.18); color: #f2c86a; font-weight: 800; }
+.mvp-t { flex: none; min-width: 78px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 8px; border-radius: 10px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.08); line-height: 1.15; }
+.mvp-t b { font: 800 15px Nunito, sans-serif; color: #fff; }
+.mvp-t small { font-size: 10px; opacity: .75; }
+.mvp-t.vivo { background: linear-gradient(#c0302a, #7a1410); border-color: #ff8a6a; animation: mvpVivo 1.4s ease-in-out infinite; }
+.mvp-l.vivo { border-color: #ff8a6a; background: linear-gradient(90deg, rgba(120,30,20,.55), rgba(30,14,20,.85)); }
+.mvp-hp { display: block; height: 7px; margin-top: 4px; border-radius: 4px; background: rgba(0,0,0,.5); overflow: hidden; }
+.mvp-hp i { display: block; height: 100%; background: linear-gradient(90deg, #ff4a3a, #ffb040); }
+.mvp-d { display: inline-flex; align-items: center; gap: 4px; }
+.mvp-d img.ico-eq { width: 22px; height: 22px; }
+.mvp-sec { padding: 4px 8px; border-radius: 8px; background: linear-gradient(90deg, rgba(242,200,106,.22), transparent); }
+@keyframes mvpVivo { 50% { box-shadow: 0 0 12px rgba(255,90,60,.8); } }
+#dialog .mvp-lista { max-height: none; overflow: visible; }   /* rola junto com a janela (no celular deitado a caixinha mostrava só um chefe e meio) */

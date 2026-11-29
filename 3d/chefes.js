@@ -25,12 +25,14 @@ const Chefes = (() => {
     SPR_MOBS[k] = { img: B.img, h: B.h };
   }
 
-  const SLOT = 20 * 60e3, START = 1 * 60e3, LIFE = 17 * 60e3;   // (era 3 + 15 min: o Balhuk tirou metade da Larva-Mãe e ela foi embora no meio da luta)   // ms: a cada 20 min, aparece aos 3 min e fica 15
+  // ⏰ pedido do Wesley e do Rone (01/12): horário fixo como no Ragnarok. Janela de 30 min e os 4 chefes em rodízio,
+  // sempre na mesma ordem: cada MVP aparece de 2 em 2 horas (antes era sorteio a cada 20 min e às vezes passava de 4 h).
+  const SLOT = 30 * 60e3, START = 1 * 60e3, LIFE = 17 * 60e3;   // (era 3 + 15 min: o Balhuk tirou metade da Larva-Mãe e ela foi embora no meio da luta)   // ms: a cada 20 min, aparece aos 3 min e fica 15
   const KEYS = Object.keys(BOSSES);
   const hash = n => { let h = (n * 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; return (h ^ (h >>> 13)) >>> 0; };
   let cur = null, curSlot = -1, warned = -1, preWarned = -1;
   const slotNow = () => Math.floor(Date.now() / SLOT);
-  const plan = s => { const k = KEYS[hash(s) % KEYS.length], B = BOSSES[k]; return { k, B, spot: B.spots[hash(s * 7 + 3) % B.spots.length] }; };
+  const plan = s => { const k = KEYS[((s % KEYS.length) + KEYS.length) % KEYS.length], B = BOSSES[k]; return { k, B, spot: B.spots[hash(s * 7 + 3) % B.spots.length] }; };
   const tIn = () => Date.now() % SLOT;                                  // ms desde o começo da janela
   const mine = s => (P.fb && P.fb.s === s ? P.fb.d : 0);
   function addDmg(d) { const s = slotNow(); if (!P.fb || P.fb.s !== s) P.fb = { s, d: 0 }; P.fb.d += d; }
