@@ -147,10 +147,24 @@ const Loja = (() => {
       if (!Pr.passe && sv.consume) try { await sv.consume(token); } catch (e) { }   // diamantes: pode comprar de novo
     } catch (e) { if (e && e.name !== 'AbortError') log('🛒 A compra não foi concluída: ' + (e.message || e), 'bad'); }
   }
+  // ---------------- 🖼️ tela de "Compra concluída" (arte feita no GPT pelo Rone, sem texto; o jogo escreve por cima)
+  // Faixa de cima: título · meio: os cristais · faixa de baixo: o valor. Toque em qualquer lugar fecha.
+  function celebrar(titulo, valor, unid, sub) {
+    let o = document.getElementById('celebra'); if (o) o.remove();
+    o = document.createElement('div'); o.id = 'celebra';
+    const fx = Array.from({ length: 26 }, (_, i) => `<i style="left:${(28 + Math.random() * 44).toFixed(1)}%;top:${(30 + Math.random() * 40).toFixed(1)}%;animation-delay:${(Math.random() * 2.4).toFixed(2)}s;--d:${(1.6 + Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
+    o.innerHTML = `<div class="cb-q" style="background-image:url('${window.GAME_BASE || ''}arte/compra.webp')">
+      <div class="cb-top">${titulo}</div><div class="cb-luz"></div><div class="cb-fx">${fx}</div>
+      <div class="cb-bot"><div><b>${valor}</b>${unid ? ` <span>${unid}</span>` : ''}</div>${sub ? `<small>${sub}</small>` : ''}</div></div>
+      <div class="cb-toque">toque para continuar</div>`;
+    const fechar = () => { o.classList.add('sai'); setTimeout(() => o.remove(), 350); };
+    o.addEventListener('pointerdown', e => { e.preventDefault(); if (Date.now() - t0 > 600) fechar(); });
+    const t0 = Date.now(); document.body.appendChild(o); Audio8.sfx('level');
+  }
   function entregar(sku, token) {
     const s = S(), Pr = PRODUTOS[sku]; if (token && s.compras.includes(token)) return; if (token) s.compras.push(token);
-    if (Pr.d) { s.diam += Pr.d; banner(`💎 +${Pr.d} DIAMANTES`); }
-    if (Pr.passe) { passe().prem = true; banner('🎟️ PASSE PREMIUM ATIVO'); log('🎟️ <b>Passe Premium ativo neste mês!</b> Os prêmios dourados estão liberados e você ganha 25% mais pontos.', 'gold'); }
+    if (Pr.d) { s.diam += Pr.d; celebrar('Compra concluída', `+${fmt(Pr.d)}`, '💎 Diamantes', 'Obrigado por jogar!'); }
+    if (Pr.passe) { passe().prem = true; celebrar('Passe Premium ativo', '🎟️ Premium', '', 'Prêmios dourados liberados neste mês · +25% de pontos'); log('🎟️ <b>Passe Premium ativo neste mês!</b> Os prêmios dourados estão liberados e você ganha 25% mais pontos.', 'gold'); }
     Audio8.sfx('level'); salvar(); marcar();
   }
   // ao abrir o app: compras que ficaram pendentes (fechou no meio, sem internet)
@@ -210,7 +224,7 @@ const Loja = (() => {
     const c = txt.trim().toUpperCase().replace(/\s+/g, ''), C = CODIGOS[c], s = S(); s.codigos = s.codigos || {};
     if (!C) { log('🎁 Esse código não existe.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
     if (s.codigos[c]) { log('🎁 Você já usou esse código neste personagem.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
-    s.codigos[c] = Date.now(); if (C.diam) s.diam += C.diam; salvar(); Audio8.sfx('level'); banner(`🎁 +${C.diam} DIAMANTES`);
+    s.codigos[c] = Date.now(); if (C.diam) s.diam += C.diam; salvar(); celebrar('Presente recebido', `+${fmt(C.diam)}`, '💎 Diamantes', `Código ${c} · Obrigado por jogar!`);
     log(`🎁 <b>Código aceito!</b> ${C.t}.`, 'gold'); abrir();
   }
   function marcar() { const b = document.getElementById('btn-loja'); if (b) b.classList.toggle('badge', temPremio()); }
@@ -221,5 +235,5 @@ const Loja = (() => {
   const espera = setInterval(() => { if (typeof running !== 'undefined' && running && typeof P !== 'undefined' && P.name) { clearInterval(espera); init(); } }, 1000);
   // skin do meu personagem / de outro jogador para o desenho
   const meu = () => { const u = S().usa; return u && temSkin(u) ? u : null; };
-  return { abrir, update, onKill, pontos, pres, fxDe, brilhoDe, meu, SKINS, PRODUTOS, entregar, get diam() { return S().diam; } };
+  return { abrir, celebrar, update, onKill, pontos, pres, fxDe, brilhoDe, meu, SKINS, PRODUTOS, entregar, get diam() { return S().diam; } };
 })();

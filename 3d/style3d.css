@@ -1214,3 +1214,21 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 .eslot > span:last-child small { font-size: .85em; opacity: .8; }
 .doll .eslots { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
 .eslot { min-height: 46px; }
+
+/* 🖼️ tela de "Compra concluída" (arte do Rone; o texto é do jogo, por cima das faixas escuras da moldura) */
+#celebra { position: fixed; inset: 0; z-index: 400; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(4, 3, 12, .82); animation: cbEntra .35s ease-out; cursor: pointer; }
+#celebra.sai { animation: cbSai .35s ease-in forwards; }
+#celebra .cb-q { position: relative; width: min(96vw, calc((100vh - 50px) * 1.777)); aspect-ratio: 1672 / 941; background-size: cover; background-position: center; border-radius: 10px; container-type: inline-size; animation: cbZoom .6s cubic-bezier(.2, 1.4, .4, 1); box-shadow: 0 0 60px rgba(80, 120, 255, .35); overflow: hidden; }
+#celebra .cb-top { position: absolute; left: 25%; right: 25%; top: 8.6%; height: 10.6%; display: flex; align-items: center; justify-content: center; font: 800 4.1cqw 'Cinzel', Georgia, serif; color: #e8f0ff; letter-spacing: .04em; text-shadow: 0 0 1.2cqw #4a7dff, 0 .2cqw .3cqw #000; white-space: nowrap; }
+#celebra .cb-bot { position: absolute; left: 14%; right: 14%; top: 80.5%; height: 10.5%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3cqw; color: #fff; text-align: center; }
+#celebra .cb-bot b { font: 800 4cqw 'Cinzel', Georgia, serif; color: #bfe0ff; text-shadow: 0 0 1.4cqw #3d7bff, 0 .2cqw .3cqw #000; }
+#celebra .cb-bot span { font: 800 2.6cqw 'Cinzel', Georgia, serif; color: #e6eeff; }
+#celebra .cb-bot small { font: 700 1.6cqw 'Nunito', sans-serif; color: #c9c2e8; }
+#celebra .cb-luz { position: absolute; left: 30%; right: 30%; top: 18%; bottom: 22%; background: radial-gradient(ellipse at 50% 55%, rgba(120, 170, 255, .55), rgba(80, 120, 255, 0) 62%); mix-blend-mode: screen; animation: cbPulsa 2.2s ease-in-out infinite; pointer-events: none; }
+#celebra .cb-fx i { position: absolute; width: .7cqw; height: .7cqw; background: #dff0ff; border-radius: 50%; box-shadow: 0 0 1cqw .3cqw #6aa8ff; opacity: 0; animation: cbFaisca var(--d) ease-out infinite; }
+#celebra .cb-toque { color: #a9a2bd; font: 700 13px 'Nunito', sans-serif; animation: cbPulsa 1.6s ease-in-out infinite; }
+@keyframes cbEntra { from { opacity: 0; } }
+@keyframes cbSai { to { opacity: 0; transform: scale(1.04); } }
+@keyframes cbZoom { from { transform: scale(.6); opacity: 0; } }
+@keyframes cbPulsa { 50% { opacity: .45; } }
+@keyframes cbFaisca { 0% { opacity: 0; transform: translateY(0) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-6cqw) scale(1.1); } }
