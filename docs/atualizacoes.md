@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 01/12
+
+- **🤖 AUTO não entra mais em portal**: Pedido do Rone: caçando no **AUTO**, o personagem passou pelo arco da Praia e foi parar lá ("tchau farm"). Agora, **com a caça automática ligada, nenhum portal leva para outro mapa** (arco da Praia, passagens de Valdora, Floresta, Vale e Cidade, porta da Torre e a Cratera): ele passa por cima e continua caçando. Seguindo alguém, o portal funciona normal. E o **arco da Praia mudou de lugar**: saiu do meio do campo das Larvas e agora fica **ao sul da Cratera do Cisma**, na beira do campo.
+
 ## 30/11
 
 - **🛡️ Equipamentos pintados (folha 9)**: Os primeiros **equipamentos** no estilo novo, quatro conjuntos completos: **Couro** (capuz, gibão, luvas e botas), **Areias** (turbante, manto, braçadeiras e sandálias), **Floresta Morta** (elmo de raiz, manto, luvas de cristal negro e botas de raiz) e **Guarda de Valdora** (elmo com pluma, couraça, manoplas e botas). No chão eles aparecem **grandes e inteiros**, com a coluna de luz da raridade atrás. Arte do Rone.

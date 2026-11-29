@@ -162,8 +162,8 @@ const Cidade = (() => {
     const dQ = Math.hypot(P.x - VGATE_C.x, P.z - VGATE_C.z), dS = Math.hypot(P.x - CGATE.x, P.z - CGATE.z);
     if (!armada && (v ? dS : dQ) > 6) armada = true;
     if (!P.dead && cool <= 0 && armada) {
-      if (!v && inVale(P.x, P.z) && dQ < 2.4) { if (P.lv < 68) { if (typeof autoStop === 'function') autoStop(''); log('🌌 O abismo te devolve para a ponte. <b>A Cidade Submersa é para o nível 70</b> (a partir do 68).', 'bad'); P.z += 3; cool = 1.5; } else { cool = 1.5; armada = false; go('cidade'); return; } }
-      if (v && dS < 2.6) { cool = 1.5; armada = false; go('vale'); return; }
+      if (!v && inVale(P.x, P.z) && dQ < 2.4) { if (P.lv < 68) { if (typeof autoStop === 'function') autoStop(''); log('🌌 O abismo te devolve para a ponte. <b>A Cidade Submersa é para o nível 70</b> (a partir do 68).', 'bad'); P.z += 3; cool = 1.5; } else { if (!portalTravado()) { cool = 1.5; armada = false; go('cidade'); return; } } }
+      if (v && dS < 2.6) { if (!portalTravado()) { cool = 1.5; armada = false; go('vale'); return; } }
     }
     if (!v) return;
     for (const d of degraus) { const dd = Math.hypot(P.x - d.position.x, P.z - d.position.z); d.material.opacity = Math.max(0, Math.min(0.85, (7 - dd) / 4)); }   // o caminho invisível aparece sob os pés

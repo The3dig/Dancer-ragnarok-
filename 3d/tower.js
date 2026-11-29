@@ -605,11 +605,11 @@ const Tower = (() => {
     // o portal só funciona de novo depois que a pessoa se afasta dele (senão quem acabou de sair entra sozinho)
     const dPorta = Math.hypot(P.x - DOOR.x, P.z - DOOR.z);
     if (!inTower(P.z) && !portaArmada && dPorta > 5) portaArmada = true;
-    if (!inTower(P.z) && portaArmada && dPorta < 3.2) { leaveT = 2.5; portaArmada = false; P.z = DOOR.z + 4; enterFromDoor(); return; }
+    if (!portalTravado() && !inTower(P.z) && portaArmada && dPorta < 3.2) { leaveT = 2.5; portaArmada = false; P.z = DOOR.z + 4; enterFromDoor(); return; }
     // a boca do Abismo, no meio da Cratera do Cisma
     const dCrat = Math.hypot(P.x - LAIR.x, P.z - LAIR.z);
     if (!inTower(P.z) && !crateraArmada && dCrat > 6) crateraArmada = true;
-    if (!inTower(P.z) && crateraArmada && dCrat < 2.8) { leaveT = 2.5; crateraArmada = false; enterFromCrater(); return; }
+    if (!portalTravado() && !inTower(P.z) && crateraArmada && dCrat < 2.8) { leaveT = 2.5; crateraArmada = false; enterFromCrater(); return; }
     if (!inTower(P.z)) { placaSaida.visible = false; if (cur !== -1) { cur = -1; clearFloorMobs(); unbuild(); } return; }
     const f = floorAt(P.x, P.z); if (!f || f.casa || f.mina) return;
     if (f.i !== cur) { cur = f.i; buildFloor(f); }                  // asa de mosca / volta de outro jeito

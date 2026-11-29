@@ -361,8 +361,8 @@ const Valdora = (() => {
     const dR = Math.hypot(P.x - VGATE_R.x, P.z - VGATE_R.z), dV = Math.hypot(P.x - VGATE_V.x, P.z - VGATE_V.z);
     if (!armada && (v ? dV : dR) > 7) armada = true;
     if (!P.dead && cool <= 0 && armada) {
-      if (!v && !inTower(P.z) && dR < 3.4) { cool = 1.5; armada = false; go('valdora'); return; }
-      if (v && dV < 3.4) { cool = 1.5; armada = false; go('reino'); return; }
+      if (!v && !inTower(P.z) && dR < 3.4) { if (!portalTravado()) { cool = 1.5; armada = false; go('valdora'); return; } }
+      if (v && dV < 3.4) { if (!portalTravado()) { cool = 1.5; armada = false; go('reino'); return; } }
     }
     if (!v) return;
     for (const f of fires) { const k = time * 9 + f.ph; f.f.scale.set(1.2 * f.s * (1 + Math.sin(k) * 0.08), 2.2 * f.s * (1 + Math.sin(k * 1.3) * 0.12), 1); f.gl.material.opacity = 0.32 + Math.sin(k * 0.7) * 0.08; }

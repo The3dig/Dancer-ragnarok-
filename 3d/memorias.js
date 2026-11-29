@@ -140,8 +140,8 @@ const Memorias = (() => {
     const dQ = Math.hypot(P.x - MGATE_C.x, P.z - MGATE_C.z), dS = Math.hypot(P.x - MGATE.x, P.z - MGATE.z);
     if (!armada && (v ? dS : dQ) > 6) armada = true;
     if (!P.dead && cool <= 0 && armada) {
-      if (!v && inCidade(P.x, P.z) && dQ < 2.4) { if (P.lv < 84) { if (typeof autoStop === 'function') autoStop(''); log('💧 A água te devolve para O Fundo. <b>O Rio das Memórias é para o nível 86</b> (a partir do 84).', 'bad'); P.x -= 3; cool = 1.5; } else { cool = 1.5; armada = false; go('memorias'); return; } }
-      if (v && dS < 2.6) { cool = 1.5; armada = false; go('cidade'); return; }
+      if (!v && inCidade(P.x, P.z) && dQ < 2.4) { if (P.lv < 84) { if (typeof autoStop === 'function') autoStop(''); log('💧 A água te devolve para O Fundo. <b>O Rio das Memórias é para o nível 86</b> (a partir do 84).', 'bad'); P.x -= 3; cool = 1.5; } else { if (!portalTravado()) { cool = 1.5; armada = false; go('memorias'); return; } } }
+      if (v && dS < 2.6) { if (!portalTravado()) { cool = 1.5; armada = false; go('cidade'); return; } }
     }
     if (!v) return;
     for (const m of lembr) { const u = m.userData; u.a += dt * u.v * 0.2; m.position.x = u.x + Math.sin(u.a) * 3; m.position.z = u.z + Math.cos(u.a * 0.7) * 3; m.material.opacity = 0.3 + Math.sin(time * u.v * 2 + u.x) * 0.2; }

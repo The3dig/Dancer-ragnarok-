@@ -330,8 +330,8 @@ const Praia = (() => {
     const dR = Math.hypot(P.x - RGATE_P.x, P.z - RGATE_P.z), dP = Math.hypot(P.x - PGATE.x, P.z - PGATE.z);
     if (!armada && (v ? dP : dR) > 7) armada = true;
     if (!P.dead && cool <= 0 && armada) {
-      if (!v && !inVal(P.z) && !inTower(P.z) && dR < 3.4) { cool = 1.5; armada = false; go('praia'); return; }
-      if (v && dP < 3.4) { cool = 1.5; armada = false; go('reino'); return; }
+      if (!v && !inVal(P.z) && !inTower(P.z) && dR < 3.4) { if (!portalTravado()) { cool = 1.5; armada = false; go('praia'); return; } }
+      if (v && dP < 3.4) { if (!portalTravado()) { cool = 1.5; armada = false; go('reino'); return; } }
     }
     if (pescando) {
       if ((P.moving && Math.hypot(P.x - pescando.x, P.z - pescando.z) > 1.5) || P.dead) { pescando = null; log('A linha soltou: você saiu do lugar.', 'sys'); }
