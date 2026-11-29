@@ -56,8 +56,23 @@ const Casa = (() => {
   box(H * 2 + 1, 0.4, H * 2 + 1, PM('madeira.jpg', [6, 6], new THREE.Color(1.25, 1.05, 0.85)), 0, -0.2, 0);
   const reboco = PM('reboco.jpg', [3, 1.2], new THREE.Color(1.45, 1.35, 1.2));
   for (const [x, z, w, d] of [[0, -H, H * 2 + 1, 0.5], [-H, 0, 0.5, H * 2 + 1], [H, 0, 0.5, H * 2 + 1]]) box(w, 3.6, d, reboco, x, 1.8, z);
-  for (const sx of [-1, 1]) box(H - 1.4, 3.6, 0.5, reboco, sx * (H / 2 + 0.85), 1.8, H);        // parede da frente com a porta no meio
-  box(2.2, 0.8, 0.5, reboco, 0, 3.2, H);
+  // parede da frente com a porta no meio (pedido do Rone: "casa ainda zoada": o vão era mais largo que a verga, sobravam
+  // frestas em cima e se via a paisagem pintada lá fora; agora a parede fecha até o batente e a porta é de madeira, fechada)
+  const PX = 1.1;                                                                     // meia-largura do vão da porta
+  for (const sx of [-1, 1]) box(H + 0.5 - PX, 3.6, 0.5, reboco, sx * (PX + (H + 0.5 - PX) / 2), 1.8, H);
+  box(PX * 2, 0.8, 0.5, reboco, 0, 3.2, H);
+  { const mo = PM('madeira.jpg', [1, 1], new THREE.Color(0.8, 0.55, 0.32)), fol = PM('madeira.jpg', [1, 2], new THREE.Color(1.05, 0.78, 0.5)), ferro = new THREE.MeshLambertMaterial({ color: 0x2a2420 }), latao = new THREE.MeshPhongMaterial({ color: 0xd8a84a, shininess: 90 });
+    for (const sx of [-1, 1]) box(0.22, 2.95, 0.62, mo, sx * (PX + 0.02), 1.47, H);  // batentes
+    box(PX * 2 + 0.66, 0.26, 0.66, mo, 0, 2.93, H);                                    // verga de madeira
+    box(PX * 2 + 0.5, 0.06, 0.7, mo, 0, 0.03, H);                                      // soleira
+    for (const sx of [-1, 1]) { const f = new THREE.Group(); f.position.set(sx * PX, 0, H - 0.05); g.add(f);   // duas folhas fechadas, de tábuas
+      box(PX - 0.02, 2.78, 0.1, fol, -sx * (PX / 2), 1.42, 0, f);
+      for (const y of [0.55, 1.45, 2.35]) box(PX - 0.12, 0.14, 0.04, mo, -sx * (PX / 2), y, -0.07, f);         // travessas
+      for (const y of [0.55, 2.35]) box(0.42, 0.07, 0.03, ferro, -sx * 0.25, y, -0.1, f);                       // dobradiças
+      const pux = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.022, 6, 12), latao); pux.position.set(-sx * (PX - 0.18), 1.35, -0.12); f.add(pux); }
+    const placa = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.38), new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 76; const x = c.getContext('2d'); x.fillStyle = '#4a2a14'; x.fillRect(0, 0, 256, 76); x.strokeStyle = '#d8a84a'; x.lineWidth = 5; x.strokeRect(4, 4, 248, 68); x.fillStyle = '#ffe2a0'; x.font = 'bold 40px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SAIR', 128, 40); const t = new THREE.CanvasTexture(c); return t; })() }));
+    placa.position.set(0, 3.35, H - 0.27); placa.rotation.y = Math.PI; g.add(placa);
+    const luz = new THREE.Mesh(new THREE.PlaneGeometry(PX * 2, 0.9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.35, toneMapped: false, depthWrite: false })); luz.position.set(0, 0.03, H - 0.75); g.add(luz); }
   for (let k = -3; k <= 3; k++) { box(0.25, 3.6, 0.3, madeiraE, k * 2.2, 1.8, -H + 0.35); if (k !== 0) box(0.3, 3.6, 0.25, madeiraE, -H + 0.35, 1.8, k * 2.2);   /* na parede oeste a viga do meio cortava a porta do Quarto Real */ box(0.3, 3.6, 0.25, madeiraE, H - 0.35, 1.8, k * 2.2); }
   // janelas centralizadas no vão entre duas vigas (vigas a cada 2,2; o meio do vão fica em ±3,3), com moldura inteira e peitoril
   const JAN = [[-H + 0.26, -3.3, Math.PI / 2], [H - 0.26, -3.3, -Math.PI / 2], [-3.3, -H + 0.26, 0], [3.3, -H + 0.26, 0]];
@@ -82,7 +97,7 @@ const Casa = (() => {
       x.fillStyle = 'rgba(255,255,255,.8)'; for (const [cx, cy] of [[50, 30], [120, 22]]) { x.beginPath(); x.arc(cx, cy, 10, 0, 7); x.arc(cx + 12, cy + 3, 8, 0, 7); x.arc(cx - 11, cy + 4, 7, 0, 7); x.fill(); } });
     const pM = new THREE.MeshBasicMaterial({ map: paisagem, toneMapped: false });
     g.traverse(o => { const q = o.isMesh && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters; if (q && o.userData.janela) o.material = pM; });   // as janelas mostram a paisagem
-    const porta = new THREE.Mesh(new THREE.PlaneGeometry(9, 5.5), pM); porta.position.set(0, 2.2, H + 3); porta.rotation.y = Math.PI; g.add(porta);   // e a porta também
+    /* a porta agora é de madeira, fechada: a paisagem pintada atrás dela saiu */
     // cortinas presas no alto de cada janela
     const pano = PM('reboco.jpg', [0.5, 1], new THREE.Color(0.75, 0.25, 0.3));
     for (const [x, z, ry] of JAN) {
@@ -91,7 +106,7 @@ const Casa = (() => {
       for (const sd of [-1, 1]) { box(0.24, 1.75, 0.06, pano, sd * 0.8, 2.1, 0.2, c); box(0.1, 0.1, 0.1, PM('madeira.jpg', [1, 1], new THREE.Color(0.9, 0.7, 0.3)), sd * 0.8, 1.55, 0.25, c); } }
     // rodapé e sanca de madeira escura em volta
     for (const [x, z, w, d] of [[0, -H + 0.27, H * 2, 0.06], [-H + 0.27, 0, 0.06, H * 2], [H - 0.27, 0, 0.06, H * 2]]) { box(w || 0.06, 0.28, d || 0.06, madeiraE, x, 0.14, z); box(w || 0.06, 0.22, d || 0.06, madeiraE, x, 3.45, z); }
-    for (const sx of [-1, 1]) { box(H - 1.4, 0.28, 0.06, madeiraE, sx * (H / 2 + 0.85), 0.14, H - 0.27); box(H - 1.4, 0.22, 0.06, madeiraE, sx * (H / 2 + 0.85), 3.45, H - 0.27); }
+    for (const sx of [-1, 1]) { const w = H - 0.27 - 1.35, cx = sx * (1.35 + w / 2); box(w, 0.28, 0.06, madeiraE, cx, 0.14, H - 0.27); box(w, 0.22, 0.06, madeiraE, cx, 3.45, H - 0.27); }
     // arandelas acesas nas paredes
     const chama = new THREE.MeshBasicMaterial({ color: 0xffc060, toneMapped: false }), latao = new THREE.MeshPhongMaterial({ color: 0xb88a3a, shininess: 80 });
     for (const [x, z, ry] of [[-H + 0.3, 3.3, Math.PI / 2], [H - 0.3, 1.6, -Math.PI / 2], [-1.2, -H + 0.3, 0], [-2.2, H - 0.3, Math.PI], [2.2, H - 0.3, Math.PI]]) {

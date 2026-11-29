@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 29/11
+
+- **🚪 Porta de verdade na sala da casa**: A sala da casa tinha um **buraco na parede da frente**, com frestas em cima e a paisagem pintada aparecendo lá fora. Agora a parede está inteira e a saída é uma **porta dupla de madeira**, com batente, dobradiças, puxadores, luz na soleira e a placa **SAIR**. Para sair, é só ir até a porta, como antes.
+
 ## 28/11
 
 - **🔄 Aviso de versão nova**: Quando sai uma **versão nova**, aparece o anúncio grande (como o do Kravenox); ele sobe e vira um **ícone 🔄 piscando ao lado do mapa**. Você atualiza **quando quiser**, tocando no ícone. Se estiver na **Torre** (o jogo diz o andar), no Abismo, numa masmorra ou em casa, ele **avisa antes** que você vai voltar para fora. Ideia do Rone (atualizou no 26º andar e saiu da Torre).
