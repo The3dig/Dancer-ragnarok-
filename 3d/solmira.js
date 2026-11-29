@@ -83,13 +83,13 @@ const Solmira = (() => {
   // ---------------- rua de pedra da praça até os portões (acompanha o chão)
   const calc = PMc('calcada.jpg', [1, 1], 0xd8ccb8); calc.polygonOffset = true; calc.polygonOffsetFactor = -2;
   for (const lado of [1, -1]) {
-    const x0 = VIL.x + lado * 17, x1 = VIL.x + lado * 40, L = Math.abs(x1 - x0), geo = new THREE.PlaneGeometry(L, 6.4, 46, 4); geo.rotateX(-Math.PI / 2);
+    const x0 = VIL.x + lado * 17, x1 = VIL.x + lado * 54,   /* pedido do Rone: a rua de pedra passa pelo portão e segue 16 m para fora (antes acabava no portão) */ L = Math.abs(x1 - x0), geo = new THREE.PlaneGeometry(L, 6.4, Math.ceil(L * 1.3), 4); geo.rotateX(-Math.PI / 2);
     const q = geo.attributes.position, uv = geo.attributes.uv, cx = (x0 + x1) / 2;
     for (let i = 0; i < q.count; i++) { const wx = cx + q.getX(i), wz = VIL.z + q.getZ(i); q.setY(i, gy(wx, wz) + 0.04); uv.setXY(i, (wx) / 3, wz / 3); }
     geo.computeVertexNormals();
     const rua = new THREE.Mesh(geo, calc); rua.position.set(cx, 0, 0); rua.receiveShadow = true; cid.add(rua);
     // meio-fio de pedra dos dois lados
-    for (const zz of [-3.3, 3.3]) for (let k = 0; k < 11; k++) { const xx = x0 + lado * (1 + k * 2.1); add(new THREE.BoxGeometry(2, 0.18, 0.3), pedraE, xx, gy(xx, VIL.z + zz) + 0.09, VIL.z + zz, 0, false); }
+    for (const zz of [-3.3, 3.3]) for (let k = 0; k < 18; k++) { const xx = x0 + lado * (1 + k * 2.1); if (Math.abs(xx - (VIL.x + lado * 38)) < 2.2) continue;   /* sem meio-fio dentro do portão */ add(new THREE.BoxGeometry(2, 0.18, 0.3), pedraE, xx, gy(xx, VIL.z + zz) + 0.09, VIL.z + zz, 0, false); }
   }
 
   // ---------------- postes de lampião ao longo da rua (lampião aceso, sem luz de verdade para não pesar)

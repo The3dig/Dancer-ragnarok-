@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n251', data: '29/11', t: '🛣️ Rua de pedra até fora dos portões', d: 'A rua de pedra de Solmira agora <b>passa pelos dois portões</b> (leste e oeste) e segue uns 16 metros para fora, com meio-fio, até virar estrada de terra. Antes ela acabava no portão.' },
     { id: 'n250', data: '29/11', t: '⛲ Praça da fonte em leque', d: 'A <b>praça da fonte de Solmira</b> ganhou o calçamento em <b>leque</b>, com os arcos de pedra das praças antigas e musgo entre as pedras. As ruas continuam com as pedras soltas. Arte do Rone.' },
     { id: 'n249', data: '29/11', t: '🪨 Chão de pedra novo em Solmira', d: 'Primeiro teste das <b>texturas novas</b>: o chão de pedra da <b>praça e das ruas de Solmira</b> (e o piso da Torre) agora tem pedras de verdade, de tamanhos diferentes, com rachaduras e <b>musgo entre elas</b>. Arte do Rone. Se ficar bom, as paredes, os telhados e a madeira vêm depois.' },
     { id: 'n248', data: '29/11', t: '🐛 Verme: aviso errado corrigido', d: 'O aviso "O Verme Colossal vai acordar em 5 minutos" aparecia <b>todo domingo</b>, mas o Verme acorda <b>de 15 em 15 dias</b> (domingo sim, domingo não). Desculpa, Ludi! O próximo é no <b>domingo, 06/12, às 20h</b>, no Fundo do Abismo do Cisma. O aviso agora só aparece no domingo certo.' },
