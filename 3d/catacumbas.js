@@ -12,7 +12,7 @@
 //    depois que o Ludi passou o 1º andar com facilidade;
 //  - no 10º andar, depois do Rei, a PORTA FINAL: os agradecimentos (o fim do
 //    jogo), com os nomes dos amigos subindo na tela. Depois o jogo continua.
-//  - drop especial: 🔺 Triângulo Vermelho, 🟩 Verde e 🟨 Amarelo, para juntar
+//  - drop especial: 🔺 Triângulo Vermelho, Verde e Amarelo, para juntar
 //    MUITOS e trocar com o Mórbio pelas 8 peças da 4ª classe, que são
 //    diferentes para cada classe (quem é Kravenox só vê as do Kravenox).
 //    Uma peça por semana: os 8 itens levam 2 meses.
@@ -703,12 +703,31 @@ const Catacumba = (() => {
     mg.fillStyle = '#e8d8a0'; mg.font = 'bold 11px sans-serif'; mg.textAlign = 'center'; mg.fillText(`💀 ${k + 1}º andar`, W / 2, H2 - 8); mg.textAlign = 'left';
   }
 
-  // ---------------------------------------------------------------- 🔺🟩🟨 os triângulos e as 8 peças de cada classe
+  // ---------------------------------------------------------------- 🔺 os triângulos e as 8 peças de cada classe
+  // 🔺 ícone desenhado de cada triângulo (pedido do Rone: "triângulos são triângulos, não quadrados"): pedra lapidada em
+  // 3 facetas com luz de cima, borda dourada e brilho. O emoji 🔺 fica só nos textos.
+  function triIcone(cor) {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), col = new THREE.Color(cor);
+    const tom = k => { const o = col.clone().multiplyScalar(k); return `rgb(${Math.min(255, o.r * 255) | 0},${Math.min(255, o.g * 255) | 0},${Math.min(255, o.b * 255) | 0})`; };
+    const A = [64, 10], B = [118, 108], C = [10, 108], M = [64, 76];
+    g.shadowColor = tom(1.2); g.shadowBlur = 18;
+    g.beginPath(); g.moveTo(...A); g.lineTo(...B); g.lineTo(...C); g.closePath(); g.fillStyle = '#d8b860'; g.fill(); g.shadowBlur = 0;   // moldura dourada
+    const A2 = [64, 22], B2 = [106, 101], C2 = [22, 101];
+    const face = (p, q, k1, k2) => { const gr = g.createLinearGradient(p[0], p[1], M[0], M[1]); gr.addColorStop(0, tom(k1)); gr.addColorStop(1, tom(k2)); g.beginPath(); g.moveTo(...p); g.lineTo(...q); g.lineTo(...M); g.closePath(); g.fillStyle = gr; g.fill(); };
+    face(A2, B2, 1.55, 1.0); face(B2, C2, 0.55, 0.8); face(C2, A2, 1.15, 0.9);                         // três facetas: luz, sombra, meio-tom
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.beginPath(); g.moveTo(...A2); g.lineTo(...M); g.lineTo(...B2); g.moveTo(...M); g.lineTo(...C2); g.stroke();
+    g.beginPath(); g.moveTo(...A2); g.lineTo(...B2); g.lineTo(...C2); g.closePath(); g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.ellipse(52, 46, 7, 3, -1, 0, 7); g.fill();          // reflexo
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(90, 30, 4, 0, 7); g.fill(); g.fillRect(89, 22, 2, 16); g.fillRect(82, 29, 16, 2);   // brilho em estrela
+    return c.toDataURL();
+  }
   Object.assign(ITEMS, {
-    tri_vermelho: { name: 'Triângulo Vermelho', ic: '🔺', kind: 'mat', sell: 60, price: 0, desc: 'Cai nas Catacumbas do Ossário. O Mórbio troca por peças da 4ª classe.' },
-    tri_verde: { name: 'Triângulo Verde', ic: '🟩', kind: 'mat', sell: 60, price: 0, desc: 'Cai nas Catacumbas do Ossário. O Mórbio troca por peças da 4ª classe.' },
-    tri_amarelo: { name: 'Triângulo Amarelo', ic: '🟨', kind: 'mat', sell: 60, price: 0, desc: 'Cai nas Catacumbas do Ossário. O Mórbio troca por peças da 4ª classe.' },
+    tri_vermelho: { name: 'Triângulo Vermelho', ic: '🔺', tri: 0xff2a2a, kind: 'mat', sell: 60, price: 0, desc: 'Cai nas Catacumbas do Ossário. O Mórbio troca por peças da 4ª classe.' },
+    tri_verde: { name: 'Triângulo Verde', ic: '🔺', tri: 0x22e05a, kind: 'mat', sell: 60, price: 0, desc: 'Cai nas Catacumbas do Ossário. O Mórbio troca por peças da 4ª classe.' },
+    tri_amarelo: { name: 'Triângulo Amarelo', ic: '🔺', tri: 0xffd020, kind: 'mat', sell: 60, price: 0, desc: 'Cai nas Catacumbas do Ossário. O Mórbio troca por peças da 4ª classe.' },
   });
+  for (const t of ['tri_vermelho', 'tri_verde', 'tri_amarelo']) try { ITEMS[t].img = triIcone(ITEMS[t].tri); } catch (e) { }
+  const triH = t => ITEMS[t].img ? `<img src="${ITEMS[t].img}" alt="" style="height:1.15em;vertical-align:-0.2em">` : ITEMS[t].ic;   // triângulo desenhado no meio do texto
   // ordem das peças, ícone, atributos base e quanto custa (vermelho, verde, amarelo, coroas)
   const PECAS = [
     ['arma', 'arma', '⚔️', { pow: 150, crit: 0.1, hp: 400 }, [900, 600, 600, 600000]],
@@ -806,7 +825,14 @@ const Catacumba = (() => {
   function npcCriar() {
     if (npc || typeof NPCS === 'undefined' || !running) return;
     const h = hoje(); npc = { id: 'cata', name: 'Mórbio, o Coveiro', x: h.x, z: h.z };
-    const g = npcModelo(); g.scale.setScalar(1.25); g.position.set(h.x, groundY(h.x, h.z), h.z); scene.add(g); npc.g = g;
+    // desenho igual ao dos outros moradores (pedido do Rone: o boneco de cones "parecia desenho de escola"): coveiro de capuz,
+    // rosto pálido, barba branca, olhos verdes e a lanterna verde (sprites-extra.js); o jogo anima e vira ele para quem chega
+    let g;
+    if (typeof SpriteKit !== 'undefined' && SpriteKit.ready && SpriteKit.has('s_morbio_down_0')) {
+      g = new THREE.Group(); const a = SpriteKit.actor({ kind: 'dir', base: 's_morbio' }); g.add(a.root); npc.spr = a; npc.face0 = 0;
+      const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturas().brilho, color: 0x7dff8a, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); brilho.scale.setScalar(1.1); brilho.position.set(0.42, 0.75, 0.15); g.add(brilho); g.userData.lant = brilho;
+    } else { g = npcModelo(); g.scale.setScalar(1.25); }
+    g.position.set(h.x, groundY(h.x, h.z), h.z); scene.add(g); npc.g = g;
     if (typeof bangSprite === 'function') { const b = bangSprite(); b.position.y = 2.5; g.add(b); npc.bang = b; }
     // placa com o nome (o NPC não está na lista de rótulos desenhados no começo)
     const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.font = 'bold 40px Nunito, sans-serif'; x.textAlign = 'center'; x.lineWidth = 7; x.strokeStyle = '#000'; x.strokeText('Mórbio, o Coveiro', 256, 44); x.fillStyle = '#9affb0'; x.fillText('Mórbio, o Coveiro', 256, 44);
@@ -829,17 +855,17 @@ const Catacumba = (() => {
       const h = hoje(); log(`💀 <b>O Mórbio, o Coveiro, está on-line!</b> Hoje ele está em <b>${h.nome}</b>, ao lado do Guia de Viagem, com a entrada das <b>Catacumbas do Ossário</b> (nível ${LV[0]}+). Amanhã estará em outra cidade.`, 'gold');
       Anuncio.mostrar({ ic: '💀', cor: 'verde', tag: 'CATACUMBAS DO OSSÁRIO', titulo: `O Mórbio está em ${h.nome} hoje`, sub: `Ache o coveiro da lanterna verde perto do Guia de Viagem: ele abre a entrada das Catacumbas (nível ${LV[0]}+). Amanhã ele muda de cidade.`, botao: '🧭 Ir até ele', acao: irAteMorbio, seg: 9, som: 'level' }); }
     if ((npcT -= dt) <= 0) { npcT = 20; if (new Date().getDay() !== diaC) { hoje(); posicionar(); log(`💀 O <b>Mórbio, o Coveiro</b> mudou de lugar: hoje ele está em <b>${hojeC.nome}</b>.`, 'sys'); } }
-    const tt = performance.now() / 1000; npc.g.userData.lant.rotation.z = Math.sin(tt * 1.6) * 0.15; if (entrada.userData.nv) entrada.userData.nv.rotation.y += dt * 0.2;
+    const tt = performance.now() / 1000; const ln = npc.g.userData.lant; if (ln) { if (ln.isSprite) ln.material.opacity = 0.55 + Math.sin(tt * 4) * 0.25; else ln.rotation.z = Math.sin(tt * 1.6) * 0.15; } if (entrada.userData.nv) entrada.userData.nv.rotation.y += dt * 0.2;
     npc.g.visible = entrada.visible = !inTower(P.z) && Math.hypot(P.x - npc.x, P.z - npc.z) < 140;
     // virar para quem chega perto
-    const d = Math.hypot(P.x - npc.x, P.z - npc.z); if (d < 8) npc.g.rotation.y = Math.atan2(P.x - npc.x, P.z - npc.z);
+    const d = Math.hypot(P.x - npc.x, P.z - npc.z); if (d < 8 && !npc.spr) npc.g.rotation.y = Math.atan2(P.x - npc.x, P.z - npc.z);
     // pisar nos degraus da entrada também desce
     const de = Math.hypot(P.x - npc.entrada.x, P.z - npc.entrada.z);
     if (!inTower(P.z) && !P.dead) { if (de > 3.5) perto = false; else if (de < 1.3 && !perto) { perto = true; if (P.lv >= LV[0]) entrar(); else { log(`💀 Os degraus descem para o escuro… as Catacumbas são para o <b>nível ${LV[0]}</b> em diante.`, 'bad'); } } }
   }
   function falar(n) {
     const eu = P.name, h = hoje(), q = typeof Renascer !== 'undefined' && Renascer.QUARTA ? Renascer.QUARTA[P.cls] : null;
-    const tri = TRI.map(t => `${ITEMS[t].ic} <b>${(P.inv[t] || 0).toLocaleString('pt-BR')}</b>`).join(' · ');
+    const tri = TRI.map(t => `${triH(t)} <b>${(P.inv[t] || 0).toLocaleString('pt-BR')}</b>`).join(' · ');
     dialog('💀 Mórbio, o Coveiro', `Shhh… ouviu? São eles, <b>${eu}</b>. Debaixo de cada cidade do Reino passam as galerias do <b>Ossário</b>, e eu tenho a chave. Hoje abri a entrada aqui em <b>${h.nome}</b>; amanhã estarei em outro lugar.<br><br>Lá embaixo são <b>${N} andares</b> de corredores sem fim, monstros do <b>nível ${LV[0]} ao ${LV[N - 1]}</b>, e cada andar é mais cruel que o de cima (1º ×4, 2º ×5… 10º ×13). O XP é o melhor do Reino, e os mortos guardam <b>triângulos</b> de três cores.<br><br>Você tem: ${tri}`, [
       { label: P.lv >= LV[0] ? '💀 Descer às Catacumbas' : `🔒 Descer às Catacumbas (nível ${LV[0]}+)`, fn: () => { closeDialog(); entrar(); } },
       { label: `🔺 Trocar triângulos pelas peças${q ? ' de ' + q : ''}`, fn: () => { troca(); return true; } },
@@ -852,7 +878,7 @@ const Catacumba = (() => {
     dialog('📜 O Coveiro do Ossário', `Eu enterro quem ninguém quis enterrar, <b>${P.name}</b>. Faz tanto tempo que nem lembro do meu primeiro morto.<br><br>
       Debaixo do Reino existe o <b>Ossário</b>: ${N} andares de galerias cavadas antes do Cisma. Cada dia eu abro a entrada numa cidade diferente, porque os mortos não gostam de ser visitados sempre pelo mesmo lado.<br><br>
       <b>O que tem lá:</b> monstros do nível ${LV[0]} ao ${LV[N - 1]} que dão muito mais XP que qualquer lugar do Reino; um <b>Guardião do Ossuário</b> em cada escada; e, no fundo, o <b>Rei das Catacumbas</b> e a <b>Porta Final</b>, o fim de tudo.<br><br>
-      <b>O que eu faço:</b> os mortos deixam <b>triângulos</b> 🔺🟩🟨. Com bastante deles eu forjo as <b>peças Primordiais da 4ª classe</b>, uma por semana, feitas só para a sua classe.`,
+      <b>O que eu faço:</b> os mortos deixam <b>triângulos</b> ${triH('tri_vermelho')}${triH('tri_verde')}${triH('tri_amarelo')}. Com bastante deles eu forjo as <b>peças Primordiais da 4ª classe</b>, uma por semana, feitas só para a sua classe.`,
       [{ label: '← Voltar', fn: () => { falar(npc); return true; } }]);
   }
   function perigo() {
@@ -877,10 +903,10 @@ const Catacumba = (() => {
     const prox = () => { const s = semana() + 1, seg = new Date((s * 7 - 3) * 864e5); return seg.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' }); };
     const txt = `Estas são as peças do <b>${o.q}</b>, feitas com o que os mortos deixam. Só servem para quem tem a <b>4ª classe</b> e são só suas (não trocam nem vendem).<br>
       Eu forjo <b>uma peça por semana</b>: as 8 levam uns 2 meses. ${ja ? `<br>⏳ Você já levou a peça desta semana. Volte a partir de <b>${prox()}</b>.` : ''}${quarta ? '' : `<br>🔒 Você ainda não tem a 4ª classe (${o.q}). Pode juntar os triângulos desde já.`}<br>
-      <small>Conjunto: ${cnt} de 8 · bônus com 2, 4, 6 e 8 peças · você tem ${TRI.map(t => `${ITEMS[t].ic} ${(P.inv[t] || 0).toLocaleString('pt-BR')}`).join(' ')}</small>`;
+      <small>Conjunto: ${cnt} de 8 · bônus com 2, 4, 6 e 8 peças · você tem ${TRI.map(t => `${triH(t)} ${(P.inv[t] || 0).toLocaleString('pt-BR')}`).join(' ')}</small>`;
     dialog(`🔺 Peças do Ossário · ${o.q}`, txt, [...PECAS.map(([p, , , , custo]) => { const id = idPeca(c, p), I = ITEMS[id], tem = tenho(id);
       const ok = !tem && quarta && !ja && TRI.every((t, i) => (P.inv[t] || 0) >= custo[i]) && P.zeny >= custo[3];
-      return { label: `${tem ? '✅' : ok ? '🔨' : '🔒'} ${I.ic} ${I.name} — 🔺${custo[0]} 🟩${custo[1]} 🟨${custo[2]} 💰${(custo[3] / 1000) | 0} mil`, fn: () => { verPeca(id, custo); return true; } }; }),
+      return { label: `${I.name}`, html: `${tem ? '✅' : ok ? '🔨' : '🔒'} ${I.ic} ${I.name} — ${triH('tri_vermelho')}${custo[0]} ${triH('tri_verde')}${custo[1]} ${triH('tri_amarelo')}${custo[2]} 💰${(custo[3] / 1000) | 0} mil`, fn: () => { verPeca(id, custo); return true; } }; }),
       { label: '← Voltar', fn: () => { falar(npc); return true; } }]);
   }
   function verPeca(id, custo) {
@@ -888,8 +914,8 @@ const Catacumba = (() => {
     const falta = TRI.map((t, i) => ({ t, f: custo[i] - (P.inv[t] || 0) })).filter(x => x.f > 0);
     const mods = Object.entries(I.mods).map(([k, v]) => `${{ pow: '⚔️ Força', def: '🛡️ Defesa', hp: '❤️ Vida', sp: '💧 SP', crit: '🎯 Crítico', spd: '💨 Velocidade' }[k] || k} +${k === 'crit' || k === 'spd' ? Math.round(v * 100) + '%' : v}`).join('<br>');
     const pode = !tem && quarta && !ja && !falta.length && P.zeny >= custo[3];
-    dialog(`${I.ic} ${I.name}`, `<b style="color:#3dffd2">Primordial</b> · só ${typeof className === 'function' ? className(I.cls, P.gender) : I.cls} com a 4ª classe<br><br>${mods}<br><br>Custo: 🔺 ${custo[0]} · 🟩 ${custo[1]} · 🟨 ${custo[2]} · 💰 ${custo[3].toLocaleString('pt-BR')} cr
-      ${tem ? '<br><br>✅ Você já tem esta peça.' : ''}${!quarta ? '<br><br>🔒 Precisa da 4ª classe.' : ''}${ja && !tem ? '<br><br>⏳ A peça desta semana já foi forjada.' : ''}${falta.length ? `<br><br>Falta: ${falta.map(x => `${ITEMS[x.t].ic} ${x.f.toLocaleString('pt-BR')}`).join(' · ')}` : ''}${P.zeny < custo[3] ? `<br>Falta 💰 ${(custo[3] - P.zeny).toLocaleString('pt-BR')} cr` : ''}`,
+    dialog(`${I.ic} ${I.name}`, `<b style="color:#3dffd2">Primordial</b> · só ${typeof className === 'function' ? className(I.cls, P.gender) : I.cls} com a 4ª classe<br><br>${mods}<br><br>Custo: ${triH('tri_vermelho')} ${custo[0]} · ${triH('tri_verde')} ${custo[1]} · ${triH('tri_amarelo')} ${custo[2]} · 💰 ${custo[3].toLocaleString('pt-BR')} cr
+      ${tem ? '<br><br>✅ Você já tem esta peça.' : ''}${!quarta ? '<br><br>🔒 Precisa da 4ª classe.' : ''}${ja && !tem ? '<br><br>⏳ A peça desta semana já foi forjada.' : ''}${falta.length ? `<br><br>Falta: ${falta.map(x => `${triH(x.t)} ${x.f.toLocaleString('pt-BR')}`).join(' · ')}` : ''}${P.zeny < custo[3] ? `<br>Falta 💰 ${(custo[3] - P.zeny).toLocaleString('pt-BR')} cr` : ''}`,
       [...(pode ? [{ label: '🔨 Forjar esta peça (a desta semana)', fn: () => {
         TRI.forEach((t, i) => { P.inv[t] -= custo[i]; }); P.zeny -= custo[3]; P.inv[id] = (P.inv[id] || 0) + 1; P.cataTroca = { w: semana(), id };
         try { save(); } catch (e) { } Audio8.sfx('level'); banner(`💀 ${I.name.toUpperCase()}`);

@@ -182,6 +182,6 @@ const Icones = (() => {
     const png = I.mob ? mobPng(I.mob) : null, pic = png ? `<img src="${png}" alt="">` : `<i>${I.arte || (I.mob && typeof iconeMob === 'function' ? iconeMob(I.mob) : '🃏')}</i>`;
     return `<span class="ico-carta c-${cartaTipo(I)} ${cls}"><span class="icc-pic">${pic}</span><span class="icc-gema"></span></span>`;
   }
-  function html(id, cls = '') { const c = carta(id, cls); if (c) return c; const u = equip(id); return u ? `<img class="ico-eq ${cls}" src="${u}" alt="">` : `<span>${ITEMS[id] ? ITEMS[id].ic : '?'}</span>`; }
+  function html(id, cls = '') { const c = carta(id, cls); if (c) return c; if (ITEMS[id] && ITEMS[id].img) return `<img class="ico-eq ${cls}" src="${ITEMS[id].img}" alt="">`;   /* ícone desenhado (triângulos das Catacumbas) */ const u = equip(id); return u ? `<img class="ico-eq ${cls}" src="${u}" alt="">` : `<span>${ITEMS[id] ? ITEMS[id].ic : '?'}</span>`; }
   return { equip, html, carta, cartaTipo, mobPng };
 })();

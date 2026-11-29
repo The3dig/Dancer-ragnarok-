@@ -1259,6 +1259,12 @@ const Vida = (() => {
       grp.userData.flat = true;
     } else if (id === 'red' || id === 'blue' || (I.use === 'pot' && I.rec)) {
       const pp = potion(I.rec ? (I.rec === 'hp' ? 0xe02a2a : 0x2a6ae8) : id === 'red' ? 0xe02a2a : 0x2a6ae8); if (I.lvMin) pp.scale.multiplyScalar(1 + (I.lvMin - 20) / 80); grp.add(pp);
+    } else if (I.tri) {
+      // 🔺 triângulo das Catacumbas: peça de cristal triangular lapidada, girando, com brilho da cor dele
+      const c = new THREE.Color(I.tri), m = new THREE.MeshStandardMaterial({ color: c, emissive: c.clone().multiplyScalar(0.45), metalness: 0.35, roughness: 0.18, flatShading: true });
+      const pr = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.16, 3, 1), m); pr.rotation.x = Math.PI / 2; pr.position.y = 0.05; grp.add(pr);
+      const borda = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.08, 3, 1), new THREE.MeshStandardMaterial({ color: 0xe8d8a0, metalness: 0.9, roughness: 0.25 })); borda.rotation.x = Math.PI / 2; borda.position.y = 0.05; grp.add(borda);
+      const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); gl.scale.setScalar(1.3); gl.position.y = 0.05; grp.add(gl);
     } else {
       const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: itemIcon(I.ic), transparent: true, depthWrite: false, toneMapped: false }));
       spr.scale.setScalar(1.05); spr.position.y = 0.15; grp.add(spr);
