@@ -35,6 +35,7 @@ const CORS = {
 };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "content-type": "application/json; charset=utf-8" } });
 const MAX = 50;          // jogadores por mundo
+const CHEFES_FIXOS = new Set(["guardiao", "carrasco", "guardiaoBranco", "reiCaranguejo", "primeiroGuardiao", "sombraFonte", "guardiaoBrancoRio"]);   // mini-chefes e chefes fixos dos mapas (painel 👑 MVP)
 const MAX_MSG = 24000;   // tamanho máximo de uma mensagem (bytes)
 const MAX_VOZ = 160000;  // recado de voz do grupo (até ~10 s de áudio comprimido)
 
@@ -447,6 +448,9 @@ export class Mundo {
       if (mob.hp <= 0) {
         mob.hp = 0; mob.vivo = false; mob.volta = agora + mob.resp * 1000;
         mob.ultimoPeer = d.peer; mob.morreuEm = agora;   // 👑 se for chefe, o jogo de quem matou avisa (mvpmorte) e o servidor confere aqui
+        // 👑 pedido do Rone ("os minis estão sem nome de quem mata"): o próprio servidor anota quem deu o golpe final nos chefes fixos do mapa
+        // (antes dependia só do aviso do jogo de quem matou; se ele estava desatualizado ou a internet piscou, o nome se perdia)
+        if (/^\d{1,4}-\d{1,3}$/.test(mob.id) && CHEFES_FIXOS.has(mob.type)) this.marcaMvp(mob.id, String((d.s && d.s.n) || 'alguém').slice(0, 24), agora, 0);
         this.todos({ t: "morre", id: mob.id, by: d.peer, dano: mob.dano });
         mob.dano = {};
         if (mob.gp !== undefined && !mob.id.endsWith(":chefe")) this.mobs.delete(mob.id);   // o chefe do castelo fica como "morto" até expirar (não renasce na mesma rodada)                // masmorra: não renasce, sai da lista
@@ -459,7 +463,7 @@ export class Mundo {
     } else if (m.t === "mvpmorte" && typeof m.id === "string" && /^fb:[A-Za-z]{1,30}$/.test(m.id)) {
       // 👑 chefe de campo derrotado (a vida é dividida entre os jogadores, então quem viu cair avisa): fica o 1º aviso de cada aparição
       const slot = Math.floor(Number(m.s) || 0), h = this.histDe(m.id);
-      if (!slot || Math.abs(slot - Math.floor(agora / 1200000)) > 1 || (h && h.slot === slot)) return;
+      if (!slot || Math.abs(slot - Math.floor(agora / 1800000)) > 1 || (h && h.slot === slot)) return;
       { const quem = String((d.s && d.s.n) || 'alguém').slice(0, 24); this.marcaMvp(m.id, quem, agora, slot); if (m.mvp) this.avisaMvp(m, quem); }
     } else if (m.t === "mvps" && Array.isArray(m.ids)) {
       // 👑 painel de MVP (ideia do Ludi): vivo ou não, quando renasce, quem matou por último
