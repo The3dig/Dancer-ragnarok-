@@ -25,7 +25,8 @@ const Loja = (() => {
   // 🎁 códigos de presente (fase de teste com os amigos, pedido do Rone): cada código vale uma vez por personagem.
   // AMIGOSFH = os Diamantes certinhos para comprar o Passe Premium do mês
   const PASSE_DIAM = 400;
-  const CODIGOS = { AMIGOSFH: { diam: PASSE_DIAM, t: `${PASSE_DIAM} 💎 de presente: dá para ativar o Passe Premium` } };
+  const CODIGOS = { AMIGOSFH: { diam: PASSE_DIAM, t: `${PASSE_DIAM} 💎 de presente: dá para ativar o Passe Premium` },
+    FHOFFLINE: { diam: 600, t: '600 💎 de presente: dá para liberar a 🌙 Caça offline (300 💎) e comprar skin' } };   // pedido do Rone: mais 600 para o offline e a skin (no lançamento tem wipe)
   const S = () => (P.loja = P.loja || { diam: 0, skins: {}, usa: null, codigos: {}, passe: { mes: '', pts: 0, prem: false, pegou: {}, dia: '' }, compras: [] });
   const mesAtual = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
   const fmt = n => Math.round(n).toLocaleString('pt-BR');
