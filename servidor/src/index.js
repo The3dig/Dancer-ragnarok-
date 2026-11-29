@@ -94,7 +94,8 @@ export class Contas {
       CREATE TABLE IF NOT EXISTS membros (nome TEXT PRIMARY KEY, exibe TEXT, guilda INTEGER, cargo TEXT, entrou INTEGER);
       CREATE TABLE IF NOT EXISTS convites (nome TEXT, guilda INTEGER, de TEXT, quando INTEGER, PRIMARY KEY (nome, guilda));`);
     try { this.sql.exec("ALTER TABLE guildas ADD COLUMN xp INTEGER DEFAULT 0"); } catch (e) { }      // XP da guilda (nível 1 a 10)
-    this.sql.exec("CREATE TABLE IF NOT EXISTS kvx (semana TEXT PRIMARY KEY, por TEXT, quando INTEGER)");   // quem derrubou o Kravenox em cada semana
+    this.sql.exec("CREATE TABLE IF NOT EXISTS kvx (semana TEXT PRIMARY KEY, por TEXT, quando INTEGER)");
+    this.sql.exec("CREATE TABLE IF NOT EXISTS offline (usuario TEXT, vaga INTEGER, inicio INTEGER, dia TEXT, usado REAL, PRIMARY KEY (usuario, vaga))");   // 🌙 caça offline: hora de saída e segundos usados no dia (hora do servidor)   // quem derrubou o Kravenox em cada semana
     // ranking das masmorras, da Torre e da Cratera: o melhor tempo (menor) e o maior dano de cada personagem
     this.sql.exec("CREATE TABLE IF NOT EXISTS guerra (semana TEXT PRIMARY KEY, gid TEXT, sigla TEXT, quando INTEGER)");   // 🏰 guilda que venceu cada Guerra de Guildas
     this.sql.exec("CREATE TABLE IF NOT EXISTS ranking (cat TEXT, usuario TEXT, vaga INTEGER, nome TEXT, tempo REAL, dano INTEGER, quando INTEGER, PRIMARY KEY (cat, usuario, vaga))");
@@ -253,6 +254,25 @@ export class Contas {
           this.sql.exec("DELETE FROM nomes WHERE usuario = ? AND vaga = ?", usuario, i);
           return json({ ok: true });
         }
+      }
+      if (p[0] === "offline" && req.method === "POST") {             // 🌙 caça offline: a conta do tempo é feita aqui (o relógio do celular não vale)
+        const b = await corpo(), vaga = Number(b.vaga) || 0, acao = String(b.acao || ""), agora = Date.now();
+        const MAXS = Math.max(0, Math.min(12 * 3600, Number(b.max) || 6 * 3600));
+        if (!(vaga >= 0 && vaga < 3)) return json({ erro: "vaga inválida" }, 400);
+        const hoje = new Date(agora - BR).toISOString().slice(0, 10);   // o dia vira à meia-noite de Brasília
+        let o = this.um("SELECT inicio, dia, usado FROM offline WHERE usuario = ? AND vaga = ?", usuario, vaga);
+        if (o && o.dia !== hoje) o = { ...o, dia: hoje, usado: 0 };
+        const grava = (inicio, usado) => this.sql.exec("INSERT INTO offline (usuario, vaga, inicio, dia, usado) VALUES (?, ?, ?, ?, ?) ON CONFLICT (usuario, vaga) DO UPDATE SET inicio = excluded.inicio, dia = excluded.dia, usado = excluded.usado", usuario, vaga, inicio, hoje, usado);
+        const resta = (u) => Math.max(0, MAXS - (u || 0));
+        if (acao === "ligar") { const u = o ? o.usado : 0; grava(agora, u); return json({ ok: true, resta: resta(u), agora }); }
+        if (acao === "desligar") { if (o) grava(0, o.usado); return json({ ok: true, resta: resta(o && o.usado), agora }); }
+        if (!o || !o.inicio) return json({ ok: true, ligado: false, seg: 0, fora: 0, resta: resta(o && o.usado), agora });
+        if (acao === "vivo") { grava(agora, o.usado); return json({ ok: true, resta: resta(o.usado), agora }); }
+        if (acao === "voltar") {
+          const fora = Math.max(0, (agora - o.inicio) / 1000), seg = fora >= 90 ? Math.min(fora, resta(o.usado)) : 0, usado = (o.usado || 0) + seg;
+          grava(agora, usado); return json({ ok: true, fora: Math.round(fora), seg: Math.round(seg), resta: resta(usado), agora });
+        }
+        return json({ ok: true, resta: resta(o.usado), agora });
       }
       if (p[0] === "guilda") return this.guilda(req, usuario, p.slice(1), await corpo());
       if (p[0] === "kvx") {                                          // Kravenox: horário oficial (Brasília) e quem já derrubou nesta semana

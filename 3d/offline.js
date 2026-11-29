@@ -6,7 +6,8 @@
 //  bichos abatidos, XP, coroas, itens e o bestiário, num ritmo um pouco menor que o da caça com o jogo aberto.
 //  O ritmo é medido na própria caça automática (quantos bichos por minuto você mata ali com o AUTO ligado);
 //  sem medida, é uma estimativa pela sua força e pela vida dos bichos.
-//  Por enquanto a conta é feita no aparelho; depois dá para passar para o servidor (hora do servidor).
+//  ⏱️ A conta do tempo é feita no SERVIDOR (hora do servidor e limite de 6 h por dia guardados lá): mudar o relógio do
+//  celular não dá mais caça. Sem servidor (jogando sem internet / testes) cai na conta antiga, feita no aparelho.
 // =====================================================================
 'use strict';
 const Offline = (() => {
@@ -23,6 +24,13 @@ const Offline = (() => {
   const diasRestam = () => Math.max(0, Math.ceil((S().ate - Date.now()) / 864e5));
   const chave = l => [...l].sort().join(',');
   const hms = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`; };
+
+  // ---------------- ⏱️ servidor: guarda quando você saiu e quanto já usou hoje
+  const vaga = () => { try { return Number(String(SAVE_KEY).slice(-1)) || 0; } catch (e) { return 0; } };
+  async function srv(acao) {
+    if (typeof Nuvem === 'undefined' || !Nuvem.logado) return null;
+    try { const r = await Nuvem.api('POST', '/conta/offline', { vaga: vaga(), acao, max: MAX_H * 3600 }); if (r && typeof r.resta === 'number') { const o = S(); o.dia = hojeStr(); o.usado = MAX_H * 3600 - r.resta; } return r; } catch (e) { return null; }
+  }
 
   // ---------------- comprar o direito
   function comprar(pl) {
@@ -49,27 +57,29 @@ const Offline = (() => {
   const forteDemais = tipos => tipos.some(t => MOBDEF[t] && MOBDEF[t].lv > P.lv + 15);
 
   // ---------------- ligar e desligar
-  function ligar() {
+  async function ligar() {
     if (!direito()) { log('🌙 Compre a <b>Caça offline</b> com 💎 no 🤖 AUTO para usar.', 'bad'); return; }
     if (typeof AutoCaca === 'undefined') return;
     if (!AutoCaca.on) AutoCaca.comecar(); if (!AutoCaca.on) return;   // não deu para começar (sem bicho, na cidade…)
     const tipos = AutoCaca.sessao().bichos.filter(t => MOBDEF[t] && !MOBDEF[t].boss && !MOBDEF[t].world);
     if (!tipos.length) { log('🌙 Escolha pelo menos um bicho comum (chefe não vale na caça offline).', 'bad'); return; }
     if (forteDemais(tipos)) { log('🌙 Esses bichos são fortes demais para você caçar offline (mais de 15 níveis acima). Escolha outros.', 'bad'); Audio8.sfx('miss'); return; }
+    await srv('ligar');
     S().ligado = { t: Date.now(), bichos: tipos, zona: typeof zoneOf === 'function' ? zoneOf(P.x, P.z) : '' }; S().vivo = Date.now(); S().saiu = 0;
     const r = ritmo(tipos);
     if (restaHoje() < 60) { log(`🌙 Você já usou as ${MAX_H} h de caça offline de hoje. Amanhã tem mais.`, 'bad'); S().ligado = null; return; }
     log(`🌙 <b>Caça offline ligada.</b> Pode fechar o jogo: até ${hms(restaHoje())} de caça a ${tipos.map(t => MOBDEF[t].name).join(', ')} (uns <b>${fmt(3600 / r * EF)}</b> bichos por hora). Quando voltar, você recebe tudo.`, 'gold');
     Audio8.sfx('level'); salvar();
   }
-  function desligar(msg) { const o = S(); if (!o.ligado) return; o.ligado = null; o.saiu = 0; if (msg) log(msg, 'sys'); salvar(); }
+  function desligar(msg) { const o = S(); if (!o.ligado) return; srv('desligar'); o.ligado = null; o.saiu = 0; if (msg) log(msg, 'sys'); salvar(); }
   const ligado = () => !!S().ligado;
 
   // ---------------- a conta de quando volta
-  function recompensar(ms) {
+  function recompensar(doServidor) {
     const o = S(), L = o.ligado; if (!L) return;
     const fim = Math.min(Date.now(), o.ate), ini = o.saiu || o.vivo || L.t;
-    const fora = Math.max(0, (fim - ini) / 1000), seg = Math.min(fora, restaHoje());
+    let fora = Math.max(0, (fim - ini) / 1000), seg = Math.min(fora, restaHoje());
+    if (doServidor) { fora = doServidor.fora; seg = doServidor.seg; }   // ⏱️ o servidor manda: quanto tempo passou e quanto vale hoje
     if (seg < 60) { if (fora >= 60) { o.saiu = 0; o.vivo = Date.now(); log(`🌙 A caça offline de hoje já acabou (máximo de ${MAX_H} h por dia). Amanhã tem mais.`, 'sys'); salvar(); } return; }
     const tipos = L.bichos.filter(t => MOBDEF[t]); if (!tipos.length) return;
     const r = ritmo(tipos) || 30, N = Math.floor(seg / r * EF); if (N < 1) return;
@@ -92,7 +102,7 @@ const Offline = (() => {
     P.kills = (P.kills || 0) + N;
     if (typeof Loja !== 'undefined' && Loja.pontos) Loja.pontos(Math.min(N * 2, 1500), 'caça offline');
     if (typeof Guilda !== 'undefined' && Guilda.contribuir) try { Guilda.contribuir(xpT); } catch (e) { }
-    o.saiu = 0; o.vivo = Date.now(); o.usado = usadoHoje() + seg;
+    o.saiu = 0; o.vivo = Date.now(); if (!doServidor) o.usado = usadoHoje() + seg;
     buildHotbar(); salvar();
     const itens = Object.entries(ganhos).sort((a, b) => b[1] - a[1]).map(([id, n]) => `${ITEMS[id].ic || '📦'} ${ITEMS[id].name} ×${fmt(n)}`).join('<br>');
     log(`🌙 <b>Caça offline:</b> ${fmt(N)} bichos em ${hms(seg)}, +${fmt(xpT)} XP, +${fmt(cr)} cr.`, 'gold');
@@ -106,19 +116,22 @@ const Offline = (() => {
 
   // ---------------- saiu do jogo / voltou
   function saiu() { const o = S(); if (!o.ligado) return; if (typeof AutoCaca !== 'undefined' && !AutoCaca.on && o.vivo) { o.saiu = o.vivo; } else o.saiu = Date.now(); medir(); salvar(); }
-  function voltou() {
+  async function voltou() {
     const o = S(); if (!o.ligado || !(o.saiu || o.vivo)) return;
-    if (!o.saiu && Date.now() - o.vivo < 90e3) return;            // nem saiu (só recarregou rápido)
-    recompensar();
+    const r = await srv('voltar');
+    if (r) { if (r.fora >= 90) recompensar(r); }                     // ⏱️ conta do servidor
+    else { if (!o.saiu && Date.now() - o.vivo < 90e3) return; recompensar(); }   // sem servidor: conta no aparelho
     // recarregou o jogo: a caça automática parou, então a offline também (é só ligar de novo no AUTO)
     if (typeof AutoCaca !== 'undefined' && !AutoCaca.on) desligar('🌙 A caça offline foi desligada porque o jogo recomeçou. Para continuar, ligue de novo no 🤖 AUTO.');
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) saiu(); else setTimeout(voltou, 800); });
+  window.__voltou = voltou;   // (testes)
   addEventListener('pagehide', saiu);
+  let vivoN = 0;
   // a cada 20 s com o AUTO caçando: marca que ainda está vivo e mede o ritmo
   setInterval(() => {
     if (typeof P === 'undefined' || !P.offline || !P.offline.ligado) return;
-    if (typeof AutoCaca !== 'undefined' && AutoCaca.on) { P.offline.vivo = Date.now(); medir(); }
+    if (typeof AutoCaca !== 'undefined' && AutoCaca.on) { P.offline.vivo = Date.now(); medir(); if ((vivoN = (vivoN + 1) % 3) === 0) srv('vivo'); }
     else if (running && !document.hidden) desligar('🌙 Caça offline desligada (o 🤖 AUTO parou).');
   }, 20000);
   // ao entrar no jogo
