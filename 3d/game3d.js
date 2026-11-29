@@ -1738,6 +1738,9 @@ function dmgMob(m, base, crit, magic, color) {
   if (m.dead) return 0;
   if (m.isPeer) return PvP.hit(m, base, crit);
   if (m.invul) { floater(m.x, groundY(m.x, m.z) + 1, m.z, 'Imune', 'miss'); return 0; }      // Verme debaixo da terra
+  // 🛡️ pedido do Balhuk: puxava o bicho para fora, ele parava no limite e morria de longe sem reagir.
+  // Bicho voltando para casa não toma dano (desvia), como nos MMOs: quando chega, está curado.
+  if (m.state === 'return' && m.towerFloor === undefined && !m.d.world) { if (time - (m.evadeT || 0) > 0.6) { m.evadeT = time; floater(m.x, groundY(m.x, m.z) + 1.4, m.z, 'Desviou', 'miss'); } return 0; }
   // monstro comum bem mais fraco que você cai mais rápido (lv 62 contra lv 12: golpe 3x). Chefe, mini e chefe de campo não.
   const gapLv = !m.d.boss && !m.d.mini && !m.d.field && !m.d.alfa ? Math.max(0, P.lv - (m.d.lv || 1)) : 0;
   let dmg = Math.max(1, Math.round(base * (1 + Math.min(2, gapLv * 0.04)) * rand(0.9, 1.1) - m.d.def * (magic ? 0.4 : 1)));
@@ -2573,15 +2576,17 @@ function updateMob(m, dt) {
   if (m.type === 'kravenox') Kvx.ai(m, dt);
   else if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') Verme.ai(m, dt);
   // chefe e mini-chefe que ficam presos (ex.: Primeiro Guardião na entrada da ponte) pulam até o jogador em vez de parar de atacar
-  if ((m.d.boss || m.d.mini) && !m.d.world && !m.invul && !m.morrendo && !P.dead && m.type !== 'kravenox' && m.type !== 'vermeColosso') {
-    const dP = Math.hypot(m.x - P.x, m.z - P.z), parado = Math.hypot(m.x - (m.px ?? m.x), m.z - (m.pz ?? m.z)) < dt * 0.4;
-    m.presoT = m.state === 'chase' && dP < 25 && dP > (m.d.rad || 1.6) + 3.5 && parado ? (m.presoT || 0) + dt : 0; m.px = m.x; m.pz = m.z;
+  if ((m.d.boss || m.d.mini || time - (m.lastHit || -99) < 6) && !m.d.world && !m.invul && !m.morrendo && !P.dead && m.type !== 'kravenox' && m.type !== 'vermeColosso' && !(m.nid && typeof Partilha !== 'undefined' && !Partilha.meu(m)) && !(typeof naCidadeXZ === 'function' && naCidadeXZ(P.x, P.z))) {   // comum apanhando e preso também salta (pedido do Balhuk)
+    const dP = Math.hypot(m.x - P.x, m.z - P.z);
+    // "preso" = a cada 1 s, não chegou nem meio metro mais perto (empurrão dos vizinhos não conta)
+    if (!(m.state === 'chase' && !(m.stun > 0) && dP < 25 && dP > (m.d.rad || 1.6) + 3.5)) { m.presoT = 0; m.chkD = dP; m.chkT = 0; }
+    else if ((m.chkT = (m.chkT || 0) + dt) >= 1) { m.presoT = dP > (m.chkD ?? 1e9) - 0.5 ? (m.presoT || 0) + m.chkT : 0; m.chkD = dP; m.chkT = 0; }
     if (m.presoT > 2.5) {
-      m.presoT = 0; let nx = P.x + (m.x - P.x) / dP * 2.6, nz = P.z + (m.z - P.z) / dP * 2.6;
+      m.presoT = 0; m.chkD = undefined; let nx = P.x + (m.x - P.x) / dP * 2.6, nz = P.z + (m.z - P.z) / dP * 2.6;
       if (blocked(nx, nz, 0.8)) { nx = P.x; nz = P.z; }
       burst(new THREE.Vector3(m.x, groundY(m.x, m.z) + 1, m.z), 0xffffff, 18, 3, 0.5);
       m.x = m.tx = nx; m.z = m.tz = nz; ring(nx, nz, 3, 0xff6040, 0.5); Audio8.sfx('boom'); m.atkCd = 0.6;
-      if (!m.pulouAviso) { m.pulouAviso = 1; log(`💥 <b>${m.d.name}</b> saltou até você: chefe não fica preso.`, 'bad'); }
+      if (!m.pulouAviso && (m.d.boss || m.d.mini)) { m.pulouAviso = 1; log(`💥 <b>${m.d.name}</b> saltou até você: chefe não fica preso.`, 'bad'); }
     }
   }
   if (m.nid && typeof Partilha !== 'undefined' && !Partilha.meu(m)) Partilha.mover(m, dt);
@@ -2609,7 +2614,7 @@ function updateMob(m, dt) {
     } else if (m.state === 'return') {
       m.retT = (m.retT || 0) + dt;
       // preso no caminho de volta: volta direto para casa (antes ficava parado no limite e apanhava de longe sem reagir)
-      if (Math.hypot(m.x - m.sx, m.z - m.sz) < 1 || m.retT > 8) { if (m.retT > 8) { m.x = m.tx = m.sx; m.z = m.tz = m.sz; } m.state = 'idle'; m.retT = 0; }
+      if (Math.hypot(m.x - m.sx, m.z - m.sz) < 1 || m.retT > 8) { if (m.retT > 8) { m.x = m.tx = m.sx; m.z = m.tz = m.sz; } m.state = 'idle'; m.retT = 0; if (!m.d.world && m.towerFloor === undefined) { m.hp = m.maxHp; if (m.nid && typeof Partilha !== 'undefined') Partilha.cura(m); } }
       else stepMob(m, m.sx, m.sz, m.d.speed * 1.6, dt);
     } else {
       m.timer -= dt;
