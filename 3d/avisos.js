@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n226', data: '30/11', t: '🌙 Caça offline com arte nova', d: 'A <b>🌙 Caça offline</b> ganhou a arte do aventureiro dormindo na fogueira enquanto o espírito dele caça na floresta: aparece no item 5 do 🤖 AUTO, na tela de quando você libera os 30 dias e no resumo <b>"Enquanto você estava fora"</b>. Arte do Rone.' },
     { id: 'n225', data: '30/11', t: '🎟️ Passe com arte nova', d: 'A tela do <b>🎟️ Passe Mensal</b> ganhou a faixa com o <b>bilhete dourado da coroa</b>, mostrando o seu nível e se o Premium está ativo. E ao ativar o <b>Passe Premium</b> aparece a tela de comemoração com o bilhete brilhando sobre o altar. Arte do Rone.' },
     { id: 'n224', data: '30/11', t: '💎 Loja de Diamantes nova', d: 'Na 💎 Loja → <b>Comprar Diamantes</b>, os pacotes agora são cartões com arte: um <b>diamante</b> (100), um <b>montinho</b> (500, +50 de bônus) e o <b>baú cheio</b> (1.200, +200 de bônus). Arte do Rone.' },
     { id: 'n223', data: '30/11', t: '🖼️ Tela nova de compra concluída', d: 'Quando chegam <b>💎 Diamantes</b> (compra, <b>código de presente</b> ou Passe Premium) aparece a tela nova: moldura com os cristais azuis brilhando e faíscas, com o valor escrito embaixo. A arte foi feita pelo Rone (a primeira de várias que vêm por aí). Toque em qualquer lugar para continuar.' },

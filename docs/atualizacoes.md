@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 30/11
 
+- **🌙 Caça offline com arte nova**: A **🌙 Caça offline** ganhou a arte do aventureiro dormindo na fogueira enquanto o espírito dele caça na floresta: aparece no item 5 do 🤖 AUTO, na tela de quando você libera os 30 dias e no resumo **"Enquanto você estava fora"**. Arte do Rone.
 - **🎟️ Passe com arte nova**: A tela do **🎟️ Passe Mensal** ganhou a faixa com o **bilhete dourado da coroa**, mostrando o seu nível e se o Premium está ativo. E ao ativar o **Passe Premium** aparece a tela de comemoração com o bilhete brilhando sobre o altar. Arte do Rone.
 - **💎 Loja de Diamantes nova**: Na 💎 Loja → **Comprar Diamantes**, os pacotes agora são cartões com arte: um **diamante** (100), um **montinho** (500, +50 de bônus) e o **baú cheio** (1.200, +200 de bônus). Arte do Rone.
 - **🖼️ Tela nova de compra concluída**: Quando chegam **💎 Diamantes** (compra, **código de presente** ou Passe Premium) aparece a tela nova: moldura com os cristais azuis brilhando e faíscas, com o valor escrito embaixo. A arte foi feita pelo Rone (a primeira de várias que vêm por aí). Toque em qualquer lugar para continuar.
