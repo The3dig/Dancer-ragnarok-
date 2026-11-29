@@ -22,6 +22,15 @@ const Encolher = (() => {
     const ids = typeof JANELAS !== 'undefined' ? JANELAS : [];
     return ids.some(id => { if (id === 'dialog' || id === 'bigmap' || id === 'kvx' || id === 'avisos') return false; const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
   }
+  // 🖼️ painéis pequenos que abrem por cima dos quadros (o do Kravenox, a caixa do MVP...): se um deles cobre o lugar
+  // da seta, ela some (pedido da Lady Ingrid: a seta ficava em cima do painel do Kravenox)
+  const PAINEIS = ['kvx', 'mvp-painel', 'mvpwin', 'grupo-painel'];
+  function cobre(x, y) {
+    for (const id of PAINEIS) { const el = document.getElementById(id); if (!el || el.classList.contains('hidden') || getComputedStyle(el).display === 'none') continue;
+      const r = typeof rectReal === 'function' ? rectReal(el) : el.getBoundingClientRect(); if (!r.width) continue;
+      if (x + 24 > r.left && x < r.right && y + 24 > r.top && y < r.bottom) return true; }
+    return false;
+  }
   // a seta fica colada no canto de cima do quadro (do lado de fora do jogo); com ele escondido, fica onde ele estava
   function posicionar(q) {
     const el = document.getElementById(q.id), b = q.btn; if (!el) return;
@@ -44,9 +53,9 @@ const Encolher = (() => {
       pos[q.id] = { top: r.top * k, l: r.left * k, r: r.right * k };
     }
     const p = pos[q.id]; if (!p || some) { b.style.display = 'none'; return; }
-    b.style.display = ''; b.style.top = Math.max(0, p.top) + 'px';
-    const f = ler(q.id);
-    b.style.left = (q.lado === 'esq' ? (f ? p.l : p.r - 22) : (f ? p.r - 22 : p.l - 25)) + 'px';
+    const f = ler(q.id), top = Math.max(0, p.top), left = q.lado === 'esq' ? (f ? p.l : p.r - 22) : (f ? p.r - 22 : p.l - 25);
+    if (cobre(left, top)) { b.style.display = 'none'; return; }
+    b.style.display = ''; b.style.top = top + 'px'; b.style.left = left + 'px';
   }
   function iniciar() {
     for (const q of QUADROS) {
