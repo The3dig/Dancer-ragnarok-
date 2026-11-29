@@ -221,6 +221,13 @@ const SpriteKit = (() => {
   function actor(set, opt = {}) {
     const root = new THREE.Group();
     const mat = new THREE.SpriteMaterial({ map: null, alphaTest: 0.5, transparent: false, fog: true, toneMapped: false });
+    // 💎 skins (loja.js): recolore o desenho inteiro no próprio desenho (matiz, saturação, brilho e uma cor por cima)
+    if (set.kind === 'hero') { const U = { uHue: { value: 0 }, uSat: { value: 1 }, uBri: { value: 1 }, uCor: { value: new THREE.Color(1, 1, 1) }, uMix: { value: 0 }, uNeg: { value: 0 } }; mat.userData.skin = U;
+      mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, U);
+        sh.fragmentShader = 'uniform float uHue, uSat, uBri, uMix, uNeg; uniform vec3 uCor;\nvec3 skinHue(vec3 c, float h){ const vec3 k = vec3(0.57735); float ca = cos(h); return c * ca + cross(k, c) * sin(h) + k * dot(k, c) * (1.0 - ca); }\n' +
+          sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          { vec3 c = diffuseColor.rgb; c = mix(c, vec3(1.0) - c * 0.85, uNeg); c = skinHue(c, uHue); float l = dot(c, vec3(0.299, 0.587, 0.114)); c = mix(vec3(l), c, uSat) * uBri; c = mix(c, uCor * (0.35 + l * 1.3), uMix); diffuseColor.rgb = c; }`); };
+      mat.customProgramCacheKey = () => 'skinHero'; }
     const spr = new THREE.Sprite(mat); spr.center.set(0.5, 0);
     root.add(spr);
     const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.position.y = 0.03; sh.renderOrder = -1;
@@ -310,6 +317,8 @@ const SpriteKit = (() => {
     if (st.flash) a.tint.setRGB(1, 0.35, 0.35);
     if (st.beam) a.tint.lerp(new THREE.Color(1, 0.4, 0.4), Math.min(1, st.beam));
     a.mat.color.copy(a.tint);
+    { const U = a.mat.userData.skin; if (U) { const k = st.skin; U.uHue.value = k ? k.h || 0 : 0; U.uSat.value = k ? k.s ?? 1 : 1; U.uBri.value = k ? k.b ?? 1 : 1; U.uMix.value = k ? k.m || 0 : 0; U.uNeg.value = k ? k.n || 0 : 0; if (k && k.c !== undefined) U.uCor.value.setHex(k.c);
+      if (k && k.anim) U.uHue.value = (a.t * 0.6) % 6.283; } }
     const op = st.fade ?? 1;
     a.mat.transparent = op < 1; a.mat.opacity = op;
     // silhueta dourada por cima (funciona até com roupa preta): mesma imagem, pintada de ouro e somada à luz
