@@ -17,6 +17,7 @@ const ARTE_ICONES = [
   'capuz_couro', 'gibao_couro', 'luvas_couro', 'botas_couro', 'turbante', 'manto_areias', 'luvas_areias', 'sandalias', 'elmo_raiz', 'manto_floresta', 'luvas_cristal', 'botas_raiz', 'elmo_valdora', 'couraca_valdora', 'luvas_valdora', 'botas_valdora',   // folha 09_equip_couro_areias_floresta_valdora
   'capuz_vale', 'manto_vale', 'luvas_vale', 'botas_vale', 'elmo_sentinela', 'couraca_sentinela', 'manoplas_sentinela', 'grevas_sentinela', 'coroa_espinhos', 'manto_cisma', 'garras_cisma', 'passos_cisma', 'elmo_cidade', 'couraca_cidade', 'luvas_cidade', 'botas_cidade',   // folha 10_equip_vale_sentinela_cisma_cidade
   'elmo_memorias', 'couraca_memorias', 'luvas_memorias', 'botas_memorias', 'elmo_campeao', 'couraca_campeao', 'manoplas_campeao', 'grevas_campeao', 'lamina_campeao', 'coroa_soberano', 'manto_soberano', 'arma_soberano', 'olho_kravenox', 'lanca_ordem', 'lanca_guardiao', 'cajado_guardiao',   // folha 11_equip_memorias_campeao_soberano
+  'arma_ferro', 'arma_valdora', 'arma_cristal', 'lamina_raiz', 'lamina_miragem', 'lamina_verme', 'arma_cisma', 'arma_essencia', 'manto', 'cota', 'arm_negra', 'armadura_cinzas', 'couraca_verme', 'capa_suspensa', 'manto_lembrancas', 'coroa_raiz',   // folha 12_armas_armaduras
   // </ids>
 ];
 function aplicarArteIcones() {

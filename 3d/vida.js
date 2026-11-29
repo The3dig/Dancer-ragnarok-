@@ -1264,6 +1264,11 @@ const Vida = (() => {
       const tx = TEX_ARTE[id] || (TEX_ARTE[id] = new THREE.TextureLoader().load(I.img, t => { t.encoding = THREE.sRGBEncoding; }));
       const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: 0x9fc8ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); gl.scale.setScalar(1.25); gl.position.y = 0.12; grp.add(gl);
       const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false })); const sc = I.kind === 'equip' ? 1.2 : 0.95, y0 = sc / 2 - 0.12; spr.scale.setScalar(sc); spr.position.y = y0; spr.renderOrder = 20;   /* y0: a base do desenho fica acima do chão */ grp.add(spr);   // desenhado depois da coluna de luz: o desenho fica por cima dela
+      if (I.set === 'amigos') {   // ✨ itens dos amigos: aura dourada girando e pulsando atrás do desenho
+        gl.material.color.set(0xffc840); gl.scale.setScalar(2.1);
+        const au = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: 0xffe080, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); au.scale.setScalar(1.7); au.position.y = y0; grp.add(au);
+        au.onBeforeRender = () => { au.material.rotation = -time * 1.4; au.material.opacity = 0.55 + Math.sin(time * 4 + grp.id) * 0.3; au.scale.setScalar(1.6 + Math.sin(time * 3) * 0.2); };
+      }
       spr.onBeforeRender = () => { spr.position.y = y0 + Math.sin(time * 2.2 + grp.id) * 0.06; gl.material.opacity = 0.4 + Math.sin(time * 3 + grp.id) * 0.15; };
     } else if (id === 'red' || id === 'blue' || (I.use === 'pot' && I.rec)) {
       const pp = potion(I.rec ? (I.rec === 'hp' ? 0xe02a2a : 0x2a6ae8) : id === 'red' ? 0xe02a2a : 0x2a6ae8); if (I.lvMin) pp.scale.multiplyScalar(1 + (I.lvMin - 20) / 80); grp.add(pp);
