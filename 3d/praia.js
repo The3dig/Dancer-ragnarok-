@@ -261,11 +261,17 @@ const Praia = (() => {
   function ensureMaps() { if (painted) return; painted = true; map.mm = paint(180, 144); map.base = paint(B.w, B.h); }
 
   // ---------------------------------------------------------------- pesca no píer (como no Ragnarok: fica parado, a vara balança e vem o peixe)
-  const PEIXES = [['sardinha', 34], ['tainha', 24], ['robalo', 16], ['polvo', 9], ['lagosta', 5], ['concha_rara', 3], ['garrafa', 2], ['perola', 1]];
+  const PEIXES = [['sardinha', 34], ['tainha', 24], ['robalo', 16], ['polvo', 9], ['lagosta', 5], ['concha_rara', 3], ['garrafa', 2], ['pocao_sorte', 1.5], ['perola', 1], ['cristal_mare', 0.7], ['perola_negra', 0.35]];
+  const RAROS = new Set(['polvo', 'lagosta', 'concha_rara', 'garrafa', 'pocao_sorte', 'perola', 'cristal_mare', 'perola_negra']);   // 🪝 o Anzol Encantado dobra a chance destes
   const NOVOS = {
     sardinha: ['Sardinha', '🐟', 8, 'comida', { heal: 0.06 }], tainha: ['Tainha', '🐟', 15, 'comida', { heal: 0.1 }], robalo: ['Robalo', '🐠', 30, 'comida', { heal: 0.15 }],
     polvo: ['Polvo', '🐙', 60, 'comida', { heal: 0.2 }], lagosta: ['Lagosta', '🦞', 150, 'comida', { heal: 0.35 }],
-    concha_rara: ['Concha Rara', '🐚', 800, 'mat'], perola: ['Pérola de Cômodo', '⚪', 2500, 'mat'], garrafa: ['Garrafa com Mensagem', '🍾', 1, 'mat', { use: 'garrafa' }],
+    concha_rara: ['Concha Rara', '🐚', 800, 'mat'],
+    // 🎨 itens novos da pesca (criados para o jogo a partir de ícones extras da arte do Rone)
+    anzol: ['Anzol Encantado', '🪝', 50, 'mat', { desc: 'Com anzol na mochila, cada pescada no píer sai na metade do tempo e com o dobro de chance de vir coisa rara. Gasta um por pescada.' }],
+    pocao_sorte: ['Poção da Sorte', '🍀', 400, 'uso', { use: 'sorte', desc: 'Beba pela mochila: +30% de chance de drop por 15 minutos.' }],
+    cristal_mare: ['Cristal da Maré', '🔹', 6000, 'mat', { desc: 'Um cristal azul que o mar de Cômodo guarda. Raro e valioso.' }],
+    perola_negra: ['Pérola Negra', '⚫', 15000, 'mat', { desc: 'A pesca mais rara do píer de Cômodo.' }], perola: ['Pérola de Cômodo', '⚪', 2500, 'mat'], garrafa: ['Garrafa com Mensagem', '🍾', 1, 'mat', { use: 'garrafa' }],
   };
   for (const [id, [name, ic, sell, kind, ex]] of Object.entries(NOVOS)) ITEMS[id] = { name, ic, sell, price: sell * 2, kind, ...(ex || {}) };
   // os bichos do mar soltam o que vem do mar
@@ -275,15 +281,17 @@ const Praia = (() => {
   const S = () => (P.pesca = P.pesca || { n: 0 });
   function pescar() {
     if (pescando || P.dead) return;
-    pescando = { t: rand(3, 6), x: P.x, z: P.z }; P.face = -Math.PI / 2; Audio8.sfx('click');
-    log('🎣 Você joga a linha no mar… fique parado.', 'sys');
+    const anz = (P.inv.anzol || 0) > 0; if (anz) P.inv.anzol--;
+    pescando = { t: anz ? rand(1.5, 3) : rand(3, 6), x: P.x, z: P.z, anz }; P.face = -Math.PI / 2; Audio8.sfx('click');
+    log(anz ? `🎣🪝 Você joga a linha com um <b>Anzol Encantado</b>… fique parado. <small>(${P.inv.anzol} anzóis)</small>` : '🎣 Você joga a linha no mar… fique parado.', 'sys');
   }
-  function fisgou() {
-    let r = Math.random() * PEIXES.reduce((t, p) => t + p[1], 0), id = PEIXES[0][0];
-    for (const [pid, w] of PEIXES) { if ((r -= w) <= 0) { id = pid; break; } }
+  function fisgou(anz) {
+    const pesos = PEIXES.map(([pid, w]) => [pid, anz && RAROS.has(pid) ? w * 2 : w]);
+    let r = Math.random() * pesos.reduce((t, p) => t + p[1], 0), id = pesos[0][0];
+    for (const [pid, w] of pesos) { if ((r -= w) <= 0) { id = pid; break; } }
     P.inv[id] = (P.inv[id] || 0) + 1; const s = S(); s.n++;
-    Audio8.sfx(id === 'perola' ? 'level' : 'pick'); floater(P.x, P.y + 2.4, P.z, ITEMS[id].ic, 'heal');
-    log(`🎣 Você pescou <b>${ITEMS[id].ic} ${ITEMS[id].name}</b>!${id === 'perola' ? ' Que sorte!' : ''} <small>(${s.n} peixes no total)</small>`, id === 'perola' || id === 'lagosta' ? 'gold' : 'item');
+    Audio8.sfx(id === 'perola' || id === 'perola_negra' || id === 'cristal_mare' ? 'level' : 'pick'); floater(P.x, P.y + 2.4, P.z, ITEMS[id].ic, 'heal');
+    log(`🎣 Você pescou <b>${ITEMS[id].ic} ${ITEMS[id].name}</b>!${id === 'perola' || id === 'cristal_mare' ? ' Que sorte!' : id === 'perola_negra' ? ' <b>A pesca mais rara do píer!</b>' : ''} <small>(${s.n} peixes no total)</small>`, id === 'perola' || id === 'lagosta' || id === 'perola_negra' || id === 'cristal_mare' ? 'gold' : 'item');
     if (s.n === 100 && typeof Cos !== 'undefined' && Cos.ganhar) { Cos.ganhar('titulo', 'comodo'); banner('🎣 FILHO DE CÔMODO'); log('🎣 Cem peixes! O Zé do Mar te dá o título <b>« Filho de Cômodo »</b>.', 'gold'); }
     if (typeof save === 'function') save();
   }
@@ -298,7 +306,10 @@ const Praia = (() => {
   }
   function talk(n) {
     const eu = P.name;
-    if (n.id === 'pescador') dialog(`💬 ${n.name}`, `Ô, <b>${eu}</b>! Aqui em Cômodo ninguém tem pressa. Vai lá na ponta do píer e joga a linha: sardinha, tainha, robalo, polvo… e, com sorte, uma <b>Pérola de Cômodo</b>.<br><small>Peixe cura (é só comer pela mochila ou pôr na barra). Quem pescar <b>100 peixes</b> ganha o título « Filho de Cômodo ». Você já pescou <b>${S().n}</b>.</small>`);
+    if (n.id === 'pescador') dialog(`💬 ${n.name}`, `Ô, <b>${eu}</b>! Aqui em Cômodo ninguém tem pressa. Vai lá na ponta do píer e joga a linha: sardinha, tainha, robalo, polvo… e, com sorte, uma <b>Pérola de Cômodo</b>.<br><small>Peixe cura (é só comer pela mochila ou pôr na barra). Quem pescar <b>100 peixes</b> ganha o título « Filho de Cômodo ». Você já pescou <b>${S().n}</b>.</small><br><br>🪝 Quer pescar melhor? Tenho <b>Anzol Encantado</b>: a linha volta na metade do tempo e vem o dobro de coisa rara (até <b>Pérola Negra</b> e <b>Cristal da Maré</b>). <small>Você tem ${P.inv.anzol || 0}.</small>`, [
+      { label: '🪝 Comprar 5 Anzóis Encantados — 500 cr', fn: () => { if (P.zeny < 500) { log('🪝 Faltam coroas: 5 anzóis custam 500 cr.', 'bad'); Audio8.sfx('miss'); return; } P.zeny -= 500; P.inv.anzol = (P.inv.anzol || 0) + 5; Audio8.sfx('coin'); log('🪝 Você comprou <b>5 Anzóis Encantados</b>. Vá até a ponta do píer e pesque!', 'item'); if (typeof save === 'function') save(); } },
+      { label: '🪝 Comprar 20 Anzóis Encantados — 1.800 cr', fn: () => { if (P.zeny < 1800) { log('🪝 Faltam coroas: 20 anzóis custam 1.800 cr.', 'bad'); Audio8.sfx('miss'); return; } P.zeny -= 1800; P.inv.anzol = (P.inv.anzol || 0) + 20; Audio8.sfx('coin'); log('🪝 Você comprou <b>20 Anzóis Encantados</b>.', 'item'); if (typeof save === 'function') save(); } },
+      { label: 'Até mais, Zé!', fn: () => { } }]);
     else dialog(`💬 ${n.name}`, `Esse farol nunca apagou, <b>${eu}</b>. Nem no dia do Cisma. Daqui de cima dá para ver o mar inteiro… e às vezes umas garrafas boiando com mensagens de quem foi embora.<br><small>Se pescar uma, abra pela mochila.</small>`);
   }
 
@@ -324,7 +335,7 @@ const Praia = (() => {
     }
     if (pescando) {
       if ((P.moving && Math.hypot(P.x - pescando.x, P.z - pescando.z) > 1.5) || P.dead) { pescando = null; log('A linha soltou: você saiu do lugar.', 'sys'); }
-      else if ((pescando.t -= dt) <= 0) { pescando = null; fisgou(); }
+      else if ((pescando.t -= dt) <= 0) { const anz = pescando.anz; pescando = null; fisgou(anz); }
     }
     if (!v) return;
     const t = time;

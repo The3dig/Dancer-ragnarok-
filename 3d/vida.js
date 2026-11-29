@@ -1097,6 +1097,7 @@ const Vida = (() => {
     if (ITEMS[id].use === 'isca') { closeInv(); if (typeof Mascotes !== 'undefined') Mascotes.capturar(id); return; }
     if (ITEMS[id].use === 'reset') { closeInv(); return pedirReset(ITEMS[id].alvo, true); }
     if (ITEMS[id].use === 'garrafa') { closeInv(); if (typeof Praia !== 'undefined') Praia.abrirGarrafa(); return; }
+    if (ITEMS[id].use === 'sorte') { P.inv[id]--; addBuff('sorte', 900, { drop: 1.3 }, '🍀'); Audio8.sfx('heal'); floater(P.x, P.y + 2.4, P.z, '🍀 SORTE', 'heal'); log('🍀 Você bebeu a <b>Poção da Sorte</b>: <b>+30% de chance de drop</b> por 15 minutos.', 'gold'); buildHotbar(); if (typeof renderInv === 'function') try { renderInv(); } catch (e) { } return; }
     if (!has(id)) return;
     add(id, -1); Audio8.sfx('heal');
     if (ITEMS[id].heal) healP(stats.maxHp() * ITEMS[id].heal);

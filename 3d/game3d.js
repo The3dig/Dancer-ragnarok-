@@ -2800,7 +2800,7 @@ function updateHUD() {
     el.classList.toggle('locked', !(P.skillLv[s.id] > 0 && tierOk(s))); el.classList.toggle('nosp', P.sp < scaleSkill(s, P.skillLv[s.id] || 1).sp);
   });
   let b = '';
-  const NB = { lar: '🏠 Descansado: bônus de XP, drop e coroas por ter saído de casa (cresce com o conforto dos móveis)' };
+  const NB = { sorte: '🍀 Poção da Sorte: +30% de chance de drop', lar: '🏠 Descansado: bônus de XP, drop e coroas por ter saído de casa (cresce com o conforto dos móveis)' };
   const tempoB = t => t >= 3600 ? `${Math.floor(t / 3600)}h${String(Math.floor(t % 3600 / 60)).padStart(2, '0')}` : t >= 90 ? `${Math.ceil(t / 60)} min` : `${Math.ceil(t)}s`;   // 3470s virou "58 min"
   for (const id in P.buffs) b += `<span title="${NB[id] || ''}">${P.buffs[id].icon || '✦'} ${tempoB(P.buffs[id].t)}</span>`;
   if (P.sit) b += '<span>🧘 Descansando</span>';

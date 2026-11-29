@@ -13,7 +13,7 @@ const ARTE_ICONES = [
   'fragmento_dourado', 'placa_antiga', 'runa_ordem', 'lembranca', 'unha_palida', 'cristal_memoria', 'eco_voz', 'veu_branco', 'sombra_densa', 'osso_ponte', 'raiz_suspensa', 'cristal_tres', 'lasca_cajado', 'estilhaco_vivo', 'eco_cidade', 'placa_submersa',   // folha 05_materiais_memorias
   'ovo_abismo', 'agua_memoria', 'raiz_fonte', 'lume_memoria', 'raiz_rio', 'presa_verme', 'quitina_colossal', 'placa_lembrada', 'espinho_porta', 'selo_forja', 'po_forja', 'minerio', 'tempera', 'frag_cisma', 'nucleo_abismo', 'lagrima_soberano',   // folha 06_materiais_abismo_forja
   'folha', 'erva_vermelha', 'erva_azul', 'figo', 's_trigo', 's_cenoura', 's_flor', 'racao', 'trigo', 'cenoura', 'flor', 'ovo', 'la', 'leite', 'pao', 'asa_mosca',   // folha 07_sitio_horta_comidas
-  'reset_hab', 'reset_atr', 'emblema_campeao', 'frag_carta', 'garrafa', 'sardinha', 'tainha', 'robalo', 'polvo', 'lagosta', 'valtrion', 'zeny', 'extra_frasco_verde', 'extra_cristal_azul', 'extra_gancho', 'extra_perola_negra',   // folha 08_especiais_peixes
+  'reset_hab', 'reset_atr', 'emblema_campeao', 'frag_carta', 'garrafa', 'sardinha', 'tainha', 'robalo', 'polvo', 'lagosta', 'valtrion', 'zeny', 'pocao_sorte', 'cristal_mare', 'anzol', 'perola_negra',   // folha 08_especiais_peixes
   // </ids>
 ];
 function aplicarArteIcones() {
