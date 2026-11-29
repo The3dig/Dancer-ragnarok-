@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 29/11
 
+- **🪨 Chão de pedra novo em Solmira**: Primeiro teste das **texturas novas**: o chão de pedra da **praça e das ruas de Solmira** (e o piso da Torre) agora tem pedras de verdade, de tamanhos diferentes, com rachaduras e **musgo entre elas**. Arte do Rone. Se ficar bom, as paredes, os telhados e a madeira vêm depois.
 - **🐛 Verme: aviso errado corrigido**: O aviso "O Verme Colossal vai acordar em 5 minutos" aparecia **todo domingo**, mas o Verme acorda **de 15 em 15 dias** (domingo sim, domingo não). Desculpa, Ludi! O próximo é no **domingo, 06/12, às 20h**, no Fundo do Abismo do Cisma. O aviso agora só aparece no domingo certo.
 
 ## 01/12

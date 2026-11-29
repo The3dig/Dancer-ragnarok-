@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n249', data: '29/11', t: '🪨 Chão de pedra novo em Solmira', d: 'Primeiro teste das <b>texturas novas</b>: o chão de pedra da <b>praça e das ruas de Solmira</b> (e o piso da Torre) agora tem pedras de verdade, de tamanhos diferentes, com rachaduras e <b>musgo entre elas</b>. Arte do Rone. Se ficar bom, as paredes, os telhados e a madeira vêm depois.' },
     { id: 'n248', data: '29/11', t: '🐛 Verme: aviso errado corrigido', d: 'O aviso "O Verme Colossal vai acordar em 5 minutos" aparecia <b>todo domingo</b>, mas o Verme acorda <b>de 15 em 15 dias</b> (domingo sim, domingo não). Desculpa, Ludi! O próximo é no <b>domingo, 06/12, às 20h</b>, no Fundo do Abismo do Cisma. O aviso agora só aparece no domingo certo.' },
     { id: 'n247', data: '01/12', t: '🌙 Ligou a caça offline? O jogo fecha sozinho', d: 'Ideia do Rone: ao tocar em <b>🌙 Ficar offline caçando aqui</b>, aparece o aviso "Caça offline ligada" e o jogo <b>salva e volta para a tela de entrada</b>. O personagem fica caçando enquanto você está fora. Quando entrar de novo, aparece o resumo "Enquanto você estava fora".' },
     { id: 'n246', data: '01/12', t: '🌙 Caça offline na Loja', d: 'Agora dá para liberar a <b>🌙 Caça offline</b> direto na <b>💎 Loja</b> (antes ficava escondida no 🤖 AUTO). A tela explica como usar e tem o botão para abrir o AUTO. Lembrando: o código <b>FHOFFLINE</b> dá 600 💎, o bastante para a Caça offline e mais uma skin.' },
