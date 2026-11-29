@@ -6,6 +6,7 @@
 'use strict';
 const ARTE_ICONES = [
   // <ids>
+  'red', 'red_m', 'red_g', 'red_x', 'blue', 'blue_m', 'blue_g', 'blue_x', 'seiva_branca', 'luz_suspensa', 'flor_tumulo', 'agua_coco', 'maca', 'mel', 'pena_fenix', 'asa_borboleta',   // folha 01_pocoes_comidas
   // </ids>
 ];
 function aplicarArteIcones() {

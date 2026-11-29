@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 30/11
 
+- **🎨 Itens pintados: poções e comidas**: Começou a reforma dos ícones! As **poções** (vermelhas e azuis, de pequena a gigante), a Seiva Branca, a Luz Suspensa, a Flor de Túmulo, a Água de Coco, a Maçã, o Mel, a **Pena da Fênix** e a Asa de Borboleta agora são **desenhos pintados**: na mochila, na barra de atalhos, no baú e na loja. E quando caem do bicho, aparecem **flutuando no chão com brilho**. Arte do Rone; os outros itens vão ganhando o novo estilo aos poucos.
 - **⏳ Caça offline: arte da ampulheta**: A arte da **🌙 Caça offline** mudou: agora é a **ampulheta da lua** com areia azul e a espada encantada que caça sozinha, no mesmo estilo das artes da Loja e do Passe. Aparece no 🤖 AUTO, ao liberar os 30 dias e no resumo "Enquanto você estava fora". Arte do Rone.
 - **🌙 Caça offline com arte nova**: A **🌙 Caça offline** ganhou a arte do aventureiro dormindo na fogueira enquanto o espírito dele caça na floresta: aparece no item 5 do 🤖 AUTO, na tela de quando você libera os 30 dias e no resumo **"Enquanto você estava fora"**. Arte do Rone.
 - **🎟️ Passe com arte nova**: A tela do **🎟️ Passe Mensal** ganhou a faixa com o **bilhete dourado da coroa**, mostrando o seu nível e se o Premium está ativo. E ao ativar o **Passe Premium** aparece a tela de comemoração com o bilhete brilhando sobre o altar. Arte do Rone.

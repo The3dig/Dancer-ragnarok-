@@ -3522,7 +3522,7 @@ function buildHotbar() {
         el.innerHTML = `<span class="ic">${s.icon}</span>${k}${lv ? `<span class="slv">${lv}</span>` : ''}<span class="cost">${lv && tierOk(s) ? scaleSkill(s, lv).sp : '🔒'}</span><div class="cd"></div>`;
       } else if (e && e.startsWith('i:') && ITEMS[e.slice(2)]) {
         const id = e.slice(2); el.className = 'slot pot ' + id; el.title = ITEMS[id].name;
-        el.innerHTML = `<span class="ic">${ITEMS[id].ic || (id === 'red' ? '🧪' : '💧')}</span>${k}<span class="cost">x${P.inv[id] || 0}</span>`;
+        el.innerHTML = `<span class="ic">${ITEMS[id].img ? `<img class="ico-hb" src="${ITEMS[id].img}" alt="">` : ITEMS[id].ic || (id === 'red' ? '🧪' : '💧')}</span>${k}<span class="cost">x${P.inv[id] || 0}</span>`;
         if (!(P.inv[id] > 0)) el.style.opacity = 0.45;
       } else { el.className = 'slot vazio'; el.innerHTML = `<span class="ic">${barEdit ? '+' : ''}</span>${k}`; }
       el.dataset.i = i;
