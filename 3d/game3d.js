@@ -655,7 +655,7 @@ function groundMix(x, z, y) {
   geo.setAttribute('aW', new THREE.BufferAttribute(wts, 4));
   geo.computeVertexNormals();
   const tm = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const U = { tGrama: photo('grama.jpg'), tMusgo: photo('musgo.jpg'), tTerra: photo('terra.jpg'), tAreia: photo('areia.jpg'), tCalcada: photo('calcada.jpg'), tRocha: photo('rocha_clara.jpg'), detailMap: DETAIL };
+  const U = { tGrama: photo('grama.jpg'), tMusgo: photo('musgo.jpg'), tTerra: photo('terra.jpg'), tAreia: photo('areia.jpg'), tCalcada: photo('calcada_leque.jpg'), tRocha: photo('rocha_clara.jpg'), detailMap: DETAIL };
   tm.onBeforeCompile = sh => {
     for (const k in U) sh.uniforms[k] = { value: U[k] };
     sh.vertexShader = 'attribute vec4 aW; varying vec4 vW; varying vec2 vWXZ;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vWXZ = (modelMatrix * vec4(transformed, 1.0)).xz; vW = aW;');
@@ -665,7 +665,7 @@ function groundMix(x, z, y) {
       vec3 c = mix(texture2D(tGrama, uv).rgb, texture2D(tMusgo, uv * 0.7).rgb, smoothstep(0.42, 0.62, nb));
       c = mix(c, texture2D(tTerra, uv * 0.9).rgb, clamp(vW.x, 0.0, 1.0));
       c = mix(c, texture2D(tAreia, uv * 0.6).rgb, clamp(vW.y, 0.0, 1.0));
-      c = mix(c, texture2D(tCalcada, vWXZ * 0.16).rgb, clamp(vW.z, 0.0, 1.0));
+      c = mix(c, texture2D(tCalcada, vWXZ * 0.1).rgb, clamp(vW.z, 0.0, 1.0));
       c = mix(c, texture2D(tRocha, uv * 0.5).rgb * 0.85, clamp(vW.w, 0.0, 1.0));
       float dA = texture2D(detailMap, vWXZ * 0.031).r;
       diffuseColor.rgb *= c * (0.8 + 0.4 * dA);`);
