@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 30/11
 
+- **🎨 Materiais pintados (folha 4)**: Mais 16 no estilo novo, de Valdora, da Praia e da Floresta: **Cinza de Valdora, Brasa Viva, Sino Rachado, Casco Espinhoso, Pele Chamuscada, Ovo de Cinza, Escama do Mar, Pérola de Cômodo, Brasão e Aço de Valdora, Coroa do Rei Caranguejo, Lâmina do Carrasco, Membrana Alongada, Coração da Floresta, Raiz-Osso e Cristal de Carne**. Já são 64 itens pintados. Arte do Rone.
 - **🎨 Materiais pintados (folha 3)**: Mais 16 no estilo novo: **Presa Curva, Lasca de Armadura, Escama Encouraçada, Núcleo de Ferro, Essência Negra, Estilhaço do Cisma, Pó Estelar, Garra Rubra, Concha Rara, Placa do Vazio, Olho do Vazio, Tentáculo Brilhante, Coral Rubro, Fibra de Raiz Negra, Seiva Negra e Espinho Negro**. Já são 48 itens pintados. Arte do Rone.
 - **🎨 Materiais pintados (folha 2)**: Mais 16 itens no estilo novo: **Gosma de Larva, Pele de Larva, Núcleo Luminoso, Pó de Eco, Asa Translúcida, Olho de Eco, Raiz Seca, Casca Grossa, Muda Viva, Cristal Opaco, Areia Rubra, Carapaça Partida, Cristal Puro, Fio de Sombra, Véu de Sombra e Lágrima Sombria**. São os materiais dos mapas do começo. Arte do Rone.
 - **✨ Drop fica no chão para você ver**: Os itens que caem dos bichos agora **dão um pulinho** ao sair e ficam **uns 2,5 segundos no chão**, brilhando, antes de voar para a mochila. Dá tempo de ver o que caiu! (pedido do Rone)

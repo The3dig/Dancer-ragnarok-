@@ -9,6 +9,7 @@ const ARTE_ICONES = [
   'red', 'red_m', 'red_g', 'red_x', 'blue', 'blue_m', 'blue_g', 'blue_x', 'seiva_branca', 'luz_suspensa', 'flor_tumulo', 'agua_coco', 'maca', 'mel', 'pena_fenix', 'asa_borboleta',   // folha 01_pocoes_comidas
   'gosma', 'pele_larva', 'nucleo_lumen', 'po_eco', 'asa_eco', 'olho_eco', 'raiz', 'casca', 'muda', 'cristal', 'areia_rubra', 'carapaca', 'cristal_puro', 'fio', 'veu', 'lagrima',   // folha 02_materiais_iniciais
   'presa', 'lasca', 'escama', 'nucleo_ferro', 'essencia', 'estilhaco', 'po_estelar', 'garra', 'concha_rara', 'placa_vazio', 'olho_vazio', 'tentaculo', 'coral', 'fibra', 'seiva', 'espinho_negro',   // folha 03_materiais_medios
+  'cinza', 'brasa', 'sino', 'casco', 'pele_cinza', 'ovo_cinza', 'escama_mar', 'perola', 'brasao', 'aco_valdora', 'coroa_caranguejo', 'lamina_carrasco', 'membrana', 'coracao_floresta', 'osso_raiz', 'cristal_carne',   // folha 04_materiais_valdora_praia
   // </ids>
 ];
 function aplicarArteIcones() {
