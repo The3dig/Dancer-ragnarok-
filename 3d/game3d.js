@@ -2500,8 +2500,11 @@ function separarMobs(dt) {
     const a = perto[i], b = perto[j], dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 0.01, min = 1.1 + (a.d.rad || 0) + (b.d.rad || 0) + (a.d.boss || a.d.mini ? 1 : 0) + (b.d.boss || b.d.mini ? 1 : 0);
     if (d >= min) continue;
     const k = Math.min(0.5, (min - d) * 0.5) * Math.min(1, dt * 8), ux = dx / d, uz = dz / d;
-    if (!blocked(a.x - ux * k, a.z - uz * k, 0.4)) { a.x -= ux * k; a.z -= uz * k; }
-    if (!blocked(b.x + ux * k, b.z + uz * k, 0.4)) { b.x += ux * k; b.z += uz * k; }
+    // chefe não é empurrado pelos bichos menores (pedido do Balhuk: a Larva Incendiária chamava ajudantes, eles ficavam entre ela e
+    // o jogador e empurravam a Larva para trás: ela "andava" sem nunca chegar e ficava parada apanhando). Só o menor sai da frente.
+    const gA = a.d.boss || a.d.mini || a.d.field ? 1 : 0, gB = b.d.boss || b.d.mini || b.d.field ? 1 : 0, ka = gA > gB ? 0 : gB > gA ? k * 2 : k, kb = gB > gA ? 0 : gA > gB ? k * 2 : k;
+    if (ka && !blocked(a.x - ux * ka, a.z - uz * ka, 0.4)) { a.x -= ux * ka; a.z -= uz * ka; }
+    if (kb && !blocked(b.x + ux * kb, b.z + uz * kb, 0.4)) { b.x += ux * kb; b.z += uz * kb; }
   }
 }
 // mini chefes, alfas e chefes de campo chamam monstrinhos da região quando a luta começa (ideia do Ludi)
