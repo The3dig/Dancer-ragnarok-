@@ -178,7 +178,7 @@ const Castelo = (() => {
     x.fillStyle = '#ffd860'; x.font = 'bold 30px Georgia'; x.textAlign = 'center'; x.fillText('Brincadeiras das 21h', 256, 46); x.font = '22px Georgia'; x.textAlign = 'left';
     const hoje = new Date().getDay();
     [1, 2, 3, 4, 5].forEach((d, i) => { x.fillStyle = d === hoje ? '#7dff6a' : '#f0e2c0'; x.fillText(`${DIAS[d].padEnd(8)} ${NOME[TIPOS[d]]}`, 26, 92 + i * 40); });
-    x.fillStyle = '#b0a080'; x.font = '18px Georgia'; x.fillText('sábado e domingo às 20h: Kravenox e Verme', 26, 316);
+    x.fillStyle = '#b0a080'; x.font = '18px Georgia'; x.fillText('sáb. 20h: Kravenox · dom. 20h (quinzenal): Verme', 26, 316);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (quadroMat.map) quadroMat.map.dispose(); quadroMat.map = t; quadroMat.needsUpdate = true;
   }
   // luzes (só acesas com você lá dentro: o castelo inteiro some quando você sai)

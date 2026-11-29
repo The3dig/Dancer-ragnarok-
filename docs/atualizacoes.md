@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 29/11
+
+- **🐛 Verme: aviso errado corrigido**: O aviso "O Verme Colossal vai acordar em 5 minutos" aparecia **todo domingo**, mas o Verme acorda **de 15 em 15 dias** (domingo sim, domingo não). Desculpa, Ludi! O próximo é no **domingo, 06/12, às 20h**, no Fundo do Abismo do Cisma. O aviso agora só aparece no domingo certo.
+
 ## 01/12
 
 - **🌙 Ligou a caça offline? O jogo fecha sozinho**: Ideia do Rone: ao tocar em **🌙 Ficar offline caçando aqui**, aparece o aviso "Caça offline ligada" e o jogo **salva e volta para a tela de entrada**. O personagem fica caçando enquanto você está fora. Quando entrar de novo, aparece o resumo "Enquanto você estava fora".
