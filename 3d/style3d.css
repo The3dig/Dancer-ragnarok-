@@ -1267,8 +1267,8 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 .lj-faixa.off > div > b { color: #d8ecff; text-shadow: 0 0 8px #3d8bff, 0 1px 2px #000; }
 #autowin .au-off .lj-faixa { margin: 0; padding-top: 0; height: 96px; }
 #celebra.cb-offline .cb-q { box-shadow: 0 0 60px rgba(80,150,255,.4); }
-#celebra.cb-offline .cb-top { left: 6%; right: 40%; top: 3%; height: 12%; justify-content: flex-start; color: #e8f2ff; font-size: 3.6cqw; text-shadow: 0 0 1.2cqw #3d8bff, 0 .3cqw .4cqw #000, 0 0 .5cqw #000; }
+#celebra.cb-offline .cb-top { left: 6%; right: 46%; top: 5%; height: 12%; justify-content: flex-start; color: #e8f2ff; font-size: 3.6cqw; text-shadow: 0 0 1.2cqw #3d8bff, 0 .3cqw .4cqw #000, 0 0 .5cqw #000; }
 #celebra.cb-offline .cb-bot { left: 0; right: 0; top: auto; bottom: 0; height: 22%; padding-top: 3cqw; background: linear-gradient(transparent, rgba(4,8,20,.9) 45%); }
 #celebra.cb-offline .cb-bot b { color: #cfe6ff; }
-#celebra.cb-offline .cb-luz { left: 62%; right: 14%; top: 20%; bottom: 30%; background: radial-gradient(ellipse at 50% 50%, rgba(110,180,255,.55), rgba(80,150,255,0) 65%); }
+#celebra.cb-offline .cb-luz { left: 36%; right: 36%; top: 22%; bottom: 30%; background: radial-gradient(ellipse at 50% 50%, rgba(110,180,255,.55), rgba(80,150,255,0) 65%); }
 #celebra.cb-offline .cb-fx i { background: #e0f0ff; }
