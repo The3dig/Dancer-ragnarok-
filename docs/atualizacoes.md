@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 01/12
 
+- **🛡️ Equipamentos pintados (folha 10)**: Mais quatro conjuntos no estilo novo: **Vale dos Mortos** (capuz, manto da névoa, luvas de osso e botas da ponte), **Sentinela** (elmo sem rosto de olhos roxos, couraça de runas, manoplas e grevas), **Cisma** (coroa de espinhos, manto rachado de luz vermelha, garras e passos) e **Cidade Submersa** (elmo e couraça com coral, luvas de cristal vivo e botas do caminho invisível). Já são 159 itens pintados. Arte do Rone.
 - **🤖 AUTO não entra mais em portal**: Pedido do Rone: caçando no **AUTO**, o personagem passou pelo arco da Praia e foi parar lá ("tchau farm"). Agora, **com a caça automática ligada, nenhum portal leva para outro mapa** (arco da Praia, passagens de Valdora, Floresta, Vale e Cidade, porta da Torre e a Cratera): ele passa por cima e continua caçando. Seguindo alguém, o portal funciona normal. E o **arco da Praia mudou de lugar**: saiu do meio do campo das Larvas e agora fica **ao sul da Cratera do Cisma**, na beira do campo.
 
 ## 30/11
