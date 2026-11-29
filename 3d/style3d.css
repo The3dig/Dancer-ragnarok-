@@ -1299,3 +1299,10 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 .mvp-sec { padding: 4px 8px; border-radius: 8px; background: linear-gradient(90deg, rgba(242,200,106,.22), transparent); }
 @keyframes mvpVivo { 50% { box-shadow: 0 0 12px rgba(255,90,60,.8); } }
 #dialog .mvp-lista { max-height: none; overflow: visible; }   /* rola junto com a janela (no celular deitado a caixinha mostrava só um chefe e meio) */
+
+/* 🌙 caça offline ligada: aviso antes de voltar para a tela de entrada */
+#off-sai { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(30,40,90,.92), rgba(4,4,14,.97)); animation: cbEntra .4s; }
+#off-sai > div { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 20px; color: #e8f0ff; }
+#off-sai b { font: 800 24px 'Cinzel', Georgia, serif; color: #cfe6ff; text-shadow: 0 0 12px #3d8bff; }
+#off-sai span { font: 700 15px Nunito, sans-serif; } #off-sai small { opacity: .7; animation: cbPulsa 1.2s infinite; }
+#off-sai span b { font: 800 15px Nunito, sans-serif; text-shadow: none; color: #ffd36a; }   /* o tempo no meio da frase não fica gigante */

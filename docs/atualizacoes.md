@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 01/12
 
+- **🌙 Ligou a caça offline? O jogo fecha sozinho**: Ideia do Rone: ao tocar em **🌙 Ficar offline caçando aqui**, aparece o aviso "Caça offline ligada" e o jogo **salva e volta para a tela de entrada**. O personagem fica caçando enquanto você está fora. Quando entrar de novo, aparece o resumo "Enquanto você estava fora".
 - **🌙 Caça offline na Loja**: Agora dá para liberar a **🌙 Caça offline** direto na **💎 Loja** (antes ficava escondida no 🤖 AUTO). A tela explica como usar e tem o botão para abrir o AUTO. Lembrando: o código **FHOFFLINE** dá 600 💎, o bastante para a Caça offline e mais uma skin.
 - **👑 MVP de 2 em 2 horas e tela nova**: Pedido do **Wesley**: os **chefes de campo (MVP)** agora têm **horário fixo**, como no Ragnarok: cada um aparece de **2 em 2 horas**, sempre na mesma ordem (Larva-Mãe, Raiz Petrificada, Guerreiro Cristalizado e Larva Incendiária, um a cada meia hora). Acabou a espera de 4 horas. E a **tela 👑 MVP** ficou nova: cartões grandes com a foto, o relógio de quando aparece (e a hora certinha), a etiqueta **VIVO** piscando com a barra de vida e os drops com os desenhos novos.
 - **⏱️ Caça offline com a hora do servidor**: A **🌙 Caça offline** agora conta o tempo pelo **relógio do servidor**, e o limite de **6 horas por dia** também fica guardado lá (o dia vira à meia-noite de Brasília). Mudar a hora do celular não dá mais caça extra. Sem internet, continua funcionando do jeito antigo.

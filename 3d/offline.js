@@ -68,8 +68,13 @@ const Offline = (() => {
     S().ligado = { t: Date.now(), bichos: tipos, zona: typeof zoneOf === 'function' ? zoneOf(P.x, P.z) : '' }; S().vivo = Date.now(); S().saiu = 0;
     const r = ritmo(tipos);
     if (restaHoje() < 60) { log(`🌙 Você já usou as ${MAX_H} h de caça offline de hoje. Amanhã tem mais.`, 'bad'); S().ligado = null; return; }
-    log(`🌙 <b>Caça offline ligada.</b> Pode fechar o jogo: até ${hms(restaHoje())} de caça a ${tipos.map(t => MOBDEF[t].name).join(', ')} (uns <b>${fmt(3600 / r * EF)}</b> bichos por hora). Quando voltar, você recebe tudo.`, 'gold');
-    Audio8.sfx('level'); salvar();
+    log(`🌙 <b>Caça offline ligada:</b> ${tipos.map(t => MOBDEF[t].name).join(', ')} (uns <b>${fmt(3600 / r * EF)}</b> bichos por hora).`, 'gold');
+    // 🔒 pedido do Rone: ligou, o jogo fecha sozinho e volta para a tela de entrada (o personagem fica caçando offline)
+    Audio8.sfx('level'); salvar(); S().saiu = Date.now();
+    const v = document.createElement('div'); v.id = 'off-sai';
+    v.innerHTML = `<div><b>🌙 Caça offline ligada</b><span>Seu personagem vai caçar até <b>${hms(restaHoje())}</b> enquanto você está fora.</span><small>Fechando o jogo…</small></div>`;
+    document.body.appendChild(v);
+    setTimeout(() => { try { if (typeof Contas !== 'undefined' && Contas.trocar) Contas.trocar(); else location.reload(); } catch (e) { location.reload(); } }, 2600);
   }
   function desligar(msg) { const o = S(); if (!o.ligado) return; srv('desligar'); o.ligado = null; o.saiu = 0; if (msg) log(msg, 'sys'); salvar(); }
   const ligado = () => !!S().ligado;
@@ -116,12 +121,14 @@ const Offline = (() => {
 
   // ---------------- saiu do jogo / voltou
   function saiu() { const o = S(); if (!o.ligado) return; if (typeof AutoCaca !== 'undefined' && !AutoCaca.on && o.vivo) { o.saiu = o.vivo; } else o.saiu = Date.now(); medir(); salvar(); }
+  let conferido = false;
   async function voltou() {
-    const o = S(); if (!o.ligado || !(o.saiu || o.vivo)) return;
+    const o = S(); if (!o.ligado || !(o.saiu || o.vivo)) { conferido = true; return; }
     const r = await srv('voltar');
     if (r) { if (r.fora >= 90) recompensar(r); }                     // ⏱️ conta do servidor
     else { if (!o.saiu && Date.now() - o.vivo < 90e3) return; recompensar(); }   // sem servidor: conta no aparelho
     // recarregou o jogo: a caça automática parou, então a offline também (é só ligar de novo no AUTO)
+    conferido = true;
     if (typeof AutoCaca !== 'undefined' && !AutoCaca.on) desligar('🌙 A caça offline foi desligada porque o jogo recomeçou. Para continuar, ligue de novo no 🤖 AUTO.');
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) saiu(); else setTimeout(voltou, 800); });
@@ -132,7 +139,7 @@ const Offline = (() => {
   setInterval(() => {
     if (typeof P === 'undefined' || !P.offline || !P.offline.ligado) return;
     if (typeof AutoCaca !== 'undefined' && AutoCaca.on) { P.offline.vivo = Date.now(); medir(); if ((vivoN = (vivoN + 1) % 3) === 0) srv('vivo'); }
-    else if (running && !document.hidden) desligar('🌙 Caça offline desligada (o 🤖 AUTO parou).');
+    else if (running && !document.hidden && conferido) desligar('🌙 Caça offline desligada (o 🤖 AUTO parou).');
   }, 20000);
   // ao entrar no jogo
   let entrou = false;
