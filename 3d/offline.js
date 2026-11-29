@@ -1,0 +1,145 @@
+// =====================================================================
+//  🌙 Caça offline (pedido do Rone: muita gente não consegue ficar com o jogo aberto o tempo todo).
+//  Quem paga em 💎 Diamantes ganha o direito de usar por alguns dias. No 🤖 AUTO aparece o botão
+//  "Ficar offline caçando": o personagem começa a caçar ali os bichos escolhidos e você pode fechar o jogo.
+//  Quando volta, o jogo conta o tempo fora (até 12 h por vez) e entrega o que ele teria caçado:
+//  bichos abatidos, XP, coroas, itens e o bestiário, num ritmo um pouco menor que o da caça com o jogo aberto.
+//  O ritmo é medido na própria caça automática (quantos bichos por minuto você mata ali com o AUTO ligado);
+//  sem medida, é uma estimativa pela sua força e pela vida dos bichos.
+//  Por enquanto a conta é feita no aparelho; depois dá para passar para o servidor (hora do servidor).
+// =====================================================================
+'use strict';
+const Offline = (() => {
+  const PLANOS = [{ id: 'd7', dias: 7, diam: 90 }, { id: 'd30', dias: 30, diam: 300 }];
+  const MAX_H = 12;                                     // no máximo 12 horas por vez
+  const EF = 0.8;                                       // 80% do ritmo da caça com o jogo aberto
+  const S = () => { const o = (P.offline = P.offline || { ate: 0, ligado: null, saiu: 0, vivo: 0, ritmo: {} }); o.ritmo = o.ritmo || {}; return o; };
+  const fmt = n => Math.round(n).toLocaleString('pt-BR');
+  const salvar = () => { try { save(); } catch (e) { } };
+  const direito = () => S().ate > Date.now();
+  const diasRestam = () => Math.max(0, Math.ceil((S().ate - Date.now()) / 864e5));
+  const chave = l => [...l].sort().join(',');
+  const hms = s => { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`; };
+
+  // ---------------- comprar o direito
+  function comprar(pl) {
+    const L = P.loja; if (!L || (L.diam || 0) < pl.diam) { log(`🌙 Faltam <b>${pl.diam - ((L && L.diam) || 0)} 💎</b> para a Caça offline de ${pl.dias} dias. Abra a 💎 Loja.`, 'bad'); Audio8.sfx('miss'); return false; }
+    L.diam -= pl.diam; const o = S(); o.ate = Math.max(o.ate, Date.now()) + pl.dias * 864e5;
+    Audio8.sfx('level'); banner(`🌙 CAÇA OFFLINE · ${pl.dias} DIAS`);
+    log(`🌙 <b>Caça offline liberada</b> por mais ${pl.dias} dias (até ${new Date(o.ate).toLocaleDateString('pt-BR')}). No 🤖 AUTO, escolha os bichos e toque em <b>Ficar offline caçando</b>.`, 'gold');
+    salvar(); return true;
+  }
+
+  // ---------------- ritmo: quantos segundos por bicho (medido no AUTO ou estimado)
+  function medir() {
+    if (typeof AutoCaca === 'undefined' || !AutoCaca.on || !AutoCaca.sessao) return;
+    const s = AutoCaca.sessao(); if (s.seg < 120 || s.kills < 4 || !s.bichos.length) return;
+    S().ritmo[chave(s.bichos)] = Math.max(2, s.seg / s.kills);
+  }
+  function estimar(tipos) {
+    const ds = tipos.map(t => MOBDEF[t]).filter(Boolean); if (!ds.length) return null;
+    const forca = Math.max(stats.atk(), stats.matk()), hp = ds.reduce((a, d) => a + d.hp, 0) / ds.length, def = ds.reduce((a, d) => a + (d.def || 0), 0) / ds.length;
+    const golpe = Math.max(1, forca - def * 0.5), golpes = hp / golpe;
+    return Math.max(4, Math.min(900, golpes * 1.0 + 3));          // ~1 golpe por segundo + 3 s andando até o próximo
+  }
+  function ritmo(tipos) { return S().ritmo[chave(tipos)] || estimar(tipos); }
+  const forteDemais = tipos => tipos.some(t => MOBDEF[t] && MOBDEF[t].lv > P.lv + 15);
+
+  // ---------------- ligar e desligar
+  function ligar() {
+    if (!direito()) { log('🌙 Compre a <b>Caça offline</b> com 💎 no 🤖 AUTO para usar.', 'bad'); return; }
+    if (typeof AutoCaca === 'undefined') return;
+    if (!AutoCaca.on) AutoCaca.comecar(); if (!AutoCaca.on) return;   // não deu para começar (sem bicho, na cidade…)
+    const tipos = AutoCaca.sessao().bichos.filter(t => MOBDEF[t] && !MOBDEF[t].boss && !MOBDEF[t].world);
+    if (!tipos.length) { log('🌙 Escolha pelo menos um bicho comum (chefe não vale na caça offline).', 'bad'); return; }
+    if (forteDemais(tipos)) { log('🌙 Esses bichos são fortes demais para você caçar offline (mais de 15 níveis acima). Escolha outros.', 'bad'); Audio8.sfx('miss'); return; }
+    S().ligado = { t: Date.now(), bichos: tipos, zona: typeof zoneOf === 'function' ? zoneOf(P.x, P.z) : '' }; S().vivo = Date.now(); S().saiu = 0;
+    const r = ritmo(tipos);
+    log(`🌙 <b>Caça offline ligada.</b> Pode fechar o jogo: até ${MAX_H} h de caça a ${tipos.map(t => MOBDEF[t].name).join(', ')} (uns <b>${fmt(3600 / r * EF)}</b> bichos por hora). Quando voltar, você recebe tudo.`, 'gold');
+    Audio8.sfx('level'); salvar();
+  }
+  function desligar(msg) { const o = S(); if (!o.ligado) return; o.ligado = null; o.saiu = 0; if (msg) log(msg, 'sys'); salvar(); }
+  const ligado = () => !!S().ligado;
+
+  // ---------------- a conta de quando volta
+  function recompensar(ms) {
+    const o = S(), L = o.ligado; if (!L) return;
+    const fim = Math.min(Date.now(), o.ate), ini = o.saiu || o.vivo || L.t;
+    const seg = Math.max(0, Math.min(MAX_H * 3600, (fim - ini) / 1000));
+    if (seg < 60) return;
+    const tipos = L.bichos.filter(t => MOBDEF[t]); if (!tipos.length) return;
+    const r = ritmo(tipos) || 30, N = Math.floor(seg / r * EF); if (N < 1) return;
+    const lv0 = P.lv, ganhos = {}, porTipo = {}; let xpT = 0, cr = 0, xpLote = 0;
+    const dropMul = bmul('drop') * (1 + gBon('drop'));
+    for (let i = 0; i < N; i++) {
+      const t = tipos[i % tipos.length], d = MOBDEF[t];
+      const dif = P.lv - d.lv, mult = dif > 8 ? 0.3 : dif > 5 ? 0.6 : 1;
+      const xp = Math.round(d.xp * mult * (1 + gBon('xp'))); xpLote += xp; xpT += xp;
+      cr += Math.round(irand(...d.zeny) * (1 + gBon('cr')));
+      for (const [it, ch] of d.drops) if (Math.random() < ch * dropMul) {
+        const id = it.startsWith('carta_') && typeof Vida !== 'undefined' && Vida.tierCarta ? Vida.tierCarta(it) : it;
+        if (ITEMS[id]) ganhos[id] = (ganhos[id] || 0) + 1;
+      }
+      porTipo[t] = (porTipo[t] || 0) + 1;
+      try { if (typeof Vida !== 'undefined') Vida.onKill({ type: t, d }); } catch (e) { }
+      if (xpLote && (i % 50 === 49 || i === N - 1)) { gainXp(xpLote); xpLote = 0; }   // de 50 em 50: o XP de cada bicho acompanha o nível que sobe
+    }
+    P.zeny += cr; for (const id in ganhos) P.inv[id] = (P.inv[id] || 0) + ganhos[id];
+    P.kills = (P.kills || 0) + N;
+    if (typeof Loja !== 'undefined' && Loja.pontos) Loja.pontos(Math.min(N * 2, 1500), 'caça offline');
+    if (typeof Guilda !== 'undefined' && Guilda.contribuir) try { Guilda.contribuir(xpT); } catch (e) { }
+    o.saiu = 0; o.vivo = Date.now();
+    buildHotbar(); salvar();
+    const itens = Object.entries(ganhos).sort((a, b) => b[1] - a[1]).map(([id, n]) => `${ITEMS[id].ic || '📦'} ${ITEMS[id].name} ×${fmt(n)}`).join('<br>');
+    log(`🌙 <b>Caça offline:</b> ${fmt(N)} bichos em ${hms(seg)}, +${fmt(xpT)} XP, +${fmt(cr)} cr.`, 'gold');
+    dialog('🌙 Enquanto você estava fora', `Seu personagem caçou por <b>${hms(seg)}</b>${seg >= MAX_H * 3600 ? ` <small>(o máximo é ${MAX_H} h por vez)</small>` : ''}.<br><br>
+      ⚔️ <b>${fmt(N)}</b> abatidos: ${Object.entries(porTipo).map(([t, n]) => `${MOBDEF[t].name} ×${fmt(n)}`).join(', ')}<br>
+      ✨ <b>+${fmt(xpT)} XP</b>${P.lv > lv0 ? ` · subiu do nível ${lv0} para o <b>${P.lv}</b>!` : ''}<br>
+      💰 <b>+${fmt(cr)}</b> coroas<br><br>${itens ? `<b>Itens:</b><br>${itens}` : '<small>Nenhum item desta vez.</small>'}<br><br>
+      <small>A caça offline continua ligada enquanto o 🤖 AUTO estiver caçando. Direito válido por mais ${diasRestam()} dia(s).</small>`, [{ label: 'Que bom!', fn: () => { } }]);
+    Audio8.sfx('level');
+  }
+
+  // ---------------- saiu do jogo / voltou
+  function saiu() { const o = S(); if (!o.ligado) return; if (typeof AutoCaca !== 'undefined' && !AutoCaca.on && o.vivo) { o.saiu = o.vivo; } else o.saiu = Date.now(); medir(); salvar(); }
+  function voltou() {
+    const o = S(); if (!o.ligado || !(o.saiu || o.vivo)) return;
+    if (!o.saiu && Date.now() - o.vivo < 90e3) return;            // nem saiu (só recarregou rápido)
+    recompensar();
+    // recarregou o jogo: a caça automática parou, então a offline também (é só ligar de novo no AUTO)
+    if (typeof AutoCaca !== 'undefined' && !AutoCaca.on) desligar('🌙 A caça offline foi desligada porque o jogo recomeçou. Para continuar, ligue de novo no 🤖 AUTO.');
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saiu(); else setTimeout(voltou, 800); });
+  addEventListener('pagehide', saiu);
+  // a cada 20 s com o AUTO caçando: marca que ainda está vivo e mede o ritmo
+  setInterval(() => {
+    if (typeof P === 'undefined' || !P.offline || !P.offline.ligado) return;
+    if (typeof AutoCaca !== 'undefined' && AutoCaca.on) { P.offline.vivo = Date.now(); medir(); }
+    else if (running && !document.hidden) desligar('🌙 Caça offline desligada (o 🤖 AUTO parou).');
+  }, 20000);
+  // ao entrar no jogo
+  let entrou = false;
+  setInterval(() => { if (entrou || typeof running === 'undefined' || !running || typeof P === 'undefined' || !P.lv) return; entrou = true; setTimeout(voltou, 2500); }, 1000);
+
+  // ---------------- parte do 🤖 AUTO
+  function htmlAuto(btn) {
+    const o = S();
+    if (!direito()) return `<h4>5. 🌙 Caça offline <small>(com o jogo fechado)</small></h4>
+      <div class="au-off"><small>Feche o jogo e o personagem continua caçando aqui por até ${MAX_H} h. Quando voltar, você recebe os bichos, o XP, as coroas e os itens.</small>
+      <div class="au-l">${PLANOS.map(pl => btn('off_comprar', pl.id, `🌙 ${pl.dias} dias · ${pl.diam} 💎`, false)).join('')}</div>
+      <small>Você tem ${fmt((P.loja && P.loja.diam) || 0)} 💎.</small></div>`;
+    const C = P.autoCfg || {}, tipos = (C.bichos || []).filter(t => MOBDEF[t]), r = tipos.length ? ritmo(tipos) : null;
+    return `<h4>5. 🌙 Caça offline <small>(liberada: mais ${diasRestam()} dia(s))</small></h4>
+      <div class="au-off">${o.ligado ? `<div>✅ <b>Ligada.</b> Pode fechar o jogo: ele continua caçando por até ${MAX_H} h. ${btn('off_desl', '', 'Desligar', false)}</div>`
+        : `${btn('off_ligar', '', '🌙 Ficar offline caçando aqui', false)}<small>${r ? `Ritmo: uns <b>${fmt(3600 / r * EF)}</b> bichos por hora${S().ritmo[chave(tipos)] ? ' (medido na sua caça)' : ' (estimado; caçando uns minutos com o AUTO ele mede o seu ritmo de verdade)'}.` : 'Escolha os bichos lá em cima.'}</small>`}
+      <div class="au-l">${PLANOS.map(pl => btn('off_comprar', pl.id, `+${pl.dias} dias · ${pl.diam} 💎`, false)).join('')}</div></div>`;
+  }
+  function acaoAuto(a, v) {
+    if (a === 'off_comprar') { const pl = PLANOS.find(p => p.id === v); if (pl) comprar(pl); return true; }
+    if (a === 'off_ligar') { ligar(); return true; }
+    if (a === 'off_desl') { desligar('🌙 Caça offline desligada.'); return true; }
+    return false;
+  }
+
+  return { htmlAuto, acaoAuto, ligar, desligar, comprar, recompensar, get ligado() { return ligado(); }, get direito() { return direito(); }, PLANOS, MAX_H };
+})();

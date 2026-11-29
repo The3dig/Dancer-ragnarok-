@@ -37,6 +37,7 @@ const AutoCaca = (() => {
         if (a === 'todos') C.bichos = Object.keys(pertoTipos());
         if (a === 'ir') { win.classList.add('hidden'); comecar(); return; }
         if (a === 'parar_ja') { parar('🤖 Caça automática parada.'); }
+        if (typeof Offline !== 'undefined' && Offline.acaoAuto(a, v) && win.classList.contains('hidden')) return;
         render();
       });
     }
@@ -48,21 +49,24 @@ const AutoCaca = (() => {
     const tipos = [...new Set([...Object.keys(perto), ...C.bichos.filter(t => MOBDEF[t])])].sort((a, b) => MOBDEF[a].lv - MOBDEF[b].lv);
     const sk = ativas(), hpP = pocao('hp'), spP = pocao('sp');
     const btn = (a, v, txt, on2) => `<button data-a="${a}" data-v="${v}" class="${on2 ? 'on' : ''}">${txt}</button>`;
+    const rolou = win.scrollTop, lb = win.querySelector('.au-bichos'), rolouB = lb ? lb.scrollTop : 0;
     win.innerHTML = `<div class="wt">🤖 Caça automática<span class="x" data-a="x">×</span></div><div class="au-b">
       ${on ? `<div class="au-st">▶️ Caçando… <b>${P.kills - mortes0}</b> abatidos em ${Math.floor((Date.now() - t0) / 60000)} min ${btn('parar_ja', '', '⏹ Parar', false)}</div>` : ''}
-      <h4>1. Quais bichos <small>(os que estão por perto)</small> ${tipos.length ? btn('todos', '', 'todos', false) : ''}</h4>
-      <div class="au-l">${tipos.length ? tipos.map(t => btn('bicho', t, `${MOBDEF[t].name} <small>Nv ${MOBDEF[t].lv}${perto[t] ? ' · ' + perto[t].n : ''}</small>`, C.bichos.includes(t))).join('') : '<small>Nenhum bicho por perto. Vá até o mapa de caça e abra de novo.</small>'}</div>
-      <h4>2. Habilidades que ele usa <small>(as marcadas, sempre que puder)</small></h4>
+      <h4>1. Até onde ele vai</h4>
+      <div class="au-p">📏 Caçar até ${btn('raio', -10, '−', false)} <b>${C.raio} m</b> ${btn('raio', 10, '+', false)} de onde você começar <small>(perto: fica no lugar · longe: anda pelo mapa)</small></div>
+      <h4>2. Quais bichos <small>(os que estão por perto)</small> ${tipos.length ? btn('todos', '', 'todos', false) : ''}</h4>
+      <div class="au-l au-bichos">${tipos.length ? tipos.map(t => btn('bicho', t, `${MOBDEF[t].name} <small>Nv ${MOBDEF[t].lv}${perto[t] ? ' · ' + perto[t].n : ''}</small>`, C.bichos.includes(t))).join('') : '<small>Nenhum bicho por perto. Vá até o mapa de caça e abra de novo.</small>'}</div>
+      <h4>3. Habilidades que ele usa <small>(as marcadas, sempre que puder)</small></h4>
       <div class="au-l">${sk.length ? sk.map(({ s }) => btn('skill', s.id, `${s.icon} ${s.name}`, C.skills.includes(s.id))).join('') : '<small>Nenhuma habilidade aprendida ainda.</small>'}</div>
-      <h4>3. Poções</h4>
+      <h4>4. Poções</h4>
       <div class="au-p">❤️ Tomar poção de vida abaixo de ${btn('hp', -10, '−', false)} <b>${C.hp}%</b> ${btn('hp', 10, '+', false)} <small>${hpP ? `usa ${ITEMS[hpP].ic} ${ITEMS[hpP].name} (${P.inv[hpP]})` : '⚠️ sem poção de vida!'}</small></div>
       <div class="au-p">💧 Tomar poção de SP abaixo de ${btn('sp', -10, '−', false)} <b>${C.sp}%</b> ${btn('sp', 10, '+', false)} <small>${spP ? `usa ${ITEMS[spP].ic} ${ITEMS[spP].name} (${P.inv[spP]})` : 'sem poção de SP'}</small></div>
       <div class="au-p">💚 Usar <b>habilidade de cura</b> abaixo de ${btn('cura', -10, '−', false)} <b>${C.cura ?? 50}%</b> ${btn('cura', 10, '+', false)} <small>${curas().length ? curas().map(({ s }) => s.icon + ' ' + s.name).join(', ') : 'você ainda não tem habilidade de cura'}${(C.cura ?? 50) === 0 ? ' · desligado' : ''}</small></div>
       <div class="au-p">🛑 Parar se a vida ficar abaixo de ${btn('parar', -5, '−', false)} <b>${C.parar}%</b> ${btn('parar', 5, '+', false)} <small>sem poção de vida</small></div>
-      <h4>4. Até onde ele vai</h4>
-      <div class="au-p">📏 Caçar até ${btn('raio', -10, '−', false)} <b>${C.raio} m</b> ${btn('raio', 10, '+', false)} de onde você começar <small>(perto: fica no lugar · longe: anda pelo mapa)</small></div>
       <p class="au-dica"><small>Ele caça até ${C.raio} m de onde você começar e se defende de quem atacar. Mexa o personagem para parar. A cura de habilidade (se marcada) é usada quando a vida cai.</small></p>
-      ${on ? '' : btn('ir', '', '▶️ Começar a caçar aqui', false)}</div>`;
+      ${on ? '' : btn('ir', '', '▶️ Começar a caçar aqui', false)}
+      ${typeof Offline !== 'undefined' ? Offline.htmlAuto(btn) : ''}</div>`;
+    win.scrollTop = rolou; { const l2 = win.querySelector('.au-bichos'); if (l2) l2.scrollTop = rolouB; }
   }
 
   // ---------------- caçando
@@ -153,5 +157,5 @@ const AutoCaca = (() => {
     b.addEventListener('pointerdown', ir); tb.appendChild(b); marcar();
   }
   setInterval(() => { botao(); botaoToque(); }, 2000); botao(); botaoToque();
-  return { abrir, comecar, parar, _tick: tick, get on() { return on; } };
+  return { abrir, comecar, parar, _tick: tick, sessao: () => ({ kills: (P.kills || 0) - mortes0, seg: on ? (Date.now() - t0) / 1000 : 0, bichos: [...cfg().bichos] }), get on() { return on; } };
 })();

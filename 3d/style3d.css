@@ -758,11 +758,14 @@ body.enc-chat #chat, body.enc-quest #quest { display: none !important; }
 #bestwin .lr-bar i { display: block; height: 100%; background: linear-gradient(90deg, #d8a840, #ffe080); }
 /* 🤖 caça automática (auto.js) */
 #autowin { position: absolute; left: 50%; top: calc(52px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(560px, 94vw); max-height: calc(100% - 60px); overflow-y: auto; z-index: 34; }
-#autowin .wt { display: flex; align-items: center; position: sticky; top: 0; }
+#autowin .wt { display: flex; align-items: center; position: sticky; top: 0; z-index: 2; background: #1d1830; }   /* fundo cheio: rolando, o texto passava por trás do título */
 #autowin .wt .x { margin-left: auto; cursor: pointer; font-size: 20px; padding: 0 8px; }
 #autowin .au-b { padding: 6px 12px 12px; }
 #autowin h4 { margin: 10px 0 6px; color: var(--gold); font-size: 13px; display: flex; gap: 8px; align-items: center; }
 #autowin .au-l { display: flex; flex-wrap: wrap; gap: 6px; }
+#autowin .au-bichos { max-height: 132px; overflow-y: auto; overscroll-behavior: contain; align-content: flex-start; }   /* altura fixa: a lista crescendo não empurra os botões */
+#autowin .au-off { padding: 8px; border: 1px solid #8a7cff; border-radius: 10px; background: rgba(120,100,255,.12); display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+#autowin .au-off button[data-a="off_ligar"] { padding: 9px; font-size: 14px; background: rgba(120,100,255,.35); border-color: #8a7cff; }
 #autowin button { background: var(--glass2); color: var(--txt); border: 1px solid var(--line); border-radius: 9px; padding: 5px 9px; font: 700 12px inherit; cursor: pointer; }
 #autowin button.on { background: rgba(93,224,122,.25); border-color: #5de07a; }
 #autowin .au-p { margin: 6px 0; font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
