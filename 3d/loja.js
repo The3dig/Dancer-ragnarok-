@@ -149,11 +149,11 @@ const Loja = (() => {
   }
   // ---------------- 🖼️ tela de "Compra concluída" (arte feita no GPT pelo Rone, sem texto; o jogo escreve por cima)
   // Faixa de cima: título · meio: os cristais · faixa de baixo: o valor. Toque em qualquer lugar fecha.
-  function celebrar(titulo, valor, unid, sub) {
+  function celebrar(titulo, valor, unid, sub, arte) {   // arte: 'passe' usa a arte do Passe (bilhete dourado) no lugar da moldura dos cristais
     let o = document.getElementById('celebra'); if (o) o.remove();
-    o = document.createElement('div'); o.id = 'celebra';
+    o = document.createElement('div'); o.id = 'celebra'; if (arte) o.className = 'cb-' + arte;
     const fx = Array.from({ length: 26 }, (_, i) => `<i style="left:${(28 + Math.random() * 44).toFixed(1)}%;top:${(30 + Math.random() * 40).toFixed(1)}%;animation-delay:${(Math.random() * 2.4).toFixed(2)}s;--d:${(1.6 + Math.random() * 1.6).toFixed(2)}s"></i>`).join('');
-    o.innerHTML = `<div class="cb-q" style="background-image:url('${window.GAME_BASE || ''}arte/compra.webp')">
+    o.innerHTML = `<div class="cb-q" style="background-image:url('${window.GAME_BASE || ''}arte/${arte || 'compra'}.webp')">
       <div class="cb-top">${titulo}</div><div class="cb-luz"></div><div class="cb-fx">${fx}</div>
       <div class="cb-bot"><div><b>${valor}</b>${unid ? ` <span>${unid}</span>` : ''}</div>${sub ? `<small>${sub}</small>` : ''}</div></div>
       <div class="cb-toque">toque para continuar</div>`;
@@ -164,7 +164,7 @@ const Loja = (() => {
   function entregar(sku, token) {
     const s = S(), Pr = PRODUTOS[sku]; if (token && s.compras.includes(token)) return; if (token) s.compras.push(token);
     if (Pr.d) { s.diam += Pr.d; celebrar('Compra concluída', `+${fmt(Pr.d)}`, '💎 Diamantes', 'Obrigado por jogar!'); }
-    if (Pr.passe) { passe().prem = true; celebrar('Passe Premium ativo', '🎟️ Premium', '', 'Prêmios dourados liberados neste mês · +25% de pontos'); log('🎟️ <b>Passe Premium ativo neste mês!</b> Os prêmios dourados estão liberados e você ganha 25% mais pontos.', 'gold'); }
+    if (Pr.passe) { passe().prem = true; celebrar('Passe Premium ativo', '👑 Premium', '', 'Prêmios dourados liberados neste mês · +25% de pontos', 'passe'); log('🎟️ <b>Passe Premium ativo neste mês!</b> Os prêmios dourados estão liberados e você ganha 25% mais pontos.', 'gold'); }
     Audio8.sfx('level'); salvar(); marcar();
   }
   // ao abrir o app: compras que ficaram pendentes (fechou no meio, sem internet)
@@ -193,7 +193,7 @@ const Loja = (() => {
   function telaPasse() {
     const p = passe(), n = nivel(), sk = skinDoMes(), fim = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1), dias = Math.ceil((fim - Date.now()) / 864e5);
     const prox = n < NIV ? `${fmt(p.pts - n * PTS_NIV)} / ${fmt(PTS_NIV)} pontos para o nível ${n + 1}` : 'nível máximo!';
-    let html = `${cab()}<div class="lj-barra"><i style="width:${n < NIV ? (p.pts - n * PTS_NIV) / PTS_NIV * 100 : 100}%"></i></div><small>${prox} · acaba em <b>${dias} dia${dias > 1 ? 's' : ''}</b></small><br><small>Pontos: caçar (2 por bicho, 10 alfa, 25 mini, 60 chefe) · 250 por entrar no jogo no dia · Premium ganha 25% a mais.</small>
+    let html = `<div class="lj-faixa" style="background-image:url('${window.GAME_BASE || ''}arte/passe_faixa.webp')"><div><b>Passe Mensal</b><span>Nível <b>${n}</b>/${NIV}</span><em class="${p.prem ? 'pr' : ''}">${p.prem ? '👑 Premium ativo' : 'Grátis'}</em></div></div>${cab()}<div class="lj-barra"><i style="width:${n < NIV ? (p.pts - n * PTS_NIV) / PTS_NIV * 100 : 100}%"></i></div><small>${prox} · acaba em <b>${dias} dia${dias > 1 ? 's' : ''}</b></small><br><small>Pontos: caçar (2 por bicho, 10 alfa, 25 mini, 60 chefe) · 250 por entrar no jogo no dia · Premium ganha 25% a mais.</small>
       <div class="lj-passe">${Array.from({ length: NIV }, (_, i) => i + 1).map(i => { const g = premio(i, false), pr = premio(i, true), ok = n >= i;
         const cel = (r, k, prem) => `<div class="lj-c${prem ? ' pr' : ''}${p.pegou[k] ? ' pego' : ok && (!prem || p.prem) ? ' pode' : ''}${prem && !p.prem ? ' tranca' : ''}" data-pg="${k}" title="${r.t}">${r.ic}${p.pegou[k] ? '<em>✔</em>' : prem && !p.prem ? '<em>🔒</em>' : ''}</div>`;
         return `<div class="lj-col${ok ? ' ok' : ''}"><b>${i}</b>${cel(g, 'g' + i, false)}${cel(pr, 'p' + i, true)}</div>`; }).join('')}</div>

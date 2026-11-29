@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 30/11
 
+- **🎟️ Passe com arte nova**: A tela do **🎟️ Passe Mensal** ganhou a faixa com o **bilhete dourado da coroa**, mostrando o seu nível e se o Premium está ativo. E ao ativar o **Passe Premium** aparece a tela de comemoração com o bilhete brilhando sobre o altar. Arte do Rone.
 - **💎 Loja de Diamantes nova**: Na 💎 Loja → **Comprar Diamantes**, os pacotes agora são cartões com arte: um **diamante** (100), um **montinho** (500, +50 de bônus) e o **baú cheio** (1.200, +200 de bônus). Arte do Rone.
 - **🖼️ Tela nova de compra concluída**: Quando chegam **💎 Diamantes** (compra, **código de presente** ou Passe Premium) aparece a tela nova: moldura com os cristais azuis brilhando e faíscas, com o valor escrito embaixo. A arte foi feita pelo Rone (a primeira de várias que vêm por aí). Toque em qualquer lugar para continuar.
 - **🎁 Código novo: +600 💎 e Caça offline de 30 dias**: **🎁 Presente novo:** na 💎 Loja → "Usar um código de presente", o código **FHOFFLINE** dá mais **600 💎**: dá para liberar a **🌙 Caça offline** (300 💎) e ainda comprar uma **skin**. (O **AMIGOSFH** continua dando 400 💎 para o Passe Premium.) **Caça offline:** agora é um plano só, **30 dias por 300 💎**, com no máximo **6 horas de caça offline por dia**. O Passe Premium vale só dentro do mês em que foi ativado. Lembrando: isto é teste; no lançamento todo mundo começa do zero.

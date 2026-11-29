@@ -1245,3 +1245,19 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 .lj-pac em { position: absolute; top: 5px; right: 5px; font: 800 10px Nunito, sans-serif; font-style: normal; background: #ffcf40; color: #3a2400; padding: 2px 6px; border-radius: 7px; z-index: 1; }
 .lj-pac:active { transform: scale(.97); }
 @keyframes ljFlutua { 50% { transform: translateY(-4px); } }
+
+/* 🎟️ arte do Passe (Rone): faixa no topo da tela do Passe e a comemoração do Premium */
+.lj-faixa { position: relative; height: 0; padding-top: 35.9%; border-radius: 12px; background-size: cover; background-position: center; margin-bottom: 8px; overflow: hidden; border: 1px solid rgba(255,200,90,.5); box-shadow: 0 0 18px rgba(255,180,60,.25); }
+.lj-faixa > div { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 10px; padding: 18px 12px 8px; background: linear-gradient(transparent, rgba(10,4,20,.92)); }
+.lj-faixa > div > b { font: 800 18px 'Cinzel', Georgia, serif; color: #ffe08a; text-shadow: 0 0 8px #ff9a20, 0 1px 2px #000; }
+.lj-faixa span { font: 700 13px Nunito, sans-serif; color: #f2e6ff; } .lj-faixa span b { color: #ffd36a; }
+.lj-faixa em { margin-left: auto; font: 800 12px Nunito, sans-serif; font-style: normal; padding: 3px 10px; border-radius: 9px; background: rgba(160,120,255,.35); color: #fff; border: 1px solid rgba(200,170,255,.6); }
+.lj-faixa em.pr { background: linear-gradient(#ffd96a, #e0a020); color: #3a2400; border-color: #fff0b0; }
+#celebra.cb-passe .cb-q { box-shadow: 0 0 60px rgba(255,180,60,.4); }
+#celebra.cb-passe .cb-top { left: 10%; right: 10%; top: 2.5%; height: 11%; color: #fff4d0; text-shadow: 0 0 1.4cqw #ff9a20, 0 .3cqw .4cqw #000, 0 0 .4cqw #000; }
+#celebra.cb-passe .cb-bot { left: 0; right: 0; top: auto; bottom: 0; height: 22%; padding-top: 3cqw; background: linear-gradient(transparent, rgba(12,4,20,.88) 45%); }
+#celebra.cb-passe .cb-bot b { color: #ffe08a; text-shadow: 0 0 1.4cqw #ff9a20, 0 .2cqw .3cqw #000; }
+#celebra.cb-passe .cb-bot small { color: #f0dcff; }
+#celebra.cb-passe .cb-luz { left: 28%; right: 28%; top: 8%; bottom: 35%; background: radial-gradient(ellipse at 50% 50%, rgba(255,210,100,.5), rgba(255,170,60,0) 65%); }
+#celebra.cb-passe .cb-fx i { background: #fff3c0; box-shadow: 0 0 1cqw .3cqw #ffb030; }
+@media (max-height: 500px) { .lj-faixa { padding-top: 0; height: 112px; } }   /* celular deitado: faixa mais baixa, para a grade de prêmios aparecer */
