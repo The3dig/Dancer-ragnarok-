@@ -176,9 +176,21 @@ const Loja = (() => {
     dialog('💎 Loja do Reino', `${cab()}Tudo aqui é <b>só aparência</b> ou prêmio do passe: ninguém compra força.`, [
       { label: `🎟️ Passe Mensal${temPremio() ? ' · ❗ prêmio para pegar' : ''}`, fn: () => { telaPasse(); return true; } },
       { label: '🎨 Skins', fn: () => { telaSkins(); return true; } },
+      { label: `🌙 Caça offline${typeof Offline !== 'undefined' && Offline.direito ? ' · ✅ liberada' : ' · 300 💎'}`, fn: () => { telaOffline(); return true; } },
       { label: '💎 Comprar Diamantes', fn: () => { telaDiam(); return true; } },
       { label: '🎁 Usar um código de presente', fn: () => { codigo(); return true; } },
       { label: 'Fechar' }]);
+  }
+  // 🌙 Caça offline também na Loja (pedido do Rone: "onde eu compro o offline?" — antes só dava pelo 🤖 AUTO)
+  function telaOffline() {
+    if (typeof Offline === 'undefined') return;
+    const ok = Offline.direito, pl = Offline.PLANOS[0], s = S();
+    dialog('🌙 Caça offline', `<div class="lj-faixa off" style="background-image:url('${window.GAME_BASE || ''}arte/offline_faixa.webp')"><div><b>Caça offline</b><span>${ok ? '✅ Liberada' : `${pl.dias} dias · ${pl.diam} 💎`}</span></div></div>${cab()}
+      Feche o jogo e o seu personagem continua caçando por até <b>${Offline.MAX_H} horas por dia</b>. Quando voltar, você recebe os bichos, o XP, as coroas e os itens.<br><br>
+      <b>Como usar:</b> vá até um mapa de caça, abra o <b>🤖 AUTO</b>, escolha os bichos e toque em <b>🌙 Ficar offline caçando aqui</b> (item 5).`, [
+      ...(ok ? [] : [{ label: s.diam >= pl.diam ? `🌙 Liberar por ${pl.dias} dias — ${pl.diam} 💎` : `🌙 ${pl.diam} 💎 (faltam ${pl.diam - s.diam})`, fn: () => { if (s.diam < pl.diam) { telaDiam(); return true; } Offline.comprar(pl); return false; } }]),
+      { label: '🤖 Abrir o AUTO', fn: () => { if (typeof AutoCaca !== 'undefined') setTimeout(() => AutoCaca.abrir(), 50); } },
+      { label: '← Voltar', fn: () => { abrir(); return true; } }]);
   }
   function telaDiam() {
     // 🖼️ cartões com a arte do Rone (baú de diamantes; o de 100 e o de 500 são recortes dos diamantes da frente do baú)
