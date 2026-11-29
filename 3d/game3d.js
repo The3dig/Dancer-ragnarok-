@@ -1787,11 +1787,11 @@ function killMob(m, o = {}) {
   drops.push(makeDrop('zeny', Math.round(irand(...m.d.zeny) * (1 + gBon('cr'))), m.x, m.z));
   const dropMul = bmul('drop') * (m.plundered && time - m.plundered < 3 ? 1.8 : 1) * (1 + gBon('drop')) * (typeof Eventos !== 'undefined' ? Eventos.mult('drop') : 1);   // ⚡ Hora Dourada
   const bc = typeof Vida !== 'undefined' && Vida.bonusCarta ? Vida.bonusCarta(m.type) : 1;          // nível de caça do bestiário: carta um pouco mais fácil
-  const repartir = typeof Grupo !== 'undefined' && Grupo.repartidor && !m.d.alfa && !m.boneco && !m.cata ? Grupo.repartidor(m) : null;   // também nos monstros de evento (só do meu jogo)   // 🎁 em grupo: um item para cada, na vez de cada um
+  const repartir = typeof Grupo !== 'undefined' && Grupo.repartidor && !m.d.alfa && !m.boneco ? (m.cata ? cataSorteio(m) : Grupo.repartidor(m)) : null;   // também nos monstros de evento (só do meu jogo)   // 🎁 em grupo: um item para cada, na vez de cada um
   for (const [it, ch] of m.d.drops) if (Math.random() < ch * dropMul * (it.startsWith('carta_') ? bc : 1) * (ch < 0.05 && typeof Desafios !== 'undefined' && Desafios.falta && Desafios.falta(it) ? 2 : 1)) {
     const para = repartir ? repartir() : null;
     const id2 = it.startsWith('carta_') && typeof Vida !== 'undefined' && Vida.tierCarta ? Vida.tierCarta(it) : it;      // carta: Simples, Forte, Invocada ou Suprema
-    if (para) Grupo.enviar(para, id2, 1, m.d.name); else drops.push(makeDrop(id2, 1, m.x + rand(-1, 1), m.z + rand(-1, 1)));
+    if (para && para.cata) para.add(id2); else if (para) Grupo.enviar(para, id2, 1, m.d.name); else drops.push(makeDrop(id2, 1, m.x + rand(-1, 1), m.z + rand(-1, 1)));
   }
   const diff = P.lv - m.d.lv, mult = diff > 8 ? 0.3 : diff > 5 ? 0.6 : 1;
   const nGrupo = typeof Grupo !== 'undefined' && !m.d.alfa ? Grupo.quantosPerto(m) : 1;
@@ -1818,6 +1818,15 @@ const dropGeo = { zeny: new THREE.CylinderGeometry(0.18, 0.18, 0.05, 12), red: n
 dropGeo.mat = new THREE.BoxGeometry(0.26, 0.26, 0.26);
 const dropMat = { mat: new THREE.MeshLambertMaterial({ color: 0xc8b070, emissive: 0x302810 }), zeny: new THREE.MeshLambertMaterial({ color: 0xf5c518, emissive: 0x604000 }), red: new THREE.MeshLambertMaterial({ color: 0xe8312f, emissive: 0x400000 }), blue: new THREE.MeshLambertMaterial({ color: 0x2f7ae8, emissive: 0x001840 }) };
 let pegouN = 0;                                        // escalona os nomes que sobem da cabeça quando vários itens chegam juntos
+// 💀 Catacumbas (pedido do Rone): o drop é UM só e é repartido no sorteio. Cada item que cai vai para um dos que bateram
+// no bicho (qualquer um, não importa quem deu mais dano). O jogo de quem matou sorteia e manda a parte de cada um de uma vez.
+function cataSorteio(m) {
+  const quem = Object.keys(m.danoPor || {}).filter(p => p !== (typeof Net !== 'undefined' && Net.me) && Net.peers().some(r => r.peer === p));
+  if (!quem.length) return null;
+  const lista = [null, ...quem], conta = {};
+  setTimeout(() => { for (const p in conta) { const r = Net.peers().find(x => x.peer === p); if (r) for (const id in conta[p]) Grupo.enviar(r, id, conta[p][id], m.d.name); } }, 0);
+  return () => { const p = lista[Math.floor(Math.random() * lista.length)]; if (!p) return null; return { cata: true, add: id => { (conta[p] = conta[p] || {})[id] = (conta[p][id] || 0) + 1; } }; };
+}
 function makeDrop(id, n, x, z) {
   const m = typeof Vida !== 'undefined' && Vida.dropMesh ? Vida.dropMesh(id, n) : new THREE.Mesh(dropGeo[id] || dropGeo.mat, dropMat[id] || dropMat.mat); m.castShadow = true;
   if (id === 'zeny' && m.isMesh) m.rotation.x = Math.PI / 2;
