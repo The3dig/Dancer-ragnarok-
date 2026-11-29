@@ -1204,3 +1204,10 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 #bauwin .bau-c .igrid { flex: 1 1 auto; min-height: 48px; max-height: none; overflow-y: auto; }
 #bauwin .idet { max-height: 40%; overflow-y: auto; }
 #bauwin .bau-det small { display: inline; }
+
+/* 🎒 mochila (pedido da Lady Ingrid): os nomes compridos das peças (Elmo das Mil Areias de Rivas, Luvas Eternas de Ludivicki)
+   quebravam em 3 ou 4 linhas e os quadros do equipamento ficavam enormes. Agora: o tipo em cima e o nome numa linha só, com "…" */
+.eslot > span:last-child { flex: 1; min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; font-size: .9em; line-height: 1.15; overflow-wrap: anywhere; }
+.eslot > span:last-child small { font-size: .85em; opacity: .8; }
+.doll .eslots { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.eslot { min-height: 46px; }
