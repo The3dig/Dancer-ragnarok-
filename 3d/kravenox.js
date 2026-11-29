@@ -60,38 +60,77 @@ function kravenoxModel(r, mt) {
   }
   for (let k = 0; k < 5; k++) { const sp = add(new THREE.ConeGeometry(0.14, 0.55, 6), black2, 0, 0.75 - k * 0.12, -0.45 - k * 0.12, head); sp.rotation.x = -0.6 - k * 0.2; }
   // olhos vermelhos bravos (inclinados) e sobrancelhas
+  // 😠 rosto com expressão (pedido do Rone: "fica lá com a boca aberta, pior que Lego"): olhos que piscam e se estreitam,
+  // sobrancelhas que franzem, e uma MANDÍBULA de verdade: fechada mostrando os dentes, abre no rugido, no raio e nos golpes
+  r.olhos = []; r.sobr = [];
   [-1, 1].forEach(s => {
-    const e = add(new THREE.SphereGeometry(0.2, 16, 12), eyeM, s * 0.36, 0.12, 0.8, head); e.scale.set(1.25, 0.7, 0.45); e.rotation.z = s * 0.35;
-    const br = add(new THREE.BoxGeometry(0.45, 0.1, 0.18), black2, s * 0.36, 0.33, 0.8, head); br.rotation.z = s * 0.45;
+    const e = add(new THREE.SphereGeometry(0.2, 16, 12), eyeM, s * 0.36, 0.12, 0.8, head); e.scale.set(1.25, 0.7, 0.45); e.rotation.z = s * 0.35; r.olhos.push(e);
+    const br = add(new THREE.BoxGeometry(0.5, 0.11, 0.2), black2, s * 0.36, 0.33, 0.82, head); br.rotation.z = s * 0.45; r.sobr.push(br);
   });
-  // sorriso largo de dentes pontudos
-  const mouth = new THREE.Group(); mouth.position.set(0, -0.32, 0.78); head.add(mouth); r.mouth = mouth;
-  const m1 = add(new THREE.BoxGeometry(1.1, 0.22, 0.12), mouthM, 0, 0, 0, mouth);
-  for (let k = 0; k < 9; k++) {
-    const x = -0.48 + k * 0.12, curve = -Math.abs(x) * 0.12;
-    const t1 = add(new THREE.ConeGeometry(0.045, 0.13, 4), tooth, x, 0.08 + curve, 0.06, mouth); t1.rotation.x = Math.PI;
-    const t2 = add(new THREE.ConeGeometry(0.045, 0.12, 4), tooth, x + 0.06, -0.08 + curve, 0.06, mouth);
-  }
-  m1.scale.y = 1;
+  const mouth = new THREE.Group(); mouth.position.set(0, -0.3, 0.74); head.add(mouth); r.mouth = mouth;
+  const goela = add(new THREE.SphereGeometry(0.5, 18, 12), mt(0x2a0206), 0, -0.05, -0.12, mouth); goela.scale.set(1.02, 0.05, 0.3);   // fundo da boca: escuro e arredondado, só aparece com ela aberta
+  const lingua = add(new THREE.SphereGeometry(0.3, 12, 8), mouthM, 0, -0.1, -0.02, mouth); lingua.scale.set(1.1, 0.2, 0.7);
+  add(new THREE.BoxGeometry(1.16, 0.09, 0.16), black2, 0, 0.12, 0.04, mouth);         // lábio de cima
+  for (let k = 0; k < 9; k++) { const x = -0.48 + k * 0.12; const t1 = add(new THREE.ConeGeometry(0.05, 0.16, 4), tooth, x, 0.02 - Math.abs(x) * 0.1, 0.07, mouth); t1.rotation.x = Math.PI; }   // dentes de cima (fixos)
+  const jaw = new THREE.Group(); jaw.position.set(0, 0.04, -0.06); mouth.add(jaw); r.jaw = jaw;          // mandíbula: gira para baixo
+  const queixo = add(new THREE.SphereGeometry(0.56, 18, 10), black, 0, -0.16, 0.02, jaw); queixo.scale.set(1, 0.3, 0.42);   // queixo arredondado (antes uma barra)
+  for (let k = 0; k < 8; k++) { const x = -0.42 + k * 0.12; add(new THREE.ConeGeometry(0.045, 0.14, 4), tooth, x, -0.03 - Math.abs(x) * 0.1, 0.14, jaw); }
+  for (const s of [-1, 1]) { const pr = add(new THREE.ConeGeometry(0.06, 0.26, 5), tooth, s * 0.44, 0.02, 0.15, jaw); }   // presas que sobem pelos cantos
   // aura do Modo Fúria
   r.aura = [];
   for (let k = 0; k < 14; k++) { const a = k / 14 * TAU, f = add(new THREE.ConeGeometry(0.45, 2.6 + (k % 3) * 0.6, 8, 1, true), auraM, Math.cos(a) * 1.25, 1.6 + (k % 2) * 0.6, Math.sin(a) * 1.1); r.aura.push(f); }
   r.auraM = auraM;
+  // 🦶 movimento (pedido do Rone: "o movimento dele está muito zuado"): passo pesado com o corpo balançando, braços
+  // indo e voltando, tronco inclinado para a frente, cauda viva, vira devagar (antes girava de uma vez) e olha para quem está perto
+  const tailX0 = r.tail.map(s => s.position.y);
+  let tAnt = null, fase = 0, andar = 0, yawS = null, olhar = 0, olharV = 0, pisca = 2 + Math.random() * 3, rosnaT = 4, rosna = 0, golpe = 0, abre = 0;
+  const suav = (a, b2, k) => a + (b2 - a) * Math.min(1, k);
   r.anim = (m, t) => {
-    const enr = m.enraged ? 1.5 : 1, sleep = !!m.sleeping;
-    const breath = Math.sin(t * (sleep ? 0.8 : 2) * enr);
-    torso.scale.set(1 + breath * 0.02, 1.05 + breath * 0.02, 0.85);
-    head.position.y = 2.75 + breath * 0.03 - (sleep ? 0.35 : 0);
-    head.rotation.x = sleep ? 0.45 : -(m.roar || 0) * 0.35 - (m.beam || 0) * 0.15;
-    mouth.scale.y = 1 + (m.roar || 0) * 2.2 + (m.beam || 0) * 1.5;
-    eyeM.color.setRGB(sleep ? 0.08 : 1, sleep ? 0 : (m.beam || 0) * 0.4, sleep ? 0 : (m.beam || 0) * 0.2);
-    const sw = m.swing || 0;
-    r.arms[0].rotation.x = sleep ? 0.6 : -sw * 2.2 + Math.sin(t * 1.5) * 0.08;
-    r.arms[1].rotation.x = sleep ? 0.6 : (m.pound > 0 ? -2.6 * Math.sin(m.pound * Math.PI) : Math.sin(t * 1.5 + 1) * 0.08);
-    r.legs.forEach((l, i) => l.rotation.x = m.moving ? Math.sin(t * 4 + i * Math.PI) * 0.45 : 0);
-    r.tail.forEach((s, i) => s.position.x = Math.sin(t * 1.6 + i * 0.6) * (0.05 + i * 0.05));
-    b.position.y = (m.pound > 0 ? Math.sin(m.pound * Math.PI) * 9 : 0) - (sleep ? 2.4 : 0);
-    b.rotation.x = sleep ? 0.25 : 0;
+    const dt = tAnt === null ? 0.016 : Math.min(0.1, Math.max(0, t - tAnt)); tAnt = t;
+    const enr = m.enraged ? 1.5 : 1, sleep = !!m.sleeping, sw = m.swing || 0, roar = m.roar || 0, beam = m.beam || 0, pound = m.pound > 0 ? m.pound : 0;
+    // virar devagar: o jogo gira o grupo de uma vez; aqui o corpo acompanha com atraso
+    const gy = r.g.rotation.y; if (yawS === null) yawS = gy; let dy = gy - yawS; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); yawS += dy * Math.min(1, dt * 3.5); b.rotation.y = Math.atan2(Math.sin(yawS - gy), Math.cos(yawS - gy));
+    andar = suav(andar, m.moving && !sleep ? 1 : 0, dt * 5); fase += dt * (2.6 + andar * 2.2) * enr;
+    const passo = Math.sin(fase * 2), breath = Math.sin(t * (sleep ? 0.8 : 2) * enr);
+    // passo pesado: perna sobe e desce, corpo cai a cada passo e balança de um lado ao outro
+    r.legs.forEach((l, i) => { const ph = fase * 2 + i * Math.PI; l.rotation.x = Math.sin(ph) * 0.55 * andar; l.position.y = 0.75 + Math.max(0, Math.cos(ph)) * 0.16 * andar; });
+    torso.scale.set(1 + breath * 0.025, 1.05 + breath * 0.025, 0.85);
+    const bob = Math.abs(Math.sin(fase * 2)) * 0.12 * andar;
+    b.position.y = (pound ? Math.sin(pound * Math.PI) * 9 : 0) - (sleep ? 2.4 : 0) - bob;
+    b.rotation.z = Math.sin(fase * 2) * 0.07 * andar + (m.enraged ? Math.sin(t * 23) * 0.012 : 0);
+    // levou golpe: tranco para trás
+    golpe = Math.max(0, golpe - dt * 4); if (m.flash > 0 && golpe < 0.3) golpe = 1;
+    b.rotation.x = sleep ? 0.25 : 0.12 * andar - golpe * 0.12 + roar * -0.08;
+    // braços: balançam com o passo, se preparam (puxam para trás) antes do golpe e descem com força
+    const balA = Math.sin(fase * 2) * 0.5 * andar, idleA = Math.sin(t * 1.5) * 0.1;
+    r.arms[0].rotation.x = sleep ? 0.6 : (sw > 0 ? (sw < 0.35 ? sw / 0.35 * 0.9 : 0.9 - (sw - 0.35) / 0.65 * 3.2) : -balA + idleA);
+    r.arms[1].rotation.x = sleep ? 0.6 : (pound ? -2.6 * Math.sin(pound * Math.PI) : balA + Math.sin(t * 1.5 + 1) * 0.1);
+    r.arms.forEach((a, i) => { const s = i ? 1 : -1; a.rotation.z = -s * (0.35 + roar * 0.6 + Math.sin(t * 1.2 + i) * 0.04); });
+    // cauda: ondula para os lados e sobe/desce
+    r.tail.forEach((s, i) => { s.position.x = Math.sin(t * (1.6 + andar) + i * 0.6) * (0.05 + i * 0.06) * enr; s.position.y = tailX0[i] + Math.sin(t * 1.1 + i * 0.5) * 0.03 * i; });
+    // cabeça: olha para quem está mais perto (até ~35°), procura em volta quando não tem ninguém
+    let alvoOlhar = Math.sin(t * 0.4) * 0.35;
+    if (typeof P !== 'undefined' && !sleep) { const dx = P.x - r.g.position.x, dz = P.z - r.g.position.z; if (dx * dx + dz * dz < 60 * 60) { let a = Math.atan2(dx, dz) - yawS; a = Math.atan2(Math.sin(a), Math.cos(a)); alvoOlhar = Math.max(-0.6, Math.min(0.6, a)); } }
+    olharV += ((alvoOlhar - olhar) * 6 - olharV * 3.5) * dt; olhar += olharV * dt;
+    head.rotation.y = sleep ? 0 : olhar;
+    head.position.y = 2.75 + breath * 0.03 - (sleep ? 0.35 : 0) - bob * 0.3;
+    head.rotation.x = sleep ? 0.45 : -roar * 0.4 - beam * 0.15 + golpe * 0.2 + Math.sin(fase * 2) * 0.04 * andar;
+    head.rotation.z = Math.sin(t * 0.7) * 0.04 + golpe * 0.08;
+    // boca: fechada mostrando os dentes; rosna de vez em quando; abre no rugido, no raio, no golpe e ao apanhar
+    rosnaT -= dt; if (rosnaT <= 0) { rosna = 1; rosnaT = (m.enraged ? 2.5 : 5) + Math.random() * 4; } rosna = Math.max(0, rosna - dt * 0.9);
+    const quer = sleep ? 0 : Math.max(roar * 1.0, beam * 0.8, sw > 0.25 ? 0.5 : 0, pound ? 0.6 : 0, golpe * 0.35, Math.sin(Math.min(1, rosna) * Math.PI) * 0.3, m.enraged ? 0.12 : 0.03);
+    abre = suav(abre, quer, dt * 10);
+    // a mandíbula DESCE (e gira um pouco); o fundo escuro preenche só o espaço entre os dentes
+    jaw.position.y = 0.04 - abre * 0.46; jaw.rotation.x = abre * 0.3;
+    goela.scale.y = 0.05 + abre * 0.52; goela.position.y = -0.02 - abre * 0.23;
+    lingua.position.y = -0.08 - abre * 0.36; lingua.visible = abre > 0.15;
+    mouth.scale.x = 1 + abre * 0.06;
+    // olhos: piscam, se estreitam bravos ao atacar, arregalam no rugido; sobrancelhas franzem
+    pisca -= dt; let fech = 0; if (pisca < 0) { fech = 1 - Math.abs(pisca + 0.08) / 0.08; if (pisca < -0.16) pisca = 2.5 + Math.random() * 3.5; }
+    const bravo = Math.min(1, (sw > 0 ? 1 : 0) + (pound ? 1 : 0) + beam + (m.enraged ? 0.6 : 0.25));
+    r.olhos.forEach(e => { e.scale.y = sleep ? 0.08 : Math.max(0.08, (0.7 - bravo * 0.22 + roar * 0.35) * (1 - Math.max(0, fech))); });
+    eyeM.color.setRGB(sleep ? 0.08 : 1, sleep ? 0 : beam * 0.4 + golpe * 0.5, sleep ? 0 : beam * 0.2 + golpe * 0.4);   // pisca branco ao apanhar
+    r.sobr.forEach((br, i) => { const s = i ? 1 : -1; br.rotation.z = s * (0.45 + bravo * 0.25 - roar * 0.2); br.position.y = 0.33 - bravo * 0.05 + roar * 0.08; });
     auraM.opacity = m.enraged ? 0.45 + Math.sin(t * 9) * 0.15 : 0;
     r.aura.forEach((f, i) => { f.scale.y = 1 + Math.sin(t * 8 + i) * 0.3; });
   };

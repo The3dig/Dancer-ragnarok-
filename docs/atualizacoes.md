@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 29/11
 
+- **☠️ Kravenox com expressão e movimento novo**: Parabéns a quem derrubou o Kravenox! Ele ganhou **rosto de verdade**: a boca fica fechada mostrando os dentes, **rosna** de vez em quando, e no rugido, no raio e nos golpes a **mandíbula desce** e mostra a goela, a língua e as presas. Os olhos **piscam**, se estreitam bravos ao atacar e arregalam no rugido; as sobrancelhas franzem; a cabeça **vira para olhar** quem está perto; e os olhos piscam branco quando ele apanha. O **movimento** também mudou: passo pesado com o corpo balançando, braços indo e voltando, tronco inclinado para a frente, puxa o braço para trás antes do golpe, dá um tranco quando apanha e **vira devagar** (antes girava de uma vez). Pedido do Rone.
 - **🚪 Porta de verdade na sala da casa**: A sala da casa tinha um **buraco na parede da frente**, com frestas em cima e a paisagem pintada aparecendo lá fora. Agora a parede está inteira e a saída é uma **porta dupla de madeira**, com batente, dobradiças, puxadores, luz na soleira e a placa **SAIR**. Para sair, é só ir até a porta, como antes.
 
 ## 28/11
