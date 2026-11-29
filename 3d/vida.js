@@ -1246,6 +1246,7 @@ const Vida = (() => {
     const neck = new THREE.Mesh(neckG, glass.material); neck.position.y = 0.24; const cork = new THREE.Mesh(corkG, corkM); cork.position.y = 0.35;
     g.add(liq, glass, neck, cork); g.scale.setScalar(1.25); g.position.y = 0.05; return g;
   }
+  const TEX_ARTE = {};                                                 // texturas dos ícones pintados (uma por item)
   function dropMesh(id, n = 1) {
     const I = id === 'zeny' ? { ic: '🪙' } : it(id), grp = new THREE.Group();
     if (id === 'zeny') {
@@ -1257,6 +1258,12 @@ const Vida = (() => {
       const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(0.5); gl.position.y = -0.1; grp.add(gl);
       gl.onBeforeRender = () => { const k = Math.max(0, Math.sin(time * 2.5 + grp.id)); gl.material.opacity = k * k; gl.material.rotation = time; };
       grp.userData.flat = true;
+    } else if (I.img && !I.tri) {
+      // 🎨 ícone pintado (arte do Rone): o item flutua no chão com um brilho embaixo
+      const tx = TEX_ARTE[id] || (TEX_ARTE[id] = new THREE.TextureLoader().load(I.img, t => { t.encoding = THREE.sRGBEncoding; }));
+      const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: 0x9fc8ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); gl.scale.setScalar(1.25); gl.position.y = 0.12; grp.add(gl);
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false })); spr.scale.setScalar(0.95); spr.position.y = 0.15; grp.add(spr);
+      spr.onBeforeRender = () => { spr.position.y = 0.15 + Math.sin(time * 2.2 + grp.id) * 0.06; gl.material.opacity = 0.4 + Math.sin(time * 3 + grp.id) * 0.15; };
     } else if (id === 'red' || id === 'blue' || (I.use === 'pot' && I.rec)) {
       const pp = potion(I.rec ? (I.rec === 'hp' ? 0xe02a2a : 0x2a6ae8) : id === 'red' ? 0xe02a2a : 0x2a6ae8); if (I.lvMin) pp.scale.multiplyScalar(1 + (I.lvMin - 20) / 80); grp.add(pp);
     } else if (I.tri) {

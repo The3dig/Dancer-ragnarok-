@@ -1,0 +1,16 @@
+// =====================================================================
+//  🎨 Ícones pintados dos itens (arte do Rone feita no GPT, em folhas 4×4 recortadas por scripts/recortar_icones.py).
+//  Cada id da lista tem o arquivo arte/icones/<id>.webp. Itens fora da lista continuam com o ícone antigo.
+//  O recortador acrescenta os ids aqui sozinho (entre as marcas abaixo).
+// =====================================================================
+'use strict';
+const ARTE_ICONES = [
+  // <ids>
+  // </ids>
+];
+function aplicarArteIcones() {
+  if (typeof ITEMS === 'undefined') return;
+  const base = (window.GAME_BASE || '') + 'arte/icones/';
+  for (const id of ARTE_ICONES) if (ITEMS[id] && !ITEMS[id].tri) ITEMS[id].img = base + id + '.webp';
+}
+aplicarArteIcones(); setTimeout(aplicarArteIcones, 0); addEventListener('load', aplicarArteIcones);   // itens criados depois (vida.js, catacumbas.js…) também ganham
