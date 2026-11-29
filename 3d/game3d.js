@@ -312,6 +312,7 @@ if (window.visualViewport) visualViewport.addEventListener('resize', fitScreen);
 setInterval(fitScreen, 700);
 addEventListener('resize', fitScreen);
 addEventListener('orientationchange', () => { fitScreen(); setTimeout(fitScreen, 300); setTimeout(fitScreen, 900); });
+addEventListener('pageshow', () => { lastFit = ''; fitScreen(); setTimeout(() => { lastFit = ''; fitScreen(); }, 600); });   // voltou/recarregou: mede de novo
 
 // ---------------------------------------------------------------- texturas procedurais
 function noiseCanvas(size, fn) {

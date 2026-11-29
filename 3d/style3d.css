@@ -1306,3 +1306,9 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 #off-sai b { font: 800 24px 'Cinzel', Georgia, serif; color: #cfe6ff; text-shadow: 0 0 12px #3d8bff; }
 #off-sai span { font: 700 15px Nunito, sans-serif; } #off-sai small { opacity: .7; animation: cbPulsa 1.2s infinite; }
 #off-sai span b { font: 800 15px Nunito, sans-serif; text-shadow: none; color: #ffd36a; }   /* o tempo no meio da frase não fica gigante */
+/* 📱 faixa preta embaixo no iPhone (print do Rone na tela de entrada, depois de o jogo recarregar): às vezes o iOS mede a tela
+   mais baixa depois de recarregar. O fundo (cenário 3D e a tela de entrada) passa a ir até o fim da tela de verdade (100lvh);
+   os botões continuam dentro da área visível. */
+#cv3 { top: 0; bottom: auto; height: 100vh !important; height: 100lvh !important; }
+#intro { bottom: auto; height: 100vh; height: 100lvh; padding-bottom: env(safe-area-inset-bottom); }
+html, body { background: #0c0a14; }
