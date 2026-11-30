@@ -1312,3 +1312,10 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 #cv3 { top: 0; bottom: auto; height: 100vh !important; height: 100lvh !important; }
 #intro { bottom: auto; height: 100vh; height: 100lvh; padding-bottom: env(safe-area-inset-bottom); }
 html, body { background: #0c0a14; }
+
+/* 🌊 mergulho na entrada das Catacumbas */
+#cata-mergulho { position: fixed; inset: 0; z-index: 450; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(#0b5a6a, #02141c 85%); animation: cbEntra .6s ease-out; pointer-events: none; }
+#cata-mergulho.sai { animation: cbSai .7s ease-in forwards; }
+#cata-mergulho b { font: 800 22px 'Cinzel', Georgia, serif; color: #bff4ff; text-shadow: 0 0 12px #2ad0ff; }
+#cata-mergulho i { position: absolute; bottom: -30px; width: var(--s); height: var(--s); border-radius: 50%; border: 2px solid rgba(200, 250, 255, .7); background: rgba(160, 240, 255, .15); animation: bolha var(--t) ease-in var(--a) infinite; }
+@keyframes bolha { to { transform: translateY(-110vh) translateX(20px); opacity: 0; } }

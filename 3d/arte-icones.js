@@ -20,11 +20,15 @@ const ARTE_ICONES = [
   'arma_ferro', 'arma_valdora', 'arma_cristal', 'lamina_raiz', 'lamina_miragem', 'lamina_verme', 'arma_cisma', 'arma_essencia', 'manto', 'cota', 'arm_negra', 'armadura_cinzas', 'couraca_verme', 'capa_suspensa', 'manto_lembrancas', 'coroa_raiz',   // folha 12_armas_armaduras
   'anel_cristal', 'anel_raiz', 'anel_valdora', 'anel_vazio', 'anel_ninho', 'anel_kravenox', 'anel_algoz', 'anel_primordial', 'amuleto', 'colar_alfa', 'colar_sombra', 'marca', 'elmo_primordial', 'carapaca_primordial', 'presa_primordial', 'coracao_verme',   // folha 13_aneis_colares_primordial
   'luvas_ludivicki', 'espada_temmer', 'elmo_rivas', 'armadura_nosferatur', 'colar_skye', 'botas_urakin', 'anel_imperium', 'anel_sacer',   // folha 14_amigos
+  'oss_kravenox_arma', 'oss_kravenox_capacete', 'oss_kravenox_armadura', 'oss_kravenox_luvas', 'oss_kravenox_botas', 'oss_kravenox_anel_s', 'oss_kravenox_anel_c', 'oss_kravenox_colar', 'oss_thornox_arma', 'oss_thornox_capacete', 'oss_thornox_armadura', 'oss_thornox_luvas', 'oss_thornox_botas', 'oss_thornox_anel_s', 'oss_thornox_anel_c', 'oss_thornox_colar',   // folha 15_ossario_kravenox_thornox
+  'oss_lyra_arma', 'oss_lyra_capacete', 'oss_lyra_armadura', 'oss_lyra_luvas', 'oss_lyra_botas', 'oss_lyra_anel_s', 'oss_lyra_anel_c', 'oss_lyra_colar', 'oss_seraphyne_arma', 'oss_seraphyne_capacete', 'oss_seraphyne_armadura', 'oss_seraphyne_luvas', 'oss_seraphyne_botas', 'oss_seraphyne_anel_s', 'oss_seraphyne_anel_c', 'oss_seraphyne_colar',   // folha 16_ossario_lyra_seraphyne
+  'oss_erya_arma', 'oss_erya_capacete', 'oss_erya_armadura', 'oss_erya_luvas', 'oss_erya_botas', 'oss_erya_anel_s', 'oss_erya_anel_c', 'oss_erya_colar', 'oss_mae_arma', 'oss_mae_capacete', 'oss_mae_armadura', 'oss_mae_luvas', 'oss_mae_botas', 'oss_mae_anel_s', 'oss_mae_anel_c', 'oss_mae_colar',   // folha 17_ossario_erya_mae
+  'tri_vermelho', 'tri_verde', 'tri_amarelo', 'tri_vermelho_pilha', 'tri_verde_pilha', 'tri_amarelo_pilha',   // folha 18_triangulos
   // </ids>
 ];
 function aplicarArteIcones() {
   if (typeof ITEMS === 'undefined') return;
   const base = (window.GAME_BASE || '') + 'arte/icones/';
-  for (const id of ARTE_ICONES) if (ITEMS[id] && !ITEMS[id].tri) ITEMS[id].img = base + id + '.webp';
+  for (const id of ARTE_ICONES) if (ITEMS[id]) ITEMS[id].img = base + id + '.webp';   // triângulos das Catacumbas também (arte nova do Rone)
 }
 aplicarArteIcones(); setTimeout(aplicarArteIcones, 0); addEventListener('load', aplicarArteIcones);   // itens criados depois (vida.js, catacumbas.js…) também ganham

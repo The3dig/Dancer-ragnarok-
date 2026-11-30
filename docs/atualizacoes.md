@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 30/11
 
+- **💀 Catacumbas: entrada nova, Porteiro e triângulos**: Ideias do Lineage (pedido do Rone): **🌊 entrada nova** ao lado do Mórbio, com dois pilares, o estandarte do Ossário e uma **piscina azul**. Pise na água e você **mergulha** até lá embaixo. No 1º andar agora tem o **🗿 salão do Porteiro**: duas estátuas gigantes com a espada para baixo e **grades de ferro** nas saídas, que só sobem quando o **Porteiro de Pedra** pergunta "Deseja entrar?". **🔺 Triângulos** com arte nova (e o montinho quando cai muito) e agora com **valor por cor**, como as Seal Stones: **amarelo comum, verde raro, vermelho raríssimo** (cai 1/4 do amarelo). As peças do Mórbio passaram a pedir menos vermelho e mais amarelo. E as **48 peças do Ossário** (6 classes) ganharam ícones pintados. Arte do Rone.
 - **✨ Itens dos amigos e anéis pintados**: Os **8 itens lendários dos amigos** ganharam arte dourada e **aura dourada pulsando** (na mochila e no chão): Luvas Eternas de **Ludivicki**, Espada Eterna de **Michel Temmer**, Elmo das Mil Areias de **Rivas**, Armadura Noturna de **Nosferatur**, Colar da Lâmina Oculta de **Skye**, Botas Estelares de **Urakin Star**, Anel Imperial do **Imperio** e Anel Sagrado de **Will Sacer**. E mais 16 no estilo novo: todos os **anéis**, os **colares** e o conjunto **Primordial** do Verme. Já são 231 itens pintados. Arte do Rone.
 
 ## 29/11

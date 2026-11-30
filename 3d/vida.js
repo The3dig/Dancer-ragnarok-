@@ -1259,10 +1259,10 @@ const Vida = (() => {
       const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); gl.scale.setScalar(0.5); gl.position.y = -0.1; grp.add(gl);
       gl.onBeforeRender = () => { const k = Math.max(0, Math.sin(time * 2.5 + grp.id)); gl.material.opacity = k * k; gl.material.rotation = time; };
       grp.userData.flat = true;
-    } else if (I.img && !I.tri) {
+    } else if (I.img && !String(I.img).startsWith('data:')) {
       // 🎨 ícone pintado (arte do Rone): o item flutua no chão com um brilho embaixo
-      const tx = TEX_ARTE[id] || (TEX_ARTE[id] = new THREE.TextureLoader().load(I.img, t => { t.encoding = THREE.sRGBEncoding; }));
-      const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: 0x9fc8ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); gl.scale.setScalar(1.25); gl.position.y = 0.12; grp.add(gl);
+      const src = I.tri && n >= 5 ? I.img.replace('.webp', '_pilha.webp') : I.img, tx = TEX_ARTE[src] || (TEX_ARTE[src] = new THREE.TextureLoader().load(src, t => { t.encoding = THREE.sRGBEncoding; }));   // 🔺 muitos triângulos juntos: o montinho
+      const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: I.tri || 0x9fc8ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); gl.scale.setScalar(1.25); gl.position.y = 0.12; grp.add(gl);
       const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false })); const sc = I.kind === 'equip' ? 1.2 : 0.95, y0 = sc / 2 - 0.12; spr.scale.setScalar(sc); spr.position.y = y0; spr.renderOrder = 20;   /* y0: a base do desenho fica acima do chão */ grp.add(spr);   // desenhado depois da coluna de luz: o desenho fica por cima dela
       if (I.set === 'amigos') {   // ✨ itens dos amigos: aura dourada girando e pulsando atrás do desenho
         gl.material.color.set(0xffc840); gl.scale.setScalar(2.1);

@@ -1844,7 +1844,7 @@ function cataSorteio(m) {
 function makeDrop(id, n, x, z) {
   const m = typeof Vida !== 'undefined' && Vida.dropMesh ? Vida.dropMesh(id, n) : new THREE.Mesh(dropGeo[id] || dropGeo.mat, dropMat[id] || dropMat.mat); m.castShadow = true;
   if (id === 'zeny' && m.isMesh) m.rotation.x = Math.PI / 2;
-  m.position.set(x, groundY(x, z) + 0.4, z); scene.add(m);
+  m.position.set(x, (typeof pisoY === 'function' ? pisoY(x, z) : groundY(x, z)) + 0.4, z); scene.add(m);   /* pisoY: chão de verdade também em Torre/Catacumbas (antes ficava enterrado) */
   return { id, n, x, z, m, t: 0 };
 }
 function gainXp(n) {
@@ -2353,7 +2353,7 @@ function update(dt) {
     // pega sozinho: o item fica 2,5 s no chão para dar tempo de ver (pedido do Rone: "ficou tão bonito, deixa lá uns 2 segundos") e depois voa para você (até 60 m)
     const dd = Math.hypot(P.x - d.x, P.z - d.z);
     if (d.t > DROP_ESPERA && !P.dead && dd < 60) { const k = Math.min(1, dt * (6 + d.t * 6)); d.x += (P.x - d.x) * k; d.z += (P.z - d.z) * k; d.m.position.set(d.x, P.y + 0.8 + Math.min(1.5, dd * 0.15), d.z); }
-    else d.m.position.y = groundY(d.x, d.z) + 0.4 + (d.m.userData.flat ? 0 : Math.sin(d.t * 4) * 0.1) + (d.t < 0.5 ? Math.sin(d.t / 0.5 * Math.PI) * 0.9 : 0);   // pulinho ao sair do bicho
+    else d.m.position.y = (typeof pisoY === 'function' ? pisoY(d.x, d.z) : groundY(d.x, d.z)) + 0.4 + (d.m.userData.flat ? 0 : Math.sin(d.t * 4) * 0.1) + (d.t < 0.5 ? Math.sin(d.t / 0.5 * Math.PI) * 0.9 : 0);   // pulinho ao sair do bicho
   }
   if (typeof Vida !== 'undefined') Vida.update(dt);
   if (typeof Quests !== 'undefined') Quests.update(dt);

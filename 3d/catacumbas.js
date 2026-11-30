@@ -94,6 +94,7 @@ const Catacumba = (() => {
     if ((fx < pm || fx > CEL - pm) && (fz < pm || fz > CEL - pm)) return true;                     // pilares em todos os cantos
     if (fx < m && L.parede(i, j, 'o')) return true; if (fx > CEL - m && L.parede(i, j, 'l')) return true;
     if (fz < m && L.parede(i, j, 'n')) return true; if (fz > CEL - m && L.parede(i, j, 's')) return true;
+    if (A.andar === 0 && portao.fechado && i === E.i && j === E.j && (fx < m + 0.5 || fx > CEL - m - 0.5 || fz < m + 0.5)) return true;   // 🗿 grades fechadas
     const ob = L.obs[i + ',' + j]; if (ob) for (const o of ob) if (Math.hypot(x - o.x, z - o.z) < o.r + r) return true;
     return false;
   }
@@ -222,7 +223,8 @@ const Catacumba = (() => {
 
   // ---------------------------------------------------------------- um andar inteiro
   const G = {};                                   // andares já montados (só o atual fica visível)
-  let portaFinal = null;                          // a porta do fim do jogo (10º andar)
+  let portaFinal = null;
+  const portao = { fechado: false, ab: 1, g: null, grades: [], falouT: 0 };   // 🗿 grades do salão do Porteiro (1º andar)                          // a porta do fim do jogo (10º andar)
   let tochas = [], verdes = [];                   // pontos de luz do andar atual
   function montar(k) {
     if (G[k]) return G[k];
@@ -443,6 +445,32 @@ const Catacumba = (() => {
       const luz = new THREE.Mesh(new THREE.PlaneGeometry(6, 7.5), new THREE.MeshBasicMaterial({ color: 0xfff2c8, transparent: true, opacity: 0.85, toneMapped: false })); luz.position.set(0, 8.2, -0.3); luz.rotation.y = Math.PI; eg.add(luz);
       const ar = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.5, 6, 16, Math.PI), M.pedraC); ar.position.set(0, 8.4, -0.5); eg.add(ar);
       for (let d = 0; d < 8; d++) for (let q = -3.9; q <= 3.9; q += 1.3) obsAdd(c.x + q, c.z + CEL / 2 - 1.2 - 7.4 + d, 0.75); }   // a escadaria é sólida (o personagem e a câmera não entram nela)
+    // 🗿 salão do Porteiro (só no 1º andar; ideia do Lineage): duas estátuas gigantes de guardiões segurando a espada para baixo
+    // dos lados da escada, e grades de ferro nas saídas da sala de entrada, que só sobem quando o Porteiro deixa passar
+    if (k === 0) { const c = { x: cx(E.i), z: cx(E.j) }, PE = new THREE.MeshLambertMaterial({ color: 0xd8d0bc, emissive: 0x4a4232 }), PE2 = new THREE.MeshLambertMaterial({ color: 0xb8ae98, emissive: 0x3a3426 });   // pedra clara e acesa: as estátuas aparecem no escuro
+      for (const sd of [-1, 1]) { const st = new THREE.Group(); st.position.set(c.x + sd * 5.0, 0, c.z - 3.6); st.rotation.y = -sd * 1.25; st.userData.gira = 0; g.add(st); (portao.est = portao.est || []).push(st);   /* fora do bloco fundido */
+        const pe = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.0, 1.9), PE); pe.position.y = 0.5; st.add(pe);
+        const pr = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 2.0), M.runa); pr.position.y = 1.02; st.add(pr);
+        const manto = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 1.05, 4.6, 10), PE2); manto.position.y = 3.3; st.add(manto);
+        const peito = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.6, 1.4, 10), PE); peito.position.y = 5.9; st.add(peito);
+        const ombro = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.45, 0.8), PE); ombro.position.y = 6.6; st.add(ombro);
+        const cab = new THREE.Mesh(new THREE.SphereGeometry(0.48, 10, 8), PE); cab.position.y = 7.3; st.add(cab);
+        const elmo = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.9, 8), PE2); elmo.position.y = 7.85; st.add(elmo);
+        const olhos = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.05), M.runa); olhos.position.set(0, 7.35, 0.46); st.add(olhos);
+        for (const bx of [-0.95, 0.95]) { const br = new THREE.Mesh(new THREE.BoxGeometry(0.35, 2.4, 0.35), PE2); br.position.set(bx * 0.55, 5.2, 0.55); br.rotation.x = -0.25; br.rotation.z = -bx * 0.25; st.add(br); }
+        const lam = new THREE.Mesh(new THREE.BoxGeometry(0.22, 4.4, 0.08), M.ferro); lam.position.set(0, 2.6, 1.0); st.add(lam);
+        const guar = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.18, 0.18), M.bronze); guar.position.set(0, 4.85, 1.0); st.add(guar);
+        const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.8, 6), M.bronze); cabo.position.set(0, 5.35, 1.0); st.add(cabo);
+        const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturas().brilho, color: 0x6aff9a, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); aura.scale.set(4, 9, 1); aura.position.y = 4.2; st.add(aura);
+        obsAdd(c.x + sd * 5.0, c.z - 3.6, 1.2); }
+      // grades (sobem quando o Porteiro abre): uma em cada saída aberta da sala de entrada
+      const gr = new THREE.Group(); g.add(gr); gr.userData.gira = 0; portao.g = gr; portao.grades = [];
+      for (const [l, dx, dz, rot] of [['o', -CEL / 2 + T / 2 + 0.2, 0, Math.PI / 2], ['l', CEL / 2 - T / 2 - 0.2, 0, Math.PI / 2], ['n', 0, -CEL / 2 + T / 2 + 0.2, 0]]) {
+        if (L.parede(E.i, E.j, l)) continue;
+        const gg = new THREE.Group(); gg.position.set(c.x + dx, 0, c.z + dz); gg.rotation.y = rot; gr.add(gg); portao.grades.push(gg);
+        for (let b = -5; b <= 5; b++) { const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 7, 6), M.ferro); bar.position.set(b * 0.95, 3.5, 0); gg.add(bar);
+          const ponta = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.4, 6), M.ferro); ponta.position.set(b * 0.95, 0.15, 0); ponta.rotation.x = Math.PI; gg.add(ponta); }
+        for (const yy of [1.6, 4.2, 6.6]) { const tr = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.18, 0.18), M.ferro); tr.position.y = yy; gg.add(tr); } } }
     // ---------------- escada para baixo: parapeito em volta de um poço com degraus que somem no escuro e luz verde lá embaixo
     if (k < N - 1) { const c = { x: cx(L.F.i), z: cx(L.F.j) }, dg = new THREE.Group(); dg.position.set(c.x, 0, c.z); g.add(dg);
       const bur = 4;                                                      // meia-largura do poço
@@ -465,6 +493,7 @@ const Catacumba = (() => {
       const vivo = new THREE.Group(); vivo.position.copy(g.position); scene.add(vivo); g.updateMatrixWorld(true);
       const mexe = []; g.traverse(o => { const u = o.userData; if (o !== g && (u.dança !== undefined || u.gira !== undefined || u.facho !== undefined || u.balanço !== undefined)) mexe.push(o); });
       if (portaFinal && k === N - 1) mexe.push(portaFinal.esq.parent);
+      if (k === 0 && portao.g) mexe.push(portao.g);
       for (const o of mexe) if (!mexe.includes(o.parent)) vivo.attach(o);
       fundir(g); g.add(vivo); vivo.position.set(0, 0, 0);
     }
@@ -511,11 +540,13 @@ const Catacumba = (() => {
   Object.assign(SPR_MOBS, { cataOssudo: { img: 'e_sentinela', h: 2.6 }, cataCavaleiro: { img: 'e_semRosto', h: 3.4 }, cataCarrasco: { img: 'e_semRosto', h: 3.8 }, cataSacerdote: { img: 'e_semRosto', h: 3.2 },
     cataEspectro: { img: 'e_eco', h: 2.8, float: true }, cataVerme: { img: 'e_larvaLonga', h: 2.8 }, cataGuardiao: { img: 'e_semRosto', h: 5.6 }, cataRei: { img: 'e_semRosto', h: 7 } });
   const TRI = ['tri_vermelho', 'tri_verde', 'tri_amarelo'];
+  // 🔺 como as Seal Stones do Lineage (pedido do Rone): amarelo comum, verde médio e vermelho raro (cai 1/4 do amarelo)
+  const CHANCE = { tri_vermelho: 0.25, tri_verde: 0.55, tri_amarelo: 1 };
   function escalar(m, k, chefe) {
     const L = LV[k], mult = MULT(k), d0 = m.d, xpB = typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : 60000, rei = m.type === 'cataRei';
     const p = Math.min(0.85, 0.35 + 0.05 * k), drops = [];
-    if (chefe) { const n = rei ? 60 : 6 + 2 * k; for (const t of TRI) for (let q = 0; q < n; q++) drops.push([t, 1]); drops.push(['fragmento_dourado', rei ? 3 : 0.6], ['red_g', 1], ['blue_m', 1]); if (rei) drops.push(['fragmento_dourado', 1], ['fragmento_dourado', 1]); }
-    else { for (const t of TRI) { drops.push([t, p]); if (k >= 3) drops.push([t, p * 0.5]); if (k >= 6) drops.push([t, p * 0.5]); } drops.push(['red_g', 0.25], ['blue_m', 0.25]); }
+    if (chefe) { const n = rei ? 60 : 6 + 2 * k; for (const t of TRI) for (let q = 0; q < Math.max(1, Math.round(n * CHANCE[t])); q++) drops.push([t, 1]); drops.push(['fragmento_dourado', rei ? 3 : 0.6], ['red_g', 1], ['blue_m', 1]); if (rei) drops.push(['fragmento_dourado', 1], ['fragmento_dourado', 1]); }
+    else { for (const t of TRI) { const c = CHANCE[t]; drops.push([t, p * c]); if (k >= 3) drops.push([t, p * 0.5 * c]); if (k >= 6) drops.push([t, p * 0.5 * c]); } drops.push(['red_g', 0.25], ['blue_m', 0.25]); }
     m.d = { ...d0, lv: L, hp: Math.round(d0.hp * mult), atk: Math.round(d0.atk * mult), def: Math.round(d0.def * (1 + 0.12 * k)),
       xp: Math.round(xpB * 6 * mult * (chefe ? (rei ? 60 : 15) : 1)), zeny: [Math.round(d0.zeny[0] * mult), Math.round(d0.zeny[1] * mult)], drops };
     m.hp = m.maxHp = m.d.hp; m.towerFloor = 'cata' + k; m.noRespawn = true; m.cata = k + 1;
@@ -636,7 +667,7 @@ const Catacumba = (() => {
     if (atual !== k) { if (atual >= 0 && G[atual]) G[atual].g.visible = false; limparMobs(); for (const kk in G) if (+kk !== k) desmontar(+kk); }
     const A = ANDARES[k], L = LAB[k], o = montar(k); o.g.visible = true; atual = k; luzesCriar(); luzT = 0;
     const c = onde === 'cima' ? centro(A, L.F.i, L.F.j) : centro(A, E.i, E.j);
-    P.x = c.x; P.z = onde === 'cima' ? c.z + 6.5 : c.z - 6; P.y = 0; P.vy = 0; P.face = Math.PI; camS.yaw = 0; camS.x = P.x; camS.z = P.z; camS.y = P.y; camS.dist = Math.min(camS.dist || 9, 10);
+    P.x = c.x; P.z = onde === 'cima' ? c.z + 6.5 : c.z - (k === 0 && portao.fechado ? 2.5 : 6);   /* com as grades fechadas, chega no meio do salão, de frente para as estátuas */ P.y = 0; P.vy = 0; P.face = Math.PI; camS.yaw = 0; camS.x = P.x; camS.z = P.z; camS.y = P.y; camS.dist = Math.min(camS.dist || 9, 10);
     P.protT = time + 3; armado = false; dentro = true; Audio8.sfx('warp');
     if (typeof autoStop === 'function') autoStop('');
     const povoar = () => { if (atual !== k) return; for (const s of vagas(k)) { if (s.m && !s.m.dead) continue; if (Math.hypot(s.x - P.x, s.z - P.z) > 14) nascer(k, s); else s.t = time + 20; } };
@@ -650,8 +681,12 @@ const Catacumba = (() => {
   function entrar() {
     if (P.lv < LV[0]) { log(`💀 As Catacumbas são para o <b>nível ${LV[0]}</b> em diante. Lá embaixo os mortos não perdoam.`, 'bad'); Audio8.sfx('miss'); return; }
     if (typeof fecharJanelas === 'function') fecharJanelas(null);
-    if (typeof blackout === 'function') blackout();
-    irPara(0);
+    // 🌊 mergulho (como a entrada das necrópoles do Lineage): a tela fica azul, sobem bolhas e você aparece no salão do Porteiro
+    const v = document.createElement('div'); v.id = 'cata-mergulho';
+    v.innerHTML = Array.from({ length: 28 }, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;--t:${(0.8 + Math.random() * 1.2).toFixed(2)}s;--a:${(Math.random() * 0.6).toFixed(2)}s;--s:${(6 + Math.random() * 18).toFixed(0)}px"></i>`).join('') + '<b>Descendo para o Ossário…</b>';
+    document.body.appendChild(v); Audio8.sfx('warp');
+    setTimeout(() => { portao.fechado = true; portao.ab = 0; portao.falouT = time + 2.6; irPara(0); }, 900);
+    setTimeout(() => { v.classList.add('sai'); setTimeout(() => v.remove(), 700); }, 1700);
   }
   function sair() {
     limparMobs(); if (atual >= 0 && G[atual]) G[atual].g.visible = false; for (const kk in G) desmontar(+kk); atual = -1; dentro = false; luzesApagar(); scene.fog.near = FOG0[0]; scene.fog.far = FOG0[1];
@@ -674,6 +709,12 @@ const Catacumba = (() => {
       const dP = Math.hypot(P.x - pf.x, P.z - pf.z);
       if (pf.aberta > 0.9 && dP < 3 && !creditosVistos && !P.dead) creditos();
       if (dP > 8) creditosVistos = false; }
+    // 🗿 o Porteiro de Pedra: "Deseja entrar?" (como o Gatekeeper das catacumbas do Lineage)
+    if (atual === 0) {
+      portao.ab += ((portao.fechado ? 0 : 1) - portao.ab) * Math.min(1, dt * 1.5);
+      for (const gg of portao.grades) gg.position.y = portao.ab * 7.4;
+      if (portao.fechado && !P.dead && !dialogOpen && time > portao.falouT) { portao.falouT = time + 6; perguntaPorteiro(); }
+    }
     // monstros voltam depois de 30 s (o chefe em 5 min, o Rei em 10), longe de você
     const k = atual; for (const s of vagas(k)) { if (s.m && !s.m.dead) continue; if (!s.t) s.t = time + (s.volta || 30); else if (time > s.t && Math.hypot(s.x - P.x, s.z - P.z) > 26) { s.t = 0; nascer(k, s); } }
     // escadas
@@ -722,22 +763,22 @@ const Catacumba = (() => {
     return c.toDataURL();
   }
   Object.assign(ITEMS, {
-    tri_vermelho: { name: 'Triângulo Vermelho', ic: '🔺', tri: 0xff2a2a, kind: 'mat', sell: 60, price: 0, desc: 'Cai nas Catacumbas do Ossário. O Mórbio troca por peças da 4ª classe.' },
-    tri_verde: { name: 'Triângulo Verde', ic: '🔺', tri: 0x22e05a, kind: 'mat', sell: 60, price: 0, desc: 'Cai nas Catacumbas do Ossário. O Mórbio troca por peças da 4ª classe.' },
-    tri_amarelo: { name: 'Triângulo Amarelo', ic: '🔺', tri: 0xffd020, kind: 'mat', sell: 60, price: 0, desc: 'Cai nas Catacumbas do Ossário. O Mórbio troca por peças da 4ª classe.' },
+    tri_vermelho: { name: 'Triângulo Vermelho', ic: '🔺', tri: 0xff2a2a, kind: 'mat', sell: 300, price: 0, desc: 'O mais raro das Catacumbas do Ossário (vale 10). O Mórbio troca por peças da 4ª classe.' },
+    tri_verde: { name: 'Triângulo Verde', ic: '🔺', tri: 0x22e05a, kind: 'mat', sell: 150, price: 0, desc: 'Médio, das Catacumbas do Ossário (vale 5). O Mórbio troca por peças da 4ª classe.' },
+    tri_amarelo: { name: 'Triângulo Amarelo', ic: '🔺', tri: 0xffd020, kind: 'mat', sell: 30, price: 0, desc: 'O mais comum das Catacumbas do Ossário (vale 1). O Mórbio troca por peças da 4ª classe.' },
   });
   for (const t of ['tri_vermelho', 'tri_verde', 'tri_amarelo']) try { ITEMS[t].img = triIcone(ITEMS[t].tri); } catch (e) { }
   const triH = t => ITEMS[t].img ? `<img src="${ITEMS[t].img}" alt="" style="height:1.15em;vertical-align:-0.2em">` : ITEMS[t].ic;   // triângulo desenhado no meio do texto
   // ordem das peças, ícone, atributos base e quanto custa (vermelho, verde, amarelo, coroas)
   const PECAS = [
-    ['arma', 'arma', '⚔️', { pow: 150, crit: 0.1, hp: 400 }, [900, 600, 600, 600000]],
-    ['capacete', 'capacete', '🪖', { def: 55, hp: 800, pow: 30 }, [500, 500, 700, 450000]],
-    ['armadura', 'armadura', '🛡️', { def: 110, hp: 1600, pow: 30 }, [600, 900, 600, 600000]],
-    ['luvas', 'luvas', '🧤', { pow: 60, crit: 0.08, def: 30, hp: 400 }, [600, 500, 500, 450000]],
-    ['botas', 'botas', '👢', { spd: 0.14, def: 45, hp: 600, crit: 0.04 }, [500, 600, 500, 450000]],
-    ['anel_s', 'anel', '💍', { pow: 45, hp: 500, sp: 200, crit: 0.05 }, [450, 450, 600, 400000]],
-    ['anel_c', 'anel', '💍', { def: 35, hp: 650, sp: 260, pow: 20 }, [600, 450, 450, 400000]],
-    ['colar', 'colar', '📿', { hp: 900, sp: 350, pow: 40, crit: 0.06 }, [700, 700, 700, 700000]],
+    ['arma', 'arma', '⚔️', { pow: 150, crit: 0.1, hp: 400 }, [260, 380, 800, 600000]],
+    ['capacete', 'capacete', '🪖', { def: 55, hp: 800, pow: 30 }, [160, 320, 850, 450000]],
+    ['armadura', 'armadura', '🛡️', { def: 110, hp: 1600, pow: 30 }, [200, 550, 800, 600000]],
+    ['luvas', 'luvas', '🧤', { pow: 60, crit: 0.08, def: 30, hp: 400 }, [190, 320, 650, 450000]],
+    ['botas', 'botas', '👢', { spd: 0.14, def: 45, hp: 600, crit: 0.04 }, [160, 380, 650, 450000]],
+    ['anel_s', 'anel', '💍', { pow: 45, hp: 500, sp: 200, crit: 0.05 }, [150, 280, 780, 400000]],
+    ['anel_c', 'anel', '💍', { def: 35, hp: 650, sp: 260, pow: 20 }, [190, 280, 600, 400000]],
+    ['colar', 'colar', '📿', { hp: 900, sp: 350, pow: 40, crit: 0.06 }, [230, 430, 900, 700000]],
   ];
   // nomes de cada classe (a 4ª classe do Grande Ciclo); quem cura ganha mais SP e vida, quem bate na frente mais força
   const CLS = {
@@ -806,20 +847,35 @@ const Catacumba = (() => {
     return g;
   }
   function entradaModelo() {
-    // mausoléu: degraus que descem para o escuro, colunas, arco com caveira, portão de ferro aberto e lanternas verdes
+    // 🌊 entrada inspirada nas necrópoles do Lineage (pedido do Rone): dois pilares de pedra com o estandarte do Ossário e,
+    // na frente, uma piscina de água azul com degraus que afundam. Quem pisa na água mergulha e desce para as Catacumbas.
     const M = materiais(), g = new THREE.Group();
-    const base = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.3, 4.4), M.pedraC); base.position.y = 0.15; g.add(base);
-    const buraco = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.8).rotateX(-Math.PI / 2), M.negro); buraco.position.set(0, 0.31, 0.2); g.add(buraco);
-    for (let d = 0; d < 4; d++) { const st = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.08, 0.5), M.pedra); st.position.set(0, 0.29 - d * 0.02, 1.3 - d * 0.6); g.add(st); }
-    for (const s of [-1, 1]) { const co = new THREE.Mesh(new THREE.BoxGeometry(0.55, 3.4, 0.55), M.pedraC); co.position.set(s * 1.65, 1.95, -1.2); g.add(co);
-      const ca = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.3, 0.75), M.pedra); ca.position.set(s * 1.65, 3.75, -1.2); g.add(ca);
-      const la = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.32, 0.22), M.runa); la.position.set(s * 1.65, 4.1, -1.2); g.add(la);
-      const portao = new THREE.Group(); portao.position.set(s * 1.4, 0.3, -1.2); portao.rotation.y = -s * 1.2; g.add(portao);
-      for (let b = 0; b < 5; b++) { const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 2.6, 5), M.ferro); bar.position.set(-s * (0.12 + b * 0.24), 1.3, 0); portao.add(bar); } }
-    const ar = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.28, 6, 18, Math.PI), M.pedraC); ar.position.set(0, 3.6, -1.2); g.add(ar);
-    const cr = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), M.osso); cr.position.set(0, 5.3, -1.1); g.add(cr);
-    const fundo = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 3.4), M.negro); fundo.position.set(0, 1.95, -1.3); g.add(fundo);
-    const nv = new THREE.Mesh(new THREE.PlaneGeometry(4, 4).rotateX(-Math.PI / 2), M.nevoa); nv.position.y = 0.4; g.add(nv); g.userData.nv = nv;
+    const borda = M.pedraC, agua = new THREE.MeshBasicMaterial({ color: 0x38c8d8, transparent: true, opacity: 0.78, toneMapped: false });
+    const fundo = new THREE.MeshBasicMaterial({ color: 0x0a3a4a, toneMapped: false });
+    // piscina (3,6 × 3,4) com moldura de pedra e degraus que somem na água
+    for (const [x, z, w, d] of [[0, -1.9, 4.4, 0.5], [0, 1.9, 4.4, 0.5], [-2.0, 0, 0.5, 3.4], [2.0, 0, 0.5, 3.4]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.35, d), borda); m.position.set(x, 0.17, z); g.add(m); }
+    const fu = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.4).rotateX(-Math.PI / 2), fundo); fu.position.y = -0.6; g.add(fu);
+    for (let d = 0; d < 4; d++) { const st = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, 0.55), M.pedra); st.position.set(0, -0.05 - d * 0.16, 1.3 - d * 0.55); g.add(st); }
+    const ag = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.4).rotateX(-Math.PI / 2), agua); ag.position.y = 0.12; g.add(ag); g.userData.agua = ag;
+    const reflexo = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: texturas().brilho, color: 0xbff8ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    reflexo.position.y = 0.14; g.add(reflexo); g.userData.reflexo = reflexo;
+    // dois pilares grandes atrás da piscina, com viga e estandarte do Ossário (caveira coroada)
+    for (const sd of [-1, 1]) {
+      const pe = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.5, 1.2), M.pedra); pe.position.set(sd * 1.9, 0.25, -2.7); g.add(pe);
+      const co = new THREE.Mesh(new THREE.BoxGeometry(0.85, 5.6, 0.85), borda); co.position.set(sd * 1.9, 3.3, -2.7); g.add(co);
+      for (let r = 0; r < 4; r++) { const an = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.12, 0.95), M.pedra); an.position.set(sd * 1.9, 1.2 + r * 1.3, -2.7); g.add(an); }
+      const la = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.26), M.runa); la.position.set(sd * 1.9, 6.35, -2.7); g.add(la);
+    }
+    const viga = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.7, 1.1), borda); viga.position.set(0, 6.45, -2.7); g.add(viga);
+    const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d');
+    x.fillStyle = '#16141c'; x.fillRect(0, 0, 128, 256); x.strokeStyle = '#8a7a50'; x.lineWidth = 6; x.strokeRect(6, 6, 116, 244);
+    x.fillStyle = '#c8b890'; x.beginPath(); x.arc(64, 112, 26, 0, Math.PI * 2); x.fill(); x.fillRect(48, 126, 32, 22);
+    x.fillStyle = '#16141c'; x.beginPath(); x.arc(54, 110, 7, 0, Math.PI * 2); x.arc(74, 110, 7, 0, Math.PI * 2); x.fill(); x.fillRect(56, 136, 4, 10); x.fillRect(68, 136, 4, 10);
+    x.fillStyle = '#d8b040'; x.beginPath(); x.moveTo(40, 86); x.lineTo(46, 66); x.lineTo(56, 80); x.lineTo(64, 60); x.lineTo(72, 80); x.lineTo(82, 66); x.lineTo(88, 86); x.closePath(); x.fill();
+    x.strokeStyle = '#6a5a3a'; x.lineWidth = 3; for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(20, 180 + k * 10); x.lineTo(108, 180 + k * 10); x.stroke(); }
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+    const est = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 4.0), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })); est.position.set(0, 4.05, -2.66); g.add(est); g.userData.est = est;
+    const nv = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4).rotateX(-Math.PI / 2), M.nevoa); nv.position.y = 0.3; g.add(nv); g.userData.nv = nv;
     return g;
   }
   function npcCriar() {
@@ -842,7 +898,7 @@ const Catacumba = (() => {
   }
   function posicionar() {
     const h = hoje(); npc.x = h.x; npc.z = h.z; npc.city = h.city; npc.g.position.set(h.x, groundY(h.x, h.z), h.z);
-    const ex = h.x + 3.6, ez = h.z + 0.4; entrada.position.set(ex, groundY(ex, ez) - 0.05, ez); entrada.rotation.y = Math.atan2(P.x - ex, P.z - ez) * 0 + Math.PI / 2;
+    const ex = h.x + 4.2, ez = h.z + 0.8; entrada.position.set(ex, groundY(ex, ez) - 0.05, ez); entrada.rotation.y = Math.atan2(P.x - ex, P.z - ez) * 0 + Math.PI / 2;
     npc.entrada = { x: ex, z: ez };
     npc.g.rotation.y = Math.atan2(VIL.x - h.x, VIL.z - h.z) * 0;
   }
@@ -855,13 +911,20 @@ const Catacumba = (() => {
       const h = hoje(); log(`💀 <b>O Mórbio, o Coveiro, está on-line!</b> Hoje ele está em <b>${h.nome}</b>, ao lado do Guia de Viagem, com a entrada das <b>Catacumbas do Ossário</b> (nível ${LV[0]}+). Amanhã estará em outra cidade.`, 'gold');
       Anuncio.mostrar({ ic: '💀', cor: 'verde', tag: 'CATACUMBAS DO OSSÁRIO', titulo: `O Mórbio está em ${h.nome} hoje`, sub: `Ache o coveiro da lanterna verde perto do Guia de Viagem: ele abre a entrada das Catacumbas (nível ${LV[0]}+). Amanhã ele muda de cidade.`, botao: '🧭 Ir até ele', acao: irAteMorbio, seg: 9, som: 'level' }); }
     if ((npcT -= dt) <= 0) { npcT = 20; if (new Date().getDay() !== diaC) { hoje(); posicionar(); log(`💀 O <b>Mórbio, o Coveiro</b> mudou de lugar: hoje ele está em <b>${hojeC.nome}</b>.`, 'sys'); } }
-    const tt = performance.now() / 1000; const ln = npc.g.userData.lant; if (ln) { if (ln.isSprite) ln.material.opacity = 0.55 + Math.sin(tt * 4) * 0.25; else ln.rotation.z = Math.sin(tt * 1.6) * 0.15; } if (entrada.userData.nv) entrada.userData.nv.rotation.y += dt * 0.2;
+    const tt = performance.now() / 1000; const ln = npc.g.userData.lant; if (ln) { if (ln.isSprite) ln.material.opacity = 0.55 + Math.sin(tt * 4) * 0.25; else ln.rotation.z = Math.sin(tt * 1.6) * 0.15; } if (entrada.userData.agua) { entrada.userData.agua.material.opacity = 0.72 + Math.sin(tt * 1.7) * 0.08; entrada.userData.reflexo.material.opacity = 0.25 + Math.sin(tt * 2.3) * 0.12; entrada.userData.reflexo.rotation.y = tt * 0.15; entrada.userData.est.rotation.y = Math.sin(tt * 0.9) * 0.05; } if (entrada.userData.nv) entrada.userData.nv.rotation.y += dt * 0.2;
     npc.g.visible = entrada.visible = !inTower(P.z) && Math.hypot(P.x - npc.x, P.z - npc.z) < 140;
     // virar para quem chega perto
     const d = Math.hypot(P.x - npc.x, P.z - npc.z); if (d < 8 && !npc.spr) npc.g.rotation.y = Math.atan2(P.x - npc.x, P.z - npc.z);
     // pisar nos degraus da entrada também desce
     const de = Math.hypot(P.x - npc.entrada.x, P.z - npc.entrada.z);
     if (!inTower(P.z) && !P.dead) { if (de > 3.5) perto = false; else if (de < 1.3 && !perto) { perto = true; if (P.lv >= LV[0]) entrar(); else { log(`💀 Os degraus descem para o escuro… as Catacumbas são para o <b>nível ${LV[0]}</b> em diante.`, 'bad'); } } }
+  }
+  function perguntaPorteiro() {
+    dialog('🗿 Porteiro de Pedra', `<i>As duas estátuas abrem os olhos. A pedra fala…</i><br><br>
+      Este é o <b>Ossário Proibido</b>. Eu guardo esta passagem há mais tempo do que o Reino tem nome. Ninguém passa sem a minha permissão.<br><br>
+      Lá dentro são <b>${N} andares</b>, cada um mais cruel que o de cima. Os mortos guardam os triângulos: ${triH('tri_amarelo')} comuns, ${triH('tri_verde')} raros e ${triH('tri_vermelho')} raríssimos.<br><br><b>Deseja entrar?</b>`, [
+      { label: '⚔️ Sim, quero entrar!', fn: () => { portao.fechado = false; Audio8.sfx('boom'); banner('🗿 O PORTEIRO DEIXOU PASSAR'); log('🗿 As grades de ferro sobem rangendo. <b>O Ossário está aberto.</b>', 'gold'); } },
+      { label: '☀️ Ainda não (voltar para a superfície)', fn: () => { portao.fechado = false; sair(); } }]);
   }
   function falar(n) {
     const eu = P.name, h = hoje(), q = typeof Renascer !== 'undefined' && Renascer.QUARTA ? Renascer.QUARTA[P.cls] : null;
@@ -926,5 +989,5 @@ const Catacumba = (() => {
   function camFora(x, z, y) { const A = andarEm(x, z); return !!(A && (y > H - 0.8 || bloqueia(A, x, z, 0.35))); }
   const api = { update, minimap, criarRemoto, pres: () => null, get saida() { return npc ? { x: npc.x + 2.5, z: npc.z + 2.5 } : { x: VIL.x, z: VIL.z + 10 }; }, sair };
   MASMORRAS.cata = api;
-  return { lugarDo, camFora, andarEm, bloqueia, npc: falar, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };
+  return { _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };
 })();
