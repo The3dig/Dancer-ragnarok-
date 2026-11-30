@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 30/11
+
+- **✨ Itens dos amigos e anéis pintados**: Os **8 itens lendários dos amigos** ganharam arte dourada e **aura dourada pulsando** (na mochila e no chão): Luvas Eternas de **Ludivicki**, Espada Eterna de **Michel Temmer**, Elmo das Mil Areias de **Rivas**, Armadura Noturna de **Nosferatur**, Colar da Lâmina Oculta de **Skye**, Botas Estelares de **Urakin Star**, Anel Imperial do **Imperio** e Anel Sagrado de **Will Sacer**. E mais 16 no estilo novo: todos os **anéis**, os **colares** e o conjunto **Primordial** do Verme. Já são 231 itens pintados. Arte do Rone.
+
 ## 29/11
 
 - **🛣️ Rua de pedra até fora dos portões**: A rua de pedra de Solmira agora **passa pelos dois portões** (leste e oeste) e segue uns 16 metros para fora, com meio-fio, até virar estrada de terra. Antes ela acabava no portão.

@@ -18,6 +18,8 @@ const ARTE_ICONES = [
   'capuz_vale', 'manto_vale', 'luvas_vale', 'botas_vale', 'elmo_sentinela', 'couraca_sentinela', 'manoplas_sentinela', 'grevas_sentinela', 'coroa_espinhos', 'manto_cisma', 'garras_cisma', 'passos_cisma', 'elmo_cidade', 'couraca_cidade', 'luvas_cidade', 'botas_cidade',   // folha 10_equip_vale_sentinela_cisma_cidade
   'elmo_memorias', 'couraca_memorias', 'luvas_memorias', 'botas_memorias', 'elmo_campeao', 'couraca_campeao', 'manoplas_campeao', 'grevas_campeao', 'lamina_campeao', 'coroa_soberano', 'manto_soberano', 'arma_soberano', 'olho_kravenox', 'lanca_ordem', 'lanca_guardiao', 'cajado_guardiao',   // folha 11_equip_memorias_campeao_soberano
   'arma_ferro', 'arma_valdora', 'arma_cristal', 'lamina_raiz', 'lamina_miragem', 'lamina_verme', 'arma_cisma', 'arma_essencia', 'manto', 'cota', 'arm_negra', 'armadura_cinzas', 'couraca_verme', 'capa_suspensa', 'manto_lembrancas', 'coroa_raiz',   // folha 12_armas_armaduras
+  'anel_cristal', 'anel_raiz', 'anel_valdora', 'anel_vazio', 'anel_ninho', 'anel_kravenox', 'anel_algoz', 'anel_primordial', 'amuleto', 'colar_alfa', 'colar_sombra', 'marca', 'elmo_primordial', 'carapaca_primordial', 'presa_primordial', 'coracao_verme',   // folha 13_aneis_colares_primordial
+  'luvas_ludivicki', 'espada_temmer', 'elmo_rivas', 'armadura_nosferatur', 'colar_skye', 'botas_urakin', 'anel_imperium', 'anel_sacer',   // folha 14_amigos
   // </ids>
 ];
 function aplicarArteIcones() {
