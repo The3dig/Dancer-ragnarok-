@@ -921,10 +921,26 @@ const Vida = (() => {
   // bônus que vale agora: conjuntos normais com 4 peças; os de níveis (Irmandade Eterna) pelo maior nível alcançado
   function setBonus(st, n) { const S_ = SETS[st]; if (!S_) return null; if (!S_.tiers) return n >= 4 ? S_.bonus : null; let b = null; for (const [q, bb] of S_.tiers) if (n >= q) b = bb; return b; }
   const setTxt = st => SETS[st].tiers ? SETS[st].tiers.map(([q, b]) => `${q === SETS[st].pecas ? 'completo' : q} peças: ${modTxt(b)}`).join(' · ') : `4 peças: ${modTxt(SETS[st].bonus)}`;
-  function setCount() { const c = {}; for (const sl in (P.equip || {})) { const I = ITEMS[P.equip[sl]]; if (I && I.set) c[I.set] = (c[I.set] || 0) + 1; } return c; }
+  // 🎚️ nível dos equipamentos (ideia do Ludi): renascido no nível 7 com o conjunto do Soberano matava bicho nível 30.
+  // Cada peça tem um nível mínimo; abaixo dele não dá para vestir, e a que já está vestida fica "adormecida" (sem bônus).
+  const NV_SET = { couro: 1, areias: 10, sentinela: 16, cisma: 20, valdora: 28, floresta: 40, vale: 55, campeao: 60, cidade: 70, memorias: 86, amigos: 90, soberano: 90, primordial: 100 };
+  const NV_RAR = [1, 10, 25, 45, 70, 95], NVC = {};
+  function nivelItem(id) {
+    if (id in NVC) return NVC[id];
+    const I = ITEMS[id]; let n = 0;
+    if (!I || I.kind !== 'equip') n = 0;
+    else if (I.lvReq) n = I.lvReq;
+    else if (I.tierMin >= 3) n = 110;                                    // peças do Ossário (4ª classe)
+    else if (I.set && NV_SET[I.set]) n = NV_SET[I.set];
+    else { let m = 999; for (const t in MOBDEF) { const d = MOBDEF[t]; if (d.drops && d.drops.some(([x]) => x === id)) m = Math.min(m, d.lv || 999); }
+      n = m < 999 ? Math.max(1, m - 3) : NV_RAR[Math.min(5, I.rar || 0)]; }
+    return (NVC[id] = n);
+  }
+  const acordado = id => nivelItem(id) <= (P.lv || 1);
+  function setCount() { const c = {}; for (const sl in (P.equip || {})) { const I = ITEMS[P.equip[sl]]; if (I && I.set && acordado(P.equip[sl])) c[I.set] = (c[I.set] || 0) + 1; } return c; }
   const gear = k => {
-    let v = 0; for (const sl in (P.equip || {})) { const id = P.equip[sl]; if (id && ITEMS[id] && ITEMS[id].mods) v += (ITEMS[id].mods[k] || 0) * (['pow', 'def', 'hp'].includes(k) ? 1 + 0.1 * refOf(id) : 1) * (1 + 0.08 * despOf(id)); }   // refino + despertar ★
-    for (const sl in (P.cards || {})) { const c = P.cards[sl]; if (c && P.equip && P.equip[sl] && ITEMS[c]) v += ITEMS[c].mods[k] || 0; }   // carta só vale com peça no espaço
+    let v = 0; for (const sl in (P.equip || {})) { const id = P.equip[sl]; if (id && ITEMS[id] && ITEMS[id].mods && acordado(id)) v += (ITEMS[id].mods[k] || 0) * (['pow', 'def', 'hp'].includes(k) ? 1 + 0.1 * refOf(id) : 1) * (1 + 0.08 * despOf(id)); }   // refino + despertar ★
+    for (const sl in (P.cards || {})) { const c = P.cards[sl]; if (c && P.equip && P.equip[sl] && acordado(P.equip[sl]) && ITEMS[c]) v += ITEMS[c].mods[k] || 0; }   // carta só vale com peça no espaço
     if (k === 'pow' || k === 'def' || k === 'hp' || k === 'sp') v = Math.round(v);
     const sc = setCount(); for (const st in sc) { const B = setBonus(st, sc[st]); if (B) v += B[k] || 0; }
     return v;
@@ -970,6 +986,7 @@ const Vida = (() => {
   function podeUsar(id, avisar) {
     const I = ITEMS[id]; if (!I) return false;
     if (I.cls && I.cls !== P.cls) { if (avisar) { log(`🚫 <b>${I.name}</b> é só para ${typeof className === 'function' ? className(I.cls, P.gender) : I.cls}.`, 'bad'); Audio8.sfx('miss'); } return false; }
+    if (I.kind === 'equip' && !acordado(id)) { if (avisar) { log(`🚫 <b>${I.name}</b> é para o <b>nível ${nivelItem(id)}</b> em diante.`, 'bad'); Audio8.sfx('miss'); } return false; }
     if (I.tierMin && (P.tier || 0) < I.tierMin) { if (avisar) { log(`🚫 <b>${I.name}</b> só pode ser usada por quem tem a <b>${I.tierMin + 1}ª classe</b>.`, 'bad'); Audio8.sfx('miss'); } return false; }
     return true;
   }   // já conta o bônus de conjunto
@@ -997,11 +1014,11 @@ const Vida = (() => {
     P.equip = P.equip || {};
     const C = CLASSES[P.cls], spr = C.sprite ? (C.sprite.kind === 'dir' ? C.sprite.base + '_down_0' : C.sprite.base + '_down_0') : null;
     const img = spr && window.SPR && SPR[spr] ? `<img class="doll-img" src="data:image/png;base64,${SPR[spr]}">` : '';
-    const slots = Object.entries(SLOTS).map(([sl, nm]) => { const id = P.equip[sl]; return `<div class="eslot${id ? ' on r' + (it(id).rar || 0) : ''}${sel === 'eq:' + sl ? ' sel' : ''}" data-a="eq" data-v="${sl}"><span class="ei">${id ? (typeof Icones !== 'undefined' ? Icones.html(id) : it(id).ic) : '·'}</span><span><small>${nm}${P.cards && P.cards[sl] ? ' 🃏' : ''}</small><br>${id ? nameOf(id) : '<i>vazio</i>'}</span></div>`; }).join('');
+    const slots = Object.entries(SLOTS).map(([sl, nm]) => { const id = P.equip[sl]; return `<div class="eslot${id ? ' on r' + (it(id).rar || 0) + (acordado(id) ? '' : ' alto') : ''}${sel === 'eq:' + sl ? ' sel' : ''}" data-a="eq" data-v="${sl}"><span class="ei">${id ? (typeof Icones !== 'undefined' ? Icones.html(id) : it(id).ic) : '·'}</span><span><small>${nm}${P.cards && P.cards[sl] ? ' 🃏' : ''}</small><br>${id ? nameOf(id) : '<i>vazio</i>'}</span></div>`; }).join('');
     const allIds = Object.keys(P.inv).filter(id => P.inv[id] > 0 && ITEMS[id]);
     const tabF = (TABS.find(t => t[0] === tab) || TABS[0])[3], ids = allIds.filter(id => tabF(ITEMS[id], id));
     const tabsHtml = `<div class="itabs">${TABS.map(([k, ic, nm, f]) => { const n = allIds.filter(id => f(ITEMS[id], id)).length; return `<div class="itab${tab === k ? ' on' : ''}" data-a="tab" data-v="${k}"><span>${ic}</span><small>${nm}</small>${k !== 'tudo' && n ? `<b>${n}</b>` : ''}</div>`; }).join('')}</div>`;
-    const cells = ids.map(id => `<div class="icell${sel === id ? ' sel' : ''}${ITEMS[id].kind === 'equip' ? ' eq r' + ITEMS[id].rar : ''}" data-a="sel" data-v="${id}" title="${it(id).name}">${typeof Icones !== 'undefined' ? Icones.html(id) : `<span>${it(id).ic}</span>`}<b>${P.inv[id]}</b>${better(id) ? '<em class="better">▲</em>' : ''}</div>`).join('') || `<i class="empty">${tab === 'tudo' ? 'Vazia. Derrote monstros para juntar materiais.' : tab === 'missao' ? 'Nenhum item pedido pelas suas missões.' : 'Nada nesta aba.'}</i>`;
+    const cells = ids.map(id => `<div class="icell${sel === id ? ' sel' : ''}${ITEMS[id].kind === 'equip' ? ' eq r' + ITEMS[id].rar + (acordado(id) ? '' : ' alto') : ''}" data-a="sel" data-v="${id}" title="${it(id).name}">${typeof Icones !== 'undefined' ? Icones.html(id) : `<span>${it(id).ic}</span>`}<b>${P.inv[id]}</b>${better(id) ? '<em class="better">▲</em>' : ''}</div>`).join('') || `<i class="empty">${tab === 'tudo' ? 'Vazia. Derrote monstros para juntar materiais.' : tab === 'missao' ? 'Nenhum item pedido pelas suas missões.' : 'Nada nesta aba.'}</i>`;
     let det = '<small>Toque num item para ver de perto.</small>', view = '';
     const slotName = sl => sl === 'anel' ? 'Anel' : SLOTS[sl] || 'Peça';
     const mobImg = t => { const k = typeof SPR_MOBS !== 'undefined' && SPR_MOBS[t] && SPR_MOBS[t].img; const b = k && SPR[k] ? SPR[k] : t === 'kravenox' && SPR.k_down_0 ? SPR.k_down_0 : null; return b ? `<img src="data:image/png;base64,${b}">` : `<span class="nopic">${iconeMob(t)}</span>`; };
@@ -1013,7 +1030,7 @@ const Vida = (() => {
       if (id) {
         const I = it(id);
         view = `<div class="iview"><div class="iv-art">${bigArt(I, id)}${cd ? `<div class="iv-mini">${cardArt(it(cd))}</div>` : ''}</div><div class="iv-txt">
-          <b class="iv-n" style="color:${RARITY[I.rar || 0].c}">${nameOf(id)}</b><small>${RARITY[I.rar || 0].n} · ${slotName(sl.startsWith('anel') ? 'anel' : sl)} · equipado</small>
+          <b class="iv-n" style="color:${RARITY[I.rar || 0].c}">${nameOf(id)}</b><small>${RARITY[I.rar || 0].n} · ${slotName(sl.startsWith('anel') ? 'anel' : sl)} · ${acordado(id) ? `Nv ${nivelItem(id)} · equipado` : `<b style="color:#ff6a5a">Nv ${nivelItem(id)}: adormecido (sem bônus até o nível ${nivelItem(id)})</b>`}</small>
           <p>${modTxt(I.mods)}${refOf(id) ? `<br>🔨 Refino +${refOf(id)}: +${refOf(id) * 10}% de dano, defesa e HP` : ''}${I.set ? `<br>🔗 ${SETS[I.set].name} (${setTxt(I.set)})` : ''}${cd ? `<br>🃏 ${it(cd).name}: ${modTxt(it(cd).mods)}` : `<br><small>🃏 Espaço de carta vazio</small>`}</p>
           <div class="ibtn"><button data-a="unequip" data-v="${sl}">Tirar</button>${cartasPara(sl).length ? `<button data-a="cardlist" data-v="${sl}">🃏 ${cd ? 'Trocar' : 'Encaixar'} carta (${cartasPara(sl).length})</button>` : ''}${cd ? `<button data-a="uncard" data-v="${sl}">Tirar carta</button>` : ''}<button data-a="unsel">Fechar</button></div>
           ${cardPick === sl ? `<div class="clist"><b>🃏 Cartas que cabem em ${slotName(sl.startsWith('anel') ? 'anel' : sl)}</b>${cartasPara(sl).map(c => `<button data-a="cardpick" data-v="${c}">${it(c).name} <small>×${P.inv[c]}</small><br><em>${modTxt(it(c).mods)}</em></button>`).join('')}<button data-a="cardlist" data-v="">← Voltar</button></div>` : ''}</div></div>`;
@@ -1034,7 +1051,7 @@ const Vida = (() => {
         ok.forEach(sl => btns.push(`<button data-a="card" data-v="${sl}">🃏 Encaixar em ${it(P.equip[sl]).name}</button>`));
         if (!ok.length) extra = `<br><small>Equipe ${I.cslot === 'arma' ? 'uma arma' : I.cslot === 'anel' ? 'um anel' : I.cslot === 'botas' ? 'botas' : I.cslot === 'luvas' ? 'luvas' : 'um ' + slotName(I.cslot).toLowerCase()} para encaixar esta carta.</small>`;
       }
-      const txt = I.kind === 'equip' ? `${RARITY[I.rar].n} · ${slotName(I.slot)}${I.set ? ` · 🔗 ${SETS[I.set].name}` : ''} · vende por ${I.sell} cr${compareHtml(sel)}`
+      const txt = I.kind === 'equip' ? `${acordado(sel) ? `Nv ${nivelItem(sel)}` : `<b style="color:#ff6a5a">Nv ${nivelItem(sel)}</b>`} · ${RARITY[I.rar].n} · ${slotName(I.slot)}${I.set ? ` · 🔗 ${SETS[I.set].name}` : ''} · vende por ${I.sell} cr${compareHtml(sel)}`
         : I.kind === 'carta' ? `Carta de monstro · rara<p>${modTxt(I.mods)}${I.efeito ? `<br>✨ <b style="color:#ffb640">${I.efeito}</b>` : ''}<br>Encaixa em: <b>${slotName(I.cslot)}</b>${extra}<br><small>A carta vale enquanto houver uma peça no espaço.</small></p>`
         : I.kind === 'montaria' ? `Montaria lendária<p>Montado: <b>+25% de velocidade</b>. Montado não luta: ao atacar ou usar habilidade, você desce sozinho. Toque em <b>Usar</b> (ou ponha no atalho) para montar e descer. Não entra nas masmorras, na Arena nem na Guerra.</p>` : I.heal ? `Comida<p>Cura ${Math.round(I.heal * 100)}% do HP</p>` : I.use ? `Poção<p>${I.rec ? `Recupera <b>${Math.round(I.pct * 100)}%</b> do ${I.rec === 'hp' ? 'HP' : 'SP'} máximo${I.lvMin ? ` · a partir do <b>Nv ${I.lvMin}</b>${P.lv < I.lvMin ? ' 🔒' : ''}` : ''}` : `Recupera ${sel === 'blue' ? 'SP' : 'HP'}`}${I.funde ? `<br><small>⚗️ 10 desta se fundem em 1 ${it(I.funde).name} (Nv ${it(I.funde).lvMin}+).</small>` : ''}</p>` : `${I.kind === 'semente' ? 'Semente: plante no Sítio' : I.kind === 'colheita' ? 'Produção do Sítio' : 'Material de monstro: o Ferreiro Doran usa para forjar'}<p><small>Vende por ${I.sell} cr</small></p>`;
       view = `<div class="iview"><div class="iv-art">${bigArt(I, sel)}</div><div class="iv-txt"><b class="iv-n" style="color:${I.kind === 'equip' ? RARITY[I.rar].c : I.kind === 'carta' ? '#ffb640' : '#f0e6d0'}">${I.name}</b> <small>×${P.inv[sel]}</small><small>${txt}</small>
@@ -1516,7 +1533,7 @@ const Vida = (() => {
     const de = Object.entries(MOBDEF).filter(([t, D]) => (D.drops || []).some(([i]) => i === id) && !t.startsWith('alfa_')).slice(0, 4).map(([, D]) => `${D.name} (Nv ${D.lv})`);
     const linhas = [];
     if (I.kind === 'equip') {
-      linhas.push(`${RARITY[I.rar || 0].n} · ${I.slot === 'anel' ? 'Anel' : SLOTS[I.slot] || I.slot}`);
+      linhas.push(`Nv ${nivelItem(id)} · ${RARITY[I.rar || 0].n} · ${I.slot === 'anel' ? 'Anel' : SLOTS[I.slot] || I.slot}`);
       if (I.mods) linhas.push(`<b>${modTxt(I.mods)}</b>`);
       if (I.set && SETS[I.set]) linhas.push(`🔗 ${SETS[I.set].name} (${SETS[I.set].pecas || '?'} peças)`);
     } else if (I.desc) linhas.push(I.desc);
@@ -1536,5 +1553,5 @@ const Vida = (() => {
     opts.push({ label: 'Cancelar' });
     dialog('🎒 Mostrar um item no chat', 'Escolha o item: ele aparece na mensagem e quem tocar no nome vê a ficha completa.', opts);
   }
-  return { SETS, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
+  return { SETS, nivelItem, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
 })();

@@ -1319,3 +1319,7 @@ html, body { background: #0c0a14; }
 #cata-mergulho b { font: 800 22px 'Cinzel', Georgia, serif; color: #bff4ff; text-shadow: 0 0 12px #2ad0ff; }
 #cata-mergulho i { position: absolute; bottom: -30px; width: var(--s); height: var(--s); border-radius: 50%; border: 2px solid rgba(200, 250, 255, .7); background: rgba(160, 240, 255, .15); animation: bolha var(--t) ease-in var(--a) infinite; }
 @keyframes bolha { to { transform: translateY(-110vh) translateX(20px); opacity: 0; } }
+
+.icell.alto { filter: grayscale(.7) brightness(.7); } .icell.alto::after { content: '🔒'; position: absolute; left: 2px; bottom: 1px; font-size: 11px; }   /* equipamento acima do seu nível */
+.eslot.alto { filter: grayscale(.8) brightness(.65); } .eslot.alto::after { content: '💤'; position: absolute; right: 4px; top: 2px; font-size: 12px; }   /* vestido, mas acima do nível: sem bônus */
+.eslot { position: relative; }

@@ -440,10 +440,17 @@ const Catacumba = (() => {
     inst(g, F.vela, M.vela, VEL); inst(g, F.chamaP, M.fogo, CHP);
     // ---------------- escada para cima (entrada): degraus subindo até a porta de luz na parede sul
     { const c = { x: cx(E.i), z: cx(E.j) }, eg = new THREE.Group(); eg.position.set(c.x, 0, c.z + CEL / 2 - T / 2); g.add(eg);
-      for (let d = 0; d < 8; d++) { const st = new THREE.Mesh(new THREE.BoxGeometry(7, 0.5 + d * 0.55, 1.1), M.pedraC); st.position.set(0, (0.5 + d * 0.55) / 2, -8.2 + d * 1.0); eg.add(st); }
-      for (const sd of [-1, 1]) { const mu = new THREE.Mesh(new THREE.BoxGeometry(0.8, 5.5, 9), M.pedra); mu.position.set(sd * 3.9, 2.75, -4.4); eg.add(mu); }
+      const pN = txMat('pedra_necropole.jpg', [3, 1], { color: TM.tint ? 0xd8d0c4 : 0xffffff }), pNw = txMat('pedra_necropole.jpg', [2, 1.4]), frC = txMat('friso_caveiras.jpg', [2, 1]);   // 🎨 pedra e friso da arte do Rone
+      for (let d = 0; d < 8; d++) { const st = new THREE.Mesh(new THREE.BoxGeometry(7, 0.5 + d * 0.55, 1.1), pN); st.position.set(0, (0.5 + d * 0.55) / 2, -8.2 + d * 1.0); eg.add(st); }
+      for (const sd of [-1, 1]) { const mu = new THREE.Mesh(new THREE.BoxGeometry(0.8, 5.5, 9), pNw); mu.position.set(sd * 3.9, 2.75, -4.4); eg.add(mu);
+        // corrimão de pedra entalhada com o friso de caveiras (virado para dentro da escada) e uma tocha em cada lado
+        const fr = new THREE.Mesh(new THREE.PlaneGeometry(9, 1.1), frC); fr.position.set(sd * 3.48, 4.6, -4.4); fr.rotation.y = -sd * Math.PI / 2; eg.add(fr);
+        const tp = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.35, 9.4), pN); tp.position.set(sd * 3.9, 5.65, -4.4); eg.add(tp);
+        const su = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.8, 0.2), M.ferro); su.position.set(sd * 3.4, 3.4, -8.6); eg.add(su);
+        const fg = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), M.fogo); fg.position.set(sd * 3.4, 3.95, -8.6); fg.userData.dança = 1; eg.add(fg); }
       const luz = new THREE.Mesh(new THREE.PlaneGeometry(6, 7.5), new THREE.MeshBasicMaterial({ color: 0xfff2c8, transparent: true, opacity: 0.85, toneMapped: false })); luz.position.set(0, 8.2, -0.3); luz.rotation.y = Math.PI; eg.add(luz);
-      const ar = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.5, 6, 16, Math.PI), M.pedraC); ar.position.set(0, 8.4, -0.5); eg.add(ar);
+      const ar = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.5, 6, 16, Math.PI), pN); ar.position.set(0, 8.4, -0.5); eg.add(ar);
+      const fa = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 1.2), frC); fa.position.set(0, 11.0, -1.1); fa.rotation.y = Math.PI; eg.add(fa);
       for (let d = 0; d < 8; d++) for (let q = -3.9; q <= 3.9; q += 1.3) obsAdd(c.x + q, c.z + CEL / 2 - 1.2 - 7.4 + d, 0.75); }   // a escadaria é sólida (o personagem e a câmera não entram nela)
     // 🗿 salão do Porteiro (só no 1º andar; ideia do Lineage): duas estátuas gigantes de guardiões segurando a espada para baixo
     // dos lados da escada, e grades de ferro nas saídas da sala de entrada, que só sobem quando o Porteiro deixa passar
@@ -846,38 +853,51 @@ const Catacumba = (() => {
     g.userData.lant = lant;
     return g;
   }
+  // 🎨 texturas da arte do Rone (Gemini): pedra da necrópole, friso de caveiras e água funda
+  const TXM = {};
+  function txMat(n, rep, o = {}) { const k = n + rep + JSON.stringify(o); if (TXM[k]) return TXM[k]; const t = photo(n, rep);
+    return (TXM[k] = new THREE.MeshLambertMaterial({ map: t, ...o })); }
   function entradaModelo() {
-    // 🌊 entrada inspirada nas necrópoles do Lineage (pedido do Rone): dois pilares de pedra com o estandarte do Ossário e,
-    // na frente, uma piscina de água azul com degraus que afundam. Quem pisa na água mergulha e desce para as Catacumbas.
-    const M = materiais(), g = new THREE.Group();
-    const borda = M.pedraC, agua = new THREE.MeshBasicMaterial({ color: 0x38c8d8, transparent: true, opacity: 0.78, toneMapped: false });
-    const fundo = new THREE.MeshBasicMaterial({ color: 0x0a3a4a, toneMapped: false });
-    // piscina (3,6 × 3,4) com moldura de pedra e degraus que somem na água
-    for (const [x, z, w, d] of [[0, -1.9, 4.4, 0.5], [0, 1.9, 4.4, 0.5], [-2.0, 0, 0.5, 3.4], [2.0, 0, 0.5, 3.4]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.35, d), borda); m.position.set(x, 0.17, z); g.add(m); }
-    const fu = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.4).rotateX(-Math.PI / 2), fundo); fu.position.y = -0.6; g.add(fu);
-    for (let d = 0; d < 4; d++) { const st = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.12, 0.55), M.pedra); st.position.set(0, -0.05 - d * 0.16, 1.3 - d * 0.55); g.add(st); }
-    const ag = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.4).rotateX(-Math.PI / 2), agua); ag.position.y = 0.12; g.add(ag); g.userData.agua = ag;
-    const reflexo = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: texturas().brilho, color: 0xbff8ff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-    reflexo.position.y = 0.14; g.add(reflexo); g.userData.reflexo = reflexo;
-    // dois pilares grandes atrás da piscina, com viga e estandarte do Ossário (caveira coroada)
-    for (const sd of [-1, 1]) {
-      const pe = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.5, 1.2), M.pedra); pe.position.set(sd * 1.9, 0.25, -2.7); g.add(pe);
-      const co = new THREE.Mesh(new THREE.BoxGeometry(0.85, 5.6, 0.85), borda); co.position.set(sd * 1.9, 3.3, -2.7); g.add(co);
-      for (let r = 0; r < 4; r++) { const an = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.12, 0.95), M.pedra); an.position.set(sd * 1.9, 1.2 + r * 1.3, -2.7); g.add(an); }
-      const la = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.36, 0.26), M.runa); la.position.set(sd * 1.9, 6.35, -2.7); g.add(la);
-    }
-    const viga = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.7, 1.1), borda); viga.position.set(0, 6.45, -2.7); g.add(viga);
+    // 🌊 entrada das necrópoles do Lineage (pedido do Rone: "parecia piscina de bebê"): um TANQUE grande de pedra entalhada,
+    // borda com friso de caveiras, água funda e azul com a escada sumindo lá embaixo, e atrás um portal maciço com tochas
+    const g = new THREE.Group(), W = 8, D = 6.4, H = 1.0, B = 0.7;
+    const pedra = txMat('pedra_necropole.jpg', [2, 1]), pedraP = txMat('pedra_necropole.jpg', [1, 3]), friso = txMat('friso_caveiras.jpg', [2, 1]), frisoC = txMat('friso_caveiras.jpg', [1, 1]);
+    const caixa = (w, h, d, m, x, y, z) => { const me = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); me.position.set(x, y, z); g.add(me); return me; };
+    // base do tanque (degrau largo em volta) e a borda com o friso de caveiras por fora
+    caixa(W + 1.6, 0.25, D + 1.6, pedra, 0, 0.12, 0);
+    for (const [x, z, w, d] of [[0, -D / 2 + B / 2, W, B], [0, D / 2 - B / 2, W, B], [-W / 2 + B / 2, 0, B, D - 2 * B], [W / 2 - B / 2, 0, B, D - 2 * B]]) caixa(w, H, d, pedra, x, H / 2 + 0.25, z);
+    for (const [x, z, w, ry] of [[0, -D / 2 - 0.01, W, Math.PI], [0, D / 2 + 0.01, W, 0], [-W / 2 - 0.01, 0, D, -Math.PI / 2], [W / 2 + 0.01, 0, D, Math.PI / 2]]) {
+      const f = new THREE.Mesh(new THREE.PlaneGeometry(w, H * 0.8), w > 7 ? friso : frisoC); f.position.set(x, H / 2 + 0.25, z); f.rotation.y = ry; g.add(f); }
+    // água funda (a arte já tem a escada afundando no escuro) com brilho que ondula
+    const tAgua = photo('agua_funda.jpg', [1, 1]).clone(); tAgua.needsUpdate = true; tAgua.wrapS = tAgua.wrapT = THREE.RepeatWrapping;
+    const agua = new THREE.Mesh(new THREE.PlaneGeometry(W - 2 * B, D - 2 * B).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: tAgua, toneMapped: false }));
+    agua.position.y = H + 0.05; g.add(agua); g.userData.agua = agua; g.userData.tAgua = tAgua;
+    const reflexo = new THREE.Mesh(new THREE.PlaneGeometry(W - 2 * B, D - 2 * B).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: texturas().brilho, color: 0x7ff4ff, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+    reflexo.position.y = H + 0.08; g.add(reflexo); g.userData.reflexo = reflexo;
+    // escada larga na frente: sobe até a borda e afunda na água
+    for (let d = 0; d < 4; d++) caixa(3.6, 0.25 + d * 0.25, 0.55, pedra, 0, (0.25 + d * 0.25) / 2 + 0.25, D / 2 + 1.35 - d * 0.5);
+    for (let d = 0; d < 3; d++) { const st = caixa(3.4, 0.2, 0.6, pedra, 0, H - 0.1 - d * 0.28, D / 2 - B - 0.3 - d * 0.6); st.material = pedra; }
+    // portal maciço atrás do tanque: pilares com base larga e capitel, viga com o friso, estandarte e tochas
+    const zp = -D / 2 - 1.2;
+    for (const sd of [-1, 1]) { const x = sd * 3.3;
+      caixa(2.3, 0.9, 2.3, pedra, x, 0.45, zp); caixa(1.6, 7.4, 1.6, pedraP, x, 4.6, zp); caixa(2.1, 0.7, 2.1, pedra, x, 8.6, zp);
+      const fr = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.5), frisoC); fr.position.set(x, 7.6, zp + 0.81); g.add(fr);
+      // tocha presa no pilar, virada para o tanque
+      caixa(0.18, 0.7, 0.18, M_ferro(), x - sd * 0.0, 3.2, zp + 1.0);
+      const fogo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturas().brilho, color: 0xffa040, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); fogo.position.set(x, 3.75, zp + 1.0); fogo.scale.setScalar(1.3); g.add(fogo); (g.userData.fogos = g.userData.fogos || []).push(fogo); }
+    caixa(8.6, 1.3, 1.9, pedra, 0, 9.55, zp);
+    const frv = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.0), friso); frv.position.set(0, 9.55, zp + 0.96); g.add(frv);
+    // estandarte do Ossário (caveira coroada) entre os pilares
     const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d');
     x.fillStyle = '#16141c'; x.fillRect(0, 0, 128, 256); x.strokeStyle = '#8a7a50'; x.lineWidth = 6; x.strokeRect(6, 6, 116, 244);
     x.fillStyle = '#c8b890'; x.beginPath(); x.arc(64, 112, 26, 0, Math.PI * 2); x.fill(); x.fillRect(48, 126, 32, 22);
     x.fillStyle = '#16141c'; x.beginPath(); x.arc(54, 110, 7, 0, Math.PI * 2); x.arc(74, 110, 7, 0, Math.PI * 2); x.fill(); x.fillRect(56, 136, 4, 10); x.fillRect(68, 136, 4, 10);
     x.fillStyle = '#d8b040'; x.beginPath(); x.moveTo(40, 86); x.lineTo(46, 66); x.lineTo(56, 80); x.lineTo(64, 60); x.lineTo(72, 80); x.lineTo(82, 66); x.lineTo(88, 86); x.closePath(); x.fill();
-    x.strokeStyle = '#6a5a3a'; x.lineWidth = 3; for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(20, 180 + k * 10); x.lineTo(108, 180 + k * 10); x.stroke(); }
     const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
-    const est = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 4.0), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })); est.position.set(0, 4.05, -2.66); g.add(est); g.userData.est = est;
-    const nv = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4).rotateX(-Math.PI / 2), M.nevoa); nv.position.y = 0.3; g.add(nv); g.userData.nv = nv;
+    const est = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.4), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })); est.position.set(0, 6.0, zp + 0.1); g.add(est); g.userData.est = est;
     return g;
   }
+  function M_ferro() { return materiais().ferro; }
   function npcCriar() {
     if (npc || typeof NPCS === 'undefined' || !running) return;
     const h = hoje(); npc = { id: 'cata', name: 'Mórbio, o Coveiro', x: h.x, z: h.z };
@@ -898,7 +918,7 @@ const Catacumba = (() => {
   }
   function posicionar() {
     const h = hoje(); npc.x = h.x; npc.z = h.z; npc.city = h.city; npc.g.position.set(h.x, groundY(h.x, h.z), h.z);
-    const ex = h.x + 4.2, ez = h.z + 0.8; entrada.position.set(ex, groundY(ex, ez) - 0.05, ez); entrada.rotation.y = Math.atan2(P.x - ex, P.z - ez) * 0 + Math.PI / 2;
+    const ex = h.x + 5.6, ez = h.z + 0.8; entrada.position.set(ex, groundY(ex, ez) - 0.05, ez); entrada.rotation.y = -Math.PI / 2;   /* a escada da frente fica virada para o Mórbio, o portal atrás */
     npc.entrada = { x: ex, z: ez };
     npc.g.rotation.y = Math.atan2(VIL.x - h.x, VIL.z - h.z) * 0;
   }
@@ -911,13 +931,13 @@ const Catacumba = (() => {
       const h = hoje(); log(`💀 <b>O Mórbio, o Coveiro, está on-line!</b> Hoje ele está em <b>${h.nome}</b>, ao lado do Guia de Viagem, com a entrada das <b>Catacumbas do Ossário</b> (nível ${LV[0]}+). Amanhã estará em outra cidade.`, 'gold');
       Anuncio.mostrar({ ic: '💀', cor: 'verde', tag: 'CATACUMBAS DO OSSÁRIO', titulo: `O Mórbio está em ${h.nome} hoje`, sub: `Ache o coveiro da lanterna verde perto do Guia de Viagem: ele abre a entrada das Catacumbas (nível ${LV[0]}+). Amanhã ele muda de cidade.`, botao: '🧭 Ir até ele', acao: irAteMorbio, seg: 9, som: 'level' }); }
     if ((npcT -= dt) <= 0) { npcT = 20; if (new Date().getDay() !== diaC) { hoje(); posicionar(); log(`💀 O <b>Mórbio, o Coveiro</b> mudou de lugar: hoje ele está em <b>${hojeC.nome}</b>.`, 'sys'); } }
-    const tt = performance.now() / 1000; const ln = npc.g.userData.lant; if (ln) { if (ln.isSprite) ln.material.opacity = 0.55 + Math.sin(tt * 4) * 0.25; else ln.rotation.z = Math.sin(tt * 1.6) * 0.15; } if (entrada.userData.agua) { entrada.userData.agua.material.opacity = 0.72 + Math.sin(tt * 1.7) * 0.08; entrada.userData.reflexo.material.opacity = 0.25 + Math.sin(tt * 2.3) * 0.12; entrada.userData.reflexo.rotation.y = tt * 0.15; entrada.userData.est.rotation.y = Math.sin(tt * 0.9) * 0.05; } if (entrada.userData.nv) entrada.userData.nv.rotation.y += dt * 0.2;
+    const tt = performance.now() / 1000; const ln = npc.g.userData.lant; if (ln) { if (ln.isSprite) ln.material.opacity = 0.55 + Math.sin(tt * 4) * 0.25; else ln.rotation.z = Math.sin(tt * 1.6) * 0.15; } if (entrada.userData.agua) { const u = entrada.userData; u.tAgua.offset.set(Math.sin(tt * 0.13) * 0.04, tt * 0.012); u.reflexo.material.opacity = 0.22 + Math.sin(tt * 2.3) * 0.1; u.reflexo.rotation.y = tt * 0.1; u.est.rotation.y = Math.sin(tt * 0.9) * 0.04; for (const f of u.fogos || []) { f.material.opacity = 0.75 + Math.sin(tt * 13 + f.position.x) * 0.2; f.scale.setScalar(1.2 + Math.sin(tt * 9 + f.position.x) * 0.12); } } if (entrada.userData.nv) entrada.userData.nv.rotation.y += dt * 0.2;
     npc.g.visible = entrada.visible = !inTower(P.z) && Math.hypot(P.x - npc.x, P.z - npc.z) < 140;
     // virar para quem chega perto
     const d = Math.hypot(P.x - npc.x, P.z - npc.z); if (d < 8 && !npc.spr) npc.g.rotation.y = Math.atan2(P.x - npc.x, P.z - npc.z);
     // pisar nos degraus da entrada também desce
     const de = Math.hypot(P.x - npc.entrada.x, P.z - npc.entrada.z);
-    if (!inTower(P.z) && !P.dead) { if (de > 3.5) perto = false; else if (de < 1.3 && !perto) { perto = true; if (P.lv >= LV[0]) entrar(); else { log(`💀 Os degraus descem para o escuro… as Catacumbas são para o <b>nível ${LV[0]}</b> em diante.`, 'bad'); } } }
+    if (!inTower(P.z) && !P.dead) { if (de > 4.2) perto = false; else if (de < 2.4 && !perto) { perto = true; if (P.lv >= LV[0]) entrar(); else { log(`💀 Os degraus descem para o escuro… as Catacumbas são para o <b>nível ${LV[0]}</b> em diante.`, 'bad'); } } }
   }
   function perguntaPorteiro() {
     dialog('🗿 Porteiro de Pedra', `<i>As duas estátuas abrem os olhos. A pedra fala…</i><br><br>
