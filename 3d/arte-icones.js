@@ -32,3 +32,6 @@ function aplicarArteIcones() {
   for (const id of ARTE_ICONES) if (ITEMS[id]) ITEMS[id].img = base + id + '.webp';   // triângulos das Catacumbas também (arte nova do Rone)
 }
 aplicarArteIcones(); setTimeout(aplicarArteIcones, 0); addEventListener('load', aplicarArteIcones);   // itens criados depois (vida.js, catacumbas.js…) também ganham
+
+// ícone do item no meio de um texto (missões, prêmios, avisos): o desenho pintado se tiver, senão o emoji
+function icoTxt(id) { const I = typeof ITEMS !== 'undefined' && ITEMS[id]; if (!I) return '•'; return I.img ? `<img class="ico-in" src="${I.img}" alt="">` : (I.ic || '•'); }

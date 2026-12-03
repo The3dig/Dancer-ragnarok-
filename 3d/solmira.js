@@ -85,7 +85,7 @@ const Solmira = (() => {
   for (const lado of [1, -1]) {
     const x0 = VIL.x + lado * 17, x1 = VIL.x + lado * 54,   /* pedido do Rone: a rua de pedra passa pelo portão e segue 16 m para fora (antes acabava no portão) */ L = Math.abs(x1 - x0), geo = new THREE.PlaneGeometry(L, 6.4, Math.ceil(L * 1.3), 4); geo.rotateX(-Math.PI / 2);
     const q = geo.attributes.position, uv = geo.attributes.uv, cx = (x0 + x1) / 2;
-    for (let i = 0; i < q.count; i++) { const wx = cx + q.getX(i), wz = VIL.z + q.getZ(i); q.setY(i, gy(wx, wz) + 0.04); uv.setXY(i, (wx) / 3, wz / 3); }
+    for (let i = 0; i < q.count; i++) { const wx = cx + q.getX(i), wz = VIL.z + q.getZ(i); q.setY(i, gy(wx, wz) + 0.04); uv.setXY(i, wx / 6.25, wz / 6.25); }
     geo.computeVertexNormals();
     const rua = new THREE.Mesh(geo, calc); rua.position.set(cx, 0, 0); rua.receiveShadow = true; cid.add(rua);
     // meio-fio de pedra dos dois lados
@@ -224,7 +224,7 @@ const Solmira = (() => {
   function chaoPedra(xa, xb, za, zb) {
     const w = xb - xa, d = zb - za, geo = new THREE.PlaneGeometry(w, d, Math.ceil(w / 2), Math.ceil(d / 2)); geo.rotateX(-Math.PI / 2);
     const q = geo.attributes.position, uv = geo.attributes.uv, cx = (xa + xb) / 2, cz = (za + zb) / 2;
-    for (let i = 0; i < q.count; i++) { const wx = cx + q.getX(i), wz = cz + q.getZ(i); q.setY(i, gy(wx, wz) + 0.05); uv.setXY(i, wx / 3, wz / 3); }
+    for (let i = 0; i < q.count; i++) { const wx = cx + q.getX(i), wz = cz + q.getZ(i); q.setY(i, gy(wx, wz) + 0.05); uv.setXY(i, wx / 6.25, wz / 6.25); }
     geo.computeVertexNormals(); const m = new THREE.Mesh(geo, calcA); m.position.set(cx, 0, cz); m.receiveShadow = true; capG.add(m);
   }
   const copa = new THREE.MeshLambertMaterial({ color: 0x4a7a34, flatShading: true });

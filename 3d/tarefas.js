@@ -48,7 +48,7 @@ const Tarefas = (() => {
     for (const [k, q] of Object.entries(itens)) {
       if (k === 'cr') { P.zeny += q; partes.push(`${q.toLocaleString('pt-BR')} cr`); }
       else if (k === 'xp') { gainXp(q); partes.push(`${q.toLocaleString('pt-BR')} XP`); }
-      else { P.inv[k] = (P.inv[k] || 0) + q; partes.push(`${q} ${ITEMS[k] ? ITEMS[k].ic + ' ' + ITEMS[k].name : k}`); }
+      else { P.inv[k] = (P.inv[k] || 0) + q; partes.push(`${q} ${ITEMS[k] ? icoTxt(k) + ' ' + ITEMS[k].name : k}`); }
     }
     Audio8.sfx('coin'); log(`🎁 Prêmio da tarefa: ${partes.join(', ')}.`, 'gold'); if (typeof buildHotbar === 'function') buildHotbar(); try { save(); } catch (e) { }
   }

@@ -131,13 +131,17 @@ const Offline = (() => {
     conferido = true;
     if (typeof AutoCaca !== 'undefined' && !AutoCaca.on) desligar('🌙 A caça offline foi desligada porque o jogo recomeçou. Para continuar, ligue de novo no 🤖 AUTO.');
   }
-  document.addEventListener('visibilitychange', () => { if (document.hidden) saiu(); else setTimeout(voltou, 800); });
+  // ⏱️ pedido do Ludi ("ele não matou quase nada"): ao voltar para o jogo, o aviso de "ainda estou aqui" saía ANTES da conta e
+  // zerava o tempo fora no servidor. Agora: ao sair avisa a hora certa; ao voltar, primeiro faz a conta e só depois volta a avisar.
+  let visivelT = Date.now();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { saiu(); if (S().ligado) srv('vivo'); } else { visivelT = Date.now(); conferido = false; setTimeout(voltou, 800); } });
   window.__voltou = voltou;   // (testes)
   addEventListener('pagehide', saiu);
   let vivoN = 0;
   // a cada 20 s com o AUTO caçando: marca que ainda está vivo e mede o ritmo
   setInterval(() => {
     if (typeof P === 'undefined' || !P.offline || !P.offline.ligado) return;
+    if (document.hidden || !conferido || Date.now() - visivelT < 5000) return;   // escondido ou acabou de voltar: não mexe na hora do servidor
     if (typeof AutoCaca !== 'undefined' && AutoCaca.on) { P.offline.vivo = Date.now(); medir(); if ((vivoN = (vivoN + 1) % 3) === 0) srv('vivo'); }
     else if (running && !document.hidden && conferido) desligar('🌙 Caça offline desligada (o 🤖 AUTO parou).');
   }, 20000);

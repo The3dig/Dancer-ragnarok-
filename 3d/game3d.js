@@ -1109,6 +1109,9 @@ const SKIN = toon(0xffd9be), HAIR = toon(0xff7b6b), HAIR_D = toon(0xd9534f), CLO
 
 // ---------------------------------------------------------------- personagem (gerado por avatar.js)
 const lyra = new THREE.Group(); scene.add(lyra);
+// 🌟 pedido do Ludi: quem desperta a 4ª classe muda de cor (sem skin comprada): um tom próprio de cada herói por cima da pele
+const FX_QUARTA = { kravenox: { h: 0, s: 1.35, b: 0.95, c: 0xd02030, m: 0.3 }, thornox: { h: 0.6, s: 1.2, b: 1.12, c: 0xffd040, m: 0.3 }, lyra: { h: 3.2, s: 1.2, b: 1.05, c: 0x60b0ff, m: 0.3 },
+  seraphyne: { h: 4.6, s: 1.25, b: 0.95, c: 0x9a50ff, m: 0.32 }, erya: { h: 0, s: 0.7, b: 1.2, c: 0xf0f4ff, m: 0.35 }, mae: { h: 1.4, s: 1.2, b: 1.0, c: 0x40d080, m: 0.3 } };
 let L = buildAvatar(lyra, { race: 'humano', cls: 'dancarina', gender: 'f', hair: 0, skin: 0 });
 let body = L.body;
 function rebuildAvatar() {
@@ -1369,7 +1372,7 @@ const NPCS = [
   { id: 'watch', name: 'Vigia Morvan', x: CIT.x + 2, z: CIT.z - 16, look: [0x2a2430, 0x1a1a1a, 'helm'] },
   { id: 'healer', name: 'Curandeira Ilsa', x: CIT.x - 8, z: CIT.z + 2, look: [0x3a2848, 0xd8d8d8, 'veil'] },
   { id: 'shop', name: 'Mercador Dravo', x: CIT.x + 8, z: CIT.z + 3, look: [0x5a2a2a, 0x2a1a0a, 'cap'] },
-  { id: 'smith', name: 'Ferreiro Doran', x: VIL.x - 12, z: VIL.z - 8, look: [0x4a3a2a, 0x2a1a0a, 'cap'] },
+  { id: 'smith', name: 'Ferreiro Doran', x: VIL.x - 12.2, z: VIL.z - 10, /* atrás da bigorna (pedido do Rone: "tá comendo a bigorna") */ look: [0x4a3a2a, 0x2a1a0a, 'cap'] },
   { id: 'guerra', name: 'Comandante Varek', x: VIL.x + 8, z: VIL.z - 15.5, look: [0x3a3a4a, 0x8a2a2a, 'helm'] },   // Guerra de Guildas (guerra.js)
   { id: 'arena', name: 'Mestre Brakus', x: VIL.x + 15, z: VIL.z - 9, look: [0x8a3a2a, 0x3a2a1a, 'helm'] },   // na frente do portão da Arena (arena.js)
   { id: 'templo', name: 'Estudiosa Ilka', x: VIL.x + 10, z: VIL.z - 10, look: [0x4a6a8a, 0x2a2a3a, 'cap'] },   // na frente da entrada do Templo (templo.js)
@@ -1741,7 +1744,7 @@ function dmgMob(m, base, crit, magic, color) {
   if (m.invul) { floater(m.x, groundY(m.x, m.z) + 1, m.z, 'Imune', 'miss'); return 0; }      // Verme debaixo da terra
   // 🛡️ pedido do Balhuk: puxava o bicho para fora, ele parava no limite e morria de longe sem reagir.
   // Bicho voltando para casa não toma dano (desvia), como nos MMOs: quando chega, está curado.
-  if (m.state === 'return' && m.towerFloor === undefined && !m.d.world) { if (time - (m.evadeT || 0) > 0.6) { m.evadeT = time; floater(m.x, groundY(m.x, m.z) + 1.4, m.z, 'Desviou', 'miss'); } return 0; }
+  if (m.state === 'return' && (m.retT || 0) < 5 && !(m.nid && typeof Partilha !== 'undefined' && !Partilha.meu(m)) && m.towerFloor === undefined && !m.d.world) {   /* só nos primeiros 5 s da volta e só no bicho que este jogo controla (o da Lady ficava 'voltando' para sempre: Desviou sem parar) */ if (time - (m.evadeT || 0) > 0.6) { m.evadeT = time; floater(m.x, groundY(m.x, m.z) + 1.4, m.z, 'Desviou', 'miss'); } return 0; }
   // monstro comum bem mais fraco que você cai mais rápido (lv 62 contra lv 12: golpe 3x). Chefe, mini e chefe de campo não.
   const gapLv = !m.d.boss && !m.d.mini && !m.d.field && !m.d.alfa ? Math.max(0, P.lv - (m.d.lv || 1)) : 0;
   let dmg = Math.max(1, Math.round(base * (1 + Math.min(2, gapLv * 0.04)) * rand(0.9, 1.1) - m.d.def * (magic ? 0.4 : 1)));
@@ -1979,7 +1982,7 @@ function onDeath() {
   while (P.graves.length > 3) { P.graves.shift(); log('💨 Sua sacola mais antiga foi saqueada e sumiu.', 'bad'); }
   buildGraves(); buildHotbar();
   const n = Object.values(items).reduce((a, b) => a + b, 0);
-  log(`🎒 Sua <b>sacola</b> caiu com <b>${n} itens</b> da pilhagem!${eqLost ? ` Junto foi <b>${ITEMS[eqLost].ic} ${ITEMS[eqLost].name}</b> que estava equipado.` : ''} A seta mostra onde: volte para buscar. <small>Dica: guarde no baú da sua casa no Sítio.</small>`, 'bad');
+  log(`🎒 Sua <b>sacola</b> caiu com <b>${n} itens</b> da pilhagem!${eqLost ? ` Junto foi <b>${ITEMS[eqLost].ic} ${ITEMS[eqLost].name}</b> que estava equipado.` : ''} Ela ficou em <b>${typeof MVP !== 'undefined' && MVP.lugar ? MVP.lugar(at.x, at.z) : 'onde você caiu'}</b>. <a href="#" class="lk-sacola" onclick="irSacola();return false">📍 Ir até a sacola</a> <small>(também no botão 🎒 do lado esquerdo) · Dica: guarde no baú da sua casa no Sítio.</small>`, 'bad');
 }
 let graveObjs = [];
 const sackGeo = new THREE.SphereGeometry(0.55, 14, 10), knotGeo = new THREE.ConeGeometry(0.22, 0.4, 10);
@@ -2003,6 +2006,19 @@ function buildGraves() {
   else if (P.qGo && P.qGo.grave) P.qGo = null;
 }
 const buildGrave = buildGraves;
+// 🎒 pedido do Rone: morreu longe e não achou a sacola. Botão fixo na tela (enquanto houver sacola) e link no aviso: leva até ela.
+function irSacola() {
+  const gv = (P.graves || [])[(P.graves || []).length - 1]; if (!gv) { log('🎒 Você não tem sacola caída.', 'sys'); return; }
+  buildGraves(); const q = P.qGo && P.qGo.grave ? P.qGo : { x: gv.x, z: gv.z, name: 'sua sacola', grave: true }; P.qGo = q;
+  if (typeof autoStart === 'function') autoStart();
+  log(`🎒 Indo até <b>${q.name}</b>${typeof MVP !== 'undefined' && MVP.lugar && gv.andar == null ? ` (${MVP.lugar(gv.x, gv.z)})` : ''}. Mexa o joystick para parar.`, 'sys');
+}
+setInterval(() => {
+  let b = $('btn-sacola'); const tem = typeof P !== 'undefined' && P.graves && P.graves.length && running;
+  if (!tem) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'btn-sacola'; b.title = 'Ir até a sua sacola'; b.onclick = () => { Audio8.sfx('click'); irSacola(); }; document.body.appendChild(b); }
+  const n = P.graves.reduce((t, g) => t + Object.values(g.items || {}).reduce((a, c) => a + c, 0), 0); b.innerHTML = `🎒<small>${n}</small>`;
+}, 1500);
 function checkGrave() {
   if (P.dead || !P.graves || !P.graves.length) return;
   const i = P.graves.findIndex(gv => Math.hypot(P.x - gv.x, P.z - gv.z) < 2.2); if (i < 0) return;
@@ -2709,7 +2725,7 @@ function animateSprite(dt) {
   lyra.position.set(P.x, P.y, P.z); lyra.rotation.y = P.face;
   const mont = !!P.montado && typeof Montaria !== 'undefined';
   if (mont) Montaria.update(dt); else if (typeof Montaria !== 'undefined') Montaria.update(dt);
-  L.sprite.update(dt, { face: P.face, moving: P.moving && P.onGround && !mont, jump: mont ? Montaria.SELA : 0, atk: Math.max(P.attackAnim, P.cast), dead: P.dead, flash: P.hurtT > 0, fury: !!P.buffs.furia, sit: P.sit || mont, dourado: typeof Cos !== 'undefined' && Cos.nivelIrmandade ? Cos.nivelIrmandade() : 0, traje: typeof Loja !== 'undefined' && Loja.meu() ? Loja.brilhoDe(Loja.meu()) : typeof Trajes !== 'undefined' ? Trajes.cor() : 0, trajeK: typeof Loja !== 'undefined' && Loja.meu() ? 0.24 : typeof Trajes !== 'undefined' ? Trajes.forca() : 0, skin: typeof Loja !== 'undefined' ? Loja.fxDe(Loja.meu()) : null, gy: (running ? groundY(P.x, P.z) : P.y) - P.y });
+  L.sprite.update(dt, { face: P.face, moving: P.moving && P.onGround && !mont, jump: mont ? Montaria.SELA : 0, atk: Math.max(P.attackAnim, P.cast), dead: P.dead, flash: P.hurtT > 0, fury: !!P.buffs.furia, sit: P.sit || mont, dourado: typeof Cos !== 'undefined' && Cos.nivelIrmandade ? Cos.nivelIrmandade() : 0, traje: typeof Loja !== 'undefined' && Loja.meu() ? Loja.brilhoDe(Loja.meu()) : typeof Trajes !== 'undefined' ? Trajes.cor() : 0, trajeK: typeof Loja !== 'undefined' && Loja.meu() ? 0.24 : typeof Trajes !== 'undefined' ? Trajes.forca() : 0, skin: (typeof Loja !== 'undefined' && Loja.fxDe(Loja.meu())) || ((P.tier || 0) >= 3 ? FX_QUARTA[P.cls] || FX_QUARTA.erya : null), gy: (running ? groundY(P.x, P.z) : P.y) - P.y });
   lyra.visible = true;
 }
 function animateModel(dt) {
@@ -4141,7 +4157,7 @@ $('btn-sit').onclick = () => { P.sit = !P.sit; };
 let SAVE_KEY = 'reino-slot-0';   // uma chave por vaga de personagem (contas.js)
 function save() {
   if (!running) return;
-  const keep = ['loja', 'offline', 'ptsExtra', 'ptsRen', 'ciclo', 'renasceu', 'cataTroca', 'cataFundo', 'cataZerou', 'dgSemana', 'ecoOuro', 'forjaSemAnim', 'tarefas', 'festa', 'bars', 'barIdx', 'usouSkill', 'dicaSkill', 'dicaSkill2', 'grupoLider', 'dueloBars', 'tempo', 'resetUsos', 'mortes', 'bestCard', 'presenca', 'pets', 'petAtivo', 'grupo', 'grRec', 'dsfFoco', 'kvxDmg', 'vermeDmg', 'vermeCiclo', 'vermeKills', 'abismoCp', 'abismoBest', 'casaSeen', 'cidadeSeen', 'florestaSeen', 'praiaSeen', 'valdoraSeen', 'valeSeen', 'nosfe', 'pesca', 'statV', 'dsf', 'bar', 'towerCp', 'towerBest', 'qs', 'qFocus', 'evoMini', 'ui', 'hot', 'qGo', 'grave', 'graves', 'casa', 'cos', 'flag', 'pvpOn', 'pkCount', 'alfaKills', 'fb', 'fbDone', 'fieldKills', 'cards', 'refine', 'warps', 'secrets', 'tier', 'evo', 'bestiary', 'equip', 'qSeen', 'farmSeen', 'skillLv', 'skillPts', 'kvxWeek', 'kvxKills', 'title', 'name', 'race', 'cls', 'gender', 'hair', 'skin', 'dex', 'luk', 'lv', 'xp', 'zeny', 'statPts', 'str', 'agi', 'vit', 'int', 'hp', 'sp', 'inv', 'x', 'z', 'face', 'home', 'quest', 'qcount', 'best'];
+  const keep = ['encanto', 'loja', 'offline', 'ptsExtra', 'ptsRen', 'ciclo', 'renasceu', 'cataTroca', 'cataFundo', 'cataZerou', 'dgSemana', 'ecoOuro', 'forjaSemAnim', 'tarefas', 'festa', 'bars', 'barIdx', 'usouSkill', 'dicaSkill', 'dicaSkill2', 'grupoLider', 'dueloBars', 'tempo', 'resetUsos', 'mortes', 'bestCard', 'presenca', 'pets', 'petAtivo', 'grupo', 'grRec', 'dsfFoco', 'kvxDmg', 'vermeDmg', 'vermeCiclo', 'vermeKills', 'abismoCp', 'abismoBest', 'casaSeen', 'cidadeSeen', 'florestaSeen', 'praiaSeen', 'valdoraSeen', 'valeSeen', 'nosfe', 'pesca', 'statV', 'dsf', 'bar', 'towerCp', 'towerBest', 'qs', 'qFocus', 'evoMini', 'ui', 'hot', 'qGo', 'grave', 'graves', 'casa', 'cos', 'flag', 'pvpOn', 'pkCount', 'alfaKills', 'fb', 'fbDone', 'fieldKills', 'cards', 'refine', 'warps', 'secrets', 'tier', 'evo', 'bestiary', 'equip', 'qSeen', 'farmSeen', 'skillLv', 'skillPts', 'kvxWeek', 'kvxKills', 'title', 'name', 'race', 'cls', 'gender', 'hair', 'skin', 'dex', 'luk', 'lv', 'xp', 'zeny', 'statPts', 'str', 'agi', 'vit', 'int', 'hp', 'sp', 'inv', 'x', 'z', 'face', 'home', 'quest', 'qcount', 'best'];
   const src = P._duelo ? { ...P, ...P._duelo } : P;   // ⚖️ no Duelo da Guilda salva o personagem de verdade, não o igualado
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.fromEntries(keep.map(k => [k, src[k]])))); } catch (e) { }
 }

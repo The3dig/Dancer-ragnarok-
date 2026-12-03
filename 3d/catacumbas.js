@@ -36,7 +36,13 @@ const Catacumba = (() => {
   ];
   const NOME_ANDAR = TEMAS.map(t => t.nome);
   const ANDARES = Array.from({ length: N }, (_, k) => ({ i: 'cata' + k, mina: true, cata: true, zona: 'cata', andar: k, x: 2400 + k * 320, z: ZC, y: 0, r: MEIO + 4 }));
+  // 🌀 Limiar do Ossário (pedido do Rone: "uma área nova só para a catacumba, como outra dimensão"). Criado para o jogo,
+  // a partir do VAZIO do livro (a Fonte tentou separar a Essência do Vazio; os Sinos do Vazio): uma ilha de pedra flutuando
+  // no Vazio, com a entrada gigante do Ossário no meio. O Mórbio continua nas cidades e é ele quem abre a passagem até aqui.
+  const LIM = { i: 'cataLim', mina: true, cata: true, lim: true, zona: 'cata', andar: -2, x: 2080, z: 1700, y: 0, r: 48 };
+  const ESC = 2.6;                                   // a entrada no Limiar é 2,6× maior que a antiga
   function andarEm(x, z) {
+    if (Math.hypot(x - LIM.x, z - LIM.z) < LIM.r + 8) return LIM;
     if (z < ZC - MEIO - 8 || z > ZC + MEIO + 8) return null;
     const A = ANDARES[Math.round((x - 2400) / 320)];
     return A && Math.abs(x - A.x) < MEIO + 8 ? A : null;
@@ -88,6 +94,9 @@ const Catacumba = (() => {
   function obst(k, x, z, r) { const A = ANDARES[k], i = Math.floor((x - x0(A)) / CEL), j = Math.floor((z - z0(A)) / CEL); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) (LAB[k].obs[a + ',' + b] = LAB[k].obs[a + ',' + b] || []).push({ x, z, r }); }
   // ---------------- colisão
   function bloqueia(A, x, z, r = 0.45) {
+    if (A.lim) { const d = Math.hypot(x - A.x, z - A.z); if (d > A.r - 1 - r) return true; const lx = Math.abs(x - A.x), lz = z - A.z;
+      if (lx < 6.2 && lz < -9.5 && lz > -16) return true;   /* pilares e portal atrás do tanque */
+      return false; }
     const lx = x - x0(A), lz = z - z0(A), L = LAB[A.andar], lim = 2 * MEIO;
     if (lx < T / 2 + r || lz < T / 2 + r || lx > lim - T / 2 - r || lz > lim - T / 2 - r) return true;
     const i = Math.floor(lx / CEL), j = Math.floor(lz / CEL), fx = lx - i * CEL, fz = lz - j * CEL, m = T / 2 + r, pm = 1.6 + r;
@@ -702,7 +711,9 @@ const Catacumba = (() => {
   }
   function update(dt) {
     npcUpdate(dt);
-    const f = inTower(P.z) ? floorAt(P.x, P.z) : null, aqui = f && f.cata ? f.andar : -1;
+    const f = inTower(P.z) ? floorAt(P.x, P.z) : null;
+    if (f && f.lim) { limiarUpdate(dt); return; } else if (limG && limG.visible) { limG.visible = false; scene.fog.near = FOG0[0]; scene.fog.far = FOG0[1]; }
+    const aqui = f && f.cata ? f.andar : -1;
     if (aqui < 0) { if (dentro) { dentro = false; scene.fog.near = FOG0[0]; scene.fog.far = FOG0[1]; limparMobs(); for (const kk in G) desmontar(+kk); atual = -1; luzesApagar(); } return; }
     if (aqui !== atual) { irPara(aqui, 'cima'); return; }   // voltou depois de morrer/recarregar dentro de um andar
     // escuro de catacumba: só as tochas e os fogos verdes iluminam
@@ -898,6 +909,41 @@ const Catacumba = (() => {
     return g;
   }
   function M_ferro() { return materiais().ferro; }
+  let limG = null, limEnt = null, limArmado = true, limVoltaArm = true;
+  function limiarMontar() {
+    if (limG) return; limG = new THREE.Group(); limG.position.set(LIM.x, 0, LIM.z); scene.add(limG);
+    const topo = new THREE.Mesh(new THREE.CircleGeometry(LIM.r, 48).rotateX(-Math.PI / 2), txMat('pedra_necropole.jpg', [10, 10])); topo.position.y = 0.01; limG.add(topo);
+    const beira = new THREE.Mesh(new THREE.CylinderGeometry(LIM.r, LIM.r * 0.45, 26, 40, 1, true), txMat('pedra_necropole.jpg', [12, 3], { side: THREE.DoubleSide, color: 0x8a8090 })); beira.position.y = -13; limG.add(beira);
+    const cri = new THREE.MeshBasicMaterial({ color: 0x9a6aff, transparent: true, opacity: 0.85, toneMapped: false }), roc = txMat('pedra_necropole.jpg', [1, 1], { color: 0x6a6070 });
+    for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2 + Math.random() * 0.2, rr = LIM.r + 14 + Math.random() * 40, y = -8 + Math.random() * 30;
+      const o = new THREE.Mesh(i % 3 ? new THREE.DodecahedronGeometry(1.5 + Math.random() * 4, 0) : new THREE.OctahedronGeometry(1 + Math.random() * 2, 0), i % 3 ? roc : cri);
+      o.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr); o.userData.f = Math.random() * 6; limG.add(o); }
+    const pts = new Float32Array(900); for (let i = 0; i < 300; i++) { const a = Math.random() * Math.PI * 2, rr = 90 + Math.random() * 160; pts.set([Math.cos(a) * rr, -60 + Math.random() * 160, Math.sin(a) * rr], i * 3); }
+    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pts, 3));
+    limG.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xc8b0ff, size: 1.4, fog: false })));
+    limEnt = entradaModelo(); limEnt.scale.setScalar(ESC); limEnt.position.y = -2.0; limG.add(limEnt);   /* a água fica na altura da canela: dá para entrar andando */
+    const vol = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.35, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffe9a0, toneMapped: false })); vol.position.set(0, 2.8, LIM.r - 6); limG.add(vol);
+    const vi = new THREE.Mesh(new THREE.CircleGeometry(2.4, 28), new THREE.MeshBasicMaterial({ color: 0xfff6d8, transparent: true, opacity: 0.55, toneMapped: false, side: THREE.DoubleSide })); vi.position.copy(vol.position); limG.add(vi);
+    const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.font = 'bold 54px Cinzel, Georgia, serif'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#000'; x.strokeText('Limiar do Ossário', 256, 60); x.fillStyle = '#d8c8ff'; x.fillText('Limiar do Ossário', 256, 60);
+    x.font = 'bold 30px Nunito, sans-serif'; x.strokeText('☀️ voltar à cidade (portal ao sul)', 256, 108); x.fillStyle = '#ffe9a0'; x.fillText('☀️ voltar à cidade (portal ao sul)', 256, 108);
+    const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); pl.scale.set(14, 3.5, 1); pl.position.set(0, 34, -6); limG.add(pl);
+  }
+  function irLimiar() {
+    if (typeof fecharJanelas === 'function') fecharJanelas(null); if (typeof closeDialog === 'function') closeDialog();
+    limiarMontar(); limG.visible = true; P.x = LIM.x; P.z = LIM.z + 22; P.y = 0; P.vy = 0; P.face = Math.PI; camS.x = P.x; camS.z = P.z; camS.y = 0; camS.yaw = 0; camS.pitch = 0.32; camS.dist = 12;
+    limArmado = false; limVoltaArm = false; if (typeof blackout === 'function') blackout(); Audio8.sfx('warp');
+    if (typeof autoStop === 'function') autoStop('');
+    log('🌀 O Mórbio ergue a lanterna verde e o chão some. Você está no <b>Limiar do Ossário</b>, uma ilha de pedra perdida no <b>Vazio</b>. Entre na água da grande entrada para descer às Catacumbas.', 'gold');
+  }
+  function limiarUpdate(dt) {
+    limiarMontar(); limG.visible = true;
+    sun.intensity = 0.25; hemi.intensity = 0.55; hemi.color.setHex(0x9a80ff); hemi.groundColor.setRGB(0.12, 0.08, 0.2); scene.fog.color.setHex(0x14082a); scene.fog.near = 40; scene.fog.far = 230;
+    const t = performance.now() / 1000; for (const o of limG.children) if (o.userData.f !== undefined) { o.position.y += Math.sin(t * 0.6 + o.userData.f) * dt * 0.4; o.rotation.y += dt * 0.15; }
+    if (limEnt && limEnt.userData.agua) { const u = limEnt.userData; u.tAgua.offset.set(Math.sin(t * 0.13) * 0.04, t * 0.012); for (const f of u.fogos || []) f.material.opacity = 0.75 + Math.sin(t * 13 + f.position.x) * 0.2; }
+    const lx = P.x - LIM.x, lz = P.z - LIM.z, naAgua = Math.abs(lx) < (4 - 0.7) * ESC - 0.6 && Math.abs(lz) < (3.2 - 0.7) * ESC - 0.6;
+    if (!naAgua) limArmado = true; else if (limArmado && !P.dead) { limArmado = false; if (P.lv >= LV[0]) entrar(); else { log(`💀 A água é escura e fria… as Catacumbas são para o <b>nível ${LV[0]}</b> em diante.`, 'bad'); Audio8.sfx('miss'); } }
+    const dv = Math.hypot(lx, lz - (LIM.r - 6)); if (dv > 5) limVoltaArm = true; else if (limVoltaArm && dv < 2.4) { limVoltaArm = false; limG.visible = false; sair(); }
+  }
   function npcCriar() {
     if (npc || typeof NPCS === 'undefined' || !running) return;
     const h = hoje(); npc = { id: 'cata', name: 'Mórbio, o Coveiro', x: h.x, z: h.z };
@@ -914,7 +960,7 @@ const Catacumba = (() => {
     const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.font = 'bold 40px Nunito, sans-serif'; x.textAlign = 'center'; x.lineWidth = 7; x.strokeStyle = '#000'; x.strokeText('Mórbio, o Coveiro', 256, 44); x.fillStyle = '#9affb0'; x.fillText('Mórbio, o Coveiro', 256, 44);
     x.font = 'bold 28px Nunito, sans-serif'; x.strokeText('💀 Catacumbas', 256, 84); x.fillStyle = '#e8d8a0'; x.fillText('💀 Catacumbas', 256, 84);
     const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); pl.scale.set(3.2, 0.6, 1); pl.position.y = 2.9; g.add(pl);
-    entrada = entradaModelo(); scene.add(entrada); NPCS.push(npc); posicionar();
+    entrada = new THREE.Group(); scene.add(entrada); NPCS.push(npc); posicionar();   // a entrada agora fica no Limiar (na cidade fica só o Mórbio)
   }
   function posicionar() {
     const h = hoje(); npc.x = h.x; npc.z = h.z; npc.city = h.city; npc.g.position.set(h.x, groundY(h.x, h.z), h.z);
@@ -929,7 +975,7 @@ const Catacumba = (() => {
     // 📣 toda vez que entra no jogo: "o Mórbio está em tal cidade hoje" (pedido do Rone: senão ninguém vai procurar)
     if (avisoDia > 0 && (avisoDia -= dt) <= 0 && typeof Anuncio !== 'undefined') {
       const h = hoje(); log(`💀 <b>O Mórbio, o Coveiro, está on-line!</b> Hoje ele está em <b>${h.nome}</b>, ao lado do Guia de Viagem, com a entrada das <b>Catacumbas do Ossário</b> (nível ${LV[0]}+). Amanhã estará em outra cidade.`, 'gold');
-      Anuncio.mostrar({ ic: '💀', cor: 'verde', tag: 'CATACUMBAS DO OSSÁRIO', titulo: `O Mórbio está em ${h.nome} hoje`, sub: `Ache o coveiro da lanterna verde perto do Guia de Viagem: ele abre a entrada das Catacumbas (nível ${LV[0]}+). Amanhã ele muda de cidade.`, botao: '🧭 Ir até ele', acao: irAteMorbio, seg: 9, som: 'level' }); }
+      Anuncio.mostrar({ ic: '💀', cor: 'verde', tag: 'CATACUMBAS DO OSSÁRIO', titulo: `O Mórbio está em ${h.nome} hoje`, sub: `Ache o coveiro da lanterna verde perto do Guia de Viagem: ele abre a passagem para o Limiar do Ossário, a entrada das Catacumbas (nível ${LV[0]}+). Amanhã ele muda de cidade.`, botao: '🧭 Ir até ele', acao: irAteMorbio, seg: 9, som: 'level' }); }
     if ((npcT -= dt) <= 0) { npcT = 20; if (new Date().getDay() !== diaC) { hoje(); posicionar(); log(`💀 O <b>Mórbio, o Coveiro</b> mudou de lugar: hoje ele está em <b>${hojeC.nome}</b>.`, 'sys'); } }
     const tt = performance.now() / 1000; const ln = npc.g.userData.lant; if (ln) { if (ln.isSprite) ln.material.opacity = 0.55 + Math.sin(tt * 4) * 0.25; else ln.rotation.z = Math.sin(tt * 1.6) * 0.15; } if (entrada.userData.agua) { const u = entrada.userData; u.tAgua.offset.set(Math.sin(tt * 0.13) * 0.04, tt * 0.012); u.reflexo.material.opacity = 0.22 + Math.sin(tt * 2.3) * 0.1; u.reflexo.rotation.y = tt * 0.1; u.est.rotation.y = Math.sin(tt * 0.9) * 0.04; for (const f of u.fogos || []) { f.material.opacity = 0.75 + Math.sin(tt * 13 + f.position.x) * 0.2; f.scale.setScalar(1.2 + Math.sin(tt * 9 + f.position.x) * 0.12); } } if (entrada.userData.nv) entrada.userData.nv.rotation.y += dt * 0.2;
     npc.g.visible = entrada.visible = !inTower(P.z) && Math.hypot(P.x - npc.x, P.z - npc.z) < 140;
@@ -937,7 +983,7 @@ const Catacumba = (() => {
     const d = Math.hypot(P.x - npc.x, P.z - npc.z); if (d < 8 && !npc.spr) npc.g.rotation.y = Math.atan2(P.x - npc.x, P.z - npc.z);
     // pisar nos degraus da entrada também desce
     const de = Math.hypot(P.x - npc.entrada.x, P.z - npc.entrada.z);
-    if (!inTower(P.z) && !P.dead) { if (de > 4.2) perto = false; else if (de < 2.4 && !perto) { perto = true; if (P.lv >= LV[0]) entrar(); else { log(`💀 Os degraus descem para o escuro… as Catacumbas são para o <b>nível ${LV[0]}</b> em diante.`, 'bad'); } } }
+    if (false) { if (de > 4.2) perto = false; else if (de < 2.4 && !perto) { perto = true; if (P.lv >= LV[0]) entrar(); else { log(`💀 Os degraus descem para o escuro… as Catacumbas são para o <b>nível ${LV[0]}</b> em diante.`, 'bad'); } } }
   }
   function perguntaPorteiro() {
     dialog('🗿 Porteiro de Pedra', `<i>As duas estátuas abrem os olhos. A pedra fala…</i><br><br>
@@ -950,7 +996,7 @@ const Catacumba = (() => {
     const eu = P.name, h = hoje(), q = typeof Renascer !== 'undefined' && Renascer.QUARTA ? Renascer.QUARTA[P.cls] : null;
     const tri = TRI.map(t => `${triH(t)} <b>${(P.inv[t] || 0).toLocaleString('pt-BR')}</b>`).join(' · ');
     dialog('💀 Mórbio, o Coveiro', `Shhh… ouviu? São eles, <b>${eu}</b>. Debaixo de cada cidade do Reino passam as galerias do <b>Ossário</b>, e eu tenho a chave. Hoje abri a entrada aqui em <b>${h.nome}</b>; amanhã estarei em outro lugar.<br><br>Lá embaixo são <b>${N} andares</b> de corredores sem fim, monstros do <b>nível ${LV[0]} ao ${LV[N - 1]}</b>, e cada andar é mais cruel que o de cima (1º ×4, 2º ×5… 10º ×13). O XP é o melhor do Reino, e os mortos guardam <b>triângulos</b> de três cores.<br><br>Você tem: ${tri}`, [
-      { label: P.lv >= LV[0] ? '💀 Descer às Catacumbas' : `🔒 Descer às Catacumbas (nível ${LV[0]}+)`, fn: () => { closeDialog(); entrar(); } },
+      { label: '🌀 Atravessar para o Limiar do Ossário (a entrada das Catacumbas)', fn: () => { closeDialog(); irLimiar(); } },
       { label: `🔺 Trocar triângulos pelas peças${q ? ' de ' + q : ''}`, fn: () => { troca(); return true; } },
       { label: '📜 O que você faz, Mórbio?', fn: () => { sobre(); return true; } },
       { label: '⚠️ Aviso: dificuldade extrema', fn: () => { perigo(); return true; } },
@@ -1006,8 +1052,8 @@ const Catacumba = (() => {
         if (typeof Anuncio !== 'undefined' && Anuncio.global) Anuncio.global({ ic: I.ic, cor: 'verde', tag: 'CATACUMBAS', titulo: `${P.name} recebeu ${I.name}`, sub: 'Peça Primordial forjada pelo Mórbio, o Coveiro, com os triângulos das Catacumbas.', seg: 7 });
         verPeca(id, custo); return true; } }] : []), { label: '← Voltar', fn: () => { troca(); return true; } }]);
   }
-  function camFora(x, z, y) { const A = andarEm(x, z); return !!(A && (y > H - 0.8 || bloqueia(A, x, z, 0.35))); }
+  function camFora(x, z, y) { const A = andarEm(x, z); if (A && A.lim) return false; return !!(A && (y > H - 0.8 || bloqueia(A, x, z, 0.35))); }
   const api = { update, minimap, criarRemoto, pres: () => null, get saida() { return npc ? { x: npc.x + 2.5, z: npc.z + 2.5 } : { x: VIL.x, z: VIL.z + 10 }; }, sair };
   MASMORRAS.cata = api;
-  return { _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };
+  return { irLimiar, LIM, _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };
 })();

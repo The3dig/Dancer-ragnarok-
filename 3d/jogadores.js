@@ -6,7 +6,7 @@
 'use strict';
 const Jogadores = (() => {
   const EMOJIS = ['👋', '😂', '❤️', '👍', '🙏', '😮', '😢', '😡', '🎉', '🔥', '💤', '⚔️'];
-  let emo = null, seguindo = null, segT = 0;
+  let emo = null, seguindo = null, segT = 0, segPresoD = null, segPresoT = 0;
   const esc = t => String(t || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
   const achar = peer => (typeof Net !== 'undefined' && Net.peers ? Net.peers() : []).find(r => r.peer === peer);
   const classe = s => { try { const c = CLASSES[s.look && s.look.cls]; return c ? (c.name[s.look.gender] || c.name.f) : '?'; } catch (e) { return '?'; } };
@@ -85,6 +85,12 @@ const Jogadores = (() => {
       const fe = fechado(r); if (fe) { parar(''); naoDa(r, fe); return; }
       if (inTower(r.z) !== inTower(P.z) || (inTower(r.z) && andar(r) !== andar(P))) return;          // Torre/Abismo: o "puxar" abaixo leva você junto
       // parado perto dele: não fica indo e voltando (só volta a andar quando ele se afasta de verdade)
+      // 🏝️ pedido do Rone: no último mapa (ilhas) o seguir andava em linha reta e empacava na água. Preso por 4 s sem chegar
+      // mais perto: você é levado para junto de quem segue (como o "ir até o grupo" dos MMOs)
+      if (d > 8) { if (segPresoD === null || d < segPresoD - 1) { segPresoD = d; segPresoT = 0; } else if ((segPresoT += 0.3) > 4) { segPresoT = 0; segPresoD = null;
+          const a = Math.random() * Math.PI * 2; P.x = r.x + Math.cos(a) * 1.8; P.z = r.z + Math.sin(a) * 1.8; P.y = groundY(P.x, P.z); P.vy = 0; camS.x = P.x; camS.z = P.z;
+          if (typeof burst === 'function') burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x9ad8ff, 18, 3, 0.6); Audio8.sfx('warp'); log(`🚶 O caminho estava bloqueado: você foi levado até <b>${r.n}</b>.`, 'sys'); return; } }
+      else { segPresoD = null; segPresoT = 0; }
       if (d > 4.5 || (typeof AUTO !== 'undefined' && AUTO.on && d > 2.6)) { P.qGo = { x: r.x, z: r.z, name: r.n, seguir: true }; if (typeof autoStart === 'function' && !(typeof AUTO !== 'undefined' && AUTO.on)) autoStart(true); }
     }
   }, 300);

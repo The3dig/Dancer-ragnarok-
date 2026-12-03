@@ -12,7 +12,10 @@ const Forja = (() => {
     el = document.createElement('div'); el.id = 'forja'; el.className = 'hidden';
     el.innerHTML = '<div class="fj-caixa"><canvas width="520" height="300"></canvas><div class="fj-txt"></div><div class="fj-dica">toque para continuar</div></div>';
     document.body.appendChild(el); cv = el.querySelector('canvas'); g = cv.getContext('2d');
-    el.addEventListener('pointerdown', () => { if (fim && fim.pode) fechar(); });
+    // pedido do Balhuk: o toque que fecha a animação "atravessava" e refinava o item que estava atrás. Agora o toque é
+    // engolido aqui e, por meio segundo depois de fechar, nenhum clique chega nos botões de baixo.
+    el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (fim && fim.pode) { engolirCliques(); fechar(); } });
+    el.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
   }
   function fechar() {
     if (!fim) return; const cb = fim.cb; fim = null; cancelAnimationFrame(raf); el.classList.add('hidden');
@@ -20,6 +23,10 @@ const Forja = (() => {
     cb && cb();
   }
   // o controle também fecha (A/B), quando o resultado já apareceu
+  function engolirCliques() {
+    const ate = performance.now() + 600, f = e => { if (performance.now() < ate) { e.preventDefault(); e.stopPropagation(); } else { removeEventListener('click', f, true); removeEventListener('pointerup', f, true); } };
+    addEventListener('click', f, true); addEventListener('pointerup', f, true);
+  }
   function botao() { if (fim && fim.pode) fechar(); }
 
   const GOLPES = [0.55, 1.15, 1.75], REVELA = 2.25;

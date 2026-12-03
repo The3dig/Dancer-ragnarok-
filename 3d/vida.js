@@ -673,7 +673,7 @@ const Vida = (() => {
     const melhorar = () => {
       const op = (nome, ic, k, efeito) => { const n = (st[k] || 0) + 1; if (n > 5) return { label: `✅ ${ic} ${nome} no nível máximo (5)`, fn: () => { melhorar(); return true; } };
         const [cr, mat] = NIV_SITIO[n], ok = P.zeny >= cr && Object.entries(mat).every(([id, q]) => (P.inv[id] || 0) >= q);
-        return { label: `${ok ? '⬆️' : '▫️'} ${ic} ${nome} → nível ${n}: ${cr.toLocaleString('pt-BR')} cr + ${Object.entries(mat).map(([id, q]) => `${q} ${it(id).ic}`).join(' + ')}`, fn: () => {
+        return { label: `${nome} nível ${n}`, html: `${ok ? '⬆️' : '▫️'} ${ic} ${nome} → nível ${n}: ${cr.toLocaleString('pt-BR')} cr + ${Object.entries(mat).map(([id, q]) => `${q} ${icoTxt(id)}`).join(' + ')}`, fn: () => {
           if (!ok) { log(`Falta: ${P.zeny < cr ? 'coroas' : ''} ${Object.entries(mat).filter(([id, q]) => (P.inv[id] || 0) < q).map(([id, q]) => `${q - (P.inv[id] || 0)} ${it(id).name}`).join(', ')}`, 'bad'); Audio8.sfx('miss'); melhorar(); return true; }
           P.zeny -= cr; for (const [id, q] of Object.entries(mat)) P.inv[id] -= q; st[k] = n; save(); Audio8.sfx('level'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x7dff6a, 24, 3, 0.8);
           log(`🌾 ${nome} no <b>nível ${n}</b>: ${efeito(n)}.`, 'gold'); melhorar(); return true; } }; };
@@ -780,10 +780,28 @@ const Vida = (() => {
     opts.push({ label: '← Voltar', fn: () => { smith(); return true; } });
     dialog('♻️ Refazer com Pó de Forja', `Equipamento que você não quer mais vira <b>⚙️ Pó de Forja</b> (mochila → peça → <b>⚒️ Desmontar</b>). Com o pó eu faço uma peça nova, sorteada.<br>Você tem <b>${P.inv.po_forja || 0} ⚙️</b>.`, opts);
   }
+  // 🔮 Encantamento temporário (ideia do Ludi e do Balhuk, como o gato que encanta no Ragnarok): o Doran sorteia um bônus
+  // numa peça equipada e ele dura 3 horas (só enquanto a peça estiver vestida). Pagar de novo troca o sorteio.
+  const ENC = [['pow', 'de força', 0.35, 8], ['def', 'de defesa', 0.35, 8], ['hp', 'de vida', 4, 80], ['crit', 'de crítico', 0.0006, 0.02], ['sp', 'de SP', 2, 40], ['spd', 'de velocidade', 0.0004, 0.02]];
+  const encantoAtivo = () => P.encanto && P.encanto.ate > Date.now() && P.equip && P.equip[P.encanto.sl] === P.encanto.id;
+  const encTxt = e => Object.entries(e.mods).map(([k, v]) => { const d = ENC.find(x => x[0] === k); return `+${k === 'crit' || k === 'spd' ? Math.round(v * 100) + '%' : Math.round(v)} ${d ? d[1] : k}`; }).join(', ');
+  function encantar(volta) {
+    const preco = Math.round(2000 * Math.max(10, P.lv)), sls = Object.keys(SLOTS).filter(sl => P.equip && P.equip[sl]);
+    const at = encantoAtivo() ? `<br><br>✨ Ativo: <b>${encTxt(P.encanto)}</b> em <b>${it(P.encanto.id).name}</b> · faltam <b>${Math.ceil((P.encanto.ate - Date.now()) / 60000)} min</b>` : '';
+    dialog('🔮 Encantamento temporário', `O Doran sopra a brasa sobre uma peça que você está usando e sorteia <b>dois bônus</b> que duram <b>3 horas</b> (só valem enquanto ela estiver vestida). Encantar de novo troca o sorteio.<br>Preço: <b>${preco.toLocaleString('pt-BR')} cr</b> · você tem ${P.zeny.toLocaleString('pt-BR')} cr.${at}`,
+      [...sls.map(sl => ({ label: `🔮 ${SLOTS[sl]}: ${it(P.equip[sl]).name}`, fn: () => {
+        if (P.zeny < preco) { log(`🔮 Faltam coroas: o encantamento custa ${preco.toLocaleString('pt-BR')} cr.`, 'bad'); Audio8.sfx('miss'); return true; }
+        P.zeny -= preco; const mods = {}, pool = ENC.slice().sort(() => Math.random() - 0.5).slice(0, 2);
+        for (const [k, , por, min] of pool) mods[k] = +(min + por * P.lv * (0.6 + Math.random() * 0.8)).toFixed(4);
+        P.encanto = { sl, id: P.equip[sl], mods, ate: Date.now() + 3 * 3600e3 };
+        Audio8.sfx('level'); banner('🔮 ENCANTADO'); log(`🔮 <b>${it(P.equip[sl]).name}</b> encantada por 3 horas: <b>${encTxt(P.encanto)}</b>.`, 'gold'); if (typeof save === 'function') save(); encantar(volta); return true; } })),
+       { label: '← Voltar', fn: () => { volta(); return true; } }]);
+  }
   function smith(eu) {
     dialog('💬 Ferreiro Doran', `${eu ? `Ah, <b>${eu}</b>. ` : ''}O fogo desta forja nunca apagou, nem no dia do Cisma. Trago o aço de volta à vida: refino suas peças e forjo novas com o que você trouxer das caçadas.`, [
       { label: '🔨 Refinar equipamento', fn: () => { refine(); return true; } },
       { label: '✨ Despertar equipamento (★1 a ★10)', fn: () => { despertar(); return true; } },
+      { label: `🔮 Encantamento temporário (3 horas)${encantoAtivo() ? ' · ativo' : ''}`, fn: () => { encantar(() => smith(eu)); return true; } },
       { label: `⛏️ Mina da Forja: sozinho · restam ${typeof Minas !== 'undefined' ? Minas.restam() : 0} de 5 esta semana`, fn: () => { if (typeof Minas !== 'undefined') Minas.entrar(); } },
       { label: typeof Minas !== 'undefined' && Minas.corridaDoGrupo() ? `👥 Descer à Mina com o seu grupo (${Minas.corridaDoGrupo().nome} já começou)` : '👥 Mina da Forja em grupo (2 a 6: mais difícil, saque bem maior)', fn: () => { if (typeof Minas !== 'undefined') Minas.entrar('grupo'); } },
       { label: '🏆 Ranking da Mina da Forja', fn: () => { Ranking.mostrar('minas', () => smith(eu)); return true; } },
@@ -941,6 +959,7 @@ const Vida = (() => {
   const gear = k => {
     let v = 0; for (const sl in (P.equip || {})) { const id = P.equip[sl]; if (id && ITEMS[id] && ITEMS[id].mods && acordado(id)) v += (ITEMS[id].mods[k] || 0) * (['pow', 'def', 'hp'].includes(k) ? 1 + 0.1 * refOf(id) : 1) * (1 + 0.08 * despOf(id)); }   // refino + despertar ★
     for (const sl in (P.cards || {})) { const c = P.cards[sl]; if (c && P.equip && P.equip[sl] && acordado(P.equip[sl]) && ITEMS[c]) v += ITEMS[c].mods[k] || 0; }   // carta só vale com peça no espaço
+    if (encantoAtivo()) v += P.encanto.mods[k] || 0;   // 🔮 encantamento temporário
     if (k === 'pow' || k === 'def' || k === 'hp' || k === 'sp') v = Math.round(v);
     const sc = setCount(); for (const st in sc) { const B = setBonus(st, sc[st]); if (B) v += B[k] || 0; }
     return v;
@@ -1089,7 +1108,7 @@ const Vida = (() => {
     if (a === 'tab') { tab = v; sel = null; }
     if (a === 'eq') sel = 'eq:' + v;
     if (a === 'equip' && !podeUsar(v, true)) { renderInv(); return; }
-    if (a === 'equip') { let sl = ITEMS[v].slot; P.equip = P.equip || {}; if (sl === 'anel') sl = !P.equip.anel1 ? 'anel1' : !P.equip.anel2 ? 'anel2' : 'anel1'; if (P.equip[sl]) add(P.equip[sl], 1); add(v, -1); P.equip[sl] = v; Audio8.sfx('buff'); log(`Equipou <b>${it(v).name}</b>.`, 'item'); sel = 'eq:' + sl; }
+    if (a === 'equip') { let sl = ITEMS[v].slot; P.equip = P.equip || {}; if (sl === 'anel') sl = !P.equip.anel1 ? 'anel1' : !P.equip.anel2 ? 'anel2' : (score(P.equip.anel1) <= score(P.equip.anel2) ? 'anel1' : 'anel2');   /* troca o anel mais fraco, o mesmo da comparação (pedido do Balhuk) */ if (P.equip[sl]) add(P.equip[sl], 1); add(v, -1); P.equip[sl] = v; Audio8.sfx('buff'); log(`Equipou <b>${it(v).name}</b>.`, 'item'); sel = 'eq:' + sl; }
     if (a === 'unequip') { const id = P.equip[v]; if (id) { add(id, 1); P.equip[v] = null; log(`Tirou <b>${it(id).name}</b>.`, 'sys'); } }
     if (a === 'use') { use(v); if (!P.inv[v]) sel = null; }
     if (a === 'card' && sel && ITEMS[sel] && ITEMS[sel].kind === 'carta') {
@@ -1280,7 +1299,7 @@ const Vida = (() => {
       // 🎨 ícone pintado (arte do Rone): o item flutua no chão com um brilho embaixo
       const src = I.tri && n >= 5 ? I.img.replace('.webp', '_pilha.webp') : I.img, tx = TEX_ARTE[src] || (TEX_ARTE[src] = new THREE.TextureLoader().load(src, t => { t.encoding = THREE.sRGBEncoding; }));   // 🔺 muitos triângulos juntos: o montinho
       const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: I.tri || 0x9fc8ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); gl.scale.setScalar(1.25); gl.position.y = 0.12; grp.add(gl);
-      const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false })); const sc = I.kind === 'equip' ? 1.2 : 0.95, y0 = sc / 2 - 0.12; spr.scale.setScalar(sc); spr.position.y = y0; spr.renderOrder = 20;   /* y0: a base do desenho fica acima do chão */ grp.add(spr);   // desenhado depois da coluna de luz: o desenho fica por cima dela
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false, alphaTest: 0.12 }));   /* sem o quadradinho em volta no zoom */ const sc = I.kind === 'equip' ? 1.2 : 0.95, y0 = sc / 2 - 0.12; spr.scale.setScalar(sc); spr.position.y = y0; spr.renderOrder = 20;   /* y0: a base do desenho fica acima do chão */ grp.add(spr);   // desenhado depois da coluna de luz: o desenho fica por cima dela
       if (I.set === 'amigos') {   // ✨ itens dos amigos: aura dourada girando e pulsando atrás do desenho
         gl.material.color.set(0xffc840); gl.scale.setScalar(2.1);
         const au = new THREE.Sprite(new THREE.SpriteMaterial({ map: glintTex, color: 0xffe080, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); au.scale.setScalar(1.7); au.position.y = y0; grp.add(au);
@@ -1449,7 +1468,11 @@ const Vida = (() => {
   let limpaT = 0;
   function limparRefino() {
     const banca = (typeof st !== 'undefined' && st.stall && st.stall.it) || {}, bau = (P.casa && P.casa.bau) || {};
-    const usado = id => Object.values(P.equip || {}).includes(id) || (bau[id] > 0) || JSON.stringify(banca).includes('"' + id + '"');
+    // 🎒 a sacola que caiu na morte (P.graves) também conta: antes o refino das peças da sacola era apagado
+    // (Rone e amigos perderam todos os refinos ao morrer). Sem mochila carregada ou morto, não limpa nada.
+    if (P.dead || !P.inv || !Object.keys(P.inv).length) return;
+    const sacola = JSON.stringify(P.graves || []) + JSON.stringify(P.grave || '') + JSON.stringify((P.casa && P.casa.bau) || {});
+    const usado = id => Object.values(P.equip || {}).includes(id) || (bau[id] > 0) || sacola.includes('"' + id + '"') || JSON.stringify(banca).includes('"' + id + '"');
     for (const o of [P.refine, P.desp]) if (o) for (const id of Object.keys(o)) if (!(P.inv[id] > 0) && !usado(id)) delete o[id];
   }
   function update(dt) {

@@ -39,7 +39,10 @@ const Chefes = (() => {
   const sharedHp = (m, s) => m.maxHp - mine(s) - (typeof Net !== 'undefined' && Net.fbOthers ? Net.fbOthers(s) : 0);
 
   function spawn(k, s, spot) {
-    const B = BOSSES[k], [x, z] = spot;
+    const B = BOSSES[k]; let [x, z] = spot;
+    // pedido do Rone: o Guerreiro Cristalizado nasceu dentro de uma casa do Oásis. Ponto ocupado ou dentro de vila: procura um lugar livre perto
+    const ruim = (a, b) => blocked(a, b, 2.2) || (typeof naCidadeXZ === 'function' && naCidadeXZ(a, b)) || (typeof isWater === 'function' && isWater(a, b));
+    if (ruim(x, z)) { busca: for (let r = 6; r <= 60; r += 6) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + r, nx = x + Math.cos(a) * r, nz = z + Math.sin(a) * r; if (!ruim(nx, nz)) { x = nx; z = nz; break busca; } } }
     const m = spawnMob(k, null, { x, z });
     m.noRespawn = true; m.fbSlot = s; cur = m; curSlot = s;
     const left = Math.max(1, Math.round((START + LIFE - tIn()) / 60e3));
@@ -182,7 +185,7 @@ const Alfas = (() => {
       drops: d.drops.map(([id, ch]) => [id, ITEMS[id] && (ITEMS[id].kind === 'equip' || ITEMS[id].kind === 'carta') ? Math.min(1, ch * (ITEMS[id].kind === 'carta' ? 6 : 5)) : Math.min(1, ch * 2)]) };
     SPR_MOBS['alfa_' + t] = { ...s, h: s.h * 1.6 };
   }
-  const FIRST = 90, EVERY = 240, LIFE = 480;   // segundos
+  const FIRST = 90, EVERY = 600, LIFE = 480;   // segundos (pedido do Rone: alfa de 10 em 10 minutos)
   let wait = FIRST, cur = null, life = 0;
   function where() {
     for (const sp of SPAWNS) if (sp.area && BASE.includes(sp.type) && P.x > sp.area[0] && P.x < sp.area[1] && P.z > sp.area[2] && P.z < sp.area[3]) return sp;
@@ -219,7 +222,8 @@ const Alfas = (() => {
     if (!m.d.alfa) return;
     banner(`⭐ ${m.d.name} derrotado!`);
     P.alfaKills = (P.alfaKills || 0) + 1;
+    if (typeof Net !== 'undefined' && Net.send && m.d.base) Net.send({ t: 'mvpmorte', id: 'al:' + m.d.base, nome: m.d.name });   // 👑 painel: quem matou por último
     if (cur === m) { cur = null; wait = EVERY; }
   }
-  return { update, onKill, BASE, get cur() { return cur; } };
+  return { get espera() { return cur && !cur.dead ? 0 : Math.max(0, wait); }, get regiao() { const sp = where(); return sp ? sp.type : null; }, update, onKill, BASE, get cur() { return cur; } };
 })();

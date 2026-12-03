@@ -85,27 +85,33 @@ const Loja = (() => {
   }
 
   // ---------------------------------------------------------------- 🎟️ Passe Mensal
-  const NIV = 30, PTS_NIV = 600;
+  // pedido do Rone e do Ludi (o passe de 30 níveis acabou em 3 dias): 120 níveis e no máximo 5 níveis por dia (como no Rag).
+  // Jogando todo dia termina em ~24 dias, sem passar do mês.
+  const NIV = 120, PTS_NIV = 600, MAX_DIA = 5 * PTS_NIV;
   // prêmios: [grátis, premium] de cada nível
   function premio(n, prem) {
     if (!prem) {
       if (n === NIV) return { diam: 60, cr: 200000, ic: '💎', t: '60 💎 + 200 mil coroas' };
-      if (n % 10 === 0) return { diam: 30, ic: '💎', t: '30 💎 Diamantes' };
-      if (n % 5 === 0) return { it: { frag_carta: 3 }, ic: '🧩', t: '3 fragmentos de carta' };
-      if (n % 3 === 0) return { it: { red_g: 5, blue_m: 5 }, ic: '🧪', t: '5 poções grandes de vida e 5 de SP' };
-      return { cr: 8000 + n * 1500, ic: '💰', t: `${fmt(8000 + n * 1500)} coroas` };
+      if (n % 40 === 0) return { diam: 30, ic: '💎', t: '30 💎 Diamantes' };
+      if (n % 10 === 0) return { it: { frag_carta: 3 }, ic: '🧩', t: '3 fragmentos de carta' };
+      if (n % 6 === 0) return { it: { red_g: 5, blue_m: 5 }, ic: '🧪', t: '5 poções grandes de vida e 5 de SP' };
+      return { cr: 6000 + n * 400, ic: '💰', t: `${fmt(6000 + n * 400)} coroas` };
     }
     if (n === NIV) { const sk = skinDoMes(); return { skin: sk.id, diam: 200, ic: sk.ic, t: `Skin exclusiva ${sk.n} + 200 💎` }; }
-    if (n % 5 === 0) return { diam: 60, ic: '💎', t: '60 💎 Diamantes' };
-    if (n % 4 === 0) return { it: { fragmento_dourado: 2 }, ic: '✴️', t: '2 Fragmentos Dourados' };
-    if (n % 3 === 0) return { it: { tri_vermelho: 40, tri_verde: 40, tri_amarelo: 40 }, ic: '🔺', t: '40 triângulos de cada cor' };
-    if (n % 2 === 0) return { it: { frag_carta: 6 }, ic: '🧩', t: '6 fragmentos de carta' };
-    return { cr: 25000 + n * 4000, ic: '💰', t: `${fmt(25000 + n * 4000)} coroas` };
+    if (n % 20 === 0) return { diam: 60, ic: '💎', t: '60 💎 Diamantes' };
+    if (n % 12 === 0) return { it: { fragmento_dourado: 2 }, ic: '✴️', t: '2 Fragmentos Dourados' };
+    if (n % 8 === 0) return { it: { tri_vermelho: 10, tri_verde: 20, tri_amarelo: 40 }, ic: '🔺', t: '40 amarelos, 20 verdes e 10 vermelhos' };
+    if (n % 4 === 0) return { it: { frag_carta: 4 }, ic: '🧩', t: '4 fragmentos de carta' };
+    return { cr: 18000 + n * 1000, ic: '💰', t: `${fmt(18000 + n * 1000)} coroas` };
   }
   function passe() { const s = S(); if (s.passe.mes !== mesAtual()) s.passe = { mes: mesAtual(), pts: 0, prem: false, pegou: {}, dia: s.passe.dia || '' }; return s.passe; }
   const nivel = () => Math.min(NIV, Math.floor(passe().pts / PTS_NIV));
   function pontos(n, motivo) {
-    const p = passe(), antes = nivel(); p.pts += n * (p.prem ? 1.25 : 1); const depois = nivel();
+    const p = passe(), antes = nivel(), hoje = new Date().toDateString();
+    if (!p.hoje || p.hoje.d !== hoje) p.hoje = { d: hoje, pts: 0 };
+    const ganho = Math.max(0, Math.min(n * (p.prem ? 1.25 : 1), MAX_DIA - p.hoje.pts));   // limite do dia
+    if (!ganho) { if (!p.avisoLim || p.avisoLim !== hoje) { p.avisoLim = hoje; log('🎟️ Você já subiu <b>5 níveis do Passe hoje</b> (o máximo do dia). Amanhã tem mais!', 'sys'); } return; }
+    p.hoje.pts += ganho; p.pts += ganho; const depois = nivel();
     if (depois > antes) { banner(`🎟️ PASSE NÍVEL ${depois}`); Audio8.sfx('level'); log(`🎟️ <b>Passe Mensal: nível ${depois}!</b> Pegue o prêmio no 💎 Loja → 🎟️ Passe.${motivo ? ` <small>(${motivo})</small>` : ''}`, 'gold'); marcar(); }
   }
   // entrar no jogo todo dia dá pontos
@@ -204,7 +210,7 @@ const Loja = (() => {
   }
   function telaPasse() {
     const p = passe(), n = nivel(), sk = skinDoMes(), fim = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1), dias = Math.ceil((fim - Date.now()) / 864e5);
-    const prox = n < NIV ? `${fmt(p.pts - n * PTS_NIV)} / ${fmt(PTS_NIV)} pontos para o nível ${n + 1}` : 'nível máximo!';
+    const hj = p.hoje && p.hoje.d === new Date().toDateString() ? p.hoje.pts : 0, prox = n < NIV ? `${fmt(p.pts - n * PTS_NIV)} / ${fmt(PTS_NIV)} pontos para o nível ${n + 1} · hoje: ${Math.floor(hj / PTS_NIV)}/5 níveis` : 'nível máximo!';
     let html = `<div class="lj-faixa" style="background-image:url('${window.GAME_BASE || ''}arte/passe_faixa.webp')"><div><b>Passe Mensal</b><span>Nível <b>${n}</b>/${NIV}</span><em class="${p.prem ? 'pr' : ''}">${p.prem ? '👑 Premium ativo' : 'Grátis'}</em></div></div>${cab()}<div class="lj-barra"><i style="width:${n < NIV ? (p.pts - n * PTS_NIV) / PTS_NIV * 100 : 100}%"></i></div><small>${prox} · acaba em <b>${dias} dia${dias > 1 ? 's' : ''}</b></small><br><small>Pontos: caçar (2 por bicho, 10 alfa, 25 mini, 60 chefe) · 250 por entrar no jogo no dia · Premium ganha 25% a mais.</small>
       <div class="lj-passe">${Array.from({ length: NIV }, (_, i) => i + 1).map(i => { const g = premio(i, false), pr = premio(i, true), ok = n >= i;
         const cel = (r, k, prem) => `<div class="lj-c${prem ? ' pr' : ''}${p.pegou[k] ? ' pego' : ok && (!prem || p.prem) ? ' pode' : ''}${prem && !p.prem ? ' tranca' : ''}" data-pg="${k}" title="${r.t}">${r.ic}${p.pegou[k] ? '<em>✔</em>' : prem && !p.prem ? '<em>🔒</em>' : ''}</div>`;

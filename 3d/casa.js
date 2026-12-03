@@ -207,7 +207,7 @@ const Casa = (() => {
   const filtro = () => ABAS.find(t => t[0] === aba)[3];
   const ordem = (a, b) => { const A = ITEMS[a], B = ITEMS[b], k = I => ({ equip: 0, carta: 1, mat: 3 })[I.kind] ?? 2; return k(A) - k(B) || (B.rar || 0) - (A.rar || 0) || A.name.localeCompare(B.name); };
   const ico = id => typeof Icones !== 'undefined' ? Icones.html(id) : `<span>${it(id).ic}</span>`;
-  const preso = id => { const I = ITEMS[id]; return I && (I.preso || I.kind === 'montaria'); };    // peças presas e montaria ficam com você
+  const preso = id => { const I = ITEMS[id]; return I && I.kind === 'montaria'; };    // só a montaria fica com você (pedido do Rone: as peças presas, como as dos amigos e do Ossário, agora vão para o SEU baú; continuam sem poder ser trocadas)
   function bauWin() {
     let w = $('bauwin');
     if (!w) {
@@ -254,7 +254,7 @@ const Casa = (() => {
       <div class="bau-c"><h4>🎒 Na mochila (${mi.length})</h4><div class="igrid">${mi.map(id => cell('m', id, P.inv[id])).join('') || '<i class="empty">Nada aqui.</i>'}</div></div></div>
       <div class="idet">${det}</div>
       <div class="ibtn foot"><button data-a="guardaraba">⬇️ Guardar tudo${aba === 'tudo' ? '' : ' de ' + nomeAba}</button><button data-a="pegaraba">⬆️ Pegar tudo${aba === 'tudo' ? '' : ' de ' + nomeAba}</button><button data-a="loot">⬇️ Guardar a pilhagem</button></div>
-      <div class="bau-n">O que está no baú não cai quando você morre. Peças presas e a montaria ficam sempre com você.</div>`;
+      <div class="bau-n">O que está no baú não cai quando você morre. Só a montaria fica sempre com você.</div>`;
   }
   function bauMenu() { bsel = null; renderBau(); bauWin().classList.remove('hidden'); tampa.rotation.x = -1.1; tampa.position.set(0, 1.25, -0.35); Audio8.sfx('pick'); }
   // ---------------- reformas

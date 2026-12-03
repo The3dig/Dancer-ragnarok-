@@ -140,7 +140,7 @@ const Quests = (() => {
     delete S().act[q.id]; S().done[q.id] = (S().done[q.id] || 0) + 1;
     const r = q.rw || {}; P.zeny += r.zeny || 0;
     const got = [];
-    for (const [id, n] of Object.entries(r.items || {})) { P.inv[id] = (P.inv[id] || 0) + n; got.push(`${n}× ${ITEMS[id] ? ITEMS[id].ic + ' ' + ITEMS[id].name : id}`); }
+    for (const [id, n] of Object.entries(r.items || {})) { P.inv[id] = (P.inv[id] || 0) + n; got.push(`${n}× ${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id}`); }
     Audio8.sfx('coin'); buildHotbar();
     // XP de missão com teto (antes uma missão do Vale dava até 2 níveis): principal até 25% de um nível, secundária 15%, caça 10%
     const tetoXp = Math.round(xpNeed(P.lv) * (q.type === 'principal' ? 0.25 : q.type === 'caca' ? 0.10 : 0.15)), xpQ = r.xp ? Math.min(r.xp, tetoXp) : 0;
@@ -152,7 +152,7 @@ const Quests = (() => {
     if (nx && available(nx) && nx.giver === (q.to || q.giver)) accept(nx);
     save();
   }
-  function rewardTxt(q) { const r = q.rw || {}; return [r.xp ? r.xp + ' XP' : '', r.zeny ? r.zeny + ' cr' : '', ...Object.entries(r.items || {}).map(([id, n]) => `${n}× ${ITEMS[id] ? ITEMS[id].ic + ' ' + ITEMS[id].name : id}`)].filter(Boolean).join(' · '); }
+  function rewardTxt(q) { const r = q.rw || {}; return [r.xp ? r.xp + ' XP' : '', r.zeny ? r.zeny + ' cr' : '', ...Object.entries(r.items || {}).map(([id, n]) => `${n}× ${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id}`)].filter(Boolean).join(' · '); }
   function questCard(q) { return `<b style="color:${colorOf(q)}">${TYPE[q.type].dot} ${q.title}</b> <small>(${TYPE[q.type].n})</small><br>${q.txt}<br>${q.steps.map((st, i) => '▫️ ' + stepTxt(st, i, q)).join('<br>')}<br><small>Recompensa: ${rewardTxt(q)}</small>`; }
 
   // conversa: entrega e oferece missões; "Outros assuntos" volta ao diálogo normal do NPC
@@ -424,7 +424,7 @@ const Quests = (() => {
     if (s.lv && P.lv < s.lv) { dialog(`🟣 ${s.name}`, `${s.msg}<br><br><small>Uma força estranha te repele. Volte no nível ${s.lv}.</small>`); return; }
     opened()[s.id] = 1;
     const r = s.rw; P.zeny += r.zeny || 0; const got = [];
-    for (const [id, n] of Object.entries(r.items || {})) { P.inv[id] = (P.inv[id] || 0) + n; got.push(`${n}× ${ITEMS[id].ic} ${ITEMS[id].name}`); }
+    for (const [id, n] of Object.entries(r.items || {})) { P.inv[id] = (P.inv[id] || 0) + n; got.push(`${n}× ${icoTxt(id)} ${ITEMS[id].name}`); }
     Audio8.sfx('level'); burst(new THREE.Vector3(s.x, groundY(s.x, s.z) + 1, s.z), 0xffe8a0, 40, 4, 1.1); buildHotbar();
     if (s.glint) s.glint.visible = false;
     banner('🟣 Tesouro encontrado!');
