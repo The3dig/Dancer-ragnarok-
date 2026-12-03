@@ -24,6 +24,7 @@ const ARTE_ICONES = [
   'oss_lyra_arma', 'oss_lyra_capacete', 'oss_lyra_armadura', 'oss_lyra_luvas', 'oss_lyra_botas', 'oss_lyra_anel_s', 'oss_lyra_anel_c', 'oss_lyra_colar', 'oss_seraphyne_arma', 'oss_seraphyne_capacete', 'oss_seraphyne_armadura', 'oss_seraphyne_luvas', 'oss_seraphyne_botas', 'oss_seraphyne_anel_s', 'oss_seraphyne_anel_c', 'oss_seraphyne_colar',   // folha 16_ossario_lyra_seraphyne
   'oss_erya_arma', 'oss_erya_capacete', 'oss_erya_armadura', 'oss_erya_luvas', 'oss_erya_botas', 'oss_erya_anel_s', 'oss_erya_anel_c', 'oss_erya_colar', 'oss_mae_arma', 'oss_mae_capacete', 'oss_mae_armadura', 'oss_mae_luvas', 'oss_mae_botas', 'oss_mae_anel_s', 'oss_mae_anel_c', 'oss_mae_colar',   // folha 17_ossario_erya_mae
   'tri_vermelho', 'tri_verde', 'tri_amarelo', 'tri_vermelho_pilha', 'tri_verde_pilha', 'tri_amarelo_pilha',   // folha 18_triangulos
+  'sk_marca', 'sk_quintaMarca', 'sk_escolhaLivre', 'sk_possibilidades', 'sk_antesDeTudo', 'sk_todasEscolhas', 'sk_milEspiritos', 'sk_destinoQuebrado', 'sk_escolhaFinal', 'sk_escolhaEterna', 'sk_quintaDanca', 'sk_flechaDoCiclo', 'sk_marcaLivre', 'sk_ataque', 'sk_esquiva', 'sk_pulo',   // folha sk_erya
   // </ids>
 ];
 function aplicarArteIcones() {
@@ -35,3 +36,14 @@ aplicarArteIcones(); setTimeout(aplicarArteIcones, 0); addEventListener('load', 
 
 // ícone do item no meio de um texto (missões, prêmios, avisos): o desenho pintado se tiver, senão o emoji
 function icoTxt(id) { const I = typeof ITEMS !== 'undefined' && ITEMS[id]; if (!I) return '•'; return I.img ? `<img class="ico-in" src="${I.img}" alt="">` : (I.ic || '•'); }
+
+// ícone pintado da habilidade (folhas sk_<herói> do Gemini): o desenho se tiver, senão o emoji de sempre
+const _ARTE_SET = new Set(ARTE_ICONES);
+function skIco(s) { return s && _ARTE_SET.has('sk_' + s.id) ? `<img class="ico-sk" src="${window.GAME_BASE || ''}arte/icones/sk_${s.id}.webp" alt="">` : (s && s.icon) || '•'; }
+// botões de toque (ataque, esquiva, pulo) com a arte pintada
+function _botoesArte() {
+  for (const [id, a] of [['t-atk', 'sk_ataque'], ['t-dash', 'sk_esquiva'], ['t-jump', 'sk_pulo']]) {
+    const b = document.getElementById(id); if (b && _ARTE_SET.has(a) && !b.querySelector('img')) b.innerHTML = `<img class="ico-bt" src="${window.GAME_BASE || ''}arte/icones/${a}.webp" alt="">`;
+  }
+}
+addEventListener('load', _botoesArte); setTimeout(_botoesArte, 0);
