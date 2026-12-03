@@ -300,7 +300,7 @@ const Desafios = (() => {
     const F = P.dsfFoco; if (!F) return ''; const d = TODOS.find(q => q.id === F.id); if (!d || S().feito[d.id]) return '';
     const L = linhas(d), ok = L.every(l => l.tem >= l.n);
     return `<div class="qi focus" data-dsf="${d.id}"><b style="color:#ffcf40">🎯 ${d.t}</b> <small>(${d.mestre})</small><br>` + (ok ? '🏆 <b>Pronto!</b> Toque para receber o prêmio' :
-      L.map(l => l.tem >= l.n ? `✅ <s>${l.txt.replace(/^\S+ /, '')}</s>` : `${l.txt.replace(/^\S+ /, '')} <b>${l.tem}/${l.n}</b> <small>· faltam ${(l.n - l.tem).toLocaleString('pt-BR')}</small>`).join('<br>')) + `</div>`;
+      L.map(l => l.tem >= l.n ? `✅ <s>${l.txt.replace(/^(?!<)\S+ /, '')}</s>` : `${l.txt.replace(/^(?!<)\S+ /, '')} <b>${l.tem}/${l.n}</b> <small>· faltam ${(l.n - l.tem).toLocaleString('pt-BR')}</small>`).join('<br>')) + `</div>`;
   }
   function abrirFoco() { const F = P.dsfFoco; if (!F) return; const d = TODOS.find(q => q.id === F.id); if (!d) return; const id = Object.keys(MESTRES).find(k => MESTRES[k].lista.some(q => q.id === d.id)); const a = AMIGOS.find(x => x[0] === id); Audio8.sfx('click'); ver({ dsf: id, remoto: true, npcNome: a ? a[1] : MESTRES[id].nome }, d); }
   // ---------------- 🤝 Amigos: as grandes aventuras dos amigos (cada um dá uma peça da Irmandade Eterna)
