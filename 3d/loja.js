@@ -26,6 +26,8 @@ const Loja = (() => {
   // AMIGOSFH = os Diamantes certinhos para comprar o Passe Premium do mês
   const PASSE_DIAM = 400;
   const CODIGOS = { AMIGOSFH: { diam: PASSE_DIAM, t: `${PASSE_DIAM} 💎 de presente: dá para ativar o Passe Premium` },
+    // 🔨 devolução dos refinos perdidos pelo bug da sacola (03/12): todas as peças equipadas ficam +10 (as acima de +10 continuam). Só para quem perdeu.
+    REFINO10: { refino: 10, nomes: ['lady ingrid', 'ludivicki'], t: 'todas as peças equipadas agora estão no mínimo +10' },
     FHOFFLINE: { diam: 600, t: '600 💎 de presente: dá para liberar a 🌙 Caça offline (300 💎) e comprar skin' } };   // pedido do Rone: mais 600 para o offline e a skin (no lançamento tem wipe)
   const S = () => (P.loja = P.loja || { diam: 0, skins: {}, usa: null, codigos: {}, passe: { mes: '', pts: 0, prem: false, pegou: {}, dia: '' }, compras: [] });
   const mesAtual = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
@@ -247,6 +249,10 @@ const Loja = (() => {
     const c = txt.trim().toUpperCase().replace(/\s+/g, ''), C = CODIGOS[c], s = S(); s.codigos = s.codigos || {};
     if (!C) { log('🎁 Esse código não existe.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
     if (s.codigos[c]) { log('🎁 Você já usou esse código neste personagem.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
+    if (C.nomes && !C.nomes.includes(String(P.name || '').trim().toLowerCase())) { log('🎁 Esse código não é para este personagem.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
+    if (C.refino) { const eq = Object.values(P.equip || {}).filter(Boolean); if (!eq.length) { log('🔨 Equipe as peças que quer refinar antes de usar o código.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
+      P.refine = P.refine || {}; for (const id of eq) P.refine[id] = Math.max(P.refine[id] || 0, C.refino);
+      s.codigos[c] = Date.now(); salvar(); celebrar('Refinos devolvidos', `+${C.refino}`, '🔨 em tudo', `${eq.length} peças equipadas · desculpa pelo bug!`); log(`🔨 <b>Código aceito!</b> ${C.t}.`, 'gold'); if (typeof buildHotbar === 'function') buildHotbar(); abrir(); return; }
     s.codigos[c] = Date.now(); if (C.diam) s.diam += C.diam; salvar(); celebrar('Presente recebido', `+${fmt(C.diam)}`, '💎 Diamantes', `Código ${c} · Obrigado por jogar!`);
     log(`🎁 <b>Código aceito!</b> ${C.t}.`, 'gold'); abrir();
   }
