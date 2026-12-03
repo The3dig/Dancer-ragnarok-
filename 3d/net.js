@@ -121,7 +121,7 @@ const Net = (() => {
     const el = $('online'); if (!el) return;
     if (!room) { el.textContent = '👤 Solo'; el.title = 'Jogando sozinho'; return; }
     if (room.servidor && !room.aberta) { el.textContent = '🌐 Conectando…'; el.title = 'Ligando ao servidor do Reino'; return; }
-    el.textContent = `👥 ${Math.max(1, remotes.size + 1)} online`;
+    el.textContent = `👥 ${Math.max(1, remotes.size + 1) + (typeof Bots !== 'undefined' ? Bots.n : 0)} online`;   /* + jogadores simulados (bots.js, período de testes) */
   }
 
   // ---------------- sem conexão: pausa o jogo com um aviso
