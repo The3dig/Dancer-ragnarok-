@@ -98,6 +98,7 @@ const Catacumba = (() => {
     if (A.lim) { const d = Math.hypot(x - A.x, z - A.z); if (d > A.r - 1 - r) return true; const lx = Math.abs(x - A.x), lz = z - A.z;
       if (Math.abs(x - A.x - ENT.x) < 6.2 && lz - ENT.z < -9.5 && lz - ENT.z > -16) return true;   /* pilares e portal atrás do tanque */
       if (Math.abs(x - A.x - ENT.x) < 4 * ESC + r && Math.abs(lz - ENT.z) < 3.2 * ESC + r) return true;   /* pedido do Rone: a pedra do tanque é sólida (só se desce falando com o Guardião) */
+      for (const e of EXTRAS) if (e.bloq(x - A.x, lz, r)) return true;
       return false; }
     const lx = x - x0(A), lz = z - z0(A), L = LAB[A.andar], lim = 2 * MEIO;
     if (lx < T / 2 + r || lz < T / 2 + r || lx > lim - T / 2 - r || lz > lim - T / 2 - r) return true;
@@ -912,6 +913,7 @@ const Catacumba = (() => {
   }
   function M_ferro() { return materiais().ferro; }
   let limG = null, limEnt = null, limArmado = true, limVoltaArm = true;
+  const EXTRAS = [];   /* outras masmorras montadas no Limiar (central.js): { montar(g), update(dt, lx, lz), bloq(lx, lz, r) } */
   function limiarMontar() {
     if (limG) return; limG = new THREE.Group(); limG.position.set(LIM.x, 0, LIM.z); scene.add(limG);
     const topo = new THREE.Mesh(new THREE.CircleGeometry(LIM.r, 96).rotateX(-Math.PI / 2), txMat('pedra_necropole.jpg', [30, 30])); topo.position.y = 0.01; limG.add(topo);
@@ -929,14 +931,15 @@ const Catacumba = (() => {
     const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.font = 'bold 54px Cinzel, Georgia, serif'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#000'; x.strokeText('Limiar do Ossário', 256, 60); x.fillStyle = '#d8c8ff'; x.fillText('Limiar do Ossário', 256, 60);
     x.font = 'bold 30px Nunito, sans-serif'; x.strokeText('☀️ voltar à cidade (portal ao sul)', 256, 108); x.fillStyle = '#ffe9a0'; x.fillText('☀️ voltar à cidade (portal ao sul)', 256, 108);
     const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); pl.scale.set(14, 3.5, 1); pl.position.set(ENT.x, 34, ENT.z - 6); limG.add(pl);
+    for (const e of EXTRAS) e.montar(limG);
   }
-  function irLimiar() {
+  function irLimiar(via) {
     if (typeof fecharJanelas === 'function') fecharJanelas(null); if (typeof closeDialog === 'function') closeDialog();
     limiarMontar(); limG.visible = true; P.x = LIM.x; P.z = LIM.z + LIM.r - 26; P.y = 0; P.vy = 0; P.face = Math.PI; camS.x = P.x; camS.z = P.z; camS.y = 0; camS.yaw = 0; camS.pitch = 0.32; camS.dist = 12;
     limArmado = false; limVoltaArm = false; if (typeof blackout === 'function') blackout(); Audio8.sfx('warp');
     P.qGo = { x: LIM.x + ENT.x, z: LIM.z + ENT.z + 12, name: 'a entrada do Ossário' };   // a seta mostra o caminho na ilha grande
     if (typeof autoStop === 'function') autoStop('');
-    log('🌀 O Mórbio ergue a lanterna verde e o chão some. Você está no <b>Limiar do Ossário</b>, uma ilha de pedra perdida no <b>Vazio</b>. Fale com o <b>Guardião do Limiar</b>, na beira da grande entrada, para descer às Catacumbas.', 'gold');
+    if (via !== 'central') log('🌀 O Mórbio ergue a lanterna verde e o chão some. Você está no <b>Limiar do Ossário</b>, uma ilha de pedra perdida no <b>Vazio</b>. Fale com o <b>Guardião do Limiar</b>, na beira da grande entrada, para descer às Catacumbas.', 'gold');
   }
   function limiarUpdate(dt) {
     limiarMontar(); limG.visible = true;
@@ -946,7 +949,8 @@ const Catacumba = (() => {
     const lx = P.x - LIM.x, lz = P.z - LIM.z, naAgua = Math.abs(lx - ENT.x) < (4 - 0.7) * ESC - 0.6 && Math.abs(lz - ENT.z) < (3.2 - 0.7) * ESC - 0.6;
     if (Math.abs(lx - ENT.x) < 4 * ESC && Math.abs(lz - ENT.z) < 3.2 * ESC && !P.dead && !dialogOpen) margem();   /* caiu dentro do tanque (antes era só andar): volta para a margem */
     guardiaoLim();
-    const dv = Math.hypot(lx, lz - (LIM.r - 6)); if (dv > 5) limVoltaArm = true; else if (limVoltaArm && dv < 2.4) { limVoltaArm = false; limG.visible = false; sair(); }
+    for (const e of EXTRAS) e.update(dt, lx, lz);
+    const dv = Math.hypot(lx, lz - (LIM.r - 6)); if (dv > 5) limVoltaArm = true; else if (limVoltaArm && dv < 2.4) { limVoltaArm = false; limG.visible = false; const vt = P.voltaLim; P.voltaLim = null; if (vt) { P.x = vt.x; P.z = vt.z; P.y = groundY(P.x, P.z); P.vy = 0; camS.x = P.x; camS.z = P.z; camS.y = P.y; Audio8.sfx('warp'); log('☀️ Você voltou para a cidade.', 'sys'); } else sair(); }   /* quem veio pela Central volta para onde estava */
   }
   // 🗿 Guardião do Limiar (criado pelo jogo, não é do livro): fica na beira da água e pergunta se quer descer
   let gLim = null;
@@ -1079,5 +1083,5 @@ const Catacumba = (() => {
   function camFora(x, z, y) { const A = andarEm(x, z); if (A && A.lim) return false; return !!(A && (y > H - 0.8 || bloqueia(A, x, z, 0.35))); }
   const api = { update, minimap, criarRemoto, pres: () => null, get saida() { return npc ? { x: npc.x + 2.5, z: npc.z + 2.5 } : { x: VIL.x, z: VIL.z + 10 }; }, sair };
   MASMORRAS.cata = api;
-  return { irLimiar, LIM, _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, perguntaLim, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };
+  return { EXTRAS, irLimiar, LIM, _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, perguntaLim, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };
 })();

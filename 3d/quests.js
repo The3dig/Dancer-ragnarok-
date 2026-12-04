@@ -192,6 +192,7 @@ const Quests = (() => {
           P.zeny -= 50; const b = BOARDS[c]; P.x = b.x + 2.5; P.z = b.z + 2.5; P.y = groundY(P.x, P.z); P.vy = 0;
           Audio8.sfx('buff'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x80c0ff, 30, 4, 0.9); log(`🧭 Você viajou para <b>${CITY_N[c]}</b>.`, 'sys'); } }
       : { label: `🔒 ${CITY_N[c]} — fale com o Guia de lá uma vez`, fn: () => { travel(from); return true; } });
+    if (typeof Central !== 'undefined' && Central) opts.unshift({ label: '🌀 Central das Masmorras (Limiar) — grátis', fn: () => { closeDialog(); Central.ir(); } });   /* Templo, Cripta, Arena e Catacumbas num lugar só (04/12) */
     opts.push({ label: 'Fechar' });
     dialog('🧭 Viagem rápida', 'Leva você até outra cidade que você já visitou. <small>(Cidade nova: fale com o Guia de Viagem de lá uma vez.)</small>', opts);
   }

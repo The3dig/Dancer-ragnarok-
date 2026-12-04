@@ -389,6 +389,33 @@ function mesh(geo, mat, x = 0, y = 0, z = 0, parent = null, shadow = true) {
 // materiais compartilhados (mesma textura e cor = mesmo material): permite juntar peças de várias casas
 const MATC = {};
 const PMc = (n, rep, c = 0xffffff, o) => { const k = n + rep + (c.isColor ? c.getHex() : c) + JSON.stringify(o || {}); return MATC[k] || (MATC[k] = PM(n, rep, c, o)); };
+// pedra velha (padrão de toda construção de pedra, 04/12): blocos com tamanho real em qualquer face (textura pelo
+// espaço do mundo), cada bloco num tom, sujeira escorrida, base encardida e verde de umidade perto do chão.
+// base = altura do chão da construção; tocha = 1 acende uma luz quente de baixo para cima (fachadas na sombra).
+const PEDRAV = {};
+function pedraVelha(cor, base = 0, tocha = 0) {
+  const k = cor + ':' + base.toFixed(2) + ':' + tocha; if (PEDRAV[k]) return PEDRAV[k];
+  const m = new THREE.MeshLambertMaterial({ map: photo('pedra.jpg', [1, 1]), color: cor });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.tRuido = { value: DETAIL }; sh.uniforms.uBase = { value: base }; sh.uniforms.uTocha = { value: tocha };
+    sh.vertexShader = 'varying vec3 vPM; varying vec3 vNM;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vPM = (modelMatrix * vec4(transformed, 1.0)).xyz; vNM = normalize(mat3(modelMatrix) * objectNormal);');
+    sh.fragmentShader = 'uniform sampler2D tRuido; uniform float uBase; uniform float uTocha; varying vec3 vPM; varying vec3 vNM;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
+      vec3 an = abs(vNM); vec2 pu = an.y > 0.6 ? vPM.xz : (an.x > an.z ? vPM.zy : vPM.xy);
+      diffuseColor *= texture2D(map, pu * vec2(0.42, 0.55));
+      vec2 bl = floor(pu * vec2(0.85, 1.6));
+      float tom = fract(sin(dot(bl, vec2(12.9898, 78.233))) * 43758.5453);
+      float hz = vPM.y - uBase;
+      float esc = texture2D(tRuido, vec2(pu.x * 0.09, hz * 0.012)).r;
+      float manch = texture2D(tRuido, pu * 0.05).r;
+      diffuseColor.rgb *= 0.88 + 0.2 * tom;
+      diffuseColor.rgb *= mix(1.0, 0.7, smoothstep(0.5, 0.78, esc) * smoothstep(1.5, 9.0, hz));
+      diffuseColor.rgb *= mix(0.68, 1.0, smoothstep(0.0, 2.6, hz));
+      totalEmissiveRadiance += uTocha * diffuseColor.rgb * vec3(1.0, 0.82, 0.62) * mix(0.75, 0.22, smoothstep(0.0, 15.0, hz)) * (0.7 + 0.6 * tom);
+      diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.84, 0.58), smoothstep(0.55, 0.8, manch) * (1.0 - smoothstep(0.0, 3.5, hz)));
+      diffuseColor.rgb *= 0.92 + 0.16 * manch;`);
+  };
+  return (PEDRAV[k] = m);
+}
 const FLORES = [0xff6a8a, 0xffd040, 0xc070ff, 0xff8a40].map(c => new THREE.MeshLambertMaterial({ color: c }));
 const VIDRO = new THREE.MeshBasicMaterial({ color: 0xffd890, toneMapped: false });
 function fundir(grupo) {
@@ -1099,21 +1126,57 @@ function house(x, z, rot, w, d, roofC, style) {
 // chafariz de pedra torneada: bacia com borda arredondada, pé esculpido e taça de onde a água cai
 /* o chafariz fica na altura do chão mais alto embaixo dele: antes ficava no 0 e o chão da praça (um pouco mais alto)
    atravessava a água, aparecendo em quadrados dentro da bacia ("água quadrada", Rone 04/12) */
-const FONTE_Y = (() => { let m = -9; for (let r = 0; r <= 3.6; r += 0.6) for (let a = 0; a < TAU; a += 0.4) m = Math.max(m, height(VIL.x + Math.cos(a) * r, VIL.z + Math.sin(a) * r)); return m; })();
+const FONTE_Y = (() => { let m = -9; for (let r = 0; r <= 7.4; r += 0.6) for (let a = 0; a < TAU; a += 0.3) m = Math.max(m, height(VIL.x + Math.cos(a) * r, VIL.z + Math.sin(a) * r)); return m; })();
 const fountain = new THREE.Group(); fountain.position.set(VIL.x, FONTE_Y, VIL.z); scene.add(fountain);
-const V2 = (a, b) => new THREE.Vector2(a, b), pedraF = PM('pedra.jpg', [6, 1], 0xd0c8b8);
-const bacia = new THREE.Mesh(new THREE.LatheGeometry([V2(0, -1.2), V2(3.4, -1.2), V2(3.45, 0.1), V2(3.5, 0.55), V2(3.38, 0.72), V2(3.2, 0.78), V2(3.0, 0.7), V2(2.95, 0.4), V2(0, 0.4)], 40), pedraF); bacia.castShadow = true; bacia.receiveShadow = true; fountain.add(bacia);
-mesh(new THREE.CylinderGeometry(2.95, 2.95, 0.05, 32), waterMat, 0, 0.62, 0, fountain, false);
-const pe = new THREE.Mesh(new THREE.LatheGeometry([V2(0, 0.4), V2(0.75, 0.4), V2(0.7, 0.6), V2(0.45, 0.8), V2(0.38, 1.4), V2(0.32, 1.9), V2(0.42, 2.1), V2(0.3, 2.25), V2(0, 2.25)], 24), pedraF); pe.castShadow = true; fountain.add(pe);
-const taca = new THREE.Mesh(new THREE.LatheGeometry([V2(0, 2.2), V2(0.3, 2.25), V2(1.1, 2.45), V2(1.35, 2.7), V2(1.3, 2.8), V2(1.15, 2.72), V2(0, 2.6)], 32), pedraF); taca.castShadow = true; fountain.add(taca);
-mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.04, 24), waterMat, 0, 2.7, 0, fountain, false);
-const ponta = new THREE.Mesh(new THREE.LatheGeometry([V2(0, 2.6), V2(0.16, 2.6), V2(0.12, 3.1), V2(0.2, 3.25), V2(0, 3.5)], 16), pedraF); fountain.add(ponta);
-// cortina de água caindo da taça para a bacia
-const AGUA_T = (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 64; const g = c.getContext('2d'); for (let i = 0; i < 24; i++) { const x = (i * 37) % 64, a = 0.15 + ((i * 13) % 10) / 25; g.fillStyle = `rgba(220,240,255,${a})`; g.fillRect(x, 0, 1 + (i % 2), 64); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(6, 1); return t; })();
-const cortina = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 2.1, 32, 1, true), new THREE.MeshBasicMaterial({ map: AGUA_T, color: 0xbfe6ff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-cortina.onBeforeRender = () => { AGUA_T.offset.y = -time * 1.5; };   // fios de água descendo
-cortina.position.y = 1.65; fountain.add(cortina);
-addOb(VIL.x, VIL.z, 3.4); decor(fountain);
+/* chafariz grande refeito em 04/12 (Rone: "faz ele no 3D bem grande e bonito"): bacia octogonal de pedra velha com
+   degraus e pilaretes, coluna com duas taças, quatro bicas jorrando em arco e véus de água caindo das taças */
+const V2 = (a, b) => new THREE.Vector2(a, b), pedraF = pedraVelha(0xd8d0c2, FONTE_Y), pedraFE = pedraVelha(0xa89f90, FONTE_Y);
+const ouroF = new THREE.MeshPhongMaterial({ color: 0xc89a3a, specular: 0xffe0a0, shininess: 60 });
+const FR = 6.0;   /* raio da bacia */
+{ const oct = (geo) => { geo.rotateY(Math.PI / 8); return geo; };
+  for (const [r, h, yy] of [[FR + 1.3, 1.22, -0.39], [FR + 0.8, 0.22, 0.33]]) mesh(oct(new THREE.CylinderGeometry(r, r + 0.05, h, 8)), pedraFE, 0, yy, 0, fountain, false);
+  const bac = new THREE.Mesh(oct(new THREE.LatheGeometry([V2(0, -1.0), V2(FR, -1.0), V2(FR, 0.95), V2(FR + 0.22, 1.05), V2(FR + 0.25, 1.28), V2(FR - 0.05, 1.36), V2(FR - 0.55, 1.36), V2(FR - 0.6, 1.25), V2(FR - 0.6, 0.45), V2(0, 0.45)], 8)), pedraF);
+  bac.castShadow = bac.receiveShadow = true; fountain.add(bac);
+  /* painéis em relevo nas 8 faces e pilaretes nos cantos */
+  const apot = FR * Math.cos(Math.PI / 8);
+  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, ac = a + Math.PI / 8;
+    const p = mesh(new THREE.BoxGeometry(FR * 0.62, 0.55, 0.08), pedraFE, Math.sin(a) * (apot + 0.03), 0.62, Math.cos(a) * (apot + 0.03), fountain, false); p.rotation.y = a;
+    mesh(new THREE.CylinderGeometry(0.26, 0.3, 1.75, 8), pedraF, Math.sin(ac) * (FR + 0.05), 0.9, Math.cos(ac) * (FR + 0.05), fountain);
+    mesh(new THREE.SphereGeometry(0.27, 10, 8), pedraF, Math.sin(ac) * (FR + 0.05), 1.92, Math.cos(ac) * (FR + 0.05), fountain); }
+  mesh(oct(new THREE.CircleGeometry(FR - 0.58, 8)).rotateX(-Math.PI / 2), waterMat, 0, 1.08, 0, fountain, false);
+  /* coluna, taça de baixo, coluna fina, taça de cima e a pinha dourada */
+  const tor = (pts, n = 28) => { const o = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([a, b]) => V2(a, b)), n), pedraF); o.castShadow = true; fountain.add(o); return o; };
+  tor([[0, 0.45], [1.5, 0.45], [1.5, 0.8], [1.1, 0.95], [0.8, 1.3], [0.62, 1.9], [0.58, 2.7], [0.75, 2.95], [0.6, 3.1], [0, 3.1]]);
+  tor([[0, 3.0], [0.5, 3.05], [1.6, 3.25], [2.5, 3.55], [2.75, 3.85], [2.68, 3.98], [2.45, 3.88], [0, 3.7]], 40);
+  mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.04, 40), waterMat, 0, 3.86, 0, fountain, false);
+  tor([[0, 3.8], [0.42, 3.8], [0.32, 4.3], [0.28, 5.0], [0.45, 5.2], [0.3, 5.3], [0, 5.3]]);
+  tor([[0, 5.2], [0.35, 5.25], [1.1, 5.45], [1.45, 5.7], [1.4, 5.82], [1.25, 5.75], [0, 5.6]], 32);
+  mesh(new THREE.CylinderGeometry(1.27, 1.27, 0.04, 32), waterMat, 0, 5.72, 0, fountain, false);
+  const pinha = new THREE.Mesh(new THREE.LatheGeometry([[0, 5.6], [0.25, 5.65], [0.3, 5.9], [0.22, 6.2], [0.1, 6.45], [0, 6.55]].map(([a, b]) => V2(a, b)), 14), ouroF); fountain.add(pinha);
+  /* quatro cabeças de bica na coluna (de pedra escura) */
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; const b = mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.6, 8), pedraFE, Math.sin(a) * 0.85, 2.15, Math.cos(a) * 0.85, fountain, false); b.rotation.set(Math.PI / 2, a, 0, 'YXZ'); }
+}
+/* água: textura macia de fios (sem listras duras), escorrendo */
+const AGUA_T = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d');
+  for (let i = 0; i < 70; i++) { const x = (i * 53) % 128 + (i % 3) * 0.5, w = 2 + (i % 4), a = 0.06 + ((i * 17) % 10) / 70; const gr = g.createLinearGradient(x - w, 0, x + w, 0); gr.addColorStop(0, 'rgba(230,245,255,0)'); gr.addColorStop(0.5, `rgba(230,245,255,${a})`); gr.addColorStop(1, 'rgba(230,245,255,0)'); g.fillStyle = gr; g.fillRect(x - w, 0, w * 2, 128); }
+  for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect((i * 29) % 128, (i * 71) % 128, 1, 6 + i % 8); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+const aguaM = (rep, op) => { const t = AGUA_T.clone(); t.needsUpdate = true; t.repeat.set(rep[0], rep[1]); return new THREE.MeshBasicMaterial({ map: t, color: 0xcfeaff, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); };
+const AGUAS = [];
+{ const veu = (r1, r2, h, yTop, rep) => { const m = aguaM(rep, 0.5); const o = new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, 48, 1, true), m); o.position.y = yTop - h / 2; fountain.add(o); AGUAS.push([m.map, 1.6]); };
+  veu(2.74, 2.95, 2.8, 3.92, [10, 1]); veu(1.42, 1.6, 1.85, 5.78, [6, 1]);
+  /* arcos de água das bicas até a bacia */
+  for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4, s = Math.sin(a), c = Math.cos(a);
+    const cur = new THREE.QuadraticBezierCurve3(new THREE.Vector3(s * 1.1, 2.15, c * 1.1), new THREE.Vector3(s * 3.4, 3.4, c * 3.4), new THREE.Vector3(s * 4.6, 1.1, c * 4.6));
+    const m = aguaM([1, 3], 0.7); fountain.add(new THREE.Mesh(new THREE.TubeGeometry(cur, 24, 0.09, 6, false), m)); AGUAS.push([m.map, 2.4]);
+    const esp = new THREE.Mesh(new THREE.RingGeometry(0.15, 0.55, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, depthWrite: false, toneMapped: false }));
+    esp.position.set(s * 4.6, 1.11, c * 4.6); fountain.add(esp); AGUAS.push([null, 0, esp]); }
+  /* espuma onde o véu da taça de baixo bate na água */
+  const esp = new THREE.Mesh(new THREE.RingGeometry(2.7, 3.35, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false, toneMapped: false }));
+  esp.position.y = 1.1; fountain.add(esp); AGUAS.push([null, 0, esp]);
+  fountain.children[0].onBeforeRender = () => { for (const [t, v, e] of AGUAS) { if (t) t.offset.y = time * v; else e.material.opacity = 0.3 + Math.sin(time * 6 + e.position.x) * 0.12; } };
+}
+addOb(VIL.x, VIL.z, FR + 1.1); decor(fountain);
 // Oásis de Kharum
 { const oasisG = new THREE.Group(); scene.add(oasisG);
   [[100, 48, '#6a7a80'], [118, 77, '#8a5a44'], [141, 64, '#6a7058'], [142, 42, '#9a7a4a'], [100, 68, null]]
@@ -1395,9 +1458,9 @@ function mobFromModel(type, r) {
 
 // ---------------------------------------------------------------- NPCs
 const NPCS = [
-  { id: 'master', name: 'Mestra Odete', x: VIL.x + 6, z: VIL.z + 6, look: [0x9b4dca, 0x2b2b5a, 'flower'] },
-  { id: 'healer', name: 'Irmã Celina', x: VIL.x - 6, z: VIL.z - 6, look: [0xffffff, 0xf2e6c9, 'veil'] },
-  { id: 'shop', name: 'Mercador Bento', x: VIL.x + 6, z: VIL.z - 6, look: [0x7a5a2a, 0x5a3a1a, 'cap'] },
+  { id: 'master', name: 'Mestra Odete', x: VIL.x + 7.2, z: VIL.z + 7.2, look: [0x9b4dca, 0x2b2b5a, 'flower'] },
+  { id: 'healer', name: 'Irmã Celina', x: VIL.x - 7.2, z: VIL.z - 7.2, look: [0xffffff, 0xf2e6c9, 'veil'] },
+  { id: 'shop', name: 'Mercador Bento', x: VIL.x + 7.2, z: VIL.z - 7.2, look: [0x7a5a2a, 0x5a3a1a, 'cap'] },
   { id: 'guard', name: 'Guarda Tobias', x: VIL.x + 40, z: VIL.z - 5, look: [0x6a6f7a, 0x333333, 'helm'] },
   { id: 'healer', name: 'Curandeira Samira', x: OAS.x - 4, z: OAS.z - 27, look: [0xf4f0e6, 0x1a1a1a, 'veil'] },
   { id: 'shop', name: 'Mercador Farid', x: OAS.x + 4, z: OAS.z - 21, look: [0xb5651d, 0x2a1a0a, 'turban'] },
@@ -2421,8 +2484,8 @@ function update(dt) {
   for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > WX + 20) c.position.x = -WX - 20; }
   if (Math.random() < dt * 30) { // água do chafariz
     const m = new THREE.Mesh(fxGeo.dot, new THREE.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true }));
-    m.position.set(VIL.x, FONTE_Y + 2.7, VIL.z); scene.add(m);
-    fx.push({ m, v: new THREE.Vector3(rand(-1.5, 1.5), rand(2, 3.5), rand(-1.5, 1.5)), life: 0.75, max: 0.75, kind: 'dot' });
+    m.position.set(VIL.x, FONTE_Y + 6.4, VIL.z); scene.add(m);
+    fx.push({ m, v: new THREE.Vector3(rand(-1.2, 1.2), rand(1.5, 2.8), rand(-1.2, 1.2)), life: 0.75, max: 0.75, kind: 'dot' });
   }
   if (Math.random() < dt * 2 && smokes.length) {
     const s = smokes[irand(0, smokes.length - 1)];

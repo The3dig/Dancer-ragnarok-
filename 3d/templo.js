@@ -491,24 +491,15 @@ const Templo = (() => {
   }
   function pres() { return run && run.grupo && run.grupo.host ? { id: run.grupo.id, z: 'eco', n: run.grupo.n, fim: run.t0 + 30 * 60e3, onda: run.passo, chefe: run.sala === 5, acabou: run.acabou, dif: run.dif } : null; }
 
-  // ---------------- a Estudiosa Ilka e a entrada da ruína em Solmira
-  {
-    // canto nordeste da praça, de frente para a fonte (pedido do Rone: antes ficava no meio da rua que vai para o castelo)
-    const ex = VIL.x + 12.5, ez = VIL.z - 12.5, y = groundY(ex, ez), g = new THREE.Group(); g.position.set(ex, y, ez); g.rotation.y = -Math.PI / 4; scene.add(g);
-    const pm = PM('pedra.jpg', [1, 2], new THREE.Color(0.7, 0.66, 0.6));
-    const b = (w, h, d, x, yy, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), pm); o.position.set(x, yy, z); o.castShadow = true; g.add(o); return o; };
-    b(0.9, 3.6, 0.9, -1.8, 1.8, 0); b(0.9, 3.6, 0.9, 1.8, 1.8, 0); b(4.6, 0.8, 1.0, 0, 3.9, 0);
-    const vao = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 3.2), new THREE.MeshBasicMaterial({ color: 0x0a0806 })); vao.position.set(0, 1.6, -0.05); g.add(vao);
-    const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), texto(['🏛️ TEMPLO DO ECO SELADO'], 512, 128)); pl.material.side = THREE.FrontSide; pl.position.set(0, 4.75, 0.52); g.add(pl);
-    const pl2 = pl.clone(); pl2.position.z = -0.52; pl2.rotation.y = Math.PI; g.add(pl2);   // placa dos dois lados (de trás lia espelhado)
-    addOb(ex - 1.27, ez - 1.27, 0.7); addOb(ex + 1.27, ez + 1.27, 0.7); addOb(ex, ez, 1.3);
-  }
+  // ---------------- a entrada do Templo saiu de Solmira (04/12): agora é um portal na Central das Masmorras, no Limiar
+  // (central.js). A Estudiosa Ilka continua na praça e também deixa entrar por lá.
   function npc(eu) {
     const outra = corridaDoGrupo();
     dialog('💬 Estudiosa Ilka', `${eu ? `<b>${eu}</b>! ` : ''}Debaixo de Solmira há um templo que ninguém conseguiu atravessar inteiro. Não é força que abre as portas dele: é <b>cabeça, olho e reflexo</b>. São 6 salas de armadilhas e enigmas, e um guardião no fim. Quanto mais rápido e com menos quedas, melhor o baú.<br><small>Nível 30+. Entradas esta semana: <b>${usadas()} de ${LIMITE}</b>.</small>`, [
       { label: `🏛️ Entrar sozinho · restam ${restam()} de ${LIMITE} esta semana`, fn: () => { entrar(); } },
       { label: outra ? `👥 Entrar com o seu grupo (${outra.nome} já começou)` : '👥 Entrar em grupo (2 a 6: alavancas em dupla, guardião mais forte, baú maior)', fn: () => { entrar('grupo'); } },
       { label: '🏆 Ranking do Templo', fn: () => { Ranking.mostrar('templo', () => npc(eu)); return true; } },
+      ...(typeof Central !== 'undefined' && Central ? Central.opcao() : []),
       { label: 'Até mais' }]);
   }
   const api = { update, minimap, saida: SAIDA, pres, criarRemoto, entrar, sair, corridaDoGrupo, restam, npc, bloqueia, get run() { return run; }, _salas: () => salas, _t: { tracar, preparar3, preparar4, preparar5, simbolo3D } };

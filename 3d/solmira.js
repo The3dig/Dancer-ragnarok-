@@ -296,30 +296,7 @@ const Solmira = (() => {
     /* pedra velha (04/12, Rone: "ainda está meio que desenho, acho que é a cor"): em vez de cor lisa com luz própria,
        os blocos têm tamanho real em qualquer face (textura pelo espaço do mundo), cada bloco num tom, sujeira
        escorrida de cima, base encardida e um pouco de verde de umidade perto do chão. A luz própria ficou bem fraca. */
-    const pedraVelha = (cor, luz) => {
-      const m = new THREE.MeshLambertMaterial({ map: photo('pedra.jpg', [1, 1]), color: cor, emissive: luz });
-      m.onBeforeCompile = sh => {
-        sh.uniforms.tRuido = { value: DETAIL }; sh.uniforms.uBase = { value: y };
-        sh.vertexShader = 'varying vec3 vPM; varying vec3 vNM;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vPM = (modelMatrix * vec4(transformed, 1.0)).xyz; vNM = normalize(mat3(modelMatrix) * objectNormal);');
-        sh.fragmentShader = 'uniform sampler2D tRuido; uniform float uBase; varying vec3 vPM; varying vec3 vNM;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
-          vec3 an = abs(vNM); vec2 pu = an.y > 0.6 ? vPM.xz : (an.x > an.z ? vPM.zy : vPM.xy);
-          vec4 sampledDiffuseColor = texture2D(map, pu * vec2(0.42, 0.55));
-          diffuseColor *= sampledDiffuseColor;
-          vec2 bl = floor(pu * vec2(0.85, 1.6));
-          float tom = fract(sin(dot(bl, vec2(12.9898, 78.233))) * 43758.5453);
-          float hz = vPM.y - uBase;
-          float esc = texture2D(tRuido, vec2(pu.x * 0.09, hz * 0.012)).r;
-          float manch = texture2D(tRuido, pu * 0.05).r;
-          diffuseColor.rgb *= 0.88 + 0.2 * tom;
-          diffuseColor.rgb *= mix(1.0, 0.7, smoothstep(0.5, 0.78, esc) * smoothstep(1.5, 9.0, hz));
-          diffuseColor.rgb *= mix(0.68, 1.0, smoothstep(0.0, 2.6, hz));
-          totalEmissiveRadiance = diffuseColor.rgb * vec3(1.0, 0.82, 0.62) * mix(0.75, 0.22, smoothstep(0.0, 15.0, hz)) * (0.7 + 0.6 * tom);   /* luz quente de tochas vindo de baixo */
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.72, 0.84, 0.58), smoothstep(0.55, 0.8, manch) * (1.0 - smoothstep(0.0, 3.5, hz)));
-          diffuseColor.rgb *= 0.92 + 0.16 * manch;`);
-      };
-      return m;
-    };
-    const pedraC = pedraVelha(0xd6cfc2, 0), pedraV = pedraVelha(0xc2b9aa, 0), pedraEsc = pedraVelha(0x9a9285, 0);
+    const pedraC = pedraVelha(0xd6cfc2, y, 1), pedraV = pedraVelha(0xc2b9aa, y, 1), pedraEsc = pedraVelha(0x9a9285, y, 1);
     const musgo = new THREE.MeshLambertMaterial({ color: 0x5a6a44 }), telhado = PMc('telha.jpg', [3, 2], 0x5a6070), fresta = new THREE.MeshBasicMaterial({ color: 0x2a241e });
     const vidroG = new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/torre/vitral_vidro.webp', t => { t.encoding = THREE.sRGBEncoding; }), toneMapped: false });
     const arco = (w, h) => { const s = new THREE.Shape(), r = w / 2, hb = h - w * 0.75; s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, hb); s.quadraticCurveTo(r, h - w * 0.2, 0, h); s.quadraticCurveTo(-r, h - w * 0.2, -r, hb); s.closePath(); return s; };
