@@ -284,6 +284,10 @@ const Minas = criarMasmorra({
       }
       cristais.push(veio);
     }
+    // quartzos pintados (Gemini) brotando no pé da parede, transparente e rosa, só enfeite (o minério continua laranja/azul)
+    { const qm = ['cristal_quartzo', 'cristal_quartzo_rosa'].map(n => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/' + n + '.webp'); t.encoding = THREE.sRGBEncoding; return new THREE.SpriteMaterial({ map: t, alphaTest: 0.4 }); });
+      for (let v = 0; v < 9; v++) { const a = v / 9 * TAU + 0.55; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.45) continue;
+        const r = raioP(a, 0.3) - 0.9, s = 1.9 + (v % 3) * 0.5, sp = new THREE.Sprite(qm[v % 2]); sp.center.set(0.5, 0.06); sp.scale.set(s, s * 1.15, 1); sp.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); g.add(sp); } }
     // carrinho de mina cheio de minério nos trilhos (no lugar do caixote de antes)
     const cz = -R + 6, carro = new THREE.Group(); carro.position.set(0, 0, cz); g.add(carro);
     const caixa = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.78, 0.85, 4, 1, true), new THREE.MeshPhongMaterial({ color: 0x5a3e2a, side: THREE.DoubleSide, flatShading: true }));

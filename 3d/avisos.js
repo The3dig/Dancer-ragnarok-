@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n269', data: '04/12', t: '⛏️ Mina e feiras com cara nova', d: 'A Mina da Forja ganhou quartzos transparentes e rosa brotando do chão, e as barracas de feira agora têm a cor de cada cidade: Kharum em ocre, Cidadela em azul-escuro, Praia em azul-mar e Acampamento em verde-musgo.' },
     { id: 'n268', data: '04/12', t: '🏕️ Tendas no deserto', d: 'A <b>Cidadela do Cisma</b> e o <b>Oásis de Kharum</b> ganharam tendas de caravana e barracas de frutas pintadas na beira da praça.' },
     { id: 'n267', data: '04/12', t: '🧺 Barracas da feira pintadas', d: 'As barracas das feiras ganharam um <b>fundo pintado</b> atrás do vendedor: prateleiras de poções, cestos de frutas ou tecidos e armas, cada barraca de um jeito. A tenda do Mercador Raro também mostra os tapetes e baús lá dentro.' },
     { id: 'n266', data: '04/12', t: '🏜️ Cidadela do deserto', d: 'Os NPCs ganharam <b>ícones pintados</b> em cima da cabeça (o Guia de Viagem agora tem um mapa). A <b>Cidadela do Cisma</b> virou cidade do deserto: casas de barro gastas pelo vento, janelas tapadas com tábuas, cristais de ametista e quartzo fumê. E o <b>Mercador Raro</b> chega agora com uma tenda de caravana listrada.' },

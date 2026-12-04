@@ -39,11 +39,13 @@ const Cidades = (() => {
         const n = Math.floor(d / 1.1);
         for (let k = 1; k < n; k++) { const t = k / n, f = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.45), fm); f.position.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * 0.7, a.z + (b.z - a.z) * t); f.rotation.y = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2; f.material = fm; f.userData.ph = k; g.add(f); } }
       // barracas de feira com vendedor (cidades de comércio)
+      // cada cidade com a cor de listra dela (pedido do Rone: "não quero uma cidade igual a outra")
+      const LISTRA = { kharum: '#c8862a', cidadela: '#3e4e7a', praia: '#2a8aa0', acampamento: '#4a6a3a' };
       C.vend = [];
       if (C.feira) for (let k = 0, feitas = 0; k < 24 && feitas < C.feira.length; k++) {
         const a = k / 24 * TAU + 0.7, x = C.c.x + Math.cos(a) * (C.R - 2), z = C.c.z + Math.sin(a) * (C.R - 2);
         if (!livre(x, z, 2.3) || !longeNPC(x, z, 5) || C.vend.some(v => Math.hypot(v.bx - x, v.bz - z) < 9)) continue;
-        const ry = Math.atan2(C.c.x - x, C.c.z - z), t = house(x, z, ry, 3.2, 2.4, null, 'tent'); g.attach(t);
+        const ry = Math.atan2(C.c.x - x, C.c.z - z), t = house(x, z, ry, 3.2, 2.4, LISTRA[C.z] || null, 'tent'); g.attach(t);
         const vx = x - Math.sin(ry) * 1.6, vz = z - Math.cos(ry) * 1.6;
         C.vend.push({ bx: x, bz: z, x: vx, z: vz, ry, fala: C.feira[feitas], cd: 4 + Math.random() * 10 }); feitas++;
       }

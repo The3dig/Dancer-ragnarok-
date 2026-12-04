@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **⛏️ Mina e feiras com cara nova**: A Mina da Forja ganhou quartzos transparentes e rosa brotando do chão, e as barracas de feira agora têm a cor de cada cidade: Kharum em ocre, Cidadela em azul-escuro, Praia em azul-mar e Acampamento em verde-musgo.
 - **🏕️ Tendas no deserto**: A **Cidadela do Cisma** e o **Oásis de Kharum** ganharam tendas de caravana e barracas de frutas pintadas na beira da praça.
 - **🧺 Barracas da feira pintadas**: As barracas das feiras ganharam um **fundo pintado** atrás do vendedor: prateleiras de poções, cestos de frutas ou tecidos e armas, cada barraca de um jeito. A tenda do Mercador Raro também mostra os tapetes e baús lá dentro.
 - **🏜️ Cidadela do deserto**: Os NPCs ganharam **ícones pintados** em cima da cabeça (o Guia de Viagem agora tem um mapa). A **Cidadela do Cisma** virou cidade do deserto: casas de barro gastas pelo vento, janelas tapadas com tábuas, cristais de ametista e quartzo fumê. E o **Mercador Raro** chega agora com uma tenda de caravana listrada.
