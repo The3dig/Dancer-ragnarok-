@@ -79,14 +79,31 @@ const Tower = (() => {
   brasM.userData.fixo = true;
   const cristAm = new THREE.SpriteMaterial({ map: arteT('cristal_ametista', 'cenario'), alphaTest: 0.4, color: 0xf4eef8 }), cristFu = new THREE.SpriteMaterial({ map: arteT('cristal_quartzo_fume', 'cenario'), alphaTest: 0.4, color: 0xf8f4f0 });
   const brasBrilho = new THREE.SpriteMaterial({ map: brilhoC, color: 0xff8a30, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 });
+  // cacho de cristais 3D (prismas de 6 lados com ponta saindo de uma pedra) e braseiro de pedra com fogo, no lugar dos desenhos
+  const geoCr = new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(1, 0), new THREE.Vector2(1, 0.72), new THREE.Vector2(0, 1)], 6);
+  const cAmM = new THREE.MeshPhongMaterial({ color: 0x9a6ad0, emissive: 0x2a0e4a, specular: 0xffffff, shininess: 110, flatShading: true, transparent: true, opacity: 0.94 });
+  const cFuM = new THREE.MeshPhongMaterial({ color: 0x8a7a6a, emissive: 0x1a120c, specular: 0xffffff, shininess: 120, flatShading: true, transparent: true, opacity: 0.92 });
+  const pedraCr = new THREE.MeshLambertMaterial({ color: 0x8a7a68, flatShading: true }), pedraGeo = new THREE.DodecahedronGeometry(0.7, 0);
+  function cacho3D(g, mat, esc, sem) {
+    const base = new THREE.Mesh(pedraGeo, pedraCr); base.scale.set(1.3 * esc, 0.55 * esc, 1.1 * esc); base.position.y = 0.2 * esc; g.add(base);
+    for (let k = 0; k < 7; k++) { const ang = k / 7 * TAU + sem, d = k === 0 ? 0 : 0.35 * esc, h = (k === 0 ? 1.9 : 0.9 + ((sem * 3 + k * 5) % 5) * 0.18) * esc, c = new THREE.Mesh(geoCr, mat);
+      c.scale.set((k === 0 ? 0.28 : 0.17) * esc, h, (k === 0 ? 0.28 : 0.17) * esc); c.position.set(Math.cos(ang) * d, 0.3 * esc, Math.sin(ang) * d);
+      c.rotation.set(k === 0 ? 0 : Math.sin(ang) * 0.45, ang, k === 0 ? 0 : -Math.cos(ang) * 0.45); c.castShadow = true; g.add(c); }
+  }
+  const brasPe = new THREE.MeshLambertMaterial({ color: 0x8a7e70, flatShading: true }), brasFerro = new THREE.MeshLambertMaterial({ color: 0x3a3430 }), fogoM = new THREE.MeshBasicMaterial({ color: 0xffa040 }), fogoM2 = new THREE.MeshBasicMaterial({ color: 0xffe080 });
+  function braseiro3D(g, esc) {
+    const pe = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 1.3, 8), brasPe); pe.position.y = 0.65 * esc; pe.scale.setScalar(esc); g.add(pe);
+    const tg = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.25, 0.35, 10, 1, true), brasFerro); tg.material.side = THREE.DoubleSide; tg.position.y = 1.45 * esc; tg.scale.setScalar(esc); g.add(tg);
+    for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.16 + (k === 0) * 0.08, 0.6 + (k === 0) * 0.3, 5), k ? fogoM : fogoM2); f.position.set(k ? Math.cos(k * 2.1) * 0.2 : 0, 1.75 * esc + (k === 0) * 0.1, k ? Math.sin(k * 2.1) * 0.2 : 0); f.userData.fogo = k; g.add(f); }
+  }
   const cristaisG = new THREE.Group(); scene.add(cristaisG);
   for (let i = 0; i < 14; i++) {
     const a = i / 14 * TAU, r = 25 + (i % 3) * 3, x = CIT.x + Math.cos(a) * r, z = CIT.z + Math.sin(a) * r;
     if (Math.hypot(x - TOWER.x, z - TOWER.z) < 14 || Math.abs(z) < 4) continue;
     const g = new THREE.Group(); g.position.set(x, groundY(x, z), z); cristaisG.add(g);
-    if (i % 3 === 0) { const b = new THREE.Sprite(brasM); b.center.set(0.5, 0.02); b.scale.set(2.2, 2.9, 1); g.add(b);
+    if (i % 3 === 0) { braseiro3D(g, 1);
       const gl = new THREE.Sprite(brasBrilho); gl.position.y = 2.4; gl.scale.setScalar(4.5); g.add(gl); }
-    else { const c = new THREE.Sprite(i % 3 === 1 ? cristAm : cristFu), e = 2.4 + (i % 4) * 0.35; c.center.set(0.5, 0.06); c.scale.set(e * 1.06, e, 1); g.add(c); }   // ametista e quartzo fumê pintados
+    else cacho3D(g, i % 3 === 1 ? cAmM : cFuM, 1 + (i % 4) * 0.15, i);   // ametista e quartzo fumê em 3D (os desenhos em pé pareciam "jogados ali no meio", Rone 04/12)
     addOb(x, z, 0.8);
   }
   decor(cristaisG, 30);
@@ -122,11 +139,26 @@ const Tower = (() => {
     g.strokeStyle = '#1a0e10'; g.lineWidth = 3; g.beginPath(); g.moveTo(32, 8); g.lineTo(32, 126); g.moveTo(8, 70); g.lineTo(56, 70); g.moveTo(8, 100); g.lineTo(56, 100); g.stroke();
     g.beginPath(); g.arc(32, 38, 9, 0, TAU); g.stroke(); g.lineWidth = 4; arco(); g.stroke();
   });
-  const vitM = new THREE.MeshBasicMaterial({ map: arteT('vitral'), toneMapped: false, transparent: true, alphaTest: 0.4 });   // vitral pintado (Gemini)
+  const vitM = new THREE.MeshBasicMaterial({ map: arteT('vitral_vidro'), toneMapped: false });   // só o vidro pintado (Gemini); a moldura é de pedra 3D
+  // janela em ogiva 3D: vidro com a ponta em arco, moldura de pedra saliente e peitoril (antes era o desenho inteiro colado na parede
+  // e o Rone achou que parecia figura jogada, 04/12)
+  const molduraM = new THREE.MeshLambertMaterial({ color: 0xb4a894, flatShading: true });
+  function arcoShape(w, h) { const s = new THREE.Shape(), r = w / 2, hb = h - w * 0.75; s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, hb); s.quadraticCurveTo(r, h - w * 0.2, 0, h); s.quadraticCurveTo(-r, h - w * 0.2, -r, hb); s.closePath(); return s; }
+  function janela3D(vidroM, w, h) {
+    const g = new THREE.Group();
+    const vg = new THREE.ShapeGeometry(arcoShape(w, h), 8), uv = vg.attributes.uv, ps = vg.attributes.position;
+    for (let i = 0; i < ps.count; i++) uv.setXY(i, (ps.getX(i) + w / 2) / w, ps.getY(i) / h);
+    vg.translate(0, -h / 2, 0); const v = new THREE.Mesh(vg, vidroM); v.position.z = 0.06; g.add(v);
+    const fora = arcoShape(w + 0.5, h + 0.32); fora.holes.push(new THREE.Path(arcoShape(w, h).getPoints(16).map(p => new THREE.Vector2(p.x, p.y + 0.12))));
+    const mg = new THREE.ExtrudeGeometry(fora, { depth: 0.28, bevelEnabled: false, curveSegments: 8 }); mg.translate(0, -h / 2 - 0.12, 0);
+    const m = new THREE.Mesh(mg, molduraM); m.castShadow = true; g.add(m);
+    const pt = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, 0.2, 0.5), molduraM); pt.position.set(0, -h / 2 - 0.12, 0.2); g.add(pt);
+    return g;
+  }
   for (let n = 0; n < NIV; n++) for (let k = 0; k < 4; k++) {
     const y = (n + 0.5) * ALT / NIV + (n === 0 ? 3 : 0), a = k / 4 * TAU + (n % 2) * TAU / 8 + 0.3, r = raio(y) + 0.06;
     if (n === 0 && Math.cos(a) > 0.6) continue;
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 3.25), vitM); w.position.set(Math.sin(a) * (r + 0.1), y, Math.cos(a) * (r + 0.1)); w.rotation.y = a; ext.add(w);
+    const w = janela3D(vitM, 1.35, 2.7); w.position.set(Math.sin(a) * (r + 0.02), y, Math.cos(a) * (r + 0.02)); w.rotation.y = a; ext.add(w);
   }
   // coroa de espinhos curvos no topo (como a cabeça do Kravenox)
   const espM = new THREE.MeshLambertMaterial({ color: 0x1a141e });
@@ -245,7 +277,7 @@ const Tower = (() => {
       floorM: PM('torre_piso.jpg', [9, 9], C3(d.wall, 0.95)), wallM: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.95)), wallM2: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.82)),
       colM: PM('torre_parede.jpg', [1, 3], C3(d.wall, 1.0)), trimM: PM('pedra.jpg', [3, 0.3], C3(d.wall, 0.7)), stepM: PM('torre_piso.jpg', [1, 1], C3(d.wall, 0.85)), sideStepM: PM('torre_parede.jpg', [1, 1], C3(d.wall, 0.72)), tetoM: PM('madeira.jpg', [10, 10], 0x8a6a50, { emissive: 0x9a7458, emissiveMap: photo('madeira.jpg', [10, 10]) }), vigaM: PM('madeira.jpg', [1, 4], 0x5a3e2a, { emissive: 0x6a4a34, emissiveMap: photo('madeira.jpg', [1, 4]) }), corrM: PM('torre_parede.jpg', [5, 4], C3(d.wall, 0.8)),
       sideM: PM('pedra.jpg', [8, 0.4], 0x4a4458), topM: PM('torre_piso.jpg', [11, 11], 0x8a7a80),
-      winM: new THREE.MeshBasicMaterial({ map: arteT('vitral'), transparent: true, alphaTest: 0.4, toneMapped: false, color: t === 1 || t === 3 ? 0xffd0a0 : t === 2 ? 0xa0d0ff : t === 4 ? 0xb0ff90 : t === 5 ? 0xd090ff : 0xffffff }),
+      winM: new THREE.MeshBasicMaterial({ map: arteT('vitral_vidro'), toneMapped: false, color: t === 1 || t === 3 ? 0xffd0a0 : t === 2 ? 0xa0d0ff : t === 4 ? 0xb0ff90 : t === 5 ? 0xd090ff : 0xffffff }),
       banM: new THREE.MeshLambertMaterial({ map: arteT('estandarte'), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, emissive: 0x200808 }),
       gateM: new THREE.MeshLambertMaterial({ map: arteT('portao'), transparent: true, alphaTest: 0.4, emissive: 0x1a120a }),
       crM: new THREE.MeshPhongMaterial({ color: d.crys[0], emissive: d.crys[1], shininess: 90 }), darkM: new THREE.MeshBasicMaterial({ color: 0x000000 }), spikeM: lam(0x120e16) });
@@ -378,7 +410,7 @@ const Tower = (() => {
       if (top) continue;
       const a2 = a + Math.PI / n, cx = Math.sin(a2) * (R - 0.45), cz = Math.cos(a2) * (R - 0.45);
       if (k % 2 === 0) { cols.push({ x: cx, y: (hT + 0.6 + yB) / 2, z: cz, sx: 1, sy: hT + 0.6 - yB, sz: 1 }); capit.push({ x: cx, y: hT + 0.4, z: cz, sx: 1.5, sy: 0.45, sz: 1.5 }); }
-      if (k % 3 === 0) { const w = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.8), T.winM); w.position.set(sa * (R - 0.62), 9, ca * (R - 0.62)); w.rotation.y = a + Math.PI; g.add(w); }
+      if (k % 3 === 0) { const w = janela3D(T.winM, 1.2, 2.4); w.position.set(sa * (R - 0.6), 9, ca * (R - 0.6)); w.rotation.y = a + Math.PI; g.add(w); }
       else if (k % 6 === 1) { const bn = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.05), T.banM); bn.position.set(sa * (R - 0.64), 9.2, ca * (R - 0.64)); bn.rotation.y = a + Math.PI; g.add(bn); }
       if (k % 4 === 0) {
         const tx = Math.sin(a2) * (R - 1.05), tz = Math.cos(a2) * (R - 1.05), ty = 4.2 + stairRise(f, f.x + tx, f.z + tz);
@@ -409,7 +441,7 @@ const Tower = (() => {
         if (!f.obs) addOb(f.x + x, f.z + z, 1.15);
       }
       inst(new THREE.CylinderGeometry(0.85, 1.0, 1, 12), T.colM, pil, g); inst(CAIXA, T.trimM, bases, g, false);
-      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + Math.PI / 6, rr = rin * 0.62 - 1.9, b = new THREE.Sprite(brasM); b.center.set(0.5, 0.02); b.scale.set(1.5, 2.0, 1); b.position.set(Math.sin(a) * rr, 0, Math.cos(a) * rr); g.add(b); }   // braseiros pintados no lugar dos cristais
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + Math.PI / 6, rr = rin * 0.62 - 1.9, b = new THREE.Group(); b.position.set(Math.sin(a) * rr, 0, Math.cos(a) * rr); braseiro3D(b, 0.75); g.add(b); }   // braseiros pintados no lugar dos cristais
     }
     for (let k = 0; k < (top ? 22 : 14); k++) { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILHO, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: T.ember[k % 3 ? 0 : 1] })); e.scale.setScalar(rand(0.15, 0.3)); e.userData = { a: rand(0, TAU), r: rand(2, rin - 1), y: rand(0, 8), v: rand(0.4, 1) }; g.add(e); fx.embers.push(e); }
     // escadarias laterais: a que sobe fica selada (barreira vermelha) até o andar ficar limpo

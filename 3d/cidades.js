@@ -49,31 +49,21 @@ const Cidades = (() => {
         const vx = x - Math.sin(ry) * 1.6, vz = z - Math.cos(ry) * 1.6;
         C.vend.push({ bx: x, bz: z, x: vx, z: vz, ry, fala: C.feira[feitas], cd: 4 + Math.random() * 10 }); feitas++;
       }
-      // barracas pintadas (Gemini, 04/12) na beira da praça: cada cidade com as suas, conforme o que se vende ali (pedido do Rone: "não quero uma cidade igual a outra")
-      const BARR = { kharum: ['tapetes', 'especiarias', 'ceramica', 'mista', 'tenda_pintada'], cidadela: ['armas', 'ferreiro', 'pao', 'barraca_frutas'], praia: ['peixe', 'flores', 'pao'], acampamento: ['ferreiro', 'pao', 'ceramica'],
+      // barracas 3D de verdade com o fundo pintado (Gemini, 04/12): cada cidade com as suas, conforme o que se vende ali.
+      // Antes eram os desenhos inteiros em pé na praça e o Rone achou que pareciam "desenhos jogados ali no meio": agora a
+      // pintura fica só no fundo da barraca (prateleiras com a mercadoria) e o toldo listrado tem a cor de cada uma.
+      const TIPO = { mista: '#a0453a', especiarias: '#8a2a3a', ferreiro: '#6a4a2a', peixe: '#3a5a8a', pao: '#c8702a', flores: '#d88a9a', pocoes: '#5a3a7a',
+        tapetes: '#8a2040', joias: '#2a3460', livros: '#2e5a3a', ceramica: '#b8643a', armas: '#4a4a4a', cartomante: '#3a1a3a' };
+      const BARR = { kharum: ['tapetes', 'especiarias', 'ceramica', 'mista'], cidadela: ['armas', 'ferreiro', 'pao'], praia: ['peixe', 'flores', 'pao'], acampamento: ['ferreiro', 'pao', 'ceramica'],
         clareira: ['flores', 'pocoes', 'livros'], vigilia: ['armas', 'livros', 'cartomante'], refugio: ['joias', 'pocoes', 'cartomante'], margem: ['livros', 'flores', 'joias'] }[C.z];
       if (BARR) {
-        C.gb = new THREE.Group(); scene.add(C.gb);   /* grupo próprio, ligado/desligado pela distância aqui mesmo (no grupo da cidade, nas cidades do norte ficava sempre escondido) */
-        const mats = BARR.map(n => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/' + (n.includes('_') ? n : 'barraca_' + n) + '.webp', tx => { for (const sp of C.gb.children) if (sp.isSprite && sp.material.map === tx) sp.scale.y = 4.2 * tx.image.height / tx.image.width; });   /* altura conforme o desenho */ t.encoding = THREE.sRGBEncoding; return new THREE.SpriteMaterial({ map: t, alphaTest: 0.4, color: 0xf2ece2 }); });
-        const giro = (C.c.x * 0.37 + C.c.z * 0.11) % TAU;
-        for (let k = 0, feitas = 0; k < 56 && feitas < mats.length; k++) {   /* primeiro na beira de dentro da praça; se não couber, do lado de fora */
+        C.gb = new THREE.Group(); scene.add(C.gb);   /* grupo próprio, ligado/desligado pela distância (no grupo da cidade, nas cidades do norte ficava sempre escondido) */
+        const giro = (C.c.x * 0.37 + C.c.z * 0.11) % TAU, feitasXZ = [];
+        for (let k = 0, feitas = 0; k < 56 && feitas < BARR.length; k++) {   /* primeiro na beira de dentro da praça; se não couber, do lado de fora */
           const rr = k < 28 ? C.R * 0.62 : C.R + 2.5, a = (k % 28) / 28 * TAU + giro, x = C.c.x + Math.cos(a) * rr, z = C.c.z + Math.sin(a) * rr;
-          if (!livre(x, z, 2.6) || !longeNPC(x, z, 5) || (C.vend || []).some(v => Math.hypot(v.bx - x, v.bz - z) < 6)) continue;
-          const sp = new THREE.Sprite(mats[feitas]); sp.center.set(0.5, 0.06); sp.scale.set(4.2, 4.2, 1); sp.position.set(x, groundY(x, z), z); C.gb.add(sp); addOb(x, z, 1.6); feitas++; k += 2;
-        }
-      }
-      // enfeites pintados da praça (Gemini, 04/12): poço, carroças, barris, fonte e varal, cada cidade com os seus
-      const LARG = { poco: 2.6, carroca_feno: 3.6, carroca_mercador: 3.8, barris: 2.6, fonte: 3.4, varal: 4.2 };
-      const PRACA = { kharum: ['carroca_mercador', 'barris', 'poco'], cidadela: ['carroca_feno', 'barris'], praia: ['varal', 'barris'], acampamento: ['carroca_feno', 'poco', 'varal'],
-        clareira: ['fonte', 'varal'], vigilia: ['poco', 'carroca_mercador'], refugio: ['fonte'], margem: ['fonte', 'poco'] }[C.z];
-      if (PRACA) {
-        if (!C.gb) { C.gb = new THREE.Group(); scene.add(C.gb); }
-        const giro = (C.c.x * 0.53 + C.c.z * 0.29) % TAU + 1.1;
-        for (let k = 0, feitas = 0; k < 48 && feitas < PRACA.length; k++) {
-          const n = PRACA[feitas], w = LARG[n], rr = k < 24 ? C.R * 0.42 : C.R * 0.75, a = (k % 24) / 24 * TAU + giro, x = C.c.x + Math.cos(a) * rr, z = C.c.z + Math.sin(a) * rr;
-          if (!livre(x, z, w * 0.6) || !longeNPC(x, z, 4) || (C.vend || []).some(v => Math.hypot(v.bx - x, v.bz - z) < 5) || C.gb.children.some(o => Math.hypot(o.position.x - x, o.position.z - z) < 5)) continue;
-          const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/praca_' + n + '.webp', tx => { sp.scale.y = w * tx.image.height / tx.image.width; }); t.encoding = THREE.sRGBEncoding;
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, alphaTest: 0.4, color: 0xf2ece2 })); sp.center.set(0.5, 0.05); sp.scale.set(w, w * 0.7, 1); sp.position.set(x, groundY(x, z), z); C.gb.add(sp); addOb(x, z, w * 0.4); feitas++; k += 3;
+          if (!livre(x, z, 2.6) || !longeNPC(x, z, 5) || (C.vend || []).some(v => Math.hypot(v.bx - x, v.bz - z) < 6) || feitasXZ.some(p => Math.hypot(p[0] - x, p[1] - z) < 6)) continue;
+          const n = BARR[feitas], ry = Math.atan2(C.c.x - x, C.c.z - z), t = house(x, z, ry, 3.2, 2.4, { cor: TIPO[n], fundo: n }, 'tent'); C.gb.attach(t);
+          feitasXZ.push([x, z]); feitas++; k += 2;
         }
       }
       decor(g, 25);

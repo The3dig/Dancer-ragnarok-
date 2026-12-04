@@ -242,7 +242,20 @@ const Solmira = (() => {
     addC(new THREE.BoxGeometry(1.3, 0.4, 1.3), pedraE, x, y + 0.2, z, 0, false);
     pintado(['arv_carvalho', 'arv_outono', 'arv_florida', 'arv_carvalho'][Math.abs(Math.round(x * 3 + z * 7)) % 4], x, y + 0.35, z, 4.6); addOb(x, z, 0.8); }
   function lampiao(x, z, lado) { const y = gy(x, z);
-    pintado('luz_poste', x, y, z, 3.7); addOb(x, z, 0.3); }
+    const g = new THREE.Group(); g.position.set(x, y, z); cid.add(g); lampiao3D(g); addOb(x, z, 0.3); }   /* poste 3D (o desenho em pé parecia "jogado ali", Rone 04/12) */
+  const ferroL = new THREE.MeshLambertMaterial({ color: 0x2a2624 }), vidroL = new THREE.MeshBasicMaterial({ color: 0xffd890 }), pedraL = new THREE.MeshLambertMaterial({ color: 0x8a8070, flatShading: true });
+  const brilhoL = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,220,150,0.9)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.6 }); })();
+  function lampiao3D(g) {
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.35, 8), pedraL); b.position.y = 0.17; g.add(b);
+    const haste = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 3.2, 6), ferroL); haste.position.y = 1.9; g.add(haste);
+    const braco = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.6), ferroL); braco.position.set(0, 3.35, 0.28); g.add(braco);
+    const cx = new THREE.Group(); cx.position.set(0, 3.0, 0.55); g.add(cx);
+    const vd = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.38, 6), vidroL); cx.add(vd);
+    const tp = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.2, 6), ferroL); tp.position.y = 0.29; cx.add(tp);
+    const fd = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 6), ferroL); fd.position.y = -0.21; cx.add(fd);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, gr = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.4, 0.025), ferroL); gr.position.set(Math.cos(a) * 0.155, 0, Math.sin(a) * 0.155); cx.add(gr); }
+    const gl = new THREE.Sprite(brilhoL); gl.scale.setScalar(1.6); cx.add(gl);
+  }
   for (const s of [-1, 1]) {
     chaoPedra(VIL.x - 4, VIL.x + 4, s < 0 ? -62 : 17, s < 0 ? -17 : 62);
     for (let z = 22; z <= 56; z += 8) { lampiao(VIL.x - 5, s * z, 1); lampiao(VIL.x + 5, s * z, -1); }

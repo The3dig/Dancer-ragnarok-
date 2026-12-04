@@ -284,10 +284,15 @@ const Minas = criarMasmorra({
       }
       cristais.push(veio);
     }
-    // quartzos pintados (Gemini) brotando no pé da parede, transparente e rosa, só enfeite (o minério continua laranja/azul)
-    { const qm = ['cristal_quartzo', 'cristal_quartzo_rosa'].map(n => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/' + n + '.webp'); t.encoding = THREE.sRGBEncoding; return new THREE.SpriteMaterial({ map: t, alphaTest: 0.4 }); });
+    // quartzos 3D (transparente e rosa) brotando no pé da parede, só enfeite: o minério de pegar continua laranja/azul
+    // (antes eram desenhos em pé; o Rone achou que pareciam "jogados ali no meio", 04/12)
+    { const qT = new THREE.MeshPhongMaterial({ color: 0xe8f0f8, emissive: 0x2a3440, specular: 0xffffff, shininess: 130, flatShading: true, transparent: true, opacity: 0.8 }),
+        qR = new THREE.MeshPhongMaterial({ color: 0xf0a8c8, emissive: 0x401828, specular: 0xffffff, shininess: 120, flatShading: true, transparent: true, opacity: 0.86 });
       for (let v = 0; v < 9; v++) { const a = v / 9 * TAU + 0.55; if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.45) continue;
-        const r = raioP(a, 0.3) - 0.9, s = 1.9 + (v % 3) * 0.5, sp = new THREE.Sprite(qm[v % 2]); sp.center.set(0.5, 0.06); sp.scale.set(s, s * 1.15, 1); sp.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); g.add(sp); } }
+        const r = raioP(a, 0.3) - 0.7, q = new THREE.Group(); q.position.set(Math.sin(a) * r, 0, Math.cos(a) * r); q.rotation.y = a; g.add(q);
+        const base = new THREE.Mesh(pedraG, pedraF); base.scale.set(0.9, 0.45, 0.7); q.add(base);
+        for (let k = 0; k < 6; k++) { const ang = k / 6 * TAU + v, d = k ? 0.3 : 0, h = (k ? 0.7 + ((v + k * 3) % 4) * 0.2 : 1.5) * (1 + (v % 3) * 0.2), c = new THREE.Mesh(geoCrist, v % 2 ? qR : qT);
+          c.scale.set(k ? 0.14 : 0.22, h, k ? 0.14 : 0.22); c.position.set(Math.cos(ang) * d, 0.15, Math.sin(ang) * d); c.rotation.set(k ? Math.sin(ang) * 0.5 : 0, ang, k ? -Math.cos(ang) * 0.5 : 0); q.add(c); } } }
     // carrinho de mina cheio de minério nos trilhos (no lugar do caixote de antes)
     const cz = -R + 6, carro = new THREE.Group(); carro.position.set(0, 0, cz); g.add(carro);
     const caixa = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 0.78, 0.85, 4, 1, true), new THREE.MeshPhongMaterial({ color: 0x5a3e2a, side: THREE.DoubleSide, flatShading: true }));
