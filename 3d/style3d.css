@@ -1464,3 +1464,24 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 #statwin .fc-n small .ui-ic { width: 20px; height: 20px; vertical-align: -5px; margin-right: 2px; }
 /* janela de habilidades mais para cima, com folga embaixo (pedido do Rone, 04/12: no Mac ficava descendo para fora da tela) */
 #skillwin, body.touch #skillwin { top: calc(6px + env(safe-area-inset-top)); max-height: calc(100% - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); z-index: 40; }
+/* 🗡️ painel de MVP: quem derrotou em destaque no meio da linha e os equipamentos dele (pedido do Rone 04/12) */
+.mv-k { flex: 1.2; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1px; }
+.mv-k small { font-size: 11px; opacity: .75; white-space: nowrap; }
+.mv-k b, .mv-quem { font: 800 22px 'Cinzel', Georgia, serif; color: #ffe6a8; text-shadow: 0 2px 6px rgba(0,0,0,.6); cursor: pointer; text-decoration: underline dotted rgba(255,230,168,.5); text-underline-offset: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mv-quem { font-size: 16px; }
+.mv-k b:hover, .mv-quem:hover { color: #fff; }
+.mv-l .mv-ln { flex: 1; }
+.mv-eq { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; background: rgba(8,4,16,.72); }
+.mv-eqc { width: min(560px, 94%); max-height: 92%; overflow-y: auto; padding: 12px 14px; border-radius: 16px; background: linear-gradient(#2a1838, #160c22); border: 1px solid rgba(242,200,106,.5); box-shadow: 0 10px 40px rgba(0,0,0,.6); }
+.mv-eqt { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.mv-eqt b { font: 800 22px 'Cinzel', Georgia, serif; color: #ffe6a8; }
+.mv-eqt .x { width: 38px; height: 34px; border-radius: 10px; font-size: 20px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); color: #fff; cursor: pointer; }
+.mv-eqi { margin: 4px 0 10px; opacity: .85; }
+.mv-eqg { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.mv-es { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.12); }
+.mv-es > span:last-child { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; } .mv-es small { font-size: 10px; opacity: .7; } .mv-es b { font-size: 13px; }
+.mv-es .mv-ec { opacity: .9; color: #c9b4ff; font-size: 11px; }
+.mv-ei { width: 44px; height: 44px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(0,0,0,.3); font-size: 24px; }
+.mv-ei img { width: 40px; height: 40px; }
+.mv-es.r2 { border-color: rgba(106,168,255,.6); } .mv-es.r3 { border-color: rgba(190,120,255,.7); } .mv-es.r4 { border-color: rgba(255,190,80,.8); } .mv-es.r5 { border-color: rgba(255,90,90,.85); }
+@media (max-height: 460px) { .mv-k b { font-size: 17px; } .mv-eqg { gap: 5px; } .mv-ei { width: 36px; height: 36px; } .mv-ei img { width: 32px; height: 32px; } }

@@ -276,6 +276,15 @@ export class Contas {
         return json({ ok: true, resta: resta(o.usado), agora });
       }
       if (p[0] === "guilda") return this.guilda(req, usuario, p.slice(1), await corpo());
+      if (p[0] === "equip" && req.method === "GET") {                 // 🗡️ ver os equipamentos de outro personagem pelo nome (painel de MVP, pedido do Rone 04/12)
+        const nm = String(url.searchParams.get("nome") || "").trim().toLowerCase().slice(0, 24), r = nm && this.um("SELECT usuario, vaga FROM nomes WHERE nome = ?", nm);
+        const v = r && this.um("SELECT jogo FROM vagas WHERE usuario = ? AND vaga = ?", r.usuario, r.vaga);
+        if (!v || !v.jogo) return json({ erro: "Personagem não encontrado." }, 404);
+        let j; try { j = JSON.parse(v.jogo); } catch (e) { return json({ erro: "Ficha ilegível." }, 500); }
+        const equip = j.equip && typeof j.equip === "object" ? j.equip : {}, refine = {}, encanto = {};
+        for (const id of Object.values(equip)) { if (j.refine && j.refine[id]) refine[id] = j.refine[id]; if (j.encanto && j.encanto[id]) encanto[id] = j.encanto[id]; }
+        return json({ nome: j.name, lv: j.lv, cls: j.cls, gender: j.gender, tier: j.tier, title: j.title, equip, refine, encanto, cards: j.cards || {} });
+      }
       if (p[0] === "kvx") {                                          // Kravenox: horário oficial (Brasília) e quem já derrubou nesta semana
         const k = kvxAgora();
         if (p[1] === "morto" && req.method === "POST") {

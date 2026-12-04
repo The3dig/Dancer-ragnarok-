@@ -151,12 +151,30 @@ const MVP = (() => {
     }
     return out;
   }
+  const esc = t => String(t || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  // 🗡️ tocar no nome de quem derrotou mostra os equipamentos dele (vem do servidor, vale mesmo com a pessoa fora do jogo)
+  const SLOTS_EQ = { arma: 'Arma', capacete: 'Capacete', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel1: 'Anel', anel2: 'Anel', colar: 'Colar' };
+  async function verEquip(nome) {
+    const w = janela(); let o = w.querySelector('.mv-eq'); if (o) o.remove();
+    o = document.createElement('div'); o.className = 'mv-eq'; w.appendChild(o);
+    const caixa = h => { o.innerHTML = `<div class="mv-eqc"><div class="mv-eqt"><b>🗡️ ${esc(nome)}</b><button class="x" data-eqx>✕</button></div>${h}</div>`; };
+    caixa('<p class="mv-mut">Buscando os equipamentos…</p>');
+    let j; try { j = await Nuvem.api('GET', '/conta/equip?nome=' + encodeURIComponent(nome)); } catch (e) { caixa(`<p>${esc(e.message || 'Não deu para buscar agora.')}</p>`); return; }
+    if (!o.isConnected) return;
+    let cl = '?'; try { const c = CLASSES[j.cls]; cl = c ? (c.name[j.gender] || c.name.f) : '?'; } catch (e) { }
+    const sl = Object.entries(SLOTS_EQ).map(([k, nm]) => { const id = j.equip && j.equip[k], I = id && ITEMS[id], rf = id && j.refine && j.refine[id], cd = j.cards && j.cards[k] && ITEMS[j.cards[k]];
+      return `<div class="mv-es${I ? ' r' + (I.rar || 0) : ''}"><span class="mv-ei">${I ? icItem(id) : uiIc('slot_' + ({ anel1: 'joia', anel2: 'joia', colar: 'joia' }[k] || k), 'ui-ic slot-vazio')}</span>
+        <span><small>${nm}</small><b>${I ? (rf ? '+' + rf + ' ' : '') + I.name : '<i>vazio</i>'}</b>${cd ? `<small class="mv-ec">🃏 ${cd.name}</small>` : ''}</span></div>`; }).join('');
+    caixa(`<p class="mv-eqi">Nv <b>${j.lv || '?'}</b> · ${esc(cl)}${j.title ? ` · « ${esc(j.title)} »` : ''}</p><div class="mv-eqg">${sl}</div>`);
+  }
   function janela() {
     let w = document.getElementById('mvpwin');
     if (!w) {
       w = document.createElement('div'); w.id = 'mvpwin'; w.className = 'hidden'; document.body.appendChild(w);
       w.addEventListener('click', e => {
         const a = e.target.closest('[data-aba]'), l = e.target.closest('[data-it]');
+        const q = e.target.closest('[data-quem]'); if (q) { Audio8.sfx('click'); return verEquip(q.dataset.quem); }
+        if (e.target.closest('[data-eqx]')) { Audio8.sfx('click'); const o = w.querySelector('.mv-eq'); if (o) o.remove(); return; }
         if (e.target.closest('[data-fechar]')) { Audio8.sfx('click'); return fechar(); }
         if (a) { Audio8.sfx('click'); aba = a.dataset.aba; sel = null; const ls = w.querySelector('.mv-lista'); if (ls) ls.scrollTop = 0; return desenhar(); }
         if (e.target.closest('[data-ir]')) { Audio8.sfx('click'); const it = itens().find(o => o.k === sel) || itens()[0]; if (it && it.ir) it.ir(); return; }
@@ -181,13 +199,14 @@ const MVP = (() => {
           ${fotoG ? `<img src="${fotoG}">` : `<b class="mv-em">${it.em}</b>`}</div>
         <div class="mv-info"><div><b class="mv-nm">${it.nome}</b> <span class="mvp-nv">Nv ${it.lv}</span></div>
           <div>📍 ${it.lugar}</div><div>${it.status}</div>
-          <div>🗡️ Último a derrotar: ${it.matou ? `<b>${it.matou}</b>${quandoTxt(it.quando)}` : '<i>ninguém ainda</i>'}</div>
+          <div>🗡️ Último a derrotar: ${it.matou ? `<b class="mv-quem" data-quem="${esc(it.matou)}">${esc(it.matou)}</b>${quandoTxt(it.quando)}` : '<i>ninguém ainda</i>'}</div>
           <div class="mv-mut">${it.vidaTxt}</div>
           <button class="mv-ir" data-ir>${it.irTxt || '🧭 Ir até lá'}</button></div></div>` : '<div class="mv-card"><i>Nada aqui.</i></div>';
     const linhas = L.map(o => { const dr = dropsIds(o.D).slice(0, 5);
       return `<div class="mv-l${o.vivo ? ' vivo' : ''}${o.k === sel ? ' sel' : ''}" data-it="${o.k}">${icone(o.foto, o.em)}
         <span class="mv-ln"><span class="mv-lt"><b>${o.nome}</b><small>Nv ${o.lv}</small></span><span class="mv-dr">${dr.map(([id, ch]) => `<span class="mv-d" title="${ITEMS[id].name} · ${ch >= 1 ? '100' : (ch * 100).toFixed(1).replace('.', ',')}%">${icItem(id)}</span>`).join('')}</span>
-        <small class="mv-q">${o.matou ? `🗡️ ${o.matou}` : '&nbsp;'}</small></span>
+</span>
+        <span class="mv-k">${o.matou ? `<small>🗡️ último a derrotar${o.quando ? ' · há ' + tempo(Date.now() - o.quando) : ''}</small><b data-quem="${esc(o.matou)}">${esc(o.matou)}</b>` : '<small>ninguém derrotou ainda</small>'}</span>
         <span class="mvp-t${o.vivo ? ' vivo' : ''}">${o.tempo.map((t, i) => i === (o.tempo.length > 1 && !o.vivo ? 1 : 0) ? `<b>${t}</b>` : `<small>${t}</small>`).join('')}</span></div>`; }).join('');
     const drops = it ? dropsIds(it.D).slice(0, 14).map(([id, ch]) => `<span class="mvp-d">${icItem(id)} ${ITEMS[id].name} <small>${ch >= 1 ? '100' : (ch * 100).toFixed(ch < 0.01 ? 2 : 1).replace('.', ',')}%</small></span>`).join('') : '';
     const html = `<div class="mv-topo"><b>${icA(A)} ${A.nome}</b><small>${EXP[aba]}</small><button class="x" data-fechar>✕</button></div>
@@ -196,7 +215,7 @@ const MVP = (() => {
         <section class="mv-lista">${linhas || '<i>—</i>'}</section></div>`;
     if (w.dataset.h === html) return;
     const ls = w.querySelector('.mv-lista'), ms = w.querySelector('.mv-meio'), r1 = ls ? ls.scrollTop : 0, r2 = ms ? ms.scrollTop : 0;
-    w.innerHTML = html; w.dataset.h = html;
+    const eq = w.querySelector('.mv-eq'); w.innerHTML = html; w.dataset.h = html; if (eq) w.appendChild(eq);
     const ls2 = w.querySelector('.mv-lista'), ms2 = w.querySelector('.mv-meio'); if (ls2) ls2.scrollTop = r1; if (ms2) ms2.scrollTop = r2;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 500)); else setTimeout(init, 500);
