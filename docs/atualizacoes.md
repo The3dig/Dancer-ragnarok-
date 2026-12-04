@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **🏰 Masmorras em tela cheia**: O 🏰 lá em cima abre a tela nova das **Masmorras**: todas na lista (agora com as **Catacumbas**), quantas **entradas restam** na semana, como é cada uma, quem pode ir, onde fica, o que ganha, e os botões **⚔️ Entrar agora**, **🧭 Ir até lá** e **🏆 Ranking**.
 - **📅 Tarefas e 👑 MVP novos**: **Tarefas** agora em tela cheia: barra de progresso, os prêmios com desenho, quanto falta para trocar e atalhos para onde fazer. No **painel de MVP**, quem derrotou por último aparece **grande** no meio da linha: toque no nome e veja os **equipamentos** dessa pessoa. E o **Kravenox** agora aparece com o desenho oficial dele.
 - **Ícones das habilidades**: Os ícones pequenos da Erya (Porta da Escolha, Nova Porta, Espíritos Guardiões, Tormenta, Escolha da Vida e Quinta Maior) agora têm o tamanho dos outros.
 - **Baús de tesouro novos**: Os **baús escondidos pelos mapas** agora são baús 3D de verdade: tampa curva, cintas de ferro e fechadura dourada, sem a luzinha em cima. Quando você abre, a tampa sobe e aparece o **monte de moedas** lá dentro.

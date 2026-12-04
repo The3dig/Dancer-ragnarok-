@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n295', data: '04/12', t: '🏰 Masmorras em tela cheia', d: 'O 🏰 lá em cima abre a tela nova das <b>Masmorras</b>: todas na lista (agora com as <b>Catacumbas</b>), quantas <b>entradas restam</b> na semana, como é cada uma, quem pode ir, onde fica, o que ganha, e os botões <b>⚔️ Entrar agora</b>, <b>🧭 Ir até lá</b> e <b>🏆 Ranking</b>.' },
     { id: 'n294', data: '04/12', t: '📅 Tarefas e 👑 MVP novos', d: '<b>Tarefas</b> agora em tela cheia: barra de progresso, os prêmios com desenho, quanto falta para trocar e atalhos para onde fazer. No <b>painel de MVP</b>, quem derrotou por último aparece <b>grande</b> no meio da linha: toque no nome e veja os <b>equipamentos</b> dessa pessoa. E o <b>Kravenox</b> agora aparece com o desenho oficial dele.' },
     { id: 'n293', data: '04/12', t: 'Ícones das habilidades', d: 'Os ícones pequenos da Erya (Porta da Escolha, Nova Porta, Espíritos Guardiões, Tormenta, Escolha da Vida e Quinta Maior) agora têm o tamanho dos outros.' },
     { id: 'n292', data: '04/12', t: 'Baús de tesouro novos', d: 'Os <b>baús escondidos pelos mapas</b> agora são baús 3D de verdade: tampa curva, cintas de ferro e fechadura dourada, sem a luzinha em cima. Quando você abre, a tampa sobe e aparece o <b>monte de moedas</b> lá dentro.' },

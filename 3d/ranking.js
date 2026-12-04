@@ -76,17 +76,77 @@ const Ranking = (() => {
       { cat: 'abismo', ic: '🕳️', quem: 'a boca da Cratera', nome: 'Abismo do Cisma', onde: 'na Cratera do Cisma, perto de Solmira', nivel: '58+', sem: 'sem limite', txt: '30 andares descendo, bem mais perigosos que a Torre. No Fundo, o Verme Colossal acorda de 15 em 15 dias. 🌑 Núcleos do Abismo.', pos: () => typeof LAIR !== 'undefined' ? { x: LAIR.x, z: LAIR.z + 8 } : null },
     ];
   };
+  // 🏰 tela grande das masmorras (pedido do Rone 04/12: "página grande, explicações, botões de entrar, a quantidade disponível")
+  const EXTRA = {
+    templo: { npc: 'templo', cor: '#5fd8e8', grupo: 'Sozinho ou em grupo', dura: 'Sem relógio: quanto mais rápido e com menos quedas, melhor o baú', premios: [], premioTxt: '🥇 Baú de ouro, 🥈 prata ou 🥉 bronze (pelo tempo e pelas quedas), com equipamentos e materiais.' },
+    cripta: { npc: 'cartas', cor: '#c890ff', grupo: 'Sozinho ou em grupo', dura: '8 minutos (3 ondas e o chefe)', premios: ['frag_carta'], premioTxt: 'Fragmentos Arcanos para montar cartas e, raramente, uma Carta Arcana.' },
+    minas: { npc: 'smith', cor: '#ffb050', grupo: 'Sozinho ou em grupo', dura: '8 minutos (3 ondas e o Capataz)', premios: ['minerio', 'tempera', 'selo_forja'], premioTxt: 'Materiais do refino: Minério, Têmpera e Selo da Forja.' },
+    torre: { cor: '#ff6a6a', grupo: 'Sozinho ou com quem estiver junto', dura: '30 andares, guardiões a cada 5', premios: ['frag_cisma'], premioTxt: 'Fragmentos do Cisma (para o Despertar) e XP. No topo, o Kravenox aos sábados.' },
+    arena: { npc: 'arena', cor: '#ffa040', grupo: 'Contra outros jogadores', dura: 'Temporada de um mês', premios: [], premioTxt: 'Vitórias no placar da temporada. Morrer lá não tira XP nem itens.' },
+    forte: { npc: 'guerra', cor: '#f2c86a', grupo: 'Só membros de guilda', dura: 'Domingo, das 18h às 19h', premios: [], premioTxt: 'A guilda vencedora ganha +10% de XP e de drop a semana inteira.' },
+    abismo: { cor: '#9a7aff', grupo: 'Sozinho ou com quem estiver junto', dura: '30 andares descendo', premios: ['nucleo_abismo'], premioTxt: 'Núcleos do Abismo e XP. No Fundo, o Verme Colossal de 15 em 15 dias.' },
+    cata: { cor: '#6ad08a', grupo: 'Sozinho ou em grupo (o andar é dividido)', dura: '10 andares, cada um com o seu Guardião', premios: [], premioTxt: 'O fim do jogo: equipamentos das Catacumbas e a troca semanal do Mórbio. Dificuldade extrema (Nv 110 a 140).' },
+  };
+  let selM = 'templo';
+  const MASM2 = () => [...MASM(), { cat: 'cata', ic: '⚰️', quem: 'a entrada das Catacumbas', nome: 'Catacumbas do Ossário', onde: 'Limiar do Ossário (a passagem é com o Mórbio, perto do Guia de Viagem)', nivel: '110+', sem: 'sem limite', txt: '10 andares de labirinto, cada um com o seu tema, o seu Guardião e, no último, o Rei. Depois dele, a Porta Final.', pos: () => null, ir: () => { fecharM(); if (typeof Central !== 'undefined' && Central && Central.ir) Central.ir(); else if (typeof Catacumba !== 'undefined') Catacumba.irLimiar(); } }];
+  const vagas = m => { const M = { templo: MASMORRAS.eco, cripta: MASMORRAS.cripta || (typeof Cartas !== 'undefined' && Cartas.Cripta), minas: MASMORRAS.minas }[m.cat]; if (!M || !M.restam) return null; const lim = M.limite || { templo: 3, cripta: 2, minas: 5 }[m.cat]; return { r: Math.min(lim, M.restam()), lim }; };
+  const esc2 = t => String(t).replace(/<\/?b>/g, '');
+  function janelaM() {
+    let w = document.getElementById('masmwin'); if (w) return w;
+    w = document.createElement('div'); w.id = 'masmwin'; w.className = 'hidden'; document.body.appendChild(w);
+    w.addEventListener('click', e => {
+      const it = e.target.closest('[data-m]'), a = e.target.closest('[data-ac]');
+      if (e.target.closest('[data-fechar]')) { Audio8.sfx('click'); return fecharM(); }
+      if (a) { Audio8.sfx('click'); return acaoM(a.dataset.ac); }
+      if (it) { Audio8.sfx('click'); selM = it.dataset.m; desenharM(); }
+    });
+    if (typeof JANELAS !== 'undefined' && !JANELAS.includes('masmwin')) JANELAS.push('masmwin');
+    return w;
+  }
+  let relM = null;
+  function fecharM() { const w = document.getElementById('masmwin'); if (w) w.classList.add('hidden'); clearInterval(relM); relM = null; }
+  function acaoM(ac) {
+    const m = MASM2().find(o => o.cat === selM), X = EXTRA[selM] || {}; if (!m) return;
+    if (ac === 'entrar') { const n = NPCS.find(o => o.id === X.npc); if (!n) return; fecharM(); if (typeof talkBase === 'function') talkBase(n); else talk(n); }
+    else if (ac === 'ir') { if (m.ir) return m.ir(); const p = m.pos(); if (!p) return; fecharM(); P.qGo = { x: p.x, z: p.z, name: m.quem, qt: m.nome, qc: '#ffd860' }; $('quest').dataset.h = ''; log(`🧭 A seta leva até a <b>${m.nome}</b> (${m.onde}).`, 'sys'); if (typeof autoStart === 'function' && !inTower(P.z)) { if (AUTO.on) autoStop(''); autoStart(); } }
+    else if (ac === 'rank') { fecharM(); if (m.cat === 'arena') { if (typeof Arena !== 'undefined') Arena.ranking(masmorras); } else mostrar(m.cat, masmorras); }
+  }
+  function desenharM() {
+    const w = janelaM(); if (w.classList.contains('hidden')) return;
+    const L = MASM2(); if (!L.find(o => o.cat === selM)) selM = L[0].cat;
+    const lista = L.map(m => { const v = vagas(m), X = EXTRA[m.cat] || {};
+      return `<div class="ms-l${m.cat === selM ? ' sel' : ''}${v && !v.r ? ' esgot' : ''}" data-m="${m.cat}" style="--c:${X.cor || '#f2c86a'}"><span class="ms-ic">${m.ic}</span>
+        <span class="ms-ln"><b>${m.nome}</b><small>Nível ${m.nivel}</small></span>
+        <span class="ms-v">${v ? `<b>${v.r}/${v.lim}</b><small>esta semana</small>` : `<small>${esc2(m.sem)}</small>`}</span></div>`; }).join('');
+    const m = L.find(o => o.cat === selM), X = EXTRA[m.cat] || {}, v = vagas(m);
+    const pips = v ? `<div class="ms-pips">${Array.from({ length: v.lim }, (_, i) => `<i class="${i < v.r ? 'on' : ''}"></i>`).join('')}<span>${v.r ? `restam <b>${v.r} de ${v.lim}</b> entradas esta semana` : '<b>sem entradas</b>: abre de novo na segunda-feira'}</span></div>` : '';
+    const prem = (X.premios || []).filter(id => ITEMS[id]).map(id => `<span class="tf-pr">${icoTxt(id)} <small>${ITEMS[id].name}</small></span>`).join('');
+    const rec = m.cat === 'forte' || m.cat === 'cata' ? '' : `<button class="ms-b" data-ac="rank">🏆 ${m.cat === 'arena' ? 'Placar da temporada' : 'Ranking'}</button>`;
+    const html = `<div class="mv-topo"><b>🏰 Masmorras</b><small>Todas as masmorras do Reino. Escolha uma para ver como funciona, quantas entradas restam e entrar.${typeof Eventos !== 'undefined' ? ` · ⚡ Eventos: ${Eventos.resumo()}` : ''}</small><button class="x" data-fechar>✕</button></div>
+      <div class="ms-corpo"><section class="ms-lista">${lista}</section>
+        <section class="ms-det" style="--c:${X.cor || '#f2c86a'}">
+          <div class="ms-capa"><span class="ms-big">${m.ic}</span><div><b class="ms-nm">${m.nome}</b><small>Nível ${m.nivel}</small></div></div>
+          ${pips}
+          <p class="ms-txt">${m.txt}</p>
+          <div class="ms-fichas">
+            <div><small>👥 Quem vai</small><b>${X.grupo || '—'}</b></div>
+            <div><small>⏱️ Como é</small><b>${X.dura || '—'}</b></div>
+            <div><small>📍 Onde fica</small><b>${m.onde}</b></div>
+            <div><small>📅 Limite</small><b>${m.sem || 'sem limite'}</b></div>
+          </div>
+          <div class="ms-prem"><small>🎁 O que ganha</small><p>${X.premioTxt || ''}</p>${prem ? `<div class="tf-prs">${prem}</div>` : ''}</div>
+          <div class="ms-bts">${X.npc ? `<button class="ms-b ms-entrar" data-ac="entrar"${v && !v.r ? ' disabled' : ''}>⚔️ Entrar agora</button>` : ''}<button class="ms-b" data-ac="ir">${m.ir ? '🌀 Ir à Central' : '🧭 Ir até lá'}</button>${rec}</div>
+          ${X.npc ? '<small class="ms-dica">"Entrar agora" abre a conversa de quem leva até lá: ali você escolhe o nível (de 1 a 5) e se vai sozinho ou com o grupo.</small>' : ''}
+        </section></div>`;
+    if (w.dataset.h === html) return; const ls = w.querySelector('.ms-lista'), sc = ls ? ls.scrollTop : 0;
+    w.innerHTML = html; w.dataset.h = html; const l2 = w.querySelector('.ms-lista'); if (l2) l2.scrollTop = sc;
+  }
   function masmorras() {
-    const L = MASM();
-    dialog('🏰 Masmorras', `Todas as masmorras do Reino. Toque numa para ver como funciona, ir até lá ou ver o ranking.${typeof Eventos !== 'undefined' ? `<br><small>⚡ Eventos: ${Eventos.resumo()}</small>` : ''}`, [
-      ...L.map(m => ({ label: `${m.ic} ${m.nome} · nível ${m.nivel}${m.sem && m.sem !== 'sem limite' ? ' · ' + m.sem.replace(/<\/?b>/g, '') : ''}`, fn: () => { detalhe(m); return true; } })), { label: 'Fechar' }]);
+    if (typeof dialogOpen !== 'undefined' && dialogOpen) closeDialog();
+    const w = janelaM(); if (typeof fecharJanelas === 'function') fecharJanelas('masmwin'); w.classList.remove('hidden'); delete w.dataset.h; desenharM();
+    clearInterval(relM); relM = setInterval(() => { if (w.classList.contains('hidden')) { clearInterval(relM); relM = null; } else desenharM(); }, 1000);
   }
-  function detalhe(m) {
-    dialog(`${m.ic} ${m.nome}`, `${m.txt}<br><small>📍 ${m.onde} · nível ${m.nivel}${m.sem ? ' · ' + m.sem : ''}</small>`, [
-      { label: '🧭 Ir até lá', fn: () => { const p = m.pos(); if (!p) return; P.qGo = { x: p.x, z: p.z, name: m.quem, qt: m.nome, qc: '#ffd860' }; $('quest').dataset.h = ''; log(`🧭 A seta leva até a <b>${m.nome}</b> (${m.onde}).`, 'sys'); if (typeof autoStart === 'function' && !inTower(P.z)) { if (AUTO.on) autoStop(''); autoStart(); } } },
-      ...(m.cat === 'forte' ? [] : [{ label: m.cat === 'arena' ? '🏆 Placar da temporada' : '🏆 Ranking', fn: () => { if (m.cat === 'arena') { if (typeof Arena !== 'undefined') Arena.ranking(() => detalhe(m)); } else mostrar(m.cat, () => detalhe(m)); return true; } }]),
-      { label: '← Voltar', fn: () => { masmorras(); return true; } }]);
-  }
+  function detalhe(m) { selM = m.cat; masmorras(); }
   function botoes() {
     const menu = $('menu'), antes = $('btn-help'); if (!menu || $('btn-recordes')) return;
     const b1 = document.createElement('button'); b1.id = 'btn-masmorras'; b1.title = 'Masmorras'; b1.textContent = '🏰'; b1.onclick = () => { Audio8.sfx('click'); masmorras(); }; menu.insertBefore(b1, antes);
