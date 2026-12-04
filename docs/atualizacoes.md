@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **👘 Trajes em tela cheia**: A janela dos **Trajes** virou página inteira: prévia do brilho em volta do retrato (dá para ver o brilho até dos trajes bloqueados), cada missão com barra de progresso, dica de onde fazer, botão de vestir e guardar, a marca da evolução e quantos trajes você já ganhou com cada herói. E o traje que já tinha a missão cumprida (como o do Soberano) agora libera na hora em que você abre a página.
 - **📚 Estantes de livros pintadas**: As estantes da **biblioteca do castelo da guilda** ganharam livros antigos pintados (couro, ouro e pergaminhos), e as da **Biblioteca Arcana** da casa, grimórios rúnicos roxos com cristais. Arte do Rone.
 - **🏰 Portão novo do Castelo de Solmira**: A entrada do castelo foi refeita em 3D: **arco de pedra** com porta de madeira e **grade levadiça** meio erguida, duas **torres redondas** com seteiras e telhado, brasão da coroa, estandartes, **tochas acesas**, degraus e janelas de vitral. E sumiram os troncos caídos que estavam jogados na frente (e em qualquer lugar da capital).
 - **Bestiário novo, em tela cheia**: Filtros (conhecidos, faltam, chefes, sem carta), ficha completa com vida, ataque, XP e coroas, nível de caça, tudo o que o bicho solta com ícone e chance, botão Ir caçar e o Livro das Regiões com os bichos de cada lugar.
