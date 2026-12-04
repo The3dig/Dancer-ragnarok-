@@ -92,15 +92,25 @@ const Solmira = (() => {
     for (const zz of [-3.3, 3.3]) for (let k = 0; k < 18; k++) { const xx = x0 + lado * (1 + k * 2.1); if (Math.abs(xx - (VIL.x + lado * 38)) < 2.2) continue;   /* sem meio-fio dentro do portão */ add(new THREE.BoxGeometry(2, 0.18, 0.3), pedraE, xx, gy(xx, VIL.z + zz) + 0.09, VIL.z + zz, 0, false); }
   }
 
+  // ---------------- árvores e iluminação pintadas (folha do Gemini, pedido do Rone: estilo medieval como os drops)
+  // desenho em pé que sempre olha para a câmera, como no Ragnarok
+  const _matPint = {};
+  function pintado(nome, x, y, z, alt) {
+    let m = _matPint[nome];
+    if (!m) {
+      const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/' + nome + '.webp', tx => { const a = tx.image.width / tx.image.height; for (const sp of m.sps) sp.scale.set(sp.userData.alt * a, sp.userData.alt, 1); });
+      t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+      m = _matPint[nome] = new THREE.SpriteMaterial({ map: t, alphaTest: 0.35, color: 0xf0ece4 }); m.sps = [];
+    }
+    const sp = new THREE.Sprite(m); sp.center.set(0.5, 0.02); sp.userData.alt = alt; sp.scale.set(alt * 0.7, alt, 1); sp.position.set(x, y, z);
+    m.sps.push(sp); cid.add(sp); return sp;
+  }
   // ---------------- postes de lampião ao longo da rua (lampião aceso, sem luz de verdade para não pesar)
   const lampioes = [];
   for (const lado of [1, -1]) for (const d of [20, 27, 34]) for (const zz of [-4.1, 4.1]) {
     if (lado < 0 && d === 20 && zz > 0) continue;                                              // ali fica a tenda da Cartomante Zaíra
     const x = VIL.x + lado * d, z = VIL.z + zz, y = gy(x, z);
-    add(new THREE.CylinderGeometry(0.09, 0.13, 3.4, 8), ferro, x, y + 1.7, z, 0, false);
-    add(new THREE.BoxGeometry(0.08, 0.08, 0.7), ferro, x, y + 3.35, z - Math.sign(zz) * 0.3, 0, false);
-    const l = add(new THREE.BoxGeometry(0.28, 0.38, 0.28), luz, x, y + 3.05, z - Math.sign(zz) * 0.6, 0, false); lampioes.push(l);
-    add(new THREE.ConeGeometry(0.26, 0.2, 4), ferro, x, y + 3.33, z - Math.sign(zz) * 0.6, Math.PI / 4, false);
+    lampioes.push(pintado(d === 27 ? 'luz_madeira' : 'luz_poste', x, y, z, 3.7));
     addOb(x, z, 0.3);
   }
 
@@ -230,12 +240,9 @@ const Solmira = (() => {
   const copa = new THREE.MeshLambertMaterial({ color: 0x4a7a34, flatShading: true });
   function arvoreCanteiro(x, z) { const y = gy(x, z);
     addC(new THREE.BoxGeometry(1.3, 0.4, 1.3), pedraE, x, y + 0.2, z, 0, false);
-    addC(new THREE.CylinderGeometry(0.12, 0.16, 1.8, 6), madeira, x, y + 1.2, z);
-    addC(new THREE.IcosahedronGeometry(1.05, 0), copa, x, y + 2.6, z); addOb(x, z, 0.8); }
+    pintado(['arv_carvalho', 'arv_outono', 'arv_florida', 'arv_carvalho'][Math.abs(Math.round(x * 3 + z * 7)) % 4], x, y + 0.35, z, 4.6); addOb(x, z, 0.8); }
   function lampiao(x, z, lado) { const y = gy(x, z);
-    addC(new THREE.CylinderGeometry(0.09, 0.13, 3.4, 8), ferro, x, y + 1.7, z, 0, false);
-    addC(new THREE.BoxGeometry(0.7, 0.08, 0.08), ferro, x + lado * 0.3, y + 3.35, z, 0, false);
-    addC(new THREE.BoxGeometry(0.28, 0.38, 0.28), luz, x + lado * 0.6, y + 3.05, z, 0, false); addOb(x, z, 0.3); }
+    pintado('luz_poste', x, y, z, 3.7); addOb(x, z, 0.3); }
   for (const s of [-1, 1]) {
     chaoPedra(VIL.x - 4, VIL.x + 4, s < 0 ? -62 : 17, s < 0 ? -17 : 62);
     for (let z = 22; z <= 56; z += 8) { lampiao(VIL.x - 5, s * z, 1); lampiao(VIL.x + 5, s * z, -1); }

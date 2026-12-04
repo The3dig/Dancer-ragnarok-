@@ -26,6 +26,7 @@ const ARTE_ICONES = [
   'tri_vermelho', 'tri_verde', 'tri_amarelo', 'tri_vermelho_pilha', 'tri_verde_pilha', 'tri_amarelo_pilha',   // folha 18_triangulos
   'sk_marca', 'sk_quintaMarca', 'sk_escolhaLivre', 'sk_possibilidades', 'sk_antesDeTudo', 'sk_todasEscolhas', 'sk_milEspiritos', 'sk_destinoQuebrado', 'sk_escolhaFinal', 'sk_escolhaEterna', 'sk_quintaDanca', 'sk_flechaDoCiclo', 'sk_marcaLivre', 'sk_ataque', 'sk_esquiva', 'sk_pulo',   // folha sk_erya
   'an_lanterna', 'an_demonio', 'an_verme', 'an_vento', 'an_coroa', 'an_sol', 'an_espadas', 'an_estrelas', 'an_bau', 'an_castelo', 'an_trofeu', 'an_pergaminho', 'an_lobo', 'an_ampulheta', 'an_caveira', 'an_sino',   // folha avisos
+  'sk_novaPorta', 'sk_quintaMaior', 'sk_portaEscolha', 'sk_espGuardioes', 'sk_tormenta', 'sk_escolhaVida',   // folha sk_erya2
   // </ids>
 ];
 function aplicarArteIcones() {
