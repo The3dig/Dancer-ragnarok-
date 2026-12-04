@@ -109,9 +109,32 @@ const Eventos = (() => {
       if (blocked(px, pz, 2) || NPCS.some(n => !n.hidden && Math.hypot(n.x - px, n.z - pz) < 3.5)) continue; x = px; z = pz; break achar; }
     const g = new THREE.Group(); g.position.set(x, groundY(x, z), z); scene.add(g);
     if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) { const a = SpriteKit.actor({ kind: 'dir', base: 's_mascate' }); g.add(a.root); }
-    const tenda = new THREE.Mesh(new THREE.ConeGeometry(1.8, 1.4, 6, 1, true), new THREE.MeshLambertMaterial({ color: 0xc08030, side: THREE.DoubleSide })); tenda.position.y = 2.6; g.add(tenda);
-    const ic = iconeSprite('🧳'); ic.position.y = 3.6; g.add(ic);
+    tendaCaravana(g);
+    const ic = iconeSprite('🧳'); ic.position.y = 3.9; g.add(ic);
     orlo = { h: e.h, g, x, z }; comprou = {};
+  }
+  // tenda de caravana do deserto (antes era um cone amarelo; o Rone achou horrível): pano listrado vermelho e creme,
+  // franja na frente, tapete, baús e jarros. Criado para o jogo, não está no livro.
+  let TENDA_M = null;
+  function tendaCaravana(g) {
+    if (!TENDA_M) {
+      const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
+      const pano = cv(128, 64, x => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#efe2c4' : '#a8282a'; x.fillRect(i * 16, 0, 16, 64); } x.fillStyle = 'rgba(80,40,10,.18)'; for (let k = 0; k < 40; k++) x.fillRect(Math.random() * 128, Math.random() * 64, 2, 2); });
+      const franja = cv(128, 32, x => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#efe2c4' : '#a8282a'; x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16 + 16, 0); x.lineTo(i * 16 + 16, 14); x.quadraticCurveTo(i * 16 + 8, 30, i * 16, 14); x.fill(); } x.fillStyle = '#d4a040'; x.fillRect(0, 0, 128, 3); });
+      const tapete = cv(128, 96, x => { x.fillStyle = '#7a1e24'; x.fillRect(0, 0, 128, 96); x.strokeStyle = '#d8a848'; x.lineWidth = 5; x.strokeRect(8, 8, 112, 80); x.fillStyle = '#1e3a5a'; x.beginPath(); x.moveTo(64, 22); x.lineTo(96, 48); x.lineTo(64, 74); x.lineTo(32, 48); x.fill(); x.fillStyle = '#d8a848'; x.beginPath(); x.arc(64, 48, 8, 0, 7); x.fill(); });
+      TENDA_M = { pano: new THREE.MeshLambertMaterial({ map: pano, side: THREE.DoubleSide }), franja: new THREE.MeshLambertMaterial({ map: franja, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }),
+        tapete: new THREE.MeshLambertMaterial({ map: tapete }), poste: new THREE.MeshLambertMaterial({ color: 0x5a3a22 }), bau: new THREE.MeshLambertMaterial({ color: 0x6a4020 }), ferro: new THREE.MeshLambertMaterial({ color: 0xc89a40 }), jarro: new THREE.MeshLambertMaterial({ color: 0xb8602a }) };
+    }
+    const M = TENDA_M, W = 3.4, D = 2.6, add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+    for (const sx of [-1, 1]) for (const [sz, h] of [[0.7, 2.7], [-D + 0.7, 3.2]]) add(new THREE.CylinderGeometry(0.06, 0.07, h, 6), M.poste, sx * W / 2, h / 2, sz);
+    const teto = add(new THREE.PlaneGeometry(W + 0.4, Math.hypot(D, 0.5) + 0.3), M.pano, 0, 2.95, 0.7 - D / 2); teto.rotation.x = -Math.PI / 2 + 0.19;
+    const fundo = add(new THREE.PlaneGeometry(W, 3.1), M.pano, 0, 1.6, -D + 0.68);
+    for (const sx of [-1, 1]) { const l = add(new THREE.PlaneGeometry(D * 0.6, 2.2), M.pano, sx * W / 2, 1.9, -D + 1.05); l.rotation.y = Math.PI / 2; }
+    add(new THREE.PlaneGeometry(W + 0.4, 0.5), M.franja, 0, 2.5, 0.88);
+    const tp = add(new THREE.PlaneGeometry(2.6, 1.9), M.tapete, 0, 0.03, -0.55); tp.rotation.x = -Math.PI / 2; tp.castShadow = false; tp.receiveShadow = true;
+    for (const [x, z, r] of [[-1.15, -1.5, 0.2], [1.05, -1.55, -0.15]]) { const b = add(new THREE.BoxGeometry(0.8, 0.5, 0.5), M.bau, x, 0.25, z); b.rotation.y = r; const f = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.08, 0.52), M.ferro); f.position.y = 0.1; b.add(f); }
+    const jg = new THREE.LatheGeometry([[0, 0], [0.18, 0], [0.26, 0.2], [0.24, 0.45], [0.12, 0.62], [0.14, 0.72], [0, 0.72]].map(([a, b]) => new THREE.Vector2(a, b)), 12);
+    for (const [x, z] of [[1.5, 0.35], [1.75, 0.0], [-1.6, 0.3]]) add(jg, M.jarro, x, 0, z);
   }
   function tirarOrlo() { if (orlo) { scene.remove(orlo.g); orlo = null; } }
   function loja() {
@@ -146,5 +169,5 @@ const Eventos = (() => {
   }
   // para o 🏰 e o ❓: o que está acontecendo e o próximo
   function resumo() { const e = agora(); return e.ativo ? `${NOMES[e.tipo]} agora (faltam ${mmss(e.falta)})` : `próximo evento às :${INI}${e.comecaEm > 0 ? ` (em ${mmss(e.comecaEm)})` : ' da próxima hora'}`; }
-  return { update, mult, nearest, resumo, agora, _estrelas: estrelas, _cair: cairEstrela };
+  return { update, mult, nearest, resumo, agora, _estrelas: estrelas, _cair: cairEstrela, _tenda: tendaCaravana };
 })();
