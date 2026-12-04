@@ -3858,6 +3858,7 @@ function talkBase(n) {
     case 'cartas': if (typeof Cartas !== 'undefined') Cartas.npc(eu); break;
     case 'templo': if (typeof Templo !== 'undefined') Templo.npc(eu); break;
     case 'cata': if (typeof Catacumba !== 'undefined') Catacumba.npc(n); break;
+    case 'cataLim': if (typeof Catacumba !== 'undefined') Catacumba.perguntaLim(); break;
     case 'arena': if (typeof Arena !== 'undefined') Arena.npc(eu); break;
     case 'guerra': if (typeof Guerra !== 'undefined') Guerra.npc(eu); break;
     case 'desafio': if (typeof Desafios !== 'undefined') Desafios.talk(n); break;

@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n262', data: '04/12', t: '🗿 Guardião do Limiar', d: 'No Limiar do Ossário, um <b>guardião</b> fica na beira da água e pergunta se você quer descer às Catacumbas. Quem ainda não tem nível 110 não fica mais preso dentro da água.' },
     { id: 'n261', data: '04/12', t: '🌳 Árvores e postes pintados em Solmira', d: 'As árvores dos canteiros (carvalho, outono e florida) e os postes de lampião das ruas agora são pintados à mão, no estilo medieval. E mais 6 habilidades da <b>Erya</b> ganharam ícone (as portas e os espíritos).' },
     { id: 'n260', data: '04/12', t: '🛠️ Tela preta e botões', d: 'Se a tela ficar preta (o celular ficou sem memória), o jogo agora se salva e volta sozinho. Os botões de ataque, esquiva e pulo ficaram com o desenho inteiro, e o chão de pedra da praça ficou igual ao das ruas.' },
     { id: 'n259', data: '04/12', t: '🖼️ Avisos novos, de verdade', d: 'Os avisos grandes agora têm a pintura inteira (tesouro, dragão, tempestade e floresta) e um <b>brasão pintado</b> para cada tipo: Kravenox, Verme, Mórbio, MVP, Mercador, Guerra… E no iPhone o aviso de "Vire o celular" não aparece mais com ele deitado.' },

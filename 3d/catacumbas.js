@@ -943,8 +943,29 @@ const Catacumba = (() => {
     const t = performance.now() / 1000; for (const o of limG.children) if (o.userData.f !== undefined) { o.position.y += Math.sin(t * 0.6 + o.userData.f) * dt * 0.4; o.rotation.y += dt * 0.15; }
     if (limEnt && limEnt.userData.agua) { const u = limEnt.userData; u.tAgua.offset.set(Math.sin(t * 0.13) * 0.04, t * 0.012); for (const f of u.fogos || []) f.material.opacity = 0.75 + Math.sin(t * 13 + f.position.x) * 0.2; }
     const lx = P.x - LIM.x, lz = P.z - LIM.z, naAgua = Math.abs(lx - ENT.x) < (4 - 0.7) * ESC - 0.6 && Math.abs(lz - ENT.z) < (3.2 - 0.7) * ESC - 0.6;
-    if (!naAgua) limArmado = true; else if (limArmado && !P.dead) { limArmado = false; if (P.lv >= LV[0]) entrar(); else { log(`💀 A água é escura e fria… as Catacumbas são para o <b>nível ${LV[0]}</b> em diante.`, 'bad'); Audio8.sfx('miss'); } }
+    if (!naAgua) limArmado = true; else if (limArmado && !P.dead && !dialogOpen) { limArmado = false; perguntaLim(); }   /* pedido do Rone: o guardião pergunta antes (sem nível ficava preso na água) */
+    guardiaoLim();
     const dv = Math.hypot(lx, lz - (LIM.r - 6)); if (dv > 5) limVoltaArm = true; else if (limVoltaArm && dv < 2.4) { limVoltaArm = false; limG.visible = false; sair(); }
+  }
+  // 🗿 Guardião do Limiar (criado pelo jogo, não é do livro): fica na beira da água e pergunta se quer descer
+  let gLim = null;
+  const margem = () => { P.x = LIM.x + ENT.x; P.z = LIM.z + ENT.z + 3.2 * ESC + 4; P.y = 0; P.vy = 0; P.face = Math.PI; };
+  function guardiaoLim() {
+    if (gLim || typeof NPCS === 'undefined') return;
+    gLim = { id: 'cataLim', name: 'Guardião do Limiar', x: LIM.x + ENT.x + 7, z: LIM.z + ENT.z + 3.2 * ESC + 3 };
+    let g; if (typeof npcModelo === 'function') { g = npcModelo(); g.scale.setScalar(1.35); } else g = new THREE.Group();
+    g.position.set(gLim.x, 0, gLim.z); g.rotation.y = Math.PI; limG.add(g); gLim.g = g;
+    if (typeof bangSprite === 'function') { const b = bangSprite(); b.position.y = 2.5; g.add(b); gLim.bang = b; } else gLim.bang = new THREE.Object3D();
+    const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.textAlign = 'center'; x.lineWidth = 7; x.strokeStyle = '#000';
+    x.font = 'bold 40px Nunito, sans-serif'; x.strokeText('Guardião do Limiar', 256, 44); x.fillStyle = '#bff4ff'; x.fillText('Guardião do Limiar', 256, 44);
+    x.font = 'bold 28px Nunito, sans-serif'; x.strokeText('💀 descer às Catacumbas', 256, 84); x.fillStyle = '#e8d8a0'; x.fillText('💀 descer às Catacumbas', 256, 84);
+    const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); pl.scale.set(3.6, 0.68, 1); pl.position.y = 3.2; g.add(pl);
+    NPCS.push(gLim);
+  }
+  function perguntaLim() {
+    if (P.lv < LV[0]) { margem(); dialog('🗿 Guardião do Limiar', `A água é escura e fria, viajante. Lá embaixo os mortos não perdoam: as Catacumbas são para o <b>nível ${LV[0]}</b> em diante. Volte quando estiver pronta(o).`, [{ label: 'Entendi' }]); Audio8.sfx('miss'); return; }
+    dialog('🗿 Guardião do Limiar', 'Deseja descer às <b>Catacumbas do Ossário</b>? Lá embaixo não há volta fácil.', [
+      { label: '💀 Sim, descer', fn: () => { entrar(); } }, { label: 'Agora não', fn: () => { margem(); } }]);
   }
   function npcCriar() {
     if (npc || typeof NPCS === 'undefined' || !running) return;
@@ -1057,5 +1078,5 @@ const Catacumba = (() => {
   function camFora(x, z, y) { const A = andarEm(x, z); if (A && A.lim) return false; return !!(A && (y > H - 0.8 || bloqueia(A, x, z, 0.35))); }
   const api = { update, minimap, criarRemoto, pres: () => null, get saida() { return npc ? { x: npc.x + 2.5, z: npc.z + 2.5 } : { x: VIL.x, z: VIL.z + 10 }; }, sair };
   MASMORRAS.cata = api;
-  return { irLimiar, LIM, _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };
+  return { irLimiar, LIM, _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, perguntaLim, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };
 })();
