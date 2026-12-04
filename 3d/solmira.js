@@ -351,18 +351,18 @@ const Solmira = (() => {
     }
     /* fachada: portal em arco ogival com arquivoltas, porta de madeira e rachaduras */
     for (let k = 0; k < 3; k++) {
-      const w = 2.6 + k * 0.7, h = 4.4 + k * 0.5, fora = arco(w + 0.5, h + 0.35); fora.holes.push(new THREE.Path(arco(w, h).getPoints(16)));
+      const w = 2.6 + k * 0.7, h = 4.2 + k * 0.35,   /* arcos mais baixos para não encostar na rosácea (Rone, 04/12) */ fora = arco(w + 0.5, h + 0.35); fora.holes.push(new THREE.Path(arco(w, h).getPoints(16)));
       const g = new THREE.ExtrudeGeometry(fora, { depth: 0.35 - k * 0.08, bevelEnabled: false, curveSegments: 10 });
       addC(g, k === 1 ? pedraEsc : pedraV, cx, y, FR - 0.32 + k * 0.1, Math.PI);
     }
-    addC(new THREE.ShapeGeometry(arco(2.6, 4.4), 10), PMc('madeira.jpg', [0.6, 1], 0x4a3020), cx, y + 0.02, FR - 0.04, Math.PI, false);
-    addC(new THREE.BoxGeometry(0.06, 4.2, 0.04), fresta, cx, y + 2.1, FR - 0.08, 0, false);
+    addC(new THREE.ShapeGeometry(arco(2.6, 4.2), 10), PMc('madeira.jpg', [0.6, 1], 0x4a3020), cx, y + 0.02, FR - 0.04, Math.PI, false);
+    addC(new THREE.BoxGeometry(0.06, 4.0, 0.04), fresta, cx, y + 2.0, FR - 0.08, 0, false);
     for (const [x0, y0, pts] of [[-3.6, 3.2, [[0.4, 0.9], [-0.2, 0.8], [0.3, 0.7]]], [3.1, 6.8, [[-0.3, 0.7], [0.25, 0.9]]], [-4.4, 7.5, [[0.2, -0.8], [-0.3, -0.6]]]]) {
       let px = cx + x0, py = y + y0;
       for (const [dx, dy] of pts) { const L = Math.hypot(dx, dy), r = addC(new THREE.BoxGeometry(0.05, L, 0.03), fresta, px + dx / 2, py + dy / 2, FR - 0.04, 0, false); r.rotation.z = -Math.atan2(dx, dy); px += dx; py += dy; }
     }
     /* rosácea pintada no Gemini pelo Rone (04/12), já com o rendilhado de pedra; aqui só o anel de pedra em volta */
-    { const R = 2.1, rc = y + 7.0, tx = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/torre/rosacea.webp'); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4;
+    { const R = 2.1, rc = y + 8.1, tx = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/torre/rosacea.webp'); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4;
       addC(new THREE.CircleGeometry(R, 40), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false, color: 0xe0dcd4 }), cx, rc, FR - 0.05, Math.PI, false);
       addC(new THREE.TorusGeometry(R + 0.08, 0.2, 6, 40), pedraV, cx, rc, FR - 0.1, 0, false);
       addC(new THREE.TorusGeometry(R + 0.45, 0.12, 4, 40), pedraEsc, cx, rc, FR - 0.08, 0, false); }
