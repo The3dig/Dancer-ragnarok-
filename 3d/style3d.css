@@ -1442,3 +1442,12 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 .mv-q { font-size: 11px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-height: 460px) { .mv-palco { height: 104px; } .mv-palco img { width: 100px; height: 100px; } .mv-topo { padding: 5px 10px; } .mv-topo > small { font-size: 11px; } .mv-corpo { gap: 8px; padding: 8px; grid-template-columns: 64px minmax(210px, 36%) 1fr; } .mv-aba i { font-size: 20px; } .mv-d { width: 26px; height: 26px; } .mv-d img { width: 22px; height: 22px; } .mv-l .mvp-ic, .mv-l .mvp-ic img { width: 46px; height: 46px; } }
 .mv-meio > * { flex: none; }
+/* 🎨 botões embaixo do retrato e linhas do chat com os ícones pintados (pedido do Rone, 04/12) */
+#rail button i { display: none; }
+#rail button { background: center / cover no-repeat rgba(18,12,28,.82); overflow: visible; }
+#rail button[data-p="quest"] { background-image: url(arte/ui/btn_missoes2.webp); }
+#rail button[data-p="evo"] { background-image: url(arte/ui/btn_evo.webp); }
+#rail button[data-p="amigos"] { background-image: url(arte/ui/btn_amigos.webp); }
+#rail button[data-p="kvx"] { background-image: url(arte/ui/btn_kvx.webp); }
+#rail button.on { box-shadow: 0 0 0 2px #f2c86a, 0 0 10px rgba(242,200,106,.7); }
+.line .log-ic { width: 1.35em; height: 1.35em; border-radius: 5px; vertical-align: -0.3em; margin-right: 4px; box-shadow: 0 0 0 1px rgba(242,200,106,.45); }

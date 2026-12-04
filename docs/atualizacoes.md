@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **Ícones pintados embaixo do retrato e no chat**: Os botões embaixo do retrato (Missões, Evolução, Amigos e Kravenox) e o começo das linhas do **chat** (mundo, grupo, guilda, sistema, recordes...) agora usam os **ícones pintados** do jogo, no lugar dos emojis.
 - **Painel de MVP novo, em tela cheia**: O botão 👑 agora abre um painel do tamanho da tela, com **abas**: MVP (chefes de campo), Mini (chefes do mapa), Alfas, **Kravenox**, **Cratera** (Verme Colossal) e **Catacumba** (Rei e Guardiões). Cada chefe mostra se está vivo, quando volta, **quem derrotou por último** e os drops.
 - **Habilidades na horizontal, com a 4ª classe**: A janela de **habilidades** agora ocupa a tela quase toda, com **uma coluna por classe** (da 1ª à 4ª). A 4ª classe aparece mesmo trancada, para você já ver o que vem. E a janela **não pula mais** quando você toca no +.
 - **Castelo de pedra velha e chafariz arrumado**: O **Castelo de Solmira** ganhou a mesma pedra gasta da Catedral, telhado de ardósia e ameias que caíram com o tempo. No **chafariz**, a água da bacia ficou reta, os tubos das bicas saíram e a água que cai das taças some suave. Os **mascotes da loja** (desenhos andando atrás de você) saíram do jogo: quem comprou recebeu as coroas de volta.
