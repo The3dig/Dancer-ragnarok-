@@ -312,6 +312,16 @@ if (window.visualViewport) visualViewport.addEventListener('resize', fitScreen);
 setInterval(fitScreen, 700);
 addEventListener('resize', fitScreen);
 addEventListener('orientationchange', () => { fitScreen(); setTimeout(fitScreen, 300); setTimeout(fitScreen, 900); });
+// 📱 iPhone às vezes volta do recarregar achando que a tela está em pé (metade da largura e o aviso
+// "Vire o celular" aparecendo deitado; print do Rone). Se o aparelho está deitado e a página está estreita, refaz a medida.
+function consertaDeitado() {
+  const o = typeof window.orientation === 'number' ? Math.abs(window.orientation) === 90 : (screen.orientation && /landscape/.test(screen.orientation.type));
+  document.body && document.body.classList.toggle('deitado', !!o);
+  if (!o || innerWidth >= innerHeight) return;
+  const m = document.querySelector('meta[name=viewport]'); if (!m) return;
+  const c = m.content.replace(/, *height=device-height/, ''); m.content = c + ', height=device-height'; setTimeout(() => { m.content = c; lastFit = ''; fitScreen(); }, 60);
+}
+setInterval(consertaDeitado, 1000); addEventListener('pageshow', () => setTimeout(consertaDeitado, 300)); addEventListener('orientationchange', () => setTimeout(consertaDeitado, 500));
 addEventListener('pageshow', () => { lastFit = ''; fitScreen(); setTimeout(() => { lastFit = ''; fitScreen(); }, 600); });   // voltou/recarregou: mede de novo
 
 // ---------------------------------------------------------------- texturas procedurais
