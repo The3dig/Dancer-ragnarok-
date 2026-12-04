@@ -11,9 +11,9 @@ const Cidades = (() => {
     { z: 'cidadela', c: { x: 186, z: 5 }, R: 18, n: 6, rostos: ['s_aldeao', 's_estranho', 's_senhora'], feira: [['Pedra de amolar!', 'Flechas bem retas!'], ['Ração para a viagem!', 'Pão de soldado, dura um mês!']], cores: ['#5a6a8a', '#d8d0c0', '#8a2a2a'] },
     { z: 'praia', c: PVILA, R: 20, n: 6, rostos: ['s_aldea', 's_aldeao', 's_menina', 's_menino'], feira: [['Peixe frito na hora!', 'Água de coco gelada!'], ['Conchas da sorte!', 'Chapéu de palha contra o sol!']], cores: ['#3a8ab0', '#f0f0e8', '#e8a040'] },
     { z: 'acampamento', c: { x: -112, z: -667 }, R: 14, n: 5, rostos: ['s_refugiada', 's_aldeao', 's_ancia'], feira: [['Sopa quente para quem chega!', 'Cobertor de lã!'], ['Lenha seca!', 'Remendo armadura!']], cores: ['#6a5a4a', '#c8b898', '#4a6a4a'] },
-    { z: 'clareira', c: { x: 361, z: -749 }, R: 12, n: 4, rostos: ['s_menina', 's_ancia', 's_leitor'], cores: ['#4a8a5a', '#e8f0c8', '#c8a040'] },
-    { z: 'vigilia', c: { x: 742, z: -742 }, R: 12, n: 4, rostos: ['s_estranho', 's_ancia', 's_leitor'], cores: ['#4a4a5a', '#c8c8d0', '#6a5a8a'] },
-    { z: 'refugio', c: { x: 1085, z: -761 }, R: 10, n: 4, rostos: ['s_refugiada', 's_leitor', 's_menina'], cores: ['#5a4a8a', '#d8d0f0', '#3a6a9a'] },
+    { z: 'clareira', c: { x: 361, z: -749 }, R: 12, n: 4, rostos: ['s_menina', 's_ancia', 's_aldeao'], cores: ['#4a8a5a', '#e8f0c8', '#c8a040'] },
+    { z: 'vigilia', c: { x: 742, z: -742 }, R: 12, n: 4, rostos: ['s_estranho', 's_ancia', 's_senhora'], cores: ['#4a4a5a', '#c8c8d0', '#6a5a8a'] },
+    { z: 'refugio', c: { x: 1085, z: -761 }, R: 10, n: 4, rostos: ['s_refugiada', 's_aldea', 's_menina'], cores: ['#5a4a8a', '#d8d0f0', '#3a6a9a'] },
     { z: 'margem', c: { x: 1451, z: -759 }, R: 9, n: 3, rostos: ['s_estranho', 's_ancia'], cores: ['#2a6a7a', '#c8e8f0', '#d8c070'] },
   ];
   const ferro = new THREE.MeshLambertMaterial({ color: 0x2c2a2a }), luz = new THREE.MeshBasicMaterial({ color: 0xffc070, toneMapped: false });
