@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n277', data: '04/12', t: 'Quadro de Caça no centro da Cidadela', d: 'Na Cidadela do Cisma o Quadro de Caça foi para o meio da praça, fácil de achar e sem barraca na frente.' },
     { id: 'n276', data: '04/12', t: 'Barracas longe do Quadro de Caça', d: 'Na Cidadela a barraca de pães ficava escondida atrás do Quadro de Caça. Agora nenhuma barraca fica perto dos quadros.' },
     { id: 'n275', data: '04/12', t: '🥖 Primeira barraca em 3D feita com IA', d: 'A barraca de pães (Cidadela, Praia e Acampamento) agora é um modelo 3D de verdade, gerado a partir do desenho dela. Ela aparece alguns segundos depois de entrar no jogo. As outras barracas vêm aos poucos.' },
     { id: 'n274', data: '04/12', t: 'Barracas mais bonitas e cartaz das cidades', d: 'O desenho de cada barraca agora fica na parede de trás, dentro dela, e o vendedor atende lá dentro. Ao entrar numa cidade aparece o cartaz dela, a loja mostra o desenho da barraca no topo e a viagem rápida mostra a imagem de cada destino.' },

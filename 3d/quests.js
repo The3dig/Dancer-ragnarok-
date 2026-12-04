@@ -294,7 +294,7 @@ const Quests = (() => {
   }
 
   // ---------------- mundo: quadros de caça, tesouros e NPCs escondidos
-  const BOARDS = { margem: { x: MREF.x + 11, z: MREF.z - 1 }, solmira: { x: VIL.x - 9, z: VIL.z + 9 }, kharum: { x: OAS.x - 12, z: OAS.z - 18 }, cidadela: { x: CIT.x - 4, z: CIT.z - 6 }, acampamento: { x: VCAMP.x + 9, z: VCAMP.z + 3 }, clareira: { x: FCLAR.x + 9, z: FCLAR.z - 1 }, praia: { x: PVILA.x + 10, z: PVILA.z - 2 }, vigilia: { x: VIGIL.x + 9, z: VIGIL.z + 4 }, refugio: { x: CREF.x - 9, z: CREF.z - 3 } };
+  const BOARDS = { margem: { x: MREF.x + 11, z: MREF.z - 1 }, solmira: { x: VIL.x - 9, z: VIL.z + 9 }, kharum: { x: OAS.x - 12, z: OAS.z - 18 }, cidadela: { x: 186, z: 5 }, acampamento: { x: VCAMP.x + 9, z: VCAMP.z + 3 }, clareira: { x: FCLAR.x + 9, z: FCLAR.z - 1 }, praia: { x: PVILA.x + 10, z: PVILA.z - 2 }, vigilia: { x: VIGIL.x + 9, z: VIGIL.z + 4 }, refugio: { x: CREF.x - 9, z: CREF.z - 3 } };
   const opened = () => (P.secrets = P.secrets || {});
   const glintMats = [];
   // 🟣 mais baús escondidos (pedido do Rone): um no canto de metade das áreas de caça de todos os mapas (Reino, Valdora,
