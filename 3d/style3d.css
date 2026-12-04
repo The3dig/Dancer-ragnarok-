@@ -1182,7 +1182,7 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 #cata-creditos .cc-pular { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: 16px; z-index: 2; font: 800 14px Nunito, sans-serif; padding: 9px 16px; border-radius: 10px; border: 1px solid rgba(242,200,106,.5); background: rgba(242,200,106,.12); color: #f2d48a; cursor: pointer; }
 
 /* 💎 Loja: Passe Mensal e Skins (loja.js) */
-#btn-loja { background: linear-gradient(160deg, rgba(90,200,255,.35), rgba(160,80,255,.35)) !important; border-color: rgba(150,220,255,.8) !important; }
+#btn-loja { border-color: rgba(150,220,255,.8) !important; }   /* o fundo agora é o ícone pintado do diamante */
 .lj-topo { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 6px 10px; margin-bottom: 8px; border-radius: 10px; background: rgba(120,200,255,.1); border: 1px solid rgba(120,200,255,.35); font: 700 13px Nunito, sans-serif; }
 .lj-barra { height: 10px; border-radius: 6px; background: rgba(255,255,255,.1); overflow: hidden; margin: 2px 0 4px; }
 .lj-barra i { display: block; height: 100%; background: linear-gradient(90deg, #3dffd2, #ffd040); border-radius: 6px; }
@@ -1378,3 +1378,15 @@ body.touch #cartaz img { max-height: 96px; } body.touch #cartaz div { font-size:
 .dtext .arte-topo { display: block; margin: -4px auto 8px; max-height: 170px; max-width: 100%; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
 body.touch .dtext .arte-topo { max-height: 110px; }
 .dopts button .dest-ic { height: 40px; width: 56px; object-fit: contain; vertical-align: middle; margin-right: 8px; }
+
+/* ícones pintados da barra de cima e do ☰ Mais (Gemini, 04/12): o desenho cobre o botão, o emoji some (ver arte/PADRAO.md) */
+#menu #btn-skill { font-size: 0 !important; background: url(arte/ui/btn_skill.webp) center / cover no-repeat; padding: 0; }
+#menu #btn-bag { font-size: 0 !important; background: url(arte/ui/btn_bag.webp) center / cover no-repeat; padding: 0; }
+#menu #btn-chat { font-size: 0 !important; background: url(arte/ui/btn_chat.webp) center / cover no-repeat; padding: 0; }
+#menu #btn-tarefas { font-size: 0 !important; background: url(arte/ui/btn_tarefas.webp) center / cover no-repeat; padding: 0; }
+#menu #btn-masmorras { font-size: 0 !important; background: url(arte/ui/btn_masmorras.webp) center / cover no-repeat; padding: 0; }
+#menu #btn-grupo { font-size: 0 !important; background: url(arte/ui/btn_grupo.webp) center / cover no-repeat; padding: 0; }
+#menu #btn-pvp { font-size: 0 !important; background: url(arte/ui/btn_pvp.webp) center / cover no-repeat; padding: 0; }
+#menu #btn-mvp { font-size: 0 !important; background: url(arte/ui/btn_mvp.webp) center / cover no-repeat; padding: 0; }
+#menu #btn-loja { font-size: 0 !important; background: url(arte/ui/btn_loja.webp) center / cover no-repeat !important; padding: 0; }
+#gaveta .gv-grade .gv-ico { width: 44px; height: 44px; border-radius: 8px; background: center / cover no-repeat; }

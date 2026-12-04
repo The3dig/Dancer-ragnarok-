@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **🎨 Ícones pintados na barra de cima e no ☰ Mais**: Os botões da barra de cima e do painel ☰ Mais trocaram os emojis por ícones pintados, todos no mesmo estilo: quadro azul-escuro com o desenho no meio.
 - **⛪ Rosácea nova na Catedral**: A Catedral de Solmira ganhou uma rosácea de vitral de verdade, com santos e anjos coloridos e o rendilhado de pedra.
 - **⛲ Chafariz de Solmira arrumado**: O chão da praça atravessava a água do chafariz e aparecia em quadrados dentro da bacia. Agora o chafariz fica na altura certa e a água é redonda e limpa.
 - **Lampiões 3D e balões arrumados**: Os postes de lampião pintados da rua de Solmira viraram postes 3D. E os balões de fala que apareciam um em cima do outro agora ficam empilhados, cada um no seu lugar.

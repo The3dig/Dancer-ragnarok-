@@ -8,6 +8,8 @@
 const Barra = (() => {
   const GAVETA = ['btn-tela', 'btn-auto', 'btn-stat', 'btn-best', 'btn-sit', 'btn-music', 'btn-recordes', 'btn-shop', 'btn-guild', 'btn-help', 'btn-vr', 'btn-moveis'];
   let painel = null;
+  // ícones pintados no Gemini (04/12), todos no mesmo padrão: quadro azul-escuro, objeto no meio, sem texto (ver arte/PADRAO.md)
+  const ICO = new Set(['btn-tela', 'btn-auto', 'btn-stat', 'btn-best', 'btn-sit', 'btn-music', 'btn-recordes', 'btn-shop', 'btn-guild', 'btn-help', 'btn-vr', 'btn-moveis']);
   const nome = b => (b.title || '').replace(/\s*\([^)]*\)\s*$/, '');
   function arrumar() {
     const m = $('menu'); if (!m) return;
@@ -21,7 +23,7 @@ const Barra = (() => {
   }
   function montar() {
     const bs = GAVETA.map(id => $(id)).filter(Boolean);
-    painel.innerHTML = `<div class="wt">☰ Mais<span class="x" data-x>×</span></div><div class="gv-grade">${bs.map(b => `<button data-id="${b.id}" class="${b.classList.contains('badge') || b.classList.contains('alert') ? 'tem' : ''}${b.classList.contains('on') ? ' on' : ''}"><span>${b.textContent}</span><small>${nome(b)}</small></button>`).join('')}</div>`;
+    painel.innerHTML = `<div class="wt">☰ Mais<span class="x" data-x>×</span></div><div class="gv-grade">${bs.map(b => `<button data-id="${b.id}" class="${b.classList.contains('badge') || b.classList.contains('alert') ? 'tem' : ''}${b.classList.contains('on') ? ' on' : ''}">${ICO.has(b.id) ? `<span class="gv-ico" style="background-image:url(${window.GAME_BASE || ''}arte/ui/${b.id.replace('-', '_')}.webp)"></span>` : `<span>${b.textContent}</span>`}<small>${nome(b)}</small></button>`).join('')}</div>`;
   }
   function abrir() {
     if (!painel) {
