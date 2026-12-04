@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **🎨 Árvore de habilidades pintada**: Todas as habilidades da árvore do **Kravenox, Thornox, Lyra, Seraphyne e Mãe** ganharam ícones pintados — os heróis estão completos.
 - **🎨 Ícones dos heróis e teto da Torre**: As habilidades do **Kravenox, Thornox, Lyra, Seraphyne e Mãe** ganharam ícones pintados. Na **Torre do Cisma**, os andares agora têm teto de madeira com vigas (não dá mais para ver o céu lá dentro) e as escadas ganharam balaustrada de pedra.
 - **🏰 Torre do Cisma medieval**: A **Torre do Cisma** ganhou cara de castelo: selo rúnico girando no portal, estandartes com a torre e a coroa, vitrais pintados, paredes e piso de pedra, portões de madeira e ferro no fim das escadarias e braseiros no lugar dos cristais. As passivas da Erya também ganharam ícones pintados, e os ícones da janela de habilidades ficaram maiores.
 - **🗿 Guardião do Limiar**: No Limiar do Ossário, um **guardião** fica na beira da água e pergunta se você quer descer às Catacumbas. Quem ainda não tem nível 110 não fica mais preso dentro da água, e a pedra do tanque agora é sólida.
