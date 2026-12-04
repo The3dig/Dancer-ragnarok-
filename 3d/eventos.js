@@ -123,12 +123,13 @@ const Eventos = (() => {
       const franja = cv(128, 32, x => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#efe2c4' : '#a8282a'; x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16 + 16, 0); x.lineTo(i * 16 + 16, 14); x.quadraticCurveTo(i * 16 + 8, 30, i * 16, 14); x.fill(); } x.fillStyle = '#d4a040'; x.fillRect(0, 0, 128, 3); });
       const tapete = cv(128, 96, x => { x.fillStyle = '#7a1e24'; x.fillRect(0, 0, 128, 96); x.strokeStyle = '#d8a848'; x.lineWidth = 5; x.strokeRect(8, 8, 112, 80); x.fillStyle = '#1e3a5a'; x.beginPath(); x.moveTo(64, 22); x.lineTo(96, 48); x.lineTo(64, 74); x.lineTo(32, 48); x.fill(); x.fillStyle = '#d8a848'; x.beginPath(); x.arc(64, 48, 8, 0, 7); x.fill(); });
       TENDA_M = { pano: new THREE.MeshLambertMaterial({ map: pano, side: THREE.DoubleSide }), franja: new THREE.MeshLambertMaterial({ map: franja, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }),
-        tapete: new THREE.MeshLambertMaterial({ map: tapete }), poste: new THREE.MeshLambertMaterial({ color: 0x5a3a22 }), bau: new THREE.MeshLambertMaterial({ color: 0x6a4020 }), ferro: new THREE.MeshLambertMaterial({ color: 0xc89a40 }), jarro: new THREE.MeshLambertMaterial({ color: 0xb8602a }) };
+        tapete: new THREE.MeshLambertMaterial({ map: tapete }), cena: new THREE.MeshLambertMaterial({ map: (() => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/banca_tenda.webp'); t.encoding = THREE.sRGBEncoding; return t; })() }), poste: new THREE.MeshLambertMaterial({ color: 0x5a3a22 }), bau: new THREE.MeshLambertMaterial({ color: 0x6a4020 }), ferro: new THREE.MeshLambertMaterial({ color: 0xc89a40 }), jarro: new THREE.MeshLambertMaterial({ color: 0xb8602a }) };
     }
     const M = TENDA_M, W = 3.4, D = 2.6, add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
     for (const sx of [-1, 1]) for (const [sz, h] of [[0.7, 2.7], [-D + 0.7, 3.2]]) add(new THREE.CylinderGeometry(0.06, 0.07, h, 6), M.poste, sx * W / 2, h / 2, sz);
     const teto = add(new THREE.PlaneGeometry(W + 0.4, Math.hypot(D, 0.5) + 0.3), M.pano, 0, 2.95, 0.7 - D / 2); teto.rotation.x = -Math.PI / 2 + 0.19;
-    const fundo = add(new THREE.PlaneGeometry(W, 3.1), M.pano, 0, 1.6, -D + 0.68);
+    const fundo = add(new THREE.PlaneGeometry(W, 3.1), M.pano, 0, 1.6, -D + 0.66);
+    const cena = add(new THREE.PlaneGeometry(W - 0.2, (W - 0.2) / 1.45), M.cena, 0, (W - 0.2) / 2.9 + 0.05, -D + 0.7); cena.castShadow = false;   // tapetes e baús pintados (Gemini)
     for (const sx of [-1, 1]) { const l = add(new THREE.PlaneGeometry(D * 0.6, 2.2), M.pano, sx * W / 2, 1.9, -D + 1.05); l.rotation.y = Math.PI / 2; }
     add(new THREE.PlaneGeometry(W + 0.4, 0.5), M.franja, 0, 2.5, 0.88);
     const tp = add(new THREE.PlaneGeometry(2.6, 1.9), M.tapete, 0, 0.03, -0.55); tp.rotation.x = -Math.PI / 2; tp.castShadow = false; tp.receiveShadow = true;

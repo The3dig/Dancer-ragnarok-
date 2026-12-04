@@ -98,5 +98,5 @@ const Cidades = (() => {
   }
   // para as conversas (conversas.js): os moradores das outras cidades também batem papo
   const moradores = () => LISTA.flatMap(C => C.mor || []);
-  return { update, moradores };
+  return { update, moradores, _lista: LISTA };
 })();
