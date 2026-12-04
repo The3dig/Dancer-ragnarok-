@@ -8,6 +8,9 @@ const Tower = (() => {
   const STONE = 0x2a2430, STONE_D = 0x1a1620, PURPLE = 0x9a4dff, RED = 0xff2a2a;
   const glow = c => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 1 });
   const lam = c => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
+  // arte pintada da Torre (folha do Gemini, pedido do Rone: tudo medieval). Criado para o jogo, não está no livro.
+  const ARTE_T = {};
+  const arteT = (n, pasta = 'torre') => ARTE_T[n] || (ARTE_T[n] = (() => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/' + pasta + '/' + n + '.webp'); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; })());
 
   // ---------------- Cidadela do Cisma: casas góticas (térreo de pedra, andar de enxaimel, telhado de duas águas, janelas acesas)
   const citTex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
@@ -68,27 +71,21 @@ const Tower = (() => {
   { const casasC = new THREE.Group(); scene.add(casasC);
     [[CIT.x - 16, CIT.z - 8], [CIT.x - 18, CIT.z + 14], [CIT.x + 16, CIT.z + 14], [CIT.x + 18, CIT.z - 6], [CIT.x - 2, CIT.z + 20]].forEach(([x, z], k) => casasC.attach(casaCisma(x, z, k)));
     fundir(casasC); decor(casasC, 30); }
-  // cristais da Essência pela cidade: aglomerados de pontas de seis lados saindo de uma pedra (nada de losango liso)
-  const CRISTAL = new THREE.LatheGeometry([new THREE.Vector2(0, 0), new THREE.Vector2(0.32, 0), new THREE.Vector2(0.34, 1.6), new THREE.Vector2(0.26, 1.9), new THREE.Vector2(0, 2.4)], 6);
-  const crisM = new THREE.MeshPhongMaterial({ color: 0x9a5aff, emissive: 0x4a1490, specular: 0xffe0ff, shininess: 90, flatShading: true, transparent: true, opacity: 0.92 });
-  const rochaG = new THREE.IcosahedronGeometry(1, 1); { const ps = rochaG.attributes.position; for (let i = 0; i < ps.count; i++) { const k = 0.8 + 0.35 * Math.sin(ps.getX(i) * 5.1 + ps.getZ(i) * 3.3) * Math.cos(ps.getY(i) * 4.2); ps.setXYZ(i, ps.getX(i) * k, ps.getY(i) * k * 0.6, ps.getZ(i) * k); } rochaG.computeVertexNormals(); }
-  const rochaM = PM('rocha.jpg', [1, 1], 0x6a6272);
+  // braseiros pintados pela cidade (antes eram cristais roxos; o Rone pediu tudo medieval)
   const brilhoC = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.8)'); r.addColorStop(0.35, 'rgba(255,255,255,.25)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const brasM = new THREE.SpriteMaterial({ map: arteT('luz_braseiro', 'cenario'), alphaTest: 0.35, color: 0xf0ece4 });
+  brasM.userData.fixo = true;
+  const brasBrilho = new THREE.SpriteMaterial({ map: brilhoC, color: 0xff8a30, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 });
   const cristaisG = new THREE.Group(); scene.add(cristaisG);
   for (let i = 0; i < 14; i++) {
     const a = i / 14 * TAU, r = 25 + (i % 3) * 3, x = CIT.x + Math.cos(a) * r, z = CIT.z + Math.sin(a) * r;
     if (Math.hypot(x - TOWER.x, z - TOWER.z) < 14 || Math.abs(z) < 4) continue;
-    const g = new THREE.Group(); g.position.set(x, groundY(x, z), z); g.rotation.y = a * 3.7; cristaisG.add(g);
-    const rc = new THREE.Mesh(rochaG, rochaM); rc.scale.set(1.3, 1, 1.1); rc.position.y = 0.2; rc.castShadow = true; g.add(rc);
-    const n = 4 + (i % 3);
-    for (let k = 0; k < n; k++) {
-      const c = new THREE.Mesh(CRISTAL, crisM), ang = k / n * TAU + i, inc = k === 0 ? 0.08 : 0.35 + (k % 2) * 0.25, esc = k === 0 ? 1.25 : 0.55 + ((k * 37 + i) % 5) * 0.12;
-      c.position.set(Math.sin(ang) * (k ? 0.45 : 0), 0.35, Math.cos(ang) * (k ? 0.45 : 0)); c.rotation.set(Math.cos(ang) * inc, ang, -Math.sin(ang) * inc); c.scale.setScalar(esc); c.castShadow = true; g.add(c);
-    }
-    const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilhoC, color: 0xa060ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.5 })); gl.position.y = 1.4; gl.scale.setScalar(4); g.add(gl);
-    addOb(x, z, 1.0);
+    const g = new THREE.Group(); g.position.set(x, groundY(x, z), z); cristaisG.add(g);
+    const b = new THREE.Sprite(brasM); b.center.set(0.5, 0.02); b.scale.set(2.2, 2.9, 1); g.add(b);
+    const gl = new THREE.Sprite(brasBrilho); gl.position.y = 2.4; gl.scale.setScalar(4.5); g.add(gl);
+    addOb(x, z, 0.8);
   }
-  fundir(cristaisG); decor(cristaisG, 30);
+  decor(cristaisG, 30);
 
   // ---------------- Torre do Cisma (exterior): peça única lisa e afinando (perfil torneado), cornijas arredondadas,
   // contrafortes, janelas em ogiva acesas e coroa de espinhos curvos — nada de caixas
@@ -121,11 +118,11 @@ const Tower = (() => {
     g.strokeStyle = '#1a0e10'; g.lineWidth = 3; g.beginPath(); g.moveTo(32, 8); g.lineTo(32, 126); g.moveTo(8, 70); g.lineTo(56, 70); g.moveTo(8, 100); g.lineTo(56, 100); g.stroke();
     g.beginPath(); g.arc(32, 38, 9, 0, TAU); g.stroke(); g.lineWidth = 4; arco(); g.stroke();
   });
-  const vitM = new THREE.MeshBasicMaterial({ map: VITRAL, toneMapped: false, transparent: true, alphaTest: 0.1 });
+  const vitM = new THREE.MeshBasicMaterial({ map: arteT('vitral'), toneMapped: false, transparent: true, alphaTest: 0.4 });   // vitral pintado (Gemini)
   for (let n = 0; n < NIV; n++) for (let k = 0; k < 4; k++) {
     const y = (n + 0.5) * ALT / NIV + (n === 0 ? 3 : 0), a = k / 4 * TAU + (n % 2) * TAU / 8 + 0.3, r = raio(y) + 0.06;
     if (n === 0 && Math.cos(a) > 0.6) continue;
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 3.2), vitM); w.position.set(Math.sin(a) * r, y, Math.cos(a) * r); w.rotation.y = a; ext.add(w);
+    const w = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 3.25), vitM); w.position.set(Math.sin(a) * (r + 0.1), y, Math.cos(a) * (r + 0.1)); w.rotation.y = a; ext.add(w);
   }
   // coroa de espinhos curvos no topo (como a cabeça do Kravenox)
   const espM = new THREE.MeshLambertMaterial({ color: 0x1a141e });
@@ -160,6 +157,12 @@ const Tower = (() => {
   const nevoaGeo = new THREE.ShapeGeometry(formaPorta, 24); { const pos = nevoaGeo.attributes.position, uv = nevoaGeo.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 4.6, pos.getY(i) / 7.7); }
   const portalM = new THREE.MeshBasicMaterial({ map: NEVOA, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.85, side: THREE.DoubleSide });
   const doorGlow = new THREE.Mesh(nevoaGeo, portalM); doorGlow.position.set(0, 0, dz - 0.6); ext.add(doorGlow);
+  // selo rúnico roxo girando no meio da passagem (o símbolo que o Rone pediu, pintado pelo Gemini)
+  const selo = new THREE.Mesh(new THREE.CircleGeometry(2.05, 48), new THREE.MeshBasicMaterial({ map: arteT('selo'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
+  selo.position.set(0, 3.9, dz - 0.45); ext.add(selo);
+  // estandartes vermelhos com a torre e a coroa, pendurados no fuste dos dois lados do portal
+  const estM = new THREE.MeshLambertMaterial({ map: arteT('estandarte'), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, emissive: 0x200808 });
+  for (const sx of [-1, 1]) { const a = sx * 0.7, rr = raio(8) + 0.12, e = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.3), estM); e.position.set(Math.sin(a) * rr, 8, Math.cos(a) * rr); e.rotation.y = a; ext.add(e); }
   const faisca = new THREE.SpriteMaterial({ map: BRILHO_E, color: 0xc890ff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   const faiscas = []; for (let k = 0; k < 14; k++) { const sp = new THREE.Sprite(faisca); sp.scale.setScalar(0.25); sp.userData = { x: rand(-1.8, 1.8), t: rand(0, 1), v: rand(0.15, 0.35) }; ext.add(sp); faiscas.push(sp); }
   // portas de madeira pesadas, abertas para dentro, com ferragens e cravos
@@ -235,11 +238,12 @@ const Tower = (() => {
     if (TH[t]) return TH[t];
     const d = THEMES[t], C3 = (a, k = 1) => new THREE.Color(a[0] * k, a[1] * k, a[2] * k);
     return (TH[t] = { ...d,
-      floorM: PM('calcada.jpg', [7, 7], C3(d.wall, 1.02)), wallM: PM('pedra.jpg', [1.4, 2.4], C3(d.wall)), wallM2: PM('pedra.jpg', [1.4, 2.4], C3(d.wall, 0.86)),
-      colM: PM('pedra.jpg', [1, 3], C3(d.wall, 1.1)), trimM: PM('pedra.jpg', [3, 0.3], C3(d.wall, 0.7)), stepM: PM('pedra.jpg', [2, 0.2], C3(d.wall, 0.75)), corrM: PM('pedra.jpg', [5, 4], C3(d.wall, 0.8)),
-      sideM: PM('pedra.jpg', [8, 0.4], 0x4a4458), topM: PM('calcada.jpg', [9, 9], 0x6a5a62),
-      winM: new THREE.MeshBasicMaterial({ map: WINDOW, toneMapped: false, color: t === 1 || t === 3 ? 0xffd0a0 : t === 2 ? 0xa0d0ff : t === 4 ? 0xb0ff90 : t === 5 ? 0xd090ff : 0xffffff }),
-      banM: new THREE.MeshLambertMaterial({ map: BANNER, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide }),
+      floorM: PM('torre_piso.jpg', [9, 9], C3(d.wall, 0.95)), wallM: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.95)), wallM2: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.82)),
+      colM: PM('torre_parede.jpg', [1, 3], C3(d.wall, 1.0)), trimM: PM('pedra.jpg', [3, 0.3], C3(d.wall, 0.7)), stepM: PM('torre_piso.jpg', [0.4, 1.6], C3(d.wall, 0.8)), corrM: PM('torre_parede.jpg', [5, 4], C3(d.wall, 0.8)),
+      sideM: PM('pedra.jpg', [8, 0.4], 0x4a4458), topM: PM('torre_piso.jpg', [11, 11], 0x8a7a80),
+      winM: new THREE.MeshBasicMaterial({ map: arteT('vitral'), transparent: true, alphaTest: 0.4, toneMapped: false, color: t === 1 || t === 3 ? 0xffd0a0 : t === 2 ? 0xa0d0ff : t === 4 ? 0xb0ff90 : t === 5 ? 0xd090ff : 0xffffff }),
+      banM: new THREE.MeshLambertMaterial({ map: arteT('estandarte'), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, emissive: 0x200808 }),
+      gateM: new THREE.MeshLambertMaterial({ map: arteT('portao'), transparent: true, alphaTest: 0.4, emissive: 0x1a120a }),
       crM: new THREE.MeshPhongMaterial({ color: d.crys[0], emissive: d.crys[1], shininess: 90 }), darkM: new THREE.MeshBasicMaterial({ color: 0x000000 }), spikeM: lam(0x120e16) });
   }
   const opened = {};                                     // escadarias abertas (andar limpo)
@@ -247,7 +251,7 @@ const Tower = (() => {
   function unbuild() {
     if (!built) return;
     scene.remove(built.g);
-    built.g.traverse(o => { if (o.geometry && o.geometry !== CAIXA && !o.userData.guardada) o.geometry.dispose(); if (o.isSprite && o.material) o.material.dispose(); });
+    built.g.traverse(o => { if (o.geometry && o.geometry !== CAIXA && !o.userData.guardada) o.geometry.dispose(); if (o.isSprite && o.material && !o.material.userData.fixo) o.material.dispose(); });
     built.own.forEach(m => m.dispose()); FX.length = 0; built = null;
   }
   // várias cópias da mesma peça num desenho só (degraus, paredes, colunas, corrimão): o celular agradece
@@ -298,6 +302,7 @@ const Tower = (() => {
     const Wp = W + 0.2, moldura = portaGeo(Wp);
     const pm = new THREE.Mesh(moldura, T.colM); pm.position.set(cx + tx * 0.35, ye - 0.2, cz + tz * 0.35); pm.rotation.y = the + Math.PI / 2; pm.userData.guardada = true; g.add(pm);
     const dk = new THREE.Mesh(new THREE.PlaneGeometry(Wp, 7), T.darkM); dk.position.set(cx + tx * 0.9, ye + 3.3, cz + tz * 0.9); dk.rotation.y = the - Math.PI / 2; g.add(dk);
+    const pt = new THREE.Mesh(new THREE.PlaneGeometry(Wp, Wp / 1.1), T.gateM); pt.position.set(cx + tx * 0.8, ye + Wp / 2.2, cz + tz * 0.8); pt.rotation.y = the - Math.PI / 2; g.add(pt);   // portão pintado (Gemini)
     for (const o of [-1, 1]) {                                                 // tochas dos dois lados da porta, do lado de quem chega
       const px = cx + rx * o * (Wp / 2 + 0.55) - tx * 0.3, pz = cz + rz * o * (Wp / 2 + 0.55) - tz * 0.3;
       const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: FIRE, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: T.fire[0] }));
@@ -332,8 +337,8 @@ const Tower = (() => {
       if (top) continue;
       const a2 = a + Math.PI / n, cx = Math.sin(a2) * (R - 0.45), cz = Math.cos(a2) * (R - 0.45);
       if (k % 2 === 0) { cols.push({ x: cx, y: (hT + 0.6 + yB) / 2, z: cz, sx: 1, sy: hT + 0.6 - yB, sz: 1 }); capit.push({ x: cx, y: hT + 0.4, z: cz, sx: 1.5, sy: 0.45, sz: 1.5 }); }
-      if (k % 3 === 0) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.8), T.winM); w.position.set(sa * (R - 0.62), 9, ca * (R - 0.62)); w.rotation.y = a + Math.PI; g.add(w); }
-      else if (k % 6 === 1) { const bn = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 3.4), T.banM); bn.position.set(sa * (R - 0.64), 9.2, ca * (R - 0.64)); bn.rotation.y = a + Math.PI; g.add(bn); }
+      if (k % 3 === 0) { const w = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.8), T.winM); w.position.set(sa * (R - 0.62), 9, ca * (R - 0.62)); w.rotation.y = a + Math.PI; g.add(w); }
+      else if (k % 6 === 1) { const bn = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.05), T.banM); bn.position.set(sa * (R - 0.64), 9.2, ca * (R - 0.64)); bn.rotation.y = a + Math.PI; g.add(bn); }
       if (k % 4 === 0) {
         const tx = Math.sin(a2) * (R - 1.05), tz = Math.cos(a2) * (R - 1.05), ty = 4.2 + stairRise(f, f.x + tx, f.z + tz);
         const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: FIRE, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: T.fire[k % 2] })); fl.position.set(tx, ty, tz); fl.scale.set(0.8, 1.4, 1); g.add(fl); fx.fires.push(fl);
@@ -352,10 +357,11 @@ const Tower = (() => {
       for (let k = 0; k < 6; k++) {
         const a = k / 6 * TAU + Math.PI / 6, x = Math.sin(a) * rin * 0.62, z = Math.cos(a) * rin * 0.62;
         pil.push({ x, y: 4, z, sx: 1, sy: 8, sz: 1 }); bases.push({ x, y: 0.3, z, sx: 2.3, sy: 0.6, sz: 2.3 }, { x, y: 8.1, z, sx: 2.1, sy: 0.5, sz: 2.1 });
-        for (let j = 0; j < 3; j++) { const ang = a + j * 2.1; cris.push({ x: x + Math.sin(ang) * 1.2, y: 0.5 + j * 0.15, z: z + Math.cos(ang) * 1.2, ry: ang, sx: 0.4 + j * 0.12, sy: 0.9 + j * 0.25, sz: 0.4 + j * 0.12 }); }
+        for (let j = 0; j < 0; j++) { const ang = a + j * 2.1; cris.push({ x: x + Math.sin(ang) * 1.2, y: 0.5 + j * 0.15, z: z + Math.cos(ang) * 1.2, ry: ang, sx: 0.4 + j * 0.12, sy: 0.9 + j * 0.25, sz: 0.4 + j * 0.12 }); }
         if (!f.obs) addOb(f.x + x, f.z + z, 1.15);
       }
-      inst(new THREE.CylinderGeometry(0.85, 1.0, 1, 12), T.colM, pil, g); inst(CAIXA, T.trimM, bases, g, false); inst(new THREE.OctahedronGeometry(1, 0), T.crM, cris, g, false);
+      inst(new THREE.CylinderGeometry(0.85, 1.0, 1, 12), T.colM, pil, g); inst(CAIXA, T.trimM, bases, g, false);
+      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + Math.PI / 6, rr = rin * 0.62 - 1.9, b = new THREE.Sprite(brasM); b.center.set(0.5, 0.02); b.scale.set(1.5, 2.0, 1); b.position.set(Math.sin(a) * rr, 0, Math.cos(a) * rr); g.add(b); }   // braseiros pintados no lugar dos cristais
     }
     for (let k = 0; k < (top ? 22 : 14); k++) { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILHO, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: T.ember[k % 3 ? 0 : 1] })); e.scale.setScalar(rand(0.15, 0.3)); e.userData = { a: rand(0, TAU), r: rand(2, rin - 1), y: rand(0, 8), v: rand(0.4, 1) }; g.add(e); fx.embers.push(e); }
     // escadarias laterais: a que sobe fica selada (barreira vermelha) até o andar ficar limpo
@@ -594,7 +600,7 @@ const Tower = (() => {
   function update(dt) {
     BOCA.disco.rotation.y -= dt * 0.8; BOCA.brilho.material.opacity = 0.45 + Math.sin(time * 2.2) * 0.15;
     beacon.rotation.y += dt; beacon.position.y = ty + 4 + Math.sin(time * 2) * 0.4;
-    NEVOA.offset.set(time * 0.03, time * 0.08); doorGlow.material.opacity = 0.7 + Math.sin(time * 2) * 0.15;     // névoa da passagem se mexendo devagar
+    NEVOA.offset.set(time * 0.03, time * 0.08); doorGlow.material.opacity = 0.4 + Math.sin(time * 2) * 0.1; selo.rotation.z = time * 0.25; selo.material.opacity = 0.85 + Math.sin(time * 3) * 0.15;     // névoa da passagem se mexendo devagar
     for (const f of fires) f.scale.set(1.1 + Math.sin(time * 11 + f.position.x) * 0.08, 1.9 + Math.sin(time * 8 + f.position.x) * 0.2, 1);
     for (const sp of faiscas) { const u = sp.userData; u.t = (u.t + u.v * 0.016) % 1; sp.position.set(u.x + Math.sin(u.t * 9 + u.x) * 0.25, 0.3 + u.t * 7.2, dz - 0.4); sp.material.opacity = Math.sin(u.t * Math.PI); }
     if (!sleeperR && typeof kravenoxModel === 'function' && (typeof SpriteKit === 'undefined' || SpriteKit.ready || running)) buildSleeper();

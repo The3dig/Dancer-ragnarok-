@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **🏰 Torre do Cisma medieval**: A **Torre do Cisma** ganhou cara de castelo: selo rúnico girando no portal, estandartes com a torre e a coroa, vitrais pintados, paredes e piso de pedra, portões de madeira e ferro no fim das escadarias e braseiros no lugar dos cristais. As passivas da Erya também ganharam ícones pintados, e os ícones da janela de habilidades ficaram maiores.
 - **🗿 Guardião do Limiar**: No Limiar do Ossário, um **guardião** fica na beira da água e pergunta se você quer descer às Catacumbas. Quem ainda não tem nível 110 não fica mais preso dentro da água, e a pedra do tanque agora é sólida.
 - **🌳 Árvores e postes pintados em Solmira**: As árvores dos canteiros (carvalho, outono e florida) e os postes de lampião das ruas agora são pintados à mão, no estilo medieval. E mais 6 habilidades da **Erya** ganharam ícone (as portas e os espíritos).
 - **🛠️ Tela preta e botões**: Se a tela ficar preta (o celular ficou sem memória), o jogo agora se salva e volta sozinho. Os botões de ataque, esquiva e pulo ficaram com o desenho inteiro, e o chão de pedra da praça ficou igual ao das ruas.
