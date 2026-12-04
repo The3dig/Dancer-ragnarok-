@@ -1549,3 +1549,5 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 .ms-dica { opacity: .65; }
 @media (max-height: 460px) { .ms-corpo { gap: 8px; padding: 8px; grid-template-columns: minmax(220px, 38%) 1fr; } .ms-big { font-size: 40px; } .ms-nm { font-size: 19px; } .ms-capa { padding: 8px 12px; } .ms-txt { font-size: 13px; } .ms-ic { font-size: 24px; width: 32px; } .ms-b { padding: 7px 12px; font-size: 13px; } .ms-entrar { font-size: 14px; } .ms-pips i { width: 16px; height: 16px; } }
 @media (max-width: 600px) { .ms-corpo { grid-template-columns: 1fr; } .ms-fichas { grid-template-columns: 1fr; } }
+/* ⚔️ PvP ligado: a espada continua aparecendo (o fundo vermelho apagava o desenho, pedido do Rone 04/12) */
+#menu #btn-pvp.on { background: url(arte/ui/btn_pvp.webp) center / cover no-repeat, rgba(200,30,30,.55) !important; box-shadow: 0 0 0 2px #ff5050, 0 0 14px rgba(255,60,60,.9) !important; animation: mvpVivo 1.4s ease-in-out infinite; }
