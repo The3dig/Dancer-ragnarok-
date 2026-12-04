@@ -70,5 +70,29 @@ const ModelosIA = (() => {
     };
     return r;
   }
-  return { has, mob, trocar: trocarExistentes };
+  // objetos do cenário feitos com IA (barracas etc.): carregam depois que o jogo abre;
+  // até lá fica a peça feita no código, e quando o modelo chega ele toma o lugar dela.
+  const cen = {}, fila = {};
+  function cenario(arq, cb) {
+    if (cen[arq]) return cb(cen[arq]);
+    if (fila[arq]) return fila[arq].push(cb);
+    fila[arq] = [cb];
+    (async () => {
+      try {
+        if (!(window.GLB && window.GLB[arq])) await carregarScript(`${window.GAME_BASE || ''}models/${arq}.js`);
+        const gltf = await new Promise((res, rej) => new THREE.GLTFLoader().parse(b64ToBuf(window.GLB[arq]), '', res, rej));
+        delete window.GLB[arq];
+        gltf.scene.traverse(o => {
+          if (!o.isMesh) return;
+          if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+          o.material = new THREE.MeshLambertMaterial({ map: o.material.map });   /* mesma luz das casas (Lambert), sem brilho de metal */
+          o.castShadow = !TOUCH; o.receiveShadow = true;
+        });
+        const box = new THREE.Box3().setFromObject(gltf.scene), t = box.getSize(new THREE.Vector3());
+        cen[arq] = { scene: gltf.scene, w: Math.max(t.x, t.z) || 1, minY: box.min.y };
+        fila[arq].forEach(f => f(cen[arq])); fila[arq] = null;
+      } catch (e) { console.warn('Modelo de cenário indisponível:', arq, e); }
+    })();
+  }
+  return { has, mob, trocar: trocarExistentes, cenario };
 })();

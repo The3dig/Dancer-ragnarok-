@@ -56,6 +56,7 @@ const Cidades = (() => {
         tapetes: '#8a2040', joias: '#2a3460', livros: '#2e5a3a', ceramica: '#b8643a', armas: '#4a4a4a', cartomante: '#3a1a3a' };
       const BARR = { kharum: ['tapetes', 'especiarias', 'ceramica', 'mista'], cidadela: ['armas', 'ferreiro', 'pao'], praia: ['peixe', 'flores', 'pao'], acampamento: ['ferreiro', 'pao', 'ceramica'],
         clareira: ['flores', 'pocoes', 'livros'], vigilia: ['armas', 'livros', 'cartomante'], refugio: ['joias', 'pocoes', 'cartomante'], margem: ['livros', 'flores', 'joias'] }[C.z];
+      const MODELO3D = { pao: 'barraca_pao' };
       if (BARR) {
         C.gb = new THREE.Group(); scene.add(C.gb);   /* grupo próprio, ligado/desligado pela distância (no grupo da cidade, nas cidades do norte ficava sempre escondido) */
         const giro = (C.c.x * 0.37 + C.c.z * 0.11) % TAU, feitasXZ = [];
@@ -63,6 +64,11 @@ const Cidades = (() => {
           const rr = k < 28 ? C.R * 0.62 : C.R + 2.5, a = (k % 28) / 28 * TAU + giro, x = C.c.x + Math.cos(a) * rr, z = C.c.z + Math.sin(a) * rr;
           if (!livre(x, z, 2.6) || !longeNPC(x, z, 5) || (C.vend || []).some(v => Math.hypot(v.bx - x, v.bz - z) < 6) || feitasXZ.some(p => Math.hypot(p[0] - x, p[1] - z) < 6)) continue;
           const n = BARR[feitas], ry = Math.atan2(C.c.x - x, C.c.z - z), t = house(x, z, ry, 3.2, 2.4, { cor: TIPO[n], fundo: n }, 'tent'); C.gb.attach(t);
+          /* barraca com modelo 3D feito com IA (o Rone gerou a de pães a partir do desenho; as outras vêm depois): troca a feita no código */
+          if (MODELO3D[n] && typeof ModelosIA !== 'undefined' && ModelosIA.cenario) ModelosIA.cenario(MODELO3D[n], M => {
+            const o = M.scene.clone(true), k = 3.5 / M.w; o.scale.setScalar(k); o.rotation.y = ry;
+            o.position.set(x, groundY(x, z) - M.minY * k, z); C.gb.add(o); t.visible = false;
+          });
           feitasXZ.push([x, z]); feitas++; k += 2;
         }
       }

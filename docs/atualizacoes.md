@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **🥖 Primeira barraca em 3D feita com IA**: A barraca de pães (Cidadela, Praia e Acampamento) agora é um modelo 3D de verdade, gerado a partir do desenho dela. Ela aparece alguns segundos depois de entrar no jogo. As outras barracas vêm aos poucos.
 - **Barracas mais bonitas e cartaz das cidades**: O desenho de cada barraca agora fica na parede de trás, dentro dela, e o vendedor atende lá dentro. Ao entrar numa cidade aparece o cartaz dela, a loja mostra o desenho da barraca no topo e a viagem rápida mostra a imagem de cada destino.
 - **🧱 Fora os desenhos chapados: tudo em 3D**: Os desenhos em pé que pareciam jogados no meio do mundo viraram objetos 3D de verdade: **barracas da feira** (com o toldo na cor de cada uma e a mercadoria pintada no fundo), **cristais** de ametista e quartzo, **braseiros** de pedra com fogo, **janelas da Torre** com moldura de pedra e vitral, quartzos da **Mina** e os **postes de luz** de Solmira. Saíram também a carroça, os barris, o poço, a fonte e o varal desenhados.
 - **⛲ Praças com poço, fonte, carroças e varal**: As praças das cidades ganharam enfeites pintados à mão: **poço**, **fonte**, **carroça de feno**, **carroça de mercador**, **pilha de barris** e **varal de roupas**. Cada cidade com os seus.
