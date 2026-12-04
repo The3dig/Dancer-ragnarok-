@@ -97,6 +97,7 @@ const Catacumba = (() => {
   function bloqueia(A, x, z, r = 0.45) {
     if (A.lim) { const d = Math.hypot(x - A.x, z - A.z); if (d > A.r - 1 - r) return true; const lx = Math.abs(x - A.x), lz = z - A.z;
       if (Math.abs(x - A.x - ENT.x) < 6.2 && lz - ENT.z < -9.5 && lz - ENT.z > -16) return true;   /* pilares e portal atrás do tanque */
+      if (Math.abs(x - A.x - ENT.x) < 4 * ESC + r && Math.abs(lz - ENT.z) < 3.2 * ESC + r) return true;   /* pedido do Rone: a pedra do tanque é sólida (só se desce falando com o Guardião) */
       return false; }
     const lx = x - x0(A), lz = z - z0(A), L = LAB[A.andar], lim = 2 * MEIO;
     if (lx < T / 2 + r || lz < T / 2 + r || lx > lim - T / 2 - r || lz > lim - T / 2 - r) return true;
@@ -935,7 +936,7 @@ const Catacumba = (() => {
     limArmado = false; limVoltaArm = false; if (typeof blackout === 'function') blackout(); Audio8.sfx('warp');
     P.qGo = { x: LIM.x + ENT.x, z: LIM.z + ENT.z + 12, name: 'a entrada do Ossário' };   // a seta mostra o caminho na ilha grande
     if (typeof autoStop === 'function') autoStop('');
-    log('🌀 O Mórbio ergue a lanterna verde e o chão some. Você está no <b>Limiar do Ossário</b>, uma ilha de pedra perdida no <b>Vazio</b>. Entre na água da grande entrada para descer às Catacumbas.', 'gold');
+    log('🌀 O Mórbio ergue a lanterna verde e o chão some. Você está no <b>Limiar do Ossário</b>, uma ilha de pedra perdida no <b>Vazio</b>. Fale com o <b>Guardião do Limiar</b>, na beira da grande entrada, para descer às Catacumbas.', 'gold');
   }
   function limiarUpdate(dt) {
     limiarMontar(); limG.visible = true;
@@ -943,7 +944,7 @@ const Catacumba = (() => {
     const t = performance.now() / 1000; for (const o of limG.children) if (o.userData.f !== undefined) { o.position.y += Math.sin(t * 0.6 + o.userData.f) * dt * 0.4; o.rotation.y += dt * 0.15; }
     if (limEnt && limEnt.userData.agua) { const u = limEnt.userData; u.tAgua.offset.set(Math.sin(t * 0.13) * 0.04, t * 0.012); for (const f of u.fogos || []) f.material.opacity = 0.75 + Math.sin(t * 13 + f.position.x) * 0.2; }
     const lx = P.x - LIM.x, lz = P.z - LIM.z, naAgua = Math.abs(lx - ENT.x) < (4 - 0.7) * ESC - 0.6 && Math.abs(lz - ENT.z) < (3.2 - 0.7) * ESC - 0.6;
-    if (!naAgua) limArmado = true; else if (limArmado && !P.dead && !dialogOpen) { limArmado = false; perguntaLim(); }   /* pedido do Rone: o guardião pergunta antes (sem nível ficava preso na água) */
+    if (Math.abs(lx - ENT.x) < 4 * ESC && Math.abs(lz - ENT.z) < 3.2 * ESC && !P.dead && !dialogOpen) margem();   /* caiu dentro do tanque (antes era só andar): volta para a margem */
     guardiaoLim();
     const dv = Math.hypot(lx, lz - (LIM.r - 6)); if (dv > 5) limVoltaArm = true; else if (limVoltaArm && dv < 2.4) { limVoltaArm = false; limG.visible = false; sair(); }
   }
