@@ -47,6 +47,15 @@ const Cidades = (() => {
         const vx = x - Math.sin(ry) * 1.6, vz = z - Math.cos(ry) * 1.6;
         C.vend.push({ bx: x, bz: z, x: vx, z: vz, ry, fala: C.feira[feitas], cd: 4 + Math.random() * 10 }); feitas++;
       }
+      // cidades do deserto: tendas e barracas de frutas pintadas (Gemini) na beira da praça, cada cidade num lugar diferente
+      if (C.z === 'cidadela' || C.z === 'kharum') {
+        const PINT = ['tenda_pintada', 'barraca_frutas'], mats = PINT.map(n => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/' + n + '.webp'); t.encoding = THREE.sRGBEncoding; return new THREE.SpriteMaterial({ map: t, alphaTest: 0.4, color: 0xf2ece2 }); });
+        for (let k = 0, feitas = 0; k < 20 && feitas < 3; k++) {
+          const a = k / 20 * TAU + (C.z === 'kharum' ? 2.1 : 0.2), x = C.c.x + Math.cos(a) * (C.R + 2.5), z = C.c.z + Math.sin(a) * (C.R + 2.5);
+          if (!livre(x, z, 2.6) || !longeNPC(x, z, 5) || (C.vend || []).some(v => Math.hypot(v.bx - x, v.bz - z) < 6)) continue;
+          const sp = new THREE.Sprite(mats[feitas % 2]); sp.center.set(0.5, 0.08); sp.scale.set(4.2, 3.8, 1); sp.position.set(x, groundY(x, z), z); g.add(sp); addOb(x, z, 1.6); feitas++;
+        }
+      }
       decor(g, 25);
       // caminhos dos moradores
       const nos = [];

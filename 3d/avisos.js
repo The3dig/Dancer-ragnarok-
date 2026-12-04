@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n268', data: '04/12', t: '🏕️ Tendas no deserto', d: 'A <b>Cidadela do Cisma</b> e o <b>Oásis de Kharum</b> ganharam tendas de caravana e barracas de frutas pintadas na beira da praça.' },
     { id: 'n267', data: '04/12', t: '🧺 Barracas da feira pintadas', d: 'As barracas das feiras ganharam um <b>fundo pintado</b> atrás do vendedor: prateleiras de poções, cestos de frutas ou tecidos e armas, cada barraca de um jeito. A tenda do Mercador Raro também mostra os tapetes e baús lá dentro.' },
     { id: 'n266', data: '04/12', t: '🏜️ Cidadela do deserto', d: 'Os NPCs ganharam <b>ícones pintados</b> em cima da cabeça (o Guia de Viagem agora tem um mapa). A <b>Cidadela do Cisma</b> virou cidade do deserto: casas de barro gastas pelo vento, janelas tapadas com tábuas, cristais de ametista e quartzo fumê. E o <b>Mercador Raro</b> chega agora com uma tenda de caravana listrada.' },
     { id: 'n265', data: '04/12', t: '🎨 Árvore de habilidades pintada', d: 'Todas as habilidades da árvore do <b>Kravenox, Thornox, Lyra, Seraphyne e Mãe</b> ganharam ícones pintados — os heróis estão completos.' },
