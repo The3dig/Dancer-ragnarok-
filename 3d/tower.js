@@ -239,7 +239,7 @@ const Tower = (() => {
     const d = THEMES[t], C3 = (a, k = 1) => new THREE.Color(a[0] * k, a[1] * k, a[2] * k);
     return (TH[t] = { ...d,
       floorM: PM('torre_piso.jpg', [9, 9], C3(d.wall, 0.95)), wallM: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.95)), wallM2: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.82)),
-      colM: PM('torre_parede.jpg', [1, 3], C3(d.wall, 1.0)), trimM: PM('pedra.jpg', [3, 0.3], C3(d.wall, 0.7)), stepM: PM('torre_piso.jpg', [0.4, 1.6], C3(d.wall, 0.8)), corrM: PM('torre_parede.jpg', [5, 4], C3(d.wall, 0.8)),
+      colM: PM('torre_parede.jpg', [1, 3], C3(d.wall, 1.0)), trimM: PM('pedra.jpg', [3, 0.3], C3(d.wall, 0.7)), stepM: PM('torre_piso.jpg', [1, 1], C3(d.wall, 0.85)), sideStepM: PM('torre_parede.jpg', [1, 1], C3(d.wall, 0.72)), corrM: PM('torre_parede.jpg', [5, 4], C3(d.wall, 0.8)),
       sideM: PM('pedra.jpg', [8, 0.4], 0x4a4458), topM: PM('torre_piso.jpg', [11, 11], 0x8a7a80),
       winM: new THREE.MeshBasicMaterial({ map: arteT('vitral'), transparent: true, alphaTest: 0.4, toneMapped: false, color: t === 1 || t === 3 ? 0xffd0a0 : t === 2 ? 0xa0d0ff : t === 4 ? 0xb0ff90 : t === 5 ? 0xd090ff : 0xffffff }),
       banM: new THREE.MeshLambertMaterial({ map: arteT('estandarte'), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, emissive: 0x200808 }),
@@ -262,6 +262,31 @@ const Tower = (() => {
     im.castShadow = sombra && !TOUCH; im.receiveShadow = true; im.frustumCulled = false; g.add(im); return im;
   }
   const CAIXA = new THREE.BoxGeometry(1, 1, 1);
+  // degraus numa peça só, com a textura no tamanho de verdade (em metros): em cima a lajota do piso, nos lados a parede
+  // de pedra (antes a caixa esticava a textura e a lateral da escada ficava feia; pedido do Rone)
+  function degrausGeo(lista) {
+    const pos = [], nor = [], uv = [], idx = [[], []], LP = 2.8, LW = 3.5;
+    const F = [[[0, 1, 0], [1, 0, 0], [0, 0, -1]], [[0, -1, 0], [1, 0, 0], [0, 0, 1]], [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]];
+    for (const o of lista) {
+      const c = Math.cos(o.ry), sn = Math.sin(o.ry), h = [o.sx / 2, o.sy / 2, o.sz / 2];
+      const gira = v => [v[0] * c + v[2] * sn, v[1], -v[0] * sn + v[2] * c];
+      F.forEach(([n, u, v], fi) => {
+        const b0 = pos.length / 3, L = fi < 2 ? LP : LW;
+        for (const [su, sv] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+          const l = [0, 1, 2].map(k => n[k] * h[k] + u[k] * su * h[k] + v[k] * sv * h[k]), w = gira(l);
+          pos.push(o.x + w[0], o.y + w[1], o.z + w[2]); nor.push(...gira(n));
+          const arco = o.ry * Math.hypot(o.x, o.z);                                // posição ao longo da curva da escada
+          const hu = fi < 2 ? arco + l[0] : fi < 4 ? l[2] * -n[0] : arco + l[0] * n[2], hv = fi < 2 ? l[2] : o.y + l[1];
+          uv.push(hu / L, hv / L);
+        }
+        idx[fi === 0 ? 0 : 1].push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
+      });
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex([...idx[0], ...idx[1]]); geo.addGroup(0, idx[0].length, 0); geo.addGroup(idx[0].length, idx[1].length, 1);
+    return geo;
+  }
   // escadaria lateral, colada na parede: 'sobe' (até +7 m, porta do andar de cima) ou 'desce' (por um vão no chão, até -7 m)
   const PORTAS = new Map();
   function portaGeo(w) {                     // moldura em arco ogival: largura da passagem w, 7,4 m de altura
@@ -281,7 +306,7 @@ const Tower = (() => {
       const th = a0 + (k + 0.5) / N * RAMPA.volta, topo = (k + 0.5) / N * H, base = tipo === 'sobe' ? -0.1 : -STAIR_H - 1.5;
       deg.push({ x: Math.sin(th) * rc, y: (topo + base) / 2, z: Math.cos(th) * rc, ry: th, sx: tl, sy: topo - base, sz: W });
     }
-    inst(CAIXA, T.stepM, deg, g);
+    const dg = new THREE.Mesh(degrausGeo(deg), [T.stepM, T.sideStepM]); dg.receiveShadow = true; dg.castShadow = !TOUCH; g.add(dg);   // pisada de lajota e lateral de parede de pedra
     // corrimão na beira de dentro (deixa a entrada livre) — os postes de colisão ficam mais juntos que os desenhados
     const postes = [], arco = rin * RAMPA.volta;
     for (let d = 0.12 * arco; d <= arco; d += 1.1) {
