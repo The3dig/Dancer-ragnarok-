@@ -273,12 +273,80 @@ const Solmira = (() => {
     addC(new THREE.BoxGeometry(18, 11, 11), stone, cx, y + 5.5, -74);                                        // corpo principal
     for (let k = -8; k <= 8; k += 2) if (k !== -4 && k !== 6) addC(new THREE.BoxGeometry(1, 0.8 + (k * 7 % 5) * 0.08, 1), stone, cx + k, y + 11.5, -68.6, 0, false);   // ameias (duas caíram)
     addC(new THREE.BoxGeometry(18.6, 1.3, 11.6), stoneE, cx, y + 0.65, -74); addC(new THREE.BoxGeometry(8.5, 1.2, 4.5), stoneE, cx, y + 0.6, -66.6);   // base escura
-    addC(new THREE.BoxGeometry(8, 8, 4), stone, cx, y + 4, -66.6);                                         // portão
-    addC(new THREE.BoxGeometry(3.2, 4.6, 0.2), new THREE.MeshLambertMaterial({ color: 0x2a1c12 }), cx, y + 2.3, -64.5, 0, false);
-    for (let k = -3; k <= 3; k++) addC(new THREE.BoxGeometry(0.12, 4.2, 0.12), ferro, cx + k * 0.45, y + 2.4, -64.35, 0, false);   // grade levadiça
-    for (const k of [-3, -1, 1, 3]) addC(new THREE.BoxGeometry(1, 1, 1), stone, cx + k, y + 8.5, -64.9, 0, false);
-    for (const s of [-1, 1]) { const ban = addC(new THREE.PlaneGeometry(1.4, 4), new THREE.MeshLambertMaterial({ color: 0x9a2a2a, side: THREE.DoubleSide }), cx + s * 2.9, y + 5, -64.45, 0, false);
-      addC(new THREE.PlaneGeometry(0.3, 4), new THREE.MeshLambertMaterial({ color: 0xd8a83a, side: THREE.DoubleSide }), cx + s * 2.9, y + 5, -64.4, 0, false); }
+    /* 04/12 (Rone: "castelo ainda não está legal"): portaria nova em 3D. Arco ogival com três arquivoltas, porta de
+       madeira com ferragens atrás da grade levadiça meio erguida, duas torres redondas com seteiras e telhado,
+       mata-cães no alto, brasão da coroa, estandartes com franja, tochas acesas e degraus de pedra. */
+    const FG = -64.6, madeiraP = new THREE.MeshLambertMaterial({ map: photo('madeira.jpg', [0.5, 1]), color: 0xb07a48, emissive: 0x5a3418 }), escuro = new THREE.MeshBasicMaterial({ color: 0x120c08 }), ouro = new THREE.MeshLambertMaterial({ color: 0xc89a3a });
+    const arcoC = (w, h) => { const s = new THREE.Shape(), r = w / 2, hb = h - w * 0.75; s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, hb); s.quadraticCurveTo(r, h - w * 0.2, 0, h); s.quadraticCurveTo(-r, h - w * 0.2, -r, hb); s.closePath(); return s; };
+    const tela = (W, H, f) => { const c = document.createElement('canvas'); c.width = W; c.height = H; f(c.getContext('2d'), W, H); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
+    const coroa = (g, x0, y0, k) => { g.fillStyle = '#e8b840'; g.strokeStyle = '#7a5214'; g.lineWidth = 2 * k; g.beginPath(); g.moveTo(x0 - 18 * k, y0 + 12 * k); g.lineTo(x0 - 20 * k, y0 - 10 * k); g.lineTo(x0 - 9 * k, y0); g.lineTo(x0, y0 - 16 * k); g.lineTo(x0 + 9 * k, y0); g.lineTo(x0 + 20 * k, y0 - 10 * k); g.lineTo(x0 + 18 * k, y0 + 12 * k); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#c83030'; for (const dx of [-10, 0, 10]) { g.beginPath(); g.arc(x0 + dx * k, y0 + 6 * k, 2.6 * k, 0, 7); g.fill(); } };
+    const texBand = tela(128, 384, (g, W, H) => { g.fillStyle = '#8a1c20'; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, H - 10); g.lineTo(W / 2, H - 70); g.lineTo(0, H - 10); g.closePath(); g.fill();
+      g.strokeStyle = '#d8a83a'; g.lineWidth = 8; g.stroke(); g.fillStyle = '#d8a83a'; g.fillRect(0, 0, W, 16);
+      g.fillStyle = 'rgba(0,0,0,.18)'; for (let x = 10; x < W; x += 22) g.fillRect(x, 16, 6, H - 90);
+      coroa(g, W / 2, 130, 2); g.fillStyle = '#d8a83a'; g.fillRect(W / 2 - 3, 190, 6, 70); g.fillRect(W / 2 - 22, 210, 44, 6); });
+    const texBrasao = tela(256, 300, (g, W, H) => { g.beginPath(); g.moveTo(20, 10); g.lineTo(W - 20, 10); g.lineTo(W - 20, 150); g.quadraticCurveTo(W - 20, 250, W / 2, H - 6); g.quadraticCurveTo(20, 250, 20, 150); g.closePath();
+      g.fillStyle = '#8a1c20'; g.fill(); g.lineWidth = 12; g.strokeStyle = '#d8a83a'; g.stroke(); g.fillStyle = '#1e3a6a'; g.fillRect(W / 2, 16, W / 2 - 26, 130); coroa(g, W / 2, 150, 3.4); });
+    /* corpo da portaria e base */
+    addC(new THREE.BoxGeometry(9, 9.5, 4.4), stone, cx, y + 4.75, FG - 2.2);
+    addC(new THREE.BoxGeometry(9.4, 1.2, 4.7), stoneE, cx, y + 0.6, FG - 2.2);
+    addC(new THREE.BoxGeometry(9.3, 0.3, 4.6), stoneE, cx, y + 6.6, FG - 2.2, 0, false);   /* friso */
+    /* mata-cães: mísulas, parapeito saliente e ameias */
+    for (let k = -4; k <= 4; k++) addC(new THREE.BoxGeometry(0.35, 0.7, 0.6), stoneE, cx + k, y + 9.15, FG + 0.2, 0, false);
+    addC(new THREE.BoxGeometry(9.6, 1.1, 0.8), stone, cx, y + 10, FG + 0.15);
+    for (let k = -4; k <= 4; k += 2) addC(new THREE.BoxGeometry(0.9, 0.9, 0.8), stone, cx + k, y + 11, FG + 0.15, 0, false);
+    /* arco: três arquivoltas de pedra */
+    for (let k = 0; k < 3; k++) { const w = 3.4 + k * 0.55, h = 5.2 + k * 0.32, fora = arcoC(w + 0.45, h + 0.3); fora.holes.push(new THREE.Path(arcoC(w, h).getPoints(16)));
+      addC(new THREE.ExtrudeGeometry(fora, { depth: 0.5 - k * 0.12, bevelEnabled: false, curveSegments: 10 }), k === 1 ? stoneE : stone, cx, y, FG - 0.02 + (2 - k) * 0.0, 0); }
+    addC(new THREE.ShapeGeometry(arcoC(3.4, 5.2), 10), escuro, cx, y + 0.01, FG + 0.01, 0, false);
+    /* porta de madeira com tábuas, travessas e cravos de ferro (recuada no arco) */
+    addC(new THREE.ShapeGeometry(arcoC(3.1, 4.7), 10), madeiraP, cx, y + 0.01, FG + 0.03, 0, false);
+    addC(new THREE.BoxGeometry(0.05, 4.5, 0.05), escuro, cx, y + 2.25, FG + 0.05, 0, false);
+    for (const hh of [0.9, 2.3, 3.6]) { addC(new THREE.BoxGeometry(3.0, 0.14, 0.06), ferro, cx, y + hh, FG + 0.07, 0, false);
+      for (let k = -5; k <= 5; k++) if (k) addC(new THREE.SphereGeometry(0.045, 5, 4), ferro, cx + k * 0.26, y + hh, FG + 0.11, 0, false); }
+    for (const sx of [-0.25, 0.25]) addC(new THREE.TorusGeometry(0.16, 0.035, 5, 12), ouro, cx + sx, y + 1.9, FG + 0.12, 0, false);
+    /* grade levadiça meio erguida, com pontas */
+    { const gw = 3.3, gy0 = y + 2.3, gh = 3.4;
+      for (let k = -3; k <= 3; k++) { addC(new THREE.BoxGeometry(0.1, gh, 0.1), ferro, cx + k * gw / 7, gy0 + gh / 2, FG + 0.22, 0, false); addC(new THREE.ConeGeometry(0.08, 0.3, 4), ferro, cx + k * gw / 7, gy0 - 0.12, FG + 0.22, 0, false).rotation.x = Math.PI; }
+      for (const hh of [0.3, 1.3, 2.3]) addC(new THREE.BoxGeometry(gw, 0.09, 0.09), ferro, cx, gy0 + hh, FG + 0.24, 0, false); }
+    /* brasão da coroa sobre o portão */
+    addC(new THREE.BoxGeometry(2.3, 2.7, 0.15), stoneE, cx, y + 7.5, FG + 0.05, 0, false);
+    addC(new THREE.PlaneGeometry(1.9, 2.25), new THREE.MeshLambertMaterial({ map: texBrasao, transparent: true, alphaTest: 0.3 }), cx, y + 7.5, FG + 0.14, 0, false);
+    /* estandartes com haste de ferro e pontas de ouro */
+    const bandM = new THREE.MeshLambertMaterial({ map: texBand, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
+    for (const s of [-1, 1]) { const bx = cx + s * 3.3;
+      addC(new THREE.PlaneGeometry(1.1, 3.3), bandM, bx, y + 5.15, FG + 0.12, 0, false);
+      addC(new THREE.CylinderGeometry(0.04, 0.04, 1.5, 6), ferro, bx, y + 6.85, FG + 0.14, 0, false).rotation.z = Math.PI / 2;
+      for (const e of [-0.75, 0.75]) addC(new THREE.SphereGeometry(0.08, 6, 5), ouro, bx + e, y + 6.85, FG + 0.14, 0, false); }
+    /* tochas acesas dos dois lados do arco */
+    const chama = new THREE.MeshBasicMaterial({ color: 0xffa040, toneMapped: false });
+    for (const s of [-1, 1]) { const tx = cx + s * 2.55;
+      addC(new THREE.BoxGeometry(0.12, 0.12, 0.45), ferro, tx, y + 3.05, FG + 0.22, 0, false);
+      addC(new THREE.CylinderGeometry(0.14, 0.07, 0.35, 6), ferro, tx, y + 3.3, FG + 0.42, 0, false);
+      addC(new THREE.ConeGeometry(0.13, 0.42, 6), chama, tx, y + 3.66, FG + 0.42, 0, false);
+      const gl = new THREE.Sprite(brilhoL); gl.scale.setScalar(2.2); gl.position.set(tx, y + 3.7, FG + 0.45); scene.add(gl); }
+    /* degraus de pedra */
+    for (let k = 0; k < 3; k++) addC(new THREE.BoxGeometry(6.2 - k * 0.6, 0.12 * (k + 1), 0.55), stoneE, cx, y + 0.06 * (k + 1), FG + 1.5 - k * 0.5, 0, false);
+    /* torres da portaria, com seteiras, mata-cães e telhado */
+    for (const s of [-1, 1]) { const tx = cx + s * 5.8, tz = FG - 1.3;
+      addC(new THREE.CylinderGeometry(1.9, 2.1, 12, 16), stone, tx, y + 6, tz);
+      addC(new THREE.CylinderGeometry(2.2, 2.2, 1.0, 16), stoneE, tx, y + 0.5, tz);
+      addC(new THREE.CylinderGeometry(2.05, 2.05, 0.25, 16), stoneE, tx, y + 6.6, tz, 0, false);
+      for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; addC(new THREE.BoxGeometry(0.3, 0.6, 0.5), stoneE, tx + Math.sin(a) * 2.05, y + 11.7, tz + Math.cos(a) * 2.05, a, false); }
+      addC(new THREE.CylinderGeometry(2.35, 2.35, 0.9, 16), stone, tx, y + 12.4, tz);
+      for (let k = 0; k < 10; k++) { if (s > 0 && k === 3) continue; const a = k / 10 * Math.PI * 2; addC(new THREE.BoxGeometry(0.6, 0.7, 0.4), stone, tx + Math.sin(a) * 2.2, y + 13.2, tz + Math.cos(a) * 2.2, a, false); }
+      addC(new THREE.ConeGeometry(2.0, 4.4, 16), ardosiaT, tx, y + 15.1, tz).rotation.z = s * 0.02;
+      addC(new THREE.SphereGeometry(0.14, 6, 5), ouro, tx, y + 17.35, tz, 0, false);
+      for (const hh of [3.2, 8.6]) { addC(new THREE.BoxGeometry(0.14, 1.1, 0.1), escuro, tx, y + hh, tz + 1.97 - (hh > 5 ? 0.04 : 0), 0, false); addC(new THREE.BoxGeometry(0.5, 0.12, 0.1), escuro, tx, y + hh, tz + 1.97, 0, false); } }
+    /* vitral das janelas (mesmo vidro da Catedral) com moldura de pedra em arco */
+    const vidroC = new THREE.MeshBasicMaterial({ map: new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/torre/vitral_vidro.webp', t => { t.encoding = THREE.sRGBEncoding; }), toneMapped: false });
+    const janelaC = (w, h, x, yy, z) => { const g = new THREE.Group(); g.position.set(x, yy, z); capG.add(g);
+      const vg = new THREE.ShapeGeometry(arcoC(w, h), 8), uv = vg.attributes.uv, ps = vg.attributes.position;
+      for (let k = 0; k < ps.count; k++) uv.setXY(k, (ps.getX(k) + w / 2) / w, ps.getY(k) / h);
+      const v = new THREE.Mesh(vg, vidroC); v.position.z = 0.04; g.add(v);
+      const fora = arcoC(w + 0.4, h + 0.25); fora.holes.push(new THREE.Path(arcoC(w, h).getPoints(16).map(q => new THREE.Vector2(q.x, q.y + 0.1))));
+      const mg = new THREE.ExtrudeGeometry(fora, { depth: 0.22, bevelEnabled: false, curveSegments: 8 }); mg.translate(0, -0.1, 0); g.add(new THREE.Mesh(mg, stoneE));
+      const pt = new THREE.Mesh(new THREE.BoxGeometry(w + 0.6, 0.16, 0.4), stoneE); pt.position.set(0, -0.12, 0.16); g.add(pt); };
     for (const [dx, dz] of [[-10, -68], [10, -68], [-10, -80], [10, -80]]) {                              // 4 torres redondas
       addC(new THREE.CylinderGeometry(2.4, 2.6, 15, 14), stone, cx + dx, y + 7.5, dz);
       addC(new THREE.CylinderGeometry(2.75, 2.75, 0.5, 14), stoneE, cx + dx, y + 15, dz); addC(new THREE.ConeGeometry(3, 6, 14), ardosiaT, cx + dx, y + 18, dz).rotation.z = (dx * dz % 7) * 0.006;
@@ -286,8 +354,7 @@ const Solmira = (() => {
       addC(new THREE.PlaneGeometry(1, 0.6), new THREE.MeshLambertMaterial({ color: 0x9a2a2a, side: THREE.DoubleSide }), cx + dx + 0.5, y + 22.6, dz, 0, false); }
     addC(new THREE.BoxGeometry(7, 20, 7), stone, cx, y + 10, -76);                                          // torre central
     const tp = addC(new THREE.ConeGeometry(5.6, 7, 4), ardosiaT, cx, y + 23.5, -76); tp.rotation.z = 0.012; tp.rotation.y = Math.PI / 4;
-    for (const [px, py, pz, ry] of [[-6, 6, -68.45, 0], [-3, 6, -68.45, 0], [3, 6, -68.45, 0], [6, 6, -68.45, 0], [0, 14, -72.45, 0], [-2, 14, -72.45, 0], [2, 14, -72.45, 0]])
-      { addC(new THREE.PlaneGeometry(0.8, 1.4), VIDRO, cx + px, y + py, pz, ry, false); addC(new THREE.BoxGeometry(1.1, 0.16, 0.3), stoneE, cx + px, y + py - 0.78, pz - 0.1, ry, false); addC(new THREE.BoxGeometry(1.1, 0.2, 0.25), stoneE, cx + px, y + py + 0.8, pz - 0.08, ry, false); }
+    for (const [px, py, pz] of [[-6, 5.2, -68.48], [6, 5.2, -68.48], [0, 13, -72.48], [-2, 13, -72.48], [2, 13, -72.48]]) janelaC(px === 0 ? 1.1 : 0.9, px === 0 ? 2.4 : 2.0, cx + px, y + py, pz);
     for (let x = -117; x <= -93; x += 3) for (let z = -81; z <= -65; z += 3) addOb(x, z, 2.2);
   }
 

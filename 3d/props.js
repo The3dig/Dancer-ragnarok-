@@ -70,7 +70,7 @@ const Props = (() => {
     let n = 0;
     for (let i = 0; i < 400 && n < 34; i++) {
       const x = R(-WX + 20, 40), z = R(-WZ + 10, WZ - 10);
-      if (!freeSpot(x, z, 6) || Math.hypot(x - VIL.x, z - VIL.z) < 30 || Math.hypot(x - FARM.x, z - FARM.z) < 26 || Math.hypot(x - LAIR.x, z - LAIR.z) < 24) continue;
+      if (!freeSpot(x, z, 6) || Math.hypot(x - VIL.x, z - VIL.z) < 30 || Math.hypot(x - FARM.x, z - FARM.z) < 26 || Math.hypot(x - LAIR.x, z - LAIR.z) < 24 || (typeof naCapital === 'function' && naCapital(x, z, 6))) continue;   /* nada de tronco caído na capital (Rone, 04/12) */
       if (n % 2) place('tree_stump_01', x, z, R(0.5, 0.8), R(0, TAU), 0.5); else place('dead_tree_trunk_02', x, z, R(0.7, 1.0), R(0, TAU), 1.0);
       n++;
     }
