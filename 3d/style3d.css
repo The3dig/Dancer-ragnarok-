@@ -1368,3 +1368,13 @@ body.touch #anuncio .an-ic img { width: 48px; height: 48px; border-radius: 7px; 
 #skillwin .snode .si2 .ico-sk, .snode .si2 .ico-sk { width: 46px; height: 46px; } .sk-det .si2 .ico-sk { width: 60px; height: 60px; } body.touch .snode .si2 .ico-sk { width: 40px; height: 40px; }   /* ícone pintado grande na janela de habilidades (pedido do Rone) */
 /* ícone pintado na barra de atalhos: sempre centralizado no quadrado (antes, com 2em, passava do quadrado e ficava torto, pedido do Rone 04/12) */
 #hotbar .slot .ic .ico-sk, #hotbar .slot .ic .ico-hb { position: absolute; left: 50%; top: 50%; width: 86%; height: 86%; transform: translate(-50%, -50%); margin: 0; } #hotbar .slot .ic .ico-hb { width: 70%; height: 70%; }
+/* desenhos do Gemini nos painéis: cartaz ao entrar na cidade, topo da loja e destinos do Guia de Viagem (Rone 04/12) */
+#cartaz { position: fixed; left: 50%; top: 12%; transform: translateX(-50%); z-index: 40; pointer-events: none; text-align: center; opacity: 0; }
+#cartaz img { display: block; margin: 0 auto; max-height: 150px; max-width: 60vw; filter: drop-shadow(0 4px 10px rgba(0,0,0,.7)); }
+#cartaz div { font-family: 'Cinzel', Georgia, serif; font-weight: 800; font-size: 30px; color: #f6e6c0; text-shadow: 0 2px 6px #000, 0 0 14px rgba(0,0,0,.8); margin-top: 4px; }
+#cartaz.show { animation: cartaz 4.2s ease forwards; }
+@keyframes cartaz { 0% { opacity: 0; transform: translateX(-50%) translateY(14px); } 12% { opacity: 1; transform: translateX(-50%) translateY(0); } 78% { opacity: 1; } 100% { opacity: 0; } }
+body.touch #cartaz img { max-height: 96px; } body.touch #cartaz div { font-size: 20px; }
+.dtext .arte-topo { display: block; margin: -4px auto 8px; max-height: 170px; max-width: 100%; filter: drop-shadow(0 3px 8px rgba(0,0,0,.6)); }
+body.touch .dtext .arte-topo { max-height: 110px; }
+.dopts button .dest-ic { height: 40px; width: 56px; object-fit: contain; vertical-align: middle; margin-right: 8px; }

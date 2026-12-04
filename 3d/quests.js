@@ -187,7 +187,7 @@ const Quests = (() => {
   const CITY_N = { solmira: 'Vila de Solmira', kharum: 'Oásis de Kharum', cidadela: 'Cidadela do Cisma', acampamento: 'Acampamento de Valdora', clareira: 'Clareira de Lira', praia: 'Praia de Cômodo', vigilia: 'Vigília do Vale', refugio: 'Refúgio Suspenso', margem: 'Margem das Memórias' };
   function travel(from) {
     const opts = Object.keys(BOARDS).filter(c => c !== from).map(c => P.warps[c]
-      ? { label: `🧭 ${CITY_N[c]} — 50 cr`, fn: () => {
+      ? { label: `🧭 ${CITY_N[c]} — 50 cr`, html: typeof ARTE_CIDADE !== 'undefined' && ARTE_CIDADE[c] ? `<img class="dest-ic" src="${arteSrc(ARTE_CIDADE[c])}" alt="">🧭 ${CITY_N[c]} — 50 cr` : null, fn: () => {
           if (P.zeny < 50) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); return; }
           P.zeny -= 50; const b = BOARDS[c]; P.x = b.x + 2.5; P.z = b.z + 2.5; P.y = groundY(P.x, P.z); P.vy = 0;
           Audio8.sfx('buff'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x80c0ff, 30, 4, 0.9); log(`🧭 Você viajou para <b>${CITY_N[c]}</b>.`, 'sys'); } }

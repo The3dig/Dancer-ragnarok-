@@ -2419,7 +2419,7 @@ function update(dt) {
   for (const n of NPCS) { n.bang.position.y = (n.bangY || 2.3) + 0.35 + (n.papel ? 0.75 : 0) + Math.sin(time * 3) * 0.15; if (n.papel) n.papel.position.y = (n.bangY || 2.3) + 0.25; npcMark(n); }
   const z = zoneOf(P.x, P.z);
   if (z !== zone) {
-    zone = z; Audio8.play(ZONES[z].music); banner(ZONES[z].name); $('zonename').textContent = ZONES[z].name;
+    zone = z; Audio8.play(ZONES[z].music); if (ARTE_CIDADE[z]) cartazCidade(z); else banner(ZONES[z].name); $('zonename').textContent = ZONES[z].name;
     log(`Você entrou em <b>${ZONES[z].name}</b>.`, 'sys');
     if (ZONES[z].town) P.home = z;
   }
@@ -3802,6 +3802,15 @@ function toggleSkills() {
 }
 
 // ---------------------------------------------------------------- diálogos
+// desenhos do Gemini nos painéis (lá eles ficam bonitos; em pé no mundo 3D pareciam figurinha colada, Rone 04/12)
+const ARTE_CIDADE = { solmira: 'praca_fonte', kharum: 'praca_carroca_mercador', cidadela: 'barraca_armas', acampamento: 'praca_poco', clareira: 'barraca_flores', praia: 'praca_varal', vigilia: 'praca_carroca_feno', refugio: 'barraca_joias', margem: 'barraca_livros' };
+const ARTE_LOJA = { solmira: 'mista', kharum: 'tapetes', cidadela: 'ferreiro', acampamento: 'pao', clareira: 'pocoes', praia: 'peixe', vigilia: 'cartomante', refugio: 'joias', margem: 'ceramica' };
+function arteSrc(n) { return (window.GAME_BASE || '') + 'arte/cenario/' + n + '.webp'; }
+function cartazCidade(z) {
+  const n = ARTE_CIDADE[z]; if (!n) return;
+  let c = document.getElementById('cartaz'); if (!c) { c = document.createElement('div'); c.id = 'cartaz'; document.body.appendChild(c); }
+  c.innerHTML = `<img src="${arteSrc(n)}" alt=""><div>${ZONES[z].name}</div>`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show');
+}
 function dialog(title, text, opts) {
   const d = $('dialog'); delete d.dataset.ped;
   d.innerHTML = `<div class="wt">${title}<button class="x" aria-label="Fechar">✕</button></div><div class="dtext">${text}</div><div class="dopts"></div>`;
@@ -3830,7 +3839,7 @@ function talkBase(n) {
         { label: '✚ Curar (grátis)', fn: () => { P.hp = stats.maxHp(); P.sp = stats.maxSp(); Audio8.sfx('heal'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0xcfe8ff, 25, 3, 1); log(`${n.name} restaurou seu HP e SP.`, 'item'); } },
         { label: 'Até logo' }]); break;
     case 'shop': {
-      const shop = () => dialog(nm, `${bv}, <b>${eu}</b>! Poções fresquinhas.<br><small>Coroas: <b>${P.zeny} cr</b> · 🧪 ${P.inv.red} · 💧 ${P.inv.blue}</small>`, [
+      const shop = () => dialog(nm, `${ARTE_LOJA[zoneOf(n.x, n.z)] ? `<img class="arte-topo" src="${arteSrc('barraca_' + ARTE_LOJA[zoneOf(n.x, n.z)])}" alt="">` : ''}${bv}, <b>${eu}</b>! Poções fresquinhas.<br><small>Coroas: <b>${P.zeny} cr</b> · 🧪 ${P.inv.red} · 💧 ${P.inv.blue}</small>`, [
         { label: `🧪 Poção Vermelha — 25 cr cada · escolher quantidade (tem ${P.inv.red || 0})`, fn: () => { qty('red', shop); return true; } },
         { label: `💧 Poção Azul — 90 cr cada · escolher quantidade (tem ${P.inv.blue || 0})`, fn: () => { qty('blue', shop); return true; } },
         { label: `🪶 Pena da Fênix — ${ITEMS.pena_fenix ? ITEMS.pena_fenix.price.toLocaleString('pt-BR') : 2500} cr cada (levanta um amigo caído) · tem ${P.inv.pena_fenix || 0}`, fn: () => { qty('pena_fenix', shop); return true; } },
