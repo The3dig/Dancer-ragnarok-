@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n287', data: '04/12', t: 'Castelo de pedra velha e chafariz arrumado', d: 'O <b>Castelo de Solmira</b> ganhou a mesma pedra gasta da Catedral, telhado de ardósia e ameias que caíram com o tempo. No <b>chafariz</b>, a água da bacia ficou reta, os tubos das bicas saíram e a água que cai das taças some suave. Os <b>mascotes da loja</b> (desenhos andando atrás de você) saíram do jogo: quem comprou recebeu as coroas de volta.' },
     { id: 'n286', data: '04/12', t: '🌀 Central das Masmorras e chafariz novo', d: 'O <b>Templo do Eco Selado</b>, a <b>Cripta das Cartas</b> e a <b>Arena</b> saíram da praça de Solmira e agora ficam no <b>Limiar do Ossário</b>, junto da entrada das Catacumbas: cada uma com um portal grande. Pise no portal para entrar. Para ir até lá, use o <b>Guia de Viagem</b> (grátis) ou fale com a Ilka, a Zaíra ou o Brakus, que continuam na praça. Solmira ganhou um <b>chafariz grande</b> de pedra, com duas taças e quatro bicas.' },
     { id: 'n285', data: '04/12', t: 'Ícones novos de conversar e do menu', d: 'O botão de conversar virou um pergaminho e o ☰ ganhou barras douradas. Na Catedral, o portal e a rosácea não se encostam mais.' },
     { id: 'n284', data: '04/12', t: 'Catedral de pedra de verdade', d: 'A Catedral de Solmira ganhou pedra gasta, com blocos de tons diferentes, sujeira escorrida e musgo na base. À noite, a luz das tochas sobe pela fachada.' },
