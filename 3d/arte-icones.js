@@ -25,6 +25,7 @@ const ARTE_ICONES = [
   'oss_erya_arma', 'oss_erya_capacete', 'oss_erya_armadura', 'oss_erya_luvas', 'oss_erya_botas', 'oss_erya_anel_s', 'oss_erya_anel_c', 'oss_erya_colar', 'oss_mae_arma', 'oss_mae_capacete', 'oss_mae_armadura', 'oss_mae_luvas', 'oss_mae_botas', 'oss_mae_anel_s', 'oss_mae_anel_c', 'oss_mae_colar',   // folha 17_ossario_erya_mae
   'tri_vermelho', 'tri_verde', 'tri_amarelo', 'tri_vermelho_pilha', 'tri_verde_pilha', 'tri_amarelo_pilha',   // folha 18_triangulos
   'sk_marca', 'sk_quintaMarca', 'sk_escolhaLivre', 'sk_possibilidades', 'sk_antesDeTudo', 'sk_todasEscolhas', 'sk_milEspiritos', 'sk_destinoQuebrado', 'sk_escolhaFinal', 'sk_escolhaEterna', 'sk_quintaDanca', 'sk_flechaDoCiclo', 'sk_marcaLivre', 'sk_ataque', 'sk_esquiva', 'sk_pulo',   // folha sk_erya
+  'an_lanterna', 'an_demonio', 'an_verme', 'an_vento', 'an_coroa', 'an_sol', 'an_espadas', 'an_estrelas', 'an_bau', 'an_castelo', 'an_trofeu', 'an_pergaminho', 'an_lobo', 'an_ampulheta', 'an_caveira', 'an_sino',   // folha avisos
   // </ids>
 ];
 function aplicarArteIcones() {

@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n259', data: '04/12', t: '🖼️ Avisos novos, de verdade', d: 'Os avisos grandes agora têm a pintura inteira (tesouro, dragão, tempestade e floresta) e um <b>brasão pintado</b> para cada tipo: Kravenox, Verme, Mórbio, MVP, Mercador, Guerra… E no iPhone o aviso de "Vire o celular" não aparece mais com ele deitado.' },
     { id: 'n258', data: '03/12', t: '🎨 Avisos e habilidades pintados', d: 'Os avisos grandes (eventos, chefes, Catacumbas) ganharam arte pintada. As habilidades da <b>Erya</b> e os botões de ataque, esquiva e pulo também. Os outros heróis vêm nas próximas.' },
     { id: 'n257', data: '03/12', t: '👥 O Reino está mais cheio', d: 'Mais aventureiros andando pelos mapas, caçando e conversando no chat. Dá um <b>oi</b> no chat do mundo que alguém responde!' },
     { id: 'n256', data: '03/12', t: '🌀 Limiar do Ossário bem maior', d: 'A ilha do <b>Vazio</b> agora é enorme (300 metros de ponta a ponta): é lá que vão ficar as próximas masmorras. A entrada do Ossário fica ao <b>norte</b> da ilha e a seta mostra o caminho assim que você chega.' },

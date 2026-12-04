@@ -9,11 +9,19 @@
 const Anuncio = (() => {
   const fila = []; let el = null, ativo = false, tHide = null;
   function mostrar(o) { fila.push(o); if (!ativo) proximo(); }
+  // brasão pintado (folha do Gemini) conforme o tipo do aviso; sem brasão fica o emoji
+  const BRASOES = [[/CATACUMBAS|Mórbio/, 'lanterna'], [/Kravenox/, 'demonio'], [/Verme/, 'verme'], [/CHEFE DE CAMPO/, 'vento'], [/MVP/, 'coroa'], [/ALFA|Alfa/, 'lobo'],
+    [/EM 2 MINUTOS/, 'ampulheta'], [/Hora Dourada/, 'sol'], [/Invasão/, 'espadas'], [/Chuva de Estrelas/, 'estrelas'], [/Mercador/, 'bau'], [/BRINCADEIRA/, 'trofeu'],
+    [/Guerra/, 'castelo'], [/VERSÃO|atualização/, 'pergaminho'], [/PK|morreu|Morte/, 'caveira']];
+  function brasao(o) {
+    const t = (o.tag || '') + ' ' + (o.titulo || ''), b = (BRASOES.find(([rx]) => rx.test(t)) || [0, 'sino'])[1];
+    return `<img src="${window.GAME_BASE || ''}arte/icones/an_${b}.webp" alt="">`;
+  }
   function proximo() {
     const o = fila.shift(); if (!o) { ativo = false; return; } ativo = true;
     if (!el) { el = document.createElement('div'); el.id = 'anuncio'; document.body.appendChild(el); el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-ir]'); if (b && el._acao) { e.stopPropagation(); el._acao(); } fechar(); }); }
     el.className = 'an-' + (o.cor || 'ouro'); el._acao = o.acao || null;
-    el.innerHTML = `<div class="an-ic">${o.ic || '📣'}</div><div class="an-tx"><small>${o.tag || 'EVENTO'}</small><b>${o.titulo}</b><span>${o.sub || ''}</span></div>${o.acao ? `<button data-ir>${o.botao || 'Ir agora'}</button>` : ''}`;
+    el.innerHTML = `<div class="an-ic">${brasao(o) || o.ic || '📣'}</div><div class="an-tx"><small>${o.tag || 'EVENTO'}</small><b>${o.titulo}</b><span>${o.sub || ''}</span></div>${o.acao ? `<button data-ir>${o.botao || 'Ir agora'}</button>` : ''}`;
     // logo abaixo da barra de cima, seja qual for o tamanho da tela (com top fixo encavalava na barra; pedido da Lady Ingrid)
     try { const m = document.getElementById('menu'), hud = document.getElementById('hud'); if (m && hud && !hud.classList.contains('hidden')) {
       const r = m.getBoundingClientRect(), z = parseFloat(hud.style.zoom || '1') || 1, sonda = document.getElementById('enc-sonda'), w = sonda ? sonda.getBoundingClientRect().width : 0;

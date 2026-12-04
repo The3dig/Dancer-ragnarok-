@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 04/12
+
+- **🖼️ Avisos novos, de verdade**: Os avisos grandes agora têm a pintura inteira (tesouro, dragão, tempestade e floresta) e um **brasão pintado** para cada tipo: Kravenox, Verme, Mórbio, MVP, Mercador, Guerra… E no iPhone o aviso de "Vire o celular" não aparece mais com ele deitado.
+
 ## 03/12
 
 - **🎨 Avisos e habilidades pintados**: Os avisos grandes (eventos, chefes, Catacumbas) ganharam arte pintada. As habilidades da **Erya** e os botões de ataque, esquiva e pulo também. Os outros heróis vêm nas próximas.
