@@ -1390,3 +1390,4 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 #menu #btn-mvp { font-size: 0 !important; background: url(arte/ui/btn_mvp.webp) center / cover no-repeat; padding: 0; }
 #menu #btn-loja { font-size: 0 !important; background: url(arte/ui/btn_loja.webp) center / cover no-repeat !important; padding: 0; }
 #gaveta .gv-grade .gv-ico { width: 44px; height: 44px; border-radius: 8px; background: center / cover no-repeat; }
+#menu #btn-mais { font-size: 0 !important; background: url(arte/ui/btn_mais.webp) center / cover no-repeat !important; padding: 0; }
