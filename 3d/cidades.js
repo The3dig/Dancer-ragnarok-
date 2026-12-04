@@ -59,10 +59,10 @@ const Cidades = (() => {
       const MODELO3D = { pao: 'barraca_pao' };
       if (BARR) {
         C.gb = new THREE.Group(); scene.add(C.gb);   /* grupo próprio, ligado/desligado pela distância (no grupo da cidade, nas cidades do norte ficava sempre escondido) */
-        const giro = (C.c.x * 0.37 + C.c.z * 0.11) % TAU, feitasXZ = [];
+        const giro = (C.c.x * 0.37 + C.c.z * 0.11) % TAU, feitasXZ = [], quadros = typeof Quests !== 'undefined' && Quests._boards ? Object.values(Quests._boards) : [];
         for (let k = 0, feitas = 0; k < 56 && feitas < BARR.length; k++) {   /* primeiro na beira de dentro da praça; se não couber, do lado de fora */
           const rr = k < 28 ? C.R * 0.62 : C.R + 2.5, a = (k % 28) / 28 * TAU + giro, x = C.c.x + Math.cos(a) * rr, z = C.c.z + Math.sin(a) * rr;
-          if (!livre(x, z, 2.6) || !longeNPC(x, z, 5) || (C.vend || []).some(v => Math.hypot(v.bx - x, v.bz - z) < 6) || feitasXZ.some(p => Math.hypot(p[0] - x, p[1] - z) < 6)) continue;
+          if (!livre(x, z, 2.6) || !longeNPC(x, z, 5) || (C.vend || []).some(v => Math.hypot(v.bx - x, v.bz - z) < 6) || feitasXZ.some(p => Math.hypot(p[0] - x, p[1] - z) < 6) || quadros.some(b => Math.hypot(b.x - x, b.z - z) < 7)) continue;   /* longe do Quadro de Caça (o Rone viu a barraca de pães atrás dele na Cidadela) */
           const n = BARR[feitas], ry = Math.atan2(C.c.x - x, C.c.z - z), t = house(x, z, ry, 3.2, 2.4, { cor: TIPO[n], fundo: n }, 'tent'); C.gb.attach(t);
           /* barraca com modelo 3D feito com IA (o Rone gerou a de pães a partir do desenho; as outras vêm depois): troca a feita no código */
           if (MODELO3D[n] && typeof ModelosIA !== 'undefined' && ModelosIA.cenario) ModelosIA.cenario(MODELO3D[n], M => {
