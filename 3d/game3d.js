@@ -1027,7 +1027,7 @@ function house(x, z, rot, w, d, roofC, style) {
     if (!bm.emissiveMap) { bm.emissiveMap = bm.map; bm.needsUpdate = true; }   /* acende um pouco, mas escurece à noite como o resto (antes ficava sempre aceso e parecia quadro) */
     // fundo pintado = parede de trás DENTRO da barraca, entre os postes, com tábuas atrás (antes ficava solto atrás, maior que a barraca)
     { const fw = w - 0.16, fh = Math.min(2.2, fw / (roofC && roofC.fundo ? 1.73 : 1.45) * 1.25), fb = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), bm); fb.position.set(0, 0.2 + fh / 2, -d / 2 + 0.06); g.add(fb);
-      mesh(new THREE.BoxGeometry(w + 0.1, 2.45, 0.06), madeira, 0, 1.22, -d / 2 - 0.0, g);
+      mesh(new THREE.BoxGeometry(w + 0.1, 2.45, 0.06), PMc('madeira.jpg', [1.2, 1], 0xb08a60), 0, 1.22, -d / 2 - 0.0, g);
       mesh(new THREE.BoxGeometry(w + 0.1, 0.12, 0.14), madeira, 0, 0.2 + fh + 0.06, -d / 2 + 0.06, g); mesh(new THREE.BoxGeometry(w + 0.1, 0.12, 0.14), madeira, 0, 0.16, -d / 2 + 0.06, g); }
     mesh(new THREE.BoxGeometry(w - 0.3, 0.12, 1.0), PMc('madeira.jpg', [1, 0.3], 0x9a7a54), 0, 0.85, d / 2 - 0.6, g);
     mesh(new THREE.BoxGeometry(w - 0.4, 0.8, 0.9), PMc('madeira.jpg', [1, 0.5], 0x9a7650), 0, 0.4, d / 2 - 0.6, g);
