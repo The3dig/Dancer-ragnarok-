@@ -62,6 +62,20 @@ const Cidades = (() => {
           const sp = new THREE.Sprite(mats[feitas]); sp.center.set(0.5, 0.06); sp.scale.set(4.2, 4.2, 1); sp.position.set(x, groundY(x, z), z); C.gb.add(sp); addOb(x, z, 1.6); feitas++; k += 2;
         }
       }
+      // enfeites pintados da praça (Gemini, 04/12): poço, carroças, barris, fonte e varal, cada cidade com os seus
+      const LARG = { poco: 2.6, carroca_feno: 3.6, carroca_mercador: 3.8, barris: 2.6, fonte: 3.4, varal: 4.2 };
+      const PRACA = { kharum: ['carroca_mercador', 'barris', 'poco'], cidadela: ['carroca_feno', 'barris'], praia: ['varal', 'barris'], acampamento: ['carroca_feno', 'poco', 'varal'],
+        clareira: ['fonte', 'varal'], vigilia: ['poco', 'carroca_mercador'], refugio: ['fonte'], margem: ['fonte', 'poco'] }[C.z];
+      if (PRACA) {
+        if (!C.gb) { C.gb = new THREE.Group(); scene.add(C.gb); }
+        const giro = (C.c.x * 0.53 + C.c.z * 0.29) % TAU + 1.1;
+        for (let k = 0, feitas = 0; k < 48 && feitas < PRACA.length; k++) {
+          const n = PRACA[feitas], w = LARG[n], rr = k < 24 ? C.R * 0.42 : C.R * 0.75, a = (k % 24) / 24 * TAU + giro, x = C.c.x + Math.cos(a) * rr, z = C.c.z + Math.sin(a) * rr;
+          if (!livre(x, z, w * 0.6) || !longeNPC(x, z, 4) || (C.vend || []).some(v => Math.hypot(v.bx - x, v.bz - z) < 5) || C.gb.children.some(o => Math.hypot(o.position.x - x, o.position.z - z) < 5)) continue;
+          const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/praca_' + n + '.webp', tx => { sp.scale.y = w * tx.image.height / tx.image.width; }); t.encoding = THREE.sRGBEncoding;
+          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, alphaTest: 0.4, color: 0xf2ece2 })); sp.center.set(0.5, 0.05); sp.scale.set(w, w * 0.7, 1); sp.position.set(x, groundY(x, z), z); C.gb.add(sp); addOb(x, z, w * 0.4); feitas++; k += 3;
+        }
+      }
       decor(g, 25);
       // caminhos dos moradores
       const nos = [];
