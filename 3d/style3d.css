@@ -1487,3 +1487,36 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 @media (max-height: 460px) { .mv-k b { font-size: 17px; } .mv-eqg { gap: 5px; } .mv-ei { width: 36px; height: 36px; } .mv-ei img { width: 32px; height: 32px; } }
 .mv-kvx .mv-palco img { height: 100%; width: auto; filter: drop-shadow(0 0 18px rgba(255,40,60,.55)) drop-shadow(0 8px 12px rgba(0,0,0,.7)); }
 .mv-kvx .mv-palco { height: 220px; } @media (max-height: 460px) { .mv-kvx .mv-palco { height: 130px; } }
+/* 📅 Tarefas em tela cheia (pedido do Rone 04/12) */
+#tarefaswin { position: fixed; inset: calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(8px + env(safe-area-inset-left)); z-index: 60; display: flex; flex-direction: column; border-radius: 16px; background: linear-gradient(160deg, rgba(34,24,52,.97), rgba(14,10,24,.97)); border: 1px solid rgba(242,200,106,.45); box-shadow: 0 10px 40px rgba(0,0,0,.6); color: #ece6f6; overflow: hidden; font-size: 13px; }
+#tarefaswin.hidden { display: none; }
+#tarefaswin .mv-topo > b .tf-ic { width: 30px; height: 30px; vertical-align: -7px; margin-right: 4px; border-radius: 8px; }
+.tf-corpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(170px, 22%) 1fr; gap: 12px; padding: 12px; }
+.tf-lado { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+.tf-box { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 10px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(242,200,106,.25); }
+.tf-box small { opacity: .75; } .tf-box b { font: 800 20px 'Cinzel', Georgia, serif; color: #ffe6a8; } .tf-box .tf-grande { font-size: 38px; line-height: 1.1; }
+.tf-alerta { background: linear-gradient(135deg, rgba(242,200,106,.3), rgba(200,120,40,.2)); border-color: #f2c86a; font-size: 15px; animation: mvpVivo 1.4s ease-in-out infinite; }
+.tf-trajes { display: flex; flex-direction: column; align-items: center; padding: 10px; border-radius: 14px; font-weight: 800; font-size: 15px; background: rgba(120,80,200,.25); border: 1px solid rgba(190,150,255,.5); color: #fff; cursor: pointer; }
+.tf-trajes small { font-weight: 400; opacity: .75; font-size: 11px; }
+.tf-lista { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch; padding-right: 2px; }
+.tf-lista h4 { margin: 4px 0 0; font: 800 15px 'Cinzel', Georgia, serif; color: #f2c86a; }
+.tf-card { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 14px; background: linear-gradient(90deg, rgba(40,30,60,.95), rgba(20,16,34,.95)); border: 1px solid rgba(242,200,106,.22); }
+.tf-card.pronta { border-color: #f2c86a; box-shadow: 0 0 14px rgba(242,200,106,.35); background: linear-gradient(90deg, rgba(90,60,20,.7), rgba(30,20,30,.95)); }
+.tf-card.feito { opacity: .6; } .tf-card.trava { opacity: .8; }
+.tf-esq .tf-ic { width: 58px; height: 58px; border-radius: 12px; box-shadow: 0 0 0 1px rgba(242,200,106,.5); }
+.tf-meio { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.tf-t { font-size: 16px; color: #fff; } .tf-sub { opacity: .8; }
+.tf-bar { position: relative; height: 18px; border-radius: 9px; background: rgba(0,0,0,.45); overflow: hidden; border: 1px solid rgba(255,255,255,.12); }
+.tf-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #c98a2c, #f2c86a); border-radius: 9px; }
+.tf-card.feito .tf-bar i { background: linear-gradient(90deg, #2f9a4a, #6ad08a); }
+.tf-bar span { position: relative; display: block; text-align: center; font-size: 11px; font-weight: 800; line-height: 18px; text-shadow: 0 1px 2px #000; }
+.tf-prs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .tf-prs > small { opacity: .7; }
+.tf-pr { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: rgba(242,200,106,.12); border: 1px solid rgba(242,200,106,.3); font-size: 12px; white-space: nowrap; }
+.tf-pr .ico-in { width: 20px; height: 20px; } .tf-pr small { opacity: .8; } .tf-pr b { color: #9ad8ff; }
+.tf-onde { opacity: .7; font-size: 11.5px; }
+.tf-dir { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 96px; }
+.tf-pc { font: 800 22px 'Cinzel', Georgia, serif; color: #ffe6a8; } .tf-ok { color: #6ad08a; font-weight: 800; } .tf-lk { font-size: 26px; }
+.tf-pegar { padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: 15px; background: linear-gradient(135deg, #f2c86a, #c98a2c); color: #1a1020; border: 1px solid #ffe3a0; cursor: pointer; animation: mvpVivo 1.4s ease-in-out infinite; }
+.tf-bt { padding: 6px 10px; border-radius: 10px; font-weight: 700; font-size: 12px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); color: #fff; cursor: pointer; white-space: nowrap; }
+@media (max-height: 460px) { .tf-corpo { gap: 8px; padding: 8px; grid-template-columns: 150px 1fr; } .tf-box { padding: 6px; } .tf-box .tf-grande { font-size: 28px; } .tf-box b { font-size: 16px; } .tf-esq .tf-ic { width: 44px; height: 44px; } .tf-t { font-size: 14px; } .tf-card { padding: 7px 9px; gap: 9px; } .tf-onde { display: none; } }
+@media (max-width: 600px) { .tf-corpo { grid-template-columns: 1fr; } .tf-lado { flex-direction: row; flex-wrap: wrap; } .tf-lado > * { flex: 1 1 40%; } }
