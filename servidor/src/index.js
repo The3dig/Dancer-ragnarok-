@@ -465,6 +465,11 @@ export class Mundo {
       const slot = Math.floor(Number(m.s) || 0), h = this.histDe(m.id);
       if (!slot || Math.abs(slot - Math.floor(agora / 1800000)) > 1 || (h && h.slot === slot)) return;
       { const quem = String((d.s && d.s.n) || 'alguém').slice(0, 24); this.marcaMvp(m.id, quem, agora, slot); if (m.mvp) this.avisaMvp(m, quem); }
+    } else if (m.t === "mvpmorte" && typeof m.id === "string" && /^(vm|cx):[A-Za-z]{1,30}$/.test(m.id)) {
+      // 🐛 Verme e ⚰️ chefes da Catacumba (painel de MVP, pedido do Rone 04/12): guarda quem matou; o Verme fica com o 1º aviso de cada despertar
+      if (d.alfaT && agora - d.alfaT < 20000) return; d.alfaT = agora; try { ws.serializeAttachment(d); } catch (e) {}
+      const h = this.histDe(m.id); if (m.id.startsWith("vm:") && h && agora - h.quando < 3 * 3600e3) return;
+      this.marcaMvp(m.id, String((d.s && d.s.n) || 'alguém').slice(0, 24), agora, 0);
     } else if (m.t === "mvpmorte" && typeof m.id === "string" && /^al:[A-Za-z]{1,30}$/.test(m.id)) {
       // ⭐ Alfa (é de cada um): guarda só quem matou por último, no máximo um aviso a cada 20 s por jogador
       if (d.alfaT && agora - d.alfaT < 20000) return; d.alfaT = agora; try { ws.serializeAttachment(d); } catch (e) {}

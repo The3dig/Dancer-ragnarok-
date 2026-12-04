@@ -636,5 +636,7 @@ const Kvx = (() => {
     g.beginPath(); g.arc(x, y, 5 + pulse, 0, TAU); g.fill();
     g.fillStyle = '#fff'; g.font = 'bold 8px sans-serif'; g.textAlign = 'center'; g.fillText('☠', x, y + 3); g.textAlign = 'left';
   }
-  return { init, update, ai, onKill, minimap, addDmg, escudo, meteoro, weekId, windowNow, nextStart, get active() { return !!boss; } };
+  // 👑 para o painel de MVP: acordado, quando acorda, quem derrubou nesta semana
+  function info() { const ag = Date.now(); return { acordado: !!boss || acordadoAgora(), fim: fimAgora() - ag, prox: proximoAgora() - ag, morto: killedThisWeek(), por: mortoNoServidor() ? srv.morto.por : '' }; }
+  return { init, update, ai, onKill, minimap, addDmg, escudo, meteoro, weekId, windowNow, nextStart, info, get active() { return !!boss; } };
 })();

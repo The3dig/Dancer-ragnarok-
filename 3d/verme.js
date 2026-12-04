@@ -154,6 +154,7 @@ const Verme = (() => {
     boss = null; limparAvisos(); setTimeout(limparCrias, 1500);
     if (meuDano() < MIN_DANO && !forced()) { banner('🐛 O VERME COLOSSAL CAIU'); log(`🐛 O Verme Colossal caiu, mas você não lutou o bastante para o prêmio (pelo menos ${MIN_DANO.toLocaleString('pt-BR')} de dano).`, 'sys'); P.vermeCiclo = cicloId(); return; }
     P.vermeCiclo = cicloId(); P.vermeKills = (P.vermeKills || 0) + 1;
+    if (typeof Net !== 'undefined' && Net.send && !forced()) Net.send({ t: 'mvpmorte', id: 'vm:verme', nome: 'Verme Colossal' });   // 👑 painel: quem derrubou
     banner('🏆 O VERME COLOSSAL FOI DERROTADO! 🏆'); Audio8.sfx('level');
     // 2 peças PRIMORDIAIS garantidas (às vezes 3), as melhores do jogo; completar as 5 leva várias vitórias
     const MIT = ['presa_primordial', 'elmo_primordial', 'carapaca_primordial', 'anel_primordial', 'coracao_verme'].sort(() => Math.random() - 0.5), ids = MIT.slice(0, Math.random() < 0.3 ? 3 : 2), id = ids[0];

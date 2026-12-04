@@ -1874,6 +1874,7 @@ function killMob(m, o = {}) {
   else if (m.model.m3) corpses.push({ g: m.model.g, m3: m.model.body, t: 1.0 });
   else scene.remove(m.model.g);
   if (o.semPremio) return;                                              // morreu na mão de outro jogador
+  if (!o.leech && (m.type === 'cataRei' || m.type === 'cataGuardiao') && typeof Net !== 'undefined' && Net.send) Net.send({ t: 'mvpmorte', id: 'cx:' + m.type, nome: m.d.name });   // 👑 painel de MVP: quem derrubou
   if (o.leech) {                                                        // 🍼 carona do grupo (leech): proporcional à diferença de nível
     // quanto mais abaixo de quem matou, mais rápido sobe (para encostar), mas sem virar elevador:
     // 11 níveis abaixo: até 0,45% de um nível por bicho · 20 abaixo: 0,9% · 40 abaixo: 1,9% · 60+ abaixo: 2,9% (teto 3%)
