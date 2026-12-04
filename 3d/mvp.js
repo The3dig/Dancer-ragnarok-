@@ -55,7 +55,7 @@ const MVP = (() => {
     return { vivo: false, txt: '❔ Sem notícia' };
   }
   // 📸 foto de cada chefe e alfa (pedido da Lady Ingrid): o próprio modelo do jogo, fotografado de frente e guardado
-  const FOTO = {}, fila = new Set(); let rt = null;
+  const FOTO = { kravenox: (window.GAME_BASE || '') + 'arte/ui/kvx_retrato.webp' }   /* o Soberano usa o desenho oficial (pedido do Rone 04/12) */, fila = new Set(); let rt = null;
   function fotoMob(tipo) {
     if (tipo in FOTO) return FOTO[tipo];
     let url = '';

@@ -1485,3 +1485,5 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 .mv-ei img { width: 40px; height: 40px; }
 .mv-es.r2 { border-color: rgba(106,168,255,.6); } .mv-es.r3 { border-color: rgba(190,120,255,.7); } .mv-es.r4 { border-color: rgba(255,190,80,.8); } .mv-es.r5 { border-color: rgba(255,90,90,.85); }
 @media (max-height: 460px) { .mv-k b { font-size: 17px; } .mv-eqg { gap: 5px; } .mv-ei { width: 36px; height: 36px; } .mv-ei img { width: 32px; height: 32px; } }
+.mv-kvx .mv-palco img { height: 100%; width: auto; filter: drop-shadow(0 0 18px rgba(255,40,60,.55)) drop-shadow(0 8px 12px rgba(0,0,0,.7)); }
+.mv-kvx .mv-palco { height: 220px; } @media (max-height: 460px) { .mv-kvx .mv-palco { height: 130px; } }
