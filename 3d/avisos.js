@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n278', data: '04/12', t: 'Ruas de Solmira sem separação', d: 'As ruas de pedra agora são parte do chão, como a praça: a beira se mistura na grama e elas continuam sem emenda, sem a placa solta e sem o meio-fio em pedaços.' },
     { id: 'n277', data: '04/12', t: 'Quadro de Caça no centro da Cidadela', d: 'Na Cidadela do Cisma o Quadro de Caça foi para o meio da praça, fácil de achar e sem barraca na frente.' },
     { id: 'n276', data: '04/12', t: 'Barracas longe do Quadro de Caça', d: 'Na Cidadela a barraca de pães ficava escondida atrás do Quadro de Caça. Agora nenhuma barraca fica perto dos quadros.' },
     { id: 'n275', data: '04/12', t: '🥖 Primeira barraca em 3D feita com IA', d: 'A barraca de pães (Cidadela, Praia e Acampamento) agora é um modelo 3D de verdade, gerado a partir do desenho dela. Ela aparece alguns segundos depois de entrar no jogo. As outras barracas vêm aos poucos.' },

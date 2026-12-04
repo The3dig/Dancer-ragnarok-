@@ -629,6 +629,9 @@ function groundColor(x, z, y, c) {
   return c;
 }
 
+// [xa, xb, za, zb] dos trechos de rua de pedra de Solmira (portões, avenidas, praças do castelo e da catedral)
+const RUAS_PEDRA = [[VIL.x + 14, VIL.x + 54, VIL.z - 3.2, VIL.z + 3.2], [VIL.x - 54, VIL.x - 14, VIL.z - 3.2, VIL.z + 3.2],
+  [VIL.x - 4, VIL.x + 4, 14, 62], [VIL.x - 4, VIL.x + 4, -62, -14], [VIL.x - 15, VIL.x + 15, -64, -57], [VIL.x - 13, VIL.x + 13, 56, 62], [-139, -117, 63, 82]];
 // terreno: grama/musgo de base, com terra (estrada), areia, calçamento e rocha misturados por região
 function groundMix(x, z, y) {
   const n = Math.sin(x * 0.9) * Math.cos(z * 0.7) * 0.05 + Math.sin(x * 0.31 + z * 0.17) * 0.05;
@@ -641,6 +644,12 @@ function groundMix(x, z, y) {
   const rd = dRoad(x, z); w[0] = Math.max(w[0], 1 - smooth(2.2, 3.8, rd));
   if (y < -0.3 && !onBridge(x, z) && nearWater(x, z)) w[0] = 1;
   const vd = Math.hypot(x - VIL.x, z - VIL.z); w[2] = 1 - smooth(14, 17.5, vd);
+  // ruas de pedra de Solmira pintadas no próprio chão, com a beira se misturando na grama como a praça
+  // (pedido do Rone 04/12: antes eram placas soltas com meio-fio em pedaços, "essa separação")
+  for (const [xa, xb, za, zb] of RUAS_PEDRA) {
+    const dx = Math.max(xa - x, 0, x - xb), dz = Math.max(za - z, 0, z - zb);
+    if (dx < 3 && dz < 3) w[2] = Math.max(w[2], 1 - smooth(-0.4, 1.8, Math.hypot(dx, dz) + n * 9));
+  }
   const rq = smooth(150, 164, x);
   if (rq > 0) {
     w[3] = Math.max(w[3], rq); t[0] = lerp(t[0], 0.86, rq); t[1] = lerp(t[1], 0.78, rq); t[2] = lerp(t[2], 0.98, rq);
