@@ -1023,10 +1023,14 @@ function house(x, z, rot, w, d, roofC, style) {
     const corL = typeof roofC === 'string' ? roofC : roofC && roofC.cor ? roofC.cor : ['#a83a2e', '#2e5a8a', '#8a6a2a'][k], LIST = MATC['listraT' + corL] || (MATC['listraT' + corL] = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 16; const x2 = c.getContext('2d'); for (let q = 0; q < 8; q++) { x2.fillStyle = q % 2 ? '#f2e6d0' : corL; x2.fillRect(q * 8, 0, 8, 16); } const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(2, 1); return t; })() }));
     const pano = new THREE.Mesh(tec, LIST); pano.position.y = 2.45; pano.castShadow = true; g.add(pano);
     // fundo pintado atrás do vendedor: frutas, poções ou tecidos e armas (cenas do Gemini, pedido do Rone)
-    const BANCA = roofC && roofC.fundo ? 'fundo_' + roofC.fundo : 'banca_' + ['frutas', 'pocoes', 'tecidos'][k], bm = MATC[BANCA] || (MATC[BANCA] = new THREE.MeshBasicMaterial({ color: 0xcfc6b8, map: (() => { const t = TLOAD.load((window.GAME_BASE || '') + 'arte/cenario/' + BANCA + '.webp'); t.encoding = THREE.sRGBEncoding; return t; })() }));
-    const fb = new THREE.Mesh(new THREE.PlaneGeometry(w, w / (roofC && roofC.fundo ? 1.73 : 1.45)), bm); fb.position.set(0, w / 2.9 + 0.05, -d / 2 - 0.9); g.add(fb);   // atrás do vendedor (ele fica 1,6 m para trás do centro)
+    const BANCA = roofC && roofC.fundo ? 'fundo_' + roofC.fundo : 'banca_' + ['frutas', 'pocoes', 'tecidos'][k], bm = MATC[BANCA] || (MATC[BANCA] = new THREE.MeshLambertMaterial({ color: 0xd8d0c4, emissive: 0x3a3430, map: (() => { const t = TLOAD.load((window.GAME_BASE || '') + 'arte/cenario/' + BANCA + '.webp'); t.encoding = THREE.sRGBEncoding; return t; })() }));
+    if (!bm.emissiveMap) { bm.emissiveMap = bm.map; bm.needsUpdate = true; }   /* acende um pouco, mas escurece à noite como o resto (antes ficava sempre aceso e parecia quadro) */
+    // fundo pintado = parede de trás DENTRO da barraca, entre os postes, com tábuas atrás (antes ficava solto atrás, maior que a barraca)
+    { const fw = w - 0.16, fh = Math.min(2.2, fw / (roofC && roofC.fundo ? 1.73 : 1.45) * 1.25), fb = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), bm); fb.position.set(0, 0.2 + fh / 2, -d / 2 + 0.06); g.add(fb);
+      mesh(new THREE.BoxGeometry(w + 0.1, 2.45, 0.06), madeira, 0, 1.22, -d / 2 - 0.0, g);
+      mesh(new THREE.BoxGeometry(w + 0.1, 0.12, 0.14), madeira, 0, 0.2 + fh + 0.06, -d / 2 + 0.06, g); mesh(new THREE.BoxGeometry(w + 0.1, 0.12, 0.14), madeira, 0, 0.16, -d / 2 + 0.06, g); }
     mesh(new THREE.BoxGeometry(w - 0.3, 0.12, 1.0), PMc('madeira.jpg', [1, 0.3], 0x9a7a54), 0, 0.85, d / 2 - 0.6, g);
-    mesh(new THREE.BoxGeometry(w - 0.4, 0.8, 0.9), PMc('madeira.jpg', [1, 0.5], 0x7a5a3a), 0, 0.4, d / 2 - 0.6, g);
+    mesh(new THREE.BoxGeometry(w - 0.4, 0.8, 0.9), PMc('madeira.jpg', [1, 0.5], 0x9a7650), 0, 0.4, d / 2 - 0.6, g);
     const cesto = new THREE.LatheGeometry([[0, 0], [0.2, 0], [0.28, 0.15], [0.3, 0.25], [0.27, 0.27]].map(([a, b]) => new THREE.Vector2(a, b)), 12), jarro = new THREE.LatheGeometry([[0, 0], [0.12, 0], [0.2, 0.15], [0.18, 0.35], [0.08, 0.45], [0.1, 0.52], [0, 0.52]].map(([a, b]) => new THREE.Vector2(a, b)), 12);
     const vime = PMc('palha.jpg', [1, 0.5], 0xc8a060), barroJ = PMc('reboco.jpg', [0.5, 0.5], 0xb86a3a);
     for (let q = 0; q < 3; q++) { const c = new THREE.Mesh(cesto, vime); c.position.set(-w / 2 + 0.6 + q * (w - 1.2) / 2, 0.91, d / 2 - 0.6); g.add(c);

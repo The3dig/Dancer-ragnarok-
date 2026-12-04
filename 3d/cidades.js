@@ -46,7 +46,7 @@ const Cidades = (() => {
         const a = k / 24 * TAU + 0.7, x = C.c.x + Math.cos(a) * (C.R - 2), z = C.c.z + Math.sin(a) * (C.R - 2);
         if (!livre(x, z, 2.3) || !longeNPC(x, z, 5) || C.vend.some(v => Math.hypot(v.bx - x, v.bz - z) < 9)) continue;
         const ry = Math.atan2(C.c.x - x, C.c.z - z), t = house(x, z, ry, 3.2, 2.4, LISTRA[C.z] || null, 'tent'); g.attach(t);
-        const vx = x - Math.sin(ry) * 1.6, vz = z - Math.cos(ry) * 1.6;
+        const vx = x - Math.sin(ry) * 0.35, vz = z - Math.cos(ry) * 0.35;   /* vendedor dentro da barraca, entre o balcão e as prateleiras */
         C.vend.push({ bx: x, bz: z, x: vx, z: vz, ry, fala: C.feira[feitas], cd: 4 + Math.random() * 10 }); feitas++;
       }
       // barracas 3D de verdade com o fundo pintado (Gemini, 04/12): cada cidade com as suas, conforme o que se vende ali.
