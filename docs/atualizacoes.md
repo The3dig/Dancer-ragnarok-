@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **Lampiões 3D e balões arrumados**: Os postes de lampião pintados da rua de Solmira viraram postes 3D. E os balões de fala que apareciam um em cima do outro agora ficam empilhados, cada um no seu lugar.
 - **⛪ Catedral refeita e árvores de verdade na capital**: A Catedral de Solmira ficou medieval e gasta: contrafortes, torres desiguais (uma perdeu a ponta e umas ameias), rachaduras, musgo na base, portal com arcos e uma rosácea de pedra no lugar do disco colorido. As árvores pintadas das avenidas e do parque viraram árvores 3D iguais às do mapa.
 - **Ruas de Solmira sem separação**: As ruas de pedra agora são parte do chão, como a praça: a beira se mistura na grama e elas continuam sem emenda, sem a placa solta e sem o meio-fio em pedaços.
 - **Quadro de Caça no centro da Cidadela**: Na Cidadela do Cisma o Quadro de Caça foi para o meio da praça, fácil de achar e sem barraca na frente.

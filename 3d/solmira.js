@@ -97,12 +97,11 @@ const Solmira = (() => {
     m.sps.push(sp); cid.add(sp); return sp;
   }
   // ---------------- postes de lampião ao longo da rua (lampião aceso, sem luz de verdade para não pesar)
-  const lampioes = [];
+  const lampPos = [];   /* postes 3D criados mais abaixo (lampiao3D); os desenhos em pé pareciam errados, Rone 04/12 */
   for (const lado of [1, -1]) for (const d of [20, 27, 34]) for (const zz of [-4.1, 4.1]) {
     if (lado < 0 && d === 20 && zz > 0) continue;                                              // ali fica a tenda da Cartomante Zaíra
     const x = VIL.x + lado * d, z = VIL.z + zz, y = gy(x, z);
-    lampioes.push(pintado(d === 27 ? 'luz_madeira' : 'luz_poste', x, y, z, 3.7));
-    addOb(x, z, 0.3);
+    lampPos.push([x, z, y]);
   }
 
   // ---------------- barracas de feira dos dois lados da rua (de frente para ela)
@@ -187,7 +186,11 @@ const Solmira = (() => {
       const sp = toScreen(b.alvo.x, groundY(b.alvo.x, b.alvo.z) + 2.5, b.alvo.z);
       if (b.t <= 0) { b.el.remove(); baloes.splice(i, 1); continue; }
       b.el.style.display = sp.vis && !(typeof dialogOpen !== 'undefined' && dialogOpen) ? '' : 'none';   // com janela aberta, os balões somem b.el.style.opacity = Math.min(1, b.t * 2);
-      b.el.style.transform = `translate(${sp.x | 0}px,${sp.y | 0}px) translate(-50%,-100%)`; }
+      b.sx = sp.x; b.sy = sp.y; }
+    /* balões perto um do outro ficam empilhados (antes um cobria o outro e parecia fora do lugar) */
+    const vis = baloes.filter(b => b.el.style.display !== 'none').sort((a, b) => b.sy - a.sy);
+    vis.forEach((b, i) => { for (let j = 0; j < i; j++) { const o = vis[j]; if (Math.abs(o.sx - b.sx) < 150 && b.sy > o.sy - 34) b.sy = o.sy - 34; }
+      b.el.style.transform = `translate(${b.sx | 0}px,${b.sy | 0}px) translate(-50%,-100%)`; });
   }
   const OI = ['Bom dia!', 'Bom dia, vizinha!', 'Olá!', 'Que dia lindo!', 'Como vai a família?', 'Bom dia, seu Doran!', 'Viu o Kravenox no sábado?'];
   const COMPRA = ['Dois pães, por favor!', 'Quanto custa?', 'Vou levar este!', 'Me vê um quilo?', 'Está fresquinho?', 'Embrulha para presente?'];
@@ -254,6 +257,7 @@ const Solmira = (() => {
     for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, gr = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.4, 0.025), ferroL); gr.position.set(Math.cos(a) * 0.155, 0, Math.sin(a) * 0.155); cx.add(gr); }
     const gl = new THREE.Sprite(brilhoL); gl.scale.setScalar(1.6); cx.add(gl);
   }
+  lampPos.forEach(([x, z]) => lampiao(x, z, 1));
   for (const s of [-1, 1]) {
     chaoPedra(VIL.x - 4, VIL.x + 4, s < 0 ? -62 : 17, s < 0 ? -17 : 62);
     for (let z = 22; z <= 56; z += 8) { lampiao(VIL.x - 5, s * z, 1); lampiao(VIL.x + 5, s * z, -1); }
