@@ -32,6 +32,7 @@ const ARTE_ICONES = [
   'sk_lembranca', 'sk_memoria', 'sk_prisao', 'sk_milMemorias', 'sk_eco', 'sk_memoriaColetiva', 'sk_ultima', 'sk_memViva',   // folha sk_lyra
   'sk_toque', 'sk_portal', 'sk_absorver', 'sk_silencioV', 'sk_laminaVazio', 'sk_espelho', 'sk_asas', 'sk_apagar',   // folha sk_seraphyne
   'sk_laminaAntiga', 'sk_correntesBrancas', 'sk_abraco', 'sk_voltem', 'sk_auren', 'sk_promessa', 'sk_entre', 'sk_voltemTodos',   // folha sk_mae
+  'sk_rajada', 'sk_luz', 'sk_barreira', 'sk_pedras', 'sk_aurora', 'sk_onda', 'sk_muralha', 'sk_julgamento',   // folha sk_thornox
   // </ids>
 ];
 function aplicarArteIcones() {

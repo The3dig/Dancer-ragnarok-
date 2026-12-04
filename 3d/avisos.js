@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n264', data: '04/12', t: '🎨 Ícones dos heróis e teto da Torre', d: 'As habilidades do <b>Kravenox, Thornox, Lyra, Seraphyne e Mãe</b> ganharam ícones pintados. Na <b>Torre do Cisma</b>, os andares agora têm teto de madeira com vigas (não dá mais para ver o céu lá dentro) e as escadas ganharam balaustrada de pedra.' },
     { id: 'n263', data: '04/12', t: '🏰 Torre do Cisma medieval', d: 'A <b>Torre do Cisma</b> ganhou cara de castelo: selo rúnico girando no portal, estandartes com a torre e a coroa, vitrais pintados, paredes e piso de pedra, portões de madeira e ferro no fim das escadarias e braseiros no lugar dos cristais. As passivas da Erya também ganharam ícones pintados, e os ícones da janela de habilidades ficaram maiores.' },
     { id: 'n262', data: '04/12', t: '🗿 Guardião do Limiar', d: 'No Limiar do Ossário, um <b>guardião</b> fica na beira da água e pergunta se você quer descer às Catacumbas. Quem ainda não tem nível 110 não fica mais preso dentro da água, e a pedra do tanque agora é sólida.' },
     { id: 'n261', data: '04/12', t: '🌳 Árvores e postes pintados em Solmira', d: 'As árvores dos canteiros (carvalho, outono e florida) e os postes de lampião das ruas agora são pintados à mão, no estilo medieval. E mais 6 habilidades da <b>Erya</b> ganharam ícone (as portas e os espíritos).' },
