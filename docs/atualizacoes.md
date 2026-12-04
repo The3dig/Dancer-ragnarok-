@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **Mochila, ficha e chat com ícones pintados**: As **abas da mochila e do baú**, os espaços vazios do equipamento, os botões **Trocar** e **Abrir banca**, os números da **ficha do personagem** e mais linhas do chat (fofoca, mundo, presente, carta, livro, guilda) ganharam ícones pintados no lugar dos emojis.
 - **Ícones pintados embaixo do retrato e no chat**: Os botões embaixo do retrato (Missões, Evolução, Amigos e Kravenox) e o começo das linhas do **chat** (mundo, grupo, guilda, sistema, recordes...) agora usam os **ícones pintados** do jogo, no lugar dos emojis.
 - **Painel de MVP novo, em tela cheia**: O botão 👑 agora abre um painel do tamanho da tela, com **abas**: MVP (chefes de campo), Mini (chefes do mapa), Alfas, **Kravenox**, **Cratera** (Verme Colossal) e **Catacumba** (Rei e Guardiões). Cada chefe mostra se está vivo, quando volta, **quem derrotou por último** e os drops.
 - **Habilidades na horizontal, com a 4ª classe**: A janela de **habilidades** agora ocupa a tela quase toda, com **uma coluna por classe** (da 1ª à 4ª). A 4ª classe aparece mesmo trancada, para você já ver o que vem. E a janela **não pula mais** quando você toca no +.

@@ -1811,7 +1811,10 @@ setInterval(() => {
   P.dicaSkill2 = 1; banner('💡 USE AS SUAS HABILIDADES'); log(`💡 Você tem <b>${ativas.map(sk => sk.icon + ' ' + sk.name).join(', ')}</b>, mas ainda não usou. Elas <b>não são automáticas</b>: toque no ícone na <b>barra de baixo</b> (ou tecla 1 a 8). Fazem muito mais dano que o ataque normal!`, 'gold');
 }, 20000);
 // 🎨 o emoji do começo da linha vira o ícone pintado do jogo, quando existe um (pedido do Rone, 04/12)
-const LOG_IC = { '🌍': 'btn_chat', '💬': 'btn_chat', '👥': 'btn_grupo', '🛡️': 'btn_guild', '🏆': 'ic_trofeu', '💀': 'ic_caveira', '☠️': 'btn_kvx', '☠': 'btn_kvx', '📜': 'btn_missoes2', '🧭': 'ic_mapa', '⚙️': 'ic_engrenagem', '⚙': 'ic_engrenagem', '👑': 'btn_mvp', '🔔': 'ic_sino', '📣': 'ic_sino', '🎒': 'btn_bag', '⚔️': 'btn_pvp', '⭐': 'btn_evo', '💝': 'btn_amigos' };
+// ícone pintado pequeno (folhas do Gemini em arte/ui), para usar no lugar de emoji nas janelas
+function uiIc(n, cls = 'ui-ic') { return `<img class="${cls}" src="${(window.GAME_BASE || '')}arte/ui/${n}.webp" alt="">`; }
+const UI_TAB = { tudo: 'inv_tudo', equip: 'inv_equip', mat: 'inv_material', carta: 'inv_cartas', uso: 'inv_usaveis', sitio: 'inv_sitio', missao: 'btn_missoes2' };
+const LOG_IC = { '👂': 'ic_orelha', '🌙': 'ic_lua', '🎁': 'ic_presente', '📨': 'ic_carta', '✉️': 'ic_carta', '🐾': 'ic_pegada', '📖': 'ic_livro', '📚': 'ic_livro', '🌍': 'ic_globo', '💬': 'btn_chat', '👥': 'btn_grupo', '🛡️': 'ic_guilda', '🏆': 'ic_trofeu', '💀': 'ic_caveira', '☠️': 'btn_kvx', '☠': 'btn_kvx', '📜': 'btn_missoes2', '🧭': 'ic_mapa', '⚙️': 'ic_engrenagem', '⚙': 'ic_engrenagem', '👑': 'btn_mvp', '🔔': 'ic_sino', '📣': 'ic_sino', '🎒': 'btn_bag', '⚔️': 'btn_pvp', '⭐': 'btn_evo', '💝': 'btn_amigos' };
 const LOG_RE = new RegExp('^(' + Object.keys(LOG_IC).sort((a, b) => b.length - a.length).join('|') + ')\\uFE0F?\\s*');
 function log(html, cls = '') {
   html = String(html).replace(LOG_RE, (t, e) => `<img class="log-ic" src="${(window.GAME_BASE || '')}arte/ui/${LOG_IC[e]}.webp" alt="">`);
@@ -3691,7 +3694,8 @@ function renderStats() {
   const E = fichaEstilo();
   const row = k => `<div class="srow"><span class="sl">${STAT_NAMES[k]}</span><b>${P[k]}</b><button data-st="${k}" ${P.statPts >= custoStat(P[k]) ? '' : 'disabled'} title="custa ${custoStat(P[k])} ponto(s)">+${custoStat(P[k]) > 1 ? `<small>${custoStat(P[k])}</small>` : ''}</button><span class="si">${STAT_INFO[k]}<i class="fc-parte"><i style="width:${(P[k] / E.tot * 100).toFixed(1)}%"></i></i></span></div>`;
   const pct = v => `${(v * 100).toFixed(1).replace('.', ',')}%`;
-  const num = (ic, nome, v, dica) => `<div class="fc-n" title="${dica || ''}"><small>${ic} ${nome}</small><b>${v}</b></div>`;
+  const FIC = { '⚔️': 'st_atk', '✨': 'st_matk', '🛡️': 'st_def', '❤️': 'st_hp', '💧': 'st_sp', '⚡': 'st_aspd', '💥': 'st_dps', '🎯': 'st_crit', '💨': 'st_flee', '🏃': 'st_speed', '📏': 'st_alcance', '🩸': 'st_roubo', '🃏': 'inv_cartas' };   // ícones pintados da ficha (Gemini, 04/12)
+  const num = (ic, nome, v, dica) => `<div class="fc-n" title="${dica || ''}"><small>${FIC[ic] ? uiIc(FIC[ic]) : ic} ${nome}</small><b>${v}</b></div>`;
   const ataques = 1 / stats.aspd(), mag = CLS().magic, danoBase = mag ? stats.matk() : stats.atk();
   const b = P.bestiary || {}, tipos = Object.keys(b).filter(t => MOBDEF[t]), mortos = tipos.reduce((a, t) => a + b[t], 0), chefes = tipos.filter(t => MOBDEF[t].boss || MOBDEF[t].mini).reduce((a, t) => a + b[t], 0);
   const tempo = (() => { const s2 = Math.floor(P.tempo || 0), d = Math.floor(s2 / 86400), h = Math.floor(s2 % 86400 / 3600), m = Math.floor(s2 % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m}min`; })();

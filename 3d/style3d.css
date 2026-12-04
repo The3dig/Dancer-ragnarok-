@@ -1455,3 +1455,10 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 .mv-aba.on .mv-aimg { box-shadow: 0 0 0 2px #1a1020; }
 .mv-topo > b .mv-aimg { width: 30px; height: 30px; vertical-align: -7px; margin-right: 2px; }
 @media (max-height: 460px) { .mv-aimg { width: 36px; height: 36px; } }
+/* 🎨 ícones pintados da mochila, do baú, da ficha e dos botões (folhas do Gemini 19 a 21, 04/12) */
+.ui-ic { width: 1.3em; height: 1.3em; border-radius: 5px; vertical-align: -0.28em; box-shadow: 0 0 0 1px rgba(242,200,106,.4); }
+.itab span .ui-ic { width: 30px; height: 30px; border-radius: 7px; vertical-align: 0; }
+#bauwin .itab span .ui-ic { width: 20px; height: 20px; vertical-align: -5px; }
+@media (max-height: 470px) { .itab span .ui-ic { width: 24px; height: 24px; } }
+.eslot .ei .slot-vazio { width: 26px; height: 26px; opacity: .55; box-shadow: none; vertical-align: middle; }
+#statwin .fc-n small .ui-ic { width: 20px; height: 20px; vertical-align: -5px; margin-right: 2px; }

@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n291', data: '04/12', t: 'Mochila, ficha e chat com ícones pintados', d: 'As <b>abas da mochila e do baú</b>, os espaços vazios do equipamento, os botões <b>Trocar</b> e <b>Abrir banca</b>, os números da <b>ficha do personagem</b> e mais linhas do chat (fofoca, mundo, presente, carta, livro, guilda) ganharam ícones pintados no lugar dos emojis.' },
     { id: 'n290', data: '04/12', t: 'Ícones pintados embaixo do retrato e no chat', d: 'Os botões embaixo do retrato (Missões, Evolução, Amigos e Kravenox) e o começo das linhas do <b>chat</b> (mundo, grupo, guilda, sistema, recordes...) agora usam os <b>ícones pintados</b> do jogo, no lugar dos emojis.' },
     { id: 'n289', data: '04/12', t: 'Painel de MVP novo, em tela cheia', d: 'O botão 👑 agora abre um painel do tamanho da tela, com <b>abas</b>: MVP (chefes de campo), Mini (chefes do mapa), Alfas, <b>Kravenox</b>, <b>Cratera</b> (Verme Colossal) e <b>Catacumba</b> (Rei e Guardiões). Cada chefe mostra se está vivo, quando volta, <b>quem derrotou por último</b> e os drops.' },
     { id: 'n288', data: '04/12', t: 'Habilidades na horizontal, com a 4ª classe', d: 'A janela de <b>habilidades</b> agora ocupa a tela quase toda, com <b>uma coluna por classe</b> (da 1ª à 4ª). A 4ª classe aparece mesmo trancada, para você já ver o que vem. E a janela <b>não pula mais</b> quando você toca no +.' },
