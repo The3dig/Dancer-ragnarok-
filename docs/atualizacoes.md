@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **Ícones das habilidades**: Os ícones pequenos da Erya (Porta da Escolha, Nova Porta, Espíritos Guardiões, Tormenta, Escolha da Vida e Quinta Maior) agora têm o tamanho dos outros.
 - **Baús de tesouro novos**: Os **baús escondidos pelos mapas** agora são baús 3D de verdade: tampa curva, cintas de ferro e fechadura dourada, sem a luzinha em cima. Quando você abre, a tampa sobe e aparece o **monte de moedas** lá dentro.
 - **Mochila, ficha e chat com ícones pintados**: As **abas da mochila e do baú**, os espaços vazios do equipamento, os botões **Trocar** e **Abrir banca**, os números da **ficha do personagem** e mais linhas do chat (fofoca, mundo, presente, carta, livro, guilda) ganharam ícones pintados no lugar dos emojis.
 - **Ícones pintados embaixo do retrato e no chat**: Os botões embaixo do retrato (Missões, Evolução, Amigos e Kravenox) e o começo das linhas do **chat** (mundo, grupo, guilda, sistema, recordes...) agora usam os **ícones pintados** do jogo, no lugar dos emojis.

@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n293', data: '04/12', t: 'Ícones das habilidades', d: 'Os ícones pequenos da Erya (Porta da Escolha, Nova Porta, Espíritos Guardiões, Tormenta, Escolha da Vida e Quinta Maior) agora têm o tamanho dos outros.' },
     { id: 'n292', data: '04/12', t: 'Baús de tesouro novos', d: 'Os <b>baús escondidos pelos mapas</b> agora são baús 3D de verdade: tampa curva, cintas de ferro e fechadura dourada, sem a luzinha em cima. Quando você abre, a tampa sobe e aparece o <b>monte de moedas</b> lá dentro.' },
     { id: 'n291', data: '04/12', t: 'Mochila, ficha e chat com ícones pintados', d: 'As <b>abas da mochila e do baú</b>, os espaços vazios do equipamento, os botões <b>Trocar</b> e <b>Abrir banca</b>, os números da <b>ficha do personagem</b> e mais linhas do chat (fofoca, mundo, presente, carta, livro, guilda) ganharam ícones pintados no lugar dos emojis.' },
     { id: 'n290', data: '04/12', t: 'Ícones pintados embaixo do retrato e no chat', d: 'Os botões embaixo do retrato (Missões, Evolução, Amigos e Kravenox) e o começo das linhas do <b>chat</b> (mundo, grupo, guilda, sistema, recordes...) agora usam os <b>ícones pintados</b> do jogo, no lugar dos emojis.' },
