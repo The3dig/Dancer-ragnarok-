@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n282', data: '04/12', t: '⛪ Rosácea nova na Catedral', d: 'A Catedral de Solmira ganhou uma rosácea de vitral de verdade, com santos e anjos coloridos e o rendilhado de pedra.' },
     { id: 'n281', data: '04/12', t: '⛲ Chafariz de Solmira arrumado', d: 'O chão da praça atravessava a água do chafariz e aparecia em quadrados dentro da bacia. Agora o chafariz fica na altura certa e a água é redonda e limpa.' },
     { id: 'n280', data: '04/12', t: 'Lampiões 3D e balões arrumados', d: 'Os postes de lampião pintados da rua de Solmira viraram postes 3D. E os balões de fala que apareciam um em cima do outro agora ficam empilhados, cada um no seu lugar.' },
     { id: 'n279', data: '04/12', t: '⛪ Catedral refeita e árvores de verdade na capital', d: 'A Catedral de Solmira ficou medieval e gasta: contrafortes, torres desiguais (uma perdeu a ponta e umas ameias), rachaduras, musgo na base, portal com arcos e uma rosácea de pedra no lugar do disco colorido. As árvores pintadas das avenidas e do parque viraram árvores 3D iguais às do mapa.' },

@@ -336,15 +336,11 @@ const Solmira = (() => {
       let px = cx + x0, py = y + y0;
       for (const [dx, dy] of pts) { const L = Math.hypot(dx, dy), r = addC(new THREE.BoxGeometry(0.05, L, 0.03), fresta, px + dx / 2, py + dy / 2, FR - 0.04, 0, false); r.rotation.z = -Math.atan2(dx, dy); px += dx; py += dy; }
     }
-    /* rosácea: vidro pintado redondo, anel de pedra, 8 raios e um miolo (no lugar do disco colorido liso) */
-    { const R = 2.0, rc = y + 7.0;
-      const rosa = new THREE.CircleGeometry(R, 32), uv = rosa.attributes.uv, ps = rosa.attributes.position;
-      for (let k = 0; k < ps.count; k++) uv.setXY(k, 0.5 + ps.getX(k) / R * 0.27, 0.845 + ps.getY(k) / R * 0.12);   /* recorte da rosa do alto do vitral */
-      addC(rosa, vidroG, cx, rc, FR - 0.05, Math.PI, false);
-      addC(new THREE.TorusGeometry(R + 0.12, 0.22, 6, 32), pedraV, cx, rc, FR - 0.12, 0, false);
-      addC(new THREE.TorusGeometry(R + 0.5, 0.12, 4, 32), pedraEsc, cx, rc, FR - 0.08, 0, false);
-      for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, b = addC(new THREE.BoxGeometry(0.12, R * 2, 0.14), pedraV, cx, rc, FR - 0.12, 0, false); b.rotation.z = a; }
-      addC(new THREE.CylinderGeometry(0.42, 0.42, 0.2, 12).rotateX(Math.PI / 2), pedraV, cx, rc, FR - 0.14, 0, false); }
+    /* rosácea pintada no Gemini pelo Rone (04/12), já com o rendilhado de pedra; aqui só o anel de pedra em volta */
+    { const R = 2.1, rc = y + 7.0, tx = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/torre/rosacea.webp'); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4;
+      addC(new THREE.CircleGeometry(R, 40), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false, color: 0xe0dcd4 }), cx, rc, FR - 0.05, Math.PI, false);
+      addC(new THREE.TorusGeometry(R + 0.08, 0.2, 6, 40), pedraV, cx, rc, FR - 0.1, 0, false);
+      addC(new THREE.TorusGeometry(R + 0.45, 0.12, 4, 40), pedraEsc, cx, rc, FR - 0.08, 0, false); }
     /* torres desiguais: a da esquerda alta com flecha; a da direita perdeu a ponta e ficou com ameias quebradas */
     for (const s of [-1, 1]) {
       const alta = s < 0, H = alta ? 17 : 13.5, W = alta ? 3.9 : 3.6, tx = cx + s * 4.7;
