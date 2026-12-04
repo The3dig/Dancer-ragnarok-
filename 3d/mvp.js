@@ -219,5 +219,5 @@ const MVP = (() => {
     const ls2 = w.querySelector('.mv-lista'), ms2 = w.querySelector('.mv-meio'); if (ls2) ls2.scrollTop = r1; if (ms2) ms2.scrollTop = r2;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 500)); else setTimeout(init, 500);
-  return { abrir, lista, lugar: nomeLugar };
+  return { abrir, lista, lugar: nomeLugar, foto: fotoMob };
 })();

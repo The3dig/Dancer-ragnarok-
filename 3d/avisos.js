@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n297', data: '04/12', t: 'Bestiário novo, em tela cheia', d: 'Filtros (conhecidos, faltam, chefes, sem carta), ficha completa com vida, ataque, XP e coroas, nível de caça, tudo o que o bicho solta com ícone e chance, botão Ir caçar e o Livro das Regiões com os bichos de cada lugar.' },
     { id: 'n296', data: '04/12', t: '💎 Loja nova em tela cheia', d: 'A <b>Loja do Reino</b> ficou grande, com abas: <b>Início</b>, <b>Passe</b> (a trilha grátis e a Premium lado a lado, com o que cada prêmio dá), <b>Skins</b> (todas numa grade, com detalhes, provar e comprar), <b>Diamantes</b>, <b>Caça offline</b> e <b>Código</b> (agora com campo para digitar).' },
     { id: 'n295', data: '04/12', t: '🏰 Masmorras em tela cheia', d: 'O 🏰 lá em cima abre a tela nova das <b>Masmorras</b>: todas na lista (agora com as <b>Catacumbas</b>), quantas <b>entradas restam</b> na semana, como é cada uma, quem pode ir, onde fica, o que ganha, e os botões <b>⚔️ Entrar agora</b>, <b>🧭 Ir até lá</b> e <b>🏆 Ranking</b>.' },
     { id: 'n294', data: '04/12', t: '📅 Tarefas e 👑 MVP novos', d: '<b>Tarefas</b> agora em tela cheia: barra de progresso, os prêmios com desenho, quanto falta para trocar e atalhos para onde fazer. No <b>painel de MVP</b>, quem derrotou por último aparece <b>grande</b> no meio da linha: toque no nome e veja os <b>equipamentos</b> dessa pessoa. E o <b>Kravenox</b> agora aparece com o desenho oficial dele.' },

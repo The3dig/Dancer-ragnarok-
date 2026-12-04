@@ -1381,41 +1381,82 @@ const Vida = (() => {
     }
     if (lv > ja) try { save(); } catch (e) { }
   }
+  // 📖 Bestiário em tela cheia (pedido do Rone 04/12: "página inteira e muita informação")
+  let bestFiltro = 'todos';
+  const fmtN = n => Math.round(n || 0).toLocaleString('pt-BR');
+  function topoBest(aba) {
+    const types = tiposBest(), seen = P.bestiary || {}, con = types.filter(t => seen[t]).length, ab = types.reduce((a, t) => a + (seen[t] || 0), 0);
+    const cartas = types.filter(t => (P.bestCard || {})[t]).length, totC = types.filter(t => ITEMS['carta_' + t]).length;
+    const R = regioes(), regOk = Object.keys(R).filter(r => nivelReg(R[r]) >= 5).length, regTot = Object.keys(R).length;
+    return `<div class="mv-topo"><b>📖 Bestiário</b>
+      <span class="bs-chips"><span>👁️ <b>${con}/${types.length}</b> conhecidos</span><span>⚔️ <b>${fmtN(ab)}</b> abatidos</span><span>🃏 <b>${cartas}/${totC}</b> cartas do bestiário</span><span>📚 <b>${regOk}/${regTot}</b> regiões completas</span></span>
+      <button class="x" data-b="x">✕</button></div>
+      <div class="bs-abas"><button class="${aba === 'best' ? 'on' : ''}" data-b="${tiposBest()[0]}">📖 Monstros</button><button class="${aba === 'reg' ? 'on' : ''}" data-b="regioes">📚 Livro das Regiões</button></div>`;
+  }
   function livroRegioes(w) {
-    const R = regioes(), cols = P.colReg || {};
+    const R = regioes();
     const nomes = Object.keys(R).sort((a, b) => forcaReg(R[a]) - forcaReg(R[b]) || a.localeCompare(b));
     const linhas = nomes.map(r => {
       const l = R[r], lv = nivelReg(l), m = minKills(l), meta = REG_META[lv], falta = l.filter(t => !((P.bestiary || {})[t] >= (meta || 0)));
       const pc = lv >= 5 ? 100 : Math.floor(Math.min(1, m / meta) * 100);
-      return `<div class="lr"><div class="lr-t"><b>${r}</b> <span class="lr-s">${'★'.repeat(lv)}${'☆'.repeat(5 - lv)}</span> <small>${l.length} bichos · força ${forcaReg(l)}</small></div>
-        <div class="lr-bar"><i style="width:${pc}%"></i></div>
-        <small>${lv >= 5 ? '✅ Região completa!' : `Próximo (nível ${lv + 1}): ${lv === 0 ? 'derrotar <b>todos os tipos</b> da região' : `<b>${meta.toLocaleString('pt-BR')} de cada</b> (o que você menos caçou: ${m.toLocaleString('pt-BR')})`}${falta.length && falta.length <= 4 ? ` · faltam: ${falta.map(t => (P.bestiary || {})[t] ? MOBDEF[t].name : '???').join(', ')}` : ''}<br>Prêmio: ${premioTxt(premioReg(l, lv + 1)).replace(/1× 🃏 [^,]*/, '1 carta de um bicho da região')}`}</small></div>`;
+      const bichos = l.map(t => `<span class="lr-b${(P.bestiary || {})[t] >= (meta || 0) ? ' ok' : ''}" data-b="${t}" title="${(P.bestiary || {})[t] ? MOBDEF[t].name : '???'}">${(P.bestiary || {})[t] ? iconeMob(t) : '❔'}<small>${fmtN((P.bestiary || {})[t])}</small></span>`).join('');
+      return `<div class="lr${lv >= 5 ? ' completa' : ''}"><div class="lr-t"><b>${r}</b> <span class="lr-s">${'★'.repeat(lv)}${'☆'.repeat(5 - lv)}</span> <small>${l.length} bichos · força ${forcaReg(l)}</small></div>
+        <div class="lr-bar"><i style="width:${pc}%"></i></div><div class="lr-bs">${bichos}</div>
+        <small>${lv >= 5 ? '✅ Região completa!' : `Próximo (★${lv + 1}): ${lv === 0 ? 'derrotar <b>todos os tipos</b> da região' : `<b>${meta.toLocaleString('pt-BR')} de cada</b> (o que você menos caçou: ${m.toLocaleString('pt-BR')})`}${falta.length && falta.length <= 4 ? ` · faltam: ${falta.map(t => (P.bestiary || {})[t] ? MOBDEF[t].name : '???').join(', ')}` : ''}<br>🎁 Prêmio: ${premioTxt(premioReg(l, lv + 1)).replace(/1× 🃏 [^,]*/, '1 carta de um bicho da região')}`}</small></div>`;
     }).join('');
-    w.innerHTML = `<div class="wt">📚 Livro das Regiões <button class="x" data-b="x">×</button></div>
-      <div class="lr-top"><button data-b="${tiposBest()[0]}">← Bestiário</button><small>Complete cada região: <b>★1</b> derrote todos os tipos de bicho · <b>★2</b> 100 de cada · <b>★3</b> 500 · <b>★4</b> 1.500 · <b>★5</b> 5.000. Cada estrela dá um prêmio, maior nas regiões fortes; na ★4 e ★5, uma <b>carta</b> de um bicho da região.</small></div>
-      <div class="lr-lista">${linhas}</div>`;
+    w.innerHTML = `${topoBest('reg')}<div class="bs-reg"><p class="bs-exp">Complete cada região: <b>★1</b> derrote todos os tipos de bicho · <b>★2</b> 100 de cada · <b>★3</b> 500 · <b>★4</b> 1.500 · <b>★5</b> 5.000. Cada estrela dá um prêmio, maior nas regiões fortes; na ★4 e ★5, uma <b>carta</b> de um bicho da região. Toque num bicho para ver a ficha dele.</p><div class="lr-lista">${linhas}</div></div>`;
     w.classList.remove('hidden');
   }
   function bestiary(sel) {
     let w = $('bestwin');
     if (!w) {
-      w = document.createElement('div'); w.id = 'bestwin'; w.className = 'win hidden'; $('hud').appendChild(w);
-      w.addEventListener('click', e => { const t = e.target.closest('[data-b]'); if (!t) return; Audio8.sfx('click'); if (t.dataset.b === 'x') w.classList.add('hidden'); else bestiary(t.dataset.b); });
+      w = document.createElement('div'); w.id = 'bestwin'; w.className = 'win hidden'; document.body.appendChild(w);
+      w.addEventListener('click', e => { const f = e.target.closest('[data-bf]'); if (f) { Audio8.sfx('click'); bestFiltro = f.dataset.bf; return bestiary(); }
+        const ir = e.target.closest('[data-bir]'); if (ir) { Audio8.sfx('click'); return irCacar(ir.dataset.bir); }
+        const t = e.target.closest('[data-b]'); if (!t) return; Audio8.sfx('click'); if (t.dataset.b === 'x') w.classList.add('hidden'); else bestiary(t.dataset.b); });
     }
+    if (w.parentNode !== document.body) document.body.appendChild(w);
     if (dialogOpen) closeDialog(); $('invwin') && $('invwin').classList.add('hidden');
     const types = tiposBest();
     if (sel === 'regioes' || (!sel && w.dataset.sel === 'regioes')) { w.dataset.sel = 'regioes'; return livroRegioes(w); }
-    sel = sel || w.dataset.sel || types[0]; w.dataset.sel = sel;
+    sel = sel || w.dataset.sel; if (!MOBDEF[sel] || !types.includes(sel)) sel = types.find(t => (P.bestiary||{})[t] > 0) || types[0]; w.dataset.sel = sel;
     const seen = P.bestiary || {}, d = MOBDEF[sel];
-    const img = t => { const s = typeof SPR_MOBS !== 'undefined' && SPR_MOBS[t] && SPR_MOBS[t].img; return s && SPR[s] ? `<img src="data:image/png;base64,${SPR[s]}">` : (t === 'kravenox' && SPR.k_down_0 ? `<img src="data:image/png;base64,${SPR.k_down_0}">` : `<span style="font-size:30px">${iconeMob(t)}</span>`); };
-    const list = types.map(t => `<div class="bl${t === sel ? ' on' : ''}" data-b="${t}" data-nome="${seen[t] ? MOBDEF[t].name.toLowerCase() : ''}" data-lv="${MOBDEF[t].lv}">${img(t)}<span>${seen[t] ? MOBDEF[t].name : '???'}<small>Nv ${MOBDEF[t].lv}${seen[t] ? ` · ⚔️ ${seen[t].toLocaleString('pt-BR')} · ★${nivelCaca(t).lv}` : ''}</small></span></div>`).join('');
-    const drops = d.drops.map(([id, ch]) => { const I = it(id); const c = I.kind === 'equip' ? RARITY[I.rar].c : I.kind === 'carta' ? '#ffb640' : '#cfc8b8'; return `<div class="bd"><span>${I.ic}</span><b style="color:${c}">${I.name}</b><em>${ch >= 1 ? '100%' : (ch * 100).toFixed(ch < 0.01 ? 2 : ch < 0.1 ? 1 : 0).replace('.', ',') + '%'}</em></div>`; }).join('');
-    w.innerHTML = `<div class="wt">📖 Bestiário <button class="lr-btn" data-b="regioes">📚 Regiões</button> <small>· ${Object.keys(seen).length}/${types.length} conhecidos · ⚔️ ${Object.values(seen).reduce((a, b) => a + b, 0).toLocaleString('pt-BR')} abatidos</small><button class="x" data-b="x">×</button></div>
-      <div class="bb"><div class="bcol"><input class="b-busca" placeholder="🔎 nome ou nível (ex.: 40 ou 30-50)" value="${(bestBusca || '').replace(/"/g, '')}" autocomplete="off"><div class="blist">${list}</div></div>
-      <div class="bdet">${seen[sel] ? `<div class="bh">${img(sel)}<div><b>${d.name}</b><br><small>Nv ${d.lv} · HP ${d.hp.toLocaleString('pt-BR')} · ${regiao(sel)}</small><br>${(() => { const c = nivelCaca(sel), pc = c.prox ? Math.floor((c.n - c.ant) / (c.prox - c.ant) * 100) : 100, cd = ITEMS['carta_' + sel];
-        return `<small>⚔️ Abatidos: <b>${c.n.toLocaleString('pt-BR')}</b> · Nível de caça <b>${c.lv}/10</b>${c.prox ? ` (próximo: ${c.prox.toLocaleString('pt-BR')})` : ' ✅'}</small><div style="height:6px;background:#2a2036;border-radius:3px;margin:3px 0"><div style="width:${pc}%;height:6px;background:#ffb640;border-radius:3px"></div></div><small>${cd ? `🃏 No nível 10: <b>${cd.name}</b>${(P.bestCard || {})[sel] ? ' (já recebida ✅)' : ''} · cada nível deixa ela +10% mais fácil de cair` : ''}</small>`; })()}</div></div><div class="bdl">${drops}</div>`
-        : `<div class="bh">${img(sel)}<div><b>???</b><br><small>Nv ${d.lv} · ${regiao(sel)}</small></div></div><p class="bq">Derrote um para registrar o que ele solta.</p>`}</div></div>`;
+    const img = t => { const s = typeof SPR_MOBS !== 'undefined' && SPR_MOBS[t] && SPR_MOBS[t].img; return s && SPR[s] ? `<img src="data:image/png;base64,${SPR[s]}">` : (t === 'kravenox' && SPR.k_down_0 ? `<img src="data:image/png;base64,${SPR.k_down_0}">` : `<span class="bs-em">${iconeMob(t)}</span>`); };
+    const foto = t => { let u = ''; try { if (typeof MVP !== 'undefined' && MVP.foto) u = MVP.foto(t); } catch (e) { } return u ? `<img src="${u}">` : img(t); };
+    const tag = t => { const D = MOBDEF[t]; return D.world ? '🌍 Chefe do mundo' : D.boss ? '👑 Chefe' : D.field ? '👑 MVP' : D.mini ? '💀 Mini' : ''; };
+    const passa = t => bestFiltro === 'todos' || (bestFiltro === 'conh' && seen[t]) || (bestFiltro === 'falta' && !seen[t]) || (bestFiltro === 'chefe' && (MOBDEF[t].boss || MOBDEF[t].mini || MOBDEF[t].field)) || (bestFiltro === 'carta' && seen[t] && !(P.bestCard || {})[t] && ITEMS['carta_' + t]);
+    const list = types.filter(passa).map(t => { const c = seen[t] ? nivelCaca(t) : null;
+      return `<div class="bl${t === sel ? ' on' : ''}${seen[t] ? '' : ' nao'}" data-b="${t}" data-nome="${seen[t] ? MOBDEF[t].name.toLowerCase() : ''}" data-lv="${MOBDEF[t].lv}">${seen[t] ? img(t) : '<span class="bs-em">❔</span>'}<span class="bl-t"><b>${seen[t] ? MOBDEF[t].name : '???'}</b><small>Nv ${MOBDEF[t].lv}${seen[t] ? ` · ⚔️ ${fmtN(seen[t])}` : ''}${tag(t) ? ' · ' + tag(t) : ''}</small>${c ? `<i class="bl-bar"><i style="width:${c.lv * 10}%"></i></i>` : ''}</span>${c ? `<span class="bl-lv${c.lv >= 10 ? ' max' : ''}">★${c.lv}</span>` : ''}</div>`; }).join('') || '<i class="bs-vazio">Nenhum bicho neste filtro.</i>';
+    const filtros = [['todos', 'Todos'], ['conh', 'Conhecidos'], ['falta', 'Faltam'], ['chefe', 'Chefes'], ['carta', 'Sem carta']].map(([k, n]) => `<button class="${bestFiltro === k ? 'on' : ''}" data-bf="${k}">${n}</button>`).join('');
+    const pct = ch => ch >= 1 ? '100%' : (ch * 100).toFixed(ch < 0.01 ? 2 : ch < 0.1 ? 1 : 0).replace('.', ',') + '%';
+    const icI = id => typeof Icones !== 'undefined' ? Icones.html(id) : it(id).ic;
+    let det;
+    if (seen[sel]) {
+      const c = nivelCaca(sel), pc = c.prox ? Math.floor((c.n - c.ant) / (c.prox - c.ant) * 100) : 100, cd = ITEMS['carta_' + sel], z = d.zeny || [0, 0];
+      const drops = d.drops.map(([id, ch]) => { const I = it(id); const cor = I.kind === 'equip' ? RARITY[I.rar].c : I.kind === 'carta' ? '#ffb640' : '#cfc8b8';
+        return `<div class="bd2" style="--c:${cor}"><span class="bd2-i">${icI(id)}</span><span class="bd2-t"><b>${I.name}</b><small>${I.kind === 'equip' ? 'Equipamento' + (I.slot ? ' · ' + (SLOTS[I.slot] || I.slot) : '') : I.kind === 'carta' ? 'Carta' : I.kind === 'pot' ? 'Poção' : 'Material'}</small></span><em>${pct(ch)}</em></div>`; }).join('');
+      const pips = Array.from({ length: 10 }, (_, i) => `<i class="${i < c.lv ? 'on' : ''}"></i>`).join('');
+      det = `<div class="bs-palco">${foto(sel)}${tag(sel) ? `<span class="bs-tag">${tag(sel)}</span>` : ''}</div>
+        <div class="bs-nome"><b>${d.name}</b> <span class="mvp-nv">Nv ${d.lv}</span></div>
+        <div class="bs-onde">📍 ${regiao(sel)}</div>
+        <div class="bs-st"><div><small>❤️ Vida</small><b>${fmtN(d.hp)}</b></div><div><small>⚔️ Ataque</small><b>${fmtN(d.atk)}</b></div><div><small>🛡️ Defesa</small><b>${fmtN(d.def)}</b></div>
+          <div><small>✨ XP</small><b>${fmtN(d.xp)}</b></div><div><small>💰 Coroas</small><b>${fmtN(z[0])}–${fmtN(z[1])}</b></div><div><small>👟 Velocidade</small><b>${d.speed ? d.speed.toFixed(1).replace('.', ',') : '—'}</b></div></div>
+        <div class="bs-caca"><div class="bs-caca-t"><b>Nível de caça ${c.lv}/10</b><small>⚔️ ${fmtN(c.n)} abatidos${c.prox ? ` · próximo nível com ${fmtN(c.prox)}` : ' · ✅ máximo'}</small></div>
+          <div class="bs-pips">${pips}</div><div class="lr-bar"><i style="width:${pc}%"></i></div>
+          ${cd ? `<small>🃏 No nível 10 você ganha a <b>${cd.name}</b>${(P.bestCard || {})[sel] ? ' <b style="color:#6ad08a">(já recebida ✅)</b>' : ''}. Cada nível deixa a carta <b>+10%</b> mais fácil de cair (agora: <b>+${c.lv * 10}%</b>).</small>` : ''}</div>
+        <div class="bs-bts">${SPAWNS.some(q => q.type === sel && q.area) ? `<button class="mv-ir" data-bir="${sel}">🧭 Ir caçar</button>` : ''}<button class="ms-b" data-b="regioes">📚 Ver a região</button></div>`;
+      det = `<div class="bs-esq">${det}</div><div class="bs-dir"><b class="bs-h">🎁 O que ele solta</b><div class="bs-drops">${drops}</div></div>`;
+    } else det = `<div class="bs-esq"><div class="bs-palco desconhecido"><span class="bs-em">❔</span></div><div class="bs-nome"><b>???</b> <span class="mvp-nv">Nv ${d.lv}</span></div><div class="bs-onde">📍 ${regiao(sel)}</div><p class="bq">Derrote um para registrar a ficha completa: vida, ataque, XP e tudo o que ele solta.</p>${SPAWNS.some(q => q.type === sel && q.area) ? `<div class="bs-bts"><button class="mv-ir" data-bir="${sel}">🧭 Ir caçar</button></div>` : ''}</div>`;
+    const lsOld = w.querySelector('.blist'), sc = lsOld ? lsOld.scrollTop : null;
+    w.innerHTML = `${topoBest('best')}<div class="bb"><div class="bcol"><input class="b-busca" placeholder="🔎 nome ou nível (ex.: 40 ou 30-50)" value="${(bestBusca || '').replace(/"/g, '')}" autocomplete="off"><div class="bs-filt">${filtros}</div><div class="blist">${list}</div></div>
+      <div class="bdet">${det}</div></div>`;
     w.classList.remove('hidden'); filtrarBest(w);
+    const ls = w.querySelector('.blist'); if (ls) { if (sc != null) ls.scrollTop = sc; else { const on = ls.querySelector('.bl.on'); if (on) ls.scrollTop = on.offsetTop - 80; } }
+  }
+  function irCacar(t) {
+    const sp = SPAWNS.find(q => q.type === t && q.area); if (!sp) return; const x = (sp.area[0] + sp.area[1]) / 2, z = (sp.area[2] + sp.area[3]) / 2;
+    $('bestwin').classList.add('hidden'); if (P.dead) return; P.caca = null; P.qGo = { x, z, name: MOBDEF[t].name };
+    if (typeof autoStart === 'function') autoStart(); log(`🧭 Indo caçar <b>${MOBDEF[t].name}</b> (${regiao(t)}).`, 'sys');
   }
   // 🔎 busca no bestiário por nome ou por nível (pedido do Rone): "larva", "40" (39 a 41) ou "30-50"
   let bestBusca = '';
