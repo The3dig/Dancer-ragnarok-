@@ -1462,3 +1462,5 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 @media (max-height: 470px) { .itab span .ui-ic { width: 24px; height: 24px; } }
 .eslot .ei .slot-vazio { width: 26px; height: 26px; opacity: .55; box-shadow: none; vertical-align: middle; }
 #statwin .fc-n small .ui-ic { width: 20px; height: 20px; vertical-align: -5px; margin-right: 2px; }
+/* janela de habilidades mais para cima, com folga embaixo (pedido do Rone, 04/12: no Mac ficava descendo para fora da tela) */
+#skillwin, body.touch #skillwin { top: calc(6px + env(safe-area-inset-top)); max-height: calc(100% - 22px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); z-index: 40; }
