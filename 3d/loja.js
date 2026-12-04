@@ -264,5 +264,5 @@ const Loja = (() => {
   const espera = setInterval(() => { if (typeof running !== 'undefined' && running && typeof P !== 'undefined' && P.name) { clearInterval(espera); init(); } }, 1000);
   // skin do meu personagem / de outro jogador para o desenho
   const meu = () => { const u = S().usa; return u && temSkin(u) ? u : null; };
-  return { abrir, celebrar, update, onKill, pontos, pres, fxDe, brilhoDe, meu, SKINS, PRODUTOS, entregar, get diam() { return S().diam; } };
+  return { abrir, celebrar, update, onKill, pontos, pres, fxDe, brilhoDe, meu, SKINS, PRODUTOS, entregar, darDiam(n) { S().diam += n; }, get diam() { return S().diam; } };
 })();

@@ -164,6 +164,8 @@ const Bots = (() => {
     'vendo {bicho}… brincadeira kkk', 'que horas é a guerra de guilda?', 'meu pet é o mais bonito', 'alguém troca minério?', 'boa sorte no refino a todos', 'esse jogo vicia demais',
     'peguei carta!!! 🃏', 'morri pro {bicho} de novo', 'bora Catacumbas?', 'tem evento hoje?', 'oi gente', 'até mais tarde galera',
   ];
+  const PARABENS = ['PARABÉNS LADY INGRID!!! 🎂🎂', 'feliz aniversário Lady Ingrid 🎉', 'que festa linda na praça de Solmira', 'alguém já pegou o presente do bolo?', '50 anos de lenda!! 👑',
+    'parabéns pra você nessa data querida 🎶', 'os fogos tão lindos na praça', 'vida longa à Lady Ingrid!', 'bora todo mundo pra festa em Solmira', 'parabéns Rone, obrigado pelo jogo ❤️'];
   const OI = ['oi {nome}!', 'eae {nome} 👋', 'salve {nome}', 'olá! bem-vinda(o)', 'oi oi', 'opa {nome}, bora caçar?', 'fala {nome}!', 'boa! tudo certo?'];
   function preencher(f, b) {
     const p = base(b, Date.now()), bicho = p.mapa && MOBDEF[p.mapa.type] ? MOBDEF[p.mapa.type].name : 'Larva da Essência';
@@ -181,7 +183,9 @@ const Bots = (() => {
     const slot = Math.floor(t / 11000); if (slot === ultSlot) return;
     const novo = ultSlot !== 0; ultSlot = slot; if (!novo) return;          // ao entrar não despeja mensagens antigas
     const L = lista(); if (!L.length || hash(slot, 'fala') % 100 > 25 + L.length * 0.5) return;
-    const b = L[hash(slot, 'quem') % L.length]; falar(b, preencher(FRASES[hash(slot, 'fr') % FRASES.length], b));
+    const b = L[hash(slot, 'quem') % L.length];
+    const festa = typeof Aniversario !== 'undefined' && Aniversario.hoje() && hash(slot, 'an') % 3 !== 0;   /* dia 14/12: parabéns para a Lady Ingrid */
+    falar(b, festa ? PARABENS[hash(slot, 'pb') % PARABENS.length] : preencher(FRASES[hash(slot, 'fr') % FRASES.length], b));
   }
   // responde quando você cumprimenta no chat do mundo
   function ouviu(txt, canal) {
