@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **Ícones novos de conversar e do menu**: O botão de conversar virou um pergaminho e o ☰ ganhou barras douradas. Na Catedral, o portal e a rosácea não se encostam mais.
 - **Catedral de pedra de verdade**: A Catedral de Solmira ganhou pedra gasta, com blocos de tons diferentes, sujeira escorrida e musgo na base. À noite, a luz das tochas sobe pela fachada.
 - **🎨 Ícones pintados na barra de cima e no ☰ Mais**: Os botões da barra de cima e do painel ☰ Mais trocaram os emojis por ícones pintados, todos no mesmo estilo: quadro azul-escuro com o desenho no meio.
 - **⛪ Rosácea nova na Catedral**: A Catedral de Solmira ganhou uma rosácea de vitral de verdade, com santos e anjos coloridos e o rendilhado de pedra.

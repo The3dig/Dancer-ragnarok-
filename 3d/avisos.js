@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n285', data: '04/12', t: 'Ícones novos de conversar e do menu', d: 'O botão de conversar virou um pergaminho e o ☰ ganhou barras douradas. Na Catedral, o portal e a rosácea não se encostam mais.' },
     { id: 'n284', data: '04/12', t: 'Catedral de pedra de verdade', d: 'A Catedral de Solmira ganhou pedra gasta, com blocos de tons diferentes, sujeira escorrida e musgo na base. À noite, a luz das tochas sobe pela fachada.' },
     { id: 'n283', data: '04/12', t: '🎨 Ícones pintados na barra de cima e no ☰ Mais', d: 'Os botões da barra de cima e do painel ☰ Mais trocaram os emojis por ícones pintados, todos no mesmo estilo: quadro azul-escuro com o desenho no meio.' },
     { id: 'n282', data: '04/12', t: '⛪ Rosácea nova na Catedral', d: 'A Catedral de Solmira ganhou uma rosácea de vitral de verdade, com santos e anjos coloridos e o rendilhado de pedra.' },
