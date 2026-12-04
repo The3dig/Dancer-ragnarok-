@@ -55,8 +55,8 @@ const Cidades = (() => {
       if (BARR) {
         const mats = BARR.map(n => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/' + (n.includes('_') ? n : 'barraca_' + n) + '.webp', tx => { for (const sp of g.children) if (sp.isSprite && sp.material.map === tx) sp.scale.y = 4.2 * tx.image.height / tx.image.width; });   /* altura conforme o desenho */ t.encoding = THREE.sRGBEncoding; return new THREE.SpriteMaterial({ map: t, alphaTest: 0.4, color: 0xf2ece2 }); });
         const giro = (C.c.x * 0.37 + C.c.z * 0.11) % TAU;
-        for (let k = 0, feitas = 0; k < 28 && feitas < mats.length; k++) {
-          const a = k / 28 * TAU + giro, x = C.c.x + Math.cos(a) * (C.R + 2.5), z = C.c.z + Math.sin(a) * (C.R + 2.5);
+        for (let k = 0, feitas = 0; k < 56 && feitas < mats.length; k++) {   /* primeiro na beira de dentro da praça; se não couber, do lado de fora */
+          const rr = k < 28 ? C.R * 0.62 : C.R + 2.5, a = (k % 28) / 28 * TAU + giro, x = C.c.x + Math.cos(a) * rr, z = C.c.z + Math.sin(a) * rr;
           if (!livre(x, z, 2.6) || !longeNPC(x, z, 5) || (C.vend || []).some(v => Math.hypot(v.bx - x, v.bz - z) < 6)) continue;
           const sp = new THREE.Sprite(mats[feitas]); sp.center.set(0.5, 0.06); sp.scale.set(4.2, 4.2, 1); sp.position.set(x, groundY(x, z), z); g.add(sp); addOb(x, z, 1.6); feitas++; k += 2;
         }
