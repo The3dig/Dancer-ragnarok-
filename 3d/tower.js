@@ -239,7 +239,7 @@ const Tower = (() => {
     const d = THEMES[t], C3 = (a, k = 1) => new THREE.Color(a[0] * k, a[1] * k, a[2] * k);
     return (TH[t] = { ...d,
       floorM: PM('torre_piso.jpg', [9, 9], C3(d.wall, 0.95)), wallM: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.95)), wallM2: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.82)),
-      colM: PM('torre_parede.jpg', [1, 3], C3(d.wall, 1.0)), trimM: PM('pedra.jpg', [3, 0.3], C3(d.wall, 0.7)), stepM: PM('torre_piso.jpg', [1, 1], C3(d.wall, 0.85)), sideStepM: PM('torre_parede.jpg', [1, 1], C3(d.wall, 0.72)), corrM: PM('torre_parede.jpg', [5, 4], C3(d.wall, 0.8)),
+      colM: PM('torre_parede.jpg', [1, 3], C3(d.wall, 1.0)), trimM: PM('pedra.jpg', [3, 0.3], C3(d.wall, 0.7)), stepM: PM('torre_piso.jpg', [1, 1], C3(d.wall, 0.85)), sideStepM: PM('torre_parede.jpg', [1, 1], C3(d.wall, 0.72)), tetoM: PM('madeira.jpg', [10, 10], 0x8a6a50, { emissive: 0x9a7458, emissiveMap: photo('madeira.jpg', [10, 10]) }), vigaM: PM('madeira.jpg', [1, 4], 0x5a3e2a, { emissive: 0x6a4a34, emissiveMap: photo('madeira.jpg', [1, 4]) }), corrM: PM('torre_parede.jpg', [5, 4], C3(d.wall, 0.8)),
       sideM: PM('pedra.jpg', [8, 0.4], 0x4a4458), topM: PM('torre_piso.jpg', [11, 11], 0x8a7a80),
       winM: new THREE.MeshBasicMaterial({ map: arteT('vitral'), transparent: true, alphaTest: 0.4, toneMapped: false, color: t === 1 || t === 3 ? 0xffd0a0 : t === 2 ? 0xa0d0ff : t === 4 ? 0xb0ff90 : t === 5 ? 0xd090ff : 0xffffff }),
       banM: new THREE.MeshLambertMaterial({ map: arteT('estandarte'), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, emissive: 0x200808 }),
@@ -251,7 +251,7 @@ const Tower = (() => {
   function unbuild() {
     if (!built) return;
     scene.remove(built.g);
-    built.g.traverse(o => { if (o.geometry && o.geometry !== CAIXA && !o.userData.guardada) o.geometry.dispose(); if (o.isSprite && o.material && !o.material.userData.fixo) o.material.dispose(); });
+    built.g.traverse(o => { if (o.geometry && o.geometry !== CAIXA && o.geometry !== BALAUSTRE && o.geometry !== TETO && !o.userData.guardada) o.geometry.dispose(); if (o.isSprite && o.material && !o.material.userData.fixo) o.material.dispose(); });
     built.own.forEach(m => m.dispose()); FX.length = 0; built = null;
   }
   // várias cópias da mesma peça num desenho só (degraus, paredes, colunas, corrimão): o celular agradece
@@ -262,6 +262,8 @@ const Tower = (() => {
     im.castShadow = sombra && !TOUCH; im.receiveShadow = true; im.frustumCulled = false; g.add(im); return im;
   }
   const CAIXA = new THREE.BoxGeometry(1, 1, 1);
+  const BALAUSTRE = new THREE.LatheGeometry([[0, 0], [0.17, 0], [0.17, 0.1], [0.1, 0.16], [0.07, 0.3], [0.13, 0.5], [0.07, 0.72], [0.09, 0.86], [0.15, 0.94], [0.15, 1.0], [0, 1.0]].map(([x, y]) => new THREE.Vector2(x, y)), 10);
+  const TETO = new THREE.CircleGeometry(1, 48).rotateX(Math.PI / 2);          // virado para baixo: de cima a câmera enxerga através
   // degraus numa peça só, com a textura no tamanho de verdade (em metros): em cima a lajota do piso, nos lados a parede
   // de pedra (antes a caixa esticava a textura e a lateral da escada ficava feia; pedido do Rone)
   function degrausGeo(lista) {
@@ -312,9 +314,19 @@ const Tower = (() => {
     for (let d = 0.12 * arco; d <= arco; d += 1.1) {
       const p = d / arco, th = a0 + p * RAMPA.volta, x = Math.sin(th) * (rin - 0.15), z = Math.cos(th) * (rin - 0.15);
       if (!f.obs) addOb(f.x + x, f.z + z, 0.55);
-      if (Math.round(d / 1.1) % 2 === 0) postes.push({ x, y: (tipo === 'sobe' ? p * H : 0) + 0.55, z, sx: 0.22, sy: 1.1, sz: 0.22 });
+      postes.push({ x, y: tipo === 'sobe' ? p * H : 0, z });
     }
-    inst(CAIXA, T.trimM, postes, g, false);
+    // balaustrada de pedra: balaústres torneados e o corrimão por cima, acompanhando a subida (pedido do Rone)
+    inst(BALAUSTRE, T.colM, postes, g, false);
+    if (postes.length > 1) {
+      const im = new THREE.InstancedMesh(CAIXA, T.trimM, postes.length - 1), o3 = new THREE.Object3D();
+      for (let k = 0; k < postes.length - 1; k++) {
+        const a = postes[k], b = postes[k + 1];
+        o3.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + 1.08, (a.z + b.z) / 2); o3.lookAt(b.x, b.y + 1.08, b.z);
+        o3.scale.set(0.3, 0.16, Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) + 0.08); o3.updateMatrix(); im.setMatrixAt(k, o3.matrix);
+      }
+      im.frustumCulled = false; g.add(im);
+    }
     if (tipo === 'desce') {                                                    // o vão no chão: parede curva de dentro e a parede do fim
       const pw = new THREE.Mesh(new THREE.CylinderGeometry(rin, rin, STAIR_H + 2, 24, 1, true, a0, RAMPA.volta), T.corrM.clone()); pw.material.side = THREE.DoubleSide; own.push(pw.material);
       pw.position.y = -(STAIR_H + 2) / 2; g.add(pw);
@@ -371,6 +383,13 @@ const Tower = (() => {
       }
     }
     inst(CAIXA, T.wallM, paredes[0], g); inst(CAIXA, T.wallM2, paredes[1], g);
+    // teto de madeira com vigas (antes dava para ver o céu de dentro da Torre; o topo continua aberto, é onde dorme o Kravenox)
+    if (!top) {
+      const tt = new THREE.Mesh(TETO, T.tetoM); tt.scale.setScalar(R + 0.7); tt.position.y = hT; g.add(tt);
+      const vg = []; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; vg.push({ x: Math.sin(a) * R / 2, y: hT - 0.3, z: Math.cos(a) * R / 2, ry: a, sx: 0.6, sy: 0.6, sz: R }); }
+      for (const rr of [R * 0.35, R * 0.7]) for (let k = 0; k < 24; k++) { const a = (k + 0.5) / 24 * TAU; vg.push({ x: Math.sin(a) * rr, y: hT - 0.25, z: Math.cos(a) * rr, ry: a + Math.PI / 2, sx: TAU * rr / 24 + 0.3, sy: 0.45, sz: 0.45 }); }
+      inst(CAIXA, T.vigaM, vg, g, false);
+    }
     inst(new THREE.CylinderGeometry(0.55, 0.65, 1, 10), T.colM, cols, g); inst(CAIXA, T.trimM, capit, g, false);
     if (top) for (let k = 0; k < 8; k++) {
       const a = k / 8 * TAU + 0.2, sp = mesh(new THREE.ConeGeometry(1.2, 9, 6), T.spikeM, Math.sin(a) * (f.r + 1), 4, Math.cos(a) * (f.r + 1), g);
