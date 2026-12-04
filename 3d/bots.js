@@ -87,7 +87,14 @@ const Bots = (() => {
     const r = { b, g, L, look, lab, bub, x: p.x, z: p.z, f: 0, k: 0, atkT: 0, alvo: null, cd: 0, golpe: 0, bubT: 0 };
     vis.set(b.i, r); return r;
   }
-  function tirar(i) { const r = vis.get(i); if (!r) return; scene.remove(r.g); r.lab.remove(); r.bub.remove(); vis.delete(i); }
+  // em vez de apagar e criar de novo (gastava memória do iPhone e a tela ficava preta), esconde e guarda os últimos
+  const guardados = new Map();
+  function tirar(i) {
+    const r = vis.get(i); if (!r) return; vis.delete(i);
+    r.g.visible = false; r.lab.style.display = 'none'; r.bub.classList.add('hidden'); r.alvo = null; guardados.set(i, r);
+    if (guardados.size > 24) { const [k, o] = guardados.entries().next().value; guardados.delete(k); scene.remove(o.g); o.lab.remove(); o.bub.remove(); }
+  }
+  function voltar(b, p) { const r = guardados.get(b.i); if (!r) return criar(b, p); guardados.delete(b.i); r.x = p.x; r.z = p.z; r.g.visible = true; vis.set(b.i, r); return r; }
   const privado = (x, z) => typeof zoneOf === 'function' && ['sitio', 'casa', 'castelo'].includes(zoneOf(x, z));
   let acc = 0;
   function update(dt) {
@@ -98,9 +105,9 @@ const Bots = (() => {
       acc = 0;
       const longe = inTower(P.z) || privado(P.x, P.z);
       if (!longe) for (const b of lista()) { const p = alvoXZ(b, t); const d = Math.hypot(p.x - P.x, p.z - P.z); if (d < 60) perto.push([d, b, p]); }
-      perto.sort((a, c) => a[0] - c[0]); const quer = new Set(perto.slice(0, 14).map(o => o[1].i));
+      perto.sort((a, c) => a[0] - c[0]); const quer = new Set(perto.slice(0, 16).map(o => o[1].i));   /* sai só bem depois de entrar: não fica criando e tirando */
       for (const i of [...vis.keys()]) if (!quer.has(i)) tirar(i);
-      for (const [, b, p] of perto.slice(0, 14)) if (!vis.has(b.i)) criar(b, p);
+      for (const [, b, p] of perto.slice(0, 12)) if (!vis.has(b.i)) voltar(b, p);
     }
     for (const r of vis.values()) {
       const b = r.b, p = alvoXZ(b, t);

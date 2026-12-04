@@ -301,6 +301,9 @@ function rectReal(el) {
   return { left: r.left * z, top: r.top * z, width: r.width * z, height: r.height * z, right: r.right * z, bottom: r.bottom * z };
 }
 let lastFit = '';
+// 🖤 tela preta com os botões em cima (print do Rone): o iPhone tirou a placa de vídeo do jogo por falta de memória.
+// Guarda o jogo e recarrega sozinho, voltando no mesmo lugar.
+addEventListener('load', () => { const cv = document.getElementById('cv3'); if (cv) cv.addEventListener('webglcontextlost', e => { e.preventDefault(); try { if (typeof running !== 'undefined' && running) save(); } catch (er) { } setTimeout(() => location.reload(), 400); }); });
 function fitScreen() {
   const ae = document.activeElement; if (ae && ae.tagName === 'INPUT' && running) return;   // teclado aberto: mantém o tamanho
   measure();
@@ -675,10 +678,10 @@ function groundMix(x, z, y) {
       vec3 c = mix(texture2D(tGrama, uv).rgb, texture2D(tMusgo, uv * 0.7).rgb, smoothstep(0.42, 0.62, nb));
       c = mix(c, texture2D(tTerra, uv * 0.9).rgb, clamp(vW.x, 0.0, 1.0));
       c = mix(c, texture2D(tAreia, uv * 0.6).rgb, clamp(vW.y, 0.0, 1.0));
-      c = mix(c, texture2D(tCalcada, vWXZ * 0.16).rgb, clamp(vW.z, 0.0, 1.0));
+      c = mix(c, texture2D(tCalcada, vWXZ * 0.16).rgb * vec3(0.98, 0.92, 0.84), clamp(vW.z, 0.0, 1.0));   /* mesma cor das ruas de pedra (pedido do Rone: um piso diferente do outro) */
       c = mix(c, texture2D(tRocha, uv * 0.5).rgb * 0.85, clamp(vW.w, 0.0, 1.0));
       float dA = texture2D(detailMap, vWXZ * 0.031).r;
-      diffuseColor.rgb *= c * (0.8 + 0.4 * dA);`);
+      diffuseColor.rgb *= c * mix(0.8 + 0.4 * dA, 1.0, clamp(vW.z, 0.0, 1.0));`);
   };
   const t = new THREE.Mesh(geo, tm);
   t.receiveShadow = true; scene.add(t); window.TERRAIN_MAT = tm;

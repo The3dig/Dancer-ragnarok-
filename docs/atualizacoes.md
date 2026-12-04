@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **🛠️ Tela preta e botões**: Se a tela ficar preta (o celular ficou sem memória), o jogo agora se salva e volta sozinho. Os botões de ataque, esquiva e pulo ficaram com o desenho inteiro, e o chão de pedra da praça ficou igual ao das ruas.
 - **🖼️ Avisos novos, de verdade**: Os avisos grandes agora têm a pintura inteira (tesouro, dragão, tempestade e floresta) e um **brasão pintado** para cada tipo: Kravenox, Verme, Mórbio, MVP, Mercador, Guerra… E no iPhone o aviso de "Vire o celular" não aparece mais com ele deitado.
 
 ## 03/12

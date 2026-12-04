@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n260', data: '04/12', t: '🛠️ Tela preta e botões', d: 'Se a tela ficar preta (o celular ficou sem memória), o jogo agora se salva e volta sozinho. Os botões de ataque, esquiva e pulo ficaram com o desenho inteiro, e o chão de pedra da praça ficou igual ao das ruas.' },
     { id: 'n259', data: '04/12', t: '🖼️ Avisos novos, de verdade', d: 'Os avisos grandes agora têm a pintura inteira (tesouro, dragão, tempestade e floresta) e um <b>brasão pintado</b> para cada tipo: Kravenox, Verme, Mórbio, MVP, Mercador, Guerra… E no iPhone o aviso de "Vire o celular" não aparece mais com ele deitado.' },
     { id: 'n258', data: '03/12', t: '🎨 Avisos e habilidades pintados', d: 'Os avisos grandes (eventos, chefes, Catacumbas) ganharam arte pintada. As habilidades da <b>Erya</b> e os botões de ataque, esquiva e pulo também. Os outros heróis vêm nas próximas.' },
     { id: 'n257', data: '03/12', t: '👥 O Reino está mais cheio', d: 'Mais aventureiros andando pelos mapas, caçando e conversando no chat. Dá um <b>oi</b> no chat do mundo que alguém responde!' },
