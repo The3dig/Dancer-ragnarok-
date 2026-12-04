@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **🐛 Bicho não fica mais "Desviou" sem parar**: Perto da beira das cidades (principalmente do **Oásis de Kharum**) os bichos achavam que você estava dentro da cidade, ficavam voltando para casa e desviando de tudo, e o **AUTO** perdia o farm. Agora só desvia o bicho que foi puxado longe de casa, e a cidade de Kharum conta só até onde vão as casas. Os ícones da barra de atalhos também voltaram a ficar certinhos no meio do quadrado.
 - **⛏️ Mina e feiras com cara nova**: A Mina da Forja ganhou quartzos transparentes e rosa brotando do chão, e as barracas de feira agora têm a cor de cada cidade: Kharum em ocre, Cidadela em azul-escuro, Praia em azul-mar e Acampamento em verde-musgo.
 - **🏕️ Tendas no deserto**: A **Cidadela do Cisma** e o **Oásis de Kharum** ganharam tendas de caravana e barracas de frutas pintadas na beira da praça.
 - **🧺 Barracas da feira pintadas**: As barracas das feiras ganharam um **fundo pintado** atrás do vendedor: prateleiras de poções, cestos de frutas ou tecidos e armas, cada barraca de um jeito. A tenda do Mercador Raro também mostra os tapetes e baús lá dentro.

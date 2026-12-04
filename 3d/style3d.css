@@ -1366,3 +1366,5 @@ body.deitado #rotate { display: none !important; }   /* aparelho deitado de verd
 #anuncio .an-ic img { width: 72px; height: 72px; display: block; border-radius: 10px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.7)); }
 body.touch #anuncio .an-ic img { width: 48px; height: 48px; border-radius: 7px; }
 #skillwin .snode .si2 .ico-sk, .snode .si2 .ico-sk { width: 46px; height: 46px; } .sk-det .si2 .ico-sk { width: 60px; height: 60px; } body.touch .snode .si2 .ico-sk { width: 40px; height: 40px; }   /* ícone pintado grande na janela de habilidades (pedido do Rone) */
+/* ícone pintado na barra de atalhos: sempre centralizado no quadrado (antes, com 2em, passava do quadrado e ficava torto, pedido do Rone 04/12) */
+#hotbar .slot .ic .ico-sk, #hotbar .slot .ic .ico-hb { position: absolute; left: 50%; top: 50%; width: 86%; height: 86%; transform: translate(-50%, -50%); margin: 0; } #hotbar .slot .ic .ico-hb { width: 70%; height: 70%; }
