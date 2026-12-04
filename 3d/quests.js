@@ -324,11 +324,38 @@ const Quests = (() => {
       if (pt) SECRETS.push({ id, gerado: 1, kind: 'bau', name: 'Baú do Náufrago', x: pt[0], z: pt[1], rw: premio(25), msg: 'A maré trouxe um baú e a areia escondeu. Ainda está seco por dentro.' });
     }
   }
+  // 🧰 baú 3D de verdade (pedido do Rone, 04/12: o de duas caixas com a luzinha em cima era horrível):
+  // madeira em tábuas, tampa curva com dobradiça atrás, cintas e cantoneiras de ferro, fechadura dourada; aberto fica com a tampa erguida
+  const BAU_M = {};
+  function bauMats() {
+    if (BAU_M.mad) return BAU_M;
+    BAU_M.mad = PM('madeira.jpg', [1, 0.5], 0xb88a5a); BAU_M.tampa = PM('madeira.jpg', [1.2, 0.6], 0xa07448);
+    BAU_M.ferro = new THREE.MeshLambertMaterial({ color: 0x2c2824 }); BAU_M.ouro = new THREE.MeshLambertMaterial({ color: 0xc8963a, emissive: 0x2a1a04 });
+    BAU_M.dentro = new THREE.MeshLambertMaterial({ color: 0x2a1a10 }); BAU_M.moeda = new THREE.MeshLambertMaterial({ color: 0xe8b84a, emissive: 0x4a3008 });
+    return BAU_M;
+  }
   function montarBau(s) {
-    const g = new THREE.Group(); g.position.set(s.x, groundY(s.x, s.z), s.z); scene.add(g); s.g = g;
-    mesh(new THREE.BoxGeometry(1.1, 0.7, 0.75), PM('madeira.jpg', [1, 0.5], 0x7a5a3a), 0, 0.35, 0, g);
-    mesh(new THREE.BoxGeometry(1.15, 0.12, 0.8), new THREE.MeshLambertMaterial({ color: 0x4a3a20 }), 0, 0.72, 0, g);
-    const glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex('✦:#ffe8a0'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); glint.scale.setScalar(0.6); glint.position.y = 1.2; g.add(glint); s.glint = glint;
+    const M = bauMats(), W = 1.1, H = 0.58, D = 0.74, R = D / 2;
+    const g = new THREE.Group(); g.position.set(s.x, groundY(s.x, s.z), s.z); g.rotation.y = ((s.x * 7.13 + s.z * 3.7) % 6.28); scene.add(g); s.g = g;
+    mesh(new THREE.BoxGeometry(W, H, D), M.mad, 0, H / 2, 0, g);
+    mesh(new THREE.BoxGeometry(W - 0.08, 0.02, D - 0.08), M.dentro, 0, H + 0.002, 0, g);
+    for (const x of [-0.38, 0.38]) mesh(new THREE.BoxGeometry(0.07, H + 0.02, D + 0.03), M.ferro, x, H / 2, 0, g);          // cintas de ferro
+    for (const x of [-W / 2, W / 2]) for (const z of [-D / 2, D / 2]) mesh(new THREE.BoxGeometry(0.1, 0.12, 0.1), M.ferro, x * 0.97, 0.06, z * 0.97, g);   // pés de ferro
+    mesh(new THREE.BoxGeometry(W + 0.03, 0.06, D + 0.03), M.ferro, 0, 0.03, 0, g);
+    // moedas lá dentro (só aparecem com a tampa aberta)
+    const ouro = new THREE.Group(); ouro.position.y = H + 0.012; g.add(ouro);
+    mesh(new THREE.SphereGeometry(0.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.5, 0.28, 0.9), M.moeda, 0, 0, 0, ouro);   // montinho de moedas
+    for (let i = 0; i < 14; i++) { const c = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.018, 10), M.moeda, Math.sin(i * 2.3) * 0.4, 0.03 + (i % 3) * 0.025, Math.cos(i * 1.7) * 0.22, ouro); c.rotation.x = Math.sin(i * 3) * 0.4; }
+    // tampa: meio cilindro deitado, presa atrás
+    const tampa = new THREE.Group(); tampa.position.set(0, H, -R); g.add(tampa); s.tampa = tampa;
+    const meia = (r, len, mat, x) => { const geo = new THREE.CylinderGeometry(r, r, len, 14, 1, false, 0, Math.PI); geo.rotateZ(Math.PI / 2); return mesh(geo, mat, x, 0, R, tampa); };
+    const tp = meia(R, W, M.tampa, 0); tp.scale.set(1, 0.62, 1);
+    for (const x of [-0.38, 0.38]) meia(R + 0.018, 0.075, M.ferro, x).scale.set(1, 0.65, 1.03);
+    mesh(new THREE.BoxGeometry(0.2, 0.24, 0.04), M.ouro, 0, -0.06, D + 0.01, tampa);                                       // fechadura
+    mesh(new THREE.BoxGeometry(0.035, 0.08, 0.02), M.ferro, 0, -0.08, D + 0.035, tampa);
+    const abrir = a => { tampa.rotation.x = -a; ouro.visible = a > 0.3; };
+    s.abrir = () => { const t0 = performance.now(); (function anda() { const k = Math.min(1, (performance.now() - t0) / 700); abrir(1.95 * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(anda); })(); };
+    abrir(opened()[s.id] ? 1.95 : 0);
     addOb(s.x, s.z, 0.7);
   }
   let bausGerados = false;
@@ -401,11 +428,7 @@ const Quests = (() => {
     }
     for (const s of SECRETS) {
       if (s.kind === 'bau') {
-        const g = new THREE.Group(); g.position.set(s.x, groundY(s.x, s.z), s.z); scene.add(g); s.g = g;
-        const box = mesh(new THREE.BoxGeometry(1.1, 0.7, 0.75), PM('madeira.jpg', [1, 0.5], 0x7a5a3a), 0, 0.35, 0, g);
-        mesh(new THREE.BoxGeometry(1.15, 0.12, 0.8), new THREE.MeshLambertMaterial({ color: 0x4a3a20 }), 0, 0.72, 0, g);
-        const glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: markTex('✦:#ffe8a0'), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); glint.scale.setScalar(0.6); glint.position.y = 1.2; g.add(glint); s.glint = glint;
-        addOb(s.x, s.z, 0.7);
+        montarBau(s); const g = s.g;
         if (s.id === 'b2') { const sw = mesh(new THREE.BoxGeometry(0.08, 1.4, 0.18), new THREE.MeshLambertMaterial({ color: 0x9aa0a8 }), 0.9, 0.7, 0, g); sw.rotation.z = 0.15; }
       } else {
         const n = { id: 'h_' + s.id, name: s.name, x: s.x, z: s.z, hidden: true };
@@ -427,7 +450,7 @@ const Quests = (() => {
     const r = s.rw; P.zeny += r.zeny || 0; const got = [];
     for (const [id, n] of Object.entries(r.items || {})) { P.inv[id] = (P.inv[id] || 0) + n; got.push(`${n}× ${icoTxt(id)} ${ITEMS[id].name}`); }
     Audio8.sfx('level'); burst(new THREE.Vector3(s.x, groundY(s.x, s.z) + 1, s.z), 0xffe8a0, 40, 4, 1.1); buildHotbar();
-    if (s.glint) s.glint.visible = false;
+    if (s.abrir) s.abrir();
     banner('🟣 Tesouro encontrado!');
     dialog(`🟣 ${s.name}`, `${s.msg}<br><br>Você encontrou: <b>${r.zeny} cr</b>${got.length ? ', ' + got.join(', ') : ''}.`);
     save();

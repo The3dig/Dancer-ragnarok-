@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n292', data: '04/12', t: 'Baús de tesouro novos', d: 'Os <b>baús escondidos pelos mapas</b> agora são baús 3D de verdade: tampa curva, cintas de ferro e fechadura dourada, sem a luzinha em cima. Quando você abre, a tampa sobe e aparece o <b>monte de moedas</b> lá dentro.' },
     { id: 'n291', data: '04/12', t: 'Mochila, ficha e chat com ícones pintados', d: 'As <b>abas da mochila e do baú</b>, os espaços vazios do equipamento, os botões <b>Trocar</b> e <b>Abrir banca</b>, os números da <b>ficha do personagem</b> e mais linhas do chat (fofoca, mundo, presente, carta, livro, guilda) ganharam ícones pintados no lugar dos emojis.' },
     { id: 'n290', data: '04/12', t: 'Ícones pintados embaixo do retrato e no chat', d: 'Os botões embaixo do retrato (Missões, Evolução, Amigos e Kravenox) e o começo das linhas do <b>chat</b> (mundo, grupo, guilda, sistema, recordes...) agora usam os <b>ícones pintados</b> do jogo, no lugar dos emojis.' },
     { id: 'n289', data: '04/12', t: 'Painel de MVP novo, em tela cheia', d: 'O botão 👑 agora abre um painel do tamanho da tela, com <b>abas</b>: MVP (chefes de campo), Mini (chefes do mapa), Alfas, <b>Kravenox</b>, <b>Cratera</b> (Verme Colossal) e <b>Catacumba</b> (Rei e Guardiões). Cada chefe mostra se está vivo, quando volta, <b>quem derrotou por último</b> e os drops.' },
