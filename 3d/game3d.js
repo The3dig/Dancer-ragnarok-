@@ -1501,7 +1501,14 @@ function npcMark(n) {
 }
 // o que cada NPC de serviço faz, em cima da cabeça (ideia do Ludi): 🧪 consumíveis e equipamentos, ❤️ cura, ⚒️ ferreiro, 🧭 viagem
 const PAPEL = { guerra: '🏰', arena: '⚔️', templo: '🏛️', cartas: '🃏', shop: '🧪', healer: '❤️', smith: '⚒️', warp: '🧭', pescador: '🎣' };
+// ícones pintados sobre a cabeça dos NPCs (folha do Gemini, pedido do Rone); o emoji fica só de reserva
+const ICO_NPC = { '🧪': 'pocao', '❤️': 'coracao', '⚒️': 'bigorna', '🧭': 'mapa', '🎣': 'pesca', '🃏': 'cartas', '⚔️': 'espadas', '🏛️': 'templo', '🏰': 'castelo', '🧳': 'mala' }, ICO_NPC_T = {};
 function iconeSprite(em) {
+  const nm = ICO_NPC[em];
+  if (nm) {
+    const t = ICO_NPC_T[nm] || (ICO_NPC_T[nm] = (() => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/npc/' + nm + '.webp'); t.encoding = THREE.sRGBEncoding; return t; })());
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: true, fog: false, toneMapped: false, transparent: true })); s.scale.setScalar(1.05); return s;
+  }
   const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d');
   x.fillStyle = 'rgba(16,10,24,.78)'; x.beginPath(); x.arc(48, 48, 44, 0, TAU); x.fill(); x.lineWidth = 5; x.strokeStyle = '#f2c86a'; x.stroke();
   x.font = '58px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(em, 48, 52);

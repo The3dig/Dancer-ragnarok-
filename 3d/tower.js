@@ -26,8 +26,10 @@ const Tower = (() => {
     g.fillStyle = '#1a0e08'; g.fillRect(0, 50, 64, 5); g.fillRect(0, 96, 64, 5); g.fillStyle = '#c8a050'; g.beginPath(); g.arc(50, 76, 3.5, 0, 6.3); g.fill();
     g.fillStyle = '#20140c'; g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 0); g.lineTo(64, 22); g.arc(32, 32, 32, 0, Math.PI, true); g.lineTo(0, 0); g.fill();
   });
-  const pedraC = PM('pedra.jpg', [2.2, 1.4], 0xd8d0e0), pedraE = PM('pedra.jpg', [1, 1], 0xb0a6bc), reboco = PM('reboco.jpg', [1.6, 1.2], 0xeee2cc), viga = PM('madeira.jpg', [0.3, 2], 0x4a3020);
-  const janM = new THREE.MeshBasicMaterial({ map: JANELA, toneMapped: false }), portaM = new THREE.MeshLambertMaterial({ map: PORTA });
+  const pedraC = PM('deserto_parede.jpg', [1.6, 1], 0xf4ead8), pedraE = PM('pedra.jpg', [1, 1], 0xb8a890), reboco = PM('deserto_parede.jpg', [1.3, 0.8], 0xfff4e4),   // barro do deserto gasto pelo vento (Gemini)
+   viga = PM('madeira.jpg', [0.3, 2], 0x4a3020);
+  const janM = new THREE.MeshBasicMaterial({ map: JANELA, toneMapped: false }), portaM = new THREE.MeshLambertMaterial({ map: arteT('porta_velha', 'deserto') }), tapM = new THREE.MeshLambertMaterial({ map: arteT('janela_tapada', 'deserto') });
+  let nJan = 0;                                                                            // algumas janelas ficam tapadas com tábuas (casas castigadas pelo vento)
   const TELHAS = [0x6a4a8a, 0x8a3a4a, 0x4a5a7a, 0x5a3a6a, 0x7a4a3a].map(c => PM('telha.jpg', [3, 3], c));
   const luzM = new THREE.SpriteMaterial({ map: citTex(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,220,150,1)'); r.addColorStop(0.3, 'rgba(255,170,80,.5)'); r.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
   // telhado de duas águas: prisma triangular (cumeeira ao longo de z)
@@ -50,7 +52,7 @@ const Tower = (() => {
     for (const f of [1, -1]) { const ff = new THREE.Mesh(new THREE.ShapeGeometry((() => { const sh = new THREE.Shape(); sh.moveTo(-(W + 0.5) / 2, 0); sh.lineTo((W + 0.5) / 2, 0); sh.lineTo(0, RH * 0.92); sh.closePath(); return sh; })()), reboco); ff.position.set(0, H1 + H2 + 0.1, f * (D / 2 + 0.26)); if (f < 0) ff.rotation.y = Math.PI; g.add(ff);
       const jg = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.0), janM); jg.position.set(0, H1 + H2 + 1.0, f * (D / 2 + 0.28)); if (f < 0) jg.rotation.y = Math.PI; g.add(jg); }   // janelinha do sótão
     // janelas acesas nos quatro lados
-    const jan = (px, py, pz, ry, w = 0.85, h = 1.25) => { const j = new THREE.Mesh(new THREE.PlaneGeometry(w, h), janM); j.position.set(px, py, pz); j.rotation.y = ry; g.add(j); };
+    const jan = (px, py, pz, ry, w = 0.85, h = 1.25) => { const tap = (nJan++ * 7 + k) % 3 === 0, j = new THREE.Mesh(new THREE.PlaneGeometry(tap ? w * 1.25 : w, tap ? h * 1.1 : h), tap ? tapM : janM); j.position.set(px, py, pz); j.rotation.y = ry; g.add(j); };
     for (const f of [1, -1]) { jan(-W / 3, H1 + H2 * 0.5, f * (D / 2 + 0.27), f > 0 ? 0 : Math.PI); jan(W / 3, H1 + H2 * 0.5, f * (D / 2 + 0.27), f > 0 ? 0 : Math.PI); }
     for (const f of [1, -1]) { jan(f * (W / 2 + 0.27), H1 + H2 * 0.5, 0, f * Math.PI / 2); jan(f * (W / 2 + 0.02), H1 * 0.55, -D / 4, f * Math.PI / 2, 0.75, 1.1); }
     jan(-W / 3, H1 * 0.55, -(D / 2 + 0.02), Math.PI, 0.75, 1.1); jan(W / 3, H1 * 0.55, -(D / 2 + 0.02), Math.PI, 0.75, 1.1);
@@ -75,14 +77,16 @@ const Tower = (() => {
   const brilhoC = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.8)'); r.addColorStop(0.35, 'rgba(255,255,255,.25)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const brasM = new THREE.SpriteMaterial({ map: arteT('luz_braseiro', 'cenario'), alphaTest: 0.35, color: 0xf0ece4 });
   brasM.userData.fixo = true;
+  const cristAm = new THREE.SpriteMaterial({ map: arteT('cristal_ametista', 'cenario'), alphaTest: 0.4, color: 0xf4eef8 }), cristFu = new THREE.SpriteMaterial({ map: arteT('cristal_quartzo_fume', 'cenario'), alphaTest: 0.4, color: 0xf8f4f0 });
   const brasBrilho = new THREE.SpriteMaterial({ map: brilhoC, color: 0xff8a30, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55 });
   const cristaisG = new THREE.Group(); scene.add(cristaisG);
   for (let i = 0; i < 14; i++) {
     const a = i / 14 * TAU, r = 25 + (i % 3) * 3, x = CIT.x + Math.cos(a) * r, z = CIT.z + Math.sin(a) * r;
     if (Math.hypot(x - TOWER.x, z - TOWER.z) < 14 || Math.abs(z) < 4) continue;
     const g = new THREE.Group(); g.position.set(x, groundY(x, z), z); cristaisG.add(g);
-    const b = new THREE.Sprite(brasM); b.center.set(0.5, 0.02); b.scale.set(2.2, 2.9, 1); g.add(b);
-    const gl = new THREE.Sprite(brasBrilho); gl.position.y = 2.4; gl.scale.setScalar(4.5); g.add(gl);
+    if (i % 3 === 0) { const b = new THREE.Sprite(brasM); b.center.set(0.5, 0.02); b.scale.set(2.2, 2.9, 1); g.add(b);
+      const gl = new THREE.Sprite(brasBrilho); gl.position.y = 2.4; gl.scale.setScalar(4.5); g.add(gl); }
+    else { const c = new THREE.Sprite(i % 3 === 1 ? cristAm : cristFu), e = 2.4 + (i % 4) * 0.35; c.center.set(0.5, 0.06); c.scale.set(e * 1.06, e, 1); g.add(c); }   // ametista e quartzo fumê pintados
     addOb(x, z, 0.8);
   }
   decor(cristaisG, 30);
