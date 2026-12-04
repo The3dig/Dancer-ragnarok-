@@ -267,9 +267,12 @@ const Solmira = (() => {
   chaoPedra(VIL.x - 13, VIL.x + 13, 56, 62);            // adro da catedral
 
   // ---- Castelo de Solmira (norte)
-  { const cx = VIL.x, y = gy(cx, -72), stone = PMc('pedra.jpg', [3, 2], 0xd8d0c0);
+  /* 04/12 (Rone: "e a vez do castelo"): mesma pedra velha da Catedral (padrão), base escura, telhado de ardósia com
+     textura e as pontas levemente tortas, ameias que caíram e janelas com peitoril */
+  { const cx = VIL.x, y = gy(cx, -72), stone = pedraVelha(0xd6cfc2, y, 1), stoneE = pedraVelha(0x9a9285, y, 1), ardosiaT = PMc('telha.jpg', [3, 2], 0x56607a);
     addC(new THREE.BoxGeometry(18, 11, 11), stone, cx, y + 5.5, -74);                                        // corpo principal
-    for (let k = -8; k <= 8; k += 2) addC(new THREE.BoxGeometry(1, 1, 1), stone, cx + k, y + 11.5, -68.6, 0, false);   // ameias
+    for (let k = -8; k <= 8; k += 2) if (k !== -4 && k !== 6) addC(new THREE.BoxGeometry(1, 0.8 + (k * 7 % 5) * 0.08, 1), stone, cx + k, y + 11.5, -68.6, 0, false);   // ameias (duas caíram)
+    addC(new THREE.BoxGeometry(18.6, 1.3, 11.6), stoneE, cx, y + 0.65, -74); addC(new THREE.BoxGeometry(8.5, 1.2, 4.5), stoneE, cx, y + 0.6, -66.6);   // base escura
     addC(new THREE.BoxGeometry(8, 8, 4), stone, cx, y + 4, -66.6);                                         // portão
     addC(new THREE.BoxGeometry(3.2, 4.6, 0.2), new THREE.MeshLambertMaterial({ color: 0x2a1c12 }), cx, y + 2.3, -64.5, 0, false);
     for (let k = -3; k <= 3; k++) addC(new THREE.BoxGeometry(0.12, 4.2, 0.12), ferro, cx + k * 0.45, y + 2.4, -64.35, 0, false);   // grade levadiça
@@ -278,13 +281,13 @@ const Solmira = (() => {
       addC(new THREE.PlaneGeometry(0.3, 4), new THREE.MeshLambertMaterial({ color: 0xd8a83a, side: THREE.DoubleSide }), cx + s * 2.9, y + 5, -64.4, 0, false); }
     for (const [dx, dz] of [[-10, -68], [10, -68], [-10, -80], [10, -80]]) {                              // 4 torres redondas
       addC(new THREE.CylinderGeometry(2.4, 2.6, 15, 14), stone, cx + dx, y + 7.5, dz);
-      addC(new THREE.ConeGeometry(3, 6, 14), ardosia, cx + dx, y + 18, dz);
+      addC(new THREE.CylinderGeometry(2.75, 2.75, 0.5, 14), stoneE, cx + dx, y + 15, dz); addC(new THREE.ConeGeometry(3, 6, 14), ardosiaT, cx + dx, y + 18, dz).rotation.z = (dx * dz % 7) * 0.006;
       addC(new THREE.CylinderGeometry(0.04, 0.04, 2), ferro, cx + dx, y + 22, dz, 0, false);
       addC(new THREE.PlaneGeometry(1, 0.6), new THREE.MeshLambertMaterial({ color: 0x9a2a2a, side: THREE.DoubleSide }), cx + dx + 0.5, y + 22.6, dz, 0, false); }
     addC(new THREE.BoxGeometry(7, 20, 7), stone, cx, y + 10, -76);                                          // torre central
-    const tp = addC(new THREE.ConeGeometry(5.6, 7, 4), ardosia, cx, y + 23.5, -76); tp.rotation.y = Math.PI / 4;
+    const tp = addC(new THREE.ConeGeometry(5.6, 7, 4), ardosiaT, cx, y + 23.5, -76); tp.rotation.z = 0.012; tp.rotation.y = Math.PI / 4;
     for (const [px, py, pz, ry] of [[-6, 6, -68.45, 0], [-3, 6, -68.45, 0], [3, 6, -68.45, 0], [6, 6, -68.45, 0], [0, 14, -72.45, 0], [-2, 14, -72.45, 0], [2, 14, -72.45, 0]])
-      addC(new THREE.PlaneGeometry(0.8, 1.4), VIDRO, cx + px, y + py, pz, ry, false);
+      { addC(new THREE.PlaneGeometry(0.8, 1.4), VIDRO, cx + px, y + py, pz, ry, false); addC(new THREE.BoxGeometry(1.1, 0.16, 0.3), stoneE, cx + px, y + py - 0.78, pz - 0.1, ry, false); addC(new THREE.BoxGeometry(1.1, 0.2, 0.25), stoneE, cx + px, y + py + 0.8, pz - 0.08, ry, false); }
     for (let x = -117; x <= -93; x += 3) for (let z = -81; z <= -65; z += 3) addOb(x, z, 2.2);
   }
 

@@ -67,7 +67,7 @@ const Cos = (() => {
         ${own ? `<button data-a="eq" data-v="${k}">${on ? '✅ Usando' : 'Usar'}</button>` : preco == null ? `<button class="off" title="${ex.desafio || ''}">🔒 Desafio</button><small class="cs-dsf">${ex.desafio || ''}</small>` : `<button data-a="buy" data-v="${k}" ${P.zeny < preco ? 'class="off"' : ''}>💰 ${preco.toLocaleString('pt-BR')} cr</button>`}</div>`;
     }).join('');
     win().innerHTML = `<div class="wt">🛍️ Loja de Visuais <small>· ${P.zeny.toLocaleString('pt-BR')} cr</small><span class="x" data-a="x">×</span></div>
-      <div class="cs-tabs">${Object.entries(CAT).map(([k, v]) => `<div class="cs-tab${tab === k ? ' on' : ''}" data-a="tab" data-v="${k}">${v.ic} ${v.n}</div>`).join('')}</div>
+      <div class="cs-tabs">${Object.entries(CAT).filter(([k]) => k !== 'pet').map(([k, v]) => `<div class="cs-tab${tab === k ? ' on' : ''}" data-a="tab" data-v="${k}">${v.ic} ${v.n}</div>`).join('')}</div>
       <div class="cs-grid">${cards}</div>
       <div class="cs-note">Só aparência: nada aqui dá vantagem em combate. Toque em "Usar" de novo para tirar.</div>`;
   }
@@ -96,7 +96,7 @@ const Cos = (() => {
     if (!running || typeof VFX === 'undefined') return;
     const st = S();
     // mascote
-    const pk = st.eq.pet || '';
+    const pk = '';   /* 04/12 (Rone: "tira esse bicho mal feito seguindo a gente"): os mascotes da loja eram desenho em pé no mundo, fora do padrão de arte; saíram */
     if (pk !== petKey) {
       if (pet) { scene.remove(pet.g); pet = null; }
       petKey = pk;
@@ -159,6 +159,9 @@ const Cos = (() => {
     if (!st.corDevolvida) { let cr = 0; for (const [k, v] of Object.entries(PRECO)) if (st.own['cor:' + k]) cr += v;
       for (const k of Object.keys(st.own)) if (k.startsWith('cor:')) delete st.own[k];
       st.eq.cor = null; st.corDevolvida = 1; if (cr) { P.zeny += cr; log(`🎨 A cor do nome saiu do jogo (agora o nome só muda de cor no PvP). Você recebeu de volta <b>${cr.toLocaleString('pt-BR')} cr</b>.`, 'gold'); } }
+    /* os mascotes de desenho saíram (04/12): quem comprou recebe as coroas de volta, uma vez */
+    if (!st.petDevolvido) { let cr = 0; for (const [k, v] of Object.entries(CAT.pet.items)) if (st.own['pet:' + k] && v[2]) cr += v[2];
+      st.eq.pet = null; st.petDevolvido = 1; if (cr) { P.zeny += cr; log(`🐾 Os mascotes da loja saíram do jogo (eram desenhos chapados andando atrás de você). Você recebeu de volta <b>${cr.toLocaleString('pt-BR')} coroas</b>.`, 'gold'); save(); } }
     if (typeof Desafios !== 'undefined' && Desafios.repor) Desafios.repor();
     apply();
   }
