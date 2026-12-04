@@ -3851,13 +3851,16 @@ function renderSkills() {
     <div class="spts">Pontos de habilidade: <b style="color:#f2c86a">${P.skillPts}</b> <small>(1 por nível · toque numa habilidade para ver o que ela faz)</small> ${skRasc ? '' : botaoReset('hab')}</div>
     ${skRasc ? `<div class="sk-conf"><span>Você colocou <b>${usados}</b> ponto${usados > 1 ? 's' : ''}. Confira o caminho:</span><button data-skok>✅ Confirmar</button><button data-skvolta>↩️ Desfazer</button></div>` : ''}
     ${det}
+    <div class="sk-cols"><div class="sk-col">
     <div class="stier">1ª classe — <b>${TIERS[P.cls] ? TIERS[P.cls][0] : ''}</b></div>
     <div class="stree">${node(0, 'root')}<div class="sarrow">▼ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ▼</div>${node(1, '')}${node(2, '')}<div class="sarrow">▼</div>${node(3, 'ult')}</div>${extras(0)}
-    ${SKILLS.length > 4 ? `<div class="stier ${(P.tier || 0) >= 1 ? '' : 'off'}">2ª classe — <b>${TIERS[P.cls][1]}</b> ${(P.tier || 0) >= 1 ? '✅' : '<small>🔒 provação a partir do nível 20 (fale com o Vigia Morvan, na Cidadela)</small>'}</div>
-    <div class="stree">${node(4, '')}${node(5, '')}</div>${extras(1)}
+    </div>${SKILLS.length > 4 ? `<div class="sk-col"><div class="stier ${(P.tier || 0) >= 1 ? '' : 'off'}">2ª classe — <b>${TIERS[P.cls][1]}</b> ${(P.tier || 0) >= 1 ? '✅' : '<small>🔒 provação a partir do nível 20 (fale com o Vigia Morvan, na Cidadela)</small>'}</div>
+    <div class="stree">${node(4, '')}${node(5, '')}</div>${extras(1)}</div><div class="sk-col">
     <div class="stier ${(P.tier || 0) >= 2 ? '' : 'off'}">3ª classe — <b>${TIERS[P.cls][2]}</b> ${(P.tier || 0) >= 2 ? '✅' : '<small>🔒 provação a partir do nível 40</small>'}</div>
-    <div class="stree">${node(6, '')}${node(7, 'ult')}</div>${extras(2)}` : ''}`;
-  if (w.dataset.h !== html) { w.innerHTML = html; w.dataset.h = html; }
+    <div class="stree">${node(6, '')}${node(7, 'ult')}</div>${extras(2)}</div>
+    <div class="sk-col"><div class="stier ${(P.tier || 0) >= 3 ? '' : 'off'}">4ª classe — <b>${TIERS[P.cls][3] || '?'}</b> ${(P.tier || 0) >= 3 ? '✅' : '<small>🔒 renascer no Grande Ciclo e chegar de novo ao 110</small>'}</div>${extras(3)}</div>` : ''}</div>`;
+  // trocar o conteúdo sem a janela pular (pedido do Rone: ao tocar no + a tela descia)
+  if (w.dataset.h !== html) { const rol = w.scrollTop, cols = [...w.querySelectorAll('.sk-col')].map(c => c.scrollTop); w.innerHTML = html; w.dataset.h = html; w.scrollTop = rol; w.querySelectorAll('.sk-col').forEach((c, k) => { c.scrollTop = cols[k] || 0; }); }
 }
 $('skillwin').addEventListener('click', e => {
   if (e.target.closest('[data-close]')) return toggleSkills();

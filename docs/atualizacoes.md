@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **Habilidades na horizontal, com a 4ª classe**: A janela de **habilidades** agora ocupa a tela quase toda, com **uma coluna por classe** (da 1ª à 4ª). A 4ª classe aparece mesmo trancada, para você já ver o que vem. E a janela **não pula mais** quando você toca no +.
 - **Castelo de pedra velha e chafariz arrumado**: O **Castelo de Solmira** ganhou a mesma pedra gasta da Catedral, telhado de ardósia e ameias que caíram com o tempo. No **chafariz**, a água da bacia ficou reta, os tubos das bicas saíram e a água que cai das taças some suave. Os **mascotes da loja** (desenhos andando atrás de você) saíram do jogo: quem comprou recebeu as coroas de volta.
 - **🌀 Central das Masmorras e chafariz novo**: O **Templo do Eco Selado**, a **Cripta das Cartas** e a **Arena** saíram da praça de Solmira e agora ficam no **Limiar do Ossário**, junto da entrada das Catacumbas: cada uma com um portal grande. Pise no portal para entrar. Para ir até lá, use o **Guia de Viagem** (grátis) ou fale com a Ilka, a Zaíra ou o Brakus, que continuam na praça. Solmira ganhou um **chafariz grande** de pedra, com duas taças e quatro bicas.
 - **Ícones novos de conversar e do menu**: O botão de conversar virou um pergaminho e o ☰ ganhou barras douradas. Na Catedral, o portal e a rosácea não se encostam mais.

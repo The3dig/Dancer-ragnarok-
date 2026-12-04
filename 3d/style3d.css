@@ -1391,3 +1391,11 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 #menu #btn-loja { font-size: 0 !important; background: url(arte/ui/btn_loja.webp) center / cover no-repeat !important; padding: 0; }
 #gaveta .gv-grade .gv-ico { width: 44px; height: 44px; border-radius: 8px; background: center / cover no-repeat; }
 #menu #btn-mais { font-size: 0 !important; background: url(arte/ui/btn_mais.webp) center / cover no-repeat !important; padding: 0; }
+
+/* janela de habilidades larga, uma coluna por classe, da 1ª à 4ª (pedido do Rone, 04/12) */
+#skillwin, body.touch #skillwin { width: min(1500px, 97%); }
+#skillwin .sk-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 0 4px 8px; align-items: start; }
+#skillwin .sk-col { min-width: 0; background: rgba(255,255,255,.025); border-radius: 10px; padding-bottom: 4px; }
+#skillwin .sk-col .stree { grid-template-columns: 1fr; padding: 6px 6px; }
+#skillwin .sk-col .snode.root, #skillwin .sk-col .snode.ult { width: 100%; }
+#skillwin .sk-col .stier { margin: 6px 6px 0; }
