@@ -1451,3 +1451,7 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 #rail button[data-p="kvx"] { background-image: url(arte/ui/btn_kvx.webp); }
 #rail button.on { box-shadow: 0 0 0 2px #f2c86a, 0 0 10px rgba(242,200,106,.7); }
 .line .log-ic { width: 1.35em; height: 1.35em; border-radius: 5px; vertical-align: -0.3em; margin-right: 4px; box-shadow: 0 0 0 1px rgba(242,200,106,.45); }
+.mv-aimg { width: 44px; height: 44px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(242,200,106,.5); }
+.mv-aba.on .mv-aimg { box-shadow: 0 0 0 2px #1a1020; }
+.mv-topo > b .mv-aimg { width: 30px; height: 30px; vertical-align: -7px; margin-right: 2px; }
+@media (max-height: 460px) { .mv-aimg { width: 36px; height: 36px; } }

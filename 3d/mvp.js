@@ -90,8 +90,9 @@ const MVP = (() => {
   //  abas do lado, o cartão grande do chefe escolhido no meio e a lista com os drops à direita
   // =====================================================================
   const ABAS = [
-    { id: 'mvp', ic: '👑', nome: 'MVP' }, { id: 'mini', ic: '💀', nome: 'Mini' }, { id: 'alfa', ic: '⭐', nome: 'Alfas' },
-    { id: 'kvx', ic: '☠️', nome: 'Kravenox' }, { id: 'verme', ic: '🐛', nome: 'Cratera' }, { id: 'cata', ic: '⚰️', nome: 'Catacumba' }];
+    { id: 'mvp', ic: '👑', img: 'btn_mvp', nome: 'MVP' }, { id: 'mini', ic: '💀', img: 'ic_caveira', nome: 'Mini' }, { id: 'alfa', ic: '⭐', img: 'ic_lobo', nome: 'Alfas' },
+    { id: 'kvx', ic: '☠️', img: 'btn_kvx', nome: 'Kravenox' }, { id: 'verme', ic: '🐛', img: 'ic_verme', nome: 'Cratera' }, { id: 'cata', ic: '⚰️', img: 'ic_lanterna', nome: 'Catacumba' }];
+  const icA = a => `<img class="mv-aimg" src="${(window.GAME_BASE || '')}arte/ui/${a.img}.webp" alt="">`;   // ícones pintados (folhas do Gemini)
   let aba = 'mvp', sel = null;
   const EXP = {
     mvp: '<b>Chefes de campo (MVP):</b> aparecem de 2 em 2 horas, sempre na mesma ordem, para todos ao mesmo tempo, e ficam 17 min. Vida enorme e dividida: junte um grupo.',
@@ -174,7 +175,7 @@ const MVP = (() => {
     const L = itens(); if (!L.find(o => o.k === sel)) sel = L.length ? L[0].k : null;
     const it = L.find(o => o.k === sel), A = ABAS.find(a => a.id === aba);
     const fotoG = it ? fotoMob(it.foto) : '';
-    const tabs = ABAS.map(a => `<button class="mv-aba${a.id === aba ? ' on' : ''}" data-aba="${a.id}"><i>${a.ic}</i><small>${a.nome}</small></button>`).join('');
+    const tabs = ABAS.map(a => `<button class="mv-aba${a.id === aba ? ' on' : ''}" data-aba="${a.id}">${icA(a)}<small>${a.nome}</small></button>`).join('');
     const card = it ? `<div class="mv-card ${it.vivo ? 'vivo' : ''} mv-${aba}">
         <div class="mv-palco"><span class="mv-st">${it.vivo ? (aba === 'kvx' || aba === 'verme' ? 'Acordado' : 'Vivo') : aba === 'cata' ? 'Masmorra' : aba === 'kvx' || aba === 'verme' ? 'Dormindo' : aba === 'alfa' ? 'Escondido' : 'Não está'}</span>${it.tag ? `<span class="mv-tag">${it.tag}</span>` : ''}
           ${fotoG ? `<img src="${fotoG}">` : `<b class="mv-em">${it.em}</b>`}</div>
@@ -189,7 +190,7 @@ const MVP = (() => {
         <small class="mv-q">${o.matou ? `🗡️ ${o.matou}` : '&nbsp;'}</small></span>
         <span class="mvp-t${o.vivo ? ' vivo' : ''}">${o.tempo.map((t, i) => i === (o.tempo.length > 1 && !o.vivo ? 1 : 0) ? `<b>${t}</b>` : `<small>${t}</small>`).join('')}</span></div>`; }).join('');
     const drops = it ? dropsIds(it.D).slice(0, 14).map(([id, ch]) => `<span class="mvp-d">${icItem(id)} ${ITEMS[id].name} <small>${ch >= 1 ? '100' : (ch * 100).toFixed(ch < 0.01 ? 2 : 1).replace('.', ',')}%</small></span>`).join('') : '';
-    const html = `<div class="mv-topo"><b>${A.ic} ${A.nome}</b><small>${EXP[aba]}</small><button class="x" data-fechar>✕</button></div>
+    const html = `<div class="mv-topo"><b>${icA(A)} ${A.nome}</b><small>${EXP[aba]}</small><button class="x" data-fechar>✕</button></div>
       <div class="mv-corpo"><nav class="mv-abas">${tabs}</nav>
         <section class="mv-meio">${card}${drops ? `<div class="mv-drops"><b>Pode soltar:</b><div class="mvp-drops">${drops}</div></div>` : ''}</section>
         <section class="mv-lista">${linhas || '<i>—</i>'}</section></div>`;
