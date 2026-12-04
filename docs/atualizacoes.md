@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **📚 Estantes de livros pintadas**: As estantes da **biblioteca do castelo da guilda** ganharam livros antigos pintados (couro, ouro e pergaminhos), e as da **Biblioteca Arcana** da casa, grimórios rúnicos roxos com cristais. Arte do Rone.
 - **🏰 Portão novo do Castelo de Solmira**: A entrada do castelo foi refeita em 3D: **arco de pedra** com porta de madeira e **grade levadiça** meio erguida, duas **torres redondas** com seteiras e telhado, brasão da coroa, estandartes, **tochas acesas**, degraus e janelas de vitral. E sumiram os troncos caídos que estavam jogados na frente (e em qualquer lugar da capital).
 - **Bestiário novo, em tela cheia**: Filtros (conhecidos, faltam, chefes, sem carta), ficha completa com vida, ataque, XP e coroas, nível de caça, tudo o que o bicho solta com ícone e chance, botão Ir caçar e o Livro das Regiões com os bichos de cada lugar.
 - **💎 Loja nova em tela cheia**: A **Loja do Reino** ficou grande, com abas: **Início**, **Passe** (a trilha grátis e a Premium lado a lado, com o que cada prêmio dá), **Skins** (todas numa grade, com detalhes, provar e comprar), **Diamantes**, **Caça offline** e **Código** (agora com campo para digitar).

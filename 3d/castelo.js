@@ -150,7 +150,11 @@ const Castelo = (() => {
   lustre(18, 0, 1.4);
   // ----- BIBLIOTECA (norte): estantes, mesa de estudo, globo, velas
   const cores = [0x8a2a2a, 0x2a4a8a, 0x3a6a2a, 0x8a6a2a, 0x5a2a6a, 0x2a6a6a];
-  function estante(x, z, ry) { const e2 = nat(x, z, ry, 1.4); box(3, 3.6, 0.08, madeira(0x4a2a14), 0, 1.8, -0.26, e2); for (const sx of [-1.45, 1.45]) box(0.1, 3.6, 0.6, madeira(0x4a2a14), sx, 1.8, 0, e2); box(3, 0.12, 0.6, madeira(0x4a2a14), 0, 3.6, 0, e2); for (let r2 = 0; r2 < 4; r2++) { box(2.8, 0.06, 0.5, madeira(0x5a3a24), 0, 0.4 + r2 * 0.85, 0.05, e2); for (let k = 0; k < 11; k++) box(0.2, 0.55 + (k % 3) * 0.08, 0.38, L(cores[(k + r2 * 2) % 6]), -1.2 + k * 0.24, 0.72 + r2 * 0.85, 0.06, e2); } }
+  const faixaLivros = (() => { const M = {}; return (nome, w, h, u0, frac) => {   /* faixa de livros pintada (Gemini, Rone 04/12) no fundo da prateleira */
+      const mat = M[nome] || (M[nome] = (() => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/' + nome + '.webp'); t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return new THREE.MeshLambertMaterial({ map: t }); })());
+      const gm = new THREE.PlaneGeometry(w, h), uv = gm.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * frac, 0.05 + uv.getY(i) * 0.9);
+      const m = new THREE.Mesh(gm, mat); m.receiveShadow = true; return m; }; })();
+  function estante(x, z, ry) { const e2 = nat(x, z, ry, 1.4); box(3, 3.6, 0.08, madeira(0x4a2a14), 0, 1.8, -0.26, e2); for (const sx of [-1.45, 1.45]) box(0.1, 3.6, 0.6, madeira(0x4a2a14), sx, 1.8, 0, e2); box(3, 0.12, 0.6, madeira(0x4a2a14), 0, 3.6, 0, e2); for (let r2 = 0; r2 < 4; r2++) { box(2.8, 0.06, 0.5, madeira(0x5a3a24), 0, 0.4 + r2 * 0.85, 0.05, e2); const fx = faixaLivros('livros_classicos', 2.8, 0.8, (x * 0.37 + z * 0.21 + r2 * 0.29) % 1, 0.8); fx.position.set(0, 0.83 + r2 * 0.85, -0.02); e2.add(fx); } }
   // (pedido do Rone: "na biblioteca encha de livros") estantes nas três paredes, livros empilhados e mesas de leitura
   for (let x = -6.2; x <= 6.3; x += 1.78) { estante(x, -21.6, 0); obN(x, -21.6, 1.3); }
   for (let z = -19.8; z <= -10.5; z += 1.78) { estante(-7.6, z, Math.PI / 2); obN(-7.6, z, 1.3); }

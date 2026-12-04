@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n299', data: '04/12', t: '📚 Estantes de livros pintadas', d: 'As estantes da <b>biblioteca do castelo da guilda</b> ganharam livros antigos pintados (couro, ouro e pergaminhos), e as da <b>Biblioteca Arcana</b> da casa, grimórios rúnicos roxos com cristais. Arte do Rone.' },
     { id: 'n298', data: '04/12', t: '🏰 Portão novo do Castelo de Solmira', d: 'A entrada do castelo foi refeita em 3D: <b>arco de pedra</b> com porta de madeira e <b>grade levadiça</b> meio erguida, duas <b>torres redondas</b> com seteiras e telhado, brasão da coroa, estandartes, <b>tochas acesas</b>, degraus e janelas de vitral. E sumiram os troncos caídos que estavam jogados na frente (e em qualquer lugar da capital).' },
     { id: 'n297', data: '04/12', t: 'Bestiário novo, em tela cheia', d: 'Filtros (conhecidos, faltam, chefes, sem carta), ficha completa com vida, ataque, XP e coroas, nível de caça, tudo o que o bicho solta com ícone e chance, botão Ir caçar e o Livro das Regiões com os bichos de cada lugar.' },
     { id: 'n296', data: '04/12', t: '💎 Loja nova em tela cheia', d: 'A <b>Loja do Reino</b> ficou grande, com abas: <b>Início</b>, <b>Passe</b> (a trilha grátis e a Premium lado a lado, com o que cada prêmio dá), <b>Skins</b> (todas numa grade, com detalhes, provar e comprar), <b>Diamantes</b>, <b>Caça offline</b> e <b>Código</b> (agora com campo para digitar).' },
