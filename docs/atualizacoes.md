@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 04/12
 
+- **⛲ Praças com poço, fonte, carroças e varal**: As praças das cidades ganharam enfeites pintados à mão: **poço**, **fonte**, **carroça de feno**, **carroça de mercador**, **pilha de barris** e **varal de roupas**. Cada cidade com os seus.
 - **🎪 Feiras com barracas pintadas**: Treze barracas novas pintadas à mão: tapetes, especiarias, peixe, pão, flores, poções, joias, livros, cerâmica, armas, ferreiro e até uma cartomante. Cada cidade tem as suas, conforme o que se vende ali: tapetes e especiarias em **Kharum**, armas e ferreiro na **Cidadela**, peixe e flores na **Praia**, joias e cartomante no **Refúgio**, livros na **Margem**…
 - **🐛 Bicho não fica mais "Desviou" sem parar**: Perto da beira das cidades (principalmente do **Oásis de Kharum**) os bichos achavam que você estava dentro da cidade, ficavam voltando para casa e desviando de tudo, e o **AUTO** perdia o farm. Agora só desvia o bicho que foi puxado longe de casa, e a cidade de Kharum conta só até onde vão as casas. Os ícones da barra de atalhos também voltaram a ficar certinhos no meio do quadrado.
 - **⛏️ Mina e feiras com cara nova**: A Mina da Forja ganhou quartzos transparentes e rosa brotando do chão, e as barracas de feira agora têm a cor de cada cidade: Kharum em ocre, Cidadela em azul-escuro, Praia em azul-mar e Acampamento em verde-musgo.
