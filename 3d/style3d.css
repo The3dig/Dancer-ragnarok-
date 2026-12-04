@@ -1365,3 +1365,4 @@ body.deitado #rotate { display: none !important; }   /* aparelho deitado de verd
 #anuncio.an-sangue { border-color: #d8865a !important; } #anuncio.an-azul { border-color: #9ab8e8 !important; } #anuncio.an-verde { border-color: #8ad8a0 !important; }
 #anuncio .an-ic img { width: 72px; height: 72px; display: block; border-radius: 10px; filter: drop-shadow(0 4px 10px rgba(0,0,0,.7)); }
 body.touch #anuncio .an-ic img { width: 48px; height: 48px; border-radius: 7px; }
+#skillwin .snode .si2 .ico-sk, .snode .si2 .ico-sk { width: 46px; height: 46px; } .sk-det .si2 .ico-sk { width: 60px; height: 60px; } body.touch .snode .si2 .ico-sk { width: 40px; height: 40px; }   /* ícone pintado grande na janela de habilidades (pedido do Rone) */
