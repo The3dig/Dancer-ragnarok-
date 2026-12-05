@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n308', data: '05/12', t: 'Avisos não cobrem mais as páginas', d: 'Os avisos grandes (Mórbio, chefes, eventos) esperam você fechar a página aberta (Masmorras, Bestiário, Trajes...) e só então aparecem.' },
     { id: 'n307', data: '05/12', t: 'Ícones novos da Cripta, Arena e Torre', d: 'A Cripta das Cartas, a Arena e a Torre do Cisma ganharam ícones refeitos, mais no estilo do resto do jogo.' },
     { id: 'n306', data: '05/12', t: 'Masmorras, Trajes e Bestiário com arte nova', d: 'Cada masmorra ganhou o seu ícone pintado e uma faixa com a cena dela no topo do cartão. Os Trajes ganharam os desenhos da Alvorada, do Abismo e do Soberano, e o Bestiário ganhou o livro com o olho.' },
     { id: 'n305', data: '05/12', t: 'Ícone dos NPCs no lugar', d: 'O medalhão e o ícone em cima dos NPCs agora ficam sempre sobre a cabeça, de qualquer ângulo da câmera e enquanto você anda em volta.' },

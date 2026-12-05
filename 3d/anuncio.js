@@ -17,10 +17,16 @@ const Anuncio = (() => {
     const t = (o.tag || '') + ' ' + (o.titulo || ''), b = (BRASOES.find(([rx]) => rx.test(t)) || [0, 'sino'])[1];
     return `<img src="${window.GAME_BASE || ''}arte/icones/an_${b}.webp" alt="">`;
   }
+  // página em tela cheia aberta (Masmorras, Bestiário, Trajes...): o aviso espera e aparece quando ela fechar,
+  // em vez de cobrir o topo da página (pedido do Rone)
+  const paginaAberta = () => [...document.querySelectorAll('.mv-topo')].some(e => e.offsetParent !== null);
+  let tEsp = null;
+  setInterval(() => { if (el && el.classList.contains('on') && el._o && paginaAberta()) { el.classList.remove('on'); clearTimeout(tHide); fila.unshift(el._o); el._o = null; setTimeout(proximo, 450); } }, 500);
   function proximo() {
+    if (fila.length && paginaAberta()) { ativo = true; clearTimeout(tEsp); tEsp = setTimeout(proximo, 1000); return; }
     const o = fila.shift(); if (!o) { ativo = false; return; } ativo = true;
     if (!el) { el = document.createElement('div'); el.id = 'anuncio'; document.body.appendChild(el); el.addEventListener('pointerdown', e => { const b = e.target.closest('[data-ir]'); if (b && el._acao) { e.stopPropagation(); el._acao(); } fechar(); }); }
-    el.className = 'an-' + (o.cor || 'ouro'); el._acao = o.acao || null;
+    el.className = 'an-' + (o.cor || 'ouro'); el._acao = o.acao || null; el._o = o;
     el.innerHTML = `<div class="an-ic">${brasao(o) || o.ic || '📣'}</div><div class="an-tx"><small>${o.tag || 'EVENTO'}</small><b>${o.titulo}</b><span>${o.sub || ''}</span></div>${o.acao ? `<button data-ir>${o.botao || 'Ir agora'}</button>` : ''}`;
     // logo abaixo da barra de cima, seja qual for o tamanho da tela (com top fixo encavalava na barra; pedido da Lady Ingrid)
     try { const m = document.getElementById('menu'), hud = document.getElementById('hud'); if (m && hud && !hud.classList.contains('hidden')) {
@@ -30,7 +36,7 @@ const Anuncio = (() => {
     el.classList.add('on'); try { Audio8.sfx(o.som || 'level'); } catch (e) { }
     clearTimeout(tHide); tHide = setTimeout(fechar, (o.seg || 7) * 1000);
   }
-  function fechar() { if (!el) return; el.classList.remove('on'); clearTimeout(tHide); setTimeout(proximo, 450); }
+  function fechar() { if (!el) return; el._o = null; el.classList.remove('on'); clearTimeout(tHide); setTimeout(proximo, 450); }
   // avisos de 5 minutos antes dos chefes e da guerra (horário do aparelho)
   const ditos = new Set();
   setInterval(() => {
