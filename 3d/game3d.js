@@ -1539,6 +1539,8 @@ function upgradeNPCs() {
     inst.root.traverse(o => { if (o.isMesh) o.castShadow = true; });
   }
 }
+const NPC_UP = new THREE.Vector3(), _npcV = new THREE.Vector3();
+function npcAcima(n, o, y) { n.g.getWorldPosition(_npcV); _npcV.addScaledVector(NPC_UP, y * n.g.scale.y); o.position.copy(n.g.worldToLocal(_npcV)); }
 const MARKS = {};
 function markTex(k) {
   if (MARKS[k]) return MARKS[k];
@@ -2497,7 +2499,13 @@ function update(dt) {
       fx.push({ m, v: new THREE.Vector3(rand(-0.2, 0.2), 0.8, rand(-0.2, 0.2)), life: 2.5, max: 2.5, kind: 'note', own: m.geometry });
     }
   }
-  for (const n of NPCS) { n.bang.position.y = (n.bangY || 2.3) + 0.35 + (n.papel ? 0.75 : 0) + Math.sin(time * 3) * 0.15; if (n.papel) n.papel.position.y = (n.bangY || 2.3) + 0.25; npcMark(n); }
+  // o NPC desenhado fica sempre de frente para a tela (deita junto com a câmera); o ícone sobe na mesma direção,
+  // senão a cabeça e a bolinha se desencontravam quando a câmera inclina ou o jogador anda em volta (pedido do Rone)
+  NPC_UP.setFromMatrixColumn(camera.matrixWorld, 1).normalize();
+  for (const n of NPCS) { const yb = (n.bangY || 2.3) + 0.35 + (n.papel ? 0.75 : 0) + Math.sin(time * 3) * 0.15, yp = (n.bangY || 2.3) + 0.25;
+    if (n.spr) { npcAcima(n, n.bang, yb); if (n.papel) npcAcima(n, n.papel, yp); }
+    else { n.bang.position.set(0, yb, 0); if (n.papel) n.papel.position.set(0, yp, 0); }
+    npcMark(n); }
   const z = zoneOf(P.x, P.z);
   if (z !== zone) {
     zone = z; Audio8.play(ZONES[z].music); if (ARTE_CIDADE[z]) cartazCidade(z); else banner(ZONES[z].name); $('zonename').textContent = ZONES[z].name;

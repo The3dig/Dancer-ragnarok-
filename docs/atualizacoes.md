@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 05/12
 
+- **Ícone dos NPCs no lugar**: O medalhão e o ícone em cima dos NPCs agora ficam sempre sobre a cabeça, de qualquer ângulo da câmera e enquanto você anda em volta.
 - **Vale dos Mortos renovado**: A névoa agora é um véu baixo que anda pelo vale (antes parecia água), o abismo ficou escuro de verdade e a caveira da ponte deu lugar a um arco de costelas gigantes. Saíram as estacas e as pedrinhas dos túmulos; no lugar, flores de túmulo. A Vigília ganhou uma paliçada de verdade. E os bichos foram refeitos: a Mão Pálida arranha a terra, o Sussurro é um véu de névoa, a Dama sem Olhos usa o vestido branco do livro e a Sombra do Vale ganhou manto e capuz.
 - **Habilidades sem pulo**: Ao colocar um ponto, o Confirmar e o Desfazer aparecem na mesma linha e a janela não desce mais.
 - **📖 Bestiário sem emoji**: O **Livro das Regiões** agora mostra o desenho de cada bicho (antes aparecia o material que ele solta), e os prêmios aparecem com o ícone pintado do item. No Bestiário inteiro os emojis viraram ícones pintados: topo, abas, chefes, XP, coroas, nível de caça e a cartinha do bicho.
