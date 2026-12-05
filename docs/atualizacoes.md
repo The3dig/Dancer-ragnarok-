@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 05/12
 
+- **Entradas das masmorras maiores**: No Limiar, os portais do Templo, da Cripta e da Arena ficaram 50% maiores, com coluna de luz. A entrada das Catacumbas virou um monumento gigante com uma caveira coroada no lugar da faixa. Chegando perto, um aviso mostra o nome e o nível.
 - **Portais novos entre os mapas**: Os portais ficaram maiores, com a cor da região de destino, placa com o nome e o nível, braseiros e uma coluna de luz que se vê de longe. Ao chegar perto aparece um aviso dizendo para onde vai. O da Praia saiu da encosta da Cratera e ganhou uma praça.
 - **Loja com ícones pintados**: As abas e os cartões da Loja do Reino trocaram os emojis pelos ícones pintados do jogo.
 - **Avisos não cobrem mais as páginas**: Os avisos grandes (Mórbio, chefes, eventos) esperam você fechar a página aberta (Masmorras, Bestiário, Trajes...) e só então aparecem.

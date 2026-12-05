@@ -13,12 +13,13 @@ const Central = (() => {
   // posições na ilha (relativas ao centro do Limiar). A entrada das Catacumbas fica ao norte (z = -80),
   // o portal de volta ao sul (z = +144). As masmorras ficam dos dois lados do caminho, viradas para ele.
   const DG = [
-    { id: 'templo', nome: 'Templo do Eco Selado', sub: 'enigmas e armadilhas · Nv 30+', x: -46, z: 34, cor: 0x5fd8e8, css: '#5fd8e8', abrir: () => Templo.npc(nome()) },
-    { id: 'cripta', nome: 'Cripta das Cartas', sub: 'fragmentos e Cartas Arcanas · Nv 20+', x: -46, z: -26, cor: 0xb070ff, css: '#c890ff', abrir: () => typeof Cartas !== 'undefined' && Cartas.npc(nome()) },
-    { id: 'arena', nome: 'Arena', sub: 'duelos com ranking', x: 46, z: 34, cor: 0xffa040, css: '#ffb050', abrir: () => Arena.npc(nome()) },
+    { id: 'templo', nome: 'Templo do Eco Selado', sub: 'enigmas e armadilhas · Nv 30+', lv: 'Nv 30+', lugar: 'Enigmas, armadilhas e chefe', x: -46, z: 34, cor: 0x5fd8e8, css: '#5fd8e8', abrir: () => Templo.npc(nome()) },
+    { id: 'cripta', nome: 'Cripta das Cartas', sub: 'fragmentos e Cartas Arcanas · Nv 20+', lv: 'Nv 20+', lugar: 'Fragmentos e Cartas Arcanas', x: -46, z: -26, cor: 0xb070ff, css: '#c890ff', abrir: () => typeof Cartas !== 'undefined' && Cartas.npc(nome()) },
+    { id: 'arena', nome: 'Arena', sub: 'duelos com ranking', lv: 'Todos os níveis', lugar: 'Duelos com ranking', x: 46, z: 34, cor: 0xffa040, css: '#ffb050', abrir: () => Arena.npc(nome()) },
   ];
   for (const d of DG) d.ry = d.x < 0 ? Math.PI / 2 : -Math.PI / 2;   /* frente (+z local) virada para o caminho do meio */
   const W = 3.4;   /* meia largura do vão do portal */
+  const K = 1.5;   /* pedido do Rone 05/12: portais das masmorras maiores (tudo abaixo está na medida antiga e o grupo é escalado) */
 
   const arco = (w, h) => { const s = new THREE.Shape(), r = w / 2, hb = h - w * 0.75; s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, hb); s.quadraticCurveTo(r, h - w * 0.2, 0, h); s.quadraticCurveTo(-r, h - w * 0.2, -r, hb); s.closePath(); return s; };
   // redemoinho do portal (desenhado uma vez, tingido pela cor de cada masmorra)
@@ -68,7 +69,7 @@ const Central = (() => {
   }
   // o portal (mesmo molde para todas as masmorras)
   function portal(d, pai) {
-    const g = new THREE.Group(); g.position.set(d.x, 0, d.z); g.rotation.y = d.ry; pai.add(g); d.g = g;
+    const g = new THREE.Group(); g.position.set(d.x, 0, d.z); g.rotation.y = d.ry; g.scale.setScalar(K); pai.add(g); d.g = g;
     const pedra = pedraVelha(0xcfc6b8, 0, 1), pedraE = pedraVelha(0x8e8678, 0, 1), brilho = new THREE.MeshBasicMaterial({ color: d.cor, toneMapped: false });
     const add = (geo, mat, x, y, z, sombra = true) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = sombra; o.receiveShadow = true; g.add(o); return o; };
     /* plataforma redonda com dois degraus e um anel brilhante no chão */
@@ -99,27 +100,31 @@ const Central = (() => {
     const pm = new THREE.MeshBasicMaterial({ map: placa(d), toneMapped: false });
     add(new THREE.BoxGeometry(8.6, 1.9, 0.3), pedraE, 0, 12.4, 1.1); add(new THREE.PlaneGeometry(8.2, 1.76), pm, 0, 12.4, 1.27, false);
     const pt = add(new THREE.PlaneGeometry(8.2, 1.76), pm, 0, 12.4, -1.27, false); pt.rotation.y = Math.PI;
+    /* coluna de luz que se vê de longe e aviso ao chegar perto (mesmo padrão dos portais entre mapas) */
+    if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.CylinderGeometry(0.35, 1.1, 34, 12, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: d.cor, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), 0, 17 + 17, 0, false); fx.castShadow = false;
+      Valdora.PORTAIS.push({ x: pai.position.x + d.x, z: pai.position.z + d.z, r: 20, d: [null, d.nome, d.lv, d.lugar, d.cor] }); }
     d.anima = enfeite(d, g); d.anel = anel; d.arm = true;
   }
   function montar(pai) { for (const d of DG) portal(d, pai); }
   function update(dt, lx, lz) {
     const t = performance.now() / 1000;
+    if (typeof Valdora !== 'undefined' && Valdora.avisoPortal) Valdora.avisoPortal();   /* no Limiar o laço do mundo não roda */
     for (const d of DG) {
       if (!d.g) continue;
       d.tx.rotation = -t * 0.9; d.vm.opacity = 0.7 + Math.sin(t * 2.2) * 0.12; d.anel.material.color.setHex(d.cor).multiplyScalar(0.75 + Math.sin(t * 3) * 0.25);
       for (const f of d.fogos) f.material.opacity = 0.7 + Math.sin(t * 13 + f.position.x + f.position.y) * 0.25;
       d.anima(t);
       /* distância até o vão do portal, nas coordenadas do portal */
-      const dx = lx - d.x, dz = lz - d.z, c = Math.cos(-d.ry), s = Math.sin(-d.ry), px = dx * c + dz * s, pz = -dx * s + dz * c;
+      const dx = (lx - d.x) / K, dz = (lz - d.z) / K, c = Math.cos(-d.ry), s = Math.sin(-d.ry), px = dx * c + dz * s, pz = -dx * s + dz * c;
       const dentro = Math.abs(px) < W - 0.4 && pz > -1.2 && pz < 1.6;
       if (!dentro && Math.hypot(px, pz) > 4.5) d.arm = true;
       else if (dentro && d.arm && !P.dead && !dialogOpen) { d.arm = false; Audio8.sfx('warp'); d.abrir(); }
     }
   }
   /* pilares, braseiros e a parte de trás do portal são sólidos; o vão fica livre */
-  function bloq(lx, lz, r) {
+  function bloq(lx, lz, r0) {
     for (const d of DG) {
-      const dx = lx - d.x, dz = lz - d.z; if (dx * dx + dz * dz > 120) continue;
+      const dx = (lx - d.x) / K, dz = (lz - d.z) / K, r = r0 / K; if (dx * dx + dz * dz > 120) continue;
       const c = Math.cos(-d.ry), s = Math.sin(-d.ry), px = dx * c + dz * s, pz = -dx * s + dz * c;
       if (Math.abs(pz) < 1.1 + r && Math.abs(px) > W - 0.1 - r && Math.abs(px) < W + 2.1 + r) return true;   /* pilares */
       if (Math.abs(Math.abs(px) - (W + 2.6)) < 0.6 + r && Math.abs(pz - 2.4) < 0.6 + r) return true;          /* braseiros */

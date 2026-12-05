@@ -41,7 +41,7 @@ const Catacumba = (() => {
   // no Vazio, com a entrada gigante do Ossário no meio. O Mórbio continua nas cidades e é ele quem abre a passagem até aqui.
   const LIM = { i: 'cataLim', mina: true, cata: true, lim: true, zona: 'cata', andar: -2, x: 2080, z: 1700, y: 0, r: 150 };   // ilha grande: aqui vão ficar várias masmorras (pedido do Rone)
   const ENT = { x: 0, z: -80 };                       // a entrada do Ossário fica ao norte da ilha
-  const ESC = 2.6;                                   // a entrada no Limiar é 2,6× maior que a antiga
+  const ESC = 3.8;                                   /* a entrada no Limiar é 3,8× maior que a antiga (era 2,6; Rone 05/12: "deixa aquele monumento maior") */
   function andarEm(x, z) {
     if (Math.hypot(x - LIM.x, z - LIM.z) < LIM.r + 8) return LIM;
     if (z < ZC - MEIO - 8 || z > ZC + MEIO + 8) return null;
@@ -901,14 +901,30 @@ const Catacumba = (() => {
       const fogo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturas().brilho, color: 0xffa040, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); fogo.position.set(x, 3.75, zp + 1.0); fogo.scale.setScalar(1.3); g.add(fogo); (g.userData.fogos = g.userData.fogos || []).push(fogo); }
     caixa(8.6, 1.3, 1.9, pedra, 0, 9.55, zp);
     const frv = new THREE.Mesh(new THREE.PlaneGeometry(8.6, 1.0), friso); frv.position.set(0, 9.55, zp + 0.96); g.add(frv);
-    // estandarte do Ossário (caveira coroada) entre os pilares
-    const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d');
-    x.fillStyle = '#16141c'; x.fillRect(0, 0, 128, 256); x.strokeStyle = '#8a7a50'; x.lineWidth = 6; x.strokeRect(6, 6, 116, 244);
-    x.fillStyle = '#c8b890'; x.beginPath(); x.arc(64, 112, 26, 0, Math.PI * 2); x.fill(); x.fillRect(48, 126, 32, 22);
-    x.fillStyle = '#16141c'; x.beginPath(); x.arc(54, 110, 7, 0, Math.PI * 2); x.arc(74, 110, 7, 0, Math.PI * 2); x.fill(); x.fillRect(56, 136, 4, 10); x.fillRect(68, 136, 4, 10);
-    x.fillStyle = '#d8b040'; x.beginPath(); x.moveTo(40, 86); x.lineTo(46, 66); x.lineTo(56, 80); x.lineTo(64, 60); x.lineTo(72, 80); x.lineTo(82, 66); x.lineTo(88, 86); x.closePath(); x.fill();
-    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
-    const est = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.4), new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })); est.position.set(0, 6.0, zp + 0.1); g.add(est); g.userData.est = est;
+    // caveira coroada do Ossário entre os pilares, em 3D (antes era um estandarte pintado; Rone 05/12: "aquela faixa é feia")
+    const osso = new THREE.MeshLambertMaterial({ color: 0xd8ccb0, emissive: 0x2a2418 }), oco = new THREE.MeshBasicMaterial({ color: 0x080608 }), ouro = new THREE.MeshPhongMaterial({ color: 0xd8a840, specular: 0xfff0c0, shininess: 80, emissive: 0x3a2800 });
+    const olhoM = new THREE.MeshBasicMaterial({ color: 0x7aff9a, toneMapped: false });
+    const cav = new THREE.Group(); cav.position.set(0, 5.6, zp + 0.4); g.add(cav); g.userData.est = cav;
+    const cranio = new THREE.Mesh(new THREE.SphereGeometry(1.25, 24, 18), osso); cranio.scale.set(1, 1.05, 0.95); cav.add(cranio);
+    const face = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.9, 1.3), osso); face.position.set(0, -0.85, 0.35); cav.add(face);
+    const queixo = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.45, 1.0), osso); queixo.position.set(0, -1.5, 0.45); cav.add(queixo);
+    for (const sx of [-0.48, 0.48]) { const ol = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 10), oco); ol.position.set(sx, -0.25, 1.0); ol.scale.z = 0.6; cav.add(ol);
+      const br = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), olhoM); br.position.set(sx, -0.25, 1.16); cav.add(br); }
+    const nariz = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 3), oco); nariz.position.set(0, -0.75, 1.02); nariz.rotation.x = Math.PI; cav.add(nariz);
+    for (let k = -2; k <= 2; k++) { const d2 = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.26, 0.12), osso); d2.position.set(k * 0.22, -1.22, 1.0); cav.add(d2); }
+    const aro = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.2, 0.35, 24, 1, true), ouro); aro.position.y = 0.95; cav.add(aro);
+    for (let k = 0; k < 7; k++) { const an = (k / 7 - 0.5) * Math.PI * 1.3, pt = new THREE.Mesh(new THREE.ConeGeometry(0.2, k % 2 ? 0.55 : 0.85, 6), ouro); pt.position.set(Math.sin(an) * 1.15, 1.35 + (k % 2 ? 0 : 0.15), Math.cos(an) * 1.15); cav.add(pt); }
+    const joia = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 0), olhoM); joia.position.set(0, 1.0, 1.22); cav.add(joia);
+    /* ossos cruzados atrás da caveira */
+    for (const sd of [-1, 1]) { const os = new THREE.Group(); os.rotation.z = sd * 0.8; os.position.z = -0.5; cav.add(os);
+      const haste = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 4.2, 8), osso); os.add(haste);
+      for (const yy of [-2.1, 2.1]) for (const xx of [-0.17, 0.17]) { const n = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), osso); n.position.set(xx, yy, 0); os.add(n); } }
+    /* placa de pedra na viga com o nome gravado */
+    const pc = document.createElement('canvas'); pc.width = 1024; pc.height = 128; const px = pc.getContext('2d');
+    px.fillStyle = '#1a1820'; px.fillRect(0, 0, 1024, 128); px.strokeStyle = '#8a7a50'; px.lineWidth = 8; px.strokeRect(6, 6, 1012, 116);
+    px.textAlign = 'center'; px.fillStyle = '#e8dcb8'; px.font = 'bold 70px Cinzel, Georgia, serif'; px.shadowColor = '#7aff9a'; px.shadowBlur = 16; px.fillText('CATACUMBAS DO OSSÁRIO', 512, 90);
+    const ptx = new THREE.CanvasTexture(pc); ptx.encoding = THREE.sRGBEncoding; ptx.anisotropy = 4;
+    const plq = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 1.02), new THREE.MeshBasicMaterial({ map: ptx, toneMapped: false })); plq.position.set(0, 9.55, zp + 0.97); g.add(plq);
     return g;
   }
   function M_ferro() { return materiais().ferro; }
@@ -925,12 +941,14 @@ const Catacumba = (() => {
     const pts = new Float32Array(900); for (let i = 0; i < 300; i++) { const a = Math.random() * Math.PI * 2, rr = 250 + Math.random() * 200; pts.set([Math.cos(a) * rr, -60 + Math.random() * 160, Math.sin(a) * rr], i * 3); }
     const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pts, 3));
     limG.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xc8b0ff, size: 1.4, fog: false })));
-    limEnt = entradaModelo(); limEnt.scale.setScalar(ESC); limEnt.position.set(ENT.x, -2.0, ENT.z); limG.add(limEnt);   /* a água fica na altura da canela: dá para entrar andando */
+    limEnt = entradaModelo(); limEnt.scale.setScalar(ESC); limEnt.position.set(ENT.x, 0.73 - 1.05 * ESC, ENT.z); limG.add(limEnt);   /* a água fica na altura da canela: dá para entrar andando */
     const vol = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.35, 8, 28), new THREE.MeshBasicMaterial({ color: 0xffe9a0, toneMapped: false })); vol.position.set(0, 2.8, LIM.r - 6); limG.add(vol);
     const vi = new THREE.Mesh(new THREE.CircleGeometry(2.4, 28), new THREE.MeshBasicMaterial({ color: 0xfff6d8, transparent: true, opacity: 0.55, toneMapped: false, side: THREE.DoubleSide })); vi.position.copy(vol.position); limG.add(vi);
     const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.font = 'bold 54px Cinzel, Georgia, serif'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#000'; x.strokeText('Limiar do Ossário', 256, 60); x.fillStyle = '#d8c8ff'; x.fillText('Limiar do Ossário', 256, 60);
     x.font = 'bold 30px Nunito, sans-serif'; x.strokeText('☀️ voltar à cidade (portal ao sul)', 256, 108); x.fillStyle = '#ffe9a0'; x.fillText('☀️ voltar à cidade (portal ao sul)', 256, 108);
-    const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); pl.scale.set(14, 3.5, 1); pl.position.set(ENT.x, 34, ENT.z - 6); limG.add(pl);
+    const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); pl.scale.set(16, 4, 1); pl.position.set(ENT.x, 12.4 * ESC, ENT.z - 6); limG.add(pl);
+    if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 3.6, 90, 14, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: 0x6aff9a, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false })); fx.position.set(ENT.x, 10.6 * ESC + 45, ENT.z - 5.2 * ESC); limG.add(fx);
+      Valdora.PORTAIS.push({ x: LIM.x + ENT.x, z: LIM.z + ENT.z, r: 4 * ESC + 14, d: [null, 'Catacumbas do Ossário', 'Nv 110–140', `${N} andares · fale com o Guardião`, 0x6aff9a] }); }
     for (const e of EXTRAS) e.montar(limG);
   }
   function irLimiar(via) {

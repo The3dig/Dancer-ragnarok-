@@ -321,11 +321,11 @@ const Valdora = (() => {
   // aviso na tela quando a pessoa chega perto de um portal
   let avisoEl = null, avisoDe = null;
   function avisoPortal() {
-    let m = null, md = 16; for (const q of PORTAIS) { const dd = Math.hypot(P.x - q.x, P.z - q.z); if (dd < md) { md = dd; m = q; } }
+    let m = null, md = Infinity; for (const q of PORTAIS) { const dd = Math.hypot(P.x - q.x, P.z - q.z); if (dd < (q.r || 16) && dd < md) { md = dd; m = q; } }
     if (m === avisoDe) return; avisoDe = m;
     if (!avisoEl) { avisoEl = document.createElement('div'); avisoEl.id = 'portal-aviso'; document.body.appendChild(avisoEl); }
     if (!m) { avisoEl.classList.remove('on'); return; }
-    const d = m.d, lv = (typeof P.lv === 'number' && d[2]) ? (() => { const [a] = d[2].match(/\d+/g).map(Number); return P.lv + 5 < a ? ' pa-perigo' : ''; })() : '';
+    const d = m.d, nv = d[2] && d[2].match(/\d+/), lv = typeof P.lv === 'number' && nv && P.lv + 5 < +nv[0] ? ' pa-perigo' : '';
     avisoEl.innerHTML = `${typeof uiIc === 'function' ? uiIc('ic_mapa', 'pa-ic') : ''}<div><small>Portal para</small><b>${d[1]}</b><span class="pa-lv${lv}">${d[2]}${lv ? ' · perigoso para você' : ''}</span><i>${d[3]}</i></div>`;
     avisoEl.style.setProperty('--pc', corCss(d[4])); avisoEl.classList.add('on');
   }
@@ -429,5 +429,5 @@ const Valdora = (() => {
     const A = ash; for (let i = 0; i < A.N; i++) { const s = A.sd[i]; s[1] -= dt * s[3]; if (s[1] < 0) s[1] = 14; A.pos[i * 3] = P.x + s[0] + Math.sin(time * 0.5 + i) * 0.6; A.pos[i * 3 + 1] = P.y + s[1]; A.pos[i * 3 + 2] = P.z + s[2]; }
     A.pts.geometry.attributes.position.needsUpdate = true;
   }
-  return { h, out, update, map, dRoad, arch, get inside() { return inside; } };
+  return { h, out, update, map, dRoad, arch, PORTAIS, FEIXE, avisoPortal, get inside() { return inside; } };
 })();
