@@ -10,12 +10,13 @@
 'use strict';
 const Trajes = (() => {
   const S = () => (P.trajes = P.trajes || { kills: {}, eco: {}, ganhou: {}, usa: null });
+  const icT = (T, cls) => T.img && typeof uiIc === 'function' ? uiIc(T.img, cls) : T.ic;   // ícone pintado (folha do Gemini de 05/12)
   const TRAJES = [
-    { id: 'alvorada', nome: 'Traje da Alvorada', ic: '🌅', cor: c => CLASSES[c] && CLASSES[c].colors ? clarear(CLASSES[c].colors.accent) : 0xffe0a0,
+    { id: 'alvorada', nome: 'Traje da Alvorada', ic: '🌅', img: 'tj_sol', cor: c => CLASSES[c] && CLASSES[c].colors ? clarear(CLASSES[c].colors.accent) : 0xffe0a0,
       req: c => [[`Derrote 1.000 monstros com ${nomeCl(c)}`, S().kills[c] || 0, 1000], [`Vença o Templo do Eco 2 vezes com ${nomeCl(c)}`, S().eco[c] || 0, 2]] },
-    { id: 'abismo', nome: 'Traje do Abismo', ic: '🌑', cor: () => 0x9a40ff,
+    { id: 'abismo', nome: 'Traje do Abismo', ic: '🌑', img: 'tj_lua', cor: () => 0x9a40ff,
       req: () => [['Chegue ao nível 60', P.lv, 60], ['Chegue ao 15º andar do Abismo do Cisma', P.abismoBest || 0, 15]] },
-    { id: 'soberano', nome: 'Traje do Soberano', ic: '👑', cor: () => 0xff3040,
+    { id: 'soberano', nome: 'Traje do Soberano', ic: '👑', img: 'tj_coroa', cor: () => 0xff3040,
       req: () => [['Derrote o Kravenox ou o Verme Colossal', (P.kvxKills || 0) + (P.vermeKills || 0), 1]] },
   ];
   function clarear(h) { const c = new THREE.Color(h); c.lerp(new THREE.Color(1, 1, 1), 0.35); return c.getHex(); }
@@ -76,17 +77,17 @@ const Trajes = (() => {
       const est = veste ? '<em class="tj-st on">✨ Vestido</em>' : tem ? '<em class="tj-st tem">✅ Ganho</em>' : `<em class="tj-st">🔒 ${feitos}/${req.length} missões</em>`;
       const bt = tem ? `<button class="tj-bt${veste ? ' sec' : ''}" data-tj="${T.id}">${veste ? '👘 Guardar' : '👘 Vestir'}</button>` : '';
       return `<div class="tj-c${tem ? ' tem' : ''}${veste ? ' on' : ''}${Tv === T ? ' sel' : ''}" style="--tc:${c}">
-        <div class="tj-cab"><span class="tj-ic">${T.ic}</span><div class="tj-nm"><b>${T.nome}</b><small><i class="tj-cor" style="background:${c}"></i> brilho ${T.id === 'alvorada' ? 'na cor clara da classe' : T.id === 'abismo' ? 'roxo' : 'vermelho'}</small></div>${est}</div>
+        <div class="tj-cab"><span class="tj-ic">${icT(T, 'tj-ici')}</span><div class="tj-nm"><b>${T.nome}</b><small><i class="tj-cor" style="background:${c}"></i> brilho ${T.id === 'alvorada' ? 'na cor clara da classe' : T.id === 'abismo' ? 'roxo' : 'vermelho'}</small></div>${est}</div>
         ${linhas}<p class="tj-dica">💡 ${DICA[T.id]}</p>
         <div class="tj-acoes">${bt}<button class="tj-bt sec" data-tv="${T.id}">👁️ Ver o brilho</button></div></div>`;
     };
-    const outras = Object.keys(TIERS).filter(c => c !== cls).map(c => { const n = TRAJES.filter(T => s.ganhou[chave(c, T.id)]); return `<div class="tj-o"><b>${nomeCl(c)}</b><span>${n.length ? n.map(T => T.ic).join(' ') : '—'}</span><small>${n.length}/3</small></div>`; }).join('');
+    const outras = Object.keys(TIERS).filter(c => c !== cls).map(c => { const n = TRAJES.filter(T => s.ganhou[chave(c, T.id)]); return `<div class="tj-o"><b>${nomeCl(c)}</b><span>${n.length ? n.map(T => icT(T, 'tj-mi')).join(' ') : '—'}</span><small>${n.length}/3</small></div>`; }).join('');
     const sc = w.querySelector('.tj-lista'), top = sc ? sc.scrollTop : 0;
     w.innerHTML = `<div class="mv-topo"><b>👘 Trajes de ${nomeC}</b><small>Cada traje é um brilho na cor dele em volta do personagem, e todo mundo vê. Cada classe tem os seus 3, ganhos com missões.</small>
-      <span class="tj-chip">🏅 ${ganhos}/3 ganhos</span><span class="tj-chip">${vest ? vest.ic + ' vestindo' : '— sem traje'}</span><button class="x" data-fechar>✕</button></div>
+      <span class="tj-chip">🏅 ${ganhos}/3 ganhos</span><span class="tj-chip">${vest ? icT(vest, 'tj-mi') + ' vestindo' : '— sem traje'}</span><button class="x" data-fechar>✕</button></div>
       <div class="tj-corpo"><div class="tj-lado">
         <div class="tj-palco" style="--tc:${corV}"><div class="tj-aura"></div>${foto ? `<img src="${foto}" alt="">` : '<span class="tj-sem">👤</span>'}</div>
-        <p class="tj-pv">${Tv ? `${Tv.ic} <b>${Tv.nome}</b>${vest === Tv ? ' (vestido)' : s.ganhou[chave(cls, Tv.id)] ? ' (ganho, não vestido)' : ' (ainda bloqueado: só prévia)'}` : vest ? '' : 'Sem traje: ' + ((P.tier || 0) >= 1 ? 'brilho da evolução' : 'nenhum brilho')}</p>
+        <p class="tj-pv">${Tv ? `${icT(Tv, 'tj-mi')} <b>${Tv.nome}</b>${vest === Tv ? ' (vestido)' : s.ganhou[chave(cls, Tv.id)] ? ' (ganho, não vestido)' : ' (ainda bloqueado: só prévia)'}` : vest ? '' : 'Sem traje: ' + ((P.tier || 0) >= 1 ? 'brilho da evolução' : 'nenhum brilho')}</p>
         <div class="tj-box"><h4>🌟 Marca da evolução</h4><p>${marca}</p></div>
         <div class="tj-box"><h4>🎭 Outras classes</h4><div class="tj-outras">${outras}</div><p class="tj-pq">Os trajes são de cada classe: troque de herói para ver e vestir os dele.</p></div>
         <div class="tj-atalhos"><button class="tj-bt sec" data-ta="tarefas">📅 Tarefas</button><button class="tj-bt sec" data-ta="masm">🏰 Masmorras</button></div>

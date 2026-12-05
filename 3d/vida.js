@@ -1389,8 +1389,8 @@ const Vida = (() => {
     const types = tiposBest(), seen = P.bestiary || {}, con = types.filter(t => seen[t]).length, ab = types.reduce((a, t) => a + (seen[t] || 0), 0);
     const cartas = types.filter(t => (P.bestCard || {})[t]).length, totC = types.filter(t => ITEMS['carta_' + t]).length;
     const R = regioes(), regOk = Object.keys(R).filter(r => nivelReg(R[r]) >= 5).length, regTot = Object.keys(R).length;
-    return `<div class="mv-topo"><b>${uiIc('ic_livro', 'bs-tic')} Bestiário</b>
-      <span class="bs-chips"><span>${uiIc('ic_livro', 'bs-ic')} <b>${con}/${types.length}</b> conhecidos</span><span>${uiIc('st_atk', 'bs-ic')} <b>${fmtN(ab)}</b> abatidos</span><span>${typeof Icones !== 'undefined' && Icones.mobPng('kravenox') ? `<img class="bs-ic bs-cartinha" src="${Icones.mobPng('kravenox')}" alt="">` : ''} <b>${cartas}/${totC}</b> cartas do bestiário</span><span>${uiIc('ic_globo', 'bs-ic')} <b>${regOk}/${regTot}</b> regiões completas</span></span>
+    return `<div class="mv-topo"><b>${uiIc('ic_bestiario', 'bs-tic')} Bestiário</b>
+      <span class="bs-chips"><span>${uiIc('ic_bestiario', 'bs-ic')} <b>${con}/${types.length}</b> conhecidos</span><span>${uiIc('st_atk', 'bs-ic')} <b>${fmtN(ab)}</b> abatidos</span><span>${typeof Icones !== 'undefined' && Icones.mobPng('kravenox') ? `<img class="bs-ic bs-cartinha" src="${Icones.mobPng('kravenox')}" alt="">` : ''} <b>${cartas}/${totC}</b> cartas do bestiário</span><span>${uiIc('ic_globo', 'bs-ic')} <b>${regOk}/${regTot}</b> regiões completas</span></span>
       <button class="x" data-b="x">✕</button></div>
       <div class="bs-abas"><button class="${aba === 'best' ? 'on' : ''}" data-b="${tiposBest()[0]}">${uiIc('ic_lobo', 'bs-ic')} Monstros</button><button class="${aba === 'reg' ? 'on' : ''}" data-b="regioes">${uiIc('ic_globo', 'bs-ic')} Livro das Regiões</button></div>`;
   }

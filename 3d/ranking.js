@@ -87,6 +87,9 @@ const Ranking = (() => {
     abismo: { cor: '#9a7aff', grupo: 'Sozinho ou com quem estiver junto', dura: '30 andares descendo', premios: ['nucleo_abismo'], premioTxt: 'Núcleos do Abismo e XP. No Fundo, o Verme Colossal de 15 em 15 dias.' },
     cata: { cor: '#6ad08a', grupo: 'Sozinho ou em grupo (o andar é dividido)', dura: '10 andares, cada um com o seu Guardião', premios: [], premioTxt: 'O fim do jogo: equipamentos das Catacumbas e a troca semanal do Mórbio. Dificuldade extrema (Nv 110 a 140).' },
   };
+  // arte pintada (folha do Gemini de 05/12): ícone e faixa de cada masmorra
+  const ART = { templo: ['dg_templo', 'bn_templo'], cripta: ['dg_cartas', 'bn_cripta'], minas: ['dg_mina', 'bn_mina'], torre: ['dg_torre', 'bn_torre'], arena: ['dg_arena', 'bn_arena'], forte: ['dg_guerra', 'bn_forte'], abismo: ['dg_cratera', 'bn_abismo'], cata: ['dg_catacumbas', 'bn_cata'] };
+  const icM = (m, cls) => ART[m.cat] ? uiIc(ART[m.cat][0], cls) : m.ic;
   let selM = 'templo';
   const MASM2 = () => [...MASM(), { cat: 'cata', ic: '⚰️', quem: 'a entrada das Catacumbas', nome: 'Catacumbas do Ossário', onde: 'Limiar do Ossário (a passagem é com o Mórbio, perto do Guia de Viagem)', nivel: '110+', sem: 'sem limite', txt: '10 andares de labirinto, cada um com o seu tema, o seu Guardião e, no último, o Rei. Depois dele, a Porta Final.', pos: () => null, ir: () => { fecharM(); if (typeof Central !== 'undefined' && Central && Central.ir) Central.ir(); else if (typeof Catacumba !== 'undefined') Catacumba.irLimiar(); } }];
   const vagas = m => { const M = { templo: MASMORRAS.eco, cripta: MASMORRAS.cripta || (typeof Cartas !== 'undefined' && Cartas.Cripta), minas: MASMORRAS.minas }[m.cat]; if (!M || !M.restam) return null; const lim = M.limite || { templo: 3, cripta: 2, minas: 5 }[m.cat]; return { r: Math.min(lim, M.restam()), lim }; };
@@ -115,27 +118,27 @@ const Ranking = (() => {
     const w = janelaM(); if (w.classList.contains('hidden')) return;
     const L = MASM2(); if (!L.find(o => o.cat === selM)) selM = L[0].cat;
     const lista = L.map(m => { const v = vagas(m), X = EXTRA[m.cat] || {};
-      return `<div class="ms-l${m.cat === selM ? ' sel' : ''}${v && !v.r ? ' esgot' : ''}" data-m="${m.cat}" style="--c:${X.cor || '#f2c86a'}"><span class="ms-ic">${m.ic}</span>
+      return `<div class="ms-l${m.cat === selM ? ' sel' : ''}${v && !v.r ? ' esgot' : ''}" data-m="${m.cat}" style="--c:${X.cor || '#f2c86a'}"><span class="ms-ic">${icM(m, 'ms-ici')}</span>
         <span class="ms-ln"><b>${m.nome}</b><small>Nível ${m.nivel}</small></span>
         <span class="ms-v">${v ? `<b>${v.r}/${v.lim}</b><small>esta semana</small>` : `<small>${esc2(m.sem)}</small>`}</span></div>`; }).join('');
     const m = L.find(o => o.cat === selM), X = EXTRA[m.cat] || {}, v = vagas(m);
     const pips = v ? `<div class="ms-pips">${Array.from({ length: v.lim }, (_, i) => `<i class="${i < v.r ? 'on' : ''}"></i>`).join('')}<span>${v.r ? `restam <b>${v.r} de ${v.lim}</b> entradas esta semana` : '<b>sem entradas</b>: abre de novo na segunda-feira'}</span></div>` : '';
     const prem = (X.premios || []).filter(id => ITEMS[id]).map(id => `<span class="tf-pr">${icoTxt(id)} <small>${ITEMS[id].name}</small></span>`).join('');
-    const rec = m.cat === 'forte' || m.cat === 'cata' ? '' : `<button class="ms-b" data-ac="rank">🏆 ${m.cat === 'arena' ? 'Placar da temporada' : 'Ranking'}</button>`;
-    const html = `<div class="mv-topo"><b>🏰 Masmorras</b><small>Todas as masmorras do Reino. Escolha uma para ver como funciona, quantas entradas restam e entrar.${typeof Eventos !== 'undefined' ? ` · ⚡ Eventos: ${Eventos.resumo()}` : ''}</small><button class="x" data-fechar>✕</button></div>
+    const rec = m.cat === 'forte' || m.cat === 'cata' ? '' : `<button class="ms-b" data-ac="rank">${uiIc('ic_trofeu', 'ms-bi')} ${m.cat === 'arena' ? 'Placar da temporada' : 'Ranking'}</button>`;
+    const html = `<div class="mv-topo"><b>${uiIc('ic_caveira', 'ms-tic')} Masmorras</b><small>Todas as masmorras do Reino. Escolha uma para ver como funciona, quantas entradas restam e entrar.${typeof Eventos !== 'undefined' ? ` · ⚡ Eventos: ${Eventos.resumo()}` : ''}</small><button class="x" data-fechar>✕</button></div>
       <div class="ms-corpo"><section class="ms-lista">${lista}</section>
         <section class="ms-det" style="--c:${X.cor || '#f2c86a'}">
-          <div class="ms-capa"><span class="ms-big">${m.ic}</span><div><b class="ms-nm">${m.nome}</b><small>Nível ${m.nivel}</small></div></div>
+          <div class="ms-capa"${ART[m.cat] ? ` style="--bn:url(${(window.GAME_BASE || '')}arte/ui/${ART[m.cat][1]}.webp)"` : ''}><span class="ms-big">${icM(m, 'ms-bigi')}</span><div><b class="ms-nm">${m.nome}</b><small>Nível ${m.nivel}</small></div></div>
           ${pips}
           <p class="ms-txt">${m.txt}</p>
           <div class="ms-fichas">
-            <div><small>👥 Quem vai</small><b>${X.grupo || '—'}</b></div>
-            <div><small>⏱️ Como é</small><b>${X.dura || '—'}</b></div>
-            <div><small>📍 Onde fica</small><b>${m.onde}</b></div>
-            <div><small>📅 Limite</small><b>${m.sem || 'sem limite'}</b></div>
+            <div><small>${uiIc('ic_guilda', 'ms-fi')} Quem vai</small><b>${X.grupo || '—'}</b></div>
+            <div><small>${uiIc('ic_lanterna', 'ms-fi')} Como é</small><b>${X.dura || '—'}</b></div>
+            <div><small>${uiIc('ic_mapa', 'ms-fi')} Onde fica</small><b>${m.onde}</b></div>
+            <div><small>${uiIc('ic_lua', 'ms-fi')} Limite</small><b>${m.sem || 'sem limite'}</b></div>
           </div>
-          <div class="ms-prem"><small>🎁 O que ganha</small><p>${X.premioTxt || ''}</p>${prem ? `<div class="tf-prs">${prem}</div>` : ''}</div>
-          <div class="ms-bts">${X.npc ? `<button class="ms-b ms-entrar" data-ac="entrar"${v && !v.r ? ' disabled' : ''}>⚔️ Entrar agora</button>` : ''}<button class="ms-b" data-ac="ir">${m.ir ? '🌀 Ir à Central' : '🧭 Ir até lá'}</button>${rec}</div>
+          <div class="ms-prem"><small>${uiIc('ic_presente', 'ms-fi')} O que ganha</small><p>${X.premioTxt || ''}</p>${prem ? `<div class="tf-prs">${prem}</div>` : ''}</div>
+          <div class="ms-bts">${X.npc ? `<button class="ms-b ms-entrar" data-ac="entrar"${v && !v.r ? ' disabled' : ''}>${uiIc('st_atk', 'ms-bi')} Entrar agora</button>` : ''}<button class="ms-b" data-ac="ir">${uiIc('ic_pegada', 'ms-bi')} ${m.ir ? 'Ir à Central' : 'Ir até lá'}</button>${rec}</div>
           ${X.npc ? '<small class="ms-dica">"Entrar agora" abre a conversa de quem leva até lá: ali você escolhe o nível (de 1 a 5) e se vai sozinho ou com o grupo.</small>' : ''}
         </section></div>`;
     if (w.dataset.h === html) return; const ls = w.querySelector('.ms-lista'), sc = ls ? ls.scrollTop : 0;

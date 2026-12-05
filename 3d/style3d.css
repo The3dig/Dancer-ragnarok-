@@ -1714,3 +1714,16 @@ img.bs-cartinha { object-fit: contain; background: linear-gradient(160deg, #3a2a
 #skillwin .spts.sk-conf small { flex: 1; min-width: 120px; }
 #skillwin .spts.sk-conf button { padding: 0 12px; height: 30px; flex: 0 0 auto; }
 .st-ok { color: #7ae09a; font-weight: 800; }
+
+/* Masmorras com a arte pintada (05/12): ícones e faixa no topo do detalhe */
+.ms-ic img.ms-ici { width: 40px; height: 40px; border-radius: 8px; display: block; }
+.ms-big img.ms-bigi { width: 84px; height: 84px; border-radius: 14px; display: block; box-shadow: 0 4px 14px rgba(0,0,0,.6); }
+.ms-capa { position: relative; overflow: hidden; min-height: 112px; }
+.ms-capa[style*="--bn"] { background: linear-gradient(90deg, rgba(14,8,24,.82) 0%, rgba(14,8,24,.45) 55%, rgba(14,8,24,.1) 100%), var(--bn) center / cover no-repeat; }
+.ms-capa .ms-nm { text-shadow: 0 2px 8px #000; } .ms-capa small { text-shadow: 0 1px 4px #000; }
+img.ms-tic { width: 26px; height: 26px; vertical-align: -6px; border-radius: 6px; }
+img.ms-fi { width: 16px; height: 16px; vertical-align: -3px; border-radius: 4px; }
+img.ms-bi { width: 20px; height: 20px; vertical-align: -4px; border-radius: 5px; }
+@media (max-height: 460px) { .ms-big img.ms-bigi { width: 56px; height: 56px; } .ms-capa { min-height: 76px; } .ms-ic img.ms-ici { width: 32px; height: 32px; } }
+img.tj-ici { width: 44px; height: 44px; border-radius: 10px; display: block; }
+img.tj-mi { width: 20px; height: 20px; vertical-align: -5px; border-radius: 5px; }

@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n306', data: '05/12', t: 'Masmorras, Trajes e Bestiário com arte nova', d: 'Cada masmorra ganhou o seu ícone pintado e uma faixa com a cena dela no topo do cartão. Os Trajes ganharam os desenhos da Alvorada, do Abismo e do Soberano, e o Bestiário ganhou o livro com o olho.' },
     { id: 'n305', data: '05/12', t: 'Ícone dos NPCs no lugar', d: 'O medalhão e o ícone em cima dos NPCs agora ficam sempre sobre a cabeça, de qualquer ângulo da câmera e enquanto você anda em volta.' },
     { id: 'n304', data: '05/12', t: 'Vale dos Mortos renovado', d: 'A névoa agora é um véu baixo que anda pelo vale (antes parecia água), o abismo ficou escuro de verdade e a caveira da ponte deu lugar a um arco de costelas gigantes. Saíram as estacas e as pedrinhas dos túmulos; no lugar, flores de túmulo. A Vigília ganhou uma paliçada de verdade. E os bichos foram refeitos: a Mão Pálida arranha a terra, o Sussurro é um véu de névoa, a Dama sem Olhos usa o vestido branco do livro e a Sombra do Vale ganhou manto e capuz.' },
     { id: 'n303', data: '05/12', t: 'Habilidades sem pulo', d: 'Ao colocar um ponto, o Confirmar e o Desfazer aparecem na mesma linha e a janela não desce mais.' },

@@ -32,3 +32,11 @@ escudo
 As árvores `arv_carvalho`, `arv_florida`, `arv_outono` e `arv_pinheiro` e as
 barracas (`barraca_*`) e a praça (`praca_*`) estão com fundo branco, prontas
 para virar .glb e trocar as árvores de código das cidades.
+
+## Recebido em 05/12
+
+Folha de 12 ícones (masmorras, trajes e livro do Bestiário) e 2 folhas de faixas
+das masmorras: originais em `originais/icones_masmorras_trajes_*.jpg` e
+`originais/banners_masmorras_folha*.jpg`; recortes em `ui/dg_*`, `ui/tj_*`,
+`ui/ic_bestiario` e `ui/bn_*`. As faixas vieram pequenas (1024 px de largura);
+se quiser mais nitidez, pedir de novo uma por imagem.
