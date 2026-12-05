@@ -1727,3 +1727,7 @@ img.ms-bi { width: 20px; height: 20px; vertical-align: -4px; border-radius: 5px;
 @media (max-height: 460px) { .ms-big img.ms-bigi { width: 56px; height: 56px; } .ms-capa { min-height: 76px; } .ms-ic img.ms-ici { width: 32px; height: 32px; } }
 img.tj-ici { width: 44px; height: 44px; border-radius: 10px; display: block; }
 img.tj-mi { width: 20px; height: 20px; vertical-align: -5px; border-radius: 5px; }
+/* Loja com ícones pintados (05/12) */
+.lj-aba span img.lj-img { width: 34px; height: 34px; border-radius: 8px; display: block; object-fit: contain; }
+.lj-cic img.lj-img { width: 44px; height: 44px; border-radius: 10px; display: block; object-fit: contain; }
+@media (max-height: 460px) { .lj-aba span img.lj-img { width: 26px; height: 26px; } .lj-cic img.lj-img { width: 34px; height: 34px; } }

@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 05/12
 
+- **Loja com ícones pintados**: As abas e os cartões da Loja do Reino trocaram os emojis pelos ícones pintados do jogo.
 - **Avisos não cobrem mais as páginas**: Os avisos grandes (Mórbio, chefes, eventos) esperam você fechar a página aberta (Masmorras, Bestiário, Trajes...) e só então aparecem.
 - **Ícones novos da Cripta, Arena e Torre**: A Cripta das Cartas, a Arena e a Torre do Cisma ganharam ícones refeitos, mais no estilo do resto do jogo.
 - **Masmorras, Trajes e Bestiário com arte nova**: Cada masmorra ganhou o seu ícone pintado e uma faixa com a cena dela no topo do cartão. Os Trajes ganharam os desenhos da Alvorada, do Abismo e do Soberano, e o Bestiário ganhou o livro com o olho.

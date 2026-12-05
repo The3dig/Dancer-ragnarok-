@@ -185,6 +185,9 @@ const Loja = (() => {
   const B = () => window.GAME_BASE || '';
   const hex = c => '#' + (c || 0xffffff).toString(16).padStart(6, '0');
   let pag = 'inicio', skSel = null, aviso = '';
+  // ícones pintados (regra do Rone: nada de emoji grande nas páginas)
+  const LJIC = { inicio: 'ui/btn_loja', passe: 'ui/ic_carta', skins: 'ui/tj_sol', diam: 'diam_100', offline: 'ui/ic_lua', codigo: 'ui/ic_presente' };
+  const ljIc = id => `<img class="lj-img" src="${B()}arte/${LJIC[id]}.webp" alt="">`;
   const ABAS = [['inicio', '🏠', 'Início'], ['passe', '🎟️', 'Passe'], ['skins', '🎨', 'Skins'], ['diam', '💎', 'Diamantes'], ['offline', '🌙', 'Offline'], ['codigo', '🎁', 'Código']];
   const ACOES = {};
   const bt = (id, txt, fn, cls = '') => { ACOES[id] = fn; return `<button class="lj-bt ${cls}" data-ac="${id}">${txt}</button>`; };
@@ -213,11 +216,11 @@ const Loja = (() => {
     return `<div class="lj-faixa" style="background-image:url('${B()}arte/passe_faixa.webp')"><div><b>Passe Mensal</b><span>Nível <b>${n}</b>/${NIV}</span><em class="${p.prem ? 'pr' : ''}">${p.prem ? '👑 Premium ativo' : 'Grátis'}</em></div></div>
       <p class="lj-lei">Tudo aqui é <b>só aparência</b> ou prêmio do passe: <b>ninguém compra força</b>.</p>
       <div class="lj-cards">
-        ${card('passe', '🎟️', 'Passe Mensal', temPremio() ? '❗ <b>Prêmio para pegar</b>' : `Nível ${n}/${NIV}${p.prem ? ' · Premium' : ''}`, temPremio() ? 'alerta' : '')}
-        ${card('skins', '🎨', 'Skins', `${nSk ? `Você tem ${nSk}` : 'Mude a cor do personagem'}${s.usa && SKINS[s.usa] ? ` · vestindo ${SKINS[s.usa].ic}` : ''}`)}
-        ${card('diam', '💎', 'Diamantes', `Você tem <b>${fmt(s.diam)}</b>`)}
-        ${card('offline', '🌙', 'Caça offline', off ? '✅ Liberada' : '300 💎 por 30 dias')}
-        ${card('codigo', '🎁', 'Código de presente', 'Ganhe Diamantes com um código')}
+        ${card('passe', ljIc('passe'), 'Passe Mensal', temPremio() ? '❗ <b>Prêmio para pegar</b>' : `Nível ${n}/${NIV}${p.prem ? ' · Premium' : ''}`, temPremio() ? 'alerta' : '')}
+        ${card('skins', ljIc('skins'), 'Skins', `${nSk ? `Você tem ${nSk}` : 'Mude a cor do personagem'}${s.usa && SKINS[s.usa] ? ` · vestindo ${SKINS[s.usa].ic}` : ''}`)}
+        ${card('diam', ljIc('diam'), 'Diamantes', `Você tem <b>${fmt(s.diam)}</b>`)}
+        ${card('offline', ljIc('offline'), 'Caça offline', off ? '✅ Liberada' : '300 💎 por 30 dias')}
+        ${card('codigo', ljIc('codigo'), 'Código de presente', 'Ganhe Diamantes com um código')}
         ${card('passe', sk.ic, `Skin do mês: ${sk.n}`, `No nível ${NIV} do Passe Premium`, 'mes')}
       </div>`;
   }
@@ -289,7 +292,7 @@ const Loja = (() => {
     for (const k in ACOES) delete ACOES[k];
     const corpo = { inicio: pgInicio, passe: pgPasse, skins: pgSkins, diam: pgDiam, offline: pgOffline, codigo: pgCodigo }[pag]();
     const A = ABAS.find(a => a.id === pag || a[0] === pag);
-    const abas = ABAS.map(([id, ic, nm]) => `<button class="lj-aba${id === pag ? ' on' : ''}" data-pag="${id}"><span>${ic}</span><small>${nm}</small>${id === 'passe' && temPremio() ? '<em>!</em>' : ''}</button>`).join('');
+    const abas = ABAS.map(([id, ic, nm]) => `<button class="lj-aba${id === pag ? ' on' : ''}" data-pag="${id}"><span>${LJIC[id] ? ljIc(id) : ic}</span><small>${nm}</small>${id === 'passe' && temPremio() ? '<em>!</em>' : ''}</button>`).join('');
     const ent = document.getElementById('lj-cod-in'), val = ent ? ent.value : '';
     const pagEl = w.querySelector('.lj-pag'), sc = pagEl ? pagEl.scrollTop : 0, ps = w.querySelector('.lj-passe'), psx = ps ? ps.scrollLeft : null;
     w.innerHTML = `<div class="mv-topo"><b>💎 Loja do Reino · ${A[2]}</b><span class="lj-saldo">💎 <b>${fmt(S().diam)}</b> · 🎟️ Nv <b>${nivel()}</b>/${NIV}${passe().prem ? ' · <b style="color:#ffd040">Premium</b>' : ''}</span><button class="x" data-fechar>✕</button></div>
