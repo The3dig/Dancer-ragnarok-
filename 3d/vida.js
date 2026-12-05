@@ -319,7 +319,8 @@ const Vida = (() => {
   const iconeMob = t => (ITEMS[MOB_MAT[t]] && ITEMS[MOB_MAT[t]].ic) || (MOBDEF[t] && MOBDEF[t].boss ? '👹' : '👾');
   // ---------------- caçadas do bestiário: 10 níveis por monstro; no nível 10 a carta dele é sua.
   // cada nível também deixa a carta dele um pouco mais fácil de cair (+10% da chance por nível). Nada de facilidade: chegar no 10 é longo.
-  const NIV_COMUM = [10, 30, 60, 100, 200, 350, 500, 800, 1200, 2000], NIV_CHEFE = [1, 2, 3, 5, 8, 12, 16, 20, 25, 30];
+  /* 05/12 (Rone: "aumenta muito, no Rag tinha que matar 100 mil"): o nível 10 agora pede 100 mil abatidos (chefe: 300) */
+  const NIV_COMUM = [100, 500, 1500, 4000, 8000, 15000, 25000, 40000, 65000, 100000], NIV_CHEFE = [1, 3, 6, 12, 25, 45, 75, 120, 200, 300];
   const nivTab = t => { const D = MOBDEF[t] || {}; return D.boss || D.mini || D.field ? NIV_CHEFE : NIV_COMUM; };
   function nivelCaca(t) { const n = (P.bestiary || {})[t] || 0, T = nivTab(t); let lv = 0; while (lv < 10 && n >= T[lv]) lv++; return { lv, n, prox: lv < 10 ? T[lv] : null, ant: lv ? T[lv - 1] : 0 }; }
   const bonusCarta = t => 1 + nivelCaca(t).lv * 0.1;
@@ -1433,20 +1434,21 @@ const Vida = (() => {
     let det;
     if (seen[sel]) {
       const c = nivelCaca(sel), pc = c.prox ? Math.floor((c.n - c.ant) / (c.prox - c.ant) * 100) : 100, cd = ITEMS['carta_' + sel], z = d.zeny || [0, 0];
-      const drops = d.drops.map(([id, ch]) => { const I = it(id); const cor = I.kind === 'equip' ? RARITY[I.rar].c : I.kind === 'carta' ? '#ffb640' : '#cfc8b8';
-        return `<div class="bd2" style="--c:${cor}"><span class="bd2-i">${icI(id)}</span><span class="bd2-t"><b>${I.name}</b><small>${I.kind === 'equip' ? 'Equipamento' + (I.slot ? ' · ' + (SLOTS[I.slot] || I.slot) : '') : I.kind === 'carta' ? 'Carta' : I.kind === 'pot' ? 'Poção' : 'Material'}</small></span><em>${pct(ch)}</em></div>`; }).join('');
+      const dropsJ = []; for (const [id, ch] of d.drops) { const q = dropsJ.find(e => e[0] === id && e[1] === ch); if (q) q[2]++; else dropsJ.push([id, ch, 1]); }   /* o mesmo item várias vezes vira uma linha só com ×N */
+      const drops = dropsJ.map(([id, ch, qt]) => { const I = it(id); const cor = I.kind === 'equip' ? RARITY[I.rar].c : I.kind === 'carta' ? '#ffb640' : '#cfc8b8';
+        return `<div class="bd2" style="--c:${cor}"><span class="bd2-i">${icI(id)}</span><span class="bd2-t"><b>${I.name}${qt > 1 ? ` <i class="bd2-x">×${qt}</i>` : ''}</b><small>${I.kind === 'equip' ? 'Equipamento' + (I.slot ? ' · ' + (SLOTS[I.slot] || I.slot) : '') : I.kind === 'carta' ? 'Carta' : I.kind === 'pot' ? 'Poção' : 'Material'}</small></span><em>${pct(ch)}</em></div>`; }).join('');
       const pips = Array.from({ length: 10 }, (_, i) => `<i class="${i < c.lv ? 'on' : ''}"></i>`).join('');
       det = `<div class="bs-palco">${foto(sel)}${tag(sel) ? `<span class="bs-tag">${tag(sel)}</span>` : ''}</div>
         <div class="bs-nome"><b>${d.name}</b> <span class="mvp-nv">Nv ${d.lv}</span></div>
-        <div class="bs-onde">📍 ${regiao(sel)}</div>
-        <div class="bs-st"><div><small>❤️ Vida</small><b>${fmtN(d.hp)}</b></div><div><small>⚔️ Ataque</small><b>${fmtN(d.atk)}</b></div><div><small>🛡️ Defesa</small><b>${fmtN(d.def)}</b></div>
-          <div><small>✨ XP</small><b>${fmtN(d.xp)}</b></div><div><small>💰 Coroas</small><b>${fmtN(z[0])}–${fmtN(z[1])}</b></div><div><small>👟 Velocidade</small><b>${d.speed ? d.speed.toFixed(1).replace('.', ',') : '—'}</b></div></div>
+        <div class="bs-onde">${uiIc('ic_pegada', 'bs-ic')} ${regiao(sel)}</div>
+        <div class="bs-st"><div><small>${uiIc('st_hp', 'bs-ic')} Vida</small><b>${fmtN(d.hp)}</b></div><div><small>${uiIc('st_atk', 'bs-ic')} Ataque</small><b>${fmtN(d.atk)}</b></div><div><small>${uiIc('st_def', 'bs-ic')} Defesa</small><b>${fmtN(d.def)}</b></div>
+          <div><small>✨ XP</small><b>${fmtN(d.xp)}</b></div><div><small>💰 Coroas</small><b>${fmtN(z[0])}–${fmtN(z[1])}</b></div><div><small>${uiIc('st_speed', 'bs-ic')} Velocidade</small><b>${d.speed ? d.speed.toFixed(1).replace('.', ',') : '—'}</b></div></div>
         <div class="bs-caca"><div class="bs-caca-t"><b>Nível de caça ${c.lv}/10</b><small>⚔️ ${fmtN(c.n)} abatidos${c.prox ? ` · próximo nível com ${fmtN(c.prox)}` : ' · ✅ máximo'}</small></div>
           <div class="bs-pips">${pips}</div><div class="lr-bar"><i style="width:${pc}%"></i></div>
-          ${cd ? `<small>🃏 No nível 10 você ganha a <b>${cd.name}</b>${(P.bestCard || {})[sel] ? ' <b style="color:#6ad08a">(já recebida ✅)</b>' : ''}. Cada nível deixa a carta <b>+10%</b> mais fácil de cair (agora: <b>+${c.lv * 10}%</b>).</small>` : ''}</div>
-        <div class="bs-bts">${SPAWNS.some(q => q.type === sel && q.area) ? `<button class="mv-ir" data-bir="${sel}">🧭 Ir caçar</button>` : ''}<button class="ms-b" data-b="regioes">📚 Ver a região</button></div>`;
-      det = `<div class="bs-esq">${det}</div><div class="bs-dir"><b class="bs-h">🎁 O que ele solta</b><div class="bs-drops">${drops}</div></div>`;
-    } else det = `<div class="bs-esq"><div class="bs-palco desconhecido"><span class="bs-em">❔</span></div><div class="bs-nome"><b>???</b> <span class="mvp-nv">Nv ${d.lv}</span></div><div class="bs-onde">📍 ${regiao(sel)}</div><p class="bq">Derrote um para registrar a ficha completa: vida, ataque, XP e tudo o que ele solta.</p>${SPAWNS.some(q => q.type === sel && q.area) ? `<div class="bs-bts"><button class="mv-ir" data-bir="${sel}">🧭 Ir caçar</button></div>` : ''}</div>`;
+          ${cd ? `<small>${uiIc('ic_carta', 'bs-ic')} No nível 10 você ganha a <b>${cd.name}</b>${(P.bestCard || {})[sel] ? ' <b style="color:#6ad08a">(já recebida ✅)</b>' : ''}. Cada nível deixa a carta <b>+10%</b> mais fácil de cair (agora: <b>+${c.lv * 10}%</b>).</small>` : ''}</div>
+        <div class="bs-bts">${SPAWNS.some(q => q.type === sel && q.area) ? `<button class="mv-ir" data-bir="${sel}">${uiIc('ic_mapa', 'bs-ic')} Ir caçar</button>` : ''}<button class="ms-b" data-b="regioes">${uiIc('ic_livro', 'bs-ic')} Ver a região</button></div>`;
+      det = `<div class="bs-esq">${det}</div><div class="bs-dir"><b class="bs-h">${uiIc('ic_presente', 'bs-ic')} O que ele solta</b><div class="bs-drops">${drops}</div></div>`;
+    } else det = `<div class="bs-esq"><div class="bs-palco desconhecido"><span class="bs-em">❔</span></div><div class="bs-nome"><b>???</b> <span class="mvp-nv">Nv ${d.lv}</span></div><div class="bs-onde">${uiIc('ic_pegada', 'bs-ic')} ${regiao(sel)}</div><p class="bq">Derrote um para registrar a ficha completa: vida, ataque, XP e tudo o que ele solta.</p>${SPAWNS.some(q => q.type === sel && q.area) ? `<div class="bs-bts"><button class="mv-ir" data-bir="${sel}">${uiIc('ic_mapa', 'bs-ic')} Ir caçar</button></div>` : ''}</div>`;
     const lsOld = w.querySelector('.blist'), sc = lsOld ? lsOld.scrollTop : null;
     w.innerHTML = `${topoBest('best')}<div class="bb"><div class="bcol"><input class="b-busca" placeholder="🔎 nome ou nível (ex.: 40 ou 30-50)" value="${(bestBusca || '').replace(/"/g, '')}" autocomplete="off"><div class="bs-filt">${filtros}</div><div class="blist">${list}</div></div>
       <div class="bdet">${det}</div></div>`;

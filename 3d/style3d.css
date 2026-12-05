@@ -1688,3 +1688,9 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 @media (max-height: 460px) { .tj-corpo { grid-template-columns: minmax(200px, 32%) 1fr; gap: 8px; padding: 6px 8px 8px; } .tj-palco { height: 130px; } .tj-palco img { width: 100px; height: 100px; } .tj-aura { width: 120px; height: 120px; } #trajwin .mv-topo > small { display: none; } .tj-nm b { font-size: 15px; } .tj-ic { font-size: 26px; } }
 @media (max-width: 700px) { .tj-corpo { grid-template-columns: 1fr; overflow-y: auto; } .tj-lado, .tj-lista { overflow: visible; } #trajwin .mv-topo > small { display: none; } }
 .tj-chip:first-of-type { margin-left: auto; }
+/* Bestiário (05/12): ícones pintados no lugar dos emojis e os dois botões do mesmo tamanho */
+.bs-ic { width: 1.35em; height: 1.35em; border-radius: 5px; vertical-align: -0.3em; box-shadow: 0 0 0 1px rgba(242,200,106,.4); }
+.bs-bts > button { flex: 0 0 190px; height: 46px; margin: 0; padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; font: 800 15px 'Nunito', sans-serif; box-sizing: border-box; }
+.bs-bts > button .bs-ic { width: 26px; height: 26px; vertical-align: 0; }
+@media (max-height: 460px) { .bs-bts > button { flex-basis: 150px; height: 38px; font-size: 13px; } .bs-bts > button .bs-ic { width: 20px; height: 20px; } }
+.bs-st .bs-ic { width: 22px; height: 22px; vertical-align: -6px; margin-right: 2px; } .bs-onde .bs-ic { width: 22px; height: 22px; vertical-align: -6px; } .bd2-x { font-style: normal; color: #f2c86a; font-size: .85em; }

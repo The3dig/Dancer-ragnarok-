@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 05/12
+
+- **📖 Bestiário: caça muito mais longa**: O **nível de caça** ficou bem mais difícil, como no Rag: o nível 10 (que dá a carta do bicho) agora pede **100 mil abatidos** (antes eram 2 mil). Os níveis são 100, 500, 1.500, 4 mil, 8 mil, 15 mil, 25 mil, 40 mil, 65 mil e 100 mil. Nos chefes vai até 300. Quem já ganhou a carta continua com ela. A ficha também ganhou ícones pintados, os botões Ir caçar e Ver a região ficaram do mesmo tamanho, e item repetido nos drops aparece numa linha só (×3).
+
 ## 04/12
 
 - **👘 Trajes em tela cheia**: A janela dos **Trajes** virou página inteira: prévia do brilho em volta do retrato (dá para ver o brilho até dos trajes bloqueados), cada missão com barra de progresso, dica de onde fazer, botão de vestir e guardar, a marca da evolução e quantos trajes você já ganhou com cada herói. E o traje que já tinha a missão cumprida (como o do Soberano) agora libera na hora em que você abre a página.
