@@ -40,3 +40,8 @@ das masmorras: originais em `originais/icones_masmorras_trajes_*.jpg` e
 `originais/banners_masmorras_folha*.jpg`; recortes em `ui/dg_*`, `ui/tj_*`,
 `ui/ic_bestiario` e `ui/bn_*`. As faixas vieram pequenas (1024 px de largura);
 se quiser mais nitidez, pedir de novo uma por imagem.
+
+Refeitos em 05/12 (um por pedido): carta com olho (Cripta), elmo de gladiador
+(Arena) e torre larga (Torre), aceitos. A folha de faixas que veio junto foi
+recusada (tinha legenda escrita e formato quadrado) e ficou guardada em
+`originais/banners_recusados_com_legenda.jpg`.

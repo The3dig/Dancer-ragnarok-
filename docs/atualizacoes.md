@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 05/12
 
+- **Ícones novos da Cripta, Arena e Torre**: A Cripta das Cartas, a Arena e a Torre do Cisma ganharam ícones refeitos, mais no estilo do resto do jogo.
 - **Masmorras, Trajes e Bestiário com arte nova**: Cada masmorra ganhou o seu ícone pintado e uma faixa com a cena dela no topo do cartão. Os Trajes ganharam os desenhos da Alvorada, do Abismo e do Soberano, e o Bestiário ganhou o livro com o olho.
 - **Ícone dos NPCs no lugar**: O medalhão e o ícone em cima dos NPCs agora ficam sempre sobre a cabeça, de qualquer ângulo da câmera e enquanto você anda em volta.
 - **Vale dos Mortos renovado**: A névoa agora é um véu baixo que anda pelo vale (antes parecia água), o abismo ficou escuro de verdade e a caveira da ponte deu lugar a um arco de costelas gigantes. Saíram as estacas e as pedrinhas dos túmulos; no lugar, flores de túmulo. A Vigília ganhou uma paliçada de verdade. E os bichos foram refeitos: a Mão Pálida arranha a terra, o Sussurro é um véu de névoa, a Dama sem Olhos usa o vestido branco do livro e a Sombra do Vale ganhou manto e capuz.
