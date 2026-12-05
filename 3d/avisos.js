@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n310', data: '05/12', t: 'Portais novos entre os mapas', d: 'Os portais ficaram maiores, com a cor da região de destino, placa com o nome e o nível, braseiros e uma coluna de luz que se vê de longe. Ao chegar perto aparece um aviso dizendo para onde vai. O da Praia saiu da encosta da Cratera e ganhou uma praça.' },
     { id: 'n309', data: '05/12', t: 'Loja com ícones pintados', d: 'As abas e os cartões da Loja do Reino trocaram os emojis pelos ícones pintados do jogo.' },
     { id: 'n308', data: '05/12', t: 'Avisos não cobrem mais as páginas', d: 'Os avisos grandes (Mórbio, chefes, eventos) esperam você fechar a página aberta (Masmorras, Bestiário, Trajes...) e só então aparecem.' },
     { id: 'n307', data: '05/12', t: 'Ícones novos da Cripta, Arena e Torre', d: 'A Cripta das Cartas, a Arena e a Torre do Cisma ganharam ícones refeitos, mais no estilo do resto do jogo.' },

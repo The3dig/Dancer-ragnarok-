@@ -1731,3 +1731,17 @@ img.tj-mi { width: 20px; height: 20px; vertical-align: -5px; border-radius: 5px;
 .lj-aba span img.lj-img { width: 34px; height: 34px; border-radius: 8px; display: block; object-fit: contain; }
 .lj-cic img.lj-img { width: 44px; height: 44px; border-radius: 10px; display: block; object-fit: contain; }
 @media (max-height: 460px) { .lj-aba span img.lj-img { width: 26px; height: 26px; } .lj-cic img.lj-img { width: 34px; height: 34px; } }
+
+/* aviso de portal (05/12): aparece ao chegar perto de uma passagem entre mapas */
+#portal-aviso { position: fixed; left: 50%; top: 78px; transform: translate(-50%, -12px); z-index: 40; display: flex; align-items: center; gap: 12px; padding: 10px 20px 10px 12px; border-radius: 14px; background: linear-gradient(180deg, rgba(24,18,30,.94), rgba(12,9,16,.94)); border: 2px solid var(--pc, #b070ff); box-shadow: 0 0 18px color-mix(in srgb, var(--pc, #b070ff) 45%, transparent), 0 6px 18px rgba(0,0,0,.5); color: #f2e6d0; font-family: Georgia, serif; pointer-events: none; opacity: 0; transition: opacity .35s, transform .35s; max-width: 86vw; }
+#portal-aviso.on { opacity: 1; transform: translate(-50%, 0); }
+#portal-aviso .pa-ic { width: 44px; height: 44px; flex: 0 0 auto; }
+#portal-aviso div { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+#portal-aviso small { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: .75; }
+#portal-aviso b { font-size: 20px; color: #fff4e0; }
+#portal-aviso .pa-lv { font-weight: bold; font-size: 14px; color: var(--pc, #b070ff); }
+#portal-aviso .pa-lv.pa-perigo { color: #ff7a6a; }
+#portal-aviso i { font-size: 12px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+body.touch #portal-aviso { top: 62px; padding: 6px 14px 6px 8px; gap: 8px; }
+body.touch #portal-aviso .pa-ic { width: 34px; height: 34px; }
+body.touch #portal-aviso b { font-size: 16px; }

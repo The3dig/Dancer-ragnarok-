@@ -605,12 +605,15 @@ function height(x, z) {
   f *= smooth(14, 22, Math.hypot(x - RUIN.x, z - RUIN.z));
   f *= smooth(19, 27, Math.hypot(x - LAIR.x, z - LAIR.z));
   f *= smooth(26, 40, Math.hypot(x - CIT.x, z - CIT.z));
+  /* praça plana nos portais da beira norte (Praia em -36,-80 e Passagem do Norte em 84,-84): antes ficavam enterrados na rampa da borda do mundo (Rone 05/12) */
+  const dPort = Math.min(Math.hypot(x + 36, z + 80), Math.hypot(x - 84, z + 84)), praca = smooth(8, 15, dPort);
+  f *= praca;
   h *= f;
   const rd = Math.abs(x - riverX(z));
   if (rd < 10) { h = lerp(Math.max(h, 0.3), h, smooth(6, 10, rd)); h -= 2.4 * (1 - smooth(2.6, 4.6, rd)); }
   const od = Math.hypot(x - OAS.x, z - OAS.z);
   if (od < 12) h -= 2.2 * (1 - smooth(6, 9, od));
-  if (Math.abs(x) > WX - 6 || Math.abs(z) > WZ - 6) h += (Math.max(Math.abs(x) - WX + 6, Math.abs(z) - WZ + 6, 0)) * 1.2;
+  if (Math.abs(x) > WX - 6 || Math.abs(z) > WZ - 6) h += (Math.max(Math.abs(x) - WX + 6, Math.abs(z) - WZ + 6, 0)) * 1.2 * smooth(10, 18, dPort);
   return h;
 }
 const BRIDGES = [-58, 0, 56];   // pontes sobre o rio (z)
