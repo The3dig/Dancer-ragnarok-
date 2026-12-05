@@ -43,3 +43,10 @@ O jogo recorta e salva em `3d/arte/ui/` (128×128, webp).
   Hugging Face, grátis).
 - O jogo reduz para no máximo ~20 mil triângulos e textura 1024 webp.
 - Originais guardados em `3d/arte/originais/`.
+
+## 5. Revisão dos ícones antes de publicar (regra do Rone, 05/12)
+
+Toda mudança visível passa por uma foto de teste no Mac e no celular, e os
+ícones são conferidos um por um antes de publicar: nada de emoji grande nas
+páginas, ícone gigante, cortado ou quebrado. Bicho aparece com o desenho dele
+(foto do modelo 3D ou sprite), nunca com o ícone do material que ele solta.

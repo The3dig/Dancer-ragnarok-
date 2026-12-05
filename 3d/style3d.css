@@ -1694,3 +1694,16 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 .bs-bts > button .bs-ic { width: 26px; height: 26px; vertical-align: 0; }
 @media (max-height: 460px) { .bs-bts > button { flex-basis: 150px; height: 38px; font-size: 13px; } .bs-bts > button .bs-ic { width: 20px; height: 20px; } }
 .bs-st .bs-ic { width: 22px; height: 22px; vertical-align: -6px; margin-right: 2px; } .bs-onde .bs-ic { width: 22px; height: 22px; vertical-align: -6px; } .bd2-x { font-style: normal; color: #f2c86a; font-size: .85em; }
+/* Bestiário sem emoji (05/12): ícones pintados, cartinha e "?" desenhado */
+.bs-tic { width: 26px; height: 26px; border-radius: 6px; vertical-align: -6px; margin-right: 2px; }
+.bs-chips .bs-ic { width: 20px; height: 20px; vertical-align: -5px; } .bs-abas .bs-ic { width: 22px; height: 22px; vertical-align: -6px; }
+.bs-chips .ico-carta { width: 16px; height: 22px; vertical-align: -6px; display: inline-block; }
+.bs-q { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; font: 800 22px 'Cinzel', Georgia, serif; color: #8a7aa8; background: rgba(0,0,0,.35); border: 1px dashed rgba(255,255,255,.2); }
+.bs-palco.desconhecido .bs-q { width: 110px; height: 110px; font-size: 70px; border-radius: 20px; }
+#bestwin .lr-b img { width: 34px; height: 34px; object-fit: contain; image-rendering: auto; }
+#bestwin .lr-b .bs-q { width: 34px; height: 34px; font-size: 20px; }
+.bs-pi, .lr small .ico-eq, .lr small .ico-carta { width: 18px !important; height: 18px !important; vertical-align: -4px; display: inline-block; }
+.bl-t small .bs-ic { width: 14px; height: 14px; vertical-align: -3px; }
+#bestwin .bl .bl-t img.bs-ic { width: 14px; height: 14px; vertical-align: -3px; border-radius: 3px; }
+#bestwin .bs-tag img.bs-ic { width: 18px; height: 18px; vertical-align: -4px; }
+img.bs-cartinha { object-fit: contain; background: linear-gradient(160deg, #3a2a52, #1a1226); box-shadow: 0 0 0 1.5px #f2c86a !important; border-radius: 3px; width: 16px !important; height: 21px !important; vertical-align: -5px; }

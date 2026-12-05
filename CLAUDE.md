@@ -19,3 +19,10 @@ também em português.
 - Novidade importante para os jogadores entra na lista `NOVIDADES` de
   `3d/avisos.js`, com um id novo. O aviso de uso de internet fica sempre
   no topo.
+
+## Ícones (regra do Rone, 05/12)
+
+**Antes de publicar qualquer coisa, revisar os ícones** na foto do teste
+(Mac e celular): nada de emoji grande em página, ícone gigante, cortado ou
+quebrado. Usar os ícones pintados de `3d/arte/ui/` (e os de item via
+`Icones.html`); o que não existir pintado vai para a próxima folha do Gemini.
