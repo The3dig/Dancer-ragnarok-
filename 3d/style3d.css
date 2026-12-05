@@ -1707,3 +1707,10 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 #bestwin .bl .bl-t img.bs-ic { width: 14px; height: 14px; vertical-align: -3px; border-radius: 3px; }
 #bestwin .bs-tag img.bs-ic { width: 18px; height: 18px; vertical-align: -4px; }
 img.bs-cartinha { object-fit: contain; background: linear-gradient(160deg, #3a2a52, #1a1226); box-shadow: 0 0 0 1.5px #f2c86a !important; border-radius: 3px; width: 16px !important; height: 21px !important; vertical-align: -5px; }
+/* Habilidades (05/12): Confirmar/Desfazer na mesma linha dos pontos, sem empurrar a janela */
+#skillwin .spts { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; height: 44px; box-sizing: border-box; overflow: hidden; white-space: nowrap; }
+#skillwin .spts small { overflow: hidden; text-overflow: ellipsis; }
+#skillwin .spts.sk-conf { margin: 0; border-radius: 0; border-width: 0 0 1px; background: rgba(138,255,176,.1); }
+#skillwin .spts.sk-conf small { flex: 1; min-width: 120px; }
+#skillwin .spts.sk-conf button { padding: 0 12px; height: 30px; flex: 0 0 auto; }
+.st-ok { color: #7ae09a; font-weight: 800; }
