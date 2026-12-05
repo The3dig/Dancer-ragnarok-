@@ -58,7 +58,8 @@ const Festas = (() => {
       const a = rnd(tent * 2) * Math.PI * 2, r = 5 + rnd(tent * 2 + 1) * f.R, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r;
       if (blocked(x, z, 0.7) || (typeof isWater === 'function' && isWater(x, z)) || objs.some(o => Math.hypot(o.x - x, o.z - z) < 4)) continue;
       const g = OBJ[f.obj](); g.position.set(x, groundY(x, z), z); g.rotation.y = rnd(tent + 99) * 6.28; g.scale.setScalar(1.25);
-      g.traverse(m => { if (m.isMesh) m.castShadow = true; }); scene.add(g);
+      if (typeof fundir === "function") fundir(g);   /* 05/12: cada presente era 5 peças soltas; juntas pesam menos no celular */
+      g.traverse(m => { if (m.isMesh) m.castShadow = !TOUCH; }); scene.add(g);
       const anel = new THREE.Mesh(geoAnel, matAnel); anel.rotation.x = -Math.PI / 2; anel.position.set(x, groundY(x, z) + 0.05, z); scene.add(anel); g.userData.anel = anel;   // brilho no chão para achar de longe
       objs.push({ i, x, z, g, y0: g.position.y }); i++;
     }

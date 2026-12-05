@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 05/12
 
+- **Jogo mais leve no celular**: Solmira e os campos pesam bem menos: os postes viraram uma peça só, quem está longe não é desenhado e o que some na névoa deixa de pesar. A Torre ganhou teto de pedra no lugar da madeira.
 - **Entradas das masmorras maiores**: No Limiar, os portais do Templo, da Cripta e da Arena ficaram 50% maiores, com coluna de luz. A entrada das Catacumbas virou um monumento gigante com uma caveira coroada no lugar da faixa. Chegando perto, um aviso mostra o nome e o nível.
 - **Portais novos entre os mapas**: Os portais ficaram maiores, com a cor da região de destino, placa com o nome e o nível, braseiros e uma coluna de luz que se vê de longe. Ao chegar perto aparece um aviso dizendo para onde vai. O da Praia saiu da encosta da Cratera e ganhou uma praça.
 - **Loja com ícones pintados**: As abas e os cartões da Loja do Reino trocaram os emojis pelos ícones pintados do jogo.

@@ -60,7 +60,7 @@ document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const SKY_GREEN = new THREE.Color(0xa8b6bf), SKY_DESERT = new THREE.Color(0xd9c4a2);
 const SKY_TOP_G = new THREE.Color(0x4b6684), SKY_TOP_D = new THREE.Color(0x7690ac);
-scene.fog = new THREE.Fog(SKY_GREEN.clone(), 38, 165);
+scene.fog = new THREE.Fog(SKY_GREEN.clone(), TOUCH ? 32 : 38, TOUCH ? 125 : 165);   /* celular: névoa mais perto, menos coisa desenhada (05/12) */
 // céu em gradiente com sol
 const skyMat = new THREE.ShaderMaterial({
   uniforms: { top: { value: SKY_TOP_G.clone() }, horizon: { value: SKY_GREEN.clone() }, sunDir: { value: new THREE.Vector3(0.5, 0.75, 0.3).normalize() }, night: { value: 0 } },
@@ -139,6 +139,26 @@ const MODO_LEVE = (() => { try { return localStorage.getItem('modoLeve') === '1'
 const QUAL = { level: MODO_LEVE ? 0 : TOUCH ? 1 : 2, acc: 0, frames: 0, slow: 0, leveFeito: false };
 let drawN = 0;
 const draw = () => { if (TOUCH && (drawN++ % 2 === 0)) renderer.shadowMap.needsUpdate = true; return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
+/* 05/12 (Solmira travando no celular): o que está inteiro além do fim da névoa não aparece, mas era desenhado (uns 300 objetos).
+   A cada meio segundo esses objetos são escondidos; céu, horizonte e brilhos sem névoa (fog: false) ficam como estão. */
+const _ncS = new THREE.Sphere();
+function nevoaCull() {
+  if (!scene.fog || !running) return;
+  const lim = scene.fog.far + 6, cp = camera.position;
+  scene.traverse(o => {
+    if (!(o.isMesh || o.isSprite || o.isPoints) || o.isInstancedMesh || o === sky || !o.geometry) return;
+    const ud = o.userData;
+    if (ud._nc === undefined) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ud._nc = ms.every(m => m && m.fog !== false); }
+    if (!ud._nc) return;
+    if (!o.visible && !ud._nh) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+    _ncS.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+    const longe = _ncS.center.distanceTo(cp) - _ncS.radius > lim;
+    if (longe && o.visible) { o.visible = false; ud._nh = true; }
+    else if (!longe && ud._nh) { o.visible = true; ud._nh = false; }
+  });
+}
+setInterval(nevoaCull, 500);
 function applyQuality() {
   const lv = QUAL.level;
   FOLIAGE.forEach(im => im.castShadow = lv >= 2);

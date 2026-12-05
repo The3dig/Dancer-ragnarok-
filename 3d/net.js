@@ -187,7 +187,8 @@ const Net = (() => {
       const near = Math.hypot(r.x - P.x, r.z - P.z) < 45;
       // o Sítio e a casa são só seus: ninguém aparece lá, e você não vê quem está no Sítio dele
       const priv = typeof zoneOf === 'function' && (['sitio', 'casa'].includes(zoneOf(P.x, P.z)) || ['sitio', 'casa'].includes(zoneOf(r.x, r.z)) || ((zoneOf(P.x, P.z) === 'castelo' || zoneOf(r.x, r.z) === 'castelo') && !(typeof Guilda !== 'undefined' && Guilda.aliado(s))));   // no castelo, só a sua guilda
-      r.g.visible = !priv; if (priv) { r.lab.style.display = 'none'; continue; }
+      const longe = Math.hypot(r.x - P.x, r.z - P.z) > (TOUCH ? 60 : 120);   /* 05/12: quem está longe não é desenhado (Solmira cheia travava o celular) */
+      r.g.visible = !priv && !longe; if (priv || longe) { r.lab.style.display = 'none'; continue; }
       r.lab.style.display = sp.vis && near ? 'block' : 'none';
       r.lab.style.transform = `translate(${sp.x | 0}px,${sp.y | 0}px) translate(-50%,-100%)`;
       const pvc = typeof PvP !== 'undefined' && (s.fl === 'r' || s.fl === 'p') ? PvP.color(s.fl, (s.pk || 0) - Date.now()) : null;

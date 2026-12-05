@@ -139,7 +139,7 @@ const Bots = (() => {
         r.L.inst.play(anim, { once, speed: anim === 'Run' ? 1 : 1.5 }); r.L.inst.update(dt); updateFollow(r.L);
       }
       const sp = toScreen(r.x, r.g.position.y + 2.15, r.z), near = Math.hypot(r.x - P.x, r.z - P.z) < 45;
-      r.g.visible = !privado(r.x, r.z);
+      r.g.visible = !privado(r.x, r.z) && Math.hypot(r.x - P.x, r.z - P.z) < (TOUCH ? 60 : 120);   /* longe: não desenha (05/12) */
       r.lab.style.display = sp.vis && near && r.g.visible ? 'block' : 'none';
       r.lab.style.transform = `translate(${sp.x | 0}px,${sp.y | 0}px) translate(-50%,-100%)`;
       const html = `<span>${b.g ? `<em class="gtag">[${b.g.t}]</em> ` : ''}${esc(b.nome)}</span> <span class="lv">Nv ${nivel(b)}</span><small>${esc(className(b.cls, b.gender))}</small><i><b style="width:${r.alvo ? 70 + (hash(b.i, t >> 13) % 31) : 100}%"></b></i>`;

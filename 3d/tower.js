@@ -275,7 +275,7 @@ const Tower = (() => {
     const d = THEMES[t], C3 = (a, k = 1) => new THREE.Color(a[0] * k, a[1] * k, a[2] * k);
     return (TH[t] = { ...d,
       floorM: PM('torre_piso.jpg', [9, 9], C3(d.wall, 0.95)), wallM: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.95)), wallM2: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.82)),
-      colM: PM('torre_parede.jpg', [1, 3], C3(d.wall, 1.0)), trimM: PM('pedra.jpg', [3, 0.3], C3(d.wall, 0.7)), stepM: PM('torre_piso.jpg', [1, 1], C3(d.wall, 0.85)), sideStepM: PM('torre_parede.jpg', [1, 1], C3(d.wall, 0.72)), tetoM: PM('madeira.jpg', [10, 10], 0x8a6a50, { emissive: 0x9a7458, emissiveMap: photo('madeira.jpg', [10, 10]) }), vigaM: PM('madeira.jpg', [1, 4], 0x5a3e2a, { emissive: 0x6a4a34, emissiveMap: photo('madeira.jpg', [1, 4]) }), corrM: PM('torre_parede.jpg', [5, 4], C3(d.wall, 0.8)),
+      colM: PM('torre_parede.jpg', [1, 3], C3(d.wall, 1.0)), trimM: PM('pedra.jpg', [3, 0.3], C3(d.wall, 0.7)), stepM: PM('torre_piso.jpg', [1, 1], C3(d.wall, 0.85)), sideStepM: PM('torre_parede.jpg', [1, 1], C3(d.wall, 0.72)), tetoM: PM('torre_parede.jpg', [9, 9], C3(d.wall, 0.85), { emissive: C3(d.wall, 0.45), emissiveMap: photo('torre_parede.jpg', [9, 9]) }),   /* laje de pedra (era madeira; Rone 05/12: "não tem sentido ser de madeira") */ vigaM: PM('madeira.jpg', [1, 4], 0x5a3e2a, { emissive: 0x6a4a34, emissiveMap: photo('madeira.jpg', [1, 4]) }), corrM: PM('torre_parede.jpg', [5, 4], C3(d.wall, 0.8)),
       sideM: PM('pedra.jpg', [8, 0.4], 0x4a4458), topM: PM('torre_piso.jpg', [11, 11], 0x8a7a80),
       winM: new THREE.MeshBasicMaterial({ map: arteT('vitral_vidro'), toneMapped: false, color: t === 1 || t === 3 ? 0xffd0a0 : t === 2 ? 0xa0d0ff : t === 4 ? 0xb0ff90 : t === 5 ? 0xd090ff : 0xffffff }),
       banM: new THREE.MeshLambertMaterial({ map: arteT('estandarte'), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, emissive: 0x200808 }),
@@ -419,12 +419,10 @@ const Tower = (() => {
       }
     }
     inst(CAIXA, T.wallM, paredes[0], g); inst(CAIXA, T.wallM2, paredes[1], g);
-    // teto de madeira com vigas (antes dava para ver o céu de dentro da Torre; o topo continua aberto, é onde dorme o Kravenox)
+    // teto: laje reta de pedra, do mesmo material das paredes, com cornija na borda (antes era madeira com vigas; o topo continua aberto, é onde dorme o Kravenox)
     if (!top) {
       const tt = new THREE.Mesh(TETO, T.tetoM); tt.scale.setScalar(R + 0.7); tt.position.y = hT; g.add(tt);
-      const vg = []; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; vg.push({ x: Math.sin(a) * R / 2, y: hT - 0.3, z: Math.cos(a) * R / 2, ry: a, sx: 0.6, sy: 0.6, sz: R }); }
-      for (const rr of [R * 0.35, R * 0.7]) for (let k = 0; k < 24; k++) { const a = (k + 0.5) / 24 * TAU; vg.push({ x: Math.sin(a) * rr, y: hT - 0.25, z: Math.cos(a) * rr, ry: a + Math.PI / 2, sx: TAU * rr / 24 + 0.3, sy: 0.45, sz: 0.45 }); }
-      inst(CAIXA, T.vigaM, vg, g, false);
+      const corn = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.7, R + 0.2, 0.7, 64, 1, true), T.cornM || (T.cornM = Object.assign(T.trimM.clone(), { side: THREE.DoubleSide }))); corn.position.y = hT - 0.35; g.add(corn);
     }
     inst(new THREE.CylinderGeometry(0.55, 0.65, 1, 10), T.colM, cols, g); inst(CAIXA, T.trimM, capit, g, false);
     if (top) for (let k = 0; k < 8; k++) {

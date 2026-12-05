@@ -242,8 +242,8 @@ const Solmira = (() => {
   function arvoreCanteiro(x, z) { const y = gy(x, z);
     addC(new THREE.BoxGeometry(1.3, 0.4, 1.3), pedraE, x, y + 0.2, z, 0, false);
     arvore3D(x, y + 0.35, z, 0.95 + (Math.abs(Math.round(x * 3 + z * 7)) % 3) * 0.08); addOb(x, z, 0.8); }   /* árvore igual às do mapa (as pintadas pareciam artificiais, Rone 04/12) */
-  function lampiao(x, z, lado) { const y = gy(x, z);
-    const g = new THREE.Group(); g.position.set(x, y, z); cid.add(g); lampiao3D(g); addOb(x, z, 0.3); }   /* poste 3D (o desenho em pé parecia "jogado ali", Rone 04/12) */
+  const lampXYZ = [];   /* 05/12: os postes eram 12 peças cada (centenas de desenhos por quadro, Solmira travava no celular); agora são instâncias, ver montarPostes() */
+  function lampiao(x, z, lado) { const y = gy(x, z); lampXYZ.push([x, y, z]); addOb(x, z, 0.3); }   /* poste 3D (o desenho em pé parecia "jogado ali", Rone 04/12) */
   const ferroL = new THREE.MeshLambertMaterial({ color: 0x2a2624 }), vidroL = new THREE.MeshBasicMaterial({ color: 0xffd890 }), pedraL = new THREE.MeshLambertMaterial({ color: 0x8a8070, flatShading: true });
   const brilhoL = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,220,150,0.9)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.6 }); })();
   function lampiao3D(g) {
@@ -255,7 +255,15 @@ const Solmira = (() => {
     const tp = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.2, 6), ferroL); tp.position.y = 0.29; cx.add(tp);
     const fd = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.05, 6), ferroL); fd.position.y = -0.21; cx.add(fd);
     for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, gr = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.4, 0.025), ferroL); gr.position.set(Math.cos(a) * 0.155, 0, Math.sin(a) * 0.155); cx.add(gr); }
-    const gl = new THREE.Sprite(brilhoL); gl.scale.setScalar(1.6); cx.add(gl);
+  }
+  function montarPostes() {
+    const n = lampXYZ.length; if (!n) return;
+    const proto = new THREE.Group(); lampiao3D(proto); fundir(proto); const mt = new THREE.Matrix4();
+    proto.traverse(m => { if (!m.isMesh) return; const im = new THREE.InstancedMesh(m.geometry, m.material, n); im.castShadow = m.castShadow && !TOUCH; im.receiveShadow = true;
+      lampXYZ.forEach(([x, y, z], i) => im.setMatrixAt(i, mt.makeTranslation(x, y, z))); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; scene.add(im); });
+    const pos = new Float32Array(n * 3); lampXYZ.forEach(([x, y, z], i) => pos.set([x, y + 3.0, z + 0.55], i * 3));
+    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    scene.add(new THREE.Points(pg, new THREE.PointsMaterial({ map: brilhoL.map, size: 1.6, transparent: true, depthWrite: false, toneMapped: false })));
   }
   lampPos.forEach(([x, z]) => lampiao(x, z, 1));
   for (const s of [-1, 1]) {
@@ -263,6 +271,7 @@ const Solmira = (() => {
     for (let z = 22; z <= 56; z += 8) { lampiao(VIL.x - 5, s * z, 1); lampiao(VIL.x + 5, s * z, -1); }
     for (let z = 26; z <= 54; z += 14) { arvoreCanteiro(VIL.x - 6.6, s * z); arvoreCanteiro(VIL.x + 6.6, s * z); }
   }
+  montarPostes();
   chaoPedra(VIL.x - 15, VIL.x + 15, -64, -57);          // praça do castelo
   chaoPedra(VIL.x - 13, VIL.x + 13, 56, 62);            // adro da catedral
 
