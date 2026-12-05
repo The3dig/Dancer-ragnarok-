@@ -102,17 +102,33 @@ const Modelos3D = (() => {
     addS(inner, GEO.sph, pele, 0, .35, .85, .2, .18, .25); for (const sx of [-1, 1]) { addS(inner, GEO.sph, B(0x111111), sx * .1, .42, 1.0, .04, .04, .04); const n = addS(inner, GEO.sph, pele, sx * .6, .18, .35, .3, .06, .14); n.rotation.y = sx * .5; const t = addS(inner, GEO.sph, pele, sx * .45, .18, -.5, .2, .06, .12); t.rotation.y = -sx * .5; }
     return { g, inner };
   }
-  // ---------------- Vale dos Mortos: a mão pálida que sai da terra (com um montinho de terra em volta)
+  // Mão Pálida: antebraço magro saindo de terra revirada, dedos em garra (livro I, cap. 8)
   function makeMao(o) {
     const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner);
-    const pele = M(o.c1, { roughness: .7 }), terra = M(0x3a3430, { roughness: 1 });
-    addS(inner, GEO.sph, terra, 0, .05, 0, .6, .15, .6);
-    const braco = addS(inner, GEO.cyl, pele, 0, .5, 0, .12, .9, .12); braco.rotation.z = .1;
-    addS(inner, GEO.sph, pele, .05, 1.0, 0, .2, .24, .09);
-    for (let k = 0; k < 4; k++) { const d = addS(inner, GEO.cyl, pele, -.12 + k * .08 + .05, 1.32 - Math.abs(k - 1.5) * .05, 0, .03, .3, .03); d.rotation.z = (k - 1.5) * .12; }
-    const pol = addS(inner, GEO.cyl, pele, .22, 1.06, .02, .03, .2, .03); pol.rotation.z = -.9;
+    const pele = M(o.c1, { roughness: .8 }), unha = M(0x2a2420, { roughness: .5 }), terra = M(0x2e2620, { roughness: 1 });
+    addS(inner, GEO.sph, terra, 0, 0, 0, .4, .1, .36);
+    for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2 + (k % 2) * .3, rr = .2 + (k % 3) * .08; addS(inner, GEO.sph, terra, Math.cos(a) * rr, .04, Math.sin(a) * rr, .07 + (k % 3) * .03, .06 + (k % 2) * .03, .06 + (k % 3) * .02); }
+    const arm = new THREE.Group(); arm.rotation.z = .12; arm.rotation.x = -.1; inner.add(arm);
+    add(arm, new THREE.CylinderGeometry(.075, .1, .8, 8), pele, 0, .4, 0);
+    addS(arm, GEO.sph, pele, 0, .82, 0, .085, .06, .07);
+    addS(arm, GEO.sph, pele, 0, .95, 0, .13, .13, .06);
+    for (let k = 0; k < 4; k++) { const len = k === 1 || k === 2 ? .17 : .14, d1 = new THREE.Group(); d1.position.set(-.105 + k * .07, 1.07, 0); d1.rotation.z = (k - 1.5) * .1; d1.rotation.x = .6; arm.add(d1);
+      add(d1, new THREE.CylinderGeometry(.022, .026, len, 6), pele, 0, len / 2, 0); addS(d1, GEO.sph, pele, 0, len, 0, .026, .026, .026);
+      const d2 = new THREE.Group(); d2.position.y = len; d2.rotation.x = 1.0; d1.add(d2);
+      add(d2, new THREE.CylinderGeometry(.016, .022, len * .8, 6), pele, 0, len * .4, 0); addS(d2, GEO.cone, unha, 0, len * .85, .005, .016, .06, .012); }
+    const po = new THREE.Group(); po.position.set(.13, .92, .02); po.rotation.z = -.8; po.rotation.x = .3; arm.add(po);
+    add(po, new THREE.CylinderGeometry(.022, .03, .14, 6), pele, 0, .07, 0); addS(po, GEO.cone, unha, 0, .16, 0, .018, .05, .014);
     return { g, inner };
   }
+  // Sussurro da Névoa: manto de névoa que afina num rabo de fumaça, braços estendidos e olhos frios
+  function makeSussurro(o) { const r = novo(), nv = M(o.c1, { transparent: true, opacity: .6, roughness: 1, side: THREE.DoubleSide, emissive: o.c1, emissiveIntensity: .25 });
+    add(r.inner, new THREE.LatheGeometry([[.02, 0], [.06, .15], [.12, .35], [.2, .6], [.27, .85], [.3, 1.05], [.26, 1.2], [0, 1.24]].map(([a, b]) => new THREE.Vector2(a, b)), 14), nv, 0, .2, 0);
+    addS(r.inner, GEO.sph, nv, 0, 1.5, -.02, .24, .27, .24); addS(r.inner, GEO.sph, B(0x0a0c14), 0, 1.47, .1, .16, .19, .14);
+    for (const s of [-1, 1]) addS(r.inner, GEO.sph, B(o.eye), s * .06, 1.5, .23, .03, .022, .02);
+    for (const s of [-1, 1]) { const b = add(r.inner, new THREE.ConeGeometry(.08, .7, 8, 1, true), nv, s * .26, 1.05, .22); b.rotation.x = -1.15; b.rotation.z = s * .2;
+      for (let d = 0; d < 3; d++) { const dd = addS(r.inner, GEO.cone, nv, s * .3 + (d - 1) * .03, .92, .56, .012, .12, .012); dd.rotation.x = 1.6; } }
+    for (let k = 0; k < 4; k++) addS(r.inner, GEO.sph, nv, Math.sin(k * 1.7) * .12, .35 + k * .22, -.2 - k * .04, .1 - k * .015, .14, .1 - k * .015);
+    return r; }
   // ================= formas novas (pedido do Rone: "tem muito bicho igual que deveria ter formas diferentes").
   // Antes 11 bichos eram o mesmo fantasma de capuz trocando só a cor. Cada um ganhou silhueta própria. Criadas para o jogo.
   const novo = () => { const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); return { g, inner }; };
@@ -174,19 +190,25 @@ const Modelos3D = (() => {
     for (let k = 0; k < 7; k++) { const a = k * 2.1; addS(r.inner, GEO.sph, nv, Math.cos(a) * .3, .55 + (k % 3) * .15, Math.sin(a) * .25, .32, .26, .3); }
     for (let k = 0; k < 9; k++) { const a = -0.9 + k * .22; addS(r.inner, GEO.sph, B(o.eye), Math.sin(a) * .48, .5 + (k % 3) * .17, Math.cos(a) * .4, .035, .035, .02); }
     return r; }
-  // Dama sem Olhos: vestido longo, véu e um rosto liso, sem olhos
-  function makeDama(o) { const r = novo(), vest = M(o.c1, { side: THREE.DoubleSide, roughness: .7 }), pele = M(0xe8e4dc, { roughness: .4 }), veu = M(0xf8f6f0, { transparent: true, opacity: .5, side: THREE.DoubleSide });
-    add(r.inner, new THREE.ConeGeometry(.55, 1.2, 16, 1, true), vest, 0, .6, 0); addS(r.inner, GEO.cyl, vest, 0, 1.35, 0, .16, .35, .13);
-    addS(r.inner, GEO.sph, pele, 0, 1.68, 0, .15, .19, .15);
-    add(r.inner, new THREE.ConeGeometry(.28, .9, 14, 1, true), veu, 0, 1.45, -.02);
-    for (const s of [-1, 1]) { const b = addS(r.inner, GEO.cyl, vest, s * .22, 1.15, .05, .04, .6, .04); b.rotation.z = s * .25; addS(r.inner, GEO.sph, pele, s * .3, .85, .08, .05, .06, .05); }
-    addS(r.inner, GEO.box, B(0x050505), 0, 1.66, .14, .12, .015, .01);   // só a marca onde seriam os olhos
+  // Dama sem Olhos: vestido branco, cabelo longo e preto escondendo o rosto, que não tem olhos (livro I, cap. 8)
+  function makeDama(o) { const r = novo(), vest = M(0xe4e6ee, { side: THREE.DoubleSide, roughness: .8, transparent: true, opacity: .92, emissive: 0x9a9ca8, emissiveIntensity: .7 }), pele = M(0xd8dad6, { roughness: .5, emissive: 0x6a6c70, emissiveIntensity: .6 }), cab = M(0x0a080c, { roughness: .9, side: THREE.DoubleSide });
+    add(r.inner, new THREE.LatheGeometry([[.6, 0], [.5, .2], [.38, .6], [.24, 1.0], [.17, 1.3], [.15, 1.42], [0, 1.46]].map(([a, b]) => new THREE.Vector2(a, b)), 18), vest, 0, 0, 0);
+    addS(r.inner, GEO.sph, vest, 0, 1.4, 0, .2, .08, .13);
+    addS(r.inner, GEO.cyl, pele, 0, 1.5, 0, .05, .14, .05); addS(r.inner, GEO.sph, pele, 0, 1.7, .01, .13, .16, .14);
+    addS(r.inner, GEO.sph, cab, 0, 1.73, -.02, .145, .17, .145);
+    add(r.inner, new THREE.CylinderGeometry(.14, .2, .95, 12, 1, true, Math.PI * .4, Math.PI * 1.2), cab, 0, 1.28, -.01);
+    for (const s of [-1, 1]) { const f = addS(r.inner, GEO.cyl, cab, s * .075, 1.5, .1, .04, .5, .02); f.rotation.z = s * .06; }
+    for (const s of [-1, 1]) { const b = addS(r.inner, GEO.cyl, vest, s * .2, 1.12, .02, .045, .5, .045); b.rotation.z = s * .18; addS(r.inner, GEO.sph, pele, s * .26, .84, .04, .045, .07, .04); }
     return r; }
-  // Sombra do Vale: um vulto alto e magro, de braços compridos até o chão
-  function makeAlto(o) { const r = novo(), sb = M(o.c1, { roughness: 1 });
-    for (const s of [-1, 1]) { addS(r.inner, GEO.cyl, sb, s * .1, .5, 0, .035, 1.0, .035); const b = addS(r.inner, GEO.cyl, sb, s * .24, 1.05, .05, .03, 1.1, .03); b.rotation.z = s * .18; for (let d = 0; d < 3; d++) { const dd = addS(r.inner, GEO.cone, sb, s * .34 + (d - 1) * .03, .45, .08, .015, .14, .015); dd.rotation.x = Math.PI; } }
-    addS(r.inner, GEO.cone, sb, 0, 1.4, 0, .17, .9, .12); addS(r.inner, GEO.sph, sb, 0, 1.92, 0, .13, .16, .13);
-    for (const s of [-1, 1]) addS(r.inner, GEO.sph, B(o.eye), s * .05, 1.94, .11, .025, .03, .02);
+  // Sombra do Vale: vulto alto de manto esfarrapado, capuz caído para a frente e braços até os joelhos
+  function makeAlto(o) { const r = novo(), sb = M(o.c1, { roughness: 1, side: THREE.DoubleSide });
+    add(r.inner, new THREE.LatheGeometry([[.34, 0], [.3, .4], [.22, 1.0], [.2, 1.45], [.12, 1.7], [0, 1.75]].map(([a, b]) => new THREE.Vector2(a, b)), 12), sb, 0, 0, 0);
+    for (let k = 0; k < 11; k++) { const a = k / 11 * Math.PI * 2, c = addS(r.inner, GEO.cone, sb, Math.cos(a) * .31, .05, Math.sin(a) * .31, .06, .3 + (k % 3) * .08, .05); c.rotation.x = Math.PI; }
+    const cap = addS(r.inner, GEO.cone, sb, 0, 1.95, .1, .17, .42, .17); cap.rotation.x = .5;
+    addS(r.inner, GEO.sph, sb, 0, 1.82, .1, .15, .17, .15); addS(r.inner, GEO.sph, B(0x000000), 0, 1.8, .2, .1, .12, .06);
+    for (const s of [-1, 1]) addS(r.inner, GEO.sph, B(o.eye), s * .045, 1.82, .25, .022, .028, .015);
+    for (const s of [-1, 1]) { const b = add(r.inner, new THREE.CylinderGeometry(.035, .06, 1.15, 6), sb, s * .27, 1.05, .08); b.rotation.z = s * .14; b.rotation.x = -.15;
+      for (let d = 0; d < 3; d++) { const dd = addS(r.inner, GEO.cone, sb, s * .35 + (d - 1) * .03, .42, .17, .015, .2, .015); dd.rotation.x = Math.PI - .3; } }
     return r; }
   // Serpente das Ondas: serpente do mar com barbatanas e escamas brilhando
   function makeSerpMar(o) { const r = novo(), pele = M(o.c1, { roughness: .35, metalness: .3 }), barb = M(o.c2, { side: THREE.DoubleSide, transparent: true, opacity: .8 }), pts = [];
@@ -279,10 +301,10 @@ const Modelos3D = (() => {
       return { g, inner };
     },
     // Vale dos Mortos e Ponte dos Mortos
-    maoPalida: () => makeMao({ c1: 0xd8d4cc }),
-    sussurro: () => makeNevoa({ c1: 0xa8b0bc, eye: 0x9ad8ff }),
+    maoPalida: () => makeMao({ c1: 0xb4b8ae }),
+    sussurro: () => makeSussurro({ c1: 0xb8c4d4, eye: 0x9ad8ff }),
     damaSemOlhos: () => makeDama({ c1: 0x3a3440 }),
-    sombraVale: () => makeAlto({ c1: 0x14101a, eye: 0xff3030 }),
+    sombraVale: () => makeAlto({ c1: 0x1e1824, eye: 0xff3030 }),
     guardaOssos: () => makeEsqueleto({ c1: 0xe0d6be, eye: 0x9affd8 }),
     // 💀 Catacumbas do Ossário (catacumbas.js, criadas para o jogo, não estão no livro)
     cataOssudo: () => makeEsqueleto({ c1: 0xcfc2a2, eye: 0xff4a30 }),

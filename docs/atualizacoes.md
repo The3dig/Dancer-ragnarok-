@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 05/12
 
+- **Vale dos Mortos renovado**: A névoa agora é um véu baixo que anda pelo vale (antes parecia água), o abismo ficou escuro de verdade e a caveira da ponte deu lugar a um arco de costelas gigantes. Saíram as estacas e as pedrinhas dos túmulos; no lugar, flores de túmulo. A Vigília ganhou uma paliçada de verdade. E os bichos foram refeitos: a Mão Pálida arranha a terra, o Sussurro é um véu de névoa, a Dama sem Olhos usa o vestido branco do livro e a Sombra do Vale ganhou manto e capuz.
 - **Habilidades sem pulo**: Ao colocar um ponto, o Confirmar e o Desfazer aparecem na mesma linha e a janela não desce mais.
 - **📖 Bestiário sem emoji**: O **Livro das Regiões** agora mostra o desenho de cada bicho (antes aparecia o material que ele solta), e os prêmios aparecem com o ícone pintado do item. No Bestiário inteiro os emojis viraram ícones pintados: topo, abas, chefes, XP, coroas, nível de caça e a cartinha do bicho.
 - **📖 Bestiário: caça muito mais longa**: O **nível de caça** ficou bem mais difícil, como no Rag: o nível 10 (que dá a carta do bicho) agora pede **100 mil abatidos** (antes eram 2 mil). Os níveis são 100, 500, 1.500, 4 mil, 8 mil, 15 mil, 25 mil, 40 mil, 65 mil e 100 mil. Nos chefes vai até 300. Quem já ganhou a carta continua com ela. A ficha também ganhou ícones pintados, os botões Ir caçar e Ver a região ficaram do mesmo tamanho, e item repetido nos drops aparece numa linha só (×3).

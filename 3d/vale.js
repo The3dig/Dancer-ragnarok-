@@ -63,7 +63,7 @@ const Vale = (() => {
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), y = h(x, z); pos.setY(i, y); const m = mix(x, z, y); col.set(m.t, i * 3); wts.set(m.w, i * 4); }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aW', new THREE.BufferAttribute(wts, 4)); geo.computeVertexNormals();
     const t = new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })); t.receiveShadow = true; G.add(t);
-    const fundo = new THREE.Mesh(new THREE.PlaneGeometry(400, 120).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x050307 })); fundo.position.set(B.x0 + B.w / 2, -30, B.z0 - 10); G.add(fundo);   // o fundo do abismo
+    const fundo = new THREE.Mesh(new THREE.PlaneGeometry(400, 120).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x020104, fog: false })); fundo.position.set(B.x0 + B.w / 2, -30, B.z0 - 10); G.add(fundo);   // o fundo do abismo
   })();
 
   // ---------------------------------------------------------------- túmulos: milhares de montinhos, alguns com estaca de madeira
@@ -80,28 +80,32 @@ const Vale = (() => {
       for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), n = Math.sin(x * 3.1 + sd) * Math.cos(z * 2.7 + sd * 2) * 0.5 + Math.sin((x + z) * 5.3 + sd * 3) * 0.25, k = 1 + n * 0.22 * Math.min(1, y * 3 + 0.2);
         p.setXYZ(i, x * k, y * (0.75 + n * 0.25), z * k); }
       g.scale(0.9, 0.6, 1.6); g.computeVertexNormals(); return g; };
-    const tons = [0x9a8672, 0x86745f, 0xa89580, 0x7a6a58].map(c => new THREE.Color(c)), monteM = PM('terra.jpg', [1, 1], 0xffffff);
+    const tons = [0xd0b89c, 0xbca486, 0xdcc6aa, 0xae9878].map(c => new THREE.Color(c)), monteM = PM('terra.jpg', [1, 1], 0xffffff);
     [0, 1, 2].forEach(v => { const sub = L.filter((_, i) => i % 3 === v); if (!sub.length) return; const im = new THREE.InstancedMesh(forma(v * 1.7 + 0.3), monteM, sub.length); im.frustumCulled = false; im.receiveShadow = true; im.castShadow = !TOUCH;
       sub.forEach((o, i) => { const q = new THREE.Object3D(); q.position.set(o.x, h(o.x, o.z) - 0.08, o.z); q.rotation.set(rand(-0.08, 0.08), o.r, rand(-0.08, 0.08)); q.scale.set(o.s * rand(0.85, 1.15), o.s * rand(0.7, 1.25), o.s * rand(0.85, 1.15)); q.updateMatrix(); im.setMatrixAt(i, q.matrix); im.setColorAt(i, tons[(i * 7 + v) % tons.length]); });
       G.add(im); });
-    { const pg = new THREE.IcosahedronGeometry(0.22, 0), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setXYZ(i, pp.getX(i) * rand(0.8, 1.3), pp.getY(i) * rand(0.5, 0.9), pp.getZ(i) * rand(0.8, 1.3)); pg.computeVertexNormals();
+    { const pg = new THREE.IcosahedronGeometry(0.16, 1), pp = pg.attributes.position; for (let i = 0; i < pp.count; i++) pp.setXYZ(i, pp.getX(i) * rand(0.8, 1.3), pp.getY(i) * rand(0.5, 0.9), pp.getZ(i) * rand(0.8, 1.3)); pg.computeVertexNormals();
       const pedras = []; L.forEach((o, i) => { if (i % 2) return; for (let k = 0; k < 3; k++) { const a = rand(0, Math.PI * 2), r = rand(1.4, 2.4); pedras.push([o.x + Math.sin(a) * r, o.z + Math.cos(a) * r]); } });
-      const ipm = new THREE.InstancedMesh(pg, new THREE.MeshLambertMaterial({ color: 0x6a6670, flatShading: true }), pedras.length); ipm.frustumCulled = false;
-      pedras.forEach(([x, z], i) => { const q = new THREE.Object3D(); q.position.set(x, h(x, z) + 0.02, z); q.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); q.scale.setScalar(rand(0.6, 1.6)); q.updateMatrix(); ipm.setMatrixAt(i, q.matrix); }); G.add(ipm); }
-    const estacas = L.filter((_, i) => i % 5 === 0), est = new THREE.CylinderGeometry(0.05, 0.07, 1.1, 5); est.translate(0, 0.5, 0);
-    const im2 = new THREE.InstancedMesh(est, madeira, estacas.length); im2.frustumCulled = false;
-    estacas.forEach((o, i) => im2.setMatrixAt(i, M4(o.x + Math.sin(o.r) * 1.2, h(o.x, o.z), o.z + Math.cos(o.r) * 1.2, rand(-0.2, 0.2), 0, rand(-0.2, 0.2)))); G.add(im2);
+      const ipm = new THREE.InstancedMesh(pg, PM('terra.jpg', [0.3, 0.3], 0x8a7660), pedras.length); ipm.frustumCulled = false;
+      pedras.forEach(([x, z], i) => { const q = new THREE.Object3D(); q.position.set(x, h(x, z) - 0.03, z); q.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3)); q.scale.setScalar(rand(0.5, 1.1)); q.updateMatrix(); ipm.setMatrixAt(i, q.matrix); }); G.add(ipm); }
+    // flores de túmulo (o material Flor de Túmulo cai das Mãos Pálidas): tufinhos brancos ao pé de alguns montes
+    const fl = []; L.forEach((o, i) => { if (i % 4) return; const n = 3 + (i % 3); for (let k = 0; k < n; k++) { const a = o.r + rand(-0.6, 0.6), r = rand(1.1, 1.5); fl.push([o.x + Math.sin(a) * r * 0.6, o.z + Math.cos(a) * r]); } });
+    const caule = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012, 0.016, 0.3, 4).translate(0, 0.15, 0), new THREE.MeshLambertMaterial({ color: 0x4a5a40 }), fl.length);
+    const flor = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.06, 0), new THREE.MeshLambertMaterial({ color: 0xeae6f2, emissive: 0x3a3848 }), fl.length);
+    caule.frustumCulled = flor.frustumCulled = false;
+    fl.forEach(([x, z], i) => { const y = h(x, z), s2 = rand(0.7, 1.3), rx = rand(-0.25, 0.25), rz = rand(-0.25, 0.25); caule.setMatrixAt(i, M4(x, y, z, rx, 0, rz, 1, s2, 1)); flor.setMatrixAt(i, M4(x + Math.sin(rz) * -0.3 * s2, y + 0.3 * s2, z + Math.sin(rx) * 0.3 * s2, 0, 0, 0, rand(0.8, 1.3))); });
+    G.add(caule, flor);
   })();
 
-  // ---------------------------------------------------------------- névoa até a cintura (camadas que andam devagar)
-  const NEVOA = ctex(256, 256, g => { for (let i = 0; i < 70; i++) { const x = Math.random() * 256, y = Math.random() * 256, r = 20 + Math.random() * 45, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(225,228,236,.5)'); gr.addColorStop(1, 'rgba(225,228,236,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-    for (const [ox, oy] of [[256, 0], [-256, 0], [0, 256], [0, -256]]) { const g2 = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); g2.addColorStop(0, 'rgba(225,228,236,.5)'); g2.addColorStop(1, 'rgba(225,228,236,0)'); g.fillStyle = g2; g.fillRect(0, 0, 256, 256); } } });
-  NEVOA.wrapS = NEVOA.wrapT = THREE.RepeatWrapping; NEVOA.repeat.set(5, 4);
-  const camadas = [0.35, 0.8, 1.25].map((y, k) => { const t = NEVOA.clone(); t.needsUpdate = true; t.repeat.set(5 - k, 4 - k);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(B.w - 20, B.h - 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: 0.28 - k * 0.07, depthWrite: false, color: 0xa8acb6 }));
-    m.position.set(B.x0 + B.w / 2 + 10, y, B.z0 + B.h / 2 + 15); m.renderOrder = 3; G.add(m); return { m, t, v: 0.004 + k * 0.003 }; });
+  // ---------------------------------------------------------------- névoa até a cintura (tufos que andam devagar)
+  const PUFF = ctex(128, 128, g => { for (let i = 0; i < 9; i++) { const x = 34 + Math.random() * 60, y = 34 + Math.random() * 60, r = 22 + Math.random() * 26, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(230,232,240,.45)'); gr.addColorStop(1, 'rgba(230,232,240,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); } });
+  const tufos = Array.from({ length: TOUCH ? 36 : 64 }, (_, k) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: PUFF, transparent: true, opacity: 0, depthWrite: false, color: 0xb4b8c4 }));
+    m.renderOrder = 3; m.userData = { op: rand(0.18, 0.4), vx: rand(-0.4, 0.4), vz: rand(-0.3, 0.3), vr: rand(-0.04, 0.04), f: 0 }; m.position.y = -99; G.add(m); return m; });
+  function tufoNovo(m, perto) { const a = rand(0, TAU), r = perto ? rand(2, 40) : rand(30, 42), x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r, s = rand(7, 15);
+    m.position.set(x, Math.max(h(x, z), 0) + rand(0.15, 1.1), z); m.scale.set(s, 1, s * rand(0.6, 1)); m.rotation.y = rand(0, TAU); m.userData.f = perto ? 1 : 0; }
   // névoa no abismo, embaixo da ponte
-  const abismo = Array.from({ length: 10 }, (_, i) => brilho(PX + rand(-60, 60), rand(-14, -4), rand(B.z0 + 2, BORDA - 4), 0x9a8aa8, rand(30, 50), 0.2));
+  const abismo = Array.from({ length: 10 }, (_, i) => brilho(PX + rand(-60, 60), rand(-26, -12), rand(B.z0 + 2, BORDA - 4), 0x4a3058, rand(30, 50), 0.16));
 
   // ---------------------------------------------------------------- a cicatriz no céu: faixa escura atravessando o horizonte
   const cicatriz = (() => {
@@ -130,18 +134,19 @@ const Vale = (() => {
     // a plataforma do fim, cercada de ossos grandes e um crânio colossal
     const pl = new THREE.Mesh(new THREE.CylinderGeometry(PLAT.r, PLAT.r - 1, 1.2, 24), osso); pl.position.set(PLAT.x, 0, PLAT.z); ARQ.add(pl);
     for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; if (Math.abs(Math.sin(a)) < 0.3 && Math.cos(a) > 0) continue; const b = new THREE.Mesh(new THREE.CapsuleGeometry(0.25, 3 + (k % 3), 3, 6), osso); b.position.set(PLAT.x + Math.sin(a) * (PLAT.r - 0.3), 1.6, PLAT.z + Math.cos(a) * (PLAT.r - 0.3)); b.rotation.set(Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25); ARQ.add(b); }
-    const cr = new THREE.Mesh(new THREE.SphereGeometry(3.4, 16, 12), osso); cr.scale.set(1, 0.9, 1.1); cr.position.set(PLAT.x, 2.5, PLAT.z - PLAT.r - 2.5); ARQ.add(cr);
-    for (const o of [-1, 1]) { const ol = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), new THREE.MeshBasicMaterial({ color: 0x0a0608 })); ol.position.set(PLAT.x + o * 1.2, 3.0, PLAT.z - PLAT.r + 0.4); G.add(ol); brilho(PLAT.x + o * 1.2, 3.0, PLAT.z - PLAT.r + 0.6, 0xffd040, 1.6, 0.6); }
+    for (const o of [-1, 1]) { const pts = [new THREE.Vector3(o * 3.6, -0.5, 0), new THREE.Vector3(o * 3.9, 3, 0.3), new THREE.Vector3(o * 2.6, 6.2, 0.2), new THREE.Vector3(o * 0.5, 7.4, 0)];
+      const c = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.32, 7), osso); c.position.set(PLAT.x, 0, PLAT.z - PLAT.r + 1.2); ARQ.add(c); }
     brilho(PLAT.x, 3, PLAT.z, 0xffe0a0, 6, 0.25);
   })();
 
   // ---------------------------------------------------------------- a Vigília do Vale: paliçada, tendas, lanternas e o sino
   const lanternas = [], sino = {};
+  const madeiraC = PM('madeira.jpg', [0.4, 1], 0xa08a6c);
   (function vigilia() {
     const y0 = h(CAMP.x, CAMP.z);
-    for (let k = 0; k < 40; k++) { const a = k / 40 * TAU; if (Math.abs(Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2))) < 0.25 || Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < 0.25) continue;   // portões a oeste e a leste
-      const x = CAMP.x + Math.sin(a) * 15, z = CAMP.z + Math.cos(a) * 15, e = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 2.6 + (k % 3) * 0.3, 6), madeira); e.position.set(x, h(x, z) + 1.2, z); ARQ.add(e);
-      const p = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.4, 6), madeira); p.position.set(x, h(x, z) + 2.7 + (k % 3) * 0.15, z); ARQ.add(p); addOb(x, z, 0.5); }
+    for (let k = 0; k < 64; k++) { const a = k / 64 * TAU; if (Math.abs(Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2))) < 0.25 || Math.abs(Math.atan2(Math.sin(a - Math.PI / 2), Math.cos(a - Math.PI / 2))) < 0.25) continue;   // portões a oeste e a leste
+      const x = CAMP.x + Math.sin(a) * 15, z = CAMP.z + Math.cos(a) * 15, e = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 2.6 + (k % 3) * 0.3, 6), madeiraC); e.position.set(x, h(x, z) + 1.2, z); ARQ.add(e);
+      const p = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.45, 6), madeiraC); p.position.set(x, h(x, z) + 2.7 + (k % 3) * 0.15, z); ARQ.add(p); addOb(x, z, 0.5); }
     const lona = [0x6a6258, 0x58544e, 0x7a6a5a];
     [[-7, -8, 0.3], [8, -9, -0.5], [-9, 6, 2.4]].forEach(([dx, dz, r], i) => {
       const x = CAMP.x + dx, z = CAMP.z + dz, tg = new THREE.Group(); tg.position.set(x, h(x, z), z); tg.rotation.y = r; ARQ.add(tg);
@@ -203,7 +208,10 @@ const Vale = (() => {
       if (v && dV < 3.4) { if (!portalTravado()) { cool = 1.5; armada = false; go('floresta'); return; } }
     }
     if (!v) return;
-    for (const c of camadas) { c.t.offset.x += dt * c.v; c.t.offset.y += dt * c.v * 0.6; }
+    for (const m of tufos) { const u = m.userData;
+      if (m.position.y < -50 || Math.hypot(m.position.x - P.x, m.position.z - P.z) > 45 || m.position.z < BORDA) tufoNovo(m, m.position.y < -50);
+      m.position.x += u.vx * dt; m.position.z += u.vz * dt; m.rotation.y += u.vr * dt; u.f = Math.min(1, u.f + dt * 0.3);
+      const d = Math.hypot(m.position.x - P.x, m.position.z - P.z); m.material.opacity = u.op * u.f * Math.min(1, (45 - d) / 8); }
     for (const l of lanternas) l.material.opacity = 0.65 + Math.sin(time * 6 + l.position.x) * 0.15;
     for (const a of abismo) a.position.x += Math.sin(time * 0.2 + a.position.z) * dt * 0.8;
     cicatriz.material.opacity = 0.75 + Math.sin(time * 0.5) * 0.2;
