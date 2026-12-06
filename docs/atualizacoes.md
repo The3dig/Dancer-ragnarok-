@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 06/12
 
+- **🔎 Onde cai cada item**: Na 🎒 mochila, o botão **Onde cai?** abre uma pesquisa: digite o nome de um item e veja quais monstros deixam cair e onde vivem, com **Ir até lá**. Em ⬆️ Melhorar o Sítio, cada material mostra quanto você tem e quanto precisa; se faltar, a janela diz onde caçar. No baú, **dois toques** num item agora movem **1 unidade**.
 - **📦 Baú com dois toques**: Na casa, com o baú aberto, **dois toques** num equipamento ou material da mochila mandam ele inteiro direto para o baú (e dois toques no baú devolvem para a mochila). O botão da sacola perdida saiu de cima do chat e agora fica ao lado do mapa.
 - **Pregoeiros na Central das Masmorras**: Cada porta do Limiar ganhou um pregoeiro de cartola (Tácio no Templo, Belmira na Cripta, Gaspar na Arena) que explica a masmorra e diz quantas entradas você ainda tem na semana. A Ilka, a Zaíra e o Brakus agora levam você até lá.
 - **Imagem mais nítida e portais com névoa**: No celular o jogo ficou mais nítido. Os portais perderam a espiral girando: agora têm névoa na cor do destino saindo deles.

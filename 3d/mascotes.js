@@ -203,5 +203,26 @@ const Mascotes = (() => {
       }
     } else if (P.petAtivo && S()[P.petAtivo]) montarSeg();
   }
-  return { capturar, bonus, update, nearest, painel, livro, bonusDe, txtBonus, ondeAchar, irPara };
+  /* 🔎 pesquisa de item: digita o nome e vê onde ele cai, com "ir até lá" */
+  const semAc = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  function ondeCai(id, volta) {
+    const I = ITEMS[id] || { name: id }, onde = ondeAchar(id), opts = [];
+    onde.filter(o => o.x != null).slice(0, 5).forEach(o => opts.push({ label: `Ir até ${o.nome}`, html: `${uiIc('ic_mapa', 'ico-in')} Ir até lá · <b>${o.nome}</b> (Nv ${o.lv}, ${o.txt})`, fn: () => { irPara(o.x, o.z, o.nome); } }));
+    opts.push({ label: '← Pesquisar outro', fn: () => { busca(volta); return true; } });
+    opts.push({ label: 'Fechar' });
+    dialog(`${icoTxt(id)} ${I.name}`, `Você tem: <b>${P.inv[id] || 0}</b><br>${onde.length ? 'Cai de:<br>' + onde.map(o => `• <b>${o.nome}</b> · Nv ${o.lv} · ${o.txt}`).join('<br>') : 'Nenhum monstro deixa cair. Vem de <b>baús, lojas, receitas ou eventos</b>.'}`, opts);
+  }
+  function busca(q) {
+    dialog(`${uiIc('ic_lanterna', 'ico-in')} Onde cai?`, `<input id="busca-item" type="search" placeholder="Nome do item (ex.: gosma, raiz)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px;font-size:16px;border-radius:6px;border:1px solid #8a6a3a;background:#1a1410;color:#f0e6d0"><div id="busca-res" style="margin-top:8px;max-height:46vh;overflow:auto"></div>`, [{ label: 'Fechar' }]);
+    const inp = document.getElementById('busca-item'), res = document.getElementById('busca-res');
+    const mostra = () => {
+      const t = semAc(inp.value.trim());
+      if (t.length < 2) { res.innerHTML = '<small>Digite pelo menos 2 letras.</small>'; return; }
+      const ids = Object.keys(ITEMS).filter(id => semAc(ITEMS[id].name).includes(t)).sort((a, b) => (ondeAchar(b).length > 0) - (ondeAchar(a).length > 0) || ITEMS[a].name.length - ITEMS[b].name.length).slice(0, 12);
+      res.innerHTML = ids.length ? ids.map(id => { const n = ondeAchar(id).length; return `<button data-id="${id}" style="display:block;width:100%;text-align:left;margin:3px 0">${icoTxt(id)} <b>${ITEMS[id].name}</b> <small>${n ? `· cai de ${n} monstro${n > 1 ? 's' : ''}` : '· não cai de monstro'}</small></button>`; }).join('') : '<small>Nada com esse nome.</small>';
+      res.querySelectorAll('button').forEach(b => b.onclick = () => { Audio8.sfx('click'); ondeCai(b.dataset.id, inp.value); });
+    };
+    inp.value = q || ''; inp.oninput = mostra; mostra(); setTimeout(() => inp.focus(), 50);
+  }
+  return { capturar, bonus, update, nearest, painel, livro, bonusDe, txtBonus, ondeAchar, irPara, busca, ondeCai };
 })();

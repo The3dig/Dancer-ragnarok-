@@ -1078,6 +1078,7 @@ const Vida = (() => {
       if (I.sell > 0 && P.inv[sel] > 1 && I.use !== 'pot') btns.push(`<button data-a="sellall" data-v="${sel}">💰 Vender todos (${(I.sell * P.inv[sel]).toLocaleString('pt-BR')} cr)</button>`);
       if (I.kind !== 'montaria') btns.push(`<button data-a="trash" data-v="${sel}" class="${trashArm === sel ? 'danger' : ''}">${trashArm === sel ? '⚠️ Toque de novo para destruir' : '🗑️ Destruir'}</button>`);
       if (I.funde && P.inv[sel] >= 10) { const N = it(I.funde); btns.push(`<button data-a="fundir" data-v="${sel}">⚗️ Fundir 10 → 1 ${N.ic} ${N.name}</button>`); if (P.inv[sel] >= 20) btns.push(`<button data-a="fundirtodas" data-v="${sel}">⚗️ Fundir todas (${Math.floor(P.inv[sel] / 10) * 10} → ${Math.floor(P.inv[sel] / 10)})</button>`); }
+      if (I.kind !== 'equip' && I.kind !== 'carta') btns.push(`<button data-a="ondecai" data-v="${sel}">${uiIc('ic_lanterna')} Onde cai?</button>`);
       if (I.use || I.heal) { btns.push(`<button data-a="use" data-v="${sel}">Usar</button>`); const on = naBarra('i:' + sel); btns.push(`<button data-a="hot" data-v="${sel}">${on ? '✖ Tirar do atalho' : '📌 Pôr no atalho'}</button>`); }
       let extra = '';
       if (I.kind === 'carta') {
@@ -1097,7 +1098,7 @@ const Vida = (() => {
         <div class="doll"><div class="doll-fig">${img}<div class="doll-n">${P.name}<br><small>${typeof tierName === 'function' ? tierName() : className(P.cls, P.gender)} · Nv ${P.lv}</small><div class="dstat">${mag ? 'MATQ ' + stats.matk() : 'ATQ ' + stats.atk()} · DEF ${stats.def()} · HP ${stats.maxHp()}</div></div></div><div class="eslots">${slots}</div>
           ${Object.entries(setCount()).map(([st, n]) => { const B = setBonus(st, n); return `<div class="dset ${B ? 'on' : ''}">${SETS[st].name}: ${n}/${SETS[st].pecas || 4}${B ? ' ✅ ' + modTxt(B) : ''}</div>`; }).join('')}</div>
         <div class="invr"><div class="invc"><div class="igrid">${cells}</div><div class="idet">${det}</div>
-          <div class="ibtn foot"><button data-a="trade">${uiIc('btn_trocar')} Trocar</button><button data-a="stall">${uiIc('btn_banca')} ${st.stall ? 'Fechar banca' : 'Abrir banca'}</button></div></div>${tabsHtml}</div>${view}
+          <div class="ibtn foot"><button data-a="ondecai">${uiIc('ic_lanterna')} Onde cai?</button><button data-a="trade">${uiIc('btn_trocar')} Trocar</button><button data-a="stall">${uiIc('btn_banca')} ${st.stall ? 'Fechar banca' : 'Abrir banca'}</button></div></div>${tabsHtml}</div>${view}
       </div>`;
   }
   function act(a, v) {
@@ -1136,6 +1137,7 @@ const Vida = (() => {
     }
     if (a === 'uncard') { const c = P.cards && P.cards[v]; if (c) { add(c, 1); P.cards[v] = null; log(`Tirou <b>${it(c).name}</b>.`, 'sys'); } }
     if (a === 'trade') { closeInv(); return tradePick(); }
+    if (a === 'ondecai') { closeInv(); return v ? Mascotes.ondeCai(v) : Mascotes.busca(); }
     if (a === 'stall') { closeInv(); return st.stall ? closeStall() : stallSetup(); }
     P.hp = Math.min(P.hp, stats.maxHp()); P.sp = Math.min(P.sp, stats.maxSp());
     renderInv();

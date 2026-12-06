@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n316', data: '06/12', t: '🔎 Onde cai cada item', d: 'Na 🎒 mochila, o botão <b>Onde cai?</b> abre uma pesquisa: digite o nome de um item e veja quais monstros deixam cair e onde vivem, com <b>Ir até lá</b>. Em ⬆️ Melhorar o Sítio, cada material mostra quanto você tem e quanto precisa; se faltar, a janela diz onde caçar. No baú, <b>dois toques</b> num item agora movem <b>1 unidade</b>.' },
     { id: 'n315', data: '06/12', t: '📦 Baú com dois toques', d: 'Na casa, com o baú aberto, <b>dois toques</b> num equipamento ou material da mochila mandam ele inteiro direto para o baú (e dois toques no baú devolvem para a mochila). O botão da sacola perdida saiu de cima do chat e agora fica ao lado do mapa.' },
     { id: 'n314', data: '06/12', t: 'Pregoeiros na Central das Masmorras', d: 'Cada porta do Limiar ganhou um pregoeiro de cartola (Tácio no Templo, Belmira na Cripta, Gaspar na Arena) que explica a masmorra e diz quantas entradas você ainda tem na semana. A Ilka, a Zaíra e o Brakus agora levam você até lá.' },
     { id: 'n313', data: '06/12', t: 'Imagem mais nítida e portais com névoa', d: 'No celular o jogo ficou mais nítido. Os portais perderam a espiral girando: agora têm névoa na cor do destino saindo deles.' },
