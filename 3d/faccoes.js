@@ -51,8 +51,8 @@ const Faccoes = (() => {
       if (t >= placar.batalha - 35 * 60e3 && t < placar.fimBatalha) buscar();
       if (t >= placar.batalha && t < placar.fimBatalha && !placar.resultado && avisoBat !== placar.ciclo) {
         avisoBat = placar.ciclo;
-        if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ ic: '⚔️', cor: 'sangue', tag: 'GUERRA DAS FACÇÕES', titulo: 'A batalha começou!', sub: 'Arena das Facções: na Central das Masmorras, siga a ponte a oeste.' });
-        log('⚔️ <b>A Batalha das Facções começou!</b> Vá à <b>Central das Masmorras</b> e siga a ponte a oeste até a Arena.', 'gold');
+        if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ ic: '⚔️', cor: 'sangue', tag: 'GUERRA DAS FACÇÕES', titulo: 'A batalha começou!', sub: 'Arena das Facções: na Central das Masmorras, siga a ponte ao sul.' });
+        log('⚔️ <b>A Batalha das Facções começou!</b> Vá à <b>Central das Masmorras</b> e siga a ponte ao sul até a Arena.', 'gold');
       } }
   }, 60e3);
 

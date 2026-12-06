@@ -12,13 +12,20 @@ const ArenaFac = (() => {
   const C = typeof Catacumba !== 'undefined' ? Catacumba : null;
   if (!C || !C.EXTRAS || !C.ANEXOS) return null;
   const AC = { x: -330, z: 0 }, R = 70;                          /* centro (relativo ao Limiar) e raio do chão de luta */
-  const PONTE = { x0: -C.LIM.r + 10, x1: AC.x + R - 2, w: 6 };   /* a ponte vai da beira oeste do Limiar até o portão */
+  const PONTE = { x0: -C.LIM.r + 10, x1: AC.x + R - 2, w: 6 };   /* a ponte vai da beira do Limiar até o portão */
+  /* Rone 06/12: o coliseu fica do lado OPOSTO à entrada das Catacumbas (que é ao norte). Tudo é montado num
+     "quadro" com a arena a oeste e depois girado em volta do centro do Limiar até o sul; o giro é um pouco
+     menor que 90° para a ponte não passar em cima do portal de volta à cidade, que fica bem ao sul. */
+  const TH = Math.PI / 2 - 0.25, cT = Math.cos(TH), sT = Math.sin(TH);
+  const paraQuadro = (lx, lz) => [lx * cT - lz * sT, lx * sT + lz * cT];          /* do Limiar (relativo) para o quadro */
+  const doQuadro = (fx, fz) => [fx * cT + fz * sT, -fx * sT + fz * cT];          /* do quadro para o Limiar (relativo) */
   const TIER = 5, TIER_D = 5, TIER_H = 2.6, MURO = 5;
   const NORTE = { x: AC.x, z: AC.z - R + 16 }, SUL = { x: AC.x, z: AC.z + R - 16 };   /* pedestais das estátuas */
   const ROXO = 0x9a4cff, OURO = 0xffc850;
 
   /* área andável: a ponte e o chão da arena */
-  C.ANEXOS.push((lx, lz, r) => {
+  C.ANEXOS.push((wx, wz, r) => {
+    const [lx, lz] = paraQuadro(wx, wz);
     if (lx < PONTE.x0 && lx > PONTE.x1 - 4 && Math.abs(lz) < PONTE.w - r) return true;
     return Math.hypot(lx - AC.x, lz - AC.z) < R - 1 - r;
   });
@@ -58,7 +65,7 @@ const ArenaFac = (() => {
 
   let G = null; const fogos = [], cristais = [], feixes = [], estatuas = {};
   function montar(pai) {
-    G = new THREE.Group(); pai.add(G);
+    G = new THREE.Group(); G.rotation.y = TH; pai.add(G);
     const em = (n, r, k = 0.35) => ({ emissive: new THREE.Color(k, k * 0.95, k * 1.05), emissiveMap: photo(n, r) });
     const pedra = PMc('pedra_templo.jpg', [1, 1], 0xd8d0dc, em('pedra_templo.jpg', [1, 1]));
     const add = (geo, m, x, y, z, p = G) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
@@ -118,8 +125,8 @@ const ArenaFac = (() => {
       const sg = new THREE.Group(); estatuas[lado] = sg; sg.position.set(P0.x, 3.6, P0.z); sg.scale.setScalar(1.7);   /* ~25 m de altura */ sg.rotation.y = lado === 'escuridao' ? 0 : Math.PI; G.add(sg);
       estatua(sg, lado);
       /* feixe de luz do céu sobre a estátua */
-      if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.CylinderGeometry(2.5, 7, 140, 16, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: lado === 'luz' ? OURO : ROXO, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), P0.x, 70, P0.z); feixes.push(fx); }
-      const luz = new THREE.PointLight(lado === 'luz' ? 0xffd890 : 0xb070ff, 2.4, 110, 1.4); luz.position.set(P0.x, 30, P0.z + (lado === 'luz' ? -18 : 18)); G.add(luz);
+      if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.CylinderGeometry(4, 9, 110, 16, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: lado === 'luz' ? OURO : ROXO, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), P0.x, 95, P0.z); feixes.push(fx); }   /* começa acima da cabeça: o feixe aditivo por cima deixava o Thornox branco */
+      const luz = new THREE.PointLight(lado === 'luz' ? 0xffe0a0 : 0xb070ff, lado === 'luz' ? 1.3 : 2.4, 110, 1.4); luz.position.set(P0.x, 30, P0.z + (lado === 'luz' ? -18 : 18)); G.add(luz);
     }
 
     // ---------------- portão leste (torres, arco e a placa com o nome)
@@ -164,7 +171,7 @@ const ArenaFac = (() => {
     const r = { g }, luz = lado === 'luz';
     kravenoxModel(r, c => {
       const col = new THREE.Color(c), hsl = {}; col.getHSL(hsl);
-      if (luz) col.setHSL(0.6, 0.7, Math.min(0.6, hsl.l + 0.25)); else col.setHSL(0.76, 0.25, Math.min(0.5, hsl.l + 0.08));
+      if (luz) col.setHSL(0.6, 0.8, Math.min(0.42, hsl.l + 0.16)); else col.setHSL(0.76, 0.25, Math.min(0.5, hsl.l + 0.08));
       if (c === 0xf0eae0) col.setHex(0xf6f2ea);   /* dentes e garras continuam claros */
       return new THREE.MeshLambertMaterial({ color: col });
     });
@@ -195,13 +202,14 @@ const ArenaFac = (() => {
   }
   function batalhaEm(x, z) {
     if (!janela().ativa) return false;
-    return Math.hypot(x - C.LIM.x - AC.x, z - C.LIM.z - AC.z) < R + 2;
+    const [fx, fz] = paraQuadro(x - C.LIM.x, z - C.LIM.z);
+    return Math.hypot(fx - AC.x, fz - AC.z) < R + 2;
   }
   /* quem fez mais pontos entra com o protetor mais forte (de 70% a 130% da vida) */
   function fator(lado) { const pl = typeof Faccoes !== 'undefined' && Faccoes.placar, p = pl && pl.pontos; if (!p || !(p.luz + p.escuridao)) return 1; return 0.7 + 0.6 * p[lado] / (p.luz + p.escuridao); }
   function modelo(type, r, mt) {
     const luz = type === 'protThx';
-    const out = kravenoxModel(r, luz ? (c => { const col = new THREE.Color(c), h = {}; col.getHSL(h); if (c !== 0xf0eae0) col.setHSL(0.6, 0.75, Math.min(0.55, h.l + 0.22)); return mt(col.getHex()); }) : mt);
+    const out = kravenoxModel(r, luz ? (c => { const col = new THREE.Color(c), h = {}; col.getHSL(h); if (c !== 0xf0eae0) col.setHSL(0.6, 0.8, Math.min(0.42, h.l + 0.16)); return mt(col.getHex()); }) : mt);
     if (luz) { if (r.eyeM) r.eyeM.color.setHex(0x0a0a14); if (r.luz) r.luz.color.setHex(0x80c8ff); r.g.traverse(o => { if (o.material && o.material.emissive && o.material.userData && o.material.userData.em) o.material.emissive.setHex(0x14284a); }); }
     return out;
   }
@@ -212,7 +220,8 @@ const ArenaFac = (() => {
     for (const lado of ['escuridao', 'luz']) {
       const P0 = lado === 'escuridao' ? NORTE : SUL, dz = lado === 'escuridao' ? 16 : -16;
       MOBDEF[TIPO[lado]].aggro = lado === meu ? 0 : 30;                 /* o próprio protetor não ataca você */
-      const m = spawnMob(TIPO[lado], null, { x: C.LIM.x + P0.x, z: C.LIM.z + P0.z + dz });
+      const [wx, wz] = doQuadro(P0.x, P0.z + dz);
+      const m = spawnMob(TIPO[lado], null, { x: C.LIM.x + wx, z: C.LIM.z + wz });
       m.maxHp = Math.round(HP_BASE * fator(lado)); m.hp = m.maxHp; m.noRespawn = true; m.facC = c; m.face = lado === 'escuridao' ? 0 : Math.PI;
       bosses[lado] = m; if (estatuas[lado]) estatuas[lado].visible = false;
     }
@@ -249,7 +258,7 @@ const ArenaFac = (() => {
   }
   function painel() {
     if (!barra) { barra = document.createElement('div'); barra.id = 'facbar'; barra.className = 'hidden'; barra.innerHTML = ['escuridao', 'luz'].map(l => `<div class="fb-l ${l}"><span>${l === 'luz' ? 'THORNOX · LUZ' : 'KRAVENOX · ESCURIDÃO'}</span><i><b></b></i><em></em></div>`).join(''); $('hud').appendChild(barra); }
-    const algum = bosses.escuridao || bosses.luz, perto = algum && Math.hypot(P.x - C.LIM.x - AC.x, P.z - C.LIM.z - AC.z) < R + 30;
+    const algum = bosses.escuridao || bosses.luz, [pfx, pfz] = paraQuadro(P.x - C.LIM.x, P.z - C.LIM.z), perto = algum && Math.hypot(pfx - AC.x, pfz - AC.z) < R + 30;
     barra.classList.toggle('hidden', !perto); if (!perto) return;
     ['escuridao', 'luz'].forEach((l, i) => { const m = bosses[l], el = barra.children[i], k = m ? Math.max(0, m.hp) / m.maxHp : 0;
       el.querySelector('b').style.width = (k * 100).toFixed(1) + '%'; el.querySelector('em').textContent = m ? Math.ceil(Math.max(0, m.hp)).toLocaleString('pt-BR') : 'caiu'; });
@@ -270,7 +279,8 @@ const ArenaFac = (() => {
     painel();
   }
   let avisado = false;
-  function update(dt, lx, lz) {
+  function update(dt, wx, wz) {
+    const [lx, lz] = paraQuadro(wx, wz);
     if (!G) return;
     const t = performance.now() / 1000;
     for (const f of fogos) f.material.opacity = 0.75 + Math.sin(t * 11 + f.position.x * 0.7 + f.position.z) * 0.22;
@@ -281,10 +291,11 @@ const ArenaFac = (() => {
     const naArena = Math.hypot(lx - AC.x, lz - AC.z) < R;
     if (naArena && !avisado) { avisado = true; log('⚔️ <b>Arena das Facções</b>: a cada duas semanas, no domingo às 20h, a <b>Luz</b> e a <b>Escuridão</b> se enfrentam aqui. O lado com mais pontos chega com o protetor mais forte.', 'gold'); }
   }
-  function bloq(lx, lz, r) {
+  function bloq(wx, wz, r) {
+    const [lx, lz] = paraQuadro(wx, wz);
     for (const P0 of [NORTE, SUL]) if (Math.hypot(lx - P0.x, lz - P0.z) < 10.5 + r) return true;   /* pedestais das estátuas */
     return false;
   }
   C.EXTRAS.push({ montar, update, bloq });
-  return { AC, R, NORTE, SUL, modelo, addDmg, onKill, batalhaEm };
+  return { AC, R, NORTE, SUL, modelo, addDmg, onKill, batalhaEm, doQuadro };
 })();

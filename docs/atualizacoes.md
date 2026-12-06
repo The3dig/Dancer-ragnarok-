@@ -5,7 +5,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 ## 06/12
 
 - **A Batalha das Facções**: No domingo da batalha, às 20h, as estátuas da Arena ganham vida. A Luz derruba o Kravenox e a Escuridão derruba o Thornox; ninguém bate no próprio protetor. Os jogadores dos dois lados também podem lutar entre si lá dentro. O protetor que cair primeiro perde, e quem bateu nele leva um Mítico e o tesouro.
-- **Arena das Facções**: Na Central das Masmorras, siga a ponte a oeste: um coliseu gigante com as estátuas do Kravenox e do Thornox. É aqui que a Luz e a Escuridão vão se enfrentar a cada duas semanas, no domingo às 20h.
+- **Arena das Facções**: Na Central das Masmorras, siga a ponte ao sul: um coliseu gigante com as estátuas do Kravenox e do Thornox. É aqui que a Luz e a Escuridão vão se enfrentar a cada duas semanas, no domingo às 20h.
 - **Guerra das Facções: Luz x Escuridão**: Kravenox, Seraphyne e Mãe são da Escuridão; Thornox, Lyra e Erya são da Luz. Tudo o que você faz (bichos, chefes, masmorras e tempo on-line) soma pontos para o seu lado. O placar fica no painel grande da Central das Masmorras. Cada ciclo dura 2 semanas: os pontos vão de segunda às 7h até o domingo às 15h, e a batalha na Arena é sempre no domingo às 20h. O primeiro começa segunda, 07/12.
 - **🪜 Escada dos portais corrigida**: O personagem não afunda mais nos degraus dos portais da Central: agora sobe e pisa em cima de cada degrau.
 - **🏛️ Entradas da Central mais visíveis**: Os degraus dos portais da Central agora têm as quinas acesas na cor da masmorra, a pedra dos arcos aparece no escuro do Limiar e as faixas azuis dos pilares saíram.
