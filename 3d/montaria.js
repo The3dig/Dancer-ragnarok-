@@ -221,7 +221,8 @@ const Montaria = (() => {
   // ---------------- o seu personagem
   let minha = null, avisoT = 0;
   const tem = () => !!(P.inv && P.inv[ID] > 0);
-  const podeAqui = () => { const z = typeof zoneOf === 'function' ? zoneOf(P.x, P.z) : ''; return !BLOQ.includes(z) && !(typeof inTower === 'function' && inTower(P.z) && !['torre', 'topo', 'abismo', 'abfundo'].includes(z)); };
+  const podeAqui = () => { const z = typeof zoneOf === 'function' ? zoneOf(P.x, P.z) : ''; const fa = typeof floorAt === 'function' && inTower(P.z) ? floorAt(P.x, P.z) : null; if (fa && fa.lim) return true;   /* no Limiar (Central das Masmorras) pode montar (Rone 06/12) */
+    return !BLOQ.includes(z) && !(typeof inTower === 'function' && inTower(P.z) && !['torre', 'topo', 'abismo', 'abfundo'].includes(z)); };
   function subir() {
     if (!tem() || P.dead) return;
     if (!podeAqui()) { log('🐦 A Valtrion não entra aqui (masmorras, Arena e Guerra).', 'bad'); Audio8.sfx('miss'); return; }

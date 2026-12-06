@@ -953,7 +953,7 @@ const Catacumba = (() => {
   }
   function irLimiar(via) {
     if (typeof fecharJanelas === 'function') fecharJanelas(null); if (typeof closeDialog === 'function') closeDialog();
-    limiarMontar(); limG.visible = true; P.x = LIM.x; P.z = LIM.z + LIM.r - 26; P.y = 0; P.vy = 0; P.face = Math.PI; camS.x = P.x; camS.z = P.z; camS.y = 0; camS.yaw = 0; camS.pitch = 0.32; camS.dist = 12;
+    limiarMontar(); limG.visible = true; P.x = LIM.x; P.z = LIM.z + 8;   /* nasce no meio da Central, com os portais em volta (Rone 06/12) */ P.y = 0; P.vy = 0; P.face = Math.PI; camS.x = P.x; camS.z = P.z; camS.y = 0; camS.yaw = 0; camS.pitch = 0.32; camS.dist = 12;
     limArmado = false; limVoltaArm = false; if (typeof blackout === 'function') blackout(); Audio8.sfx('warp');
     P.qGo = { x: LIM.x + ENT.x, z: LIM.z + ENT.z + 12, name: 'a entrada do Ossário' };   // a seta mostra o caminho na ilha grande
     if (typeof autoStop === 'function') autoStop('');
