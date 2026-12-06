@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n326', data: '06/12', t: '🏛️ Paredes novas no Templo do Eco', d: 'As paredes do Templo do Eco Selado agora são de blocos antigos com runas e cristal turquesa nas juntas, combinando com o piso.' },
     { id: 'n325', data: '06/12', t: '🏛️ Chão novo no Templo do Eco', d: 'O Templo do Eco Selado ganhou piso de lajotas antigas com runas gravadas e veios de cristal turquesa.' },
     { id: 'n324', data: '06/12', t: '🪨 Pedra nova nos portais', d: 'Escadarias, pilares e arcos dos portais da Central agora são de pedra antiga arroxeada, com musgo nas juntas.' },
     { id: 'n323', data: '06/12', t: '🌀 Redemoinho novo nos portais', d: 'Os portais da Central ganharam um redemoinho de luz pintado, girando devagar na cor de cada masmorra.' },

@@ -26,7 +26,7 @@ const Templo = (() => {
   const membrosNaSala = s => (typeof Grupo !== 'undefined' && run && run.grupo ? Grupo.membros().filter(r => r.s && r.s.st !== 'd' && salaDe(r.x, r.z) === s) : []);
 
   // ---------------- materiais e peças comuns
-  const pedra = PM('piso_templo.jpg', [2.5, 6], new THREE.Color(0.92, 0.9, 0.88)),   /* chão pintado pelo Gemini (06/12): lajotas com runas e veios de cristal */ pedraP = PM('pedra.jpg', [8, 2], new THREE.Color(0.5, 0.47, 0.44));
+  const pedra = PM('piso_templo.jpg', [2.5, 6], new THREE.Color(0.92, 0.9, 0.88)),   /* chão pintado pelo Gemini (06/12): lajotas com runas e veios de cristal */ pedraP = PM('parede_templo.jpg', [1, 1], new THREE.Color(0.8, 0.78, 0.76));   /* parede pintada pelo Gemini (06/12) */
   const ouroM = new THREE.MeshLambertMaterial({ color: 0xd8a840 }), escuro = new THREE.MeshBasicMaterial({ color: 0x050304 });
   function texto(linhas, w = 512, h = 256, cor = '#f0e2c0', fundo = '#2a2018') {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
@@ -40,7 +40,7 @@ const Templo = (() => {
     const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
     const chao = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2, HL * 2).rotateX(-Math.PI / 2), pedra); chao.receiveShadow = true; g.add(chao);
     // paredes só com o lado de dentro: de fora (onde a câmera fica, atrás de você) dá para ver através delas
-    const parede = (w, x, z, ry) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, 6), pedraP); p.position.set(x, 3, z); p.rotation.y = ry; g.add(p); };
+    const parede = (w, x, z, ry) => { const gp = new THREE.PlaneGeometry(w, 6), uv = gp.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * w / 4, uv.getY(k) * 1.5); const p = new THREE.Mesh(gp, pedraP);   /* blocos de 4 m: não esticam em parede comprida */ p.position.set(x, 3, z); p.rotation.y = ry; g.add(p); };
     parede(HL * 2, -HW, 0, Math.PI / 2); parede(HL * 2, HW, 0, -Math.PI / 2); parede(HW * 2, 0, HL, Math.PI); parede(HW * 2, 0, -HL, 0);
     const teto = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2 + 1, HL * 2 + 1).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x1a1612 })); teto.position.y = 6; g.add(teto);
     // porta ao norte (sobe quando a sala é vencida) com o portal de luz atrás

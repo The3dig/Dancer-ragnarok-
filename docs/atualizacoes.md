@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 06/12
 
+- **🏛️ Paredes novas no Templo do Eco**: As paredes do Templo do Eco Selado agora são de blocos antigos com runas e cristal turquesa nas juntas, combinando com o piso.
 - **🏛️ Chão novo no Templo do Eco**: O Templo do Eco Selado ganhou piso de lajotas antigas com runas gravadas e veios de cristal turquesa.
 - **🪨 Pedra nova nos portais**: Escadarias, pilares e arcos dos portais da Central agora são de pedra antiga arroxeada, com musgo nas juntas.
 - **🌀 Redemoinho novo nos portais**: Os portais da Central ganharam um redemoinho de luz pintado, girando devagar na cor de cada masmorra.
