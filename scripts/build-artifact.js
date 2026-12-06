@@ -9,6 +9,6 @@ html = html.replace(/(src|href)="([^"]+)"/g, (m, attr, url) => {
   return `${attr}="3d/${url}"`;
 });
 html = html.replace('<script src="3d/modelkit.js"></script>', '<script>window.GAME_BASE = "3d/";</script>\n<script src="3d/modelkit.js"></script>');
-html = html.replace(/navigator\.serviceWorker\.register\('[^']*'\)/, "navigator.serviceWorker.register('sw.js')");
+html = html.replace(/navigator\.serviceWorker\.register\('[^']*'/, "navigator.serviceWorker.register('sw.js'");   // só troca o caminho (antes exigia ')' logo depois e falhava com { updateViaCache }: o site registrava o sw errado e não atualizava)
 fs.writeFileSync(path.join(root, 'artifact.html'), html);
 console.log('artifact.html gerado');
