@@ -45,6 +45,11 @@ const Central = (() => {
     g.fillStyle = '#000'; g.fillRect(0, 0, 256, 512);
     const r = g.createRadialGradient(128, 330, 10, 128, 300, 300); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(200,200,200,.75)'); r.addColorStop(1, 'rgba(90,90,90,.55)'); g.fillStyle = r; g.fillRect(0, 0, 256, 512);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+  /* uv pelo tamanho real (cada bloco da pedra com o mesmo tamanho em qualquer face): x,y,z = onde a peça vai ficar, e = metros por repetição */
+  function uvMundo(geo, ox, oy, oz, e) { const p = geo.attributes.position, n = geo.attributes.normal, u = geo.attributes.uv;
+    for (let k = 0; k < p.count; k++) { const x = p.getX(k) + ox, y = p.getY(k) + oy, z = p.getZ(k) + oz, ax = Math.abs(n.getX(k)), ay = Math.abs(n.getY(k));
+      if (ay > 0.5) u.setXY(k, x / e, z / e); else if (ax > 0.5) u.setXY(k, z / e, y / e); else u.setXY(k, x / e, y / e); }
+    return geo; }
   const GIRO_PORTAL = (() => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/portal_giro.webp'); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; })();
   function placa(d) {
     const c = document.createElement('canvas'); c.width = 2048; c.height = 612; const g = c.getContext('2d');
@@ -89,11 +94,11 @@ const Central = (() => {
   // o portal (mesmo molde para todas as masmorras)
   function portal(d, pai) {
     const g = new THREE.Group(); g.position.set(d.x, ESC_N * ESC_H * K - 0.9 * K, d.z); g.rotation.y = d.ry; g.scale.setScalar(K); pai.add(g); d.g = g;   /* afundado: o topo da plataforma fica rente ao chão e o herói anda por cima (antes ele entrava na pedra) */
-    const pedra = PMc('torre_parede.jpg', [1, 3], 0xd8d0c2), pedraE = PMc('torre_parede.jpg', [1, 1], 0x9a9284), arcoM = PMc('torre_parede.jpg', [0.22, 0.22], 0xd8d0c2), degM = PMc('torre_piso.jpg', [6, 0.6], 0xb8b0a2), degM2 = PMc('torre_piso.jpg', [6, 0.6], 0x9a9284), brilho = new THREE.MeshBasicMaterial({ color: d.cor, toneMapped: false });
+    const pedra = PMc('pedra_templo.jpg', [1, 3.5], 0xffffff), pedraE = PMc('pedra_templo.jpg', [1, 1], 0xd8d0dc), arcoM = PMc('pedra_templo.jpg', [0.3, 0.3], 0xffffff), degM = PMc('pedra_templo.jpg', [1, 1], 0xffffff), degM2 = PMc('pedra_templo.jpg', [1, 1], 0xd0c8d4),   /* pedra pintada pelo Gemini (06/12) */ brilho = new THREE.MeshBasicMaterial({ color: d.cor, toneMapped: false });
     const add = (geo, mat, x, y, z, sombra = true) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = sombra; o.receiveShadow = true; g.add(o); return o; };
     /* escadinha de pedra: 3 degraus em volta de um patamar (o herói sobe de verdade: ver alturaDegrau) */
     for (let k = ESC_N - 1; k >= 0; k--) { const hw = PAT.w + k * ESC_D, z0 = PAT.z0 - k * ESC_D, z1 = PAT.z1 + k * ESC_D, h = (ESC_N - k) * ESC_H;
-      add(new THREE.BoxGeometry(2 * hw, h, z1 - z0), k % 2 ? degM : degM2, 0, h / 2, (z0 + z1) / 2, false); }
+      add(uvMundo(new THREE.BoxGeometry(2 * hw, h, z1 - z0), 0, h / 2, (z0 + z1) / 2, 3.2), k % 2 ? degM : degM2, 0, h / 2, (z0 + z1) / 2, false); }
     /* pilares com base e capitel, arco ogival de pedra e as aduelas em volta */
     for (const s of [-1, 1]) { const x = s * (W + 0.9);
       add(new THREE.BoxGeometry(2.2, 0.9, 2.2), pedraE, x, 1.35, 0); add(new THREE.BoxGeometry(1.7, 7.2, 1.7), pedra, x, 5.2, 0); add(new THREE.BoxGeometry(2.1, 0.6, 2.1), pedraE, x, 9.1, 0);

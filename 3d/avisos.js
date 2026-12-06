@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n324', data: '06/12', t: '🪨 Pedra nova nos portais', d: 'Escadarias, pilares e arcos dos portais da Central agora são de pedra antiga arroxeada, com musgo nas juntas.' },
     { id: 'n323', data: '06/12', t: '🌀 Redemoinho novo nos portais', d: 'Os portais da Central ganharam um redemoinho de luz pintado, girando devagar na cor de cada masmorra.' },
     { id: 'n322', data: '06/12', t: '🏛️ Portais da Central refeitos', d: 'Agora cada portal fica no alto de uma <b>escadaria de altar</b> (6 degraus), a luz do portal fica só dentro do arco, sem tremer, e o nome aparece numa <b>faixa grande no alto</b>, que dá para ler do meio da ilha.' },
     { id: 'n321', data: '06/12', t: '🐦 Montaria no Limiar', d: 'Na Central das Masmorras (Limiar do Ossário) agora dá para andar de montaria, e você chega bem no meio da ilha, com os portais em volta.' },
