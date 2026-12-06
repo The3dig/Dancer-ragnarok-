@@ -94,20 +94,21 @@ const Central = (() => {
   // o portal (mesmo molde para todas as masmorras)
   function portal(d, pai) {
     const g = new THREE.Group(); g.position.set(d.x, ESC_N * ESC_H * K - 0.9 * K, d.z); g.rotation.y = d.ry; g.scale.setScalar(K); pai.add(g); d.g = g;   /* afundado: o topo da plataforma fica rente ao chão e o herói anda por cima (antes ele entrava na pedra) */
-    const pedra = PMc('pedra_templo.jpg', [1, 3.5], 0xffffff), pedraE = PMc('pedra_templo.jpg', [1, 1], 0xd8d0dc), arcoM = PMc('pedra_templo.jpg', [0.3, 0.3], 0xffffff), degM = PMc('pedra_templo.jpg', [1, 1], 0xffffff), degM2 = PMc('pedra_templo.jpg', [1, 1], 0xd0c8d4),   /* pedra pintada pelo Gemini (06/12) */ brilho = new THREE.MeshBasicMaterial({ color: d.cor, toneMapped: false });
+    const em = (r) => ({ emissive: new THREE.Color(1.0, 0.95, 1.05), emissiveMap: photo('pedra_templo.jpg', r) }), pedra = PMc('pedra_templo.jpg', [1, 3.5], 0xffffff, em([1, 3.5])), pedraE = PMc('pedra_templo.jpg', [1, 1], 0xe0d8e4, em([1, 1])), arcoM = PMc('pedra_templo.jpg', [0.3, 0.3], 0xffffff, em([0.3, 0.3])), degM = PMc('pedra_templo.jpg', [1, 1], 0xffffff, em([1, 1])), degM2 = PMc('pedra_templo.jpg', [1, 1], 0xd8d0dc, em([1, 1])),   /* brilho próprio: no Limiar escuro a pedra sumia (Rone 06/12) */   /* pedra pintada pelo Gemini (06/12) */ brilho = new THREE.MeshBasicMaterial({ color: d.cor, toneMapped: false });
     const add = (geo, mat, x, y, z, sombra = true) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = sombra; o.receiveShadow = true; g.add(o); return o; };
+    const quina = new THREE.MeshBasicMaterial({ color: new THREE.Color(d.cor).multiplyScalar(0.7), toneMapped: false });
     /* escadinha de pedra: 3 degraus em volta de um patamar (o herói sobe de verdade: ver alturaDegrau) */
     for (let k = ESC_N - 1; k >= 0; k--) { const hw = PAT.w + k * ESC_D, z0 = PAT.z0 - k * ESC_D, z1 = PAT.z1 + k * ESC_D, h = (ESC_N - k) * ESC_H;
-      add(uvMundo(new THREE.BoxGeometry(2 * hw, h, z1 - z0), 0, h / 2, (z0 + z1) / 2, 3.2), k % 2 ? degM : degM2, 0, h / 2, (z0 + z1) / 2, false); }
+      add(uvMundo(new THREE.BoxGeometry(2 * hw, h, z1 - z0), 0, h / 2, (z0 + z1) / 2, 3.2), k % 2 ? degM : degM2, 0, h / 2, (z0 + z1) / 2, false);
+      add(new THREE.BoxGeometry(2 * hw + 0.08, 0.05, 0.08), quina, 0, h, z1, false);   /* quina da frente acesa */
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.08, 0.05, z1 - z0), quina, sx * hw, h, (z0 + z1) / 2, false); }
     /* pilares com base e capitel, arco ogival de pedra e as aduelas em volta */
     for (const s of [-1, 1]) { const x = s * (W + 0.9);
       add(new THREE.BoxGeometry(2.2, 0.9, 2.2), pedraE, x, 1.35, 0); add(new THREE.BoxGeometry(1.7, 7.2, 1.7), pedra, x, 5.2, 0); add(new THREE.BoxGeometry(2.1, 0.6, 2.1), pedraE, x, 9.1, 0);
       /* braseiro na frente de cada pilar */
       add(new THREE.CylinderGeometry(0.16, 0.3, 1.8, 8), pedraE, s * (W + 2.6), 1.8, 2.4); add(new THREE.CylinderGeometry(0.6, 0.35, 0.45, 12), pedraE, s * (W + 2.6), 2.9, 2.4);
       for (let k = 0; k < 2; k++) { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoTex, color: k ? 0xffc060 : d.cor, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(s * (W + 2.6), 3.5 + k * 0.3, 2.4); f.scale.set(1.3 - k * 0.4, 1.8 - k * 0.5, 1); g.add(f); (d.fogos = d.fogos || []).push(f); }
-      /* estandarte da cor da masmorra */
-      const est = add(new THREE.PlaneGeometry(1.3, 4.2), new THREE.MeshLambertMaterial({ color: d.cor, emissive: d.cor, emissiveIntensity: 0.15, side: THREE.DoubleSide }), x, 5.6, 0.9, false); est.material.color.multiplyScalar(0.55);
-      add(new THREE.BoxGeometry(1.5, 0.12, 0.12), pedraE, x, 7.75, 0.9, false); }
+      }
     const fora = arco(2 * W + 3.4, 13.4); fora.holes.push(new THREE.Path(arco(2 * W, 11.6).getPoints(24)));
     const ag = new THREE.ExtrudeGeometry(fora, { depth: 1.9, bevelEnabled: false, curveSegments: 16 }); ag.translate(0, 0.9, -0.95); add(ag, arcoM, 0, 0, 0);
     const fio = arco(2 * W + 0.5, 12.1); fio.holes.push(new THREE.Path(arco(2 * W, 11.6).getPoints(24)));
