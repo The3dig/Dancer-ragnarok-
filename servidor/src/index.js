@@ -76,12 +76,13 @@ async function hashSenha(senha, sal) {
 
 // ---------------- Kravenox: acorda todo sábado às 20h (horário de Brasília, UTC-3) e fica 6 horas
 const BR = 3 * 3600e3, DIA_KVX = 6, HORA_KVX = 20, HORAS_KVX = 6;
-// ⚖️ ciclo das facções: 15 dias, de segunda às 7h (Brasília) até o 15º dia às 20h; depois a batalha na Arena
-const FAC_INICIO = Date.UTC(2026, 11, 7, 10), FAC_DIAS = 15, FAC_BATALHA_H = 2;
+// ⚖️ ciclo das facções: 14 dias, de segunda às 7h (Brasília) até o segundo domingo às 15h (fim dos pontos);
+// a batalha na Arena é sempre no domingo à noite, às 20h (Rone 06/12)
+const FAC_INICIO = Date.UTC(2026, 11, 7, 10), FAC_DIAS = 14, FAC_BATALHA_H = 2;
 function faccaoCiclo(t = Date.now()) {
   const ciclo = Math.max(0, Math.floor((t - FAC_INICIO) / (FAC_DIAS * 86400e3))), inicio = FAC_INICIO + ciclo * FAC_DIAS * 86400e3;
-  const fimPontos = inicio + (FAC_DIAS - 1) * 86400e3 + 13 * 3600e3;   // 7h + 13h = 20h do último dia
-  return { ciclo, inicio, fimPontos, fimBatalha: fimPontos + FAC_BATALHA_H * 3600e3, proximo: inicio + FAC_DIAS * 86400e3 };
+  const dom = inicio + (FAC_DIAS - 1) * 86400e3, fimPontos = dom + 8 * 3600e3, batalha = dom + 13 * 3600e3;   // 7h + 8h = 15h; 7h + 13h = 20h
+  return { ciclo, inicio, fimPontos, batalha, fimBatalha: batalha + FAC_BATALHA_H * 3600e3, proximo: inicio + FAC_DIAS * 86400e3 };
 }
 
 function kvxAgora(t = Date.now()) {

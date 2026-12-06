@@ -3,8 +3,8 @@
 //  Cada herói pertence a um lado: Kravenox, Seraphyne e Mãe são da Escuridão;
 //  Thornox, Lyra e Erya são da Luz. Todos jogam juntos, normalmente, mas tudo o
 //  que se faz soma pontos para o próprio lado: bicho, chefe, masmorra e tempo
-//  on-line. O ciclo dura 15 dias (segunda às 7h até o 15º dia às 20h, hora de
-//  Brasília); depois vem a batalha na Arena (etapa 2). O placar fica no painel
+//  on-line. O ciclo dura 14 dias: os pontos vão de segunda às 7h até o segundo
+//  domingo às 15h (Brasília), e a batalha na Arena é nesse domingo às 20h (etapa 2). O placar fica no painel
 //  grande da Central das Masmorras.
 //  Criado para o jogo, não está no livro.
 // =====================================================================
@@ -65,7 +65,8 @@ const Faccoes = (() => {
     if (!placar) return 'Conectando ao placar…';
     const t = agora();
     if (t < placar.inicio) return `Começa em ${falta(placar.inicio - t)} (segunda, 7h)`;
-    if (t < placar.fimPontos) return `Batalha na Arena em ${falta(placar.fimPontos - t)}`;
+    if (t < placar.fimPontos) return `Pontos até domingo às 15h · faltam ${falta(placar.fimPontos - t)}`;
+    if (t < placar.batalha) return `Pontos encerrados · batalha hoje às 20h (em ${falta(placar.batalha - t)})`;
     if (t < placar.fimBatalha) return 'A BATALHA COMEÇOU!';
     return `Novo ciclo em ${falta(placar.proximo - t)}`;
   }
