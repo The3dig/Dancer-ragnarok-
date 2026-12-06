@@ -168,7 +168,7 @@ const Desafios = (() => {
       { id: 'us6', req: 'us5', t: '6. A luz do fundo', pede: { m: { sombraFonte: 5 } }, da: { cr: 120000, v: [['rastro', 'estelar']] } },
       { id: 'us7', req: 'us6', t: '7. As Botas Estelares', pede: { m: { sombraFonte: 10, primeiroGuardiao: 10 }, p: { kvx: 2000 } }, da: { e: ['botas_urakin'], v: [['aura', 'estrelas'], ['titulo', 'amigo_urakin']], cr: 180000 } },
     ] },
-    ludivicki: { nome: 'Ludivicki', fala: 'E aí! Cheguei agora no Reino também. Bora começar do zero, junto? Sete etapas, do primeiro bichinho até o Kravenox. No fim eu te dou as minhas luvas.', lista: [
+    ludivicki: { nome: 'Ludivicki', fala: 'E aí! Cheguei agora no Reino também. Bora começar do zero, junto? Sete etapas, do primeiro bichinho até o Primeiro Silêncio. No fim eu te dou as minhas luvas.', lista: [
       { id: 'ld1', t: '1. Os primeiros bichinhos', pede: { m: { pompom: 200, zunzum: 200 } }, da: { cr: 5000, it: { red: 20 } } },
       { id: 'ld2', req: 'ld1', t: '2. Material de iniciante', pede: { i: { gosma: 50, po_eco: 50, raiz: 50 } }, da: { cr: 10000, it: { blue: 10 } } },
       { id: 'ld3', req: 'ld2', t: '3. As Areias Rubras', pede: { m: { besouro: 200, serpe: 200 } }, da: { cr: 20000, it: { red: 40 } } },
@@ -211,7 +211,7 @@ const Desafios = (() => {
     const v = VIS.find(x => x[0] === c && x[1] === k);
     if (v && typeof Cos !== 'undefined' && Cos.exclusivo) Cos.exclusivo(c, k, v[2], v[3], { ...v[4], desafio: `${d.t} (${d.mestre})` });
   }
-  const GRUPO = { alfa: 'monstros Alfa', campo: 'chefes de campo', guardiao: 'Guardiões da Torre', kravenox: 'Kravenox' };
+  const GRUPO = { alfa: 'monstros Alfa', campo: 'chefes de campo', guardiao: 'Guardiões da Torre', kravenox: 'Primeiro Silêncio' };
 
   // ---------------- contagem
   function S() {
@@ -241,7 +241,7 @@ const Desafios = (() => {
     const s = S(), L = [];
     for (const [t, n] of Object.entries(d.pede.m || {})) L.push({ txt: `⚔️ ${nomeMob(t)}`, tem: Math.min(n, s.k[t] || 0), n });
     for (const [g, n] of Object.entries(d.pede.g || {})) L.push({ txt: `☠️ ${GRUPO[g]}`, tem: Math.min(n, s.g[g] || 0), n });
-    for (const [k, n] of Object.entries(d.pede.p || {})) L.push(k === 'kvx' ? { txt: '☠️ dano no Kravenox acordado (sábado, 20h) depois de abrir esta etapa', tem: Math.min(n, Math.round((S().kvx || {})[d.id] || (d.id === 'n7' ? S().kvxN || 0 : 0))), n } : k === 'pesca' ? { txt: '🎣 peixes pescados em Cômodo', tem: Math.min(n, (P.pesca && P.pesca.n) || 0), n } : { txt: '🗼 andar mais alto da Torre (30 = topo)', tem: Math.min(n, P.towerBest || 0), n });
+    for (const [k, n] of Object.entries(d.pede.p || {})) L.push(k === 'kvx' ? { txt: '☠️ dano no Primeiro Silêncio (sábado, 20h) depois de abrir esta etapa', tem: Math.min(n, Math.round((S().kvx || {})[d.id] || (d.id === 'n7' ? S().kvxN || 0 : 0))), n } : k === 'pesca' ? { txt: '🎣 peixes pescados em Cômodo', tem: Math.min(n, (P.pesca && P.pesca.n) || 0), n } : { txt: '🗼 andar mais alto da Torre (30 = topo)', tem: Math.min(n, P.towerBest || 0), n });
     for (const [id, n] of Object.entries(d.pede.i || {})) L.push({ txt: `${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id} (entregar)`, tem: Math.min(n, P.inv[id] || 0), n });
     return L;
   }

@@ -91,14 +91,14 @@ const MVP = (() => {
   // =====================================================================
   const ABAS = [
     { id: 'mvp', ic: '👑', img: 'btn_mvp', nome: 'MVP' }, { id: 'mini', ic: '💀', img: 'ic_caveira', nome: 'Mini' }, { id: 'alfa', ic: '⭐', img: 'ic_lobo', nome: 'Alfas' },
-    { id: 'kvx', ic: '☠️', img: 'btn_kvx', nome: 'Kravenox' }, { id: 'verme', ic: '🐛', img: 'ic_verme', nome: 'Cratera' }, { id: 'cata', ic: '⚰️', img: 'ic_lanterna', nome: 'Catacumba' }];
+    { id: 'kvx', ic: '☠️', img: 'btn_kvx', nome: 'Silêncio' }, { id: 'verme', ic: '🐛', img: 'ic_verme', nome: 'Cratera' }, { id: 'cata', ic: '⚰️', img: 'ic_lanterna', nome: 'Catacumba' }];
   const icA = a => `<img class="mv-aimg" src="${(window.GAME_BASE || '')}arte/ui/${a.img}.webp" alt="">`;   // ícones pintados (folhas do Gemini)
   let aba = 'mvp', sel = null;
   const EXP = {
     mvp: '<b>Chefes de campo (MVP):</b> aparecem de 2 em 2 horas, sempre na mesma ordem, para todos ao mesmo tempo, e ficam 17 min. Vida enorme e dividida: junte um grupo.',
     mini: '<b>Chefes do mapa:</b> moram sempre no mesmo lugar e renascem sozinhos depois de um tempo. São mais fracos que os MVP e dá para caçar com poucos.',
     alfa: '<b>Alfas:</b> versões maiores dos bichos comuns, só para você. De 10 em 10 minutos um aparece perto de quem caça na região.',
-    kvx: '<b>Kravenox:</b> o Soberano acorda no topo da Torre do Cisma, todo sábado das 20h às 2h (Brasília). Precisa de muita gente: 8 na arena quebram o escudo.',
+    kvx: '<b>O Primeiro Silêncio:</b> desce no topo (90 andares) da Torre do Cisma, todo sábado das 20h às 2h (Brasília). Precisa de muita gente: 8 na arena quebram o escudo.',
     verme: '<b>Verme Colossal:</b> dorme no Fundo do Abismo, na Cratera do Cisma. Acorda de 15 em 15 dias, no domingo às 20h, e fica 2 horas.',
     cata: '<b>Catacumbas:</b> 10 andares, cada um com o seu Guardião, e o Rei no salão do trono do último. Cada um tem o seu: renascem 5 min (Guardião) e 10 min (Rei) depois.'
   };
@@ -132,7 +132,7 @@ const MVP = (() => {
           matou: h.matou, quando: h.quando, vidaTxt: `❤️ ${D.hp.toLocaleString('pt-BR')} de vida · ⚔️ ${D.atk}`, ir: irPara(x, z, aqui ? D.name : 'a região do ' + D.name) }); });
     } else if (aba === 'kvx') {
       const D = MOBDEF.kravenox, I = typeof Kvx !== 'undefined' && Kvx.info ? Kvx.info() : {};
-      out.push({ k: 'kvx', foto: 'kravenox', em: '☠️', nome: 'Kravenox, o Soberano', lv: D.lv, lugar: 'Topo da Torre do Cisma', vivo: !!I.acordado, D, tag: 'Chefe do mundo',
+      out.push({ k: 'kvx', foto: 'kravenox', em: '☠️', nome: 'O Primeiro Silêncio', lv: D.lv, lugar: 'Topo da Torre do Cisma', vivo: !!I.acordado, D, tag: 'Chefe do mundo',
         tempo: I.acordado ? ['ACORDADO', 'até ' + tempo(I.fim)] : ['acorda em', tempo(I.prox || 0)],
         status: I.acordado ? `🔴 <b>Acordado agora!</b> Vai dormir em <b>${tempo(I.fim)}</b>. Suba a Torre do Cisma até o topo.` : I.morto ? `✅ <b>Derrotado esta semana.</b> Acorda de novo em <b>${tempo(I.prox || 0)}</b> (sábado, 20h).` : `💤 Dormindo. Acorda no sábado às 20h: faltam <b>${tempo(I.prox || 0)}</b>.`,
         matou: I.por || (estado['kvx'] || {}).matou, quando: 0, vidaTxt: `❤️ ${D.hp.toLocaleString('pt-BR')} de vida · ⚔️ ${D.atk} · escudo cai com 8 na arena`, ir: irPara(TOWER.x, TOWER.z + 14, 'a Torre do Cisma') });

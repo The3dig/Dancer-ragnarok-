@@ -139,6 +139,57 @@ function kravenoxModel(r, mt) {
 }
 
 // ---------------------------------------------------------------- evento semanal
+
+// ---------------------------------------------------------------- 🤫 O PRIMEIRO SILÊNCIO (livro II, cap. 41: "Eu sou aquilo que existia antes
+// da ausência"). Entra no lugar do Kravenox no topo da Torre (Rone 06/12). A aparência é criada para o jogo (o livro
+// só diz que "a criatura desceu e o céu inteiro ficou negro"): um vulto altíssimo de breu que flutua, sem rosto, só uma
+// máscara lisa e branca, mãos compridas e uma auréola rachada atrás da cabeça. Por dentro não tem luz nenhuma.
+function silencioModel(r, mt) {
+  const S = 3, g = r.g, b = new THREE.Group(); b.scale.setScalar(S); g.add(b); r.b = b;
+  const breu = mt(0x1c1826); breu.userData.em = 0x0a0612; breu.emissive.setHex(0x0a0612);
+  const borda = new THREE.MeshBasicMaterial({ color: 0xcfd8ff, transparent: true, opacity: 0.22, side: THREE.BackSide, depthWrite: false, toneMapped: false });
+  const branco = new THREE.MeshBasicMaterial({ color: 0xeef0f8, toneMapped: false });
+  const add = (geo, m, x, y, z, p = b) => mesh(geo, m, x, y, z, p);
+  /* manto: um sino comprido de breu, com um contorno pálido (o "brilho ao contrário") */
+  const perfil = [[0.02, 0], [1.25, 0.05], [1.05, 0.7], [0.8, 1.6], [0.62, 2.5], [0.5, 3.0], [0.25, 3.25], [0.02, 3.3]].map(([x, y]) => new THREE.Vector2(x, y));
+  const manto = add(new THREE.LatheGeometry(perfil, 28), breu, 0, 0.35, 0);
+  const contorno = add(new THREE.LatheGeometry(perfil.map(v => new THREE.Vector2(v.x * 1.06, v.y)), 28), borda, 0, 0.33, 0);
+  /* barra rasgada embaixo: pontas que somem no ar */
+  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, c = add(new THREE.ConeGeometry(0.16, 0.9 + (k % 3) * 0.35, 5), breu, Math.cos(a) * 1.1, 0.05, Math.sin(a) * 1.1); c.rotation.x = Math.PI; }
+  /* cabeça e máscara lisa, sem olhos nem boca */
+  const head = new THREE.Group(); head.position.set(0, 3.95, 0.05); b.add(head); r.head = head;
+  const hs = add(new THREE.SphereGeometry(0.48, 22, 16), breu, 0, 0, 0, head); hs.scale.set(0.95, 1.25, 1);
+  add(new THREE.SphereGeometry(0.5, 22, 16), borda, 0, 0, 0, head).scale.set(1, 1.3, 1.05);
+  const masc = add(new THREE.SphereGeometry(0.36, 20, 14, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.18, Math.PI * 0.62), branco, 0, -0.02, 0.17, head); masc.scale.set(1, 1.35, 0.9);
+  /* capuz */
+  const capuz = add(new THREE.ConeGeometry(0.72, 1.3, 20, 1, true), breu, 0, 0.3, -0.12, head); capuz.rotation.x = -0.25;
+  /* auréola rachada atrás da cabeça */
+  const halo = new THREE.Group(); halo.position.set(0, 4.05, -0.55); b.add(halo); r.halo = halo;
+  for (let k = 0; k < 7; k++) { const a0 = k / 7 * Math.PI * 2 + 0.12, t = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.05, 6, 16, Math.PI * 2 / 7 - 0.22), branco); t.rotation.z = a0; halo.add(t); }
+  /* braços compridos e mãos de dedos finos */
+  r.arms = [-1, 1].map(s => {
+    const p = new THREE.Group(); p.position.set(s * 0.6, 3.0, 0.05); p.rotation.z = s * 0.25; b.add(p);
+    add(new THREE.CylinderGeometry(0.13, 0.2, 2.1, 10), breu, 0, -1.05, 0, p);
+    const mao = new THREE.Group(); mao.position.set(0, -2.15, 0.05); p.add(mao);
+    add(new THREE.SphereGeometry(0.17, 12, 10), breu, 0, 0, 0, mao);
+    for (let k = -2; k <= 2; k++) { const d = add(new THREE.ConeGeometry(0.035, 0.55, 5), breu, k * 0.07, -0.3, 0.04, mao); d.rotation.z = k * 0.12; }
+    return p;
+  });
+  /* "aura" usada nas fases de fúria do chefe: anel de sombra no chão */
+  const auraM = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false });
+  r.aura = []; const au = add(new THREE.RingGeometry(1.2, 2.6, 32).rotateX(-Math.PI / 2), auraM, 0, 0.02, 0); r.aura.push(au); r.auraM = auraM;
+  r.olhos = []; r.sobr = []; r.eyeM = branco;
+  const luz = new THREE.PointLight(0xc8d0ff, 1.2, 30, 1.8); luz.position.set(0, 3 * S, 2.5 * S); g.add(luz); r.luz = luz;
+  r.anim = (m, t) => {
+    b.position.y = 0.6 + Math.sin(t * 1.1 + (m.seed || 0)) * 0.25;                  /* flutua */
+    halo.rotation.z = t * 0.25;
+    r.arms.forEach((a, i) => { a.rotation.x = Math.sin(t * 0.9 + i * 1.7) * 0.25 - (m.state === 'attack' ? 0.9 : 0); });
+    head.rotation.y = Math.sin(t * 0.4) * 0.3;
+    contorno.material.opacity = 0.16 + Math.sin(t * 2.3) * 0.06;
+  };
+  r.h = 4.6 * S;
+  return r;
+}
 const Kvx = (() => {
   const DAY = 6, START = 20, HORAS = 6;            // sábado 20h → domingo 2h (passa da meia-noite)
   const ALLY_NAMES = ['Bruna Ferro', 'Tião do Arco', 'Zéfiro', 'Nanda Lumen', 'Grum Pedrabarba', 'Selvyn', 'Morgana Cinza', 'Duda Faísca', 'Otávio Brasa', 'Lia Sereno'];
@@ -184,7 +235,7 @@ const Kvx = (() => {
     addEventListener('hashchange', () => { forced = forcedByLink(); checkT = 0; });
     const el = document.createElement('div'); el.id = 'kvx'; el.className = 'win'; $('hud').appendChild(el);
     const bar = document.createElement('div'); bar.id = 'kvxbar'; bar.className = 'hidden';
-    bar.innerHTML = '<div class="kn">☠ KRAVENOX <small>Nv 90 · Chefe Mundial</small></div><div class="kt"><b></b><em></em></div><div class="kesc"></div>'; $('hud').appendChild(bar);
+    bar.innerHTML = '<div class="kn">O PRIMEIRO SILÊNCIO <small>Nv 160 · Chefe Mundial</small></div><div class="kt"><b></b><em></em></div><div class="kesc"></div>'; $('hud').appendChild(bar);
     if (P.title) $('pname').innerHTML = `${P.name}<small>« ${P.title} »</small>`;
     checkT = 0;
   }
@@ -195,12 +246,12 @@ const Kvx = (() => {
     boss.sx = AR().x; boss.sz = AR().z - 6; boss.face = 0; boss.state = 'idle'; boss.specT = 5; boss.addT = 20; boss.meleeT = 2;
     active = true;
     const jaEstava = srv && agoraSrv() - srv.inicio > 90e3;               // quem entra depois das 20h: aviso grande de que ele ESTÁ acordado
-    banner(jaEstava ? '☠ KRAVENOX ESTÁ ACORDADO ☠' : '☠ KRAVENOX DESPERTOU ☠');
-    if (!naArena()) typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '☠️', cor: 'sangue', tag: 'CHEFE DO MUNDO', titulo: jaEstava ? 'O Kravenox está acordado!' : 'O Kravenox despertou!', sub: 'No topo da Torre do Cisma. Todos os aventureiros estão subindo!', som: 'boom', seg: 9 });
+    banner(jaEstava ? 'O PRIMEIRO SILÊNCIO ESTÁ AQUI' : 'O PRIMEIRO SILÊNCIO DESCEU');
+    if (!naArena()) typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '☠️', cor: 'sangue', tag: 'CHEFE DO MUNDO', titulo: jaEstava ? 'O Primeiro Silêncio está acordado!' : 'O Primeiro Silêncio desceu!', sub: 'No topo da Torre do Cisma. Todos os aventureiros estão subindo!', som: 'boom', seg: 9 });
     Audio8.sfx('boom'); setTimeout(() => Audio8.sfx('boom'), 300);
     if (naArena()) { tremer(2.2); flashTela('rgba(200,0,0,.6)', 2); for (let i = 0; i < 8; i++) setTimeout(() => { if (boss) { ring(boss.x, boss.z, 4 + i * 4, i % 2 ? 0xff2a2a : 0x6a0a20, 0.9); burst(new THREE.Vector3(boss.x, groundY(boss.x, boss.z) + 4, boss.z), 0xff2020, 20, 8, 1); } }, i * 160); }
-    log('☠ <b style="color:#ff6060">KRAVENOX DESPERTOU</b> no topo da Torre do Cisma! Todos os aventureiros estão subindo!', 'bad');
-    log('📍 Ele está no <b>topo da Torre do Cisma</b>, na Cidadela do Cisma (extremo leste). Suba os 30 andares!', 'gold');
+    log('🤫 <b style="color:#d8e0ff">O PRIMEIRO SILÊNCIO DESCEU</b> no topo da Torre do Cisma! O céu ficou negro. Todos os aventureiros estão subindo!', 'bad');
+    log('📍 Ele está no <b>topo da Torre do Cisma</b>, na Cidadela do Cisma (extremo leste). Suba os 90 andares!', 'gold');
     // sem bots: o jogo é todo on-line e quem luta são os jogadores de verdade
     // (os 6 aventureiros de antes batiam nele no aparelho de cada um e o dano contava como se fosse do jogador)
   }
@@ -370,7 +421,7 @@ const Kvx = (() => {
   // Fase 3 (40%): Fúria do Soberano — mais rápido, raio triplo, Eclipse (só a luz salva) e Correntes do Cisma.
   // Fase 4 (15%): Último Suspiro — chama os Ecos do Soberano e a chuva não para.
   const SERVOS = ['guardaOssos', 'sombraVale', 'sentinelaSubmersa', 'ecoCidade', 'larvaAbismo', 'damaSemOlhos'];
-  const FASES = [null, null, { f: 0.7, nome: 'O DESPERTAR DO ABISMO', txt: '🌋 <b>Fase 2 — O Despertar do Abismo!</b> Kravenox rasga o chão e chama os <b>Generais do Cisma</b>. Cuidado com a <b>Chuva de Meteoros</b>!' },
+  const FASES = [null, null, { f: 0.7, nome: 'O DESPERTAR DO ABISMO', txt: '🌋 <b>Fase 2 — O Despertar do Abismo!</b> o Primeiro Silêncio rasga o chão e chama os <b>Generais do Cisma</b>. Cuidado com a <b>Chuva de Meteoros</b>!' },
     { f: 0.4, nome: 'A FÚRIA DO SOBERANO', txt: '🔥 <b>Fase 3 — A Fúria do Soberano!</b> Ele ficou mais rápido. Quando vier o <b>Eclipse</b>, corra para dentro de um círculo de luz dourada!' },
     { f: 0.15, nome: 'O ÚLTIMO SUSPIRO', txt: '☠ <b>Fase 4 — O Último Suspiro!</b> Os <b>Ecos do Soberano</b> se levantam. Falta pouco: TODOS JUNTOS!' }];
   function tremer(k) { if (naArena() && typeof TREMOR !== 'undefined') TREMOR = Math.max(TREMOR, k); }
@@ -499,12 +550,12 @@ const Kvx = (() => {
         const a = Math.atan2(tg.x - m.x, tg.z - m.z); m.face = a; m.beam = 1.6;
         teleLine(m.x, m.z, a, 46, 6, 1.5, 2.0);
         if (fase >= 3) { teleLine(m.x, m.z, a + 0.55, 46, 5, 1.7, 1.8); teleLine(m.x, m.z, a - 0.55, 46, 5, 1.7, 1.8); }
-        if (naArena()) log(`🔴 Kravenox carrega o <b>Raio da Essência</b>${fase >= 3 ? ' TRIPLO' : ''}! Saia da faixa vermelha!`, 'bad');
+        if (naArena()) log(`🔴 O Silêncio carrega o <b>Raio da Essência</b>${fase >= 3 ? ' TRIPLO' : ''}! Saia da faixa vermelha!`, 'bad');
         setTimeout(() => tremer(0.5), 1500);
       } else if (g === 'esmaga') {                                     // Esmagamento
         m.pound = 1; telegraph(m.x, m.z, 15, 1.3, 1.6, 0xff2a2a);
         setTimeout(() => { if (boss) { spikeRing(m.x, m.z, 15); tremer(0.9); } }, 1250);
-        if (naArena()) log('⬇️ Kravenox salta para o <b>Esmagamento</b>! Use a esquiva!', 'bad');
+        if (naArena()) log('⬇️ O Silêncio desaba no <b>Esmagamento</b>! Use a esquiva!', 'bad');
       } else if (g === 'espinhos') {                                   // espinhos brotando sob os alvos
         const pts = cands.map(c => ({ x: c.x, z: c.z })).slice(0, 6);
         pts.forEach((p, i) => setTimeout(() => { if (boss) { telegraph(p.x, p.z, 3.4, 1.1, 1.3, 0xff2a2a); setTimeout(() => spikeRing(p.x, p.z, 3.4), 1050); } }, i * 120));
@@ -522,7 +573,7 @@ const Kvx = (() => {
       m.addT = fase >= 3 ? 20 : 26;
       const vivos = mobs.filter(o => o.servoKvx && !o.dead).length;
       if (vivos < 12) { if (fase === 1) invocarKvx('larva', 4, 75); else invocarKvx(null, fase >= 4 ? 5 : 4, 80 + fase * 2); }
-      if (naArena()) log(fase === 1 ? '🐛 Kravenox chamou <b>Larvas da Essência</b>!' : '👾 Kravenox chamou <b>servos do Abismo</b>!', 'bad');
+      if (naArena()) log(fase === 1 ? '🐛 O Silêncio chamou <b>Larvas da Essência</b>!' : '👾 O Silêncio chamou <b>servos do Abismo</b>!', 'bad');
     }
     // na última fase, uma chuva de meteoros leve o tempo todo
     if (fase >= 4) { m.chuvaT = (m.chuvaT || 0) - dt; if (m.chuvaT <= 0) { m.chuvaT = 1.4; const A = AR(), a = rand(0, TAU), r = rand(0, 30); meteoro(A.x + Math.sin(a) * r, A.z + Math.cos(a) * r, 1.5); } }
@@ -537,8 +588,8 @@ const Kvx = (() => {
   // caiu, mas você não lutou o bastante: sem prêmio
   function caiuSemVoce(por) {
     boss = null; active = false; limparServos();
-    banner('☠ KRAVENOX FOI DERROTADO ☠');
-    log(`🏆 <b>Kravenox foi derrotado${por ? ' por ' + por : ''}!</b> Você não lutou o bastante para ganhar o prêmio (é preciso causar pelo menos ${MIN_DANO.toLocaleString('pt-BR')} de dano). Ele volta no próximo sábado, às 20h.`, 'sys');
+    banner('O PRIMEIRO SILÊNCIO FOI DERROTADO');
+    log(`🏆 <b>O Primeiro Silêncio foi derrotado${por ? ' por ' + por : ''}!</b> Você não lutou o bastante para ganhar o prêmio (é preciso causar pelo menos ${MIN_DANO.toLocaleString('pt-BR')} de dano). Ele volta no próximo sábado, às 20h.`, 'sys');
     allies.forEach(al => { scene.remove(al.g); al.lab.remove(); }); allies = [];
     teles.forEach(t => { scene.remove(t.fill); scene.remove(t.edge); }); teles = [];
     panel();
@@ -548,11 +599,11 @@ const Kvx = (() => {
     if (naArena()) { tremer(2); flashTela('rgba(255,220,120,.6)', 2.5); }
     P.kvxWeek = semanaAtual(); P.kvxKills = (P.kvxKills || 0) + 1;
     if (!forced && typeof Nuvem !== 'undefined') Nuvem.api('POST', '/conta/kvx/morto', { semana: P.kvxWeek, nome: P.name }).then(r => { srv = { ...srv, ...r, dif: r.agora - Date.now() }; }).catch(() => { });
-    P.title = 'Matador de Kravenox';
+    P.title = 'Quem Quebrou o Silêncio';
     $('pname').innerHTML = `${P.name}<small>« ${P.title} »</small>`;
-    banner('🏆 KRAVENOX FOI DERROTADO! 🏆');
+    banner('🏆 O SILÊNCIO FOI QUEBRADO! 🏆');
     if (Net.count > 1) log(`🤝 Vitória em grupo com ${Net.count - 1} amigo(s)!`, 'gold');
-    log(`🏆 <b>KRAVENOX FOI DERROTADO!</b> Você recebeu o título <b>« Matador de Kravenox »</b>. Vitórias: ${P.kvxKills}.`, 'gold');
+    log(`🏆 <b>O PRIMEIRO SILÊNCIO FOI DERROTADO!</b> Você recebeu o título <b>« Quem Quebrou o Silêncio »</b>. Vitórias: ${P.kvxKills}.`, 'gold');
     log('Ele volta no próximo sábado, às 20h (fica acordado até as 2h).', 'sys');
     // prêmio à altura do pior do jogo: um Mítico garantido (às vezes dois), coroas, Essência e poções
     const MIT = ['arma_soberano', 'coroa_soberano', 'manto_soberano', 'olho_kravenox'].sort(() => Math.random() - 0.5), got = MIT.slice(0, Math.random() < 0.3 ? 3 : 2);   // o chefe mais difícil do jogo: 2 Míticos garantidos (às vezes 3)
@@ -582,7 +633,7 @@ const Kvx = (() => {
       }
       const should = (forced || acordadoAgora()) && !killedThisWeek();
       if (should && !boss) wake();
-      if (!should && boss && !forced) sleep('🌑 Deu 2h da manhã: Kravenox voltou a dormir. Só no próximo sábado, às 20h.');
+      if (!should && boss && !forced) sleep('🌑 Deu 2h da manhã: o Primeiro Silêncio subiu de volta ao céu negro. Só no próximo sábado, às 20h.');
       panel();
     }
     if (boss && boss.dead) boss = null;
@@ -625,7 +676,7 @@ const Kvx = (() => {
       body = `<b class="live">● ACORDADO</b> · ${left}<br>${onRoof ? 'Derrube o Soberano!' : '📍 Topo da Torre do Cisma'}`;
     } else if (killedThisWeek()) body = `✅ Derrotado esta semana${mortoNoServidor() ? ` por <b>${srv.morto.por}</b>` : ''}!<br>Próximo despertar em <b>${fmt(proximoAgora() - Date.now())}</b>`;
     else body = `Sábado, 20h às 2h (Brasília)<br>Faltam <b>${fmt(proximoAgora() - Date.now())}</b>`;
-    const html = `<div class="wt">☠ Kravenox</div><div class="wb">${body}</div>`;
+    const html = `<div class="wt">🤫 O Primeiro Silêncio</div><div class="wb">${body}</div>`;
     if (html !== lastMsg) { el.innerHTML = html; lastMsg = html; }
     el.classList.toggle('live', !!boss);
   }

@@ -42,7 +42,7 @@ const Faccoes = (() => {
     if (!avisou && lado()) {
       avisou = true; const l = lado();
       log(`⚖️ Você luta pela <b style="color:${COR[l]}">${NOME[l]}</b>. Bichos, chefes, masmorras e tempo on-line somam pontos para o seu lado. O placar fica no painel da <b>Central das Masmorras</b>.`, 'gold');
-      buscar(true);
+      buscar(true).then(() => { if (venceu()) log(`🏆 A <b style="color:${COR[l]}">${NOME[l]}</b> venceu a última batalha: você ganha <b>+10% de XP e de drop</b> até o fim deste ciclo.`, 'gold'); });
     }
     if (!P.dead) fila += 1;
     enviar();
@@ -106,9 +106,13 @@ const Faccoes = (() => {
       if (!top.length) txt('ninguém pontuou ainda', cx, 755, '800 42px Nunito, sans-serif', '#f4ecdc', 10);
       top.forEach((p, i) => txt(`${i + 1}. ${p.nome}  ${num(p.pontos)}`, cx, 745 + i * 40, '800 38px Nunito, sans-serif', '#f4ecdc', 9));
     }
-    if (placar && placar.anterior) txt(`Vencedor do ciclo passado: ${NOME[placar.anterior]}`, W / 2, 900, '800 38px Nunito, sans-serif', COR[placar.anterior], 9);
+    if (placar && placar.anterior) txt(`Vencedor do ciclo passado: ${NOME[placar.anterior]} (+10% de XP e drop)`, W / 2, 900, '800 38px Nunito, sans-serif', COR[placar.anterior], 9);
   }
   const ouvir = (f) => ouvintes.push(f);
+  /* ⚖️ vantagem do lado vencedor (Rone 06/12, "1 ok"): quem venceu a batalha do ciclo passado ganha +10% de XP e de drop
+     durante as 2 semanas do ciclo seguinte */
+  const venceu = () => !!(placar && placar.anterior && lado() === placar.anterior);
+  const bonus = () => venceu() ? 1.1 : 1;
 
-  return { LADO, HEROIS, NOME, COR, lado, evento, buscar, desenhar, ouvir, get placar() { return placar; } };
+  return { LADO, HEROIS, NOME, COR, lado, evento, bonus, venceu, buscar, desenhar, ouvir, get placar() { return placar; } };
 })();

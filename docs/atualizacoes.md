@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 06/12
 
+- **Torre de 90 andares e o Primeiro Silêncio**: A Torre do Cisma subiu mais **60 andares** (agora são 90, monstros até o nível ~150). Do 31º em diante os bichos têm **4x a vida**, e a cada 10 andares fica pior (5x, 6x... até 9x). Ponto de retorno a cada 10 andares. O Kravenox saiu do topo: agora, todo **sábado às 20h**, quem desce lá em cima é **o Primeiro Silêncio** (Nv 160, 10 milhões de vida). E o lado que vencer a Batalha das Facções ganha **+10% de XP e de drop** por 2 semanas.
 - **A Batalha das Facções**: No domingo da batalha, às 20h, as estátuas da Arena ganham vida. A Luz derruba o Kravenox e a Escuridão derruba o Thornox; ninguém bate no próprio protetor. Os jogadores dos dois lados também podem lutar entre si lá dentro. O protetor que cair primeiro perde, e quem bateu nele leva um Mítico e o tesouro.
 - **Arena das Facções**: Na Central das Masmorras, siga a ponte ao sul: um coliseu gigante com as estátuas do Kravenox e do Thornox. É aqui que a Luz e a Escuridão vão se enfrentar a cada duas semanas, no domingo às 20h.
 - **Guerra das Facções: Luz x Escuridão**: Kravenox, Seraphyne e Mãe são da Escuridão; Thornox, Lyra e Erya são da Luz. Tudo o que você faz (bichos, chefes, masmorras e tempo on-line) soma pontos para o seu lado. O placar fica no painel grande da Central das Masmorras. Cada ciclo dura 2 semanas: os pontos vão de segunda às 7h até o domingo às 15h, e a batalha na Arena é sempre no domingo às 20h. O primeiro começa segunda, 07/12.

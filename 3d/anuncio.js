@@ -10,7 +10,7 @@ const Anuncio = (() => {
   const fila = []; let el = null, ativo = false, tHide = null;
   function mostrar(o) { fila.push(o); if (!ativo) proximo(); }
   // brasão pintado (folha do Gemini) conforme o tipo do aviso; sem brasão fica o emoji
-  const BRASOES = [[/FESTA NO REINO|aniversário/, 'trofeu'], [/CATACUMBAS|Mórbio/, 'lanterna'], [/Kravenox/, 'demonio'], [/Verme/, 'verme'], [/CHEFE DE CAMPO/, 'vento'], [/MVP/, 'coroa'], [/ALFA|Alfa/, 'lobo'],
+  const BRASOES = [[/FESTA NO REINO|aniversário/, 'trofeu'], [/CATACUMBAS|Mórbio/, 'lanterna'], [/Kravenox|Silêncio/, 'demonio'], [/Verme/, 'verme'], [/CHEFE DE CAMPO/, 'vento'], [/MVP/, 'coroa'], [/ALFA|Alfa/, 'lobo'],
     [/EM 2 MINUTOS/, 'ampulheta'], [/Hora Dourada/, 'sol'], [/Invasão/, 'espadas'], [/Chuva de Estrelas/, 'estrelas'], [/Mercador/, 'bau'], [/BRINCADEIRA/, 'trofeu'],
     [/Guerra/, 'castelo'], [/VERSÃO|atualização/, 'pergaminho'], [/PK|morreu|Morte/, 'caveira']];
   function brasao(o) {
@@ -43,7 +43,7 @@ const Anuncio = (() => {
     if (typeof running === 'undefined' || !running) return;
     const d = new Date(), dia = d.getDay(), min = d.getHours() * 60 + d.getMinutes(), k = d.toDateString();
     const aviso = (id, cond, o) => { if (cond && !ditos.has(k + id)) { ditos.add(k + id); mostrar(o); } };
-    aviso('kvx5', dia === 6 && min >= 19 * 60 + 55 && min < 20 * 60, { ic: '☠️', cor: 'sangue', tag: 'EM 5 MINUTOS', titulo: 'O Kravenox vai acordar', sub: 'Às 20h, no topo da Torre do Cisma. Junte o máximo de gente: sozinho ninguém derruba!', som: 'boom' });
+    aviso('kvx5', dia === 6 && min >= 19 * 60 + 55 && min < 20 * 60, { ic: '☠️', cor: 'sangue', tag: 'EM 5 MINUTOS', titulo: 'O Primeiro Silêncio vai descer', sub: 'Às 20h, no topo da Torre do Cisma. Junte o máximo de gente: sozinho ninguém derruba!', som: 'boom' });
     aviso('verme5', typeof Verme !== 'undefined' && Verme.proximo() - Date.now() > 0 && Verme.proximo() - Date.now() <= 5 * 60e3,   /* só no domingo do ciclo (de 15 em 15 dias); antes avisava TODO domingo (o Ludi foi lá à toa) */ { ic: '🐛', cor: 'sangue', tag: 'EM 5 MINUTOS', titulo: 'O Verme Colossal vai acordar', sub: 'Às 20h, no Fundo do Abismo do Cisma. Leve poções e amigos!', som: 'boom' });
     aviso('guerra5', dia === 0 && min >= 17 * 60 + 55 && min < 18 * 60, { ic: '🏰', cor: 'azul', tag: 'EM 5 MINUTOS', titulo: 'Guerra de Guildas', sub: 'Às 18h a Fortaleza abre. Fale com o Comandante Varek, em Solmira.' });
   }, 5000);

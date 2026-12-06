@@ -1,7 +1,7 @@
 // =====================================================================
-//  Reino Quebrado — Cidadela do Cisma e a Torre do Cisma (30 andares + topo)
+//  Reino Quebrado — Cidadela do Cisma e a Torre do Cisma (90 andares + topo)
 //  Inimigos do universo Kravenox: Larvas da Essência, Vermes de Dentes,
-//  Sentinelas Esféricas e Sentinelas do Vazio. No topo dorme Kravenox.
+//  Sentinelas Esféricas e Sentinelas do Vazio. No topo desce o Primeiro Silêncio (sábado, 20h).
 // =====================================================================
 'use strict';
 const Tower = (() => {
@@ -270,7 +270,7 @@ const Tower = (() => {
   ];
   const TH = {};
   function theme(f) {
-    const t = f.ab ? 3 + (f.fundo ? 2 : Math.min(2, Math.floor(f.k / 10))) : f.i === TOP ? 0 : Math.min(2, Math.floor(f.i / 10));
+    const t = f.ab ? 3 + (f.fundo ? 2 : Math.min(2, Math.floor(f.k / 10))) : f.i === TOP || f.i >= 80 ? 5 : Math.floor(f.i / 10) % 3;
     if (TH[t]) return TH[t];
     const d = THEMES[t], C3 = (a, k = 1) => new THREE.Color(a[0] * k, a[1] * k, a[2] * k);
     return (TH[t] = { ...d,
@@ -478,30 +478,33 @@ const Tower = (() => {
   let sleeperR = null;
   function buildSleeper() {
     const r = { g: sleeper, mats: [] };
-    if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) {
-      const a = SpriteKit.actor({ kind: 'hero', base: 'k' }, { px: 18 / 34 }); sleeper.add(a.root);
-      r.anim = (m, t) => { const dt = Math.min(0.1, r.lt ? t - r.lt : 0); r.lt = t; a.update(dt, { face: Math.PI, sleeping: true }); };
-      sleeper.position.set(roof.x, roof.y, roof.z - 6); sleeperR = r; return;
-    }
-    kravenoxModel(r, c => { const m = new THREE.MeshLambertMaterial({ color: c }); r.mats.push(m); return m; });
+    /* 🤫 o Primeiro Silêncio paira quieto no topo até sábado às 20h */
+    silencioModel(r, c => { const m = new THREE.MeshLambertMaterial({ color: c }); r.mats.push(m); return m; });
     sleeper.position.set(roof.x, roof.y, roof.z - 6); sleeper.rotation.y = 0;
     sleeperR = r;
   }
 
   // ---------------- monstros dos andares
   // nível sobe do 18 (1º andar) ao 58 (30º); a cada 5 andares um Guardião; no 10º, 20º e 30º um chefe de verdade
-  const lvOf = i => i >= 100 ? 60 + Math.round(Math.min(29, i - 100) * 40 / 29) : 18 + Math.round(i * 40 / 29);
+  /* do 31º ao 90º (Rone 06/12): o nível continua subindo até ~151 */
+  const lvOf = i => i >= 100 ? 60 + Math.round(Math.min(29, i - 100) * 40 / 29) : i < 30 ? 18 + Math.round(i * 40 / 29) : 58 + Math.round((i - 29) * 1.55);
+  /* vida extra (Rone 06/12: "a partir do 30 começa os 4x vida e assim por diante"): 31º–40º 4x, 41º–50º 5x ... 81º–90º 9x */
+  const vidaX = i => i >= 100 || i < 30 ? 1 : 4 + Math.floor((i - 30) / 10);
   const avanca = f => f.ab ? 'desce' : 'sobe';                      // a escadaria que leva adiante
   function waveOf(i) {
     if (i >= 100) { const k = i - 100, pool = k < 10 ? ['larvaAntiga', 'raizOssuda', 'larvaCristal', 'memoria'] : k < 20 ? ['maoPalida', 'sombraVale', 'guardaOssos', 'damaSemOlhos'] : ['larvaAbismo', 'ecoCidade', 'sentinelaSubmersa', 'cristalVivo'];
       return Array.from({ length: Math.min(22, 14 + Math.floor(k / 3)) }, (_, j) => pool[(j * 7 + k) % pool.length]); }
-    const pool = i < 4 ? ['larva', 'verme'] : i < 10 ? ['larva', 'verme', 'esfera'] : i < 20 ? ['verme', 'esfera', 'sentinela', 'larva'] : ['sentinela', 'esfera', 'sentinela', 'verme'];
-    const n = Math.min(18, 10 + Math.floor(i / 2));
+    const pool = i < 4 ? ['larva', 'verme'] : i < 10 ? ['larva', 'verme', 'esfera'] : i < 20 ? ['verme', 'esfera', 'sentinela', 'larva'] : i < 30 ? ['sentinela', 'esfera', 'sentinela', 'verme']
+      : i < 50 ? ['sentinela', 'maoPalida', 'guardaOssos', 'esfera'] : i < 70 ? ['sombraVale', 'damaSemOlhos', 'sentinelaSubmersa', 'guardaOssos'] : ['larvaAbismo', 'cristalVivo', 'ecoCidade', 'sentinelaSubmersa'];
+    const n = Math.min(i < 30 ? 18 : 20, 10 + Math.floor(i / 2));
     return Array.from({ length: n }, (_, k) => pool[(k * 7 + i) % pool.length]);
   }
   const GUARD_AB = { 4: 'Escavador de Pedra', 9: 'Mãe das Larvas Rubras', 14: 'Devorador Ácido', 19: 'Serpente das Profundezas', 24: 'Boca do Vazio', 29: 'Guardião do Ninho' };
   const guardOf = i => i >= 100 ? GUARD_AB[i - 100] : GUARD[i];
-  const GUARD = { 4: 'Guardião do Portão', 9: 'Carcereiro do Cisma', 14: 'Guardião das Brasas', 19: 'Arauto do Soberano', 24: 'Guardião do Gelo Vazio', 29: 'Mão de Kravenox' };
+  const GUARD = { 4: 'Guardião do Portão', 9: 'Carcereiro do Cisma', 14: 'Guardião das Brasas', 19: 'Arauto do Soberano', 24: 'Guardião do Gelo Vazio', 29: 'Carrasco do Cisma',
+    /* do 35º ao 90º: criados para o jogo, não estão no livro */
+    34: 'Vigia Sem Voz', 39: 'Senhor dos Ecos Partidos', 44: 'Guardião da Cinza Fria', 49: 'Coração de Sentinela', 54: 'Tecelã de Sombras', 59: 'Rei dos Ossos Calados',
+    64: 'Olho que Não Pisca', 69: 'Arauto do Silêncio', 74: 'Guardião do Último Som', 79: 'Boca Costurada', 84: 'Sombra Antes da Luz', 89: 'Mão do Primeiro Silêncio' };
   const RESPAWN = 90;                          // segundos até o andar se encher de novo
   let cur = -1, clearedAt = {}, leaveT = 0, lastCount = -1, portaArmada = true, crateraArmada = true;
   function clearFloorMobs() {                                       // os compartilhados continuam no servidor: quem voltar pede de novo
@@ -533,7 +536,8 @@ const Tower = (() => {
     if (k !== 'g') {
       const type = waveOf(i)[k]; if (!type) return null;
       const m = spawnMob(type, null, { x, z });
-      m.towerFloor = i; m.noRespawn = true; scaleMob(m, lvOf(i), f.ab ? 2.8 : 1);   // Abismo: bem pior que a Torre (vida x2,8, ataque x1,7)
+      m.towerFloor = i; m.noRespawn = true; scaleMob(m, lvOf(i), f.ab ? 2.8 : 1);
+      if (vidaX(i) > 1) { m.hp = m.maxHp = m.d.hp = m.d.hp * vidaX(i); m.d.xp = Math.round(m.d.xp * (1 + vidaX(i)) / 2); }   /* mais vida, um pouco mais de XP */   // Abismo: bem pior que a Torre (vida x2,8, ataque x1,7)
       if (f.ab) m.d.perfura = 0.55;                                    // e o golpe atravessa mais a defesa
       // materiais do Despertar ★ e do refino: a Torre e o Abismo sempre valem a pena, mesmo para quem já tem tudo
       if (f.ab) m.d.drops = [...m.d.drops, ['frag_cisma', 0.12], ['nucleo_abismo', 0.025], ['minerio', 0.12], ['tempera', 0.12]];
@@ -543,7 +547,7 @@ const Tower = (() => {
     const big = kk % 10 === 9;
     const GN = guardOf(i), m = spawnMob(f.ab ? 'verme' : 'guardiao', null, { x, z });   // guarda a escadaria que sobe
     m.towerFloor = i; m.noRespawn = true; m.towerGuard = true; scaleMob(m, lvOf(i) + 3, big ? 1.6 : 0.9);
-    m.d.name = GN; m.d.mini = true; m.d.respawn = 1e9; m.hp = m.maxHp = m.d.hp = Math.round(14000 * Math.pow(m.d.lv / 22, 1.5) * (big ? 1.5 : 0.8) * (f.ab ? 3 : 1));
+    m.d.name = GN; m.d.mini = true; m.d.respawn = 1e9; m.hp = m.maxHp = m.d.hp = Math.round(14000 * Math.pow(m.d.lv / 22, 1.5) * (big ? 1.5 : 0.8) * (f.ab ? 3 : 1) * vidaX(i));
     if (f.ab) { m.d.atk = Math.round(m.d.atk * 2.6); m.d.perfura = 0.6; }   // antes batia mais fraco que os monstros comuns do andar
     m.d.drops = [...m.d.drops, ['essencia', 1], ...(f.ab ? [['presa_verme', 1], ...(big ? [['lamina_verme', 0.15], ['couraca_verme', 0.15], ['anel_ninho', 0.1]] : [['couraca_verme', 0.06]])] : []), ...(f.ab ? [] : big ? [['arma_cisma', 0.25], ['manto_cisma', 0.2], ['coroa_espinhos', 0.2], ['garras_cisma', 0.2], ['passos_cisma', 0.2], ['anel_kravenox', 0.12], ['marca', 0.1]] : [['arm_negra', 0.2], ['couraca_sentinela', 0.2], ['arma_essencia', 0.2]])];
     const vezes = (id, n) => Array.from({ length: n }, () => [id, 1]);
@@ -594,7 +598,7 @@ const Tower = (() => {
     if (!cp && !sac) { enter(0); return; }
     const opts = [{ label: '🗼 1º andar', fn: () => enter(0) }];
     if (sac) opts.unshift({ label: `🎒 Voltar até a sua sacola (${sac.andar === TOP ? 'topo' : sac.andar + 1 + 'º andar'})`, fn: () => { enter(sac.andar); log('🎒 Sua sacola está neste andar, onde você caiu. Cuidado: os monstros voltaram.', 'gold'); } });
-    for (const c of [10, 20]) if (cp >= c) opts.push({ label: `🗼 ${c + 1}º andar (ponto de retorno)`, fn: () => enter(c) });
+    for (const c of [10, 20, 30, 40, 50, 60, 70, 80]) if (cp >= c) opts.push({ label: `🗼 ${c + 1}º andar (ponto de retorno)`, fn: () => enter(c) });
     opts.push({ label: 'Agora não', fn: () => { } });
     dialog('🗼 Torre do Cisma', 'Por onde você quer começar a subida?', opts);
   }
@@ -657,13 +661,13 @@ const Tower = (() => {
       else log(`🕳️ Abismo do Cisma — <b>${k + 1}º andar</b> (monstros nível ${lvOf(i)}).${guardOf(i) ? ` ☠ <b>${guardOf(i)}</b> guarda a escadaria!` : ''} Derrote todos para abrir a escadaria que desce.`, guardOf(i) ? 'bad' : 'sys');
       lastCount = -1; return;
     }
-    if (i === 10 || i === 20) if ((P.towerCp || 0) < i) { P.towerCp = i; log(`📍 <b>Ponto de retorno</b> liberado: a entrada da Torre agora deixa começar no <b>${i + 1}º andar</b>.`, 'gold'); }
+    if (i % 10 === 0 && i > 0 && i < TOP) if ((P.towerCp || 0) < i) { P.towerCp = i; log(`📍 <b>Ponto de retorno</b> liberado: a entrada da Torre agora deixa começar no <b>${i + 1}º andar</b>.`, 'gold'); }
     if (i > (P.towerBest || 0)) P.towerBest = i;
     banner(i === TOP ? 'TOPO DA TORRE' : `${i + 1}º ANDAR`);
     if (i === 0 && !fromAbove) log('⚔️ <b>A Torre é zona de guerra:</b> aqui o PvP é livre e qualquer jogador pode atacar você, menos quem é da sua guilda. Matar aqui não deixa o nome vermelho.', 'bad');
     spawnFloor(i);
-    if (i === TOP) log(Kvx.active ? '☠ <b>Kravenox está acordado!</b> Derrube o Soberano!' : '💤 Kravenox dorme aqui em cima... Ele desperta todo <b>sábado às 20h</b> e fica acordado <b>6 horas</b> (até as 2h de domingo).', Kvx.active ? 'bad' : 'gold');
-    else log(`🗼 Torre do Cisma — <b>${i + 1}º andar</b> (monstros nível ${lvOf(i)}).${GUARD[i] ? ` ☠ <b>${GUARD[i]}</b> guarda a escadaria!` : ''} Derrote todos para abrir a escadaria que sobe pela paredee.`, GUARD[i] ? 'bad' : 'sys');
+    if (i === TOP) log(Kvx.active ? '🤫 <b>O Primeiro Silêncio está aqui!</b> Quebre o Silêncio!' : '🤫 O <b>Primeiro Silêncio</b> paira aqui em cima, imóvel... Ele desce todo <b>sábado às 20h</b> e fica <b>6 horas</b> (até as 2h de domingo).', Kvx.active ? 'bad' : 'gold');
+    else log(`🗼 Torre do Cisma — <b>${i + 1}º andar</b> (monstros nível ${lvOf(i)}${vidaX(i) > 1 ? `, vida ${vidaX(i)}x` : ''}).${GUARD[i] ? ` ☠ <b>${GUARD[i]}</b> guarda a escadaria!` : ''} Derrote todos para abrir a escadaria que sobe pela paredee.`, GUARD[i] ? 'bad' : 'sys');
     lastCount = -1;
   }
   // andar ainda com monstros: as DUAS escadas ficam trancadas (antes dava para fugir para o andar de trás e voltar, e ficava fácil)
@@ -681,7 +685,7 @@ const Tower = (() => {
     NEVOA.offset.set(time * 0.03, time * 0.08); doorGlow.material.opacity = 0.4 + Math.sin(time * 2) * 0.1; selo.rotation.z = time * 0.25; selo.material.opacity = 0.85 + Math.sin(time * 3) * 0.15;     // névoa da passagem se mexendo devagar
     for (const f of fires) f.scale.set(1.1 + Math.sin(time * 11 + f.position.x) * 0.08, 1.9 + Math.sin(time * 8 + f.position.x) * 0.2, 1);
     for (const sp of faiscas) { const u = sp.userData; u.t = (u.t + u.v * 0.016) % 1; sp.position.set(u.x + Math.sin(u.t * 9 + u.x) * 0.25, 0.3 + u.t * 7.2, dz - 0.4); sp.material.opacity = Math.sin(u.t * Math.PI); }
-    if (!sleeperR && typeof kravenoxModel === 'function' && (typeof SpriteKit === 'undefined' || SpriteKit.ready || running)) buildSleeper();
+    if (!sleeperR && typeof silencioModel === 'function' && running) buildSleeper();
     sleeper.visible = !Kvx.active && cur === TOP;
     if (sleeperR && sleeper.visible) sleeperR.anim({ moving: false, roar: 0, enraged: false, sleeping: true }, time);
     leaveT -= dt;
@@ -741,7 +745,7 @@ const Tower = (() => {
     g.fillStyle = '#1a1020'; g.fillRect(0, 0, W, H);
     g.textAlign = 'center'; g.fillStyle = '#f2c86a'; g.font = 'bold 12px Georgia';
     g.fillText('Torre do Cisma', W / 2, H / 2 - 26);
-    for (let i = 0; i <= TOP; i++) { const c = i === TOP ? '#ff3a3a' : ['#9a4dff', '#ff7a30', '#40c0ff'][Math.floor(i / 10)]; g.globalAlpha = i === cur ? 1 : i < cur ? 0.6 : 0.25; g.fillStyle = c; const h = 6 + i * 0.8; g.fillRect(x0 + i * bw, H / 2 + 12 - h, Math.max(1, bw - 0.6), h); }
+    for (let i = 0; i <= TOP; i++) { const c = i === TOP ? '#e8ecff' : i >= 80 ? '#b050ff' : ['#9a4dff', '#ff7a30', '#40c0ff'][Math.floor(i / 10) % 3]; g.globalAlpha = i === cur ? 1 : i < cur ? 0.6 : 0.25; g.fillStyle = c; const h = 6 + i * 0.26; g.fillRect(x0 + i * bw, H / 2 + 12 - h, Math.max(1, bw - 0.6), h); }
     g.globalAlpha = 1; g.fillStyle = '#ece6f6'; g.font = 'bold 13px sans-serif';
     g.fillText(cur === TOP ? 'Topo' : `${cur + 1}º andar`, W / 2, H / 2 + 28);
     g.fillStyle = '#b8a8d0'; g.font = '11px sans-serif'; if (cur < TOP) g.fillText(`monstros Nv ${lvOf(Math.max(0, cur))}`, W / 2, H / 2 + 41);
