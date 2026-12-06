@@ -40,7 +40,11 @@ const Templo = (() => {
     const box = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); g.add(o); return o; };
     const chao = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2, HL * 2).rotateX(-Math.PI / 2), pedra); chao.receiveShadow = true; g.add(chao);
     // paredes só com o lado de dentro: de fora (onde a câmera fica, atrás de você) dá para ver através delas
-    const parede = (w, x, z, ry) => { const gp = new THREE.PlaneGeometry(w, 6), uv = gp.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * w / 4, uv.getY(k) * 1.5); const p = new THREE.Mesh(gp, pedraP);   /* blocos de 4 m: não esticam em parede comprida */ p.position.set(x, 3, z); p.rotation.y = ry; g.add(p); };
+    const frisoM = PM('friso_templo.jpg', [1, 1], new THREE.Color(0.85, 0.83, 0.8), { emissive: new THREE.Color(0.12, 0.12, 0.12), emissiveMap: photo('friso_templo.jpg') });
+    const parede = (w, x, z, ry) => { const gp = new THREE.PlaneGeometry(w, 6), uv = gp.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * w / 4, uv.getY(k) * 1.5); const p = new THREE.Mesh(gp, pedraP);   /* blocos de 4 m: não esticam em parede comprida */ p.position.set(x, 3, z); p.rotation.y = ry; g.add(p);
+      /* friso do eco no alto da parede (Gemini 06/12): faixa de 0,9 m, um pouco à frente da pedra */
+      const gf = new THREE.PlaneGeometry(w, 0.9), uf = gf.attributes.uv; for (let k = 0; k < uf.count; k++) uf.setX(k, uf.getX(k) * w / 3.6);
+      const f = new THREE.Mesh(gf, frisoM); f.position.set(x + Math.sin(ry) * 0.03, 5.45, z + Math.cos(ry) * 0.03); f.rotation.y = ry; g.add(f); };
     parede(HL * 2, -HW, 0, Math.PI / 2); parede(HL * 2, HW, 0, -Math.PI / 2); parede(HW * 2, 0, HL, Math.PI); parede(HW * 2, 0, -HL, 0);
     const teto = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2 + 1, HL * 2 + 1).rotateX(Math.PI / 2), PM('teto_templo.jpg', [1.3, 3.1], new THREE.Color(0.75, 0.73, 0.7), { emissive: new THREE.Color(0.22, 0.21, 0.2), emissiveMap: photo('teto_templo.jpg', [1.3, 3.1]) })); teto.position.y = 6;   /* teto em caixotões pintado pelo Gemini (06/12); brilho próprio para não sumir no escuro */ g.add(teto);
     // porta ao norte (sobe quando a sala é vencida) com o portal de luz atrás
