@@ -33,6 +33,7 @@ const Tarefas = (() => {
     return T;
   }
   function evento(k, v = 1) {
+    if (typeof Faccoes !== 'undefined' && P && running) Faccoes.evento(k, v);   /* ⚖️ pontos para o lado do herói */
     if (!P || !running) return;
     const T = estado(), antes = prontas();
     for (const t of T.dia) if (DIA[t.i].k === k && t.p < t.n) t.p = Math.min(t.n, t.p + v);

@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 06/12
 
+- **Guerra das Facções: Luz x Escuridão**: Kravenox, Seraphyne e Mãe são da Escuridão; Thornox, Lyra e Erya são da Luz. Tudo o que você faz (bichos, chefes, masmorras e tempo on-line) soma pontos para o seu lado. O placar fica no painel grande da Central das Masmorras. O primeiro ciclo começa segunda às 7h e vai até o 15º dia às 20h, quando vem a batalha na Arena.
 - **🪜 Escada dos portais corrigida**: O personagem não afunda mais nos degraus dos portais da Central: agora sobe e pisa em cima de cada degrau.
 - **🏛️ Entradas da Central mais visíveis**: Os degraus dos portais da Central agora têm as quinas acesas na cor da masmorra, a pedra dos arcos aparece no escuro do Limiar e as faixas azuis dos pilares saíram.
 - **🔄 Aviso de versão nova voltou**: Quando sai uma versão nova, o jogo não reinicia mais sozinho no meio da partida: aparece o aviso e o ícone 🔄 ao lado do mapa, e você atualiza quando quiser.

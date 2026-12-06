@@ -76,6 +76,14 @@ async function hashSenha(senha, sal) {
 
 // ---------------- Kravenox: acorda todo sábado às 20h (horário de Brasília, UTC-3) e fica 6 horas
 const BR = 3 * 3600e3, DIA_KVX = 6, HORA_KVX = 20, HORAS_KVX = 6;
+// ⚖️ ciclo das facções: 15 dias, de segunda às 7h (Brasília) até o 15º dia às 20h; depois a batalha na Arena
+const FAC_INICIO = Date.UTC(2026, 11, 7, 10), FAC_DIAS = 15, FAC_BATALHA_H = 2;
+function faccaoCiclo(t = Date.now()) {
+  const ciclo = Math.max(0, Math.floor((t - FAC_INICIO) / (FAC_DIAS * 86400e3))), inicio = FAC_INICIO + ciclo * FAC_DIAS * 86400e3;
+  const fimPontos = inicio + (FAC_DIAS - 1) * 86400e3 + 13 * 3600e3;   // 7h + 13h = 20h do último dia
+  return { ciclo, inicio, fimPontos, fimBatalha: fimPontos + FAC_BATALHA_H * 3600e3, proximo: inicio + FAC_DIAS * 86400e3 };
+}
+
 function kvxAgora(t = Date.now()) {
   const d = new Date(t - BR);                                    // "relógio de Brasília" nos campos UTC
   const s = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), HORA_KVX));
@@ -96,6 +104,10 @@ export class Contas {
       CREATE TABLE IF NOT EXISTS convites (nome TEXT, guilda INTEGER, de TEXT, quando INTEGER, PRIMARY KEY (nome, guilda));`);
     try { this.sql.exec("ALTER TABLE guildas ADD COLUMN xp INTEGER DEFAULT 0"); } catch (e) { }      // XP da guilda (nível 1 a 10)
     this.sql.exec("CREATE TABLE IF NOT EXISTS kvx (semana TEXT PRIMARY KEY, por TEXT, quando INTEGER)");
+    // ⚖️ facções (Luz x Escuridão): pontos de cada lado em cada ciclo de 15 dias e os de cada personagem
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS faccao (ciclo INTEGER, lado TEXT, pontos INTEGER, PRIMARY KEY (ciclo, lado));
+      CREATE TABLE IF NOT EXISTS faccao_jog (ciclo INTEGER, usuario TEXT, vaga INTEGER, nome TEXT, lado TEXT, pontos INTEGER, ultimo INTEGER, PRIMARY KEY (ciclo, usuario, vaga));
+      CREATE TABLE IF NOT EXISTS faccao_res (ciclo INTEGER PRIMARY KEY, vencedor TEXT, quando INTEGER);`);
     this.sql.exec("CREATE TABLE IF NOT EXISTS offline (usuario TEXT, vaga INTEGER, inicio INTEGER, dia TEXT, usado REAL, PRIMARY KEY (usuario, vaga))");   // 🌙 caça offline: hora de saída e segundos usados no dia (hora do servidor)   // quem derrubou o Kravenox em cada semana
     // ranking das masmorras, da Torre e da Cratera: o melhor tempo (menor) e o maior dano de cada personagem
     this.sql.exec("CREATE TABLE IF NOT EXISTS guerra (semana TEXT PRIMARY KEY, gid TEXT, sigla TEXT, quando INTEGER)");   // 🏰 guilda que venceu cada Guerra de Guildas
@@ -301,6 +313,29 @@ export class Contas {
         }
         const u = this.um("SELECT semana, gid, sigla, quando FROM guerra ORDER BY quando DESC LIMIT 1");
         return json(u || {});
+      }
+      if (p[0] === "faccao") {                                       // ⚖️ facções: placar do ciclo e pontos de cada um
+        const c = faccaoCiclo(), agora = Date.now();
+        if (req.method === "POST") {
+          const b = await corpo(), vaga = Number(b.vaga) || 0, lado = b.lado === "luz" ? "luz" : b.lado === "escuridao" ? "escuridao" : null;
+          if (!(vaga >= 0 && vaga < 3) || !lado) return json({ erro: "dados inválidos" }, 400);
+          if (agora < c.inicio || agora >= c.fimPontos) return json({ ok: false, fechado: true });
+          const pj = this.personagem(usuario, vaga, b.nome); if (!pj) return json({ erro: "personagem sem nome" }, 400);
+          const ant = this.um("SELECT ultimo FROM faccao_jog WHERE ciclo = ? AND usuario = ? AND vaga = ?", c.ciclo, usuario, vaga);
+          const seg = ant ? Math.max(0, (agora - ant.ultimo) / 1000) : 60;
+          const n = Math.max(0, Math.min(Math.round(Number(b.n) || 0), 600, Math.round(seg * 8)));   // teto: 8 pontos por segundo desde o último envio
+          if (n > 0) {
+            this.sql.exec("INSERT INTO faccao (ciclo, lado, pontos) VALUES (?, ?, ?) ON CONFLICT (ciclo, lado) DO UPDATE SET pontos = faccao.pontos + excluded.pontos", c.ciclo, lado, n);
+            this.sql.exec("INSERT INTO faccao_jog (ciclo, usuario, vaga, nome, lado, pontos, ultimo) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (ciclo, usuario, vaga) DO UPDATE SET pontos = faccao_jog.pontos + excluded.pontos, nome = excluded.nome, lado = excluded.lado, ultimo = excluded.ultimo", c.ciclo, usuario, vaga, pj.exibe, lado, n, agora);
+          }
+          return json({ ok: true, n });
+        }
+        const pts = { luz: 0, escuridao: 0 };
+        for (const r of this.sql.exec("SELECT lado, pontos FROM faccao WHERE ciclo = ?", c.ciclo).toArray()) pts[r.lado] = r.pontos;
+        const top = {};
+        for (const l of ["luz", "escuridao"]) top[l] = this.sql.exec("SELECT nome, pontos FROM faccao_jog WHERE ciclo = ? AND lado = ? ORDER BY pontos DESC LIMIT 5", c.ciclo, l).toArray();
+        const ant = this.um("SELECT vencedor FROM faccao_res WHERE ciclo = ?", c.ciclo - 1);
+        return json({ ...c, agora, pontos: pts, top, anterior: ant ? ant.vencedor : null });
       }
       if (p[0] === "ranking") {                                      // 🏆 ranking: tempo e dano por lugar
         const RANK_CATS = ["minas", "cripta", "templo", "torre", "abismo"], cat = String(p[1] || "");

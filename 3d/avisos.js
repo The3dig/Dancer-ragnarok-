@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n335', data: '06/12', t: 'Guerra das Facções: Luz x Escuridão', d: 'Kravenox, Seraphyne e Mãe são da Escuridão; Thornox, Lyra e Erya são da Luz. Tudo o que você faz (bichos, chefes, masmorras e tempo on-line) soma pontos para o seu lado. O placar fica no painel grande da Central das Masmorras. O primeiro ciclo começa segunda às 7h e vai até o 15º dia às 20h, quando vem a batalha na Arena.' },
     { id: 'n334', data: '06/12', t: '🪜 Escada dos portais corrigida', d: 'O personagem não afunda mais nos degraus dos portais da Central: agora sobe e pisa em cima de cada degrau.' },
     { id: 'n333', data: '06/12', t: '🏛️ Entradas da Central mais visíveis', d: 'Os degraus dos portais da Central agora têm as quinas acesas na cor da masmorra, a pedra dos arcos aparece no escuro do Limiar e as faixas azuis dos pilares saíram.' },
     { id: 'n332', data: '06/12', t: '🔄 Aviso de versão nova voltou', d: 'Quando sai uma versão nova, o jogo não reinicia mais sozinho no meio da partida: aparece o aviso e o ícone 🔄 ao lado do mapa, e você atualiza quando quiser.' },

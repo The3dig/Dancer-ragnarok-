@@ -215,11 +215,31 @@ const Central = (() => {
       const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, toneMapped: false })); pl.scale.set(3.2, 0.6, 1); pl.position.y = 2.75; g.add(pl);
       n.bangY = 2.9; n.lx = x; n.lz = z; NPCS.push(n); pregs.push(n); }
   }
-  function montar(pai) { for (const d of DG) portal(d, pai); pregoeiros(pai); if (C.LIM) C.LIM.ext = (x, z) => alturaDegrau(x - pai.position.x, z - pai.position.z); }
+  /* ⚖️ painel grande do placar das facções (Rone 06/12): na vaga livre do lado da Cripta, virado para o caminho */
+  const PF = { x: 46, z: -26, w: 22, h: 11, y: 2.2 };
+  let pfTex = null, pfCanvas = null, pfT = 0;
+  function painelFaccao(pai) {
+    if (typeof Faccoes === 'undefined') return;
+    pfCanvas = document.createElement('canvas'); pfCanvas.width = 2048; pfCanvas.height = 1024;
+    pfTex = new THREE.CanvasTexture(pfCanvas); pfTex.encoding = THREE.sRGBEncoding; pfTex.anisotropy = 8;
+    const g = new THREE.Group(); g.position.set(PF.x, 0, PF.z); g.rotation.y = -Math.PI / 2; pai.add(g);
+    const pedra = PMc('pedra_templo.jpg', [1, 3], 0xe0d8e4, { emissive: new THREE.Color(0.5, 0.47, 0.52), emissiveMap: photo('pedra_templo.jpg', [1, 3]) });
+    const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
+    for (const sx of [-1, 1]) { add(new THREE.BoxGeometry(1.1, PF.y + PF.h + 1.2, 1.1), pedra, sx * (PF.w / 2 + 0.55), (PF.y + PF.h + 1.2) / 2, 0);
+      add(new THREE.ConeGeometry(0.75, 1.4, 4), pedra, sx * (PF.w / 2 + 0.55), PF.y + PF.h + 1.9, 0).rotation.y = Math.PI / 4; }
+    add(new THREE.BoxGeometry(PF.w + 0.4, PF.h + 0.4, 0.5), pedra, 0, PF.y + PF.h / 2, -0.1);
+    const m = new THREE.MeshBasicMaterial({ map: pfTex, toneMapped: false });
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(PF.w, PF.h), m); f.position.set(0, PF.y + PF.h / 2, 0.17); g.add(f);
+    const lz = new THREE.PointLight(0xffe8c0, 1.2, 22, 1.6); lz.position.set(0, PF.y + PF.h, 4); g.add(lz);
+    const redesenha = () => { Faccoes.desenhar(pfCanvas); pfTex.needsUpdate = true; };
+    Faccoes.ouvir(redesenha); redesenha(); Faccoes.buscar(true);
+  }
+  function montar(pai) { for (const d of DG) portal(d, pai); pregoeiros(pai); painelFaccao(pai); if (C.LIM) C.LIM.ext = (x, z) => alturaDegrau(x - pai.position.x, z - pai.position.z); }
   function update(dt, lx, lz) {
     const t = performance.now() / 1000;
     if (typeof Valdora !== 'undefined' && Valdora.avisoPortal) Valdora.avisoPortal();
     if (typeof Valdora !== 'undefined' && Valdora.fumosUpdate) Valdora.fumosUpdate(dt);
+    if (pfTex && (pfT -= dt) <= 0) { pfT = 30; Faccoes.buscar(); Faccoes.desenhar(pfCanvas); pfTex.needsUpdate = true; }   /* placar e relógio */
     for (const n of pregs) { const b = n.g.userData.braco; if (b) b.rotation.z = -0.9 + Math.sin(t * 2.2 + n.x) * 0.25; }   /* no Limiar o laço do mundo não roda */
     for (const d of DG) {
       if (!d.g) continue;
@@ -236,6 +256,7 @@ const Central = (() => {
   /* pilares, braseiros e a parte de trás do portal são sólidos; o vão fica livre */
   function bloq(lx, lz, r0) {
     for (const n of pregs) if (Math.hypot(lx - n.lx, lz - n.lz) < 0.7 + r0) return true;   /* o pregoeiro é sólido */
+    if (pfTex && Math.abs(lx - PF.x) < 1.2 + r0 && Math.abs(lz - PF.z) < PF.w / 2 + 1.2 + r0) return true;   /* painel das facções */
     for (const d of DG) {
       const dx = (lx - d.x) / K, dz = (lz - d.z) / K, r = r0 / K; if (dx * dx + dz * dz > 260) continue;
       const c = Math.cos(-d.ry), s = Math.sin(-d.ry), px = dx * c + dz * s, pz = -dx * s + dz * c;

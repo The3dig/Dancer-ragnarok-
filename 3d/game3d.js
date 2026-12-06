@@ -4363,7 +4363,10 @@ function start(fromSave) {
 const CREATE = { race: 'humano', gender: 'm', cls: 'kravenox', hair: 0, skin: 0 };
 function renderCreate() {
   const el = $('c-class'); el.innerHTML = '';
-  for (const k of HEROES) {
+  /* ⚖️ os heróis divididos pelos dois lados (Escuridão em cima, Luz embaixo) */
+  const ordem = typeof Faccoes !== 'undefined' ? ['escuridao', 'luz'].flatMap(l => ['@' + l, ...Faccoes.HEROIS[l]]) : HEROES;
+  for (const k of ordem) {
+    if (k[0] === '@') { const t = document.createElement('div'), l = k.slice(1); t.className = 'fac-tit ' + l; t.textContent = Faccoes.NOME[l]; el.appendChild(t); continue; }
     const C = CLASSES[k], b = document.createElement('button');
     b.className = 'chip' + (k === CREATE.cls ? ' on' : '');
     const src = window.SPR && SPR[C.portrait] ? 'data:image/png;base64,' + SPR[C.portrait] : '';
@@ -4373,7 +4376,8 @@ function renderCreate() {
   }
   const c = CLASSES[CREATE.cls];
   const st = STAT_KEYS.map(k => `${STAT_NAMES[k]} <b>${Math.max(1, 3 + (c.bonus[k] || 0))}</b>`).join(' · ');
-  $('c-info').innerHTML = `<p><b>${c.name.f}:</b> ${c.role}</p>
+  const lf = typeof Faccoes !== 'undefined' && Faccoes.lado(CREATE.cls);
+  $('c-info').innerHTML = `${lf ? `<p class="fac-lado" style="color:${Faccoes.COR[lf]}">Lado da <b>${Faccoes.NOME[lf]}</b>: tudo o que você fizer soma pontos para ela.</p>` : ''}<p><b>${c.name.f}:</b> ${c.role}</p>
     <p class="cst">${st}</p><p class="csk">${c.skills.map(s => `${s.icon} ${s.name} <small>(Nv ${s.lv})</small>`).join('<br>')}</p>`;
   Object.assign(P, CREATE); refreshSkills(); rebuildAvatar();
 }

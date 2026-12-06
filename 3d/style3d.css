@@ -1751,3 +1751,7 @@ body.touch #portal-aviso b { font-size: 16px; }
 .sm-tit { display: block; } .sm-mats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: .86em; }
 .sm-mat.ok { color: #8affb0; } .sm-mat.falta { color: #ffb0a0; } .sm-mat b { font-weight: 800; }
 .sm-okc { color: #8affb0; } .sm-faltac { color: #ffb0a0; }
+/* ⚖️ facções na criação do herói */
+.chips.heroes .fac-tit { grid-column: 1 / -1; font: 800 12px Cinzel, Georgia, serif; letter-spacing: .12em; text-transform: uppercase; text-align: center; padding: 2px 0 0; border-bottom: 1px solid currentColor; }
+.chips.heroes .fac-tit.escuridao { color: #c48cff; }
+.chips.heroes .fac-tit.luz { color: #ffe08a; }
