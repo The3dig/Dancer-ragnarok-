@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 06/12
 
+- **🪜 Escada dos portais corrigida**: O personagem não afunda mais nos degraus dos portais da Central: agora sobe e pisa em cima de cada degrau.
 - **🏛️ Entradas da Central mais visíveis**: Os degraus dos portais da Central agora têm as quinas acesas na cor da masmorra, a pedra dos arcos aparece no escuro do Limiar e as faixas azuis dos pilares saíram.
 - **🔄 Aviso de versão nova voltou**: Quando sai uma versão nova, o jogo não reinicia mais sozinho no meio da partida: aparece o aviso e o ícone 🔄 ao lado do mapa, e você atualiza quando quiser.
 - **👁️ Olho do Eco no portal do Templo**: O portal do Templo do Eco Selado, na Central das Masmorras, ganhou o medalhão do Olho do Eco no alto do arco.

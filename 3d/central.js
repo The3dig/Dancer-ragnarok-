@@ -96,12 +96,14 @@ const Central = (() => {
     const g = new THREE.Group(); g.position.set(d.x, ESC_N * ESC_H * K - 0.9 * K, d.z); g.rotation.y = d.ry; g.scale.setScalar(K); pai.add(g); d.g = g;   /* afundado: o topo da plataforma fica rente ao chão e o herói anda por cima (antes ele entrava na pedra) */
     const em = (r) => ({ emissive: new THREE.Color(1.0, 0.95, 1.05), emissiveMap: photo('pedra_templo.jpg', r) }), pedra = PMc('pedra_templo.jpg', [1, 3.5], 0xffffff, em([1, 3.5])), pedraE = PMc('pedra_templo.jpg', [1, 1], 0xe0d8e4, em([1, 1])), arcoM = PMc('pedra_templo.jpg', [0.3, 0.3], 0xffffff, em([0.3, 0.3])), degM = PMc('pedra_templo.jpg', [1, 1], 0xffffff, em([1, 1])), degM2 = PMc('pedra_templo.jpg', [1, 1], 0xd8d0dc, em([1, 1])),   /* brilho próprio: no Limiar escuro a pedra sumia (Rone 06/12) */   /* pedra pintada pelo Gemini (06/12) */ brilho = new THREE.MeshBasicMaterial({ color: d.cor, toneMapped: false });
     const add = (geo, mat, x, y, z, sombra = true) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = sombra; o.receiveShadow = true; g.add(o); return o; };
+    /* o grupo do portal sobe (ESC_N*ESC_H - 0.9) para o arco ficar no patamar; a escada desce o mesmo tanto e começa no chão de verdade (antes o herói afundava 0,8 m nos degraus, Rone 06/12) */
+    const DESC = ESC_N * ESC_H - 0.9;
     const quina = new THREE.MeshBasicMaterial({ color: new THREE.Color(d.cor).multiplyScalar(0.7), toneMapped: false });
     /* escadinha de pedra: 3 degraus em volta de um patamar (o herói sobe de verdade: ver alturaDegrau) */
     for (let k = ESC_N - 1; k >= 0; k--) { const hw = PAT.w + k * ESC_D, z0 = PAT.z0 - k * ESC_D, z1 = PAT.z1 + k * ESC_D, h = (ESC_N - k) * ESC_H;
-      add(uvMundo(new THREE.BoxGeometry(2 * hw, h, z1 - z0), 0, h / 2, (z0 + z1) / 2, 3.2), k % 2 ? degM : degM2, 0, h / 2, (z0 + z1) / 2, false);
-      add(new THREE.BoxGeometry(2 * hw + 0.08, 0.05, 0.08), quina, 0, h, z1, false);   /* quina da frente acesa */
-      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.08, 0.05, z1 - z0), quina, sx * hw, h, (z0 + z1) / 2, false); }
+      add(uvMundo(new THREE.BoxGeometry(2 * hw, h, z1 - z0), 0, h / 2 - DESC, (z0 + z1) / 2, 3.2), k % 2 ? degM : degM2, 0, h / 2 - DESC, (z0 + z1) / 2, false);
+      add(new THREE.BoxGeometry(2 * hw + 0.08, 0.05, 0.08), quina, 0, h - DESC, z1, false);   /* quina da frente acesa */
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.08, 0.05, z1 - z0), quina, sx * hw, h - DESC, (z0 + z1) / 2, false); }
     /* pilares com base e capitel, arco ogival de pedra e as aduelas em volta */
     for (const s of [-1, 1]) { const x = s * (W + 0.9);
       add(new THREE.BoxGeometry(2.2, 0.9, 2.2), pedraE, x, 1.35, 0); add(new THREE.BoxGeometry(1.7, 7.2, 1.7), pedra, x, 5.2, 0); add(new THREE.BoxGeometry(2.1, 0.6, 2.1), pedraE, x, 9.1, 0);
