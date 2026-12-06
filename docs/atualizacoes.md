@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 06/12
+
+- **Imagem mais nítida e portais com névoa**: No celular o jogo ficou mais nítido. Os portais perderam a espiral girando: agora têm névoa na cor do destino saindo deles.
+
 ## 05/12
 
 - **Jogo mais leve no celular**: Solmira e os campos pesam bem menos: os postes viraram uma peça só, quem está longe não é desenhado e o que some na névoa deixa de pesar. A Torre ganhou teto de pedra no lugar da madeira.

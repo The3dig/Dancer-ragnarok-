@@ -25,7 +25,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 // toda textura desenhada no jogo (CanvasTexture) ganha filtro anisotrópico
 { const MAXA = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1), CT = THREE.CanvasTexture;
   try { THREE.CanvasTexture = class extends CT { constructor(...a) { super(...a); this.anisotropy = MAXA; } }; } catch (e) { } }
-renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.0 : 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.25 : 2));   /* 06/12: era 1,0 no celular (imagem borrada, Rone); o jogo ficou mais leve na v281 */
 // o celular ficou sem memória de vídeo (o iPhone "perde" o desenho 3D): a imagem congelava pela metade e só o chat
 // continuava funcionando (bug da Lady Ingrid na Ponte dos Mortos). Agora o jogo avisa, salva, liga o modo leve e recarrega sozinho.
 renderer.domElement.addEventListener('webglcontextlost', e => {
@@ -164,7 +164,7 @@ function applyQuality() {
   FOLIAGE.forEach(im => im.castShadow = lv >= 2);
   if (lv === 0) {
     sun.castShadow = false;          // sem sombras: corta metade do trabalho da placa de vídeo
-    renderer.setPixelRatio(Math.min(devicePixelRatio, MODO_LEVE ? 0.65 : 0.8)); lastFit = ''; fitScreen();
+    renderer.setPixelRatio(Math.min(devicePixelRatio, MODO_LEVE ? 0.75 : 1.0)); lastFit = ''; fitScreen();
     sun.shadow.mapSize.set(512, 512); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
     if (window.grassIM) window.grassIM.visible = false;
   }

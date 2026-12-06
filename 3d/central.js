@@ -32,7 +32,7 @@ const Central = (() => {
   function placa(d) {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 220; const g = c.getContext('2d');
     g.fillStyle = '#241a12'; g.fillRect(0, 0, 1024, 220); g.strokeStyle = '#c8a050'; g.lineWidth = 10; g.strokeRect(8, 8, 1008, 204); g.strokeStyle = d.css; g.lineWidth = 3; g.strokeRect(24, 24, 976, 172);
-    g.textAlign = 'center'; g.fillStyle = '#ffe2a0'; g.font = 'bold 84px Cinzel, Georgia, serif'; g.fillText(d.nome.toUpperCase(), 512, 112);
+    g.textAlign = 'center'; g.fillStyle = '#ffe2a0'; let fs = 84; do { g.font = `bold ${fs}px Cinzel, Georgia, serif`; fs -= 4; } while (g.measureText(d.nome.toUpperCase()).width > 940 && fs > 30); g.fillText(d.nome.toUpperCase(), 512, 112);   /* o nome cabe na placa (o do Templo saía cortado) */
     g.fillStyle = d.css; g.font = 'bold 40px Nunito, sans-serif'; g.fillText(d.sub, 512, 172);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
   }
@@ -92,9 +92,11 @@ const Central = (() => {
     /* o redemoinho dentro do arco */
     const vg = new THREE.ShapeGeometry(arco(2 * W, 11.6), 16), uv = vg.attributes.uv, ps = vg.attributes.position;
     for (let k = 0; k < ps.count; k++) uv.setXY(k, (ps.getX(k) + W) / (2 * W), ps.getY(k) / 11.6);
-    const tx = giro.clone(); tx.needsUpdate = true; tx.center.set(0.5, 0.42);
+    const tx = (typeof Valdora !== 'undefined' && Valdora.NEVOA ? Valdora.NEVOA : giro).clone(); tx.needsUpdate = true; tx.center.set(0.5, 0.42);   /* névoa no lugar da espiral (Rone 06/12) */
     const vm = new THREE.MeshBasicMaterial({ map: tx, color: d.cor, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
     const vao = add(vg, vm, 0, 0.9, 0, false); d.tx = tx; d.vm = vm;
+    { const t2 = tx.clone(); t2.needsUpdate = true; const v2 = vm.clone(); v2.map = t2; v2.color = new THREE.Color(d.cor).lerp(new THREE.Color(0xffffff), 0.5); v2.opacity = 0.45; for (const zz of [0.15, -0.15]) add(vg, v2, 0, 0.9, zz, false); d.tx2 = t2; }
+    if (typeof Valdora !== 'undefined' && Valdora.nevoaSaindo) Valdora.nevoaSaindo(g, d.cor, 2 * W * 0.9, 11, 0.9);
     const fundo = add(new THREE.ShapeGeometry(arco(2 * W, 11.6), 16), new THREE.MeshBasicMaterial({ color: 0x0a0614 }), 0, 0.9, -0.3, false);
     /* placa com o nome em cima do arco (pintura em superfície plana, dos dois lados) */
     const pm = new THREE.MeshBasicMaterial({ map: placa(d), toneMapped: false });
@@ -108,10 +110,11 @@ const Central = (() => {
   function montar(pai) { for (const d of DG) portal(d, pai); }
   function update(dt, lx, lz) {
     const t = performance.now() / 1000;
-    if (typeof Valdora !== 'undefined' && Valdora.avisoPortal) Valdora.avisoPortal();   /* no Limiar o laço do mundo não roda */
+    if (typeof Valdora !== 'undefined' && Valdora.avisoPortal) Valdora.avisoPortal();
+    if (typeof Valdora !== 'undefined' && Valdora.fumosUpdate) Valdora.fumosUpdate(dt);   /* no Limiar o laço do mundo não roda */
     for (const d of DG) {
       if (!d.g) continue;
-      d.tx.rotation = -t * 0.9; d.vm.opacity = 0.7 + Math.sin(t * 2.2) * 0.12; d.anel.material.color.setHex(d.cor).multiplyScalar(0.75 + Math.sin(t * 3) * 0.25);
+      d.tx.rotation = -t * 0.06; if (d.tx2) d.tx2.rotation = t * 0.045; d.vm.opacity = 0.7 + Math.sin(t * 2.2) * 0.12; d.anel.material.color.setHex(d.cor).multiplyScalar(0.75 + Math.sin(t * 3) * 0.25);
       for (const f of d.fogos) f.material.opacity = 0.7 + Math.sin(t * 13 + f.position.x + f.position.y) * 0.25;
       d.anima(t);
       /* distância até o vão do portal, nas coordenadas do portal */

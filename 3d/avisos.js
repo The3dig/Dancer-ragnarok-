@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n313', data: '06/12', t: 'Imagem mais nítida e portais com névoa', d: 'No celular o jogo ficou mais nítido. Os portais perderam a espiral girando: agora têm névoa na cor do destino saindo deles.' },
     { id: 'n312', data: '05/12', t: 'Jogo mais leve no celular', d: 'Solmira e os campos pesam bem menos: os postes viraram uma peça só, quem está longe não é desenhado e o que some na névoa deixa de pesar. A Torre ganhou teto de pedra no lugar da madeira.' },
     { id: 'n311', data: '05/12', t: 'Entradas das masmorras maiores', d: 'No Limiar, os portais do Templo, da Cripta e da Arena ficaram 50% maiores, com coluna de luz. A entrada das Catacumbas virou um monumento gigante com uma caveira coroada no lugar da faixa. Chegando perto, um aviso mostra o nome e o nível.' },
     { id: 'n310', data: '05/12', t: 'Portais novos entre os mapas', d: 'Os portais ficaram maiores, com a cor da região de destino, placa com o nome e o nível, braseiros e uma coluna de luz que se vê de longe. Ao chegar perto aparece um aviso dizendo para onde vai. O da Praia saiu da encosta da Cratera e ganhou uma praça.' },

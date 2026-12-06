@@ -277,6 +277,24 @@ const Valdora = (() => {
     x2.fillStyle = '#cfc2ae'; x2.font = '32px Georgia'; x2.fillText(d[3], 512, 266);
     const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t;
   }
+  // névoa saindo do portal na cor do destino (06/12, Rone: "deixa uma névoa na cor saindo, não esse negócio girando")
+  const PUFF2 = ctex(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(0.5, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+  const fumos = [];
+  function nevoaSaindo(g, cor, w, h, y0 = 0) {
+    const n = TOUCH ? 10 : 16;
+    for (let i = 0; i < n; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: PUFF2, color: cor, transparent: true, depthWrite: false, opacity: 0, toneMapped: false }));
+      g.add(sp); fumos.push({ sp, t: i / n, x0: rand(-w / 2, w / 2) * 0.8, y1: y0 + rand(0.4, h * 0.55), lado: i % 2 ? 1 : -1, w, h, v: rand(0.12, 0.2) });
+    }
+  }
+  function fumosUpdate(dt) {
+    for (const f of fumos) {
+      if (!f.sp.parent || !f.sp.parent.visible) continue;
+      f.t += dt * f.v; if (f.t >= 1) { f.t -= 1; f.x0 = rand(-f.w / 2, f.w / 2) * 0.8; f.y1 = rand(0.4, f.h * 0.55); }
+      const t = f.t; f.sp.position.set(f.x0 * (1 + t * 0.6), f.y1 + t * 1.6, f.lado * (0.3 + t * 4.5));
+      f.sp.scale.setScalar(1.6 + t * 4.2); f.sp.material.opacity = Math.sin(Math.PI * t) * 0.55;
+    }
+  }
   function arch(parent, x, z, ry, label, y) {
     const d = DESTINO.find(e => e[0].test(label)) || [null, label, '', '', 0xb070ff], cor = d[4];
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(1.35); parent.add(g);
@@ -293,7 +311,7 @@ const Valdora = (() => {
     for (const zz of [0.86, -0.86]) { const f2 = fr.clone(); f2.position.z = zz; g.add(f2); }
     const ped = new THREE.Mesh(new THREE.OctahedronGeometry(0.6, 0), bril); ped.scale.y = 1.6; ped.position.set(0, 10.9, 0); g.add(ped);
     const feixe = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 1.1, 34, 12, 1, true), new THREE.MeshBasicMaterial({ map: FEIXE, color: cor, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false })); feixe.position.y = 10.9 + 17; g.add(feixe);
-    const sw = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32), new THREE.MeshBasicMaterial({ map: SWIRL, color: cor, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); sw.scale.y = 1.4; sw.position.y = 3.8; g.add(sw); swirls.push(sw);
+    nevoaSaindo(g, cor, 4.4, 8.2);   /* antes: uma espiral girando no meio (feia, Rone 06/12) */
     // 🌫️ por dentro: a abertura inteira cheia de névoa brilhante que gira (pedido do Rone: "por dentro estão horríveis, deixa cheio e enfumaçado")
     const ab = new THREE.Shape(); ab.moveTo(-2.3, 0); ab.lineTo(-2.3, 6); ab.quadraticCurveTo(-2.3, 8.2, 0, 8.7); ab.quadraticCurveTo(2.3, 8.2, 2.3, 6); ab.lineTo(2.3, 0); ab.closePath();
     const abG = new THREE.ShapeGeometry(ab, 16), uv = abG.attributes.uv, ps = abG.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (ps.getX(i) + 2.3) / 4.6, ps.getY(i) / 8.7);
@@ -410,11 +428,11 @@ const Valdora = (() => {
     cool -= dt;
     const v = inVal(P.z) && P.x < 250 && P.x > -250; if (v !== inside) setInside(v);          // x > 250 é a Floresta Morta
     esconderReino(inVal(P.z) || inTower(P.z));
-    for (const s of swirls) { s.rotation.z -= dt * 1.2; s.material.opacity = 0.75 + Math.sin(time * 3) * 0.2; }
+    fumosUpdate(dt);
     for (const c of chamas) { const k = 1 + Math.sin(time * 9 + c.f) * 0.12 + Math.sin(time * 23 + c.f) * 0.06; c.m.scale.set(1 / Math.sqrt(k), k, 1 / Math.sqrt(k)); c.m.position.y = c.y + c.hh * k / 2; c.m.rotation.y += dt * 2; }
     for (const f of faiscas) { for (let i = 0; i < f.sd.length; i++) { const s2 = f.sd[i]; s2[1] += dt * s2[2]; if (s2[1] > 8.4) { s2[1] = 0; s2[0] = rand(-2, 2); } f.pos[i * 3] = s2[0] + Math.sin(time * 2 + i) * 0.15; f.pos[i * 3 + 1] = s2[1]; f.pos[i * 3 + 2] = Math.sin(i * 7.3) * 0.3; } f.geo.attributes.position.needsUpdate = true; }
     avisoPortal();
-    for (const n of nevoas) { n.m.material.map.rotation += dt * (n.k ? -0.25 : 0.18); n.m.material.map.offset.y = Math.sin(time * 0.4 + n.k) * 0.05; }
+    for (const n of nevoas) { n.m.material.map.rotation += dt * (n.k ? -0.07 : 0.05); n.m.material.map.offset.y = Math.sin(time * 0.4 + n.k) * 0.05; }
     // a passagem só funciona de novo depois que a pessoa se afasta dela
     const dR = Math.hypot(P.x - VGATE_R.x, P.z - VGATE_R.z), dV = Math.hypot(P.x - VGATE_V.x, P.z - VGATE_V.z);
     if (!armada && (v ? dV : dR) > 7) armada = true;
@@ -429,5 +447,5 @@ const Valdora = (() => {
     const A = ash; for (let i = 0; i < A.N; i++) { const s = A.sd[i]; s[1] -= dt * s[3]; if (s[1] < 0) s[1] = 14; A.pos[i * 3] = P.x + s[0] + Math.sin(time * 0.5 + i) * 0.6; A.pos[i * 3 + 1] = P.y + s[1]; A.pos[i * 3 + 2] = P.z + s[2]; }
     A.pts.geometry.attributes.position.needsUpdate = true;
   }
-  return { h, out, update, map, dRoad, arch, PORTAIS, FEIXE, avisoPortal, get inside() { return inside; } };
+  return { h, out, update, map, dRoad, arch, PORTAIS, FEIXE, avisoPortal, nevoaSaindo, fumosUpdate, NEVOA, get inside() { return inside; } };
 })();
