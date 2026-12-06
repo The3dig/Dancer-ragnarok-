@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n322', data: '06/12', t: '🏛️ Portais da Central refeitos', d: 'Agora cada portal fica no alto de uma <b>escadaria de altar</b> (6 degraus), a luz do portal fica só dentro do arco, sem tremer, e o nome aparece numa <b>faixa grande no alto</b>, que dá para ler do meio da ilha.' },
     { id: 'n321', data: '06/12', t: '🐦 Montaria no Limiar', d: 'Na Central das Masmorras (Limiar do Ossário) agora dá para andar de montaria, e você chega bem no meio da ilha, com os portais em volta.' },
     { id: 'n320', data: '06/12', t: '🏛️ Central das Masmorras caprichada', d: 'Os portais da Central ganharam uma <b>escadinha de pedra</b> de verdade (você sobe os degraus), paredes de pedra lisa no lugar do mosaico e uma <b>estela grande e legível</b> com o nome e o nível. O aviso que tampava o alto da tela saiu. Os pregoeiros foram refeitos com mais detalhes.' },
     { id: 'n319', data: '06/12', t: '🔄 Atualização voltou a funcionar', d: 'Um arquivo faltando no site travava a instalação das versões novas no celular. Corrigido: o jogo volta a se atualizar sozinho.' },

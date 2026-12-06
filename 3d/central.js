@@ -20,7 +20,7 @@ const Central = (() => {
   for (const d of DG) d.ry = d.x < 0 ? Math.PI / 2 : -Math.PI / 2;   /* frente (+z local) virada para o caminho do meio */
   const W = 3.4;   /* meia largura do vão do portal */
   /* escadinha (Rone 06/12: "queria tipo uma escadaria pequena", sem o herói entrar na pedra): medidas no espaço do portal */
-  const ESC_N = 3, ESC_H = 0.3, ESC_D = 0.9, PAT = { w: W + 3.4, z0: -2.4, z1: 3.4 };
+  const ESC_N = 6, ESC_H = 0.24, ESC_D = 0.75, PAT = { w: W + 3.4, z0: -2.4, z1: 3.4 };
   /* altura dos degraus num ponto do mundo local do Limiar (0 fora da escada) */
   function alturaDegrau(lx, lz) {
     let best = 0;
@@ -40,6 +40,17 @@ const Central = (() => {
     for (let k = 0; k < 7; k++) { g.beginPath(); for (let t = 0; t < 1; t += 0.01) { const a = k / 7 * Math.PI * 2 + t * 5.5, rr = 10 + t * 118; g.lineTo(128 + Math.cos(a) * rr, 128 + Math.sin(a) * rr); } g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 9; g.stroke(); }
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
   const fogoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 40, 2, 32, 36, 30); r.addColorStop(0, 'rgba(255,250,220,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  /* luz do portal: branco no centro de baixo, apagando para as bordas (tingida pela cor da masmorra) */
+  const LUZ_PORTAL = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, 256, 512);
+    const r = g.createRadialGradient(128, 330, 10, 128, 300, 300); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(200,200,200,.75)'); r.addColorStop(1, 'rgba(90,90,90,.55)'); g.fillStyle = r; g.fillRect(0, 0, 256, 512);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
+  /* fios de luz verticais e suaves que se repetem de cima a baixo (rolam devagar para cima) */
+  const FIOS_PORTAL = (() => { const W2 = 256, H2 = 512, c = document.createElement('canvas'); c.width = W2; c.height = H2; const g = c.getContext('2d');
+    for (let k = 0; k < 14; k++) { const x = 10 + Math.random() * (W2 - 20), w = 6 + Math.random() * 16, f = 1 + Math.floor(Math.random() * 2), fase = Math.random() * 6.28;
+      for (let y = 0; y < H2; y += 4) { const a = Math.max(0, Math.sin(y / H2 * 6.283 * f + fase)) * 0.35; if (a < 0.01) continue;
+        const h = g.createLinearGradient(x - w, 0, x + w, 0); h.addColorStop(0, 'rgba(255,255,255,0)'); h.addColorStop(0.5, `rgba(255,255,255,${a.toFixed(3)})`); h.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = h; g.fillRect(x - w, y, 2 * w, 4); } }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
   function placa(d) {
     const c = document.createElement('canvas'); c.width = 2048; c.height = 612; const g = c.getContext('2d');
     g.fillStyle = '#120c08'; g.fillRect(0, 0, 2048, 612); g.strokeStyle = '#c8a050'; g.lineWidth = 22; g.strokeRect(14, 14, 2020, 584); g.strokeStyle = d.css; g.lineWidth = 8; g.strokeRect(48, 48, 1952, 516);
@@ -88,7 +99,6 @@ const Central = (() => {
     /* escadinha de pedra: 3 degraus em volta de um patamar (o herói sobe de verdade: ver alturaDegrau) */
     for (let k = ESC_N - 1; k >= 0; k--) { const hw = PAT.w + k * ESC_D, z0 = PAT.z0 - k * ESC_D, z1 = PAT.z1 + k * ESC_D, h = (ESC_N - k) * ESC_H;
       add(new THREE.BoxGeometry(2 * hw, h, z1 - z0), k % 2 ? degM : degM2, 0, h / 2, (z0 + z1) / 2, false); }
-    const anel = add(new THREE.RingGeometry(W - 0.2, W + 0.15, 48).rotateX(-Math.PI / 2), brilho, 0, ESC_N * ESC_H + 0.02, 1.2, false);
     /* pilares com base e capitel, arco ogival de pedra e as aduelas em volta */
     for (const s of [-1, 1]) { const x = s * (W + 0.9);
       add(new THREE.BoxGeometry(2.2, 0.9, 2.2), pedraE, x, 1.35, 0); add(new THREE.BoxGeometry(1.7, 7.2, 1.7), pedra, x, 5.2, 0); add(new THREE.BoxGeometry(2.1, 0.6, 2.1), pedraE, x, 9.1, 0);
@@ -105,23 +115,26 @@ const Central = (() => {
     /* o redemoinho dentro do arco */
     const vg = new THREE.ShapeGeometry(arco(2 * W, 11.6), 16), uv = vg.attributes.uv, ps = vg.attributes.position;
     for (let k = 0; k < ps.count; k++) uv.setXY(k, (ps.getX(k) + W) / (2 * W), ps.getY(k) / 11.6);
-    const tx = (typeof Valdora !== 'undefined' && Valdora.NEVOA ? Valdora.NEVOA : giro).clone(); tx.needsUpdate = true; tx.center.set(0.5, 0.42);   /* névoa no lugar da espiral (Rone 06/12) */
-    const vm = new THREE.MeshBasicMaterial({ map: tx, color: d.cor, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-    const vao = add(vg, vm, 0, 0.9, 0, false); d.tx = tx; d.vm = vm;
-    { const t2 = tx.clone(); t2.needsUpdate = true; const v2 = vm.clone(); v2.map = t2; v2.color = new THREE.Color(d.cor).lerp(new THREE.Color(0xffffff), 0.5); v2.opacity = 0.45; for (const zz of [0.15, -0.15]) add(vg, v2, 0, 0.9, zz, false); d.tx2 = t2; }
-    if (typeof Valdora !== 'undefined' && Valdora.nevoaSaindo) Valdora.nevoaSaindo(g, d.cor, 2 * W * 0.9, 11, 0.9);
+    /* superfície do portal (Rone 06/12: "a tela tá quebrando e vazando"): luz lisa por dentro do arco + fios de luz subindo devagar, nada sai do arco */
+    const vm = new THREE.MeshBasicMaterial({ map: LUZ_PORTAL, color: d.cor, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    add(vg, vm, 0, 0.9, 0, false);
+    const tx = FIOS_PORTAL.clone(); tx.needsUpdate = true;
+    const fm = new THREE.MeshBasicMaterial({ map: tx, color: new THREE.Color(d.cor).lerp(new THREE.Color(0xffffff), 0.55), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    add(vg, fm, 0, 0.9, 0.05, false); d.tx = tx; d.vm = fm;
     const fundo = add(new THREE.ShapeGeometry(arco(2 * W, 11.6), 16), new THREE.MeshBasicMaterial({ color: 0x0a0614 }), 0, 0.9, -0.3, false);
     /* placa com o nome em cima do arco (pintura em superfície plana, dos dois lados) */
     /* só a estela baixa com o nome (a placa no alto do arco saiu: ninguém conseguia ler, Rone 06/12) */
-    { const ex = -(W + 4.6), ez = 7.0, pm = new THREE.MeshBasicMaterial({ map: placa(d), toneMapped: false }), y0 = -(ESC_N * ESC_H);   /* y0: o chão do Limiar no espaço do portal */
-      for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.45, 4.6, 0.45), pedraE, ex + s * 3.25, y0 + 2.3, ez);
-      add(new THREE.BoxGeometry(7.0, 2.3, 0.3), pedraE, ex, y0 + 3.55, ez);
-      add(new THREE.PlaneGeometry(6.7, 2.0), pm, ex, y0 + 3.55, ez + 0.16, false);
-      const tr = add(new THREE.PlaneGeometry(6.7, 2.0), pm, ex, y0 + 3.55, ez - 0.16, false); tr.rotation.y = Math.PI; }
+    { const ex = -(W + 5.4), ez = 10.0, pm = new THREE.MeshBasicMaterial({ map: placa(d), toneMapped: false }), y0 = -(ESC_N * ESC_H);   /* y0: o chão do Limiar no espaço do portal */
+      for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.5, 6.2, 0.5), pedraE, ex + s * 4.6, y0 + 3.1, ez);
+      add(new THREE.BoxGeometry(9.7, 3.1, 0.3), pedraE, ex, y0 + 4.6, ez);
+      add(new THREE.PlaneGeometry(9.4, 2.8), pm, ex, y0 + 4.6, ez + 0.16, false);
+      const tr = add(new THREE.PlaneGeometry(9.4, 2.8), pm, ex, y0 + 4.6, ez - 0.16, false); tr.rotation.y = Math.PI; }
     /* coluna de luz que se vê de longe e aviso ao chegar perto (mesmo padrão dos portais entre mapas) */
     if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.CylinderGeometry(0.35, 1.1, 34, 12, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: d.cor, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), 0, 17 + 17, 0, false); fx.castShadow = false;
       Valdora.PORTAIS.push({ x: pai.position.x + d.x, z: pai.position.z + d.z, r: 14, d: [null, d.nome, d.lv, d.lugar, d.cor] }); }
-    d.anima = enfeite(d, g); d.anel = anel; d.arm = true;
+    /* faixa com o nome bem alta, sempre virada para quem olha: dá para ler do meio da ilha (Rone 06/12: "tem que chegar muito perto pra ler") */
+    { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: placa(d), toneMapped: false, depthWrite: false, fog: false })); sp.scale.set(11, 3.3, 1); sp.position.set(0, 19.5, 0); g.add(sp); }
+    d.anima = enfeite(d, g); d.brilho = brilho; d.arm = true;
   }
   // ---------------- pregoeiros: um NPC em cada porta, como na entrada de uma tenda de circo (Rone 06/12). Criado para o jogo, não está no livro.
   function pregoeiroModelo(cor) {   /* refeito 06/12 (Rone: "tá muito 2d e mal feito"): pernas, sapatos, mãos, rosto com nariz, orelhas e bigode, casaca com abas */
@@ -182,7 +195,7 @@ const Central = (() => {
     if (typeof NPCS === 'undefined') return;
     for (const d of DG) { const p = PREG[d.id]; if (!p) continue;
       /* ao lado direito do portal, um pouco à frente, virado para o caminho */
-      const lx = (W + 4.6) * K, lz = 7.0 * K, c = Math.cos(d.ry), sn = Math.sin(d.ry), x = d.x + lx * c + lz * sn, z = d.z - lx * sn + lz * c;
+      const lx = (W + 4.6) * K, lz = 10.0 * K, c = Math.cos(d.ry), sn = Math.sin(d.ry), x = d.x + lx * c + lz * sn, z = d.z - lx * sn + lz * c;
       const g = pregoeiroModelo(d.cor); g.scale.setScalar(1.3); g.position.set(x, alturaDegrau(x, z), z); g.rotation.y = d.ry; pai.add(g);
       const n = { id: 'preg_' + d.id, name: p.nome, x: pai.position.x + x, z: pai.position.z + z, g, falar: () => falar(d.id) };
       if (typeof bangSprite === 'function') { const b = bangSprite(); b.position.y = 2.9; g.add(b); n.bang = b; } else n.bang = new THREE.Object3D();
@@ -200,7 +213,7 @@ const Central = (() => {
     for (const n of pregs) { const b = n.g.userData.braco; if (b) b.rotation.z = -0.9 + Math.sin(t * 2.2 + n.x) * 0.25; }   /* no Limiar o laço do mundo não roda */
     for (const d of DG) {
       if (!d.g) continue;
-      d.tx.rotation = -t * 0.06; if (d.tx2) d.tx2.rotation = t * 0.045; d.vm.opacity = 0.7 + Math.sin(t * 2.2) * 0.12; d.anel.material.color.setHex(d.cor).multiplyScalar(0.75 + Math.sin(t * 3) * 0.25);
+      d.tx.offset.y = -t * 0.05; d.vm.opacity = 0.45 + Math.sin(t * 2.2) * 0.12; d.brilho.color.setHex(d.cor).multiplyScalar(0.8 + Math.sin(t * 3) * 0.2);
       for (const f of d.fogos) f.material.opacity = 0.7 + Math.sin(t * 13 + f.position.x + f.position.y) * 0.25;
       d.anima(t);
       /* distância até o vão do portal, nas coordenadas do portal */
@@ -214,12 +227,12 @@ const Central = (() => {
   function bloq(lx, lz, r0) {
     for (const n of pregs) if (Math.hypot(lx - n.lx, lz - n.lz) < 0.7 + r0) return true;   /* o pregoeiro é sólido */
     for (const d of DG) {
-      const dx = (lx - d.x) / K, dz = (lz - d.z) / K, r = r0 / K; if (dx * dx + dz * dz > 120) continue;
+      const dx = (lx - d.x) / K, dz = (lz - d.z) / K, r = r0 / K; if (dx * dx + dz * dz > 260) continue;
       const c = Math.cos(-d.ry), s = Math.sin(-d.ry), px = dx * c + dz * s, pz = -dx * s + dz * c;
       if (Math.abs(pz) < 1.1 + r && Math.abs(px) > W - 0.1 - r && Math.abs(px) < W + 2.1 + r) return true;   /* pilares */
       if (Math.abs(Math.abs(px) - (W + 2.6)) < 0.6 + r && Math.abs(pz - 2.4) < 0.6 + r) return true;          /* braseiros */
       if (pz < -1.2 - r && pz > -3 && Math.abs(px) < W + 2.1) return true;                                     /* atrás do portal */
-      if (Math.abs(px + W + 4.6) < 3.5 + r && Math.abs(pz - 7.0) < 0.35 + r) return true;                       /* estela com o nome */
+      if (Math.abs(px + W + 5.4) < 4.9 + r && Math.abs(pz - 10.0) < 0.35 + r) return true;                       /* estela com o nome */
     }
     return false;
   }
