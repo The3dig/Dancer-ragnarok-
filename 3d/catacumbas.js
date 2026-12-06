@@ -43,7 +43,7 @@ const Catacumba = (() => {
   const ENT = { x: 0, z: -80 };                       // a entrada do Ossário fica ao norte da ilha
   const ESC = 3.8;                                   /* a entrada no Limiar é 3,8× maior que a antiga (era 2,6; Rone 05/12: "deixa aquele monumento maior") */
   function andarEm(x, z) {
-    if (Math.hypot(x - LIM.x, z - LIM.z) < LIM.r + 8) return LIM;
+    if (Math.hypot(x - LIM.x, z - LIM.z) < LIM.r + 8 || ANEXOS.some(f => f(x - LIM.x, z - LIM.z, -8))) return LIM;   /* anexos: a ponte e a Arena das Facções (arena_faccoes.js) */
     if (z < ZC - MEIO - 8 || z > ZC + MEIO + 8) return null;
     const A = ANDARES[Math.round((x - 2400) / 320)];
     return A && Math.abs(x - A.x) < MEIO + 8 ? A : null;
@@ -95,7 +95,7 @@ const Catacumba = (() => {
   function obst(k, x, z, r) { const A = ANDARES[k], i = Math.floor((x - x0(A)) / CEL), j = Math.floor((z - z0(A)) / CEL); for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) (LAB[k].obs[a + ',' + b] = LAB[k].obs[a + ',' + b] || []).push({ x, z, r }); }
   // ---------------- colisão
   function bloqueia(A, x, z, r = 0.45) {
-    if (A.lim) { const d = Math.hypot(x - A.x, z - A.z); if (d > A.r - 1 - r) return true; const lx = Math.abs(x - A.x), lz = z - A.z;
+    if (A.lim) { const d = Math.hypot(x - A.x, z - A.z); if (d > A.r - 1 - r && !ANEXOS.some(f => f(x - A.x, z - A.z, r))) return true; const lx = Math.abs(x - A.x), lz = z - A.z;
       if (Math.abs(x - A.x - ENT.x) < 6.2 && lz - ENT.z < -9.5 && lz - ENT.z > -16) return true;   /* pilares e portal atrás do tanque */
       if (Math.abs(x - A.x - ENT.x) < 4 * ESC + r && Math.abs(lz - ENT.z) < 3.2 * ESC + r) return true;   /* pedido do Rone: a pedra do tanque é sólida (só se desce falando com o Guardião) */
       for (const e of EXTRAS) if (e.bloq(x - A.x, lz, r)) return true;
@@ -929,6 +929,7 @@ const Catacumba = (() => {
   }
   function M_ferro() { return materiais().ferro; }
   let limG = null, limEnt = null, limArmado = true, limVoltaArm = true;
+  const ANEXOS = [];   /* áreas andáveis fora do círculo do Limiar: f(lx, lz, r) → true se cabe ali */
   const EXTRAS = [];   /* outras masmorras montadas no Limiar (central.js): { montar(g), update(dt, lx, lz), bloq(lx, lz, r) } */
   function limiarMontar() {
     if (limG) return; limG = new THREE.Group(); limG.position.set(LIM.x, 0, LIM.z); scene.add(limG);
@@ -1101,5 +1102,5 @@ const Catacumba = (() => {
   function camFora(x, z, y) { const A = andarEm(x, z); if (A && A.lim) return false; return !!(A && (y > H - 0.8 || bloqueia(A, x, z, 0.35))); }
   const api = { update, minimap, criarRemoto, pres: () => null, get saida() { return npc ? { x: npc.x + 2.5, z: npc.z + 2.5 } : { x: VIL.x, z: VIL.z + 10 }; }, sair };
   MASMORRAS.cata = api;
-  return { EXTRAS, irLimiar, LIM, _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, perguntaLim, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };
+  return { EXTRAS, ANEXOS, irLimiar, LIM, _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, perguntaLim, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };
 })();
