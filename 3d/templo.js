@@ -495,11 +495,8 @@ const Templo = (() => {
   // (central.js). A Estudiosa Ilka continua na praça e também deixa entrar por lá.
   function npc(eu) {
     const outra = corridaDoGrupo();
-    dialog('💬 Estudiosa Ilka', `${eu ? `<b>${eu}</b>! ` : ''}Debaixo de Solmira há um templo que ninguém conseguiu atravessar inteiro. Não é força que abre as portas dele: é <b>cabeça, olho e reflexo</b>. São 6 salas de armadilhas e enigmas, e um guardião no fim. Quanto mais rápido e com menos quedas, melhor o baú.<br><small>Nível 30+. Entradas esta semana: <b>${usadas()} de ${LIMITE}</b>.</small>`, [
-      { label: `🏛️ Entrar sozinho · restam ${restam()} de ${LIMITE} esta semana`, fn: () => { entrar(); } },
-      { label: outra ? `👥 Entrar com o seu grupo (${outra.nome} já começou)` : '👥 Entrar em grupo (2 a 6: alavancas em dupla, guardião mais forte, baú maior)', fn: () => { entrar('grupo'); } },
-      { label: '🏆 Ranking do Templo', fn: () => { Ranking.mostrar('templo', () => npc(eu)); return true; } },
-      ...(typeof Central !== 'undefined' && Central ? Central.opcao() : []),
+    dialog('💬 Estudiosa Ilka', `${eu ? `<b>${eu}</b>! ` : ''}Debaixo de Solmira há um templo que ninguém conseguiu atravessar inteiro: o <b>Templo do Eco Selado</b>. A entrada fica na <b>Central das Masmorras</b>, no Limiar. Lá o <b>Pregoeiro Tácio</b> explica tudo e diz quantas entradas você ainda tem nesta semana.<br><small>Quer ir? Eu abro a passagem.</small>`, [
+      { label: '🌀 Me leve à Central das Masmorras (Limiar)', fn: () => { closeDialog(); if (typeof Central !== 'undefined' && Central) Central.ir(); } },
       { label: 'Até mais' }]);
   }
   const api = { update, minimap, saida: SAIDA, pres, criarRemoto, entrar, sair, corridaDoGrupo, restam, npc, bloqueia, get run() { return run; }, _salas: () => salas, _t: { tracar, preparar3, preparar4, preparar5, simbolo3D } };

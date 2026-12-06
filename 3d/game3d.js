@@ -3947,6 +3947,7 @@ function talk(n) {
   talkBase(n);
 }
 function talkBase(n) {
+  if (n.falar) { n.falar(); return; }   /* NPCs que trazem a própria conversa (pregoeiros da Central) */
   const nm = `💬 ${n.name}`, eu = P.name, bv = P.gender === 'm' ? 'Bem-vindo' : 'Bem-vinda', heroi = P.gender === 'm' ? 'herói' : 'heroína';
   switch (n.id) {
     case 'healer':

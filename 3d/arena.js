@@ -52,10 +52,8 @@ const Arena = (() => {
   }
   function npc(eu) {
     const s = S();
-    dialog('💬 Mestre Brakus', `${eu ? `<b>${eu}</b>! ` : ''}Na minha arena ninguém perde nada além do orgulho. Entre, lute com quem estiver lá e cada vitória vai para o placar da temporada. No fim do mês, o primeiro do placar fica na história.<br><small>Nível 15+. Você: <b>${s.v}</b> vitórias nesta temporada.</small>`, [
-      { label: '⚔️ Entrar na Arena', fn: () => { entrar(); } },
-      { label: '🏆 Placar da temporada', fn: () => { ranking(() => npc(eu)); return true; } },
-      ...(typeof Central !== 'undefined' && Central ? Central.opcao() : []),
+    dialog('💬 Mestre Brakus', `${eu ? `<b>${eu}</b>! ` : ''}A minha arena agora fica na <b>Central das Masmorras</b>, no Limiar. Quem chama a luta lá é o <b>Pregoeiro Gaspar</b>: ele explica as regras e mostra o placar da temporada.<br><small>Quer ir? Eu te mando para lá.</small>`, [
+      { label: '🌀 Me leve à Central das Masmorras (Limiar)', fn: () => { closeDialog(); if (typeof Central !== 'undefined' && Central) Central.ir(); } },
       { label: 'Até mais' }]);
   }
   function update(dt) {

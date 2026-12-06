@@ -987,7 +987,7 @@ const Catacumba = (() => {
   }
   function perguntaLim() {
     if (P.lv < LV[0]) { margem(); dialog('🗿 Guardião do Limiar', `A água é escura e fria, viajante. Lá embaixo os mortos não perdoam: as Catacumbas são para o <b>nível ${LV[0]}</b> em diante. Volte quando estiver pronta(o).`, [{ label: 'Entendi' }]); Audio8.sfx('miss'); return; }
-    dialog('🗿 Guardião do Limiar', 'Deseja descer às <b>Catacumbas do Ossário</b>? Lá embaixo não há volta fácil.', [
+    dialog('🗿 Guardião do Limiar', `Deseja descer às <b>Catacumbas do Ossário</b>? São <b>${N} andares</b> de galerias, com monstros do <b>nível ${LV[0]} ao ${LV[N - 1]}</b>, cada andar mais forte que o outro, e o trono no fundo. Lá embaixo não há volta fácil.<br><br>Entradas: <b>sem limite</b>. Desça quantas vezes tiver coragem.`, [
       { label: '💀 Sim, descer', fn: () => { entrar(); } }, { label: 'Agora não', fn: () => { margem(); } }]);
   }
   function npcCriar() {

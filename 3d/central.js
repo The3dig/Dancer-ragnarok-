@@ -13,9 +13,9 @@ const Central = (() => {
   // posições na ilha (relativas ao centro do Limiar). A entrada das Catacumbas fica ao norte (z = -80),
   // o portal de volta ao sul (z = +144). As masmorras ficam dos dois lados do caminho, viradas para ele.
   const DG = [
-    { id: 'templo', nome: 'Templo do Eco Selado', sub: 'enigmas e armadilhas · Nv 30+', lv: 'Nv 30+', lugar: 'Enigmas, armadilhas e chefe', x: -46, z: 34, cor: 0x5fd8e8, css: '#5fd8e8', abrir: () => Templo.npc(nome()) },
-    { id: 'cripta', nome: 'Cripta das Cartas', sub: 'fragmentos e Cartas Arcanas · Nv 20+', lv: 'Nv 20+', lugar: 'Fragmentos e Cartas Arcanas', x: -46, z: -26, cor: 0xb070ff, css: '#c890ff', abrir: () => typeof Cartas !== 'undefined' && Cartas.npc(nome()) },
-    { id: 'arena', nome: 'Arena', sub: 'duelos com ranking', lv: 'Todos os níveis', lugar: 'Duelos com ranking', x: 46, z: 34, cor: 0xffa040, css: '#ffb050', abrir: () => Arena.npc(nome()) },
+    { id: 'templo', nome: 'Templo do Eco Selado', sub: 'enigmas e armadilhas · Nv 30+', lv: 'Nv 30+', lugar: 'Enigmas, armadilhas e chefe', x: -46, z: 34, cor: 0x5fd8e8, css: '#5fd8e8', abrir: () => falar('templo') },
+    { id: 'cripta', nome: 'Cripta das Cartas', sub: 'fragmentos e Cartas Arcanas · Nv 20+', lv: 'Nv 20+', lugar: 'Fragmentos e Cartas Arcanas', x: -46, z: -26, cor: 0xb070ff, css: '#c890ff', abrir: () => falar('cripta') },
+    { id: 'arena', nome: 'Arena', sub: 'duelos com ranking', lv: 'Todos os níveis', lugar: 'Duelos com ranking', x: 46, z: 34, cor: 0xffa040, css: '#ffb050', abrir: () => falar('arena') },
   ];
   for (const d of DG) d.ry = d.x < 0 ? Math.PI / 2 : -Math.PI / 2;   /* frente (+z local) virada para o caminho do meio */
   const W = 3.4;   /* meia largura do vão do portal */
@@ -107,11 +107,67 @@ const Central = (() => {
       Valdora.PORTAIS.push({ x: pai.position.x + d.x, z: pai.position.z + d.z, r: 20, d: [null, d.nome, d.lv, d.lugar, d.cor] }); }
     d.anima = enfeite(d, g); d.anel = anel; d.arm = true;
   }
-  function montar(pai) { for (const d of DG) portal(d, pai); }
+  // ---------------- pregoeiros: um NPC em cada porta, como na entrada de uma tenda de circo (Rone 06/12). Criado para o jogo, não está no livro.
+  function pregoeiroModelo(cor) {
+    const g = new THREE.Group(), L = (c, e = 0) => new THREE.MeshLambertMaterial({ color: c, emissive: e });
+    const casaca = L(new THREE.Color(cor).multiplyScalar(0.55).getHex(), 0x100810), ouro = new THREE.MeshPhongMaterial({ color: 0xd9a63a, specular: 0xfff0c0, shininess: 80 }), pele = L(0xe0b896), preto = L(0x1a1418);
+    const corpo = new THREE.Mesh(new THREE.LatheGeometry([[0.01, 0], [0.5, 0], [0.46, 0.45], [0.36, 1.0], [0.3, 1.45], [0.22, 1.56], [0.01, 1.58]].map(([r, y]) => new THREE.Vector2(r, y)), 16), casaca); g.add(corpo);
+    const peito = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.5, 0.1), L(0xf0ece0)); peito.position.set(0, 1.25, 0.27); g.add(peito);
+    for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 5), ouro); b.position.set(0, 1.08 + k * 0.13, 0.33); g.add(b); }
+    const gravata = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.14, 4), L(cor, 0x200a0a)); gravata.position.set(0, 1.5, 0.3); gravata.rotation.z = Math.PI / 2; g.add(gravata);
+    const cab = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), pele); cab.position.y = 1.8; g.add(cab);
+    for (const sx of [-1, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5), preto); o.position.set(sx * 0.08, 1.84, 0.21); g.add(o);
+      const bg = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.12, 3, 6), L(0x3a2418)); bg.rotation.z = Math.PI / 2 + sx * 0.35; bg.position.set(sx * 0.08, 1.73, 0.22); g.add(bg); }
+    /* cartola com faixa na cor da masmorra */
+    const aba = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 20), preto); aba.position.y = 2.0; g.add(aba);
+    const copa = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.5, 18), preto); copa.position.y = 2.27; g.add(copa);
+    const faixa = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.1, 18), new THREE.MeshBasicMaterial({ color: cor, toneMapped: false })); faixa.position.y = 2.08; g.add(faixa);
+    /* braço erguido com o megafone e o outro com a bengala */
+    const bracoD = new THREE.Group(); bracoD.position.set(0.32, 1.42, 0); g.add(bracoD);
+    const bd = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.55, 8), casaca); bd.position.y = 0.25; bracoD.add(bd); bracoD.rotation.z = -0.9; bracoD.rotation.x = -0.5;
+    const mega = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.05, 0.5, 14, 1, true), Object.assign(ouro.clone(), { side: THREE.DoubleSide })); mega.position.set(0, 0.62, 0.1); mega.rotation.x = 0.4; bracoD.add(mega);
+    const bracoE = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.6, 8), casaca); bracoE.position.set(-0.38, 1.12, 0.05); bracoE.rotation.z = 0.25; g.add(bracoE);
+    const bengala = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.25, 6), preto); bengala.position.set(-0.48, 0.6, 0.12); g.add(bengala);
+    const castao = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), ouro); castao.position.set(-0.48, 1.24, 0.12); g.add(castao);
+    g.userData.braco = bracoD; g.traverse(m => { if (m.isMesh) m.castShadow = true; });
+    return g;
+  }
+  const semanaTxt = 'A contagem volta a zero toda segunda-feira.';
+  const PREG = {
+    templo: { nome: 'Pregoeiro Tácio', fala: eu => `🎩 <b>Respeitável público!</b> Chegue mais, ${eu}, chegue mais! Atrás desta porta, o <b>Templo do Eco Selado</b>: seis salas de <b>enigmas, alavancas e armadilhas</b>, e um Guardião esperando no fim. Aqui não basta braço forte: é <b>cabeça, olho e reflexo</b>!<br><br>Nível recomendado: <b>30 ou mais</b>. Você ainda pode entrar <b>${Templo.restam()} de 3 vezes</b> esta semana. ${semanaTxt}`,
+      ops: eu => [{ label: `🏛️ Entrar sozinho · restam ${Templo.restam()} de 3`, fn: () => { Templo.entrar(); } },
+        { label: Templo.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Templo.corridaDoGrupo().nome} já começou)` : '👥 Entrar em grupo (2 a 6: guardião mais forte, baú maior)', fn: () => { Templo.entrar('grupo'); } },
+        { label: '🏆 Ranking do Templo', fn: () => { Ranking.mostrar('templo', () => falar('templo')); return true; } }] },
+    cripta: { nome: 'Pregoeira Belmira', fala: eu => `🎩 <b>Senhoras e senhores!</b> Venha ver, ${eu}, venha ver! Esta é a <b>Cripta das Cartas</b>: ondas de monstros que guardam os <b>🧩 Fragmentos Arcanos</b> e as raras <b>Cartas Arcanas</b>. São <b>5 níveis de dificuldade</b>, do Nv 20 ao 150: quanto mais difícil, maior o saque!<br><br>Você ainda pode entrar <b>${Cartas.Cripta.restam()} de ${Cartas.Cripta.limite} vezes</b> esta semana. ${semanaTxt}<br><small>Os fragmentos viram cartas com a Cartomante Zaíra, em Solmira.</small>`,
+      ops: eu => [{ label: `🃏 Entrar sozinho · restam ${Cartas.Cripta.restam()} de ${Cartas.Cripta.limite}`, fn: () => { Cartas.Cripta.entrar(); } },
+        { label: Cartas.Cripta.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Cartas.Cripta.corridaDoGrupo().nome} já começou)` : '👥 Entrar em grupo (2 a 6: mais difícil, saque maior)', fn: () => { Cartas.Cripta.entrar('grupo'); } },
+        { label: '🏆 Ranking da Cripta', fn: () => { Ranking.mostrar('cripta', () => falar('cripta')); return true; } }] },
+    arena: { nome: 'Pregoeiro Gaspar', fala: eu => `🎩 <b>Atenção, atenção!</b> O maior espetáculo do Limiar, ${eu}! Na <b>Arena</b> você enfrenta outros jogadores de verdade. Aqui <b>ninguém perde nada</b> além do orgulho: caiu, volta na porta com a vida cheia. Cada vitória sobe no <b>placar da temporada</b>, que vira no dia 1º de cada mês.<br><br>Entradas: <b>sem limite</b>, quantas vezes quiser!`,
+      ops: eu => [{ label: '⚔️ Entrar na Arena', fn: () => { Arena.entrar(); } },
+        { label: '🏆 Placar da temporada', fn: () => { Arena.ranking(() => falar('arena')); return true; } }] },
+  };
+  function falar(id) { const p = PREG[id], eu = (P && P.name) || 'viajante'; if (typeof Audio8 !== 'undefined') Audio8.sfx('pick'); dialog(`💬 ${p.nome}`, p.fala(eu), [...p.ops(eu), { label: 'Até mais' }]); }
+  const pregs = [];
+  function pregoeiros(pai) {
+    if (typeof NPCS === 'undefined') return;
+    for (const d of DG) { const p = PREG[d.id]; if (!p) continue;
+      /* ao lado direito do portal, um pouco à frente, virado para o caminho */
+      const lx = (W + 4.6) * K, lz = 5.2 * K, c = Math.cos(d.ry), sn = Math.sin(d.ry), x = d.x + lx * c + lz * sn, z = d.z - lx * sn + lz * c;
+      const g = pregoeiroModelo(d.cor); g.scale.setScalar(1.3); g.position.set(x, 0, z); g.rotation.y = d.ry; pai.add(g);
+      const n = { id: 'preg_' + d.id, name: p.nome, x: pai.position.x + x, z: pai.position.z + z, g, falar: () => falar(d.id) };
+      if (typeof bangSprite === 'function') { const b = bangSprite(); b.position.y = 2.9; g.add(b); n.bang = b; } else n.bang = new THREE.Object3D();
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const x2 = cv.getContext('2d'); x2.textAlign = 'center'; x2.lineWidth = 7; x2.strokeStyle = '#000';
+      x2.font = 'bold 40px Nunito, sans-serif'; x2.strokeText(p.nome, 256, 44); x2.fillStyle = '#ffe2a0'; x2.fillText(p.nome, 256, 44);
+      x2.font = 'bold 28px Nunito, sans-serif'; x2.strokeText(d.nome, 256, 84); x2.fillStyle = d.css; x2.fillText(d.nome, 256, 84);
+      const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, toneMapped: false })); pl.scale.set(3.2, 0.6, 1); pl.position.y = 2.75; g.add(pl);
+      n.bangY = 2.9; n.lx = x; n.lz = z; NPCS.push(n); pregs.push(n); }
+  }
+  function montar(pai) { for (const d of DG) portal(d, pai); pregoeiros(pai); }
   function update(dt, lx, lz) {
     const t = performance.now() / 1000;
     if (typeof Valdora !== 'undefined' && Valdora.avisoPortal) Valdora.avisoPortal();
-    if (typeof Valdora !== 'undefined' && Valdora.fumosUpdate) Valdora.fumosUpdate(dt);   /* no Limiar o laço do mundo não roda */
+    if (typeof Valdora !== 'undefined' && Valdora.fumosUpdate) Valdora.fumosUpdate(dt);
+    for (const n of pregs) { const b = n.g.userData.braco; if (b) b.rotation.z = -0.9 + Math.sin(t * 2.2 + n.x) * 0.25; }   /* no Limiar o laço do mundo não roda */
     for (const d of DG) {
       if (!d.g) continue;
       d.tx.rotation = -t * 0.06; if (d.tx2) d.tx2.rotation = t * 0.045; d.vm.opacity = 0.7 + Math.sin(t * 2.2) * 0.12; d.anel.material.color.setHex(d.cor).multiplyScalar(0.75 + Math.sin(t * 3) * 0.25);
@@ -126,6 +182,7 @@ const Central = (() => {
   }
   /* pilares, braseiros e a parte de trás do portal são sólidos; o vão fica livre */
   function bloq(lx, lz, r0) {
+    for (const n of pregs) if (Math.hypot(lx - n.lx, lz - n.lz) < 0.7 + r0) return true;   /* o pregoeiro é sólido */
     for (const d of DG) {
       const dx = (lx - d.x) / K, dz = (lz - d.z) / K, r = r0 / K; if (dx * dx + dz * dz > 120) continue;
       const c = Math.cos(-d.ry), s = Math.sin(-d.ry), px = dx * c + dz * s, pz = -dx * s + dz * c;
