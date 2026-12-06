@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 06/12
 
+- **📜 Placas de pedra no Templo**: Os nomes das salas, as dicas e a charada do Templo do Eco Selado agora aparecem em tábuas de pedra esculpidas com o Olho do Eco, com letras maiores e nítidas.
 - **🚪 Porta do Olho no Templo**: As portas das salas do Templo do Eco Selado agora mostram o grande Olho do Eco gravado em pedra, com cristal nos sulcos.
 - **👁️ Friso do Eco no Templo**: No alto das paredes do Templo do Eco Selado agora corre um friso esculpido com olhos e ondas de som, com cristal turquesa nos sulcos.
 - **🏛️ Teto novo no Templo do Eco**: O teto do Templo do Eco Selado ganhou caixotões de pedra com rosetas de runas e frisos de cristal.

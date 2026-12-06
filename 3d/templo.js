@@ -28,12 +28,20 @@ const Templo = (() => {
   // ---------------- materiais e peças comuns
   const pedra = PM('piso_templo.jpg', [2.5, 6], new THREE.Color(0.92, 0.9, 0.88)),   /* chão pintado pelo Gemini (06/12): lajotas com runas e veios de cristal */ pedraP = PM('parede_templo.jpg', [1, 1], new THREE.Color(0.8, 0.78, 0.76));   /* parede pintada pelo Gemini (06/12) */
   const ouroM = new THREE.MeshLambertMaterial({ color: 0xd8a840 }), escuro = new THREE.MeshBasicMaterial({ color: 0x050304 });
-  function texto(linhas, w = 512, h = 256, cor = '#f0e2c0', fundo = '#2a2018') {
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
-    g.fillStyle = fundo; g.fillRect(0, 0, w, h); g.strokeStyle = '#d8a840'; g.lineWidth = 8; g.strokeRect(4, 4, w - 8, h - 8);
-    g.fillStyle = cor; g.textAlign = 'center'; g.textBaseline = 'middle';
-    linhas.forEach((l, i) => { g.font = (i === 0 ? 'bold 34px' : '26px') + ' Georgia'; g.fillText(l, w / 2, h * (i + 1) / (linhas.length + 1)); });
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, toneMapped: false });
+  /* tábua de pedra pintada pelo Gemini (06/12): fundo de todas as placas e charadas do Templo; o texto vai no miolo liso */
+  const TABUA = new Image(); let tabuaOk = false; const tabuaEsperando = [];
+  TABUA.onload = () => { tabuaOk = true; for (const f of tabuaEsperando.splice(0)) f(); }; TABUA.src = (window.GAME_BASE || '') + 'arte/tabua_templo.webp';
+  function texto(linhas, w = 512, h = 256, cor = '#2e2216') {
+    w *= 2; h *= 2; const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), t = new THREE.CanvasTexture(c);
+    const desenha = () => {
+      if (tabuaOk) g.drawImage(TABUA, 0, 0, w, h); else { g.fillStyle = '#c8c0b0'; g.fillRect(0, 0, w, h); }
+      g.fillStyle = cor; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const n = linhas.length, y0 = h * 0.24, y1 = h * 0.8;
+      linhas.forEach((l, i) => { let fs = Math.round((i === 0 ? 0.3 : 0.2) * h / Math.max(1, n * 0.75)); do { g.font = `${i === 0 ? 'bold ' : ''}${fs}px Georgia`; fs -= 2; } while (g.measureText(l).width > w * 0.8 && fs > 10);
+        g.fillText(l, w / 2, y0 + (y1 - y0) * (i + 0.5) / n); });
+      t.needsUpdate = true; };
+    desenha(); if (!tabuaOk) tabuaEsperando.push(desenha);
+    t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide, toneMapped: false });
   }
   function construirSala(S) {
     const g = new THREE.Group(); g.position.set(S.x, 0, S.z); g.visible = false; scene.add(g);
@@ -169,7 +177,7 @@ const Templo = (() => {
     sala.ordem = o; const ch = pistas(o, rnd);
     reiniciar3(sala);
     if (sala.quadro) sala.g.remove(sala.quadro);
-    sala.quadro = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.2), texto(['📜 O que a parede lembra', ch[0], ch[1]], 1024, 320)); sala.quadro.position.set(-HW + 0.05, 3.2, 0); sala.quadro.rotation.y = Math.PI / 2; sala.g.add(sala.quadro);   // na parede da esquerda (a da frente tem a porta)
+    sala.quadro = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.2), texto(['O que a parede lembra', ch[0], ch[1]], 1024, 320)); sala.quadro.position.set(-HW + 0.05, 3.2, 0); sala.quadro.rotation.y = Math.PI / 2; sala.g.add(sala.quadro);   // na parede da esquerda (a da frente tem a porta)
   }
   function reiniciar3(sala) { sala.prox = 0; sala.feitos = new Set(); for (const p of sala.pads) { p.base.material.emissive.setHex(0); p.al.rotation.z = p.x > 0 ? -0.5 : 0.5; p.t = 0; } }
   function tick3(sala, lx, lz, dt) {
