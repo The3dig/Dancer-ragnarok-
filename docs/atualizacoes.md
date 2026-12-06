@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 06/12
 
+- **🌀 Central das Masmorras mais limpa**: O aviso do portal agora **some sozinho** depois de alguns segundos. A plataforma dos portais ficou rente ao chão (o herói não entra mais na pedra), a pedra ficou lisa e cada masmorra ganhou uma **placa baixa com o nome**, fácil de ler. O nome das Catacumbas ficou nítido.
 - **🔎 Onde cai cada item**: Na 🎒 mochila, o botão **Onde cai?** abre uma pesquisa: digite o nome de um item e veja quais monstros deixam cair e onde vivem, com **Ir até lá**. Em ⬆️ Melhorar o Sítio, cada material mostra quanto você tem e quanto precisa; se faltar, a janela diz onde caçar. No baú, **dois toques** num item agora movem **1 unidade**.
 - **📦 Baú com dois toques**: Na casa, com o baú aberto, **dois toques** num equipamento ou material da mochila mandam ele inteiro direto para o baú (e dois toques no baú devolvem para a mochila). O botão da sacola perdida saiu de cima do chat e agora fica ao lado do mapa.
 - **Pregoeiros na Central das Masmorras**: Cada porta do Limiar ganhou um pregoeiro de cartola (Tácio no Templo, Belmira na Cripta, Gaspar na Arena) que explica a masmorra e diz quantas entradas você ainda tem na semana. A Ilka, a Zaíra e o Brakus agora levam você até lá.

@@ -34,7 +34,7 @@ const Central = (() => {
     g.fillStyle = '#241a12'; g.fillRect(0, 0, 1024, 220); g.strokeStyle = '#c8a050'; g.lineWidth = 10; g.strokeRect(8, 8, 1008, 204); g.strokeStyle = d.css; g.lineWidth = 3; g.strokeRect(24, 24, 976, 172);
     g.textAlign = 'center'; g.fillStyle = '#ffe2a0'; let fs = 84; do { g.font = `bold ${fs}px Cinzel, Georgia, serif`; fs -= 4; } while (g.measureText(d.nome.toUpperCase()).width > 940 && fs > 30); g.fillText(d.nome.toUpperCase(), 512, 112);   /* o nome cabe na placa (o do Templo saía cortado) */
     g.fillStyle = d.css; g.font = 'bold 40px Nunito, sans-serif'; g.fillText(d.sub, 512, 172);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;   /* sem anisotropy = 4: o padrão do jogo (8) deixa a placa nítida de lado */
   }
   // enfeite de cada masmorra em cima do arco (3D, nada de desenho em pé)
   function enfeite(d, g) {
@@ -69,8 +69,8 @@ const Central = (() => {
   }
   // o portal (mesmo molde para todas as masmorras)
   function portal(d, pai) {
-    const g = new THREE.Group(); g.position.set(d.x, 0, d.z); g.rotation.y = d.ry; g.scale.setScalar(K); pai.add(g); d.g = g;
-    const pedra = pedraVelha(0xcfc6b8, 0, 1), pedraE = pedraVelha(0x8e8678, 0, 1), brilho = new THREE.MeshBasicMaterial({ color: d.cor, toneMapped: false });
+    const g = new THREE.Group(); g.position.set(d.x, -0.84 * K, d.z); g.rotation.y = d.ry; g.scale.setScalar(K); pai.add(g); d.g = g;   /* afundado: o topo da plataforma fica rente ao chão e o herói anda por cima (antes ele entrava na pedra) */
+    const pedra = pedraVelha(0xcfc6b8, 0, 1, 1), pedraE = pedraVelha(0x8e8678, 0, 1, 1), brilho = new THREE.MeshBasicMaterial({ color: d.cor, toneMapped: false });
     const add = (geo, mat, x, y, z, sombra = true) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = sombra; o.receiveShadow = true; g.add(o); return o; };
     /* plataforma redonda com dois degraus e um anel brilhante no chão */
     add(new THREE.CylinderGeometry(8.6, 9, 0.5, 40), pedraE, 0, 0.25, 0, false);
@@ -102,9 +102,15 @@ const Central = (() => {
     const pm = new THREE.MeshBasicMaterial({ map: placa(d), toneMapped: false });
     add(new THREE.BoxGeometry(8.6, 1.9, 0.3), pedraE, 0, 12.4, 1.1); add(new THREE.PlaneGeometry(8.2, 1.76), pm, 0, 12.4, 1.27, false);
     const pt = add(new THREE.PlaneGeometry(8.2, 1.76), pm, 0, 12.4, -1.27, false); pt.rotation.y = Math.PI;
+    /* estela de pedra baixa na frente, à esquerda, com o nome na altura dos olhos (a placa do alto fica longe e atrás dos botões) */
+    { const ex = -(W + 4.6), ez = 5.2;
+      for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.35, 2.2, 0.35), pedraE, ex + s * 1.9, 1.9, ez);
+      add(new THREE.BoxGeometry(4.4, 1.3, 0.3), pedraE, ex, 2.7, ez);
+      const fr = add(new THREE.PlaneGeometry(4.2, 0.9), pm, ex, 2.7, ez + 0.16, false); fr.rotation.x = -0.12;
+      const tr = add(new THREE.PlaneGeometry(4.2, 0.9), pm, ex, 2.7, ez - 0.16, false); tr.rotation.y = Math.PI; }
     /* coluna de luz que se vê de longe e aviso ao chegar perto (mesmo padrão dos portais entre mapas) */
     if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.CylinderGeometry(0.35, 1.1, 34, 12, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: d.cor, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), 0, 17 + 17, 0, false); fx.castShadow = false;
-      Valdora.PORTAIS.push({ x: pai.position.x + d.x, z: pai.position.z + d.z, r: 20, d: [null, d.nome, d.lv, d.lugar, d.cor] }); }
+      Valdora.PORTAIS.push({ x: pai.position.x + d.x, z: pai.position.z + d.z, r: 14, d: [null, d.nome, d.lv, d.lugar, d.cor] }); }
     d.anima = enfeite(d, g); d.anel = anel; d.arm = true;
   }
   // ---------------- pregoeiros: um NPC em cada porta, como na entrada de uma tenda de circo (Rone 06/12). Criado para o jogo, não está no livro.
@@ -189,6 +195,7 @@ const Central = (() => {
       if (Math.abs(pz) < 1.1 + r && Math.abs(px) > W - 0.1 - r && Math.abs(px) < W + 2.1 + r) return true;   /* pilares */
       if (Math.abs(Math.abs(px) - (W + 2.6)) < 0.6 + r && Math.abs(pz - 2.4) < 0.6 + r) return true;          /* braseiros */
       if (pz < -1.2 - r && pz > -3 && Math.abs(px) < W + 2.1) return true;                                     /* atrás do portal */
+      if (Math.abs(px + W + 4.6) < 2.1 + r && Math.abs(pz - 5.2) < 0.3 + r) return true;                       /* estela com o nome */
     }
     return false;
   }

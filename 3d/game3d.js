@@ -413,8 +413,8 @@ const PMc = (n, rep, c = 0xffffff, o) => { const k = n + rep + (c.isColor ? c.ge
 // espaço do mundo), cada bloco num tom, sujeira escorrida, base encardida e verde de umidade perto do chão.
 // base = altura do chão da construção; tocha = 1 acende uma luz quente de baixo para cima (fachadas na sombra).
 const PEDRAV = {};
-function pedraVelha(cor, base = 0, tocha = 0) {
-  const k = cor + ':' + base.toFixed(2) + ':' + tocha; if (PEDRAV[k]) return PEDRAV[k];
+function pedraVelha(cor, base = 0, tocha = 0, liso = 0) {
+  const k = cor + ':' + base.toFixed(2) + ':' + tocha + ':' + liso; if (PEDRAV[k]) return PEDRAV[k];
   const m = new THREE.MeshLambertMaterial({ map: photo('pedra.jpg', [1, 1]), color: cor });
   m.onBeforeCompile = sh => {
     sh.uniforms.tRuido = { value: DETAIL }; sh.uniforms.uBase = { value: base }; sh.uniforms.uTocha = { value: tocha };
@@ -427,7 +427,7 @@ function pedraVelha(cor, base = 0, tocha = 0) {
       float hz = vPM.y - uBase;
       float esc = texture2D(tRuido, vec2(pu.x * 0.09, hz * 0.012)).r;
       float manch = texture2D(tRuido, pu * 0.05).r;
-      diffuseColor.rgb *= 0.88 + 0.2 * tom;
+      diffuseColor.rgb *= 0.88 + 0.2 * mix(tom, 0.5, ${liso ? '1.0' : '0.0'});
       diffuseColor.rgb *= mix(1.0, 0.7, smoothstep(0.5, 0.78, esc) * smoothstep(1.5, 9.0, hz));
       diffuseColor.rgb *= mix(0.68, 1.0, smoothstep(0.0, 2.6, hz));
       totalEmissiveRadiance += uTocha * diffuseColor.rgb * vec3(1.0, 0.82, 0.62) * mix(0.75, 0.22, smoothstep(0.0, 15.0, hz)) * (0.7 + 0.6 * tom);

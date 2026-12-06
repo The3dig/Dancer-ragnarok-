@@ -337,10 +337,11 @@ const Valdora = (() => {
     addOb(x + Math.cos(ry) * 6.6, z - Math.sin(ry) * 6.6, 1.0); addOb(x - Math.cos(ry) * 6.6, z + Math.sin(ry) * 6.6, 1.0);
   }
   // aviso na tela quando a pessoa chega perto de um portal
-  let avisoEl = null, avisoDe = null;
+  let avisoEl = null, avisoDe = null, avisoT = 0;
   function avisoPortal() {
     let m = null, md = Infinity; for (const q of PORTAIS) { const dd = Math.hypot(P.x - q.x, P.z - q.z); if (dd < (q.r || 16) && dd < md) { md = dd; m = q; } }
-    if (m === avisoDe) return; avisoDe = m;
+    if (m === avisoDe) { if (m && avisoEl && avisoEl.classList.contains('on') && performance.now() - avisoT > 5000) avisoEl.classList.remove('on'); return; }   /* some sozinho em 5 s (Rone 06/12: "não sai de jeito nenhum") */
+    avisoDe = m; avisoT = performance.now();
     if (!avisoEl) { avisoEl = document.createElement('div'); avisoEl.id = 'portal-aviso'; document.body.appendChild(avisoEl); }
     if (!m) { avisoEl.classList.remove('on'); return; }
     const d = m.d, nv = d[2] && d[2].match(/\d+/), lv = typeof P.lv === 'number' && nv && P.lv + 5 < +nv[0] ? ' pa-perigo' : '';

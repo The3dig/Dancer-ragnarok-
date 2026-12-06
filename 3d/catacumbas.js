@@ -922,9 +922,9 @@ const Catacumba = (() => {
     /* placa de pedra na viga com o nome gravado */
     const pc = document.createElement('canvas'); pc.width = 1024; pc.height = 128; const px = pc.getContext('2d');
     px.fillStyle = '#1a1820'; px.fillRect(0, 0, 1024, 128); px.strokeStyle = '#8a7a50'; px.lineWidth = 8; px.strokeRect(6, 6, 1012, 116);
-    px.textAlign = 'center'; px.fillStyle = '#e8dcb8'; px.font = 'bold 70px Cinzel, Georgia, serif'; px.shadowColor = '#7aff9a'; px.shadowBlur = 16; px.fillText('CATACUMBAS DO OSSÁRIO', 512, 90);
-    const ptx = new THREE.CanvasTexture(pc); ptx.encoding = THREE.sRGBEncoding; ptx.anisotropy = 4;
-    const plq = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 1.02), new THREE.MeshBasicMaterial({ map: ptx, toneMapped: false })); plq.position.set(0, 9.55, zp + 0.97); g.add(plq);
+    px.textAlign = 'center'; px.fillStyle = '#e8dcb8'; px.font = 'bold 70px Cinzel, Georgia, serif'; px.shadowColor = '#7aff9a'; px.shadowBlur = 4; px.lineWidth = 6; px.strokeStyle = '#000'; px.strokeText('CATACUMBAS DO OSSÁRIO', 512, 90); px.fillText('CATACUMBAS DO OSSÁRIO', 512, 90);   /* brilho menor e contorno: antes borrava */
+    const ptx = new THREE.CanvasTexture(pc); ptx.encoding = THREE.sRGBEncoding;   /* anisotropia padrão do jogo (8): a 4 ficava borrada vista de baixo */
+    const plq = new THREE.Mesh(new THREE.PlaneGeometry(8.2, 1.02), new THREE.MeshBasicMaterial({ map: ptx, toneMapped: false })); plq.position.set(0, 9.55, zp + 1.1); plq.rotation.x = 0.3; g.add(plq);   /* inclinada para quem olha de baixo (Rone 06/12: nome ilegível) */
     return g;
   }
   function M_ferro() { return materiais().ferro; }
