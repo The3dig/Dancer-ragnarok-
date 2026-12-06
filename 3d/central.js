@@ -30,11 +30,13 @@ const Central = (() => {
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
   const fogoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 40, 2, 32, 36, 30); r.addColorStop(0, 'rgba(255,250,220,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   function placa(d) {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 220; const g = c.getContext('2d');
-    g.fillStyle = '#241a12'; g.fillRect(0, 0, 1024, 220); g.strokeStyle = '#c8a050'; g.lineWidth = 10; g.strokeRect(8, 8, 1008, 204); g.strokeStyle = d.css; g.lineWidth = 3; g.strokeRect(24, 24, 976, 172);
-    g.textAlign = 'center'; g.fillStyle = '#ffe2a0'; let fs = 84; do { g.font = `bold ${fs}px Cinzel, Georgia, serif`; fs -= 4; } while (g.measureText(d.nome.toUpperCase()).width > 940 && fs > 30); g.fillText(d.nome.toUpperCase(), 512, 112);   /* o nome cabe na placa (o do Templo saía cortado) */
-    g.fillStyle = d.css; g.font = 'bold 40px Nunito, sans-serif'; g.fillText(d.sub, 512, 172);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;   /* sem anisotropy = 4: o padrão do jogo (8) deixa a placa nítida de lado */
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 260; const g = c.getContext('2d');
+    g.fillStyle = '#1c140e'; g.fillRect(0, 0, 1024, 260); g.strokeStyle = '#c8a050'; g.lineWidth = 12; g.strokeRect(8, 8, 1008, 244); g.strokeStyle = d.css; g.lineWidth = 4; g.strokeRect(26, 26, 972, 208);
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    let fs = 110; do { g.font = `900 ${fs}px Cinzel, Georgia, serif`; fs -= 4; } while (g.measureText(d.nome).width > 930 && fs > 40);
+    g.lineWidth = 10; g.strokeStyle = '#000'; g.strokeText(d.nome, 512, 112); g.fillStyle = '#fff0c8'; g.fillText(d.nome, 512, 112);
+    g.font = '900 54px Nunito, sans-serif'; g.strokeText(d.lv, 512, 198); g.fillStyle = d.css; g.fillText(d.lv, 512, 198);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
   }
   // enfeite de cada masmorra em cima do arco (3D, nada de desenho em pé)
   function enfeite(d, g) {
@@ -99,15 +101,12 @@ const Central = (() => {
     if (typeof Valdora !== 'undefined' && Valdora.nevoaSaindo) Valdora.nevoaSaindo(g, d.cor, 2 * W * 0.9, 11, 0.9);
     const fundo = add(new THREE.ShapeGeometry(arco(2 * W, 11.6), 16), new THREE.MeshBasicMaterial({ color: 0x0a0614 }), 0, 0.9, -0.3, false);
     /* placa com o nome em cima do arco (pintura em superfície plana, dos dois lados) */
-    const pm = new THREE.MeshBasicMaterial({ map: placa(d), toneMapped: false });
-    add(new THREE.BoxGeometry(8.6, 1.9, 0.3), pedraE, 0, 12.4, 1.1); add(new THREE.PlaneGeometry(8.2, 1.76), pm, 0, 12.4, 1.27, false);
-    const pt = add(new THREE.PlaneGeometry(8.2, 1.76), pm, 0, 12.4, -1.27, false); pt.rotation.y = Math.PI;
-    /* estela de pedra baixa na frente, à esquerda, com o nome na altura dos olhos (a placa do alto fica longe e atrás dos botões) */
-    { const ex = -(W + 4.6), ez = 5.2;
-      for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.35, 2.2, 0.35), pedraE, ex + s * 1.9, 1.9, ez);
-      add(new THREE.BoxGeometry(4.4, 1.3, 0.3), pedraE, ex, 2.7, ez);
-      const fr = add(new THREE.PlaneGeometry(4.2, 0.9), pm, ex, 2.7, ez + 0.16, false); fr.rotation.x = -0.12;
-      const tr = add(new THREE.PlaneGeometry(4.2, 0.9), pm, ex, 2.7, ez - 0.16, false); tr.rotation.y = Math.PI; }
+    /* só a estela baixa com o nome (a placa no alto do arco saiu: ninguém conseguia ler, Rone 06/12) */
+    { const ex = -(W + 4.6), ez = 5.2, pm = new THREE.MeshBasicMaterial({ map: placa(d), toneMapped: false });
+      for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.4, 3.0, 0.4), pedraE, ex + s * 2.4, 2.3, ez);
+      add(new THREE.BoxGeometry(5.4, 1.5, 0.3), pedraE, ex, 3.5, ez);
+      add(new THREE.PlaneGeometry(5.1, 1.3), pm, ex, 3.5, ez + 0.2, false);
+      const tr = add(new THREE.PlaneGeometry(5.1, 1.3), pm, ex, 3.5, ez - 0.2, false); tr.rotation.y = Math.PI; }
     /* coluna de luz que se vê de longe e aviso ao chegar perto (mesmo padrão dos portais entre mapas) */
     if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.CylinderGeometry(0.35, 1.1, 34, 12, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: d.cor, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), 0, 17 + 17, 0, false); fx.castShadow = false;
       Valdora.PORTAIS.push({ x: pai.position.x + d.x, z: pai.position.z + d.z, r: 14, d: [null, d.nome, d.lv, d.lugar, d.cor] }); }
@@ -195,7 +194,7 @@ const Central = (() => {
       if (Math.abs(pz) < 1.1 + r && Math.abs(px) > W - 0.1 - r && Math.abs(px) < W + 2.1 + r) return true;   /* pilares */
       if (Math.abs(Math.abs(px) - (W + 2.6)) < 0.6 + r && Math.abs(pz - 2.4) < 0.6 + r) return true;          /* braseiros */
       if (pz < -1.2 - r && pz > -3 && Math.abs(px) < W + 2.1) return true;                                     /* atrás do portal */
-      if (Math.abs(px + W + 4.6) < 2.1 + r && Math.abs(pz - 5.2) < 0.3 + r) return true;                       /* estela com o nome */
+      if (Math.abs(px + W + 4.6) < 2.7 + r && Math.abs(pz - 5.2) < 0.3 + r) return true;                       /* estela com o nome */
     }
     return false;
   }

@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n318', data: '06/12', t: '🌀 Portais da Central refeitos', d: 'Os portais das masmorras ganharam <b>pedra de blocos de verdade</b> (a antiga parecia pixelada). A placa do alto saiu e ficou só a <b>placa grande na frente</b>, com o nome e o nível bem legíveis.' },
     { id: 'n317', data: '06/12', t: '🌀 Central das Masmorras mais limpa', d: 'O aviso do portal agora <b>some sozinho</b> depois de alguns segundos. A plataforma dos portais ficou rente ao chão (o herói não entra mais na pedra), a pedra ficou lisa e cada masmorra ganhou uma <b>placa baixa com o nome</b>, fácil de ler. O nome das Catacumbas ficou nítido.' },
     { id: 'n316', data: '06/12', t: '🔎 Onde cai cada item', d: 'Na 🎒 mochila, o botão <b>Onde cai?</b> abre uma pesquisa: digite o nome de um item e veja quais monstros deixam cair e onde vivem, com <b>Ir até lá</b>. Em ⬆️ Melhorar o Sítio, cada material mostra quanto você tem e quanto precisa; se faltar, a janela diz onde caçar. No baú, <b>dois toques</b> num item agora movem <b>1 unidade</b>.' },
     { id: 'n315', data: '06/12', t: '📦 Baú com dois toques', d: 'Na casa, com o baú aberto, <b>dois toques</b> num equipamento ou material da mochila mandam ele inteiro direto para o baú (e dois toques no baú devolvem para a mochila). O botão da sacola perdida saiu de cima do chat e agora fica ao lado do mapa.' },

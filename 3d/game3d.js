@@ -415,13 +415,13 @@ const PMc = (n, rep, c = 0xffffff, o) => { const k = n + rep + (c.isColor ? c.ge
 const PEDRAV = {};
 function pedraVelha(cor, base = 0, tocha = 0, liso = 0) {
   const k = cor + ':' + base.toFixed(2) + ':' + tocha + ':' + liso; if (PEDRAV[k]) return PEDRAV[k];
-  const m = new THREE.MeshLambertMaterial({ map: photo('pedra.jpg', [1, 1]), color: cor });
+  const m = new THREE.MeshLambertMaterial({ map: photo(liso ? 'torre_parede.jpg' : 'pedra.jpg', [1, 1]), color: cor });   /* liso: blocos de pedra de verdade (o pedra.jpg é um quadriculado que parece pixel) */
   m.onBeforeCompile = sh => {
     sh.uniforms.tRuido = { value: DETAIL }; sh.uniforms.uBase = { value: base }; sh.uniforms.uTocha = { value: tocha };
     sh.vertexShader = 'varying vec3 vPM; varying vec3 vNM;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vPM = (modelMatrix * vec4(transformed, 1.0)).xyz; vNM = normalize(mat3(modelMatrix) * objectNormal);');
     sh.fragmentShader = 'uniform sampler2D tRuido; uniform float uBase; uniform float uTocha; varying vec3 vPM; varying vec3 vNM;\n' + sh.fragmentShader.replace('#include <map_fragment>', `
       vec3 an = abs(vNM); vec2 pu = an.y > 0.6 ? vPM.xz : (an.x > an.z ? vPM.zy : vPM.xy);
-      diffuseColor *= texture2D(map, pu * vec2(0.42, 0.55));
+      diffuseColor *= texture2D(map, pu * ${liso ? 'vec2(0.3, 0.3)' : 'vec2(0.42, 0.55)'});
       vec2 bl = floor(pu * vec2(0.85, 1.6));
       float tom = fract(sin(dot(bl, vec2(12.9898, 78.233))) * 43758.5453);
       float hz = vPM.y - uBase;
