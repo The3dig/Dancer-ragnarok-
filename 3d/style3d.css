@@ -1325,7 +1325,8 @@ html, body { background: #0c0a14; }
 .eslot { position: relative; }
 
 /* 🎒 botão da sacola caída */
-#btn-sacola { position: fixed; left: max(12px, env(safe-area-inset-left)); top: 46%; z-index: 30; width: 54px; height: 54px; border-radius: 50%; border: 2px solid #ffb040; background: radial-gradient(#5a3a1a, #2a1a0a); font-size: 24px; color: #fff; cursor: pointer; box-shadow: 0 0 14px rgba(255,170,60,.7); animation: cbPulsa 1.6s ease-in-out infinite; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+#btn-sacola { position: fixed; left: auto; right: calc(164px + env(safe-area-inset-right)); top: calc(64px + env(safe-area-inset-top)); z-index: 30; width: 54px; height: 54px; border-radius: 50%; border: 2px solid #ffb040; background: radial-gradient(#5a3a1a, #2a1a0a); font-size: 24px; color: #fff; cursor: pointer; box-shadow: 0 0 14px rgba(255,170,60,.7); animation: cbPulsa 1.6s ease-in-out infinite; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+body.touch #btn-sacola { right: calc(122px + env(safe-area-inset-right)); top: calc(58px + env(safe-area-inset-top)); width: 48px; height: 48px; font-size: 20px; }   /* ao lado do mapa, longe do chat */
 #btn-sacola small { font: 800 10px Nunito, sans-serif; color: #ffd36a; }
 .lk-sacola { color: #ffd36a; font-weight: 800; }
 
@@ -1745,3 +1746,4 @@ img.tj-mi { width: 20px; height: 20px; vertical-align: -5px; border-radius: 5px;
 body.touch #portal-aviso { top: 62px; padding: 6px 14px 6px 8px; gap: 8px; }
 body.touch #portal-aviso .pa-ic { width: 34px; height: 34px; }
 body.touch #portal-aviso b { font-size: 16px; }
+#bauwin .icell { touch-action: manipulation; -webkit-user-select: none; user-select: none; }   /* dois toques rápidos não dão zoom no iPhone */

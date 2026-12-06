@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 06/12
 
+- **📦 Baú com dois toques**: Na casa, com o baú aberto, **dois toques** num equipamento ou material da mochila mandam ele inteiro direto para o baú (e dois toques no baú devolvem para a mochila). O botão da sacola perdida saiu de cima do chat e agora fica ao lado do mapa.
 - **Pregoeiros na Central das Masmorras**: Cada porta do Limiar ganhou um pregoeiro de cartola (Tácio no Templo, Belmira na Cripta, Gaspar na Arena) que explica a masmorra e diz quantas entradas você ainda tem na semana. A Ilka, a Zaíra e o Brakus agora levam você até lá.
 - **Imagem mais nítida e portais com névoa**: No celular o jogo ficou mais nítido. Os portais perderam a espiral girando: agora têm névoa na cor do destino saindo deles.
 

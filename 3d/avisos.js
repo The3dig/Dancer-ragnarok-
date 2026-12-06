@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n315', data: '06/12', t: '📦 Baú com dois toques', d: 'Na casa, com o baú aberto, <b>dois toques</b> num equipamento ou material da mochila mandam ele inteiro direto para o baú (e dois toques no baú devolvem para a mochila). O botão da sacola perdida saiu de cima do chat e agora fica ao lado do mapa.' },
     { id: 'n314', data: '06/12', t: 'Pregoeiros na Central das Masmorras', d: 'Cada porta do Limiar ganhou um pregoeiro de cartola (Tácio no Templo, Belmira na Cripta, Gaspar na Arena) que explica a masmorra e diz quantas entradas você ainda tem na semana. A Ilka, a Zaíra e o Brakus agora levam você até lá.' },
     { id: 'n313', data: '06/12', t: 'Imagem mais nítida e portais com névoa', d: 'No celular o jogo ficou mais nítido. Os portais perderam a espiral girando: agora têm névoa na cor do destino saindo deles.' },
     { id: 'n312', data: '05/12', t: 'Jogo mais leve no celular', d: 'Solmira e os campos pesam bem menos: os postes viraram uma peça só, quem está longe não é desenhado e o que some na névoa deixa de pesar. A Torre ganhou teto de pedra no lugar da madeira.' },
