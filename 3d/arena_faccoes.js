@@ -65,7 +65,7 @@ const ArenaFac = (() => {
 
     // ---------------- ilha, chão e emblema
     const ilha = add(new THREE.CylinderGeometry(R + 32, (R + 32) * 0.35, 70, 64, 1, true), PMc('pedra_necropole.jpg', [30, 5], 0x8a8090, { side: THREE.DoubleSide }), AC.x, -35.05, AC.z);
-    const chao = add(new THREE.CircleGeometry(R + 1.5, 96).rotateX(-Math.PI / 2), PMc('piso_templo.jpg', [22, 22], 0x9a92a0, em('piso_templo.jpg', [22, 22], 0.1)), AC.x, 0.02, AC.z); chao.receiveShadow = true;
+    const chao = add(new THREE.CircleGeometry(R + 1.5, 96).rotateX(-Math.PI / 2), PMc('piso_arena.jpg', [16, 16], 0xc0a888, em('piso_arena.jpg', [16, 16], 0.14)), AC.x, 0.02, AC.z); chao.receiveShadow = true;
     /* emblema pintado pelo Gemini (Rone 06/12): Escuridão em cima (norte, lado do Kravenox), Luz embaixo; o desenhado fica até a imagem carregar */
     const embM = new THREE.MeshBasicMaterial({ map: emblema(), toneMapped: false, transparent: true, opacity: 0.95, depthWrite: false });
     new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/emblema_faccoes.webp', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; embM.map = t; embM.needsUpdate = true; });
