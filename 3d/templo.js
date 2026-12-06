@@ -26,7 +26,7 @@ const Templo = (() => {
   const membrosNaSala = s => (typeof Grupo !== 'undefined' && run && run.grupo ? Grupo.membros().filter(r => r.s && r.s.st !== 'd' && salaDe(r.x, r.z) === s) : []);
 
   // ---------------- materiais e peças comuns
-  const pedra = PM('pedra.jpg', [3, 8], new THREE.Color(0.62, 0.58, 0.52)), pedraP = PM('pedra.jpg', [8, 2], new THREE.Color(0.5, 0.47, 0.44));
+  const pedra = PM('piso_templo.jpg', [2.5, 6], new THREE.Color(0.92, 0.9, 0.88)),   /* chão pintado pelo Gemini (06/12): lajotas com runas e veios de cristal */ pedraP = PM('pedra.jpg', [8, 2], new THREE.Color(0.5, 0.47, 0.44));
   const ouroM = new THREE.MeshLambertMaterial({ color: 0xd8a840 }), escuro = new THREE.MeshBasicMaterial({ color: 0x050304 });
   function texto(linhas, w = 512, h = 256, cor = '#f0e2c0', fundo = '#2a2018') {
     const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
