@@ -45,12 +45,7 @@ const Central = (() => {
     g.fillStyle = '#000'; g.fillRect(0, 0, 256, 512);
     const r = g.createRadialGradient(128, 330, 10, 128, 300, 300); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(200,200,200,.75)'); r.addColorStop(1, 'rgba(90,90,90,.55)'); g.fillStyle = r; g.fillRect(0, 0, 256, 512);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
-  /* fios de luz verticais e suaves que se repetem de cima a baixo (rolam devagar para cima) */
-  const FIOS_PORTAL = (() => { const W2 = 256, H2 = 512, c = document.createElement('canvas'); c.width = W2; c.height = H2; const g = c.getContext('2d');
-    for (let k = 0; k < 14; k++) { const x = 10 + Math.random() * (W2 - 20), w = 6 + Math.random() * 16, f = 1 + Math.floor(Math.random() * 2), fase = Math.random() * 6.28;
-      for (let y = 0; y < H2; y += 4) { const a = Math.max(0, Math.sin(y / H2 * 6.283 * f + fase)) * 0.35; if (a < 0.01) continue;
-        const h = g.createLinearGradient(x - w, 0, x + w, 0); h.addColorStop(0, 'rgba(255,255,255,0)'); h.addColorStop(0.5, `rgba(255,255,255,${a.toFixed(3)})`); h.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = h; g.fillRect(x - w, y, 2 * w, 4); } }
-    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+  const GIRO_PORTAL = (() => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/portal_giro.webp'); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t; })();
   function placa(d) {
     const c = document.createElement('canvas'); c.width = 2048; c.height = 612; const g = c.getContext('2d');
     g.fillStyle = '#120c08'; g.fillRect(0, 0, 2048, 612); g.strokeStyle = '#c8a050'; g.lineWidth = 22; g.strokeRect(14, 14, 2020, 584); g.strokeStyle = d.css; g.lineWidth = 8; g.strokeRect(48, 48, 1952, 516);
@@ -116,11 +111,14 @@ const Central = (() => {
     const vg = new THREE.ShapeGeometry(arco(2 * W, 11.6), 16), uv = vg.attributes.uv, ps = vg.attributes.position;
     for (let k = 0; k < ps.count; k++) uv.setXY(k, (ps.getX(k) + W) / (2 * W), ps.getY(k) / 11.6);
     /* superfície do portal (Rone 06/12: "a tela tá quebrando e vazando"): luz lisa por dentro do arco + fios de luz subindo devagar, nada sai do arco */
-    const vm = new THREE.MeshBasicMaterial({ map: LUZ_PORTAL, color: d.cor, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    const vm = new THREE.MeshBasicMaterial({ map: LUZ_PORTAL, color: new THREE.Color(d.cor).multiplyScalar(0.55), transparent: true, opacity: 0.9, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
     add(vg, vm, 0, 0.9, 0, false);
-    const tx = FIOS_PORTAL.clone(); tx.needsUpdate = true;
-    const fm = new THREE.MeshBasicMaterial({ map: tx, color: new THREE.Color(d.cor).lerp(new THREE.Color(0xffffff), 0.55), transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
-    add(vg, fm, 0, 0.9, 0.05, false); d.tx = tx; d.vm = fm;
+    /* redemoinho pintado pelo Gemini (06/12), tingido na cor da masmorra e girando devagar; o círculo cabe no arco, nada vaza */
+    const gg = vg.clone(), u2 = gg.attributes.uv, p2 = gg.attributes.position, D = 9.4, CY = 5.6;
+    for (let k = 0; k < p2.count; k++) u2.setXY(k, p2.getX(k) / D + 0.5, (p2.getY(k) - CY) / D + 0.5);
+    const tx = GIRO_PORTAL.clone(); tx.needsUpdate = true; tx.center.set(0.5, 0.5);
+    const fm = new THREE.MeshBasicMaterial({ map: tx, color: new THREE.Color(d.cor).lerp(new THREE.Color(0xffffff), 0.35), transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+    add(gg, fm, 0, 0.9, 0.05, false); d.tx = tx; d.vm = fm;
     const fundo = add(new THREE.ShapeGeometry(arco(2 * W, 11.6), 16), new THREE.MeshBasicMaterial({ color: 0x0a0614 }), 0, 0.9, -0.3, false);
     /* placa com o nome em cima do arco (pintura em superfície plana, dos dois lados) */
     /* só a estela baixa com o nome (a placa no alto do arco saiu: ninguém conseguia ler, Rone 06/12) */
@@ -213,7 +211,7 @@ const Central = (() => {
     for (const n of pregs) { const b = n.g.userData.braco; if (b) b.rotation.z = -0.9 + Math.sin(t * 2.2 + n.x) * 0.25; }   /* no Limiar o laço do mundo não roda */
     for (const d of DG) {
       if (!d.g) continue;
-      d.tx.offset.y = -t * 0.05; d.vm.opacity = 0.45 + Math.sin(t * 2.2) * 0.12; d.brilho.color.setHex(d.cor).multiplyScalar(0.8 + Math.sin(t * 3) * 0.2);
+      d.tx.rotation = -t * 0.18; d.vm.opacity = 0.85 + Math.sin(t * 2.2) * 0.1; d.brilho.color.setHex(d.cor).multiplyScalar(0.8 + Math.sin(t * 3) * 0.2);
       for (const f of d.fogos) f.material.opacity = 0.7 + Math.sin(t * 13 + f.position.x + f.position.y) * 0.25;
       d.anima(t);
       /* distância até o vão do portal, nas coordenadas do portal */

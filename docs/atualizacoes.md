@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 06/12
 
+- **🌀 Redemoinho novo nos portais**: Os portais da Central ganharam um redemoinho de luz pintado, girando devagar na cor de cada masmorra.
 - **🏛️ Portais da Central refeitos**: Agora cada portal fica no alto de uma **escadaria de altar** (6 degraus), a luz do portal fica só dentro do arco, sem tremer, e o nome aparece numa **faixa grande no alto**, que dá para ler do meio da ilha.
 - **🐦 Montaria no Limiar**: Na Central das Masmorras (Limiar do Ossário) agora dá para andar de montaria, e você chega bem no meio da ilha, com os portais em volta.
 - **🏛️ Central das Masmorras caprichada**: Os portais da Central ganharam uma **escadinha de pedra** de verdade (você sobe os degraus), paredes de pedra lisa no lugar do mosaico e uma **estela grande e legível** com o nome e o nível. O aviso que tampava o alto da tela saiu. Os pregoeiros foram refeitos com mais detalhes.
