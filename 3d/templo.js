@@ -49,7 +49,8 @@ const Templo = (() => {
     const teto = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2 + 1, HL * 2 + 1).rotateX(Math.PI / 2), PM('teto_templo.jpg', [1.3, 3.1], new THREE.Color(0.75, 0.73, 0.7), { emissive: new THREE.Color(0.22, 0.21, 0.2), emissiveMap: photo('teto_templo.jpg', [1.3, 3.1]) })); teto.position.y = 6;   /* teto em caixotões pintado pelo Gemini (06/12); brilho próprio para não sumir no escuro */ g.add(teto);
     // porta ao norte (sobe quando a sala é vencida) com o portal de luz atrás
     box(0.8, 4.4, 0.8, ouroM, -2.2, 2.2, PORTA); box(0.8, 4.4, 0.8, ouroM, 2.2, 2.2, PORTA); box(5.2, 0.8, 0.8, ouroM, 0, 4.6, PORTA);
-    const porta = box(3.6, 4, 0.4, pedraP, 0, 2, PORTA - 0.1);
+    const portaM = PM('porta_templo.jpg', [1, 1], new THREE.Color(0.9, 0.88, 0.86), { emissive: new THREE.Color(0.1, 0.1, 0.1), emissiveMap: photo('porta_templo.jpg') });   /* porta do olho, pintada pelo Gemini (06/12) */
+    const porta = box(3.6, 4, 0.4, [pedraP, pedraP, pedraP, pedraP, portaM, portaM], 0, 2, PORTA - 0.1);
     const portal = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.8), new THREE.MeshBasicMaterial({ color: 0xa0e0ff, transparent: true, opacity: 0, toneMapped: false, side: THREE.DoubleSide })); portal.position.set(0, 1.9, PORTA - 0.6); g.add(portal);
     // nome da sala na parede da entrada
     const placa = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), texto([NOMES[S.sala]], 512, 128)); placa.position.set(0, 5.45, -HL + 0.05); placa.scale.set(0.85, 0.8, 1); g.add(placa);   // acima da porta, de frente para quem entra
