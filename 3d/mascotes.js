@@ -165,6 +165,12 @@ const Mascotes = (() => {
     if (typeof BigMap !== 'undefined' && BigMap.rota && !inTower(P.z)) { const aqui = mapaDe(P.x, P.z), la = mapaDe(x, z); if (aqui !== la) { const w = BigMap.rota(aqui, la); G = { x: w.x, z: w.z, name: w.name, reg: la, regN: nome, fim: { x, z } }; } }
     P.qGo = G; log(`🧭 Indo até onde vive <b>${nome}</b>. Mexa o joystick para parar.`, 'sys'); if (typeof autoStart === 'function') autoStart();
   }
+  /* 🧭 onde cai um item: os monstros que deixam cair, com o lugar (os que dá para ir andando primeiro, do mais fraco ao mais forte) */
+  function ondeAchar(id) {
+    const r = [];
+    for (const t of Object.keys(MOBDEF)) { const D = MOBDEF[t]; if (!D.drops || !D.drops.some(d => d[0] === id)) continue; const o = ondeVive(t); r.push({ t, nome: D.name, lv: D.lv || 0, txt: o.txt, x: o.x, z: o.z }); }
+    return r.sort((a, b) => (a.x == null) - (b.x == null) || a.lv - b.lv);
+  }
   function painel() {
     const meus = Object.keys(S()).filter(t => MOBDEF[t]);
     const opts = meus.map(t => ({ label: `${P.petAtivo === t ? '✅' : '🐾'} ${MOBDEF[t].name} — ${txtBonus(bonusDe(t))}${P.petAtivo === t ? ' (com você)' : ''}`, fn: () => { escolher(t); montarMoradores(); } }));
@@ -197,5 +203,5 @@ const Mascotes = (() => {
       }
     } else if (P.petAtivo && S()[P.petAtivo]) montarSeg();
   }
-  return { capturar, bonus, update, nearest, painel, livro, bonusDe, txtBonus };
+  return { capturar, bonus, update, nearest, painel, livro, bonusDe, txtBonus, ondeAchar, irPara };
 })();

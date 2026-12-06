@@ -1747,3 +1747,7 @@ body.touch #portal-aviso { top: 62px; padding: 6px 14px 6px 8px; gap: 8px; }
 body.touch #portal-aviso .pa-ic { width: 34px; height: 34px; }
 body.touch #portal-aviso b { font-size: 16px; }
 #bauwin .icell { touch-action: manipulation; -webkit-user-select: none; user-select: none; }   /* dois toques rápidos não dão zoom no iPhone */
+/* ⬆️ Melhorar o Sítio: cada material com ícone, nome e quanto tem */
+.sm-tit { display: block; } .sm-mats { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 4px; font-size: .86em; }
+.sm-mat.ok { color: #8affb0; } .sm-mat.falta { color: #ffb0a0; } .sm-mat b { font-weight: 800; }
+.sm-okc { color: #8affb0; } .sm-faltac { color: #ffb0a0; }

@@ -218,10 +218,10 @@ const Casa = (() => {
         if (a === 'x') { w.classList.add('hidden'); tampa.rotation.x = 0; tampa.position.set(0, 0.95, 0); return; }
         if (a === 'aba') { aba = v; bsel = null; }
         if (a === 'sel') { const ag = performance.now(), duplo = ultToque.v === v && ag - ultToque.t < 420; ultToque = duplo ? { v: null, t: 0 } : { v, t: ag };
-          if (duplo) {   /* dois toques no mesmo item: a pilha inteira vai direto para o outro lado (mochila → baú ou baú → mochila) */
-            const [side, id] = v.split(':'), from = side === 'b' ? b : P.inv, to = side === 'b' ? P.inv : b, n = from[id] || 0;
+          if (duplo) {   /* dois toques no mesmo item: só UMA unidade daquele item vai para o outro lado (para mandar tudo, há os botões de baixo) */
+            const [side, id] = v.split(':'), from = side === 'b' ? b : P.inv, to = side === 'b' ? P.inv : b, n = Math.min(1, from[id] || 0);
             if (side === 'm' && preso(id)) { log(`🔒 <b>${it(id).name}</b> fica sempre com você.`, 'bad'); Audio8.sfx('miss'); return; }
-            if (n > 0) { from[id] = 0; to[id] = (to[id] || 0) + n; Audio8.sfx('pick'); log(`📦 ${side === 'b' ? 'Pegou' : 'Guardou'} <b>${it(id).name}</b> ×${n.toLocaleString('pt-BR')}.`, 'sys'); }
+            if (n > 0) { from[id] -= n; to[id] = (to[id] || 0) + n; Audio8.sfx('pick'); log(`📦 ${side === 'b' ? 'Pegou' : 'Guardou'} <b>${it(id).name}</b> ×${n.toLocaleString('pt-BR')}.`, 'sys'); }
             bsel = null; buildHotbar(); save(); renderBau(); return; }
           bsel = bsel === v ? null : v; qtd = 1; }
         if (a === 'q') { const [side, id] = (bsel || ':').split(':'), max = side === 'b' ? b[id] || 0 : P.inv[id] || 0; qtd = Math.max(1, Math.min(max, qtd + (+v))); renderBau(); return; }
@@ -250,7 +250,7 @@ const Casa = (() => {
     const bi = Object.keys(b).filter(id => b[id] > 0 && ITEMS[id] && f(ITEMS[id], id)).sort(ordem), mi = Object.keys(P.inv).filter(id => P.inv[id] > 0 && ITEMS[id] && f(ITEMS[id], id)).sort(ordem);
     const todosB = Object.keys(b).filter(id => b[id] > 0 && ITEMS[id]), todosM = Object.keys(P.inv).filter(id => P.inv[id] > 0 && ITEMS[id]);
     const abas = `<div class="itabs">${ABAS.map(([k, ic, nm, ff]) => { const n = new Set([...todosB, ...todosM].filter(id => ff(ITEMS[id], id))).size; return `<div class="itab${aba === k ? ' on' : ''}" data-a="aba" data-v="${k}"><span>${typeof UI_TAB !== 'undefined' && UI_TAB[k] ? uiIc(UI_TAB[k]) : ic}</span><small>${nm}</small>${k !== 'tudo' && n ? `<b>${n}</b>` : ''}</div>`; }).join('')}</div>`;
-    let det = '<small>Toque num item para ver as opções. <b>Dois toques</b> mandam o item inteiro direto para o baú (ou de volta para a mochila).</small>';
+    let det = '<small>Toque num item para ver as opções. <b>Dois toques</b> mandam 1 direto para o baú (ou de volta para a mochila).</small>';
     if (bsel) { const [side, id] = bsel.split(':'), n = side === 'b' ? b[id] || 0 : P.inv[id] || 0, verb = side === 'b' ? 'Pegar' : 'Guardar';
       det = `<div class="bau-det">${ico(id)}<div><b>${it(id).name}</b> <small>×${n.toLocaleString('pt-BR')} ${side === 'b' ? 'no baú' : 'na mochila'}</small><br><small>${detalhe(id)}</small></div></div>
         <div class="ibtn"><button data-a="one">${verb} 1</button>${n > 10 ? `<button data-a="ten">${verb} 10</button>` : ''}${n > 2 ? `<span class="bau-q"><button data-a="q" data-v="-10">−10</button><button data-a="q" data-v="-1">−</button><b>${qtd}</b><button data-a="q" data-v="1">+</button><button data-a="q" data-v="10">+10</button></span><button data-a="qtd">${verb} ${qtd}</button>` : ''}<button data-a="all">${verb} tudo</button></div>`; }
