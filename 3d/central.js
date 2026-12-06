@@ -131,15 +131,15 @@ const Central = (() => {
     /* placa com o nome em cima do arco (pintura em superfície plana, dos dois lados) */
     /* só a estela baixa com o nome (a placa no alto do arco saiu: ninguém conseguia ler, Rone 06/12) */
     { const ex = -(W + 5.4), ez = 10.0, pm = new THREE.MeshBasicMaterial({ map: placa(d), toneMapped: false }), y0 = -(ESC_N * ESC_H);   /* y0: o chão do Limiar no espaço do portal */
-      for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.5, 6.2, 0.5), pedraE, ex + s * 4.6, y0 + 3.1, ez);
-      add(new THREE.BoxGeometry(9.7, 3.1, 0.3), pedraE, ex, y0 + 4.6, ez);
-      add(new THREE.PlaneGeometry(9.4, 2.8), pm, ex, y0 + 4.6, ez + 0.16, false);
-      const tr = add(new THREE.PlaneGeometry(9.4, 2.8), pm, ex, y0 + 4.6, ez - 0.16, false); tr.rotation.y = Math.PI; }
+      for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.45, 5.2, 0.45), pedraE, ex + s * 3.5, y0 + 2.6, ez);
+      add(new THREE.BoxGeometry(7.4, 2.4, 0.3), pedraE, ex, y0 + 4.0, ez);
+      add(new THREE.PlaneGeometry(7.15, 2.15), pm, ex, y0 + 4.0, ez + 0.16, false);
+      const tr = add(new THREE.PlaneGeometry(7.15, 2.15), pm, ex, y0 + 4.0, ez - 0.16, false); tr.rotation.y = Math.PI; }
     /* coluna de luz que se vê de longe e aviso ao chegar perto (mesmo padrão dos portais entre mapas) */
     if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.CylinderGeometry(0.35, 1.1, 34, 12, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: d.cor, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), 0, 17 + 17, 0, false); fx.castShadow = false;
       Valdora.PORTAIS.push({ x: pai.position.x + d.x, z: pai.position.z + d.z, r: 14, d: [null, d.nome, d.lv, d.lugar, d.cor] }); }
     /* faixa com o nome bem alta, sempre virada para quem olha: dá para ler do meio da ilha (Rone 06/12: "tem que chegar muito perto pra ler") */
-    { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: placa(d), toneMapped: false, depthWrite: false, fog: false })); sp.scale.set(11, 3.3, 1); sp.position.set(0, 19.5, 0); g.add(sp); }
+    { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: placa(d), toneMapped: false, depthWrite: false, fog: false })); sp.scale.set(9, 2.7, 1); sp.position.set(0, 19.5, 0); g.add(sp); }
     if (d.id === 'templo') {   /* medalhão do Olho do Eco (Gemini 06/12) na pedra de fecho do arco, dos dois lados */
       const mt = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/olho_eco.webp'); mt.encoding = THREE.sRGBEncoding; mt.anisotropy = 8;
       const mm = new THREE.MeshBasicMaterial({ map: mt, transparent: true, alphaTest: 0.4, toneMapped: false });
@@ -242,7 +242,7 @@ const Central = (() => {
       if (Math.abs(pz) < 1.1 + r && Math.abs(px) > W - 0.1 - r && Math.abs(px) < W + 2.1 + r) return true;   /* pilares */
       if (Math.abs(Math.abs(px) - (W + 2.6)) < 0.6 + r && Math.abs(pz - 2.4) < 0.6 + r) return true;          /* braseiros */
       if (pz < -1.2 - r && pz > -3 && Math.abs(px) < W + 2.1) return true;                                     /* atrás do portal */
-      if (Math.abs(px + W + 5.4) < 4.9 + r && Math.abs(pz - 10.0) < 0.35 + r) return true;                       /* estela com o nome */
+      if (Math.abs(px + W + 5.4) < 3.8 + r && Math.abs(pz - 10.0) < 0.35 + r) return true;                       /* estela com o nome */
     }
     return false;
   }
