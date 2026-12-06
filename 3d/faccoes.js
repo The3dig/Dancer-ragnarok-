@@ -70,35 +70,35 @@ const Faccoes = (() => {
     if (t < placar.fimBatalha) return 'A BATALHA COMEÇOU!';
     return `Novo ciclo em ${falta(placar.proximo - t)}`;
   }
-  /* desenha o placar num canvas 2048x1024 */
+  /* fundo pintado pelo Gemini (Rone 06/12): moldura de pedra, Escuridão à esquerda e Luz à direita */
+  const FUNDO = new Image(); FUNDO.onload = avisar; FUNDO.src = (window.GAME_BASE || '') + 'arte/painel_faccoes.webp';
+  /* desenha o placar num canvas 2048x968 (áreas internas: esquerda x 128-1000, direita 1048-1920, y 120-832) */
   function desenhar(c) {
     const g = c.getContext('2d'), W = c.width, H = c.height;
-    const fundo = g.createLinearGradient(0, 0, W, 0);
-    fundo.addColorStop(0, '#12061e'); fundo.addColorStop(0.48, '#1c0c2a'); fundo.addColorStop(0.52, '#2a2210'); fundo.addColorStop(1, '#3a2e12');
-    g.fillStyle = fundo; g.fillRect(0, 0, W, H);
-    g.strokeStyle = '#c8a050'; g.lineWidth = 24; g.strokeRect(12, 12, W - 24, H - 24);
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '900 104px Cinzel, Georgia, serif'; g.fillStyle = '#fff4d8'; g.fillText('GUERRA DAS FACÇÕES', W / 2, 110);
-    g.font = '800 64px Nunito, sans-serif'; g.fillStyle = '#e8d8b0'; g.fillText(estado(), W / 2, 200);
+    if (FUNDO.complete && FUNDO.naturalWidth) g.drawImage(FUNDO, 0, 0, W, H); else { g.fillStyle = '#1c1426'; g.fillRect(0, 0, W, H); }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    const txt = (s, x, y, font, cor, borda = 14) => { g.font = font; g.lineWidth = borda; g.strokeStyle = 'rgba(14,8,20,.92)'; g.strokeText(s, x, y); g.fillStyle = cor; g.fillText(s, x, y); };
+    /* faixa do título no alto */
+    g.fillStyle = 'rgba(14,8,20,.72)'; g.fillRect(128, 128, 1792, 190);
+    txt('GUERRA DAS FACÇÕES', W / 2, 192, '900 96px Cinzel, Georgia, serif', '#ffe8b0');
+    txt(estado(), W / 2, 270, '800 50px Nunito, sans-serif', '#f0e0c0', 10);
     const pts = (placar && placar.pontos) || { luz: 0, escuridao: 0 }, tot = Math.max(1, pts.luz + pts.escuridao);
     /* barra do cabo de guerra */
-    const bx = 120, by = 260, bw = W - 240, bh = 70, ke = pts.luz + pts.escuridao ? pts.escuridao / tot : 0.5;
-    g.fillStyle = '#7a3ac8'; g.fillRect(bx, by, bw * ke, bh); g.fillStyle = '#e8c050'; g.fillRect(bx + bw * ke, by, bw * (1 - ke), bh);
-    g.strokeStyle = '#fff4d8'; g.lineWidth = 6; g.strokeRect(bx, by, bw, bh);
-    for (const [l, x0] of [['escuridao', 0], ['luz', W / 2]]) {
-      const cx = x0 + W / 4, cor = COR[l];
-      g.font = '900 92px Cinzel, Georgia, serif'; g.fillStyle = cor; g.fillText(NOME[l].toUpperCase(), cx, 410);
-      g.font = '900 120px Nunito, sans-serif'; g.fillStyle = '#ffffff'; g.fillText(num(pts[l]), cx, 530);
-      HEROIS[l].forEach((h, i) => { const im = foto(h), x = cx - 270 + i * 190, y = 610;
-        g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x, y, 160, 160); if (im) { g.imageSmoothingEnabled = false; g.drawImage(im, x, y, 160, 160); }
-        g.strokeStyle = cor; g.lineWidth = 5; g.strokeRect(x, y, 160, 160); });
-      const top = (placar && placar.top && placar.top[l]) || [];
-      g.font = '800 56px Nunito, sans-serif'; g.fillStyle = '#e8e0d0';
-      top.slice(0, 3).forEach((p, i) => g.fillText(`${i + 1}. ${p.nome}  ${num(p.pontos)}`, cx, 825 + i * 64));
-      if (!top.length) g.fillText('ninguém pontuou ainda', cx, 830);
+    const bx = 180, by = 340, bw = W - 360, bh = 46, ke = pts.luz + pts.escuridao ? pts.escuridao / tot : 0.5;
+    g.fillStyle = 'rgba(14,8,20,.8)'; g.fillRect(bx - 8, by - 8, bw + 16, bh + 16);
+    g.fillStyle = '#8a44e0'; g.fillRect(bx, by, bw * ke, bh); g.fillStyle = '#f0c850'; g.fillRect(bx + bw * ke, by, bw * (1 - ke), bh);
+    for (const [l, cx] of [['escuridao', 564], ['luz', 1484]]) {
+      const cor = COR[l];
+      txt(NOME[l].toUpperCase(), cx, 450, '900 80px Cinzel, Georgia, serif', cor);
+      txt(num(pts[l]), cx, 545, '900 104px Nunito, sans-serif', '#ffffff', 16);
+      HEROIS[l].forEach((h, i) => { const im = foto(h), x = cx - 175 + i * 125, y = 610;
+        g.fillStyle = 'rgba(14,8,20,.75)'; g.fillRect(x - 4, y - 4, 108, 108); if (im) { g.imageSmoothingEnabled = false; g.drawImage(im, x, y, 100, 100); g.imageSmoothingEnabled = true; }
+        g.strokeStyle = cor; g.lineWidth = 4; g.strokeRect(x - 4, y - 4, 108, 108); });
+      const top = ((placar && placar.top && placar.top[l]) || []).slice(0, 3);
+      if (!top.length) txt('ninguém pontuou ainda', cx, 755, '800 42px Nunito, sans-serif', '#f4ecdc', 10);
+      top.forEach((p, i) => txt(`${i + 1}. ${p.nome}  ${num(p.pontos)}`, cx, 745 + i * 40, '800 38px Nunito, sans-serif', '#f4ecdc', 9));
     }
-    g.fillStyle = '#c8a050'; g.fillRect(W / 2 - 3, 380, 6, 600);
-    if (placar && placar.anterior) { g.font = '700 40px Nunito, sans-serif'; g.fillStyle = COR[placar.anterior]; g.fillText(`Vencedor do ciclo passado: ${NOME[placar.anterior]}`, W / 2, H - 50); }
+    if (placar && placar.anterior) txt(`Vencedor do ciclo passado: ${NOME[placar.anterior]}`, W / 2, 900, '800 38px Nunito, sans-serif', COR[placar.anterior], 9);
   }
   const ouvir = (f) => ouvintes.push(f);
 

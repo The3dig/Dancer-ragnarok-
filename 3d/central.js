@@ -216,11 +216,11 @@ const Central = (() => {
       n.bangY = 2.9; n.lx = x; n.lz = z; NPCS.push(n); pregs.push(n); }
   }
   /* ⚖️ painel grande do placar das facções (Rone 06/12): na vaga livre do lado da Cripta, virado para o caminho */
-  const PF = { x: 46, z: -26, w: 22, h: 11, y: 2.2 };
+  const PF = { x: 46, z: -26, w: 22, h: 10.4, y: 2.2 };
   let pfTex = null, pfCanvas = null, pfT = 0;
   function painelFaccao(pai) {
     if (typeof Faccoes === 'undefined') return;
-    pfCanvas = document.createElement('canvas'); pfCanvas.width = 2048; pfCanvas.height = 1024;
+    pfCanvas = document.createElement('canvas'); pfCanvas.width = 2048; pfCanvas.height = 968;
     pfTex = new THREE.CanvasTexture(pfCanvas); pfTex.encoding = THREE.sRGBEncoding; pfTex.anisotropy = 8;
     const g = new THREE.Group(); g.position.set(PF.x, 0, PF.z); g.rotation.y = -Math.PI / 2; pai.add(g);
     const pedra = PMc('pedra_templo.jpg', [1, 3], 0xe0d8e4, { emissive: new THREE.Color(0.5, 0.47, 0.52), emissiveMap: photo('pedra_templo.jpg', [1, 3]) });
