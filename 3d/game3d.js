@@ -642,7 +642,7 @@ const groundY = (x, z) => inTower(z) ? towerY(x, z) : onBridge(x, z) ? Math.max(
 // altura para os PÉS de quem está de pé: o ponto mais alto embaixo do corpo (no desnível o personagem afundava no morro)
 const pisoY = (x, z) => { const c = groundY(x, z); if (inTower(z)) return c; let m = c; for (const [dx, dz] of [[0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]]) m = Math.max(m, groundY(x + dx, z + dz)); return Math.min(m, c + 0.6); };
 const nearWater = (x, z) => Math.abs(x - riverX(z)) < 5 || Math.hypot(x - OAS.x, z - OAS.z) < 9.5;
-function towerY(x, z) { const f = floorAt(x, z) || FLOORS[0]; return f.y + stairRise(f, x, z); }
+function towerY(x, z) { const f = floorAt(x, z) || FLOORS[0]; return f.y + stairRise(f, x, z) + (f.ext ? f.ext(x, z) : 0); }   /* ext: degraus de algum andar (ex.: portais da Central no Limiar) */
 const isWater = (x, z) => z > -300 && !inTower(z) && !onBridge(x, z) && nearWater(x, z) && height(x, z) < -0.45;
 
 function groundColor(x, z, y, c) {

@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n320', data: '06/12', t: '🏛️ Central das Masmorras caprichada', d: 'Os portais da Central ganharam uma <b>escadinha de pedra</b> de verdade (você sobe os degraus), paredes de pedra lisa no lugar do mosaico e uma <b>estela grande e legível</b> com o nome e o nível. O aviso que tampava o alto da tela saiu. Os pregoeiros foram refeitos com mais detalhes.' },
     { id: 'n319', data: '06/12', t: '🔄 Atualização voltou a funcionar', d: 'Um arquivo faltando no site travava a instalação das versões novas no celular. Corrigido: o jogo volta a se atualizar sozinho.' },
     { id: 'n318', data: '06/12', t: '🌀 Portais da Central refeitos', d: 'Os portais das masmorras ganharam <b>pedra de blocos de verdade</b> (a antiga parecia pixelada). A placa do alto saiu e ficou só a <b>placa grande na frente</b>, com o nome e o nível bem legíveis.' },
     { id: 'n317', data: '06/12', t: '🌀 Central das Masmorras mais limpa', d: 'O aviso do portal agora <b>some sozinho</b> depois de alguns segundos. A plataforma dos portais ficou rente ao chão (o herói não entra mais na pedra), a pedra ficou lisa e cada masmorra ganhou uma <b>placa baixa com o nome</b>, fácil de ler. O nome das Catacumbas ficou nítido.' },

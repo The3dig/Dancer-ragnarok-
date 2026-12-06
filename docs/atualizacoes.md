@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 06/12
 
+- **🏛️ Central das Masmorras caprichada**: Os portais da Central ganharam uma **escadinha de pedra** de verdade (você sobe os degraus), paredes de pedra lisa no lugar do mosaico e uma **estela grande e legível** com o nome e o nível. O aviso que tampava o alto da tela saiu. Os pregoeiros foram refeitos com mais detalhes.
 - **🔄 Atualização voltou a funcionar**: Um arquivo faltando no site travava a instalação das versões novas no celular. Corrigido: o jogo volta a se atualizar sozinho.
 - **🌀 Portais da Central refeitos**: Os portais das masmorras ganharam **pedra de blocos de verdade** (a antiga parecia pixelada). A placa do alto saiu e ficou só a **placa grande na frente**, com o nome e o nível bem legíveis.
 - **🌀 Central das Masmorras mais limpa**: O aviso do portal agora **some sozinho** depois de alguns segundos. A plataforma dos portais ficou rente ao chão (o herói não entra mais na pedra), a pedra ficou lisa e cada masmorra ganhou uma **placa baixa com o nome**, fácil de ler. O nome das Catacumbas ficou nítido.

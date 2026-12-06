@@ -339,6 +339,7 @@ const Valdora = (() => {
   // aviso na tela quando a pessoa chega perto de um portal
   let avisoEl = null, avisoDe = null, avisoT = 0;
   function avisoPortal() {
+    if (avisoEl) avisoEl.classList.remove('on'); return;   /* o aviso no alto da tela saiu (Rone 06/12: "tá ruim, tira"); o nome fica na estela do portal */
     let m = null, md = Infinity; for (const q of PORTAIS) { const dd = Math.hypot(P.x - q.x, P.z - q.z); if (dd < (q.r || 16) && dd < md) { md = dd; m = q; } }
     if (m === avisoDe) { if (m && avisoEl && avisoEl.classList.contains('on') && performance.now() - avisoT > 5000) avisoEl.classList.remove('on'); return; }   /* some sozinho em 5 s (Rone 06/12: "não sai de jeito nenhum") */
     avisoDe = m; avisoT = performance.now();

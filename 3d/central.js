@@ -19,6 +19,17 @@ const Central = (() => {
   ];
   for (const d of DG) d.ry = d.x < 0 ? Math.PI / 2 : -Math.PI / 2;   /* frente (+z local) virada para o caminho do meio */
   const W = 3.4;   /* meia largura do vão do portal */
+  /* escadinha (Rone 06/12: "queria tipo uma escadaria pequena", sem o herói entrar na pedra): medidas no espaço do portal */
+  const ESC_N = 3, ESC_H = 0.3, ESC_D = 0.9, PAT = { w: W + 3.4, z0: -2.4, z1: 3.4 };
+  /* altura dos degraus num ponto do mundo local do Limiar (0 fora da escada) */
+  function alturaDegrau(lx, lz) {
+    let best = 0;
+    for (const d of DG) { const dx = (lx - d.x) / K, dz = (lz - d.z) / K; if (dx * dx + dz * dz > 200) continue;
+      const c = Math.cos(-d.ry), s = Math.sin(-d.ry), px = dx * c + dz * s, pz = -dx * s + dz * c;
+      const fora = Math.max(Math.abs(px) - PAT.w, PAT.z0 - pz, pz - PAT.z1, 0), k = fora <= 0 ? 0 : Math.ceil(fora / ESC_D - 1e-6);
+      if (k < ESC_N) best = Math.max(best, (ESC_N - k) * ESC_H * K); }
+    return best;
+  }
   const K = 1.5;   /* pedido do Rone 05/12: portais das masmorras maiores (tudo abaixo está na medida antiga e o grupo é escalado) */
 
   const arco = (w, h) => { const s = new THREE.Shape(), r = w / 2, hb = h - w * 0.75; s.moveTo(-r, 0); s.lineTo(r, 0); s.lineTo(r, hb); s.quadraticCurveTo(r, h - w * 0.2, 0, h); s.quadraticCurveTo(-r, h - w * 0.2, -r, hb); s.closePath(); return s; };
@@ -30,13 +41,13 @@ const Central = (() => {
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
   const fogoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 40, 2, 32, 36, 30); r.addColorStop(0, 'rgba(255,250,220,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   function placa(d) {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 260; const g = c.getContext('2d');
-    g.fillStyle = '#1c140e'; g.fillRect(0, 0, 1024, 260); g.strokeStyle = '#c8a050'; g.lineWidth = 12; g.strokeRect(8, 8, 1008, 244); g.strokeStyle = d.css; g.lineWidth = 4; g.strokeRect(26, 26, 972, 208);
+    const c = document.createElement('canvas'); c.width = 2048; c.height = 612; const g = c.getContext('2d');
+    g.fillStyle = '#120c08'; g.fillRect(0, 0, 2048, 612); g.strokeStyle = '#c8a050'; g.lineWidth = 22; g.strokeRect(14, 14, 2020, 584); g.strokeStyle = d.css; g.lineWidth = 8; g.strokeRect(48, 48, 1952, 516);
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    let fs = 110; do { g.font = `900 ${fs}px Cinzel, Georgia, serif`; fs -= 4; } while (g.measureText(d.nome).width > 930 && fs > 40);
-    g.lineWidth = 10; g.strokeStyle = '#000'; g.strokeText(d.nome, 512, 112); g.fillStyle = '#fff0c8'; g.fillText(d.nome, 512, 112);
-    g.font = '900 54px Nunito, sans-serif'; g.strokeText(d.lv, 512, 198); g.fillStyle = d.css; g.fillText(d.lv, 512, 198);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+    let fs = 230; do { g.font = `900 ${fs}px Cinzel, Georgia, serif`; fs -= 6; } while (g.measureText(d.nome).width > 1860 && fs > 80);
+    g.fillStyle = '#fff4d8'; g.fillText(d.nome, 1024, 250);
+    g.font = '900 120px Nunito, sans-serif'; g.fillStyle = d.css; g.fillText(d.lv, 1024, 450);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t;   /* anisotropia: continua legível vista de lado */
   }
   // enfeite de cada masmorra em cima do arco (3D, nada de desenho em pé)
   function enfeite(d, g) {
@@ -71,13 +82,13 @@ const Central = (() => {
   }
   // o portal (mesmo molde para todas as masmorras)
   function portal(d, pai) {
-    const g = new THREE.Group(); g.position.set(d.x, -0.84 * K, d.z); g.rotation.y = d.ry; g.scale.setScalar(K); pai.add(g); d.g = g;   /* afundado: o topo da plataforma fica rente ao chão e o herói anda por cima (antes ele entrava na pedra) */
-    const pedra = pedraVelha(0xcfc6b8, 0, 1, 1), pedraE = pedraVelha(0x8e8678, 0, 1, 1), brilho = new THREE.MeshBasicMaterial({ color: d.cor, toneMapped: false });
+    const g = new THREE.Group(); g.position.set(d.x, ESC_N * ESC_H * K - 0.9 * K, d.z); g.rotation.y = d.ry; g.scale.setScalar(K); pai.add(g); d.g = g;   /* afundado: o topo da plataforma fica rente ao chão e o herói anda por cima (antes ele entrava na pedra) */
+    const pedra = PMc('torre_parede.jpg', [1, 3], 0xd8d0c2), pedraE = PMc('torre_parede.jpg', [1, 1], 0x9a9284), arcoM = PMc('torre_parede.jpg', [0.22, 0.22], 0xd8d0c2), degM = PMc('torre_piso.jpg', [6, 0.6], 0xb8b0a2), degM2 = PMc('torre_piso.jpg', [6, 0.6], 0x9a9284), brilho = new THREE.MeshBasicMaterial({ color: d.cor, toneMapped: false });
     const add = (geo, mat, x, y, z, sombra = true) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); o.castShadow = sombra; o.receiveShadow = true; g.add(o); return o; };
-    /* plataforma redonda com dois degraus e um anel brilhante no chão */
-    add(new THREE.CylinderGeometry(8.6, 9, 0.5, 40), pedraE, 0, 0.25, 0, false);
-    add(new THREE.CylinderGeometry(7.4, 7.6, 0.4, 40), pedra, 0, 0.7, 0, false);
-    const anel = add(new THREE.RingGeometry(5.6, 5.9, 48).rotateX(-Math.PI / 2), brilho, 0, 0.92, 0, false);
+    /* escadinha de pedra: 3 degraus em volta de um patamar (o herói sobe de verdade: ver alturaDegrau) */
+    for (let k = ESC_N - 1; k >= 0; k--) { const hw = PAT.w + k * ESC_D, z0 = PAT.z0 - k * ESC_D, z1 = PAT.z1 + k * ESC_D, h = (ESC_N - k) * ESC_H;
+      add(new THREE.BoxGeometry(2 * hw, h, z1 - z0), k % 2 ? degM : degM2, 0, h / 2, (z0 + z1) / 2, false); }
+    const anel = add(new THREE.RingGeometry(W - 0.2, W + 0.15, 48).rotateX(-Math.PI / 2), brilho, 0, ESC_N * ESC_H + 0.02, 1.2, false);
     /* pilares com base e capitel, arco ogival de pedra e as aduelas em volta */
     for (const s of [-1, 1]) { const x = s * (W + 0.9);
       add(new THREE.BoxGeometry(2.2, 0.9, 2.2), pedraE, x, 1.35, 0); add(new THREE.BoxGeometry(1.7, 7.2, 1.7), pedra, x, 5.2, 0); add(new THREE.BoxGeometry(2.1, 0.6, 2.1), pedraE, x, 9.1, 0);
@@ -88,7 +99,7 @@ const Central = (() => {
       const est = add(new THREE.PlaneGeometry(1.3, 4.2), new THREE.MeshLambertMaterial({ color: d.cor, emissive: d.cor, emissiveIntensity: 0.15, side: THREE.DoubleSide }), x, 5.6, 0.9, false); est.material.color.multiplyScalar(0.55);
       add(new THREE.BoxGeometry(1.5, 0.12, 0.12), pedraE, x, 7.75, 0.9, false); }
     const fora = arco(2 * W + 3.4, 13.4); fora.holes.push(new THREE.Path(arco(2 * W, 11.6).getPoints(24)));
-    const ag = new THREE.ExtrudeGeometry(fora, { depth: 1.9, bevelEnabled: false, curveSegments: 16 }); ag.translate(0, 0.9, -0.95); add(ag, pedra, 0, 0, 0);
+    const ag = new THREE.ExtrudeGeometry(fora, { depth: 1.9, bevelEnabled: false, curveSegments: 16 }); ag.translate(0, 0.9, -0.95); add(ag, arcoM, 0, 0, 0);
     const fio = arco(2 * W + 0.5, 12.1); fio.holes.push(new THREE.Path(arco(2 * W, 11.6).getPoints(24)));
     add(new THREE.ExtrudeGeometry(fio, { depth: 2.1, bevelEnabled: false, curveSegments: 16 }).translate(0, 0.9, -1.05), brilho, 0, 0, 0, false);
     /* o redemoinho dentro do arco */
@@ -102,39 +113,53 @@ const Central = (() => {
     const fundo = add(new THREE.ShapeGeometry(arco(2 * W, 11.6), 16), new THREE.MeshBasicMaterial({ color: 0x0a0614 }), 0, 0.9, -0.3, false);
     /* placa com o nome em cima do arco (pintura em superfície plana, dos dois lados) */
     /* só a estela baixa com o nome (a placa no alto do arco saiu: ninguém conseguia ler, Rone 06/12) */
-    { const ex = -(W + 4.6), ez = 5.2, pm = new THREE.MeshBasicMaterial({ map: placa(d), toneMapped: false });
-      for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.4, 3.0, 0.4), pedraE, ex + s * 2.4, 2.3, ez);
-      add(new THREE.BoxGeometry(5.4, 1.5, 0.3), pedraE, ex, 3.5, ez);
-      add(new THREE.PlaneGeometry(5.1, 1.3), pm, ex, 3.5, ez + 0.2, false);
-      const tr = add(new THREE.PlaneGeometry(5.1, 1.3), pm, ex, 3.5, ez - 0.2, false); tr.rotation.y = Math.PI; }
+    { const ex = -(W + 4.6), ez = 7.0, pm = new THREE.MeshBasicMaterial({ map: placa(d), toneMapped: false }), y0 = -(ESC_N * ESC_H);   /* y0: o chão do Limiar no espaço do portal */
+      for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.45, 4.6, 0.45), pedraE, ex + s * 3.25, y0 + 2.3, ez);
+      add(new THREE.BoxGeometry(7.0, 2.3, 0.3), pedraE, ex, y0 + 3.55, ez);
+      add(new THREE.PlaneGeometry(6.7, 2.0), pm, ex, y0 + 3.55, ez + 0.16, false);
+      const tr = add(new THREE.PlaneGeometry(6.7, 2.0), pm, ex, y0 + 3.55, ez - 0.16, false); tr.rotation.y = Math.PI; }
     /* coluna de luz que se vê de longe e aviso ao chegar perto (mesmo padrão dos portais entre mapas) */
     if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.CylinderGeometry(0.35, 1.1, 34, 12, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: d.cor, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), 0, 17 + 17, 0, false); fx.castShadow = false;
       Valdora.PORTAIS.push({ x: pai.position.x + d.x, z: pai.position.z + d.z, r: 14, d: [null, d.nome, d.lv, d.lugar, d.cor] }); }
     d.anima = enfeite(d, g); d.anel = anel; d.arm = true;
   }
   // ---------------- pregoeiros: um NPC em cada porta, como na entrada de uma tenda de circo (Rone 06/12). Criado para o jogo, não está no livro.
-  function pregoeiroModelo(cor) {
-    const g = new THREE.Group(), L = (c, e = 0) => new THREE.MeshLambertMaterial({ color: c, emissive: e });
-    const casaca = L(new THREE.Color(cor).multiplyScalar(0.55).getHex(), 0x100810), ouro = new THREE.MeshPhongMaterial({ color: 0xd9a63a, specular: 0xfff0c0, shininess: 80 }), pele = L(0xe0b896), preto = L(0x1a1418);
-    const corpo = new THREE.Mesh(new THREE.LatheGeometry([[0.01, 0], [0.5, 0], [0.46, 0.45], [0.36, 1.0], [0.3, 1.45], [0.22, 1.56], [0.01, 1.58]].map(([r, y]) => new THREE.Vector2(r, y)), 16), casaca); g.add(corpo);
-    const peito = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.5, 0.1), L(0xf0ece0)); peito.position.set(0, 1.25, 0.27); g.add(peito);
-    for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 5), ouro); b.position.set(0, 1.08 + k * 0.13, 0.33); g.add(b); }
-    const gravata = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.14, 4), L(cor, 0x200a0a)); gravata.position.set(0, 1.5, 0.3); gravata.rotation.z = Math.PI / 2; g.add(gravata);
-    const cab = new THREE.Mesh(new THREE.SphereGeometry(0.24, 14, 10), pele); cab.position.y = 1.8; g.add(cab);
-    for (const sx of [-1, 1]) { const o = new THREE.Mesh(new THREE.SphereGeometry(0.03, 6, 5), preto); o.position.set(sx * 0.08, 1.84, 0.21); g.add(o);
-      const bg = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.12, 3, 6), L(0x3a2418)); bg.rotation.z = Math.PI / 2 + sx * 0.35; bg.position.set(sx * 0.08, 1.73, 0.22); g.add(bg); }
+  function pregoeiroModelo(cor) {   /* refeito 06/12 (Rone: "tá muito 2d e mal feito"): pernas, sapatos, mãos, rosto com nariz, orelhas e bigode, casaca com abas */
+    const g = new THREE.Group(), L = (c, o = {}) => new THREE.MeshPhongMaterial({ color: c, shininess: 12, ...o });
+    const casaca = L(new THREE.Color(cor).multiplyScalar(0.6).getHex(), { shininess: 30 }), forro = L(new THREE.Color(cor).multiplyScalar(0.35).getHex());
+    const ouro = L(0xd9a63a, { specular: 0xfff0c0, shininess: 80 }), pele = L(0xe6bc98, { shininess: 6 }), preto = L(0x1a1418, { shininess: 40 }), branco = L(0xf2eee4), calca = L(0x2a2430);
+    const m = (geo, mat, x, y, z, pai = g) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); pai.add(o); return o; };
+    /* pernas e sapatos */
+    for (const sx of [-1, 1]) { m(new THREE.CapsuleGeometry(0.1, 0.55, 4, 10), calca, sx * 0.13, 0.42, 0);
+      const sp = m(new THREE.SphereGeometry(0.12, 12, 8), preto, sx * 0.13, 0.07, 0.07); sp.scale.set(0.9, 0.6, 1.6); }
+    /* casaca: tronco arredondado e abas atrás */
+    const tronco = m(new THREE.LatheGeometry([[0.01, 0.78], [0.3, 0.8], [0.34, 1.0], [0.33, 1.25], [0.3, 1.45], [0.2, 1.56], [0.01, 1.58]].map(([r, y]) => new THREE.Vector2(r, y)), 24), casaca, 0, 0, 0);
+    const abas = m(new THREE.CylinderGeometry(0.33, 0.4, 0.55, 24, 1, true, Math.PI * 0.55, Math.PI * 0.9), Object.assign(casaca.clone(), { side: THREE.DoubleSide }), 0, 0.58, 0);
+    m(new THREE.BoxGeometry(0.2, 0.42, 0.05), branco, 0, 1.3, 0.29);   /* peitilho */
+    for (const sx of [-1, 1]) { const lp = m(new THREE.BoxGeometry(0.1, 0.4, 0.04), forro, sx * 0.13, 1.3, 0.29); lp.rotation.z = sx * 0.25; }   /* lapelas */
+    for (let k = 0; k < 3; k++) m(new THREE.SphereGeometry(0.03, 8, 6), ouro, 0, 0.95 + k * 0.1, 0.33);
+    m(new THREE.TorusGeometry(0.33, 0.035, 6, 24).rotateX(Math.PI / 2), ouro, 0, 0.82, 0);   /* cinto dourado */
+    const gravata = m(new THREE.SphereGeometry(0.07, 8, 6), L(cor, { emissive: 0x200a0a }), 0, 1.52, 0.27); gravata.scale.set(1.8, 0.8, 0.6);   /* gravata-borboleta */
+    /* cabeça com rosto */
+    m(new THREE.CylinderGeometry(0.09, 0.1, 0.12, 10), pele, 0, 1.6, 0);
+    m(new THREE.SphereGeometry(0.25, 20, 14), pele, 0, 1.82, 0);
+    m(new THREE.SphereGeometry(0.05, 10, 8), pele, 0, 1.8, 0.25);   /* nariz */
+    for (const sx of [-1, 1]) { const or = m(new THREE.SphereGeometry(0.06, 8, 6), pele, sx * 0.25, 1.82, 0); or.scale.set(0.5, 1, 0.8);
+      m(new THREE.SphereGeometry(0.045, 10, 8), branco, sx * 0.09, 1.88, 0.2); m(new THREE.SphereGeometry(0.025, 8, 6), preto, sx * 0.09, 1.88, 0.24);   /* olhos */
+      const sb = m(new THREE.BoxGeometry(0.1, 0.022, 0.03), preto, sx * 0.09, 1.96, 0.22); sb.rotation.z = -sx * 0.2;   /* sobrancelhas */
+      const bg = m(new THREE.CapsuleGeometry(0.028, 0.11, 3, 8), preto, sx * 0.07, 1.73, 0.24); bg.rotation.z = Math.PI / 2 + sx * 0.4; }   /* bigode */
     /* cartola com faixa na cor da masmorra */
-    const aba = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 20), preto); aba.position.y = 2.0; g.add(aba);
-    const copa = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.5, 18), preto); copa.position.y = 2.27; g.add(copa);
-    const faixa = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.1, 18), new THREE.MeshBasicMaterial({ color: cor, toneMapped: false })); faixa.position.y = 2.08; g.add(faixa);
-    /* braço erguido com o megafone e o outro com a bengala */
-    const bracoD = new THREE.Group(); bracoD.position.set(0.32, 1.42, 0); g.add(bracoD);
-    const bd = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.55, 8), casaca); bd.position.y = 0.25; bracoD.add(bd); bracoD.rotation.z = -0.9; bracoD.rotation.x = -0.5;
-    const mega = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.05, 0.5, 14, 1, true), Object.assign(ouro.clone(), { side: THREE.DoubleSide })); mega.position.set(0, 0.62, 0.1); mega.rotation.x = 0.4; bracoD.add(mega);
-    const bracoE = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.6, 8), casaca); bracoE.position.set(-0.38, 1.12, 0.05); bracoE.rotation.z = 0.25; g.add(bracoE);
-    const bengala = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.25, 6), preto); bengala.position.set(-0.48, 0.6, 0.12); g.add(bengala);
-    const castao = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), ouro); castao.position.set(-0.48, 1.24, 0.12); g.add(castao);
-    g.userData.braco = bracoD; g.traverse(m => { if (m.isMesh) m.castShadow = true; });
+    m(new THREE.CylinderGeometry(0.36, 0.36, 0.035, 24), preto, 0, 2.0, 0);
+    m(new THREE.CylinderGeometry(0.22, 0.2, 0.48, 22), preto, 0, 2.25, 0);
+    m(new THREE.CylinderGeometry(0.205, 0.205, 0.09, 22), new THREE.MeshBasicMaterial({ color: cor, toneMapped: false }), 0, 2.07, 0);
+    /* braço erguido com o megafone e o outro apoiado na bengala */
+    const bracoD = new THREE.Group(); bracoD.position.set(0.32, 1.45, 0); g.add(bracoD); bracoD.rotation.z = -0.9; bracoD.rotation.x = -0.5;
+    m(new THREE.CapsuleGeometry(0.075, 0.42, 4, 10), casaca, 0, 0.25, 0, bracoD); m(new THREE.SphereGeometry(0.07, 10, 8), pele, 0, 0.52, 0, bracoD);
+    const mega = m(new THREE.CylinderGeometry(0.2, 0.05, 0.5, 18, 1, true), Object.assign(ouro.clone(), { side: THREE.DoubleSide }), 0, 0.7, 0.1, bracoD); mega.rotation.x = 0.4;
+    const bracoE = new THREE.Group(); bracoE.position.set(-0.33, 1.45, 0.02); bracoE.rotation.z = 0.22; g.add(bracoE);
+    m(new THREE.CapsuleGeometry(0.075, 0.45, 4, 10), casaca, 0, -0.3, 0, bracoE); m(new THREE.SphereGeometry(0.07, 10, 8), pele, 0, -0.6, 0.02, bracoE);
+    m(new THREE.CylinderGeometry(0.022, 0.022, 0.95, 8), preto, -0.47, 0.48, 0.1); m(new THREE.SphereGeometry(0.06, 10, 8), ouro, -0.47, 0.97, 0.1);
+    g.userData.braco = bracoD; g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     return g;
   }
   const semanaTxt = 'A contagem volta a zero toda segunda-feira.';
@@ -157,8 +182,8 @@ const Central = (() => {
     if (typeof NPCS === 'undefined') return;
     for (const d of DG) { const p = PREG[d.id]; if (!p) continue;
       /* ao lado direito do portal, um pouco à frente, virado para o caminho */
-      const lx = (W + 4.6) * K, lz = 5.2 * K, c = Math.cos(d.ry), sn = Math.sin(d.ry), x = d.x + lx * c + lz * sn, z = d.z - lx * sn + lz * c;
-      const g = pregoeiroModelo(d.cor); g.scale.setScalar(1.3); g.position.set(x, 0, z); g.rotation.y = d.ry; pai.add(g);
+      const lx = (W + 4.6) * K, lz = 7.0 * K, c = Math.cos(d.ry), sn = Math.sin(d.ry), x = d.x + lx * c + lz * sn, z = d.z - lx * sn + lz * c;
+      const g = pregoeiroModelo(d.cor); g.scale.setScalar(1.3); g.position.set(x, alturaDegrau(x, z), z); g.rotation.y = d.ry; pai.add(g);
       const n = { id: 'preg_' + d.id, name: p.nome, x: pai.position.x + x, z: pai.position.z + z, g, falar: () => falar(d.id) };
       if (typeof bangSprite === 'function') { const b = bangSprite(); b.position.y = 2.9; g.add(b); n.bang = b; } else n.bang = new THREE.Object3D();
       const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96; const x2 = cv.getContext('2d'); x2.textAlign = 'center'; x2.lineWidth = 7; x2.strokeStyle = '#000';
@@ -167,7 +192,7 @@ const Central = (() => {
       const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, toneMapped: false })); pl.scale.set(3.2, 0.6, 1); pl.position.y = 2.75; g.add(pl);
       n.bangY = 2.9; n.lx = x; n.lz = z; NPCS.push(n); pregs.push(n); }
   }
-  function montar(pai) { for (const d of DG) portal(d, pai); pregoeiros(pai); }
+  function montar(pai) { for (const d of DG) portal(d, pai); pregoeiros(pai); if (C.LIM) C.LIM.ext = (x, z) => alturaDegrau(x - pai.position.x, z - pai.position.z); }
   function update(dt, lx, lz) {
     const t = performance.now() / 1000;
     if (typeof Valdora !== 'undefined' && Valdora.avisoPortal) Valdora.avisoPortal();
@@ -194,7 +219,7 @@ const Central = (() => {
       if (Math.abs(pz) < 1.1 + r && Math.abs(px) > W - 0.1 - r && Math.abs(px) < W + 2.1 + r) return true;   /* pilares */
       if (Math.abs(Math.abs(px) - (W + 2.6)) < 0.6 + r && Math.abs(pz - 2.4) < 0.6 + r) return true;          /* braseiros */
       if (pz < -1.2 - r && pz > -3 && Math.abs(px) < W + 2.1) return true;                                     /* atrás do portal */
-      if (Math.abs(px + W + 4.6) < 2.7 + r && Math.abs(pz - 5.2) < 0.3 + r) return true;                       /* estela com o nome */
+      if (Math.abs(px + W + 4.6) < 3.5 + r && Math.abs(pz - 7.0) < 0.35 + r) return true;                       /* estela com o nome */
     }
     return false;
   }
