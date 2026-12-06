@@ -1755,3 +1755,13 @@ body.touch #portal-aviso b { font-size: 16px; }
 .chips.heroes .fac-tit { grid-column: 1 / -1; font: 800 12px Cinzel, Georgia, serif; letter-spacing: .12em; text-transform: uppercase; text-align: center; padding: 2px 0 0; border-bottom: 1px solid currentColor; }
 .chips.heroes .fac-tit.escuridao { color: #c48cff; }
 .chips.heroes .fac-tit.luz { color: #ffe08a; }
+/* ⚔️ vida dos dois protetores na Arena das Facções */
+#facbar { position: absolute; top: 86px; left: 50%; transform: translateX(-50%); width: min(560px, 56vw); display: flex; gap: 10px; pointer-events: none; z-index: 5; }
+#facbar.hidden { display: none; }
+#facbar .fb-l { flex: 1; text-align: center; }
+#facbar span { font: 800 12px Cinzel, Georgia, serif; letter-spacing: 1px; text-shadow: 0 0 4px #000, 0 0 2px #000; }
+#facbar .escuridao span { color: #d0a0ff; } #facbar .luz span { color: #ffe08a; }
+#facbar i { display: block; height: 10px; margin-top: 2px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.5); border-radius: 5px; overflow: hidden; }
+#facbar b { display: block; height: 100%; width: 100%; }
+#facbar .escuridao b { background: linear-gradient(90deg, #5a1a9a, #a050ff); } #facbar .luz b { background: linear-gradient(90deg, #c89020, #ffe070); }
+#facbar em { font: 700 10px Nunito, sans-serif; color: #fff; text-shadow: 0 0 3px #000; font-style: normal; }

@@ -320,6 +320,12 @@ export class Contas {
         if (req.method === "POST") {
           const b = await corpo(), vaga = Number(b.vaga) || 0, lado = b.lado === "luz" ? "luz" : b.lado === "escuridao" ? "escuridao" : null;
           if (!(vaga >= 0 && vaga < 3) || !lado) return json({ erro: "dados inválidos" }, 400);
+          if (b.acao === "caiu") {                                   // ⚔️ o protetor deste lado caiu na Arena: o outro lado vence (vale o primeiro aviso)
+            if (agora < c.batalha - 60e3 || agora >= c.fimBatalha + 600e3) return json({ ok: false, fora: true });
+            this.sql.exec("INSERT OR IGNORE INTO faccao_res (ciclo, vencedor, quando) VALUES (?, ?, ?)", c.ciclo, lado === "luz" ? "escuridao" : "luz", agora);
+            const r = this.um("SELECT vencedor FROM faccao_res WHERE ciclo = ?", c.ciclo);
+            return json({ ok: true, resultado: r && r.vencedor });
+          }
           if (agora < c.inicio || agora >= c.fimPontos) return json({ ok: false, fechado: true });
           const pj = this.personagem(usuario, vaga, b.nome); if (!pj) return json({ erro: "personagem sem nome" }, 400);
           const ant = this.um("SELECT ultimo FROM faccao_jog WHERE ciclo = ? AND usuario = ? AND vaga = ?", c.ciclo, usuario, vaga);
@@ -335,8 +341,11 @@ export class Contas {
         for (const r of this.sql.exec("SELECT lado, pontos FROM faccao WHERE ciclo = ?", c.ciclo).toArray()) pts[r.lado] = r.pontos;
         const top = {};
         for (const l of ["luz", "escuridao"]) top[l] = this.sql.exec("SELECT nome, pontos FROM faccao_jog WHERE ciclo = ? AND lado = ? ORDER BY pontos DESC LIMIT 5", c.ciclo, l).toArray();
-        const ant = this.um("SELECT vencedor FROM faccao_res WHERE ciclo = ?", c.ciclo - 1);
-        return json({ ...c, agora, pontos: pts, top, anterior: ant ? ant.vencedor : null });
+        /* ninguém derrubou o protetor até o fim da batalha: vence quem fez mais pontos */
+        if (agora >= c.fimBatalha && !this.um("SELECT vencedor FROM faccao_res WHERE ciclo = ?", c.ciclo) && (pts.luz || pts.escuridao))
+          this.sql.exec("INSERT OR IGNORE INTO faccao_res (ciclo, vencedor, quando) VALUES (?, ?, ?)", c.ciclo, pts.luz >= pts.escuridao ? "luz" : "escuridao", agora);
+        const ant = this.um("SELECT vencedor FROM faccao_res WHERE ciclo = ?", c.ciclo - 1), res = this.um("SELECT vencedor FROM faccao_res WHERE ciclo = ?", c.ciclo);
+        return json({ ...c, agora, pontos: pts, top, anterior: ant ? ant.vencedor : null, resultado: res ? res.vencedor : null });
       }
       if (p[0] === "ranking") {                                      // 🏆 ranking: tempo e dano por lugar
         const RANK_CATS = ["minas", "cripta", "templo", "torre", "abismo"], cat = String(p[1] || "");

@@ -153,7 +153,7 @@ const Net = (() => {
       const pres = {
         n: P.name, lv: P.lv, x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +P.y.toFixed(2), f: +P.face.toFixed(2), st, k: P.atkSeq || 0,
         hp: Math.round(P.hp / stats.maxHp() * 100), look: { race: P.race, cls: P.cls, gender: P.gender, hair: P.hair, skin: P.skin },
-        kd: P.kvxDmg || null, fb: P.fb || null, ...(typeof Cos !== 'undefined' ? Cos.pres() : {}), ...(typeof Loja !== 'undefined' ? Loja.pres() : {}), ...(typeof PvP !== 'undefined' ? PvP.pres() : {}), title: P.title || null, say: P.say || null, tj: typeof Trajes !== 'undefined' ? Trajes.cor() || null : null, ...(typeof Jogadores !== 'undefined' ? Jogadores.pres() : {}), ...(typeof Montaria !== 'undefined' ? Montaria.pres() : {}), ...(typeof Anuncio !== 'undefined' && Anuncio.pres ? Anuncio.pres() : {}), ...(typeof Tower !== 'undefined' && Tower.pres ? Tower.pres() : {}),
+        kd: P.kvxDmg || null, fd: P.facDmg || null, fb: P.fb || null, ...(typeof Cos !== 'undefined' ? Cos.pres() : {}), ...(typeof Loja !== 'undefined' ? Loja.pres() : {}), ...(typeof PvP !== 'undefined' ? PvP.pres() : {}), title: P.title || null, say: P.say || null, tj: typeof Trajes !== 'undefined' ? Trajes.cor() || null : null, ...(typeof Jogadores !== 'undefined' ? Jogadores.pres() : {}), ...(typeof Montaria !== 'undefined' ? Montaria.pres() : {}), ...(typeof Anuncio !== 'undefined' && Anuncio.pres ? Anuncio.pres() : {}), ...(typeof Tower !== 'undefined' && Tower.pres ? Tower.pres() : {}),
         ...(typeof Vida !== 'undefined' ? Vida.pres() : {}), ...(typeof Res !== 'undefined' ? Res.pres() : {}), ...(typeof Guilda !== 'undefined' ? Guilda.pres() : {}), ...(typeof Grupo !== 'undefined' ? Grupo.pres() : {}), ...(typeof Verme !== 'undefined' ? Verme.pres() : {}), ...(typeof dgPres === 'function' ? dgPres() : {}),
       };
       const j = JSON.stringify(pres);
@@ -209,6 +209,12 @@ const Net = (() => {
     for (const r of remotes.values()) { const kd = r.s && r.s.kd; if (kd && kd.w === week && typeof kd.d === 'number') t += Math.max(0, Math.min(2e7, kd.d)); }
     return t;
   }
+  // ⚔️ dano que os outros já causaram no protetor de um lado, neste ciclo (Arena das Facções)
+  function facOthers(ciclo, lado) {
+    let t = 0;
+    for (const r of remotes.values()) { const fd = r.s && r.s.fd; if (fd && fd.c === ciclo && typeof fd[lado] === 'number') t += Math.max(0, Math.min(3e7, fd[lado])); }
+    return t;
+  }
   // quantos outros jogadores estão perto de um ponto (ex.: na arena do Kravenox)
   function perto(x, z, r) { let n = 0; for (const rm of remotes.values()) if (Math.hypot(rm.tx - x, rm.tz - z) < r) n++; return n; }
   // dano que os outros jogadores já causaram no chefe de campo desta janela
@@ -235,7 +241,7 @@ const Net = (() => {
   // jogadores remotos para o Sítio/troca/banca: { peer, n, x, z, s }
   function peers() { return [...remotes.entries()].map(([peer, r]) => ({ peer, n: r.s && r.s.n, x: r.x, z: r.z, s: r.s || {}, g: r.g })); }
   return { peers, get me() { return myPeer; },
-    init, update, kvxOthers, fbOthers, perto, say, tickMyBubble, fora, jaConectou: false,
+    init, update, kvxOthers, facOthers, fbOthers, perto, say, tickMyBubble, fora, jaConectou: false,
     on(t, f) { handlers[t] = f; }, economia, get uso() { return room && room.uso ? room.uso : { in: 0, out: 0, t0: Date.now() }; }, send(o) { return !!(room && room.send && room.send(o)); },
     get pausa() { return !!room && room.servidor && (!room.aberta || !!foraMsg); },
     get connected() { return !!room && (!room.servidor || room.aberta); }, get count() { return remotes.size + 1; } };

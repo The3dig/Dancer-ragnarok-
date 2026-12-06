@@ -1327,6 +1327,7 @@ function mobModel(type) {
   const ms = c => { const m = new THREE.MeshToonMaterial({ color: c }); mats.push(m); return m; };
   const r = { g, mats };
   if (type === 'vermeColosso' && typeof Verme !== 'undefined') return Verme.modelo(r, mt);
+  if (MOBDEF[type] && MOBDEF[type].facLado && typeof ArenaFac !== 'undefined') return ArenaFac.modelo(type, r, mt);   /* ⚔️ protetores da Arena das Facções */
   if (type === 'kravenox') return kravenoxModel(r, mt);                 // o Soberano em 3D (o desenho pixelado gigante ficava borrado)
   if (typeof ModelosIA !== 'undefined' && ModelosIA.has(type)) return ModelosIA.mob(type, r);        // chefes refeitos em 3D com IA (Meshy)
   if (typeof Modelos3D !== 'undefined' && Modelos3D.has(type)) return Modelos3D.mob(type, r);   // monstros 3D do jogo de plataforma
@@ -1877,11 +1878,13 @@ function dmgMob(m, base, crit, magic, color) {
   const gapLv = !m.d.boss && !m.d.mini && !m.d.field && !m.d.alfa ? Math.max(0, P.lv - (m.d.lv || 1)) : 0;
   let dmg = Math.max(1, Math.round(base * (1 + Math.min(2, gapLv * 0.04)) * rand(0.9, 1.1) - m.d.def * (magic ? 0.4 : 1)));
   if (crit) dmg = Math.round(dmg * 1.8);
+  if (m.d.facLado && typeof Faccoes !== 'undefined' && Faccoes.lado() === m.d.facLado) { floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, 'É o seu protetor!', 'miss'); return 0; }   /* ⚔️ ninguém bate no protetor do próprio lado */
   if (m.type === 'kravenox') dmg = Math.max(1, Math.round(dmg * Kvx.escudo()));
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') dmg = Math.max(1, Math.round(dmg * Verme.escudo()));   // o Verme tem o mesmo escudo   // Escudo do Cisma: com pouca gente na arena ele quase não sente
   m.hp -= dmg; m.flash = 0.12; m.state = 'chase'; m.lastHit = time;
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') Verme.addDmg(dmg);
   if (m.type === 'kravenox') { Kvx.addDmg(dmg); if (typeof Desafios !== 'undefined') Desafios.danoKvx(dmg); }
+  if (m.d.facLado && typeof ArenaFac !== 'undefined') ArenaFac.addDmg(m, dmg);
   if (m.d.field && typeof Chefes !== 'undefined') Chefes.addDmg(dmg);
   if (typeof Ranking !== 'undefined') Ranking.dano(dmg);
   if (typeof Tarefas !== 'undefined') Tarefas.evento('dano', dmg);                // 🏆 dano da corrida (masmorras, Templo, Torre, Abismo)
@@ -1954,6 +1957,7 @@ function killMob(m, o = {}) {
   const q = QUESTS[P.quest];
   if (q && q.mob === m.type && P.qcount < q.n) { P.qcount++; if (P.qcount === q.n) log(`📜 Missão concluída! Volte à <b>Mestra Odete</b>.`, 'gold'); }
   if (m.type === 'guardiao' && m.towerFloor === undefined && !m.chefeDono) log('🏆 <b>A Sentinela sem Rosto caiu!</b> As ruínas estão livres.', 'gold');
+  if (m.d.facLado && typeof ArenaFac !== 'undefined') { ArenaFac.onKill(m); return; }
   if (m.type === 'kravenox') { Kvx.onKill(m); return; }
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') { Verme.onKill(m); return; }
   if (m.noRespawn || m.nid) return;                                     // os compartilhados renascem pelo servidor

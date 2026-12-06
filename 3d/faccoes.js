@@ -16,7 +16,7 @@ const Faccoes = (() => {
   const VALOR = { mata: 1, chefe: 10, masmorra: 30 };    /* tempo on-line: 1 ponto por minuto */
   const lado = (cls) => LADO[cls || (typeof P !== 'undefined' && P && P.cls)] || null;
   const logado = () => typeof Nuvem !== 'undefined' && Nuvem.logado;
-  let fila = 0, placar = null, ultBusca = 0, avisou = false;
+  let fila = 0, placar = null, ultBusca = 0, avisou = false, avisoBat = null;
   const ouvintes = [];
   const avisar = () => { for (const f of ouvintes) { try { f(placar); } catch (e) { } } };
 
@@ -46,6 +46,14 @@ const Faccoes = (() => {
     }
     if (!P.dead) fila += 1;
     enviar();
+    /* ⚔️ hora da batalha: aviso grande para todo mundo, esteja onde estiver */
+    if (placar) { const t = agora();
+      if (t >= placar.batalha - 35 * 60e3 && t < placar.fimBatalha) buscar();
+      if (t >= placar.batalha && t < placar.fimBatalha && !placar.resultado && avisoBat !== placar.ciclo) {
+        avisoBat = placar.ciclo;
+        if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ ic: '⚔️', cor: 'sangue', tag: 'GUERRA DAS FACÇÕES', titulo: 'A batalha começou!', sub: 'Arena das Facções: na Central das Masmorras, siga a ponte a oeste.' });
+        log('⚔️ <b>A Batalha das Facções começou!</b> Vá à <b>Central das Masmorras</b> e siga a ponte a oeste até a Arena.', 'gold');
+      } }
   }, 60e3);
 
   // ---------------------------------------------------------------- desenho do painel (canvas)

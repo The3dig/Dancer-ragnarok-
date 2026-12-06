@@ -20,8 +20,9 @@ const PvP = (() => {
   const F = () => (P.flag = P.flag || { pink: 0, red: 0 });
   const duelo = () => typeof Castelo !== 'undefined' && Castelo.pvpAtivo && Castelo.pvpAtivo();      // 🗡️ Duelo da Guilda (quinta às 20h, no castelo)
   const dentroMuralha = (x, z) => typeof CAPITAL !== 'undefined' && !inTower(z) && x > CAPITAL.x0 && x < CAPITAL.x1 && z > CAPITAL.z0 && z < CAPITAL.z1;   // 🏰 tudo dentro da muralha de Solmira é cidade (protegido)
-  const safe = (x, z) => { const zn = zoneOf(x, z); if (zn === 'castelo' && duelo()) return false; return dentroMuralha(x, z) || (ZONES[zn] && ZONES[zn].town) || ['sitio', 'casa', 'minas', 'cripta', 'eco', 'castelo'].includes(zn); };   // masmorras também são seguras
-  const guerra = (x, z) => inTower(z) && (['torre', 'topo', 'abismo', 'abfundo', 'arena', 'forte'].includes(zoneOf(x, z)) || (zoneOf(x, z) === 'castelo' && duelo()));   // Torre, Abismo e Arena: PvP livre (nas masmorras, não)
+  const facArena = (x, z) => typeof ArenaFac !== 'undefined' && ArenaFac && ArenaFac.batalhaEm(x, z);   /* ⚔️ Arena das Facções na hora da batalha: Luz x Escuridão livre */
+  const safe = (x, z) => { if (facArena(x, z)) return false; const zn = zoneOf(x, z); if (zn === 'castelo' && duelo()) return false; return dentroMuralha(x, z) || (ZONES[zn] && ZONES[zn].town) || ['sitio', 'casa', 'minas', 'cripta', 'eco', 'castelo'].includes(zn); };   // masmorras também são seguras
+  const guerra = (x, z) => facArena(x, z) || inTower(z) && (['torre', 'topo', 'abismo', 'abfundo', 'arena', 'forte'].includes(zoneOf(x, z)) || (zoneOf(x, z) === 'castelo' && duelo()));   // Torre, Abismo e Arena: PvP livre (nas masmorras, não)
   const state = () => F().red > now() ? 'r' : F().pink > now() ? 'p' : 'w';
   // cor do nome: vermelho forte no começo, clareando com o tempo; rosa no combate
   function color(fl, left) {
@@ -46,6 +47,7 @@ const PvP = (() => {
     for (const r of Net.peers()) {
       if (!r.s || r.s.st === 'd' || typeof r.x !== 'number' || safe(r.x, r.z)) continue;
       if (typeof Guilda !== 'undefined' && Guilda.aliado(r.s) && !duelo()) continue;    // a própria guilda nunca (só no Duelo da Guilda)
+      if (facArena(P.x, P.z) && (!facArena(r.x, r.z) || (typeof Faccoes !== 'undefined' && r.s.look && Faccoes.lado(r.s.look.cls) === Faccoes.lado()))) continue;   /* na Arena das Facções só se bate no outro lado */
       const fl = r.s.fl || 'w';
       if (fl === 'w' && !P.pvpOn && !guerra(P.x, P.z)) continue;           // branco só com o modo PvP ligado (na Torre, sempre)
       if (Math.hypot(r.x - P.x, r.z - P.z) > range) continue;

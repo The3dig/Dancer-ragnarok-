@@ -56,7 +56,7 @@ const ArenaFac = (() => {
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t;
   }
 
-  let G = null; const fogos = [], cristais = [], feixes = [];
+  let G = null; const fogos = [], cristais = [], feixes = [], estatuas = {};
   function montar(pai) {
     G = new THREE.Group(); pai.add(G);
     const em = (n, r, k = 0.35) => ({ emissive: new THREE.Color(k, k * 0.95, k * 1.05), emissiveMap: photo(n, r) });
@@ -115,7 +115,7 @@ const ArenaFac = (() => {
     for (const [P0, lado] of [[NORTE, 'escuridao'], [SUL, 'luz']]) {
       add(new THREE.CylinderGeometry(9.5, 10.5, 3.6, 28), pedra, P0.x, 1.8, P0.z);
       add(new THREE.CylinderGeometry(10.6, 10.6, 0.6, 28), PMc('friso_templo.jpg', [10, 1], 0xffffff, em('friso_templo.jpg', [10, 1], 0.5)), P0.x, 0.3, P0.z);
-      const sg = new THREE.Group(); sg.position.set(P0.x, 3.6, P0.z); sg.scale.setScalar(1.7);   /* ~25 m de altura */ sg.rotation.y = lado === 'escuridao' ? 0 : Math.PI; G.add(sg);
+      const sg = new THREE.Group(); estatuas[lado] = sg; sg.position.set(P0.x, 3.6, P0.z); sg.scale.setScalar(1.7);   /* ~25 m de altura */ sg.rotation.y = lado === 'escuridao' ? 0 : Math.PI; G.add(sg);
       estatua(sg, lado);
       /* feixe de luz do céu sobre a estátua */
       if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.CylinderGeometry(2.5, 7, 140, 16, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: lado === 'luz' ? OURO : ROXO, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), P0.x, 70, P0.z); feixes.push(fx); }
@@ -164,7 +164,7 @@ const ArenaFac = (() => {
     const r = { g }, luz = lado === 'luz';
     kravenoxModel(r, c => {
       const col = new THREE.Color(c), hsl = {}; col.getHSL(hsl);
-      if (luz) col.setHSL(0.58, 0.55, Math.min(0.85, hsl.l + 0.32)); else col.setHSL(0.76, 0.25, Math.min(0.5, hsl.l + 0.08));
+      if (luz) col.setHSL(0.6, 0.7, Math.min(0.6, hsl.l + 0.25)); else col.setHSL(0.76, 0.25, Math.min(0.5, hsl.l + 0.08));
       if (c === 0xf0eae0) col.setHex(0xf6f2ea);   /* dentes e garras continuam claros */
       return new THREE.MeshLambertMaterial({ color: col });
     });
@@ -174,6 +174,101 @@ const ArenaFac = (() => {
     g.userData.r = r;
   }
 
+
+  // ---------------------------------------------------------------- ⚔️ a batalha (a cada duas semanas, domingo 20h-22h)
+  // As estátuas ganham vida. A Luz bate no Kravenox, a Escuridão bate no Thornox; ninguém bate no próprio
+  // protetor e os jogadores dos dois lados podem lutar entre si (pvp.js). O protetor que cair primeiro perde.
+  // A vida é dividida entre todos: cada um publica o dano que deu (Net, "fd") e a vida é o total menos a soma.
+  // Quem tem mais pontos no ciclo entra com o protetor mais forte. Para testar a qualquer hora: #faccoes no link.
+  const TIPO = { escuridao: 'protKvx', luz: 'protThx' }, HP_BASE = 6000000, MIN_DANO = 20000;
+  if (typeof MOBDEF !== 'undefined') {
+    MOBDEF.protKvx = { name: 'Kravenox · Escuridão', lv: 95, hp: HP_BASE, atk: 1400, def: 70, perfura: 0.5, xp: 300000, zeny: [0, 0], speed: 3.2, aggro: 30, rad: 5, respawn: 1e9, boss: true, world: true, drops: [], facLado: 'escuridao' };
+    MOBDEF.protThx = { ...MOBDEF.protKvx, name: 'Thornox · Luz', facLado: 'luz' };
+  }
+  const forcado = () => /faccoes/i.test(location.hash);
+  const bosses = {}; let checkT = 0, fimFeito = null, barra = null;
+  function janela() {
+    if (forcado()) return { c: 'teste', ativa: fimFeito !== 'teste' };
+    const pl = typeof Faccoes !== 'undefined' && Faccoes.placar; if (!pl) return { ativa: false };
+    const t = Date.now() + pl.dif;
+    return { c: pl.ciclo, ativa: t >= pl.batalha && t < pl.fimBatalha && !pl.resultado, pl };
+  }
+  function batalhaEm(x, z) {
+    if (!janela().ativa) return false;
+    return Math.hypot(x - C.LIM.x - AC.x, z - C.LIM.z - AC.z) < R + 2;
+  }
+  /* quem fez mais pontos entra com o protetor mais forte (de 70% a 130% da vida) */
+  function fator(lado) { const pl = typeof Faccoes !== 'undefined' && Faccoes.placar, p = pl && pl.pontos; if (!p || !(p.luz + p.escuridao)) return 1; return 0.7 + 0.6 * p[lado] / (p.luz + p.escuridao); }
+  function modelo(type, r, mt) {
+    const luz = type === 'protThx';
+    const out = kravenoxModel(r, luz ? (c => { const col = new THREE.Color(c), h = {}; col.getHSL(h); if (c !== 0xf0eae0) col.setHSL(0.6, 0.75, Math.min(0.55, h.l + 0.22)); return mt(col.getHex()); }) : mt);
+    if (luz) { if (r.eyeM) r.eyeM.color.setHex(0x0a0a14); if (r.luz) r.luz.color.setHex(0x80c8ff); r.g.traverse(o => { if (o.material && o.material.emissive && o.material.userData && o.material.userData.em) o.material.emissive.setHex(0x14284a); }); }
+    return out;
+  }
+  function meuDano(c, lado) { return P.facDmg && P.facDmg.c === c ? P.facDmg[lado] || 0 : 0; }
+  function addDmg(m, d) { const c = m.facC; if (!P.facDmg || P.facDmg.c !== c) P.facDmg = { c, luz: 0, escuridao: 0 }; P.facDmg[m.d.facLado] += d; }
+  function acordar(c) {
+    const meu = typeof Faccoes !== 'undefined' ? Faccoes.lado() : null;
+    for (const lado of ['escuridao', 'luz']) {
+      const P0 = lado === 'escuridao' ? NORTE : SUL, dz = lado === 'escuridao' ? 16 : -16;
+      MOBDEF[TIPO[lado]].aggro = lado === meu ? 0 : 30;                 /* o próprio protetor não ataca você */
+      const m = spawnMob(TIPO[lado], null, { x: C.LIM.x + P0.x, z: C.LIM.z + P0.z + dz });
+      m.maxHp = Math.round(HP_BASE * fator(lado)); m.hp = m.maxHp; m.noRespawn = true; m.facC = c; m.face = lado === 'escuridao' ? 0 : Math.PI;
+      bosses[lado] = m; if (estatuas[lado]) estatuas[lado].visible = false;
+    }
+    banner('⚔️ A BATALHA DAS FACÇÕES COMEÇOU ⚔️'); Audio8.sfx('boom');
+    log(`⚔️ <b>As estátuas ganharam vida!</b> ${meu === 'luz' ? 'Você é da <b>Luz</b>: derrube o <b>Kravenox</b>' : meu === 'escuridao' ? 'Você é da <b>Escuridão</b>: derrube o <b>Thornox</b>' : 'Escolha um lado'} e proteja o seu. O protetor que cair primeiro perde. Os jogadores do outro lado também podem ser atacados aqui.`, 'gold');
+  }
+  function dormir() {
+    for (const lado of ['escuridao', 'luz']) { const m = bosses[lado]; if (m && !m.dead) { m.dead = true; mobs = mobs.filter(o => o !== m); scene.remove(m.model.g); m.lab.remove(); } bosses[lado] = null; if (estatuas[lado]) estatuas[lado].visible = true; }
+  }
+  function anunciar(venc) {
+    const N = { luz: 'LUZ', escuridao: 'ESCURIDÃO' };
+    banner(`🏆 VITÓRIA DA ${N[venc]} 🏆`); Audio8.sfx('level');
+    const meu = typeof Faccoes !== 'undefined' ? Faccoes.lado() : null;
+    log(`🏆 <b>A ${venc === 'luz' ? 'Luz' : 'Escuridão'} venceu a Batalha das Facções!</b> ${meu === venc ? 'O seu lado ganha as vantagens pelas próximas duas semanas.' : 'Na próxima, o seu lado vem mais forte.'}`, 'gold');
+  }
+  /* um protetor caiu: o outro lado venceu (vale para todos pelo servidor) */
+  function caiu(lado, c) {
+    if (fimFeito === c) return; fimFeito = c;
+    anunciar(lado === 'luz' ? 'escuridao' : 'luz');
+    setTimeout(dormir, 8000);
+    if (c !== 'teste' && typeof Nuvem !== 'undefined' && Nuvem.logado) Nuvem.api('POST', '/conta/faccao', { vaga: typeof Contas !== 'undefined' ? Contas.slot || 0 : 0, nome: P.name, lado, acao: 'caiu' }).then(() => Faccoes.buscar(true)).catch(() => { });
+  }
+  function onKill(m) {
+    const lado = m.d.facLado, c = m.facC; bosses[lado] = null;
+    const meu = meuDano(c, lado);
+    caiu(lado, c);
+    if (meu < MIN_DANO && !forcado()) { log(`Você não lutou o bastante contra o ${lado === 'luz' ? 'Thornox' : 'Kravenox'} para ganhar o prêmio (é preciso ${MIN_DANO.toLocaleString('pt-BR')} de dano).`, 'sys'); return; }
+    /* quem bateu leva os itens do protetor */
+    const MIT = ['arma_soberano', 'coroa_soberano', 'manto_soberano', 'olho_kravenox'].filter(id => typeof ITEMS !== 'undefined' && ITEMS[id]);
+    if (MIT.length) { const id = MIT[Math.floor(Math.random() * MIT.length)]; P.inv[id] = (P.inv[id] || 0) + 1; log(`🔴 <b style="color:#ff4a4a">MÍTICO!</b> Você recebeu <b>${ITEMS[id].ic || ''} ${ITEMS[id].name}</b>!`, 'gold'); }
+    P.inv.lagrima_soberano = (P.inv.lagrima_soberano || 0) + 2; P.inv.essencia = (P.inv.essencia || 0) + 10; P.inv.red = (P.inv.red || 0) + 40; P.inv.blue = (P.inv.blue || 0) + 30; P.zeny += 80000;
+    log('💰 Tesouro do protetor: <b>80.000 cr</b>, 2 Lágrimas do Soberano, 10 Essências, 40 poções vermelhas e 30 azuis.', 'gold');
+    if (typeof buildHotbar === 'function') buildHotbar(); if (typeof save === 'function') save();
+  }
+  function painel() {
+    if (!barra) { barra = document.createElement('div'); barra.id = 'facbar'; barra.className = 'hidden'; barra.innerHTML = ['escuridao', 'luz'].map(l => `<div class="fb-l ${l}"><span>${l === 'luz' ? 'THORNOX · LUZ' : 'KRAVENOX · ESCURIDÃO'}</span><i><b></b></i><em></em></div>`).join(''); $('hud').appendChild(barra); }
+    const algum = bosses.escuridao || bosses.luz, perto = algum && Math.hypot(P.x - C.LIM.x - AC.x, P.z - C.LIM.z - AC.z) < R + 30;
+    barra.classList.toggle('hidden', !perto); if (!perto) return;
+    ['escuridao', 'luz'].forEach((l, i) => { const m = bosses[l], el = barra.children[i], k = m ? Math.max(0, m.hp) / m.maxHp : 0;
+      el.querySelector('b').style.width = (k * 100).toFixed(1) + '%'; el.querySelector('em').textContent = m ? Math.ceil(Math.max(0, m.hp)).toLocaleString('pt-BR') : 'caiu'; });
+  }
+  function batalha(dt) {
+    if ((checkT -= dt) <= 0) {
+      checkT = 1; const j = janela();
+      if (typeof Faccoes !== 'undefined' && j.pl) { const t = Date.now() + j.pl.dif; if (t >= j.pl.batalha - 120e3 && t < j.pl.fimBatalha + 60e3) Faccoes.buscar(); }
+      if (j.ativa && !bosses.escuridao && !bosses.luz && fimFeito !== j.c && typeof spawnMob === 'function') acordar(j.c);
+      if (!j.ativa && (bosses.escuridao || bosses.luz)) { if (j.pl && j.pl.resultado && fimFeito !== j.c) { fimFeito = j.c; anunciar(j.pl.resultado); } dormir(); }
+    }
+    for (const lado of ['escuridao', 'luz']) {
+      const m = bosses[lado]; if (!m) continue; if (m.dead) { bosses[lado] = null; continue; }
+      const outros = typeof Net !== 'undefined' && Net.facOthers ? Net.facOthers(m.facC, lado) : 0;
+      m.hp = Math.min(m.hp, m.maxHp - meuDano(m.facC, lado) - outros);
+      if (m.hp <= 0) { m.hp = 0; if (meuDano(m.facC, lado) >= MIN_DANO || forcado()) killMob(m); else { killMob(m, { semPremio: true }); bosses[lado] = null; caiu(lado, m.facC); } }
+    }
+    painel();
+  }
   let avisado = false;
   function update(dt, lx, lz) {
     if (!G) return;
@@ -182,6 +277,7 @@ const ArenaFac = (() => {
     for (const o of cristais) { o.position.y += Math.sin(t * 0.7 + o.userData.f) * dt * 0.6; o.rotation.y += dt * 0.4; }
     for (const fx of feixes) fx.material.opacity = 0.24 + Math.sin(t * 1.6) * 0.08;
     G.userData.anel.material.opacity = 0.45 + Math.sin(t * 2) * 0.2;
+    batalha(dt);
     const naArena = Math.hypot(lx - AC.x, lz - AC.z) < R;
     if (naArena && !avisado) { avisado = true; log('⚔️ <b>Arena das Facções</b>: a cada duas semanas, no domingo às 20h, a <b>Luz</b> e a <b>Escuridão</b> se enfrentam aqui. O lado com mais pontos chega com o protetor mais forte.', 'gold'); }
   }
@@ -190,5 +286,5 @@ const ArenaFac = (() => {
     return false;
   }
   C.EXTRAS.push({ montar, update, bloq });
-  return { AC, R, NORTE, SUL };
+  return { AC, R, NORTE, SUL, modelo, addDmg, onKill, batalhaEm };
 })();
