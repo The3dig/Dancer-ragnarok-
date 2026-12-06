@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n332', data: '06/12', t: '🔄 Aviso de versão nova voltou', d: 'Quando sai uma versão nova, o jogo não reinicia mais sozinho no meio da partida: aparece o aviso e o ícone 🔄 ao lado do mapa, e você atualiza quando quiser.' },
     { id: 'n331', data: '06/12', t: '👁️ Olho do Eco no portal do Templo', d: 'O portal do Templo do Eco Selado, na Central das Masmorras, ganhou o medalhão do Olho do Eco no alto do arco.' },
     { id: 'n330', data: '06/12', t: '📜 Placas de pedra no Templo', d: 'Os nomes das salas, as dicas e a charada do Templo do Eco Selado agora aparecem em tábuas de pedra esculpidas com o Olho do Eco, com letras maiores e nítidas.' },
     { id: 'n329', data: '06/12', t: '🚪 Porta do Olho no Templo', d: 'As portas das salas do Templo do Eco Selado agora mostram o grande Olho do Eco gravado em pedra, com cristal nos sulcos.' },
@@ -385,6 +386,7 @@ const Avisos = (() => {
 (() => {
   const atual = () => { const el = document.querySelector('.ver'); return el ? el.textContent.trim() : ''; };
   let avisado = false, ultimo = 0;
+  window.VersaoNova = () => { ultimo = 0; conferir(); };   /* chamado quando o celular já baixou a versão nova (index.html) */
   async function conferir() {
     if (avisado || Date.now() - ultimo < 60e3) return; ultimo = Date.now();
     const minha = atual(); if (!minha) return;

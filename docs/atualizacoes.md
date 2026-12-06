@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 06/12
 
+- **🔄 Aviso de versão nova voltou**: Quando sai uma versão nova, o jogo não reinicia mais sozinho no meio da partida: aparece o aviso e o ícone 🔄 ao lado do mapa, e você atualiza quando quiser.
 - **👁️ Olho do Eco no portal do Templo**: O portal do Templo do Eco Selado, na Central das Masmorras, ganhou o medalhão do Olho do Eco no alto do arco.
 - **📜 Placas de pedra no Templo**: Os nomes das salas, as dicas e a charada do Templo do Eco Selado agora aparecem em tábuas de pedra esculpidas com o Olho do Eco, com letras maiores e nítidas.
 - **🚪 Porta do Olho no Templo**: As portas das salas do Templo do Eco Selado agora mostram o grande Olho do Eco gravado em pedra, com cristal nos sulcos.

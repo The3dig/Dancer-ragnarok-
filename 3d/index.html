@@ -87,7 +87,7 @@
       <button id="btn-new">✨ Novo Jogo</button>
       <button id="btn-cont">▶ Continuar</button>
     </div>
-    <p class="hint"><a href="#" onclick="MaisJogos.mostrar();return false" style="font-weight:800">🎮 Mais jogos</a> · <a href="../2d.html">Jogar a versão 2D original</a> · <span class="ver">versão 06/12 · 301</span></p>
+    <p class="hint"><a href="#" onclick="MaisJogos.mostrar();return false" style="font-weight:800">🎮 Mais jogos</a> · <a href="../2d.html">Jogar a versão 2D original</a> · <span class="ver">versão 06/12 · 302</span></p>
   </div>
 </div>
 
@@ -186,12 +186,8 @@ const __tinhaSW = 'serviceWorker' in navigator && !!navigator.serviceWorker.cont
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => {
   if (window.__recarregou || !__tinhaSW || document.getElementById('name-in') === document.activeElement) return; window.__recarregou = true;
   if (typeof running !== 'undefined' && running) {
-    // no meio do jogo: salva na nuvem e reinicia sozinho (antes só avisava, e muita gente ficava na versão velha)
-    try { save(); } catch (e) { }
-    try { log('🔄 <b>Versão nova do jogo!</b> Salvando e reiniciando em 5 segundos…', 'gold'); banner('🔄 VERSÃO NOVA'); } catch (e) { }
-    const ir = () => location.reload();
-    try { const i = typeof Contas !== 'undefined' ? Contas.slot : 0; Promise.resolve(Nuvem.enviar(i)).finally(() => setTimeout(ir, 4000)); } catch (e) { setTimeout(ir, 5000); }
-    setTimeout(ir, 9000);                                                                         // garantia
+    /* no meio do jogo NÃO reinicia sozinho (Rone 06/12: sumiu o aviso com o ícone 🔄 ao lado do mapa): o aviso de versão nova (avisos.js) mostra o anúncio e o ícone, e a pessoa atualiza quando quiser */
+    window.__recarregou = false; if (typeof VersaoNova === 'function') VersaoNova(); return;
   } else location.reload();
 });
 </script>
