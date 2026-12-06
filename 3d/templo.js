@@ -42,7 +42,7 @@ const Templo = (() => {
     // paredes só com o lado de dentro: de fora (onde a câmera fica, atrás de você) dá para ver através delas
     const parede = (w, x, z, ry) => { const gp = new THREE.PlaneGeometry(w, 6), uv = gp.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * w / 4, uv.getY(k) * 1.5); const p = new THREE.Mesh(gp, pedraP);   /* blocos de 4 m: não esticam em parede comprida */ p.position.set(x, 3, z); p.rotation.y = ry; g.add(p); };
     parede(HL * 2, -HW, 0, Math.PI / 2); parede(HL * 2, HW, 0, -Math.PI / 2); parede(HW * 2, 0, HL, Math.PI); parede(HW * 2, 0, -HL, 0);
-    const teto = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2 + 1, HL * 2 + 1).rotateX(Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x1a1612 })); teto.position.y = 6; g.add(teto);
+    const teto = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2 + 1, HL * 2 + 1).rotateX(Math.PI / 2), PM('teto_templo.jpg', [1.3, 3.1], new THREE.Color(0.75, 0.73, 0.7), { emissive: new THREE.Color(0.22, 0.21, 0.2), emissiveMap: photo('teto_templo.jpg', [1.3, 3.1]) })); teto.position.y = 6;   /* teto em caixotões pintado pelo Gemini (06/12); brilho próprio para não sumir no escuro */ g.add(teto);
     // porta ao norte (sobe quando a sala é vencida) com o portal de luz atrás
     box(0.8, 4.4, 0.8, ouroM, -2.2, 2.2, PORTA); box(0.8, 4.4, 0.8, ouroM, 2.2, 2.2, PORTA); box(5.2, 0.8, 0.8, ouroM, 0, 4.6, PORTA);
     const porta = box(3.6, 4, 0.4, pedraP, 0, 2, PORTA - 0.1);
