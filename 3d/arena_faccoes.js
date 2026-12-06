@@ -102,6 +102,9 @@ const ArenaFac = (() => {
     // ---------------- estandartes no muro (pintura em superfície plana)
     const eM = new THREE.MeshLambertMaterial({ map: estandarte('#3a1060', '#12041e', 'espinho'), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, emissive: 0x2a0a40 });
     const lM = new THREE.MeshLambertMaterial({ map: estandarte('#e8b840', '#8a5a10', 'sol'), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, emissive: 0x4a3410 });
+    /* pinturas do Gemini (Rone 06/12) entram no lugar das desenhadas assim que carregam */
+    const pinta = (arq, m) => new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/' + arq, t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; m.map = t; m.emissive.setHex(0x1a1020); m.needsUpdate = true; });
+    pinta('estandarte_escuridao.webp', eM);
     for (let k = 0; k < 20; k++) {
       const ang = k / 20 * Math.PI * 2 + Math.PI / 20; if (Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))) < 0.25) continue;
       const x = AC.x + Math.cos(ang) * (R + 0.35), z = AC.z + Math.sin(ang) * (R + 0.35);
