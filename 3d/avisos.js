@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n331', data: '06/12', t: '👁️ Olho do Eco no portal do Templo', d: 'O portal do Templo do Eco Selado, na Central das Masmorras, ganhou o medalhão do Olho do Eco no alto do arco.' },
     { id: 'n330', data: '06/12', t: '📜 Placas de pedra no Templo', d: 'Os nomes das salas, as dicas e a charada do Templo do Eco Selado agora aparecem em tábuas de pedra esculpidas com o Olho do Eco, com letras maiores e nítidas.' },
     { id: 'n329', data: '06/12', t: '🚪 Porta do Olho no Templo', d: 'As portas das salas do Templo do Eco Selado agora mostram o grande Olho do Eco gravado em pedra, com cristal nos sulcos.' },
     { id: 'n328', data: '06/12', t: '👁️ Friso do Eco no Templo', d: 'No alto das paredes do Templo do Eco Selado agora corre um friso esculpido com olhos e ondas de som, com cristal turquesa nos sulcos.' },

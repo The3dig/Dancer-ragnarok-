@@ -137,6 +137,10 @@ const Central = (() => {
       Valdora.PORTAIS.push({ x: pai.position.x + d.x, z: pai.position.z + d.z, r: 14, d: [null, d.nome, d.lv, d.lugar, d.cor] }); }
     /* faixa com o nome bem alta, sempre virada para quem olha: dá para ler do meio da ilha (Rone 06/12: "tem que chegar muito perto pra ler") */
     { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: placa(d), toneMapped: false, depthWrite: false, fog: false })); sp.scale.set(11, 3.3, 1); sp.position.set(0, 19.5, 0); g.add(sp); }
+    if (d.id === 'templo') {   /* medalhão do Olho do Eco (Gemini 06/12) na pedra de fecho do arco, dos dois lados */
+      const mt = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/olho_eco.webp'); mt.encoding = THREE.sRGBEncoding; mt.anisotropy = 8;
+      const mm = new THREE.MeshBasicMaterial({ map: mt, transparent: true, alphaTest: 0.4, toneMapped: false });
+      for (const zz of [1.12, -1.12]) { const md = add(new THREE.CircleGeometry(1.0, 40), mm, 0, 13.35, zz, false); if (zz < 0) md.rotation.y = Math.PI; } }
     d.anima = enfeite(d, g); d.brilho = brilho; d.arm = true;
   }
   // ---------------- pregoeiros: um NPC em cada porta, como na entrada de uma tenda de circo (Rone 06/12). Criado para o jogo, não está no livro.
