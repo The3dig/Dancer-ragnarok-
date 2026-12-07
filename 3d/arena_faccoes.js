@@ -296,6 +296,12 @@ const ArenaFac = (() => {
     for (const P0 of [NORTE, SUL]) if (Math.hypot(lx - P0.x, lz - P0.z) < 10.5 + r) return true;   /* pedestais das estátuas */
     return false;
   }
-  C.EXTRAS.push({ montar, update, bloq });
+  /* a câmera não entra no muro nem na arquibancada (Rone 07/12: a câmera ficava dentro da parede no portão) */
+  function cam(wx, wz, y) {
+    const [lx, lz] = paraQuadro(wx, wz), d = Math.hypot(lx - AC.x, lz - AC.z), RT = R + 0.6 + TIER * TIER_D;
+    if (d < R - 0.3 || d > RT + 3 || y > MURO + TIER * TIER_H + 4) return false;
+    return !(lx > AC.x && Math.abs(lz - AC.z) < 3.2);                /* o corredor do portão fica livre */
+  }
+  C.EXTRAS.push({ montar, update, bloq, cam });
   return { AC, R, NORTE, SUL, modelo, addDmg, onKill, batalhaEm, doQuadro };
 })();

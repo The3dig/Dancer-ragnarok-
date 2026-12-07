@@ -1099,7 +1099,7 @@ const Catacumba = (() => {
         if (typeof Anuncio !== 'undefined' && Anuncio.global) Anuncio.global({ ic: I.ic, cor: 'verde', tag: 'CATACUMBAS', titulo: `${P.name} recebeu ${I.name}`, sub: 'Peça Primordial forjada pelo Mórbio, o Coveiro, com os triângulos das Catacumbas.', seg: 7 });
         verPeca(id, custo); return true; } }] : []), { label: '← Voltar', fn: () => { troca(); return true; } }]);
   }
-  function camFora(x, z, y) { const A = andarEm(x, z); if (A && A.lim) return false; return !!(A && (y > H - 0.8 || bloqueia(A, x, z, 0.35))); }
+  function camFora(x, z, y) { const A = andarEm(x, z); if ((!A || A.lim) && Math.hypot(x - LIM.x, z - LIM.z) < LIM.r + 500) return EXTRAS.some(e => e.cam && e.cam(x - LIM.x, z - LIM.z, y));   /* Limiar e anexos (arena): só o que o anexo disser */ return !!(A && (y > H - 0.8 || bloqueia(A, x, z, 0.35))); }
   const api = { update, minimap, criarRemoto, pres: () => null, get saida() { return npc ? { x: npc.x + 2.5, z: npc.z + 2.5 } : { x: VIL.x, z: VIL.z + 10 }; }, sair };
   MASMORRAS.cata = api;
   return { EXTRAS, ANEXOS, irLimiar, LIM, _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, perguntaLim, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; } };

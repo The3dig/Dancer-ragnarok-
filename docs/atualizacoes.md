@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 07/12
+
+- **Mina da Forja na Central**: A masmorra do Ferreiro Doran agora também abre na **Central das Masmorras** (Limiar do Ossário): fale com o Pregoeiro Bertoldo no portal da **Mina da Forja**. E na Arena das Facções a câmera não entra mais no muro.
+
 ## 06/12
 
 - **Torre de 90 andares e o Primeiro Silêncio**: A Torre do Cisma subiu mais **60 andares** (agora são 90, monstros até o nível ~150). Do 31º em diante os bichos têm **4x a vida**, e a cada 10 andares fica pior (5x, 6x... até 9x). Ponto de retorno a cada 10 andares. O Kravenox saiu do topo: agora, todo **sábado às 20h**, quem desce lá em cima é **o Primeiro Silêncio** (Nv 160, 10 milhões de vida). E o lado que vencer a Batalha das Facções ganha **+10% de XP e de drop** por 2 semanas.
