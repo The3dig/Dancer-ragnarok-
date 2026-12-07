@@ -27,7 +27,7 @@ const Mascotes = (() => {
   // ---------------- iscas: um item por monstro, que cai dele mesmo
   for (const t of tipos()) {
     const D = MOBDEF[t];
-    ITEMS['isca_' + t] = { name: `Isca de ${D.name}`, ic: '🪤', kind: 'isca', use: 'isca', price: 0, sell: 50 + (D.lv || 1) * 20, desc: `Use perto de um(a) ${D.name} para tentar capturar. Como no Rag: cada captura usa até 5 iscas (com menos, a chance cai) e quanto menos vida ele tiver, maior a chance.` };
+    ITEMS['isca_' + t] = { name: `Isca de ${D.name}`, ic: '🪤', img: (window.GAME_BASE || '') + 'arte/ui/ic_isca.webp', kind: 'isca', use: 'isca', price: 0, sell: 50 + (D.lv || 1) * 20, desc: `Use perto de um(a) ${D.name} para tentar capturar. Como no Rag: cada captura usa até 5 iscas (com menos, a chance cai) e quanto menos vida ele tiver, maior a chance.` };
     D.drops.push(['isca_' + t, D.boss || D.mini ? 0.15 : D.field ? 0.08 : 0.025]);   // precisa de 5: cai mais que antes (era 1%)
   }
 

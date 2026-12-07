@@ -177,8 +177,12 @@ const Icones = (() => {
   // 🃏 cartas (pedido do Rone): no ícone aparece a carta de verdade, moldura pela raridade e o desenho do monstro dela
   function cartaTipo(I) { if (I.arcana) return 'arcana'; if (I.arte && !I.mob) return 'lenda'; const D = I.mob && MOBDEF[I.mob]; return D && (D.boss || D.world) ? 'ouro' : D && (D.mini || D.field || D.alfa) ? 'bronze' : 'prata'; }
   function mobPng(t) { const k = typeof SPR_MOBS !== 'undefined' && SPR_MOBS[t] && SPR_MOBS[t].img; const b = k && typeof SPR !== 'undefined' && SPR[k] ? SPR[k] : t === 'kravenox' && typeof SPR !== 'undefined' && SPR.k_down_0 ? SPR.k_down_0 : null; return b ? 'data:image/png;base64,' + b : null; }
+  const CARTA_ART = ['arcana_eclipse', 'arcana_olho', 'arcana_vazio', 'arcana_maos', 'arcana_vento', 'arcana_pacto', 'arcana_estrela', 'arcana_essencia', 'carta_campeao'];
   function carta(id, cls = '') {
     const I = ITEMS[id]; if (!I || I.kind !== 'carta') return null;
+    /* cartas com arte pintada (folha D do Gemini, 07/12): arcanas e Campeão Sombrio */
+    const base = id.replace(/_t\d$/, '');
+    if (CARTA_ART.includes(base)) return `<span class="ico-carta c-${cartaTipo(I)} ${cls}"><span class="icc-pic icc-pint"><img src="${window.GAME_BASE || ''}arte/icones/c_${base}.webp" alt=""></span><span class="icc-gema"></span></span>`;
     const png = I.mob ? mobPng(I.mob) : null, pic = png ? `<img src="${png}" alt="">` : `<i>${I.arte || (I.mob && typeof iconeMob === 'function' ? iconeMob(I.mob) : '🃏')}</i>`;
     return `<span class="ico-carta c-${cartaTipo(I)} ${cls}"><span class="icc-pic">${pic}</span><span class="icc-gema"></span></span>`;
   }

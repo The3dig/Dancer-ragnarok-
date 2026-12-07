@@ -67,3 +67,12 @@ As faixas das masmorras vieram pequenas e serão pedidas uma por imagem.
 3. Faixas das masmorras, uma por imagem (8): Torre, Abismo, Arena, Catacumbas,
    Cripta, Fortaleza, Mina, Templo
 4. Primeiro Silêncio de corpo inteiro, de frente, fundo branco (para virar 3D)
+
+### Recebido em 07/12
+
+Tudo chegou. Folha E: 24 ícones no diário (`ui/ic_*`) mais uma galáxia extra
+(`ui/ic_galaxia`, sem uso por enquanto). O bilhete veio escrito "Entrance ticket"
+e ficou de fora: pedir de novo, sem texto. Folha D: cartas arcanas e do Campeão
+em `icones/c_*`, isca em `ui/ic_isca`. Faixas novas em `ui/bn_*` (1200x400).
+O Primeiro Silêncio de corpo inteiro está em `para3d/silencio_corpo.jpg`,
+esperando virar .glb no TRELLIS.
