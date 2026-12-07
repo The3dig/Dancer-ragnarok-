@@ -1449,7 +1449,7 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 #rail button[data-p="quest"] { background-image: url(arte/ui/btn_missoes2.webp); }
 #rail button[data-p="evo"] { background-image: url(arte/ui/btn_evo.webp); }
 #rail button[data-p="amigos"] { background-image: url(arte/ui/btn_amigos.webp); }
-#rail button[data-p="kvx"] { background-image: url(arte/ui/btn_kvx.webp); }
+#rail button[data-p="kvx"] { background-image: url(arte/ui/btn_silencio.webp); }
 #rail button.on { box-shadow: 0 0 0 2px #f2c86a, 0 0 10px rgba(242,200,106,.7); }
 .line .log-ic { width: 1.35em; height: 1.35em; border-radius: 5px; vertical-align: -0.3em; margin-right: 4px; box-shadow: 0 0 0 1px rgba(242,200,106,.45); }
 .mv-aimg { width: 44px; height: 44px; border-radius: 10px; box-shadow: 0 0 0 1px rgba(242,200,106,.5); }

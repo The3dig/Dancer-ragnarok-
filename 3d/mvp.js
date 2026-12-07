@@ -55,7 +55,7 @@ const MVP = (() => {
     return { vivo: false, txt: '❔ Sem notícia' };
   }
   // 📸 foto de cada chefe e alfa (pedido da Lady Ingrid): o próprio modelo do jogo, fotografado de frente e guardado
-  const FOTO = { kravenox: (window.GAME_BASE || '') + 'arte/ui/kvx_retrato.webp' }   /* o Soberano usa o desenho oficial (pedido do Rone 04/12) */, fila = new Set(); let rt = null;
+  const FOTO = { kravenox: (window.GAME_BASE || '') + 'arte/ui/silencio_retrato.webp' }   /* o chefe do topo agora é o Primeiro Silêncio: retrato pintado no Gemini (Rone 07/12) */, fila = new Set(); let rt = null;
   function fotoMob(tipo) {
     if (tipo in FOTO) return FOTO[tipo];
     let url = '';
@@ -91,7 +91,7 @@ const MVP = (() => {
   // =====================================================================
   const ABAS = [
     { id: 'mvp', ic: '👑', img: 'btn_mvp', nome: 'MVP' }, { id: 'mini', ic: '💀', img: 'ic_caveira', nome: 'Mini' }, { id: 'alfa', ic: '⭐', img: 'ic_lobo', nome: 'Alfas' },
-    { id: 'kvx', ic: '☠️', img: 'btn_kvx', nome: 'Silêncio' }, { id: 'verme', ic: '🐛', img: 'ic_verme', nome: 'Cratera' }, { id: 'cata', ic: '⚰️', img: 'ic_lanterna', nome: 'Catacumba' }];
+    { id: 'kvx', ic: '☠️', img: 'btn_silencio', nome: 'Silêncio' }, { id: 'verme', ic: '🐛', img: 'ic_verme', nome: 'Cratera' }, { id: 'cata', ic: '⚰️', img: 'ic_lanterna', nome: 'Catacumba' }];
   const icA = a => `<img class="mv-aimg" src="${(window.GAME_BASE || '')}arte/ui/${a.img}.webp" alt="">`;   // ícones pintados (folhas do Gemini)
   let aba = 'mvp', sel = null;
   const EXP = {
@@ -132,7 +132,7 @@ const MVP = (() => {
           matou: h.matou, quando: h.quando, vidaTxt: `❤️ ${D.hp.toLocaleString('pt-BR')} de vida · ⚔️ ${D.atk}`, ir: irPara(x, z, aqui ? D.name : 'a região do ' + D.name) }); });
     } else if (aba === 'kvx') {
       const D = MOBDEF.kravenox, I = typeof Kvx !== 'undefined' && Kvx.info ? Kvx.info() : {};
-      out.push({ k: 'kvx', foto: 'kravenox', em: '☠️', nome: 'O Primeiro Silêncio', lv: D.lv, lugar: 'Topo da Torre do Cisma', vivo: !!I.acordado, D, tag: 'Chefe do mundo',
+      out.push({ k: 'kvx', foto: 'kravenox', em: '🤫', nome: 'O Primeiro Silêncio', lv: D.lv, lugar: 'Topo da Torre do Cisma', vivo: !!I.acordado, D, tag: 'Chefe do mundo',
         tempo: I.acordado ? ['ACORDADO', 'até ' + tempo(I.fim)] : ['acorda em', tempo(I.prox || 0)],
         status: I.acordado ? `🔴 <b>Acordado agora!</b> Vai dormir em <b>${tempo(I.fim)}</b>. Suba a Torre do Cisma até o topo.` : I.morto ? `✅ <b>Derrotado esta semana.</b> Acorda de novo em <b>${tempo(I.prox || 0)}</b> (sábado, 20h).` : `💤 Dormindo. Acorda no sábado às 20h: faltam <b>${tempo(I.prox || 0)}</b>.`,
         matou: I.por || (estado['kvx'] || {}).matou, quando: 0, vidaTxt: `❤️ ${D.hp.toLocaleString('pt-BR')} de vida · ⚔️ ${D.atk} · escudo cai com 8 na arena`, ir: irPara(TOWER.x, TOWER.z + 14, 'a Torre do Cisma') });
