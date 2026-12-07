@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 07/12
 
+- **⚔️ Arena de Solmira de cara nova**: O coliseu do PvP foi refeito: piso de arena com o brasão no centro, colunas com braseiros, arquibancada em degraus, portão em arco e estandartes pintados (espadas, lua, sol e torre).
 - **Mina da Forja na Central**: A masmorra do Ferreiro Doran agora também abre na **Central das Masmorras** (Limiar do Ossário): fale com o Pregoeiro Bertoldo no portal da **Mina da Forja**. E na Arena das Facções a câmera não entra mais no muro.
 
 ## 06/12
