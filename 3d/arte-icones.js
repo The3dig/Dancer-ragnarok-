@@ -1,0 +1,64 @@
+// =====================================================================
+//  🎨 Ícones pintados dos itens (arte do Rone feita no GPT, em folhas 4×4 recortadas por scripts/recortar_icones.py).
+//  Cada id da lista tem o arquivo arte/icones/<id>.webp. Itens fora da lista continuam com o ícone antigo.
+//  O recortador acrescenta os ids aqui sozinho (entre as marcas abaixo).
+// =====================================================================
+'use strict';
+const ARTE_ICONES = [
+  // <ids>
+  'red', 'red_m', 'red_g', 'red_x', 'blue', 'blue_m', 'blue_g', 'blue_x', 'seiva_branca', 'luz_suspensa', 'flor_tumulo', 'agua_coco', 'maca', 'mel', 'pena_fenix', 'asa_borboleta',   // folha 01_pocoes_comidas
+  'gosma', 'pele_larva', 'nucleo_lumen', 'po_eco', 'asa_eco', 'olho_eco', 'raiz', 'casca', 'muda', 'cristal', 'areia_rubra', 'carapaca', 'cristal_puro', 'fio', 'veu', 'lagrima',   // folha 02_materiais_iniciais
+  'presa', 'lasca', 'escama', 'nucleo_ferro', 'essencia', 'estilhaco', 'po_estelar', 'garra', 'concha_rara', 'placa_vazio', 'olho_vazio', 'tentaculo', 'coral', 'fibra', 'seiva', 'espinho_negro',   // folha 03_materiais_medios
+  'cinza', 'brasa', 'sino', 'casco', 'pele_cinza', 'ovo_cinza', 'escama_mar', 'perola', 'brasao', 'aco_valdora', 'coroa_caranguejo', 'lamina_carrasco', 'membrana', 'coracao_floresta', 'osso_raiz', 'cristal_carne',   // folha 04_materiais_valdora_praia
+  'fragmento_dourado', 'placa_antiga', 'runa_ordem', 'lembranca', 'unha_palida', 'cristal_memoria', 'eco_voz', 'veu_branco', 'sombra_densa', 'osso_ponte', 'raiz_suspensa', 'cristal_tres', 'lasca_cajado', 'estilhaco_vivo', 'eco_cidade', 'placa_submersa',   // folha 05_materiais_memorias
+  'ovo_abismo', 'agua_memoria', 'raiz_fonte', 'lume_memoria', 'raiz_rio', 'presa_verme', 'quitina_colossal', 'placa_lembrada', 'espinho_porta', 'selo_forja', 'po_forja', 'minerio', 'tempera', 'frag_cisma', 'nucleo_abismo', 'lagrima_soberano',   // folha 06_materiais_abismo_forja
+  'folha', 'erva_vermelha', 'erva_azul', 'figo', 's_trigo', 's_cenoura', 's_flor', 'racao', 'trigo', 'cenoura', 'flor', 'ovo', 'la', 'leite', 'pao', 'asa_mosca',   // folha 07_sitio_horta_comidas
+  'reset_hab', 'reset_atr', 'emblema_campeao', 'frag_carta', 'garrafa', 'sardinha', 'tainha', 'robalo', 'polvo', 'lagosta', 'valtrion', 'zeny', 'pocao_sorte', 'cristal_mare', 'anzol', 'perola_negra',   // folha 08_especiais_peixes
+  'capuz_couro', 'gibao_couro', 'luvas_couro', 'botas_couro', 'turbante', 'manto_areias', 'luvas_areias', 'sandalias', 'elmo_raiz', 'manto_floresta', 'luvas_cristal', 'botas_raiz', 'elmo_valdora', 'couraca_valdora', 'luvas_valdora', 'botas_valdora',   // folha 09_equip_couro_areias_floresta_valdora
+  'capuz_vale', 'manto_vale', 'luvas_vale', 'botas_vale', 'elmo_sentinela', 'couraca_sentinela', 'manoplas_sentinela', 'grevas_sentinela', 'coroa_espinhos', 'manto_cisma', 'garras_cisma', 'passos_cisma', 'elmo_cidade', 'couraca_cidade', 'luvas_cidade', 'botas_cidade',   // folha 10_equip_vale_sentinela_cisma_cidade
+  'elmo_memorias', 'couraca_memorias', 'luvas_memorias', 'botas_memorias', 'elmo_campeao', 'couraca_campeao', 'manoplas_campeao', 'grevas_campeao', 'lamina_campeao', 'coroa_soberano', 'manto_soberano', 'arma_soberano', 'olho_kravenox', 'lanca_ordem', 'lanca_guardiao', 'cajado_guardiao',   // folha 11_equip_memorias_campeao_soberano
+  'arma_ferro', 'arma_valdora', 'arma_cristal', 'lamina_raiz', 'lamina_miragem', 'lamina_verme', 'arma_cisma', 'arma_essencia', 'manto', 'cota', 'arm_negra', 'armadura_cinzas', 'couraca_verme', 'capa_suspensa', 'manto_lembrancas', 'coroa_raiz',   // folha 12_armas_armaduras
+  'anel_cristal', 'anel_raiz', 'anel_valdora', 'anel_vazio', 'anel_ninho', 'anel_kravenox', 'anel_algoz', 'anel_primordial', 'amuleto', 'colar_alfa', 'colar_sombra', 'marca', 'elmo_primordial', 'carapaca_primordial', 'presa_primordial', 'coracao_verme',   // folha 13_aneis_colares_primordial
+  'luvas_ludivicki', 'espada_temmer', 'elmo_rivas', 'armadura_nosferatur', 'colar_skye', 'botas_urakin', 'anel_imperium', 'anel_sacer',   // folha 14_amigos
+  'oss_kravenox_arma', 'oss_kravenox_capacete', 'oss_kravenox_armadura', 'oss_kravenox_luvas', 'oss_kravenox_botas', 'oss_kravenox_anel_s', 'oss_kravenox_anel_c', 'oss_kravenox_colar', 'oss_thornox_arma', 'oss_thornox_capacete', 'oss_thornox_armadura', 'oss_thornox_luvas', 'oss_thornox_botas', 'oss_thornox_anel_s', 'oss_thornox_anel_c', 'oss_thornox_colar',   // folha 15_ossario_kravenox_thornox
+  'oss_lyra_arma', 'oss_lyra_capacete', 'oss_lyra_armadura', 'oss_lyra_luvas', 'oss_lyra_botas', 'oss_lyra_anel_s', 'oss_lyra_anel_c', 'oss_lyra_colar', 'oss_seraphyne_arma', 'oss_seraphyne_capacete', 'oss_seraphyne_armadura', 'oss_seraphyne_luvas', 'oss_seraphyne_botas', 'oss_seraphyne_anel_s', 'oss_seraphyne_anel_c', 'oss_seraphyne_colar',   // folha 16_ossario_lyra_seraphyne
+  'oss_erya_arma', 'oss_erya_capacete', 'oss_erya_armadura', 'oss_erya_luvas', 'oss_erya_botas', 'oss_erya_anel_s', 'oss_erya_anel_c', 'oss_erya_colar', 'oss_mae_arma', 'oss_mae_capacete', 'oss_mae_armadura', 'oss_mae_luvas', 'oss_mae_botas', 'oss_mae_anel_s', 'oss_mae_anel_c', 'oss_mae_colar',   // folha 17_ossario_erya_mae
+  'tri_vermelho', 'tri_verde', 'tri_amarelo', 'tri_vermelho_pilha', 'tri_verde_pilha', 'tri_amarelo_pilha',   // folha 18_triangulos
+  'sk_marca', 'sk_quintaMarca', 'sk_escolhaLivre', 'sk_possibilidades', 'sk_antesDeTudo', 'sk_todasEscolhas', 'sk_milEspiritos', 'sk_destinoQuebrado', 'sk_escolhaFinal', 'sk_escolhaEterna', 'sk_quintaDanca', 'sk_flechaDoCiclo', 'sk_marcaLivre', 'sk_ataque', 'sk_esquiva', 'sk_pulo',   // folha sk_erya
+  'an_lanterna', 'an_demonio', 'an_verme', 'an_vento', 'an_coroa', 'an_sol', 'an_espadas', 'an_estrelas', 'an_bau', 'an_castelo', 'an_trofeu', 'an_pergaminho', 'an_lobo', 'an_ampulheta', 'an_caveira', 'an_sino',   // folha avisos
+  'sk_novaPorta', 'sk_quintaMaior', 'sk_portaEscolha', 'sk_espGuardioes', 'sk_tormenta', 'sk_escolhaVida',   // folha sk_erya2
+  'sk_olhosBrancos', 'sk_espGuia', 'sk_marcaProtetora', 'sk_memAntes', 'sk_possibilidade', 'sk_quintaPlena', 'sk_livre', 'sk_ressuscitar',   // folha erya_passivas
+  'sk_espinhos', 'sk_vorazes', 'sk_furia', 'sk_lamina', 'sk_fome', 'sk_esmagamento', 'sk_sombras', 'sk_quarta',   // folha sk_kravenox
+  'sk_lembranca', 'sk_memoria', 'sk_prisao', 'sk_milMemorias', 'sk_eco', 'sk_memoriaColetiva', 'sk_ultima', 'sk_memViva',   // folha sk_lyra
+  'sk_toque', 'sk_portal', 'sk_absorver', 'sk_silencioV', 'sk_laminaVazio', 'sk_espelho', 'sk_asas', 'sk_apagar',   // folha sk_seraphyne
+  'sk_laminaAntiga', 'sk_correntesBrancas', 'sk_abraco', 'sk_voltem', 'sk_auren', 'sk_promessa', 'sk_entre', 'sk_voltemTodos',   // folha sk_mae
+  'sk_rajada', 'sk_luz', 'sk_barreira', 'sk_pedras', 'sk_aurora', 'sk_onda', 'sk_muralha', 'sk_julgamento',   // folha sk_thornox
+  'sk_garrasAfiadas', 'sk_sedeSangue', 'sk_couracaEsp', 'sk_sanguinarios', 'sk_instinto', 'sk_peleAbismo', 'sk_garrasAbismo', 'sk_rugido', 'sk_iraNegra', 'sk_essDesperta', 'sk_fomeEterna', 'sk_coroaEsp', 'sk_chuvaCarmesim', 'sk_despertar',   // folhas sk_arvore_*
+  'sk_luzInterior', 'sk_maosCura', 'sk_escudoVivo', 'sk_raioSol', 'sk_fe', 'sk_auraGuardiao', 'sk_bencaoGuard', 'sk_chuvaLuz', 'sk_renovar', 'sk_coroaLuz', 'sk_muralhaViva', 'sk_santuario2', 'sk_lancaCeu', 'sk_solNascente',   // folhas sk_arvore_*
+  'sk_lembBoas', 'sk_passoLeve', 'sk_fioMemoria', 'sk_fonteInterna', 'sk_coracaoIrma', 'sk_aguasMem', 'sk_prisaoDourada', 'sk_cancaoCalma', 'sk_vozFonte', 'sk_esquecimento', 'sk_renascer', 'sk_tempMemorias', 'sk_eternidade', 'sk_vazioInterior',   // folhas sk_arvore_*
+  'sk_menteFria', 'sk_armaduraNegra', 'sk_esferaVazio', 'sk_fomeVazio', 'sk_concentracao', 'sk_correntesVazio', 'sk_estilhacos', 'sk_mantoVazio', 'sk_filhaEss', 'sk_alemVazio', 'sk_buracoNegro', 'sk_raioVazio', 'sk_fimDeTudo', 'sk_peleDura',   // folhas sk_arvore_*
+  'sk_bracoForte', 'sk_coracaoMae', 'sk_golpeFirme', 'sk_resistencia', 'sk_furiaMae', 'sk_gritoGuardia', 'sk_laminaGira', 'sk_protecaoMae', 'sk_guardiaEntre', 'sk_laminaEterna', 'sk_corteEntre', 'sk_passosTremem', 'sk_ultimaPromessa',   // folhas sk_arvore_*
+  // </ids>
+];
+function aplicarArteIcones() {
+  if (typeof ITEMS === 'undefined') return;
+  const base = (window.GAME_BASE || '') + 'arte/icones/';
+  for (const id of ARTE_ICONES) if (ITEMS[id]) ITEMS[id].img = base + id + '.webp';   // triângulos das Catacumbas também (arte nova do Rone)
+}
+aplicarArteIcones(); setTimeout(aplicarArteIcones, 0); addEventListener('load', aplicarArteIcones);   // itens criados depois (vida.js, catacumbas.js…) também ganham
+
+// ícone do item no meio de um texto (missões, prêmios, avisos): o desenho pintado se tiver, senão o emoji
+function icoTxt(id) { const I = typeof ITEMS !== 'undefined' && ITEMS[id]; if (!I) return '•'; return I.img ? `<img class="ico-in" src="${I.img}" alt="">` : (I.ic || '•'); }
+
+// ícone pintado da habilidade (folhas sk_<herói> do Gemini): o desenho se tiver, senão o emoji de sempre
+const _ARTE_SET = new Set(ARTE_ICONES);
+// mesmo id em heróis diferentes (Kravenox e Seraphyne têm 'lamina'): o nome decide qual desenho usar
+const _SK_NOME = { 'Lâmina do Vazio': 'laminaVazio' };
+function skIco(s) { const id = s && (_SK_NOME[s.name] || s.id); return s && _ARTE_SET.has('sk_' + id) ? `<img class="ico-sk" src="${window.GAME_BASE || ''}arte/icones/sk_${id}.webp" alt="">` : (s && s.icon) || '•'; }
+// botões de toque (ataque, esquiva, pulo) com a arte pintada
+function _botoesArte() {
+  for (const [id, a] of [['t-atk', 'sk_ataque'], ['t-dash', 'sk_esquiva'], ['t-jump', 'sk_pulo']]) {
+    const b = document.getElementById(id); if (b && _ARTE_SET.has(a) && !b.querySelector('img')) b.innerHTML = `<img class="ico-bt" src="${window.GAME_BASE || ''}arte/icones/${a}.webp" alt="">`;
+  }
+}
+addEventListener('load', _botoesArte); setTimeout(_botoesArte, 0);
