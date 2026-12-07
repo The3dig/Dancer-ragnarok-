@@ -72,7 +72,7 @@ As faixas das masmorras vieram pequenas e serão pedidas uma por imagem.
 
 Tudo chegou. Folha E: 24 ícones no diário (`ui/ic_*`) mais uma galáxia extra
 (`ui/ic_galaxia`, sem uso por enquanto). O bilhete veio escrito "Entrance ticket"
-e ficou de fora: pedir de novo, sem texto. Folha D: cartas arcanas e do Campeão
+e foi refeito no mesmo dia (`ui/ic_bilhete`). Folha D: cartas arcanas e do Campeão
 em `icones/c_*`, isca em `ui/ic_isca`. Faixas novas em `ui/bn_*` (1200x400).
 O Primeiro Silêncio de corpo inteiro está em `para3d/silencio_corpo.jpg`,
 esperando virar .glb no TRELLIS.
