@@ -15,7 +15,7 @@ const Central = (() => {
   const DG = [
     { id: 'templo', nome: 'Templo do Eco Selado', sub: 'enigmas e armadilhas · Nv 30+', lv: 'Nv 30+', lugar: 'Enigmas, armadilhas e chefe', x: -46, z: 34, cor: 0x5fd8e8, css: '#5fd8e8', abrir: () => falar('templo') },
     { id: 'cripta', nome: 'Cripta das Cartas', sub: 'fragmentos e Cartas Arcanas · Nv 20+', lv: 'Nv 20+', lugar: 'Fragmentos e Cartas Arcanas', x: -46, z: -26, cor: 0xb070ff, css: '#c890ff', abrir: () => falar('cripta') },
-    { id: 'arena', nome: 'Arena', sub: 'duelos com ranking', lv: 'Todos os níveis', lugar: 'Duelos com ranking', x: 46, z: 34, cor: 0xffa040, css: '#ffb050', abrir: () => falar('arena') },
+    { id: 'arena', nome: 'Arena de Duelos', sub: 'duelos com ranking · não é a das Facções', lv: 'Todos os níveis', lugar: 'Duelos com ranking', x: 46, z: 34, cor: 0xffa040, css: '#ffb050', abrir: () => falar('arena') },
   ];
   for (const d of DG) d.ry = d.x < 0 ? Math.PI / 2 : -Math.PI / 2;   /* frente (+z local) virada para o caminho do meio */
   const W = 3.4;   /* meia largura do vão do portal */
@@ -195,8 +195,8 @@ const Central = (() => {
       ops: eu => [{ label: `🃏 Entrar sozinho · restam ${Cartas.Cripta.restam()} de ${Cartas.Cripta.limite}`, fn: () => { Cartas.Cripta.entrar(); } },
         { label: Cartas.Cripta.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Cartas.Cripta.corridaDoGrupo().nome} já começou)` : '👥 Entrar em grupo (2 a 6: mais difícil, saque maior)', fn: () => { Cartas.Cripta.entrar('grupo'); } },
         { label: '🏆 Ranking da Cripta', fn: () => { Ranking.mostrar('cripta', () => falar('cripta')); return true; } }] },
-    arena: { nome: 'Pregoeiro Gaspar', fala: eu => `🎩 <b>Atenção, atenção!</b> O maior espetáculo do Limiar, ${eu}! Na <b>Arena</b> você enfrenta outros jogadores de verdade. Aqui <b>ninguém perde nada</b> além do orgulho: caiu, volta na porta com a vida cheia. Cada vitória sobe no <b>placar da temporada</b>, que vira no dia 1º de cada mês.<br><br>Entradas: <b>sem limite</b>, quantas vezes quiser!`,
-      ops: eu => [{ label: '⚔️ Entrar na Arena', fn: () => { Arena.entrar(); } },
+    arena: { nome: 'Pregoeiro Gaspar', fala: eu => `🎩 <b>Atenção, atenção!</b> O maior espetáculo do Limiar, ${eu}! Na <b>Arena de Duelos</b> você enfrenta outros jogadores de verdade, um contra um. <small>(A Arena das Facções é outra: siga a ponte ao sul.)</small> Aqui <b>ninguém perde nada</b> além do orgulho: caiu, volta na porta com a vida cheia. Cada vitória sobe no <b>placar da temporada</b>, que vira no dia 1º de cada mês.<br><br>Entradas: <b>sem limite</b>, quantas vezes quiser!`,
+      ops: eu => [{ label: '⚔️ Entrar na Arena de Duelos', fn: () => { Arena.entrar(); } },
         { label: '🏆 Placar da temporada', fn: () => { Arena.ranking(() => falar('arena')); return true; } }] },
   };
   function falar(id) { const p = PREG[id], eu = (P && P.name) || 'viajante'; if (typeof Audio8 !== 'undefined') Audio8.sfx('pick'); dialog(`💬 ${p.nome}`, p.fala(eu), [...p.ops(eu), { label: 'Até mais' }]); }
