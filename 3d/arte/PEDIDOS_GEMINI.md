@@ -45,3 +45,25 @@ Refeitos em 05/12 (um por pedido): carta com olho (Cripta), elmo de gladiador
 (Arena) e torre larga (Torre), aceitos. A folha de faixas que veio junto foi
 recusada (tinha legenda escrita e formato quadrado) e ficou guardada em
 `originais/banners_recusados_com_legenda.jpg`.
+
+## Pedidos de 07/12 (revisão completa: o que ainda aparece como emoji)
+
+Itens: 447 de 507 já têm ícone pintado. Faltam as cartas arcanas, a carta do
+Campeão Sombrio e as iscas. No diário (log), 24 emojis ainda não têm ícone.
+As faixas das masmorras vieram pequenas e serão pedidas uma por imagem.
+
+1. Folha D (10 ícones, 5x2): 1) espada negra com um eclipse atrás, 2) olho
+   dourado aberto numa pedra, 3) manto escuro cheio de estrelas, 4) martelo de
+   ferreiro antigo sobre bigorna com brasas, 5) bota com rastro de vento
+   vermelho, 6) adaga com uma gota de sangue e duas mãos dadas, 7) estrela
+   cadente, 8) coração de cristal roxo brilhando, 9) elmo de cavaleiro negro
+   com olhos vermelhos, 10) armadilha de madeira com isca de carne
+2. Folha E (24 ícones, 6x4), para o diário: faísca mágica, chama, trombeta de
+   arauto, alambique, placa de aviso, casinha, martelo e bigorna, círculo
+   vermelho cortado, gota d'água, caixote, coração partido, porta em arco,
+   cabeça de estátua de pedra, adaga, balança dourada, bilhete de entrada,
+   anzol, broto verde, bola de cristal, saco de moedas, pássaro, alfinete,
+   selo de cera verde, setas em ciclo
+3. Faixas das masmorras, uma por imagem (8): Torre, Abismo, Arena, Catacumbas,
+   Cripta, Fortaleza, Mina, Templo
+4. Primeiro Silêncio de corpo inteiro, de frente, fundo branco (para virar 3D)
