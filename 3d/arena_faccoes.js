@@ -93,7 +93,11 @@ const ArenaFac = (() => {
       if (i < TIER - 1) add(new THREE.CylinderGeometry(ri + TIER_D, ri + TIER_D, TIER_H, 96, 1, true, Math.PI / 2 + vaoA(ri + TIER_D, 9.5 + i * 1.5), Math.PI * 2 - 2 * vaoA(ri + TIER_D, 9.5 + i * 1.5)), paredeM, AC.x, hi + TIER_H / 2, AC.z);
     }
     const RT = R + 0.6 + TIER * TIER_D, HT = MURO + (TIER - 1) * TIER_H;   /* borda de fora e altura do último degrau */
-    add(new THREE.CylinderGeometry(RT, RT, HT + 0.1, 96, 1, true), PMc('parede_templo.jpg', [44, 2], 0xa8a0b0, em('parede_templo.jpg', [44, 2], 0.2)), AC.x, HT / 2, AC.z);
+    { const a = vaoA(RT, 7.3), mur = PMc('parede_templo.jpg', [44, 2], 0xa8a0b0, em('parede_templo.jpg', [44, 2], 0.2));   /* com o vão do portão: antes o muro de fora tampava a ponte e o herói passava por dentro dele (Rone 07/12) */
+      add(new THREE.CylinderGeometry(RT, RT, HT + 0.1, 96, 1, true, Math.PI / 2 + a, Math.PI * 2 - 2 * a), mur, AC.x, HT / 2, AC.z);
+      /* paredes dos dois lados do corredor, do muro de dentro ao de fora (tampam o vão embaixo da arquibancada) */
+      const cx0 = AC.x + R + 0.3, cx1 = AC.x + RT + 0.3;
+      for (const sz of [-1, 1]) add(new THREE.BoxGeometry(cx1 - cx0, HT + 0.1, 0.6), PMc('parede_templo.jpg', [6, 1], 0xa8a0b0, em('parede_templo.jpg', [6, 1], 0.2)), (cx0 + cx1) / 2, HT / 2, sz * 7.6); }
 
     // ---------------- colunas com braseiros na borda de cima (roxo ao norte, dourado ao sul)
     const N = 24;
