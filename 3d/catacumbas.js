@@ -933,7 +933,7 @@ const Catacumba = (() => {
   const EXTRAS = [];   /* outras masmorras montadas no Limiar (central.js): { montar(g), update(dt, lx, lz), bloq(lx, lz, r) } */
   function limiarMontar() {
     if (limG) return; limG = new THREE.Group(); limG.position.set(LIM.x, 0, LIM.z); scene.add(limG);
-    const topo = new THREE.Mesh(new THREE.CircleGeometry(LIM.r, 96).rotateX(-Math.PI / 2), txMat('pedra_necropole.jpg', [30, 30])); topo.position.y = 0.01; limG.add(topo);
+    const topo = new THREE.Mesh(new THREE.CircleGeometry(LIM.r, 96).rotateX(-Math.PI / 2), txMat('pedra_necropole.jpg', [30, 30])); topo.position.y = 0.01; topo.material.polygonOffset = true; topo.material.polygonOffsetFactor = 2; topo.material.polygonOffsetUnits = 2; limG.add(topo);   /* o chão fica atrás do que encosta nele (a ponte piscava, Rone 07/12) */
     const beira = new THREE.Mesh(new THREE.CylinderGeometry(LIM.r, LIM.r * 0.4, 60, 80, 1, true), txMat('pedra_necropole.jpg', [36, 6], { side: THREE.DoubleSide, color: 0x8a8090 })); beira.position.y = -30; limG.add(beira);
     const cri = new THREE.MeshBasicMaterial({ color: 0x9a6aff, transparent: true, opacity: 0.85, toneMapped: false }), roc = txMat('pedra_necropole.jpg', [1, 1], { color: 0x6a6070 });
     for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2 + Math.random() * 0.2, rr = LIM.r + 20 + Math.random() * 70, y = -10 + Math.random() * 45;

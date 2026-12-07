@@ -143,7 +143,7 @@ const ArenaFac = (() => {
 
     // ---------------- ponte (deque de pedra, mureta, postes com lanternas)
     const comp = PONTE.x0 - PONTE.x1 + 8, mx = (PONTE.x0 + PONTE.x1) / 2;
-    add(new THREE.BoxGeometry(comp, 1.4, PONTE.w * 2 + 1.2), PMc('piso_templo.jpg', [comp / 6, 2], 0xc8c0c4, em('piso_templo.jpg', [comp / 6, 2], 0.25)), mx, -0.69, 0);
+    add(new THREE.BoxGeometry(comp, 1.4, PONTE.w * 2 + 1.2), PMc('piso_templo.jpg', [comp / 6, 2], 0xc8c0c4, em('piso_templo.jpg', [comp / 6, 2], 0.25)), mx, -0.65, 0);
     for (const s of [-1, 1]) {
       add(new THREE.BoxGeometry(comp, 1.1, 0.6), pedra, mx, 0.55, s * (PONTE.w + 0.3));
       for (let x = PONTE.x1 + 6; x < PONTE.x0; x += 12) {

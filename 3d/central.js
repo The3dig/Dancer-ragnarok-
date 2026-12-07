@@ -114,8 +114,9 @@ const Central = (() => {
     /* escadinha de pedra: 3 degraus em volta de um patamar (o herói sobe de verdade: ver alturaDegrau) */
     for (let k = ESC_N - 1; k >= 0; k--) { const hw = PAT.w + k * ESC_D, z0 = PAT.z0 - k * ESC_D, z1 = PAT.z1 + k * ESC_D, h = (ESC_N - k) * ESC_H;
       add(uvMundo(new THREE.BoxGeometry(2 * hw, h, z1 - z0), 0, h / 2 - DESC, (z0 + z1) / 2, 3.2), k % 2 ? degM : degM2, 0, h / 2 - DESC, (z0 + z1) / 2, false);
-      add(new THREE.BoxGeometry(2 * hw + 0.08, 0.05, 0.08), quina, 0, h - DESC, z1, false);   /* quina da frente acesa */
-      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.08, 0.05, z1 - z0), quina, sx * hw, h - DESC, (z0 + z1) / 2, false); }
+      add(new THREE.BoxGeometry(2 * hw + 0.08, 0.05, 0.08), quina, 0, h - DESC + 0.02, z1 + 0.01, false);   /* quina da frente acesa */
+      for (const sx of [-1, 1]) add(new THREE.BoxGeometry(0.08, 0.05, z1 - z0), quina, sx * (hw + 0.01), h - DESC + 0.02, (z0 + z1) / 2, false); }
+    for (const m of [degM, degM2]) Object.assign(m, { polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });   /* degraus atrás do que encosta neles: pilar, arco e fio de luz (piscavam, Rone 07/12) */
     /* pilares com base e capitel, arco ogival de pedra e as aduelas em volta */
     for (const s of [-1, 1]) { const x = s * (W + 0.9);
       add(new THREE.BoxGeometry(2.2, 0.9, 2.2), pedraE, x, 1.35, 0); add(new THREE.BoxGeometry(1.7, 7.2, 1.7), pedra, x, 5.2, 0); add(new THREE.BoxGeometry(2.1, 0.6, 2.1), pedraE, x, 9.1, 0);
@@ -126,7 +127,7 @@ const Central = (() => {
     const fora = arco(2 * W + 3.4, 13.4); fora.holes.push(new THREE.Path(arco(2 * W, 11.6).getPoints(24)));
     const ag = new THREE.ExtrudeGeometry(fora, { depth: 1.9, bevelEnabled: false, curveSegments: 16 }); ag.translate(0, 0.9, -0.95); add(ag, arcoM, 0, 0, 0);
     const fio = arco(2 * W + 0.5, 12.1); fio.holes.push(new THREE.Path(arco(2 * W, 11.6).getPoints(24)));
-    add(new THREE.ExtrudeGeometry(fio, { depth: 2.1, bevelEnabled: false, curveSegments: 16 }).translate(0, 0.9, -1.05), brilho, 0, 0, 0, false);
+    add(new THREE.ExtrudeGeometry(fio, { depth: 2.1, bevelEnabled: false, curveSegments: 16 }).translate(0, 0.92, -1.05), brilho, 0, 0, 0, false);
     /* o redemoinho dentro do arco */
     const vg = new THREE.ShapeGeometry(arco(2 * W, 11.6), 16), uv = vg.attributes.uv, ps = vg.attributes.position;
     for (let k = 0; k < ps.count; k++) uv.setXY(k, (ps.getX(k) + W) / (2 * W), ps.getY(k) / 11.6);
