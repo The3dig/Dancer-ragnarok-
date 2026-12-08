@@ -76,3 +76,7 @@ e foi refeito no mesmo dia (`ui/ic_bilhete`). Folha D: cartas arcanas e do Campe
 em `icones/c_*`, isca em `ui/ic_isca`. Faixas novas em `ui/bn_*` (1200x400).
 O Primeiro Silêncio de corpo inteiro está em `para3d/silencio_corpo.jpg`,
 esperando virar .glb no TRELLIS.
+
+## 08/12 · Estandartes da Arena de Solmira
+
+Recebido: folha com 4 estandartes (espadas, lua, sol, torre). Original em `arte/originais/estandartes_arena_gemini_0812.jpg`; recortes em `arte/arena/estandarte_*.webp`, usados em `arena.js`.
