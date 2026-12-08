@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 08/12
+
+- **Presença do mês com tela nova**: A tela do presente do dia ficou grande, com os ícones pintados dos prêmios no calendário e as festas da semana ao lado.
+
 ## 07/12
 
 - **⚔️ Arena de Solmira de cara nova**: O coliseu do PvP foi refeito: piso de arena com o brasão no centro, colunas com braseiros, arquibancada em degraus, portão em arco e estandartes pintados (espadas, lua, sol e torre).

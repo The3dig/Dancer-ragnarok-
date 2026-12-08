@@ -107,5 +107,5 @@ const Festas = (() => {
   function semana() { const d = new Date().getDay(), DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
     return FESTAS.map((f, i) => `${i === d ? '👉 ' : ''}<b>${DIAS[i]}</b>: ${f.ic} ${f.nome}`).join('<br>'); }
   function onde() { const f = festa(), F = estado(), r = objs.filter(o => !F.pegos.includes(o.i)).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0]; return r ? { x: r.x, z: r.z, name: f.o } : null; }
-  return { update, resumo, semana, festa, onde, _objs: () => objs, _OBJ: OBJ };
+  return { update, resumo, semana, festa, onde, lista: FESTAS, prog: () => [estado().pegos.length, N], _objs: () => objs, _OBJ: OBJ };
 })();
