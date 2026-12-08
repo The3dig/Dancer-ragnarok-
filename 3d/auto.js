@@ -99,6 +99,7 @@ const AutoCaca = (() => {
       if (typeof naCidadeXZ === 'function' && naCidadeXZ(m.x, m.z) && !m.invasor) continue;
       if (m.state !== 'chase' && m.z > -300 && P.z > -300 && typeof riverX === 'function' && !inTower(m.z) && Math.sign(m.x - riverX(m.z)) !== Math.sign(P.x - riverX(P.z))) continue;   // do outro lado do rio: não escolhe (ia até a margem e ficava parado)   // dentro da cidade não dá para bater: ficava parado do lado da Raiz na Vila de Solmira
       if (m.state !== 'chase' && typeof CAPITAL !== 'undefined' && !inTower(m.z) && !inTower(P.z)) { const den = (x, z) => x > CAPITAL.x0 && x < CAPITAL.x1 && z > CAPITAL.z0 && z < CAPITAL.z1; if (den(m.x, m.z) !== den(P.x, P.z)) continue; }   // do outro lado do muro de Solmira: não escolhe (ficava empurrando o muro)
+      if ((m.desvT && time - m.desvT < 6) || (m.semDano && time - m.semDano < 30)) continue;   /* desviando ou sem tomar dano: outro bicho */
       if (m.dead || m.isPeer || m.d.world || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < 4))) continue;   // não deu para chegar: tenta outro por 30 s
       const dP = Math.hypot(m.x - P.x, m.z - P.z), dC = Math.hypot(m.x - centro.x, m.z - centro.z);
       const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && !m.d.boss && !m.d.mini && !m.d.field : C.bichos.includes(m.type) && dC < C.raio;   /* seguindo: qualquer bicho perto de você e de quem você segue */
@@ -129,6 +130,8 @@ const AutoCaca = (() => {
     const lider = segue();
     if (lider) { centro = { x: lider.x, z: lider.z }; const dl = Math.hypot(lider.x - P.x, lider.z - P.z);
       if (dl > 14) { if (P.caca && !(P.caca.state === 'chase' && Math.hypot(P.caca.x - P.x, P.caca.z - P.z) < 4)) P.caca = null; return; } }
+    /* vigia: se o alvo não perde vida em 8 s com você do lado dele, larga e marca por 30 s (qualquer motivo: desvio, imune, preso) */
+    if (P.caca && !P.caca.dead) { const m = P.caca; if (m !== tick.vg || m.hp < tick.vgHp) { tick.vg = m; tick.vgHp = m.hp; tick.vgT = time; } else if (Math.hypot(m.x - P.x, m.z - P.z) < 6 && time - tick.vgT > 8) { m.semDano = time; P.caca = null; tick.vg = null; } }
     if (!P.caca || P.caca.dead || !mobs.includes(P.caca)) P.caca = alvo(lider);
     if (!P.caca && lider) return;                                         // sem bicho perto: o seguir continua levando
     if (!P.caca) { const d = Math.hypot(P.x - centro.x, P.z - centro.z); if (d > 4) P.qGo = { x: centro.x, z: centro.z, name: 'o ponto de caça' }; return; }
