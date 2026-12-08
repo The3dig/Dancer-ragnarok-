@@ -2752,7 +2752,7 @@ function updateMob(m, dt) {
   else if (m.stun > 0) m.stun -= dt;
   else {
     const dP = Math.hypot(m.x - P.x, m.z - P.z);
-    if (m.state !== 'chase' && m.d.aggro && dP < m.d.aggro && !P.dead) m.state = 'chase';
+    if (m.state !== 'chase' && m.state !== 'return' && m.d.aggro && dP < m.d.aggro && !P.dead) m.state = 'chase';   /* voltando para casa não volta a perseguir: antes ia e voltava no mesmo quadro, ficava parado com 'Desviou' sem fim (Rone 08/12) */
     const reach = m.d.boss ? 4.2 : 1.6;
     if (m.state === 'chase') {
       // longe demais de casa: volta (e se cura um pouco). Na Torre o salão é fechado: ninguém foge, ninguém se cura.
@@ -2760,7 +2760,7 @@ function updateMob(m, dt) {
       const chefeC = m.d.boss || m.d.field || m.d.mini, brigando = chefeC && time - (m.lastHit || -99) < 10;   // chefe apanhando não volta para casa: vem atrás de quem bate
       const naCidade = m.towerFloor === undefined && !m.invasor && (naCidadeXZ(P.x, P.z) || naCidadeXZ(m.x, m.z));   // ...mas nunca entra em cidade
       const longeCasa = m.towerFloor === undefined && !brigando && Math.hypot(m.x - m.sx, m.z - m.sz) > (m.d.field ? 70 : 32);
-      if (P.dead || naCidade || longeCasa) { m.state = 'return'; m.retT = 0; m.esquiva = longeCasa;   /* só desvia quem foi puxado longe de casa (o abuso do Balhuk); na beira da cidade ficava 'Desviou' sem parar e travava o AUTO (pedido do Rone, 04/12) */ if (time - (m.lastHit || -99) > 6) { m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.25); if (m.nid && typeof Partilha !== 'undefined') Partilha.cura(m); } }
+      if (P.dead || naCidade || longeCasa) { m.state = 'return'; if (time - (m.voltaT || -99) > 12) { m.voltaT = time; m.retT = 0; } m.esquiva = longeCasa;   /* o tempo da volta não zera a cada ida e vinda */   /* só desvia quem foi puxado longe de casa (o abuso do Balhuk); na beira da cidade ficava 'Desviou' sem parar e travava o AUTO (pedido do Rone, 04/12) */ if (time - (m.lastHit || -99) > 6) { m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.25); if (m.nid && typeof Partilha !== 'undefined') Partilha.cura(m); } }
       else if (dP > reach) stepMob(m, P.x, P.z, m.d.speed * 1.3, dt);
       else {
         m.face = Math.atan2(P.x - m.x, P.z - m.z);
