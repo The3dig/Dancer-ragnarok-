@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 08/12
 
+- **Torre do Cisma regulada**: Do 31º ao 90º andar a vida, o ataque e o XP dos monstros agora sobem um pouco a cada andar, sem saltos. O XP ficou parecido com o das Catacumbas do mesmo nível, e os guardiões dão bem mais XP que os monstros comuns.
 - **Presença do mês com tela nova**: A tela do presente do dia ficou grande, com os ícones pintados dos prêmios no calendário e as festas da semana ao lado.
 
 ## 07/12

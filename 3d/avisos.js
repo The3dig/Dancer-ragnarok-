@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n342', data: '08/12', t: 'Torre do Cisma regulada', d: 'Do 31º ao 90º andar a vida, o ataque e o XP dos monstros agora sobem um pouco a cada andar, sem saltos. O XP ficou parecido com o das Catacumbas do mesmo nível, e os guardiões dão bem mais XP que os monstros comuns.' },
     { id: 'n341', data: '08/12', t: 'Presença do mês com tela nova', d: 'A tela do presente do dia ficou grande, com os ícones pintados dos prêmios no calendário e as festas da semana ao lado.' },
     { id: 'n340', data: '07/12', t: '⚔️ Arena de Solmira de cara nova', d: 'O coliseu do PvP foi refeito: piso de arena com o brasão no centro, colunas com braseiros, arquibancada em degraus, portão em arco e estandartes pintados (espadas, lua, sol e torre).' },
     { id: 'n339', data: '07/12', t: 'Mina da Forja na Central', d: 'A masmorra do Ferreiro Doran agora também abre na <b>Central das Masmorras</b> (Limiar do Ossário): fale com o Pregoeiro Bertoldo no portal da <b>Mina da Forja</b>. E na Arena das Facções a câmera não entra mais no muro.' },

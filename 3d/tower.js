@@ -490,6 +490,11 @@ const Tower = (() => {
   const lvOf = i => i >= 100 ? 60 + Math.round(Math.min(29, i - 100) * 40 / 29) : i < 30 ? 18 + Math.round(i * 40 / 29) : 58 + Math.round((i - 29) * 1.55);
   /* vida extra (Rone 06/12: "a partir do 30 começa os 4x vida e assim por diante"): 31º–40º 4x, 41º–50º 5x ... 81º–90º 9x */
   const vidaX = i => i >= 100 || i < 30 ? 1 : 4 + Math.floor((i - 30) / 10);
+  /* curva lisa do 31º ao 90º (Rone 08/12: "regulou o XP e a dificuldade?"). Antes a vida pulava 11x do 30º para o 31º, subia e descia
+     conforme o bicho, e o XP passava de 3x o das Catacumbas do mesmo nível. Agora tudo cresce um pouco a cada andar, a partir do 30º:
+     vida x1,09, ataque x1,045 e XP x1,06 por andar (no 63º, Nv ~110: vida ~110 mil, ataque ~800, XP ~45 mil, como nas Catacumbas) */
+  const curva = i => { const n = i - 29; return { hp: Math.round(6300 * Math.pow(1.09, n)), atk: Math.round(180 * Math.pow(1.045, n)), xp: Math.round(6200 * Math.pow(1.06, n)) }; };
+  const alto = i => i >= 30 && i < 100;
   const avanca = f => f.ab ? 'desce' : 'sobe';                      // a escadaria que leva adiante
   function waveOf(i) {
     if (i >= 100) { const k = i - 100, pool = k < 10 ? ['larvaAntiga', 'raizOssuda', 'larvaCristal', 'memoria'] : k < 20 ? ['maoPalida', 'sombraVale', 'guardaOssos', 'damaSemOlhos'] : ['larvaAbismo', 'ecoCidade', 'sentinelaSubmersa', 'cristalVivo'];
@@ -537,7 +542,7 @@ const Tower = (() => {
       const type = waveOf(i)[k]; if (!type) return null;
       const m = spawnMob(type, null, { x, z });
       m.towerFloor = i; m.noRespawn = true; scaleMob(m, lvOf(i), f.ab ? 2.8 : 1);
-      if (vidaX(i) > 1) { m.hp = m.maxHp = m.d.hp = m.d.hp * vidaX(i); m.d.xp = Math.round(m.d.xp * (1 + vidaX(i)) / 2); }   /* mais vida, um pouco mais de XP */   // Abismo: bem pior que a Torre (vida x2,8, ataque x1,7)
+      if (alto(i)) { const c = curva(i), v = 0.9 + ((type.length * 7) % 5) * 0.05; m.hp = m.maxHp = m.d.hp = Math.round(c.hp * v); m.d.atk = Math.round(c.atk * (2 - v)); m.d.xp = Math.round(c.xp * v); }   /* v: cada bicho um pouco diferente (0,9 a 1,1), quem tem mais vida bate um pouco menos */   /* mais vida, um pouco mais de XP */   // Abismo: bem pior que a Torre (vida x2,8, ataque x1,7)
       if (f.ab) m.d.perfura = 0.55;                                    // e o golpe atravessa mais a defesa
       // materiais do Despertar ★ e do refino: a Torre e o Abismo sempre valem a pena, mesmo para quem já tem tudo
       if (f.ab) m.d.drops = [...m.d.drops, ['frag_cisma', 0.12], ['nucleo_abismo', 0.025], ['minerio', 0.12], ['tempera', 0.12]];
@@ -548,6 +553,7 @@ const Tower = (() => {
     const GN = guardOf(i), m = spawnMob(f.ab ? 'verme' : 'guardiao', null, { x, z });   // guarda a escadaria que sobe
     m.towerFloor = i; m.noRespawn = true; m.towerGuard = true; scaleMob(m, lvOf(i) + 3, big ? 1.6 : 0.9);
     m.d.name = GN; m.d.mini = true; m.d.respawn = 1e9; m.hp = m.maxHp = m.d.hp = Math.round(14000 * Math.pow(m.d.lv / 22, 1.5) * (big ? 1.5 : 0.8) * (f.ab ? 3 : 1) * vidaX(i));
+    if (alto(i)) { const cv = curva(i); m.hp = m.maxHp = m.d.hp = Math.round(cv.hp * (big ? 4 : 3)); m.d.atk = Math.round(cv.atk * (big ? 1.6 : 1.3)); m.d.xp = Math.round(cv.xp * (big ? 8 : 4)); }   /* guardião: 3 a 4 vezes a vida do bicho do andar e 4 a 8 vezes o XP */
     if (f.ab) { m.d.atk = Math.round(m.d.atk * 2.6); m.d.perfura = 0.6; }   // antes batia mais fraco que os monstros comuns do andar
     m.d.drops = [...m.d.drops, ['essencia', 1], ...(f.ab ? [['presa_verme', 1], ...(big ? [['lamina_verme', 0.15], ['couraca_verme', 0.15], ['anel_ninho', 0.1]] : [['couraca_verme', 0.06]])] : []), ...(f.ab ? [] : big ? [['arma_cisma', 0.25], ['manto_cisma', 0.2], ['coroa_espinhos', 0.2], ['garras_cisma', 0.2], ['passos_cisma', 0.2], ['anel_kravenox', 0.12], ['marca', 0.1]] : [['arm_negra', 0.2], ['couraca_sentinela', 0.2], ['arma_essencia', 0.2]])];
     const vezes = (id, n) => Array.from({ length: n }, () => [id, 1]);
@@ -667,7 +673,7 @@ const Tower = (() => {
     if (i === 0 && !fromAbove) log('⚔️ <b>A Torre é zona de guerra:</b> aqui o PvP é livre e qualquer jogador pode atacar você, menos quem é da sua guilda. Matar aqui não deixa o nome vermelho.', 'bad');
     spawnFloor(i);
     if (i === TOP) log(Kvx.active ? '🤫 <b>O Primeiro Silêncio está aqui!</b> Quebre o Silêncio!' : '🤫 O <b>Primeiro Silêncio</b> paira aqui em cima, imóvel... Ele desce todo <b>sábado às 20h</b> e fica <b>6 horas</b> (até as 2h de domingo).', Kvx.active ? 'bad' : 'gold');
-    else log(`🗼 Torre do Cisma — <b>${i + 1}º andar</b> (monstros nível ${lvOf(i)}${vidaX(i) > 1 ? `, vida ${vidaX(i)}x` : ''}).${GUARD[i] ? ` ☠ <b>${GUARD[i]}</b> guarda a escadaria!` : ''} Derrote todos para abrir a escadaria que sobe pela paredee.`, GUARD[i] ? 'bad' : 'sys');
+    else log(`🗼 Torre do Cisma — <b>${i + 1}º andar</b> (monstros nível ${lvOf(i)}).${GUARD[i] ? ` ☠ <b>${GUARD[i]}</b> guarda a escadaria!` : ''} Derrote todos para abrir a escadaria que sobe pela paredee.`, GUARD[i] ? 'bad' : 'sys');
     lastCount = -1;
   }
   // andar ainda com monstros: as DUAS escadas ficam trancadas (antes dava para fugir para o andar de trás e voltar, e ficava fácil)
