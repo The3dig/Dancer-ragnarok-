@@ -114,7 +114,7 @@ const Desafios = (() => {
       { id: 'n2', req: 'n1', t: '2. Pescador de verdade', pede: { p: { pesca: 300 }, i: { perola: 3 } }, da: { cr: 30000, it: { lagosta: 10 } } },
       { id: 'n3', req: 'n2', t: '3. Caçador de monstros grandes', pede: { g: { alfa: 60, campo: 15 } }, da: { cr: 40000, it: { blue: 40 } } },
       { id: 'n4', req: 'n3', t: '4. Os três guardiões', pede: { m: { guardiao: 20, carrasco: 10, guardiaoBranco: 10 } }, da: { cr: 60000, it: { essencia: 10 } } },
-      { id: 'n5', req: 'n4', t: '5. O topo da Torre', pede: { p: { torre: 30 }, g: { kravenox: 2 } }, da: { cr: 80000, it: { fragmento_dourado: 3 } } },
+      { id: 'n5', req: 'n4', t: '5. O topo da Torre', pede: { p: { torre: 90 }, g: { kravenox: 2 } }, da: { cr: 80000, it: { fragmento_dourado: 3 } } },
       { id: 'n6', req: 'n5', t: '6. O tesouro escondido', pede: { i: { gosma: 500, cinza: 300, lembranca: 300, fragmento_dourado: 10, olho_vazio: 10, aco_valdora: 10, perola: 5 } }, da: { cr: 100000 } },
       { id: 'n7', req: 'n6', t: '7. A armadura da noite', pede: { m: { larvaAntiga: 500, memoria: 500, sentinelaMuralha: 500, raizNegra: 500 }, p: { kvx: 1500 } }, da: { e: ['armadura_nosferatur'], v: [['aura', 'nosferatur'], ['titulo', 'amigo_nosfe']], cr: 150000 } },
     ] },
@@ -182,7 +182,7 @@ const Desafios = (() => {
       { id: 'im2', req: 'im1', t: '2. Os primeiros degraus', pede: { p: { torre: 15 } }, da: { cr: 25000, it: { red: 40 } } },
       { id: 'im3', req: 'im2', t: '3. Guardiões e chefes', pede: { g: { guardiao: 20, campo: 10 } }, da: { cr: 40000, it: { fragmento_dourado: 1 } } },
       { id: 'im4', req: 'im3', t: '4. O tesouro do império', pede: { i: { brasao: 50, aco_valdora: 5, runa_ordem: 10 } }, da: { cr: 60000, it: { blue: 40 } } },
-      { id: 'im5', req: 'im4', t: '5. A coroa da Torre', pede: { p: { torre: 30 }, m: { carrasco: 8 } }, da: { cr: 80000, it: { fragmento_dourado: 3 } } },
+      { id: 'im5', req: 'im4', t: '5. A coroa da Torre', pede: { p: { torre: 90 }, m: { carrasco: 8 } }, da: { cr: 80000, it: { fragmento_dourado: 3 } } },
       { id: 'im6', req: 'im5', t: '6. As fronteiras do império', pede: { m: { guardaOssos: 300, primeiroGuardiao: 5 } }, da: { cr: 100000, v: [['rastro', 'coroas']] } },
       { id: 'im7', req: 'im6', t: '7. O Anel Imperial', pede: { m: { sombraFonte: 3, guardiaoBranco: 10 }, p: { kvx: 2000 } }, da: { e: ['anel_imperium'], v: [['aura', 'imperial'], ['titulo', 'amigo_imperium']], cr: 170000 } },
     ] },
@@ -241,7 +241,7 @@ const Desafios = (() => {
     const s = S(), L = [];
     for (const [t, n] of Object.entries(d.pede.m || {})) L.push({ txt: `⚔️ ${nomeMob(t)}`, tem: Math.min(n, s.k[t] || 0), n });
     for (const [g, n] of Object.entries(d.pede.g || {})) L.push({ txt: `☠️ ${GRUPO[g]}`, tem: Math.min(n, s.g[g] || 0), n });
-    for (const [k, n] of Object.entries(d.pede.p || {})) L.push(k === 'kvx' ? { txt: '☠️ dano no Primeiro Silêncio (sábado, 20h) depois de abrir esta etapa', tem: Math.min(n, Math.round((S().kvx || {})[d.id] || (d.id === 'n7' ? S().kvxN || 0 : 0))), n } : k === 'pesca' ? { txt: '🎣 peixes pescados em Cômodo', tem: Math.min(n, (P.pesca && P.pesca.n) || 0), n } : { txt: '🗼 andar mais alto da Torre (30 = topo)', tem: Math.min(n, P.towerBest || 0), n });
+    for (const [k, n] of Object.entries(d.pede.p || {})) L.push(k === 'kvx' ? { txt: '☠️ dano no Primeiro Silêncio (sábado, 20h) depois de abrir esta etapa', tem: Math.min(n, Math.round((S().kvx || {})[d.id] || (d.id === 'n7' ? S().kvxN || 0 : 0))), n } : k === 'pesca' ? { txt: '🎣 peixes pescados em Cômodo', tem: Math.min(n, (P.pesca && P.pesca.n) || 0), n } : { txt: '🗼 andar mais alto da Torre (90 = topo)', tem: Math.min(n, P.towerBest || 0), n });
     for (const [id, n] of Object.entries(d.pede.i || {})) L.push({ txt: `${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id} (entregar)`, tem: Math.min(n, P.inv[id] || 0), n });
     return L;
   }
