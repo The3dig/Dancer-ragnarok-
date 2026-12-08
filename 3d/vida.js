@@ -925,7 +925,7 @@ const Vida = (() => {
       const custo = [fr && `${fr} 🔺`, nu && `${nu} 🌑`, la && `${la} 🩸`].filter(Boolean).join(' + ');
       opts.push({ label: `${it(id).ic} ${nameOf(id)} → ★${s + 1} — ${custo} + ${z.toLocaleString('pt-BR')} cr · ${Math.round(ch * 100)}%`, fn: () => {
         if (P.zeny < z) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); despertar(); return true; }
-        const falta = [[fr, 'frag_cisma', 'na Torre do Cisma (guardiões e andares altos)'], [nu, 'nucleo_abismo', 'no Abismo do Cisma'], [la, 'lagrima_soberano', 'só do Kravenox (sábado, 20h)']].find(([n, m]) => tem(m) < n);
+        const falta = [[fr, 'frag_cisma', 'na Torre do Cisma (guardiões e andares altos)'], [nu, 'nucleo_abismo', 'no Abismo do Cisma'], [la, 'lagrima_soberano', 'só do Primeiro Silêncio, no topo da Torre (sábado, 20h)']].find(([n, m]) => tem(m) < n);
         if (falta) { log(`Falta <b>${falta[0]} ${it(falta[1]).ic} ${it(falta[1]).name}</b> (você tem ${tem(falta[1])}). Cai ${falta[2]}.`, 'bad'); Audio8.sfx('miss'); despertar(); return true; }
         P.zeny -= z; add('frag_cisma', -fr); if (nu) add('nucleo_abismo', -nu); if (la) add('lagrima_soberano', -la);
         const ok = Math.random() < ch; if (ok) P.desp[id] = s + 1;

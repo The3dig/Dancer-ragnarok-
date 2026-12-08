@@ -600,7 +600,7 @@ const Tower = (() => {
     if (sac) opts.unshift({ label: `🎒 Voltar até a sua sacola (${sac.andar === TOP ? 'topo' : sac.andar + 1 + 'º andar'})`, fn: () => { enter(sac.andar); log('🎒 Sua sacola está neste andar, onde você caiu. Cuidado: os monstros voltaram.', 'gold'); } });
     for (const c of [10, 20, 30, 40, 50, 60, 70, 80]) if (cp >= c) opts.push({ label: `🗼 ${c + 1}º andar (ponto de retorno)`, fn: () => enter(c) });
     opts.push({ label: 'Agora não', fn: () => { } });
-    dialog('🗼 Torre do Cisma', 'Por onde você quer começar a subida?', opts);
+    dialog('🗼 Torre do Cisma', 'São <b>90 andares</b> e o topo, onde desce o <b>Primeiro Silêncio</b>. A cada 10 andares vencidos você ganha um ponto de retorno.<br>Por onde você quer começar a subida?', opts);
   }
   function enterFromCrater() {
     if (P.lv < 58) { log('🕳️ Um calor podre sobe da Cratera. <b>O Abismo do Cisma é para o nível 60</b> (a partir do 58).', 'bad'); P.z = LAIR.z + 6; return; }

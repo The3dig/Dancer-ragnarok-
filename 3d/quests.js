@@ -23,7 +23,7 @@ const Quests = (() => {
     { id: 'p7', type: 'principal', giver: 'Anciã Zahra', req: 'p6', title: 'Sombras errantes', txt: 'Sombras andam pelas dunas à noite e de dia.', steps: [{ kill: 'serpe', n: 5 }], rw: { xp: 900, zeny: 400, items: { blue: 3 } } },
     { id: 'p8', type: 'principal', giver: 'Anciã Zahra', req: 'p7', title: 'A Sentinela sem Rosto', txt: 'Nas ruínas ao sudeste vaga uma armadura vazia tomada pelo Vazio.', steps: [{ kill: 'guardiao', n: 1 }], rw: { xp: 2500, zeny: 1500, items: { blue: 5, cota: 1 } } },
     { id: 'p9', type: 'principal', giver: 'Anciã Zahra', to: 'Vigia Morvan', req: 'p8', title: 'A Cidadela do Cisma', txt: 'Vá até a Cidadela do Cisma, no extremo leste, e fale com o Vigia Morvan.', steps: [], rw: { xp: 800, zeny: 300 } },
-    { id: 'p10', type: 'principal', giver: 'Vigia Morvan', req: 'p9', title: 'A Torre do Cisma', txt: 'Trinta andares tomados pela Essência. Comece limpando as Sentinelas.', steps: [{ kill: 'sentinela', n: 10 }], rw: { xp: 4000, zeny: 2000, items: { anel_vazio: 1 } } },
+    { id: 'p10', type: 'principal', giver: 'Vigia Morvan', req: 'p9', title: 'A Torre do Cisma', txt: 'Noventa andares tomados pela Essência. Comece limpando as Sentinelas.', steps: [{ kill: 'sentinela', n: 10 }], rw: { xp: 4000, zeny: 2000, items: { anel_vazio: 1 } } },
     { id: 'p11', type: 'principal', giver: 'Vigia Morvan', req: 'p10', title: 'O Soberano dorme', txt: 'Chegue ao topo da Torre e veja com os próprios olhos quem dorme lá.', steps: [{ reach: 'topo' }], rw: { xp: 8000, zeny: 4000, items: { elmo_sentinela: 1 } } },
     // ---------------- principal: Valdora (livro I, caps. 14–15)
     { id: 'v1', type: 'principal', giver: 'Vigia Morvan', to: 'Arlen, o Refugiado', req: 'p9', lv: 24, title: 'A Passagem do Norte', txt: 'Refugiados chegam pela Passagem do Norte, no alto das Areias Rubras. Atravesse e fale com eles.', steps: [], rw: { xp: 3000, zeny: 800 } },
@@ -115,7 +115,7 @@ const Quests = (() => {
   const stepTxt = (st, i, q) => {
     if (st.kill) return `Derrote ${st.n} ${MOBDEF[st.kill] ? MOBDEF[st.kill].name : st.kill}`;
     if (st.item) return `Traga ${st.n}× ${ITEMS[st.item] ? ITEMS[st.item].name : st.item}`;
-    if (st.reach === 'topo') return 'Chegue ao topo da Torre do Cisma (30 andares)';
+    if (st.reach === 'topo') return 'Chegue ao topo da Torre do Cisma (90 andares)';
     if (Array.isArray(st.reach)) return st.label || 'Chegue ao local marcado';
     return '';
   };

@@ -23,7 +23,7 @@ const Conversas = (() => {
     ['Comprou flores para quem?', 'Ué, para ninguém...', 'Sei, sei... 😏'],
     ['Os caranguejos da Praia estão maiores.', 'E mais bravos! Me beliscaram o dedo.', 'Bem feito, quem mandou mexer.'],
     ['Já foi na Mina da Forja?', 'Uma vez. Quase não saí antes de desabar!', 'Eu fico aqui em cima, obrigado.'],
-    ['Sábado tem Kravenox no topo da Torre.', 'Eu vou ficar trancado em casa.', 'Eu também. Com a cabeça debaixo da coberta.'],
+    ['Sábado o Primeiro Silêncio desce no topo da Torre. Noventa andares acima da gente.', 'Eu vou ficar trancado em casa.', 'Eu também. Com a cabeça debaixo da coberta.'],
     ['Que dia bonito para a feira!', 'Perfeito. Vou vender tudo hoje.', 'Guarda uma maçã para mim!'],
     ['Meu filho quer ser aventureiro.', 'E você deixou?', 'Deixei... desde que volte para o jantar.'],
     ['Ouviu a música da Torre?', 'Arrepia até os pelos do braço.', 'Dizem que é o vento lá em cima.'],
