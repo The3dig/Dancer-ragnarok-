@@ -68,7 +68,7 @@ const Arena = (() => {
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
   const panoM = PANOS.map(p => new THREE.MeshLambertMaterial({ map: panoTex(p), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, emissive: 0x201810 }));
   /* os panos pintados no Gemini (08/12) entram no lugar do desenho assim que carregam; o desenho fica de reserva */
-  PANOS.forEach((p, i) => new THREE.TextureLoader().load('arte/arena/estandarte_' + p[2] + '.webp', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; panoM[i].map = t; panoM[i].emissive.setHex(0x181410); panoM[i].needsUpdate = true; }));
+  PANOS.forEach((p, i) => new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/arena/estandarte_' + p[2] + '.webp', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; panoM[i].map = t; panoM[i].emissive.setHex(0x181410); panoM[i].needsUpdate = true; }));
   const panos = [], haste = new THREE.MeshLambertMaterial({ color: 0x8a6a30, emissive: 0x2a1a08 });
   for (let k = 0; k < NC; k++) { const a = (k + 0.5) / NC * TAU, sx = Math.sin(a), sz = Math.cos(a);
     const pg = new THREE.Group(); pg.position.set(sx * (R + 0.05), 4.3, sz * (R + 0.05)); pg.rotation.y = a + Math.PI; g.add(pg);

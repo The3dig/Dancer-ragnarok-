@@ -43,7 +43,7 @@ const Presenca = (() => {
   /* tela nova (Rone 08/12: "uma tela que poderia ser grande e bonita está feia, com ícones horríveis"): só ícones pintados */
   const IMG = { '🧪': 'icones/red', '💧': 'icones/blue', '💰': 'ui/ic_moedas', '🪰': 'icones/asa_mosca', '🦋': 'icones/asa_borboleta', '🎁': 'ui/ic_presente', '✴️': 'icones/essencia', '🏆': 'ui/ic_trofeu', '💎': 'ui/ic_coroa' };
   const FEST_IMG = ['ui/ic_broto', 'icones/concha_rara', 'ui/ic_alambique', 'arena/estandarte_sol', 'ui/ic_lanterna', 'ui/ic_chama', 'ui/ic_presente'];
-  const img = (k, px, extra = '') => `<img src="arte/${k}.webp" alt="" style="${px ? `width:${px}px;height:${px}px;` : ''}object-fit:contain;${extra}">`;
+  const img = (k, px, extra = '') => `<img src="${window.GAME_BASE || ''}arte/${k}.webp" alt="" style="${px ? `width:${px}px;height:${px}px;` : ''}object-fit:contain;${extra}">`;
   function estilo() {
     if (document.getElementById('pres-css')) return; const st = document.createElement('style'); st.id = 'pres-css';
     st.textContent = `#pres{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(6,4,12,.72);font-family:Nunito,sans-serif;color:#f3e6c8}
@@ -59,7 +59,7 @@ const Presenca = (() => {
 #pres .d{position:relative;aspect-ratio:1/1.08;border-radius:9px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font:800 11px Nunito,sans-serif;color:#d8c8a8}
 #pres .d img{width:62%;height:62%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.6))}
 #pres .d.esp{border-color:#c890ff;background:rgba(160,110,255,.12)}
-#pres .d.ok img{opacity:.35}#pres .d.ok:after{content:'';position:absolute;inset:18% 22% 30%;background:url(arte/ui/ic_selo.webp) center/contain no-repeat}
+#pres .d.ok img{opacity:.35}#pres .d.ok:after{content:'';position:absolute;inset:18% 22% 30%;background:url(${window.GAME_BASE || ''}arte/ui/ic_selo.webp) center/contain no-repeat}
 #pres .d.ag{border:2px solid #ffcf40;background:rgba(255,207,64,.25);box-shadow:0 0 12px rgba(255,207,64,.55);animation:presP 1.4s ease-in-out infinite}
 @keyframes presP{50%{box-shadow:0 0 22px rgba(255,207,64,.9)}}
 #pres .sem{border-radius:12px;background:rgba(0,0,0,.25);border:1px solid rgba(217,170,72,.3);padding:10px}
