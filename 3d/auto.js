@@ -20,9 +20,9 @@ const AutoCaca = (() => {
     const l = tipo === 'hp' ? ['red_x', 'red_g', 'red_m', 'red'] : ['blue_x', 'blue_g', 'blue_m', 'blue'];
     return l.find(id => ITEMS[id] && P.inv[id] > 0 && !(ITEMS[id].lvMin && P.lv < ITEMS[id].lvMin));
   }
-  const pertoTipos = () => {
+  const pertoTipos = () => {                                             // chefes do mundo também entram (antes o "O Primeiro Silêncio", o Kravenox da Torre, nunca aparecia)
     const c = {};
-    for (const m of mobs) if (!m.dead && !m.isPeer && !m.d.world && Math.hypot(m.x - P.x, m.z - P.z) < Math.max(45, (P.autoCfg && P.autoCfg.raio) || 0)) { c[m.type] = c[m.type] || { n: 0, d: m.d }; c[m.type].n++; }
+    for (const m of mobs) if (!m.dead && !m.isPeer && !meuProtetor(m) && Math.hypot(m.x - P.x, m.z - P.z) < Math.max(45, (P.autoCfg && P.autoCfg.raio) || 0)) { c[m.type] = c[m.type] || { n: 0, d: m.d }; c[m.type].n++; }
     return c;
   };
 
@@ -107,7 +107,7 @@ const AutoCaca = (() => {
       if ((m.desvT && time - m.desvT < 6) || (m.semDano && time - m.semDano < 30)) continue;   /* desviando ou sem tomar dano: outro bicho */
       const chefe = C.chefes && ehChefe(m);
       if (chefe && (m.invul || meuProtetor(m))) continue;                    // Verme debaixo da terra ou protetor do seu lado: espera
-      if (m.dead || m.isPeer || (m.d.world && !chefe) || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < 4))) continue;   // não deu para chegar: tenta outro por 30 s
+      if (m.dead || m.isPeer || (m.d.world && !chefe && !C.bichos.includes(m.type)) || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < 4))) continue;   // não deu para chegar: tenta outro por 30 s
       const dP = Math.hypot(m.x - P.x, m.z - P.z), dC = Math.hypot(m.x - centro.x, m.z - centro.z);
       const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && (chefe || !ehChefe(m)) : (C.bichos.includes(m.type) || chefe) && dC < C.raio;   /* seguindo: qualquer bicho perto de você e de quem você segue */
       if (!ameaca && !quero) continue;
