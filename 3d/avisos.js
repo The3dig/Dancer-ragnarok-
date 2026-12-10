@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n343', data: '10/12', t: '💀 Escada das Catacumbas mais fácil de achar', d: 'Quem revirava o andar e não achava a <b>escada para baixo</b>: ao entrar em cada andar, o aviso agora diz <b>de que lado</b> ela fica (por exemplo, "no canto sudeste"), e no <b>minimapa</b> a escada virou um ponto verde maior que pisca, com uma seta ▼. Lembrete: ela só abre depois que você derruba o <b>Guardião do Ossuário</b> que fica ao lado dela.' },
     { id: 'n342', data: '08/12', t: 'Torre do Cisma regulada', d: 'Do 31º ao 90º andar a vida, o ataque e o XP dos monstros agora sobem um pouco a cada andar, sem saltos. O XP ficou parecido com o das Catacumbas do mesmo nível, e os guardiões dão bem mais XP que os monstros comuns.' },
     { id: 'n341', data: '08/12', t: 'Presença do mês com tela nova', d: 'A tela do presente do dia ficou grande, com os ícones pintados dos prêmios no calendário e as festas da semana ao lado.' },
     { id: 'n340', data: '07/12', t: '⚔️ Arena de Solmira de cara nova', d: 'O coliseu do PvP foi refeito: piso de arena com o brasão no centro, colunas com braseiros, arquibancada em degraus, portão em arco e estandartes pintados (espadas, lua, sol e torre).' },
