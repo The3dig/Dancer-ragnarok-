@@ -566,6 +566,10 @@ const Catacumba = (() => {
     const p = Math.min(0.85, 0.35 + 0.05 * k), drops = [];
     if (chefe) { const n = rei ? 60 : 6 + 2 * k; for (const t of TRI) for (let q = 0; q < Math.max(1, Math.round(n * CHANCE[t])); q++) drops.push([t, 1]); drops.push(['fragmento_dourado', rei ? 3 : 0.6], ['red_g', 1], ['blue_m', 1]); if (rei) drops.push(['fragmento_dourado', 1], ['fragmento_dourado', 1]); }
     else { for (const t of TRI) { const c = CHANCE[t]; drops.push([t, p * c]); if (k >= 3) drops.push([t, p * 0.5 * c]); if (k >= 6) drops.push([t, p * 0.5 * c]); } drops.push(['red_g', 0.25], ['blue_m', 0.25]); }
+    // 💀 Conjunto Sepulcral (10/12): Guardiões do 5º ao 9º andar (cada peça 0,4% no 5º até 2% no 9º), o Rei (cada peça 4%) e, bem raro, os bichos do 8º ao 10º
+    const SEP = ['foice_sepulcral', 'coroa_sepulcral', 'couraca_sepulcral', 'manoplas_sepulcrais', 'grevas_sepulcrais', 'anel_sepulcral', 'relicario_sepulcral'].filter(id => ITEMS[id]);
+    const chSep = chefe ? (rei ? 0.04 : k >= 4 ? 0.004 * (k - 3) : 0) : k >= 7 ? 0.0004 : 0;
+    if (chSep) for (const id of SEP) drops.push([id, id === 'foice_sepulcral' ? chSep * 0.75 : chSep]);   // a foice é a mais difícil
     m.d = { ...d0, lv: L, hp: Math.round(d0.hp * mult), atk: Math.round(d0.atk * mult), def: Math.round(d0.def * (1 + 0.12 * k)),
       xp: Math.round(xpB * 6 * mult * (chefe ? (rei ? 60 : 15) : 1)), zeny: [Math.round(d0.zeny[0] * mult), Math.round(d0.zeny[1] * mult)], drops };
     m.hp = m.maxHp = m.d.hp; m.towerFloor = 'cata' + k; m.noRespawn = true; m.cata = k + 1;
@@ -1052,7 +1056,7 @@ const Catacumba = (() => {
   function sobre() {
     dialog('📜 O Coveiro do Ossário', `Eu enterro quem ninguém quis enterrar, <b>${P.name}</b>. Faz tanto tempo que nem lembro do meu primeiro morto.<br><br>
       Debaixo do Reino existe o <b>Ossário</b>: ${N} andares de galerias cavadas antes do Cisma. Cada dia eu abro a entrada numa cidade diferente, porque os mortos não gostam de ser visitados sempre pelo mesmo lado.<br><br>
-      <b>O que tem lá:</b> monstros do nível ${LV[0]} ao ${LV[N - 1]} que dão muito mais XP que qualquer lugar do Reino; um <b>Guardião do Ossuário</b> em cada escada; e, no fundo, o <b>Rei das Catacumbas</b> e a <b>Porta Final</b>, o fim de tudo.<br><br>
+      <b>O que tem lá:</b> monstros do nível ${LV[0]} ao ${LV[N - 1]} que dão muito mais XP que qualquer lugar do Reino; um <b>Guardião do Ossuário</b> em cada escada; do <b>5º andar</b> para baixo eles guardam as peças do <b>💀 Conjunto Sepulcral do Rei</b> (Nv 125, qualquer classe), mais fáceis quanto mais fundo; e, no fundo, o <b>Rei das Catacumbas</b> e a <b>Porta Final</b>, o fim de tudo.<br><br>
       <b>O que eu faço:</b> os mortos deixam <b>triângulos</b> ${triH('tri_vermelho')}${triH('tri_verde')}${triH('tri_amarelo')}. Com bastante deles eu forjo as <b>peças Primordiais da 4ª classe</b>, uma por semana, feitas só para a sua classe.`,
       [{ label: '← Voltar', fn: () => { falar(npc); return true; } }]);
   }

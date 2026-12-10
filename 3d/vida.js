@@ -152,6 +152,15 @@ const Vida = (() => {
     carapaca_primordial: ['Carapaça Primordial', '🪨', 'armadura', 0, { def: 150, hp: 2000, pow: 44, crit: 0.06 }, 5, 'primordial'],
     anel_primordial: ['Anel do Ninho Primordial', '💍', 'anel', 0, { pow: 62, hp: 680, crit: 0.09, def: 34 }, 5, 'primordial'],
     coracao_verme: ['Coração do Verme Colossal', '❤️‍🔥', 'colar', 0, { pow: 58, crit: 0.15, hp: 850, sp: 360, spd: 0.06 }, 5, 'primordial'],
+    // 💀 SEPULCRAL (10/12, pedido do Rone: "há 1 mês não vem equipamento melhor"): a faixa acima do Primordial, para qualquer classe, Nv 125.
+    // Cai dos Guardiões do Ossuário do 5º ao 9º andar das Catacumbas (mais fundo, mais chance) e do Rei das Catacumbas no 10º.
+    foice_sepulcral: ['Foice Sepulcral do Rei', '⚔️', 'arma', 0, { pow: 215, crit: 0.18, spd: 0.07, hp: 550 }, 5, 'sepulcro'],
+    coroa_sepulcral: ['Coroa Sepulcral do Rei', '👑', 'capacete', 0, { def: 86, hp: 1200, pow: 60, crit: 0.08 }, 5, 'sepulcro'],
+    couraca_sepulcral: ['Couraça Sepulcral do Trono', '🛡️', 'armadura', 0, { def: 175, hp: 2400, pow: 50, crit: 0.06 }, 5, 'sepulcro'],
+    manoplas_sepulcrais: ['Manoplas Sepulcrais do Carrasco', '🧤', 'luvas', 0, { pow: 72, crit: 0.09, def: 36, hp: 520 }, 5, 'sepulcro'],
+    grevas_sepulcrais: ['Grevas Sepulcrais', '👢', 'botas', 0, { spd: 0.15, def: 54, hp: 720, crit: 0.05 }, 5, 'sepulcro'],
+    anel_sepulcral: ['Anel Sepulcral do Rei sem Nome', '💍', 'anel', 0, { pow: 72, hp: 800, crit: 0.1, def: 40 }, 5, 'sepulcro'],
+    relicario_sepulcral: ['Relicário Sepulcral', '📿', 'colar', 0, { pow: 68, crit: 0.16, hp: 1000, sp: 420, spd: 0.06 }, 5, 'sepulcro'],
     // Vale dos Mortos (Nv 55–72): o conjunto da névoa e o cajado do Primeiro Guardião (lendários)
     capuz_vale: ['Capuz do Vale dos Mortos', '🧕', 'capacete', 0, { def: 22, hp: 240 }, 3, 'vale'],
     manto_vale: ['Manto da Névoa', '🌫️', 'armadura', 0, { def: 46, hp: 460 }, 3, 'vale'],
@@ -185,6 +194,7 @@ const Vida = (() => {
     // uma peça por amigo do Rone (desafios.js); bônus em níveis: 2, 4 e as 8 peças (o completo é muito mais forte)
     amigos: { name: 'Conjunto da Irmandade Eterna', pecas: 8, tiers: [[2, { pow: 15, def: 15, hp: 250 }], [4, { pow: 40, def: 35, hp: 600, crit: 0.05 }], [8, { pow: 120, def: 90, hp: 1800, crit: 0.15, spd: 0.15, sp: 300 }]] },
     soberano: { name: 'Conjunto do Soberano', bonus: { pow: 60, def: 50, hp: 800, crit: 0.12, spd: 0.1 } },
+    sepulcro: { name: 'Conjunto Sepulcral do Rei', pecas: 7, tiers: [[3, { pow: 60, def: 50, hp: 800, crit: 0.05 }], [5, { pow: 120, def: 100, hp: 1800, crit: 0.1, spd: 0.06 }], [7, { pow: 190, def: 150, hp: 2900, crit: 0.17, spd: 0.13, sp: 350 }]] },
     primordial: { name: 'Conjunto Primordial', pecas: 5, tiers: [[3, { pow: 55, def: 45, hp: 750, crit: 0.05 }], [5, { pow: 150, def: 120, hp: 2400, crit: 0.16, spd: 0.12, sp: 300 }]] },
   };
   for (const [id, [name, ic, slot, price, mods, rar, set]] of Object.entries(GEAR)) ITEMS[id] = { name, ic, kind: 'equip', slot, mods, rar, set, price: price || 0, sell: Math.round((price || [60, 220, 700, 2000, 15000, 60000][rar]) / 2) };
@@ -956,7 +966,7 @@ const Vida = (() => {
   const setTxt = st => SETS[st].tiers ? SETS[st].tiers.map(([q, b]) => `${q === SETS[st].pecas ? 'completo' : q} peças: ${modTxt(b)}`).join(' · ') : `4 peças: ${modTxt(SETS[st].bonus)}`;
   // 🎚️ nível dos equipamentos (ideia do Ludi): renascido no nível 7 com o conjunto do Soberano matava bicho nível 30.
   // Cada peça tem um nível mínimo; abaixo dele não dá para vestir, e a que já está vestida fica "adormecida" (sem bônus).
-  const NV_SET = { couro: 1, areias: 10, sentinela: 16, cisma: 20, valdora: 28, floresta: 40, vale: 55, campeao: 60, cidade: 70, memorias: 86, amigos: 90, soberano: 90, primordial: 100 };
+  const NV_SET = { couro: 1, areias: 10, sentinela: 16, cisma: 20, valdora: 28, floresta: 40, vale: 55, campeao: 60, cidade: 70, memorias: 86, amigos: 90, soberano: 90, primordial: 100, sepulcro: 125 };
   const NV_RAR = [1, 10, 25, 45, 70, 95], NVC = {};
   function nivelItem(id) {
     if (id in NVC) return NVC[id];
