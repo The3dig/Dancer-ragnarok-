@@ -682,6 +682,10 @@ const Catacumba = (() => {
   }
   // ---------------------------------------------------------------- entrar, descer, subir e sair
   let atual = -1, armado = false, avisoT = 0, dentro = false; const FOG0 = [scene.fog.near, scene.fog.far];
+  // onde fica a escada, em palavras (o jogador do 4º andar não achava a escada: agora o aviso diz o lado)
+  function lado(c) { const v = c.j <= 3 ? 'norte' : c.j >= 7 ? 'sul' : '', h = c.i <= 3 ? 'oeste' : c.i >= 7 ? 'leste' : '';
+    const canto = { norteleste: 'nordeste', norteoeste: 'noroeste', sulleste: 'sudeste', suloeste: 'sudoeste' }[v + h];
+    return canto ? 'no canto ' + canto : v ? 'ao ' + v : h ? 'a ' + h : 'no meio do andar'; }
   function irPara(k, onde) {
     if (atual !== k) { if (atual >= 0 && G[atual]) G[atual].g.visible = false; limparMobs(); for (const kk in G) if (+kk !== k) desmontar(+kk); }
     const A = ANDARES[k], L = LAB[k], o = montar(k); o.g.visible = true; atual = k; luzesCriar(); luzT = 0;
@@ -695,7 +699,7 @@ const Catacumba = (() => {
     if (online()) { Net.send({ t: 'dgver', pref: pref(k) }); setTimeout(povoar, 1500); } else povoar();
     P.cataFundo = Math.max(P.cataFundo || 0, k + 1);
     abertura(k);
-    log(`💀 <b>${k + 1}º andar das Catacumbas</b> (${NOME_ANDAR[k]}): monstros do <b>nível ${LV[k]}</b>, força <b>${MULT(k)}×</b>. ${k < N - 1 ? 'A escada para baixo fica no ponto mais longe da entrada, guardada pelo <b>Guardião do Ossuário</b>.' : 'No salão do trono espera o <b>Rei das Catacumbas</b>. Atrás dele, a <b>Porta Final</b>.'}`, 'gold');
+    log(`💀 <b>${k + 1}º andar das Catacumbas</b> (${NOME_ANDAR[k]}): monstros do <b>nível ${LV[k]}</b>, força <b>${MULT(k)}×</b>. ${k < N - 1 ? 'A escada para baixo fica no ponto mais longe da entrada (<b>' + lado(LAB[k].F) + '</b>, o ponto verde no minimapa), guardada pelo <b>Guardião do Ossuário</b>.' : 'No salão do trono espera o <b>Rei das Catacumbas</b>. Atrás dele, a <b>Porta Final</b>.'}`, 'gold');
   }
   function entrar() {
     if (P.lv < LV[0]) { log(`💀 As Catacumbas são para o <b>nível ${LV[0]}</b> em diante. Lá embaixo os mortos não perdoam.`, 'bad'); Audio8.sfx('miss'); return; }
@@ -759,7 +763,11 @@ const Catacumba = (() => {
       g.fillStyle = '#e8d8a0'; g.fillRect((E.i * CEL + 5) * s, ((E.j + 1) * CEL - 4) * s, 6 * s, 3 * s); }
     mg.drawImage(mmCv, 0, 0, W, H2);
     const A = ANDARES[k], sx = W / (GN * CEL), sz = H2 / (GN * CEL), X = x => (x - x0(A)) * sx, Z = z => (z - z0(A)) * sz, L = LAB[k], dn = centro(A, L.F.i, L.F.j);
-    mg.fillStyle = k < N - 1 ? '#7dff8a' : '#ffd040'; mg.beginPath(); mg.arc(X(dn.x), Z(dn.z), 5, 0, 7); mg.fill();
+    // escada: ponto maior que pisca, com anel e seta, para não passar despercebida
+    const pul = 0.5 + 0.5 * Math.sin(time * 4), cor = k < N - 1 ? '#7dff8a' : '#ffd040';
+    mg.fillStyle = cor; mg.beginPath(); mg.arc(X(dn.x), Z(dn.z), 6, 0, 7); mg.fill();
+    mg.strokeStyle = cor; mg.lineWidth = 2; mg.globalAlpha = 1 - pul * 0.7; mg.beginPath(); mg.arc(X(dn.x), Z(dn.z), 8 + pul * 6, 0, 7); mg.stroke(); mg.globalAlpha = 1;
+    if (k < N - 1) { mg.fillStyle = '#0a0806'; mg.font = 'bold 10px sans-serif'; mg.textAlign = 'center'; mg.fillText('▼', X(dn.x), Z(dn.z) + 3.5); mg.textAlign = 'left'; }
     for (const m of mobs) if (m.cata && !m.dead) { mg.fillStyle = m.d.mini ? '#ff3030' : '#ff8a8a'; const r = m.d.mini ? 4 : 2; mg.fillRect(X(m.x) - r / 2, Z(m.z) - r / 2, r, r); }
     mg.fillStyle = '#fff'; mg.beginPath(); mg.arc(X(P.x), Z(P.z), 3.5, 0, 7); mg.fill();
     mg.fillStyle = '#e8d8a0'; mg.font = 'bold 11px sans-serif'; mg.textAlign = 'center'; mg.fillText(`💀 ${k + 1}º andar`, W / 2, H2 - 8); mg.textAlign = 'left';
