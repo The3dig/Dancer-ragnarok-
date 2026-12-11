@@ -208,7 +208,7 @@ const Vida = (() => {
     primordial: { name: 'Conjunto Primordial', pecas: 5, tiers: [[3, { pow: 55, def: 45, hp: 750, crit: 0.05 }], [5, { pow: 150, def: 120, hp: 2400, crit: 0.16, spd: 0.12, sp: 300 }]] },
   };
   for (const [id, [name, ic, slot, price, mods, rar, set]] of Object.entries(GEAR)) ITEMS[id] = { name, ic, kind: 'equip', slot, mods, rar, set, price: price || 0, sell: Math.round((price || [60, 220, 700, 2000, 15000, 60000][rar]) / 2) };
-  // 🌀 as peças das Fendas mais fundas pedem o nível da fenda (enquanto o jogo para no 200, ficam no 200)
+  // 🌀 as peças das Fendas mais fundas pedem o nível da fenda (se o nível máximo do jogo for menor, pedem o máximo)
   { const LM = typeof LV_MAX !== 'undefined' ? LV_MAX : 200; for (const id of ['elmo_gigante_cinzas', 'couraca_brasas', 'manoplas_cinzas_vivas']) ITEMS[id].lvReq = Math.min(200, LM); ITEMS.lamina_rei_vazio.lvReq = Math.min(300, LM); }
   const SLOTS = { arma: 'Arma', capacete: 'Capacete', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel1: 'Anel', anel2: 'Anel', colar: 'Colar' };
   const MODN = { pow: 'Dano', def: 'Defesa', hp: 'HP', sp: 'SP', crit: 'Crítico', spd: 'Velocidade' };

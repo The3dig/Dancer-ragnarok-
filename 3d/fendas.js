@@ -31,11 +31,16 @@ const Fendas = (() => {
   if (typeof MASMORRAS === 'undefined' || typeof ZONAS_EXTRA === 'undefined') return null;
   const LIM = typeof Catacumba !== 'undefined' && Catacumba && Catacumba.LIM ? Catacumba.LIM : { x: 2080, z: 1700 };
   const lvMax = () => typeof LV_MAX !== 'undefined' ? LV_MAX : 200;
-  const nivelMin = C => Math.min(C.lv, lvMax());                     // a de 300 abre no nível máximo do jogo enquanto ele for menor
+  const nivelMin = C => Math.min(C.lv, lvMax());                     // se o nível máximo do jogo for menor que o da fenda, ela abre no máximo
   const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967296; };
   const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
   const num = n => Math.round(n).toLocaleString('pt-BR');
-  const xpDe = L => typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : 60000;
+  // 📈 XP das Fendas (11/12, nível máximo 300): a corrida inteira vale C.xpCorrida níveis de quem joga, contados no nível dele
+  // (entre o nível da fenda e o C.topo). Assim ninguém pula 30 níveis numa corrida e a Cidade das Cinzas leva do 200 ao 300
+  // em ~25 corridas, sem o desconto de nível. Quem passou do topo ganha pelo topo e com o desconto de sempre.
+  const pesoCorrida = C => C.fases.reduce((t, f) => t + (f.o || 0) + (f.t ? 6 : 0) + (f.c ? 25 : 0), 0) + C.escudos.length * 4 * 0.5;
+  const nivelXp = C => Math.max(nivelMin(C), Math.min(typeof P !== 'undefined' && P.lv || 1, C.topo, lvMax() - 1));
+  const xpPorPeso = C => (typeof xpNeed === 'function' ? xpNeed(nivelXp(C)) : 1e7) * C.xpCorrida / pesoCorrida(C);
   const online = () => typeof Net !== 'undefined' && !!Net && !!Net.connected;
 
   // ---------------- os monstros das fendas (o nível, a vida e o ataque de verdade vêm em escalar)
@@ -58,19 +63,19 @@ const Fendas = (() => {
 
   // ---------------- as três fendas
   const FENDAS = [
-    { zona: 'fsinos', x: 1800, nome: 'Campanário do Vazio', curto: 'Campanário', icone: '🔔', lv: 140, mob: 145, vida: 5.5e6, dano: 13000, def: 420, cor: 0x9a7aff, css: '#b89aff', musica: 'silencio',
+    { zona: 'fsinos', x: 1800, nome: 'Campanário do Vazio', curto: 'Campanário', icone: '🔔', lv: 140, topo: 199, xpCorrida: 6, mob: 145, vida: 5.5e6, dano: 13000, def: 420, cor: 0x9a7aff, css: '#b89aff', musica: 'silencio',
       portal: { x: -46, z: 94 }, tipos: ['fd_sentinela', 'fd_eco_sino', 'fd_sineiro'], chefe: 'fd_guardiao_sino', chefeVida: 20, ajudante: 'fd_eco_sino',
       fases: [{ o: 8 }, { o: 10 }, { o: 12 }, { c: 1 }], escudos: [0.6, 0.3], mec: 'sinos', bau: { frag: 3, dourado: 1, zeny: 60000, pecas: [['anel_setimo_sino', 0.06], ['badalo_silencio', 0.06], ['grevas_sentinela_vazio', 0.06]] },
       troca: { custo: 30, pecas: ['anel_setimo_sino', 'badalo_silencio', 'grevas_sentinela_vazio'] },
       livro: 'Os sinos de Auren tocaram sozinhos no dia em que o céu rachou. O sétimo nunca parou de tocar: quem ouve a badalada fora do silêncio cai.',
       dicaChefe: 'Quando o <b>Sétimo Sino</b> for tocar, corra para um dos <b>círculos de silêncio</b> (claros no chão). Fora deles, a badalada tira mais da metade da vida. Aos 60% e aos 30% ele chama os Ecos: enquanto um Eco estiver vivo, ele fica <b>imune</b>.' },
-    { zona: 'fcinzas', x: 1900, nome: 'Cidade das Cinzas', curto: 'Cidade das Cinzas', icone: '🔥', lv: 200, mob: 205, vida: 9e6, dano: 20000, def: 550, cor: 0xff7a3a, css: '#ff9a5a', musica: 'origem',
+    { zona: 'fcinzas', x: 1900, nome: 'Cidade das Cinzas', curto: 'Cidade das Cinzas', icone: '🔥', lv: 200, topo: 299, xpCorrida: 4, mob: 205, vida: 9e6, dano: 20000, def: 550, cor: 0xff7a3a, css: '#ff9a5a', musica: 'origem',
       portal: { x: -46, z: -86 }, tipos: ['fd_brasa', 'fd_eco_cinza', 'fd_queimado'], chefe: 'fd_gigante', chefeVida: 17.8, ajudante: 'fd_brasa',
       fases: [{ o: 9 }, { o: 11 }, { o: 13 }, { c: 1 }], escudos: [0.66, 0.33], mec: 'cinzas', bau: { frag: 5, dourado: 2, zeny: 100000, pecas: [['elmo_gigante_cinzas', 0.06], ['couraca_brasas', 0.06], ['manoplas_cinzas_vivas', 0.06]] },
       troca: { custo: 45, pecas: ['elmo_gigante_cinzas', 'couraca_brasas', 'manoplas_cinzas_vivas'] },
       livro: 'A cidade que o Vazio queimou ainda arde. A cinza dela gruda na pele e sufoca: só os braseiros que ainda resistem limpam quem chega perto.',
       dicaChefe: 'A <b>cinza</b> gruda em você aos poucos (veja o contador no painel): fique perto de um <b>braseiro aceso</b> para limpar. Os braseiros acesos mudam a cada 25 s. O Gigante marca o chão debaixo de você antes de pisar: <b>saia do círculo</b>. Aos 66% e aos 33% ele chama as Brasas e fica imune até todas caírem.' },
-    { zona: 'ftrono', x: 2000, nome: 'Trono do Rei do Vazio', curto: 'Trono do Vazio', icone: '👑', lv: 300, mob: 305, vida: 14e6, dano: 30000, def: 700, cor: 0x7a3aff, css: '#a070ff', musica: 'reiVazio',
+    { zona: 'ftrono', x: 2000, nome: 'Trono do Rei do Vazio', curto: 'Trono do Vazio', icone: '👑', lv: 300, topo: 399, xpCorrida: 3, mob: 305, vida: 14e6, dano: 30000, def: 700, cor: 0x7a3aff, css: '#a070ff', musica: 'reiVazio',
       portal: { x: 46, z: -86 }, tipos: ['fd_sombra', 'fd_espinho', 'fd_sombra'], chefe: 'fd_rei', chefeVida: 13.6, tenente: 'fd_tenente', tenVida: 4.3, ajudante: 'fd_sombra',
       fases: [{ o: 9 }, { o: 11 }, { t: 1 }, { o: 13 }, { c: 1 }], escudos: [0.66, 0.33], mec: 'trono', bau: { frag: 8, dourado: 3, zeny: 160000, pecas: [['lamina_rei_vazio', 0.05], ['anel_setimo_sino', 0.02], ['badalo_silencio', 0.02], ['grevas_sentinela_vazio', 0.02], ['elmo_gigante_cinzas', 0.02], ['couraca_brasas', 0.02], ['manoplas_cinzas_vivas', 0.02]] },
       troca: { custo: 60, pecas: ['lamina_rei_vazio'] },
@@ -150,9 +155,12 @@ const Fendas = (() => {
     function escalar(m, papel, n = 1) {
       const T = TIPOS[m.type] || {}, ch = papel === 'c', tn = papel === 't', ad = papel === 'a', L = C.mob + (ch ? 5 : tn ? 3 : 0);
       const hp = Math.min(1.95e8, C.vida * (T.v || 1) * (ch ? C.chefeVida : tn ? (C.tenVida || 4) : ad ? 0.6 : 1) * fatorVida(n));
-      const xpN = xpDe(L) * 90 * (C.vida / 5.5e6);   // na mesma conta das Catacumbas (o 10º andar dá ~78× o XP de campo com 4,5 milhões de vida)
-      m.d = { ...m.d, lv: L, hp: Math.round(hp), atk: Math.round(C.dano * (T.d || 1) * (ch ? 1.5 : tn ? 1.3 : 1) * (n > 1 ? 1.35 : 1)), def: C.def, xp: Math.round(xpN * (ch ? 25 : tn ? 6 : ad ? 0.5 : 1) * (n > 1 ? 1.3 * n : 1)),
+      const peso = (ch ? 25 : tn ? 6 : ad ? 0.5 : 1) * (n > 1 ? 1.3 * n : 1);
+      m.d = { ...m.d, lv: L, hp: Math.round(hp), atk: Math.round(C.dano * (T.d || 1) * (ch ? 1.5 : tn ? 1.3 : 1) * (n > 1 ? 1.35 : 1)), def: C.def,
         zeny: [Math.round(C.mob * 40), Math.round(C.mob * 70)], aggro: ch || tn ? 40 : 30, respawn: 1e9, drops: dropsDe(papel) };
+      // XP e desconto lidos na hora da morte, pelo nível de quem está jogando (no grupo, cada um pelo seu)
+      Object.defineProperty(m.d, 'xp', { get: () => Math.max(1, Math.round(xpPorPeso(C) * peso)), enumerable: true, configurable: true });
+      Object.defineProperty(m.d, 'semPen', { get: () => (typeof P !== 'undefined' && P.lv || 1) <= C.topo, enumerable: true, configurable: true });
       if (ch || tn) { m.d.mini = true; if (T.esc) m.model.g.scale.multiplyScalar(T.esc); }
       m.hp = m.maxHp = m.d.hp; m.towerFloor = C.zona; m.noRespawn = true; m.masm = C.zona; m.fenda = C.zona; m.papel = papel;
       const sp = m.lab && m.lab.querySelector('span'); if (sp) sp.innerHTML = `${m.d.name} <small>Nv ${L}</small>`;
