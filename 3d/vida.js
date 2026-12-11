@@ -39,6 +39,7 @@ const Vida = (() => {
     // refino (caem só na Mina da Forja): minério para arma, anéis e colar; têmpera para capacete, armadura, luvas e botas
     minerio: ['Minério Rúnico', '🔶', 40, 0, 'mat'], tempera: ['Pedra de Têmpera', '🔷', 40, 0, 'mat'],
     selo_forja: ['Selo da Forja Eterna', '🔰', 2500, 0, 'mat'],
+    frag_fenda: ['Fragmento do Vazio', '🌀', 2500, 0, 'mat'],   // 🌀 Fendas do Vazio (fendas.js): o pregoeiro troca por peças do Conjunto do Vazio
     // Despertar ★ (só caem na Torre, no Abismo e do Kravenox): mesmo quem já tem o melhor equipamento sempre tem o que buscar
     frag_cisma: ['Fragmento do Cisma', '🔺', 300, 0, 'mat'], nucleo_abismo: ['Núcleo do Abismo', '🌑', 1500, 0, 'mat'], lagrima_soberano: ['Lágrima do Soberano', '🩸', 6000, 0, 'mat'],
     presa_verme: ['Presa do Abismo', '🦷', 2500, 0, 'mat'], quitina_colossal: ['Quitina Colossal', '🪨', 9000, 0, 'mat'],
@@ -161,6 +162,14 @@ const Vida = (() => {
     grevas_sepulcrais: ['Grevas Sepulcrais', '👢', 'botas', 0, { spd: 0.15, def: 54, hp: 720, crit: 0.05 }, 5, 'sepulcro'],
     anel_sepulcral: ['Anel Sepulcral do Rei sem Nome', '💍', 'anel', 0, { pow: 72, hp: 800, crit: 0.1, def: 40 }, 5, 'sepulcro'],
     relicario_sepulcral: ['Relicário Sepulcral', '📿', 'colar', 0, { pow: 68, crit: 0.16, hp: 1000, sp: 420, spd: 0.06 }, 5, 'sepulcro'],
+    // 🌀 Conjunto do Vazio (fendas.js, Rone 11/12): o passo depois do Sepulcral, do baú dos chefes das Fendas do Vazio (ou trocado por fragmentos)
+    anel_setimo_sino: ['Anel do Sétimo Sino', '💍', 'anel', 0, { pow: 84, hp: 950, crit: 0.11, def: 46 }, 5, 'vazio'],
+    badalo_silencio: ['Badalo do Silêncio', '📿', 'colar', 0, { pow: 78, crit: 0.18, hp: 1150, sp: 480, spd: 0.07 }, 5, 'vazio'],
+    grevas_sentinela_vazio: ['Grevas da Sentinela do Vazio', '👢', 'botas', 0, { spd: 0.17, def: 64, hp: 840, crit: 0.06 }, 5, 'vazio'],
+    elmo_gigante_cinzas: ['Elmo do Gigante das Cinzas', '⛑️', 'capacete', 0, { def: 118, hp: 1650, pow: 82, crit: 0.1 }, 5, 'vazio'],
+    couraca_brasas: ['Couraça das Brasas Eternas', '🛡️', 'armadura', 0, { def: 238, hp: 3300, pow: 70, crit: 0.08 }, 5, 'vazio'],
+    manoplas_cinzas_vivas: ['Manoplas das Cinzas Vivas', '🧤', 'luvas', 0, { pow: 98, crit: 0.12, def: 50, hp: 720 }, 5, 'vazio'],
+    lamina_rei_vazio: ['Lâmina do Rei do Vazio', '⚔️', 'arma', 0, { pow: 300, crit: 0.22, spd: 0.09, hp: 800 }, 5, 'vazio'],
     // Vale dos Mortos (Nv 55–72): o conjunto da névoa e o cajado do Primeiro Guardião (lendários)
     capuz_vale: ['Capuz do Vale dos Mortos', '🧕', 'capacete', 0, { def: 22, hp: 240 }, 3, 'vale'],
     manto_vale: ['Manto da Névoa', '🌫️', 'armadura', 0, { def: 46, hp: 460 }, 3, 'vale'],
@@ -195,9 +204,12 @@ const Vida = (() => {
     amigos: { name: 'Conjunto da Irmandade Eterna', pecas: 8, tiers: [[2, { pow: 15, def: 15, hp: 250 }], [4, { pow: 40, def: 35, hp: 600, crit: 0.05 }], [8, { pow: 120, def: 90, hp: 1800, crit: 0.15, spd: 0.15, sp: 300 }]] },
     soberano: { name: 'Conjunto do Soberano', bonus: { pow: 60, def: 50, hp: 800, crit: 0.12, spd: 0.1 } },
     sepulcro: { name: 'Conjunto Sepulcral do Rei', pecas: 7, tiers: [[3, { pow: 60, def: 50, hp: 800, crit: 0.05 }], [5, { pow: 120, def: 100, hp: 1800, crit: 0.1, spd: 0.06 }], [7, { pow: 190, def: 150, hp: 2900, crit: 0.17, spd: 0.13, sp: 350 }]] },
+    vazio: { name: 'Conjunto do Vazio', pecas: 7, tiers: [[3, { pow: 70, def: 60, hp: 950, crit: 0.06 }], [5, { pow: 145, def: 120, hp: 2200, crit: 0.11, spd: 0.07 }], [7, { pow: 240, def: 185, hp: 3600, crit: 0.19, spd: 0.14, sp: 420 }]] },
     primordial: { name: 'Conjunto Primordial', pecas: 5, tiers: [[3, { pow: 55, def: 45, hp: 750, crit: 0.05 }], [5, { pow: 150, def: 120, hp: 2400, crit: 0.16, spd: 0.12, sp: 300 }]] },
   };
   for (const [id, [name, ic, slot, price, mods, rar, set]] of Object.entries(GEAR)) ITEMS[id] = { name, ic, kind: 'equip', slot, mods, rar, set, price: price || 0, sell: Math.round((price || [60, 220, 700, 2000, 15000, 60000][rar]) / 2) };
+  // 🌀 as peças das Fendas mais fundas pedem o nível da fenda (enquanto o jogo para no 200, ficam no 200)
+  { const LM = typeof LV_MAX !== 'undefined' ? LV_MAX : 200; for (const id of ['elmo_gigante_cinzas', 'couraca_brasas', 'manoplas_cinzas_vivas']) ITEMS[id].lvReq = Math.min(200, LM); ITEMS.lamina_rei_vazio.lvReq = Math.min(300, LM); }
   const SLOTS = { arma: 'Arma', capacete: 'Capacete', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel1: 'Anel', anel2: 'Anel', colar: 'Colar' };
   const MODN = { pow: 'Dano', def: 'Defesa', hp: 'HP', sp: 'SP', crit: 'Crítico', spd: 'Velocidade' };
   const modTxt = m => Object.entries(m || {}).map(([k, v]) => `${MODN[k]} +${['crit', 'spd'].includes(k) ? Math.round(v * 100) + '%' : v}`).join(' · ');
@@ -838,7 +850,7 @@ const Vida = (() => {
   // ---------------------------------------------------------------- ⚗️ Oficina do Doran (pedido do Rone: materiais não serviam para nada)
   // Materiais de monstro viram PONTOS DE OFÍCIO (o dobro do que o Mercador paga) e os pontos viram coisas úteis.
   // Não entram os materiais de forja, de evolução nem os de chefe (esses têm uso próprio).
-  const NAO_OFICINA = new Set(['po_forja', 'minerio', 'tempera', 'selo_forja', 'frag_cisma', 'nucleo_abismo', 'lagrima_soberano', 'presa_verme', 'quitina_colossal', 'frag_carta', 'fragmento_dourado', 'cristal_tres', 'raiz_fonte', 'coracao_floresta', 'runa_ordem', 'lamina_carrasco', 'essencia']);
+  const NAO_OFICINA = new Set(['frag_fenda', 'po_forja', 'minerio', 'tempera', 'selo_forja', 'frag_cisma', 'nucleo_abismo', 'lagrima_soberano', 'presa_verme', 'quitina_colossal', 'frag_carta', 'fragmento_dourado', 'cristal_tres', 'raiz_fonte', 'coracao_floresta', 'runa_ordem', 'lamina_carrasco', 'essencia']);
   const LOJA_OF = [['po_forja', 10, 400], ['minerio', 1, 400], ['tempera', 1, 400], ['frag_carta', 1, 600], ['frag_cisma', 1, 900], ['red_m', 5, 1500], ['blue_m', 5, 3000], ['nucleo_abismo', 1, 4000], ['selo_forja', 1, 8000]];
   const matsOficina = () => Object.keys(P.inv).filter(id => P.inv[id] > 0 && ITEMS[id] && ITEMS[id].kind === 'mat' && !NAO_OFICINA.has(id) && (ITEMS[id].sell || 0) > 0 && Object.values(MOBDEF).some(d => (d.drops || []).some(([x]) => x === id)));
   function entregar(guarda) {
@@ -966,7 +978,7 @@ const Vida = (() => {
   const setTxt = st => SETS[st].tiers ? SETS[st].tiers.map(([q, b]) => `${q === SETS[st].pecas ? 'completo' : q} peças: ${modTxt(b)}`).join(' · ') : `4 peças: ${modTxt(SETS[st].bonus)}`;
   // 🎚️ nível dos equipamentos (ideia do Ludi): renascido no nível 7 com o conjunto do Soberano matava bicho nível 30.
   // Cada peça tem um nível mínimo; abaixo dele não dá para vestir, e a que já está vestida fica "adormecida" (sem bônus).
-  const NV_SET = { couro: 1, areias: 10, sentinela: 16, cisma: 20, valdora: 28, floresta: 40, vale: 55, campeao: 60, cidade: 70, memorias: 86, amigos: 90, soberano: 90, primordial: 100, sepulcro: 125 };
+  const NV_SET = { couro: 1, areias: 10, sentinela: 16, cisma: 20, valdora: 28, floresta: 40, vale: 55, campeao: 60, cidade: 70, memorias: 86, amigos: 90, soberano: 90, primordial: 100, sepulcro: 125, vazio: 140 };
   const NV_RAR = [1, 10, 25, 45, 70, 95], NVC = {};
   function nivelItem(id) {
     if (id in NVC) return NVC[id];

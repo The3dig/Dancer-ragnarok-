@@ -24,7 +24,7 @@ const PvP = (() => {
   const duelo = () => typeof Castelo !== 'undefined' && Castelo.pvpAtivo && Castelo.pvpAtivo();      // 🗡️ Duelo da Guilda (quinta às 20h, no castelo)
   const dentroMuralha = (x, z) => typeof CAPITAL !== 'undefined' && !inTower(z) && x > CAPITAL.x0 && x < CAPITAL.x1 && z > CAPITAL.z0 && z < CAPITAL.z1;   // 🏰 tudo dentro da muralha de Solmira é cidade (protegido)
   const facArena = (x, z) => typeof ArenaFac !== 'undefined' && ArenaFac && ArenaFac.batalhaEm(x, z);   /* ⚔️ Arena das Facções na hora da batalha: Luz x Escuridão livre */
-  const safe = (x, z) => { if (facArena(x, z)) return false; const zn = zoneOf(x, z); if (zn === 'castelo' && duelo()) return false; return dentroMuralha(x, z) || (ZONES[zn] && ZONES[zn].town) || ['sitio', 'casa', 'minas', 'cripta', 'eco', 'castelo'].includes(zn); };   // masmorras também são seguras
+  const safe = (x, z) => { if (facArena(x, z)) return false; const zn = zoneOf(x, z); if (zn === 'castelo' && duelo()) return false; return dentroMuralha(x, z) || (ZONES[zn] && ZONES[zn].town) || ['sitio', 'casa', 'minas', 'cripta', 'eco', 'castelo', 'fsinos', 'fcinzas', 'ftrono'].includes(zn); };   // masmorras também são seguras
   const guerra = (x, z) => facArena(x, z) || inTower(z) && (['torre', 'topo', 'abismo', 'abfundo', 'arena', 'forte'].includes(zoneOf(x, z)) || (zoneOf(x, z) === 'castelo' && duelo()));   // Torre, Abismo e Arena: PvP livre (nas masmorras, não)
   const state = () => F().red > now() ? 'r' : F().pink > now() ? 'p' : 'w';
   // cor do nome: vermelho forte no começo, clareando com o tempo; rosa no combate
