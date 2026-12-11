@@ -1683,8 +1683,8 @@ const stats = {
   flee: () => Math.min(0.6, 0.03 + P.agi * 0.011 + P.luk * 0.003 + pas('flee')),
   crit: () => Math.min(0.75, CLS().crit + P.luk * 0.004 + badd('crit') + gearB('crit')),
 };
-// nível máximo 200 (como o Ragnarok, cada nível pesa bem mais que o anterior)
-const LV_MAX = 200;
+// nível máximo 300 (era 200 até 11/12; o Rone subiu junto com as Fendas do Vazio). Como no Ragnarok, cada nível pesa bem mais que o anterior
+const LV_MAX = 300;
 const xpNeed = lv => Math.floor((40 + 25 * Math.pow(lv, 2.2)) * (1 + Math.max(0, lv - 30) / 15));   // do 30 em diante sobe mais devagar (no 79: ~4x)
 // pontos de atributo: poucos por nível, e cada ponto custa mais quanto mais alto o atributo
 // (do 1 ao 10 custa 1, do 11 ao 20 custa 2, do 21 ao 30 custa 3…), como no Ragnarok
@@ -1929,7 +1929,7 @@ function killMob(m, o = {}) {
   if (m.castelo && typeof Castelo !== 'undefined') Castelo.onKill(m);
   if (typeof Tarefas !== 'undefined' && (!o.ajuda || o.ajuda >= 0.25 || o.grupo)) { Tarefas.evento('mata'); if (m.d.boss || m.d.mini || m.d.alfa || m.d.field || m.towerGuard) Tarefas.evento('chefe'); }   // 📅 tarefas
   if (o.ajuda) {                                                       // ajudou a matar: XP pela parte do dano (e conta na missão se foi boa parte)
-    const dif = P.lv - m.d.lv, pen = o.grupo ? (dif > 8 ? 0.3 : dif > 5 ? 0.6 : 1) : 1;   // no grupo vale o mesmo desconto de nível de quem matou
+    const dif = P.lv - m.d.lv, pen = o.grupo && !m.d.semPen ? (dif > 8 ? 0.3 : dif > 5 ? 0.6 : 1) : 1;   // no grupo vale o mesmo desconto de nível de quem matou
     const xp = Math.max(1, Math.round(m.d.xp * o.ajuda * pen * (1 + gBon('xp')))); if (typeof Guilda !== 'undefined') Guilda.contribuir(xp);
     log(o.grupo ? `👥 O grupo derrotou <b>${m.d.name}</b>! +${xp} XP <small>(dividido entre ${o.n || 2}${o.w < 1 ? ', menos pela diferença de nível' : ''})</small>` : `🤝 <b>${m.d.name}</b> caiu com a sua ajuda! +${xp} XP`, 'xp'); gainXp(xp);
     if (o.ajuda >= 0.25 || o.grupo) { if (typeof Quests !== 'undefined') Quests.onKill(m); if (typeof Evo !== 'undefined') Evo.onKill(m); if (typeof Desafios !== 'undefined') Desafios.onKill(m); }
@@ -1944,7 +1944,7 @@ function killMob(m, o = {}) {
     const id2 = it.startsWith('carta_') && typeof Vida !== 'undefined' && Vida.tierCarta ? Vida.tierCarta(it) : it;      // carta: Simples, Forte, Invocada ou Suprema
     if (para && para.cata) para.add(id2); else if (para) Grupo.enviar(para, id2, 1, m.d.name); else drops.push(makeDrop(id2, 1, m.x + rand(-1, 1), m.z + rand(-1, 1)));
   }
-  const diff = P.lv - m.d.lv, mult = diff > 8 ? 0.3 : diff > 5 ? 0.6 : 1;
+  const diff = P.lv - m.d.lv, mult = m.d.semPen ? 1 : diff > 8 ? 0.3 : diff > 5 ? 0.6 : 1;   /* 🌀 Fendas do Vazio: o XP já vem pelo nível de quem joga, sem desconto */
   const nGrupo = typeof Grupo !== 'undefined' && !m.d.alfa ? Grupo.quantosPerto(m) : 1;
   if (!m.nid && !m.d.alfa && !m.boneco && typeof Grupo !== 'undefined' && Grupo.avisarMorte) Grupo.avisarMorte(m);   // monstro só do meu jogo: avisa o grupo do mesmo mapa               // em grupo: XP dividido igual entre quem está perto
   const xp = Math.round(m.d.xp * mult * (nGrupo > 1 ? Grupo.parteXp(m) : (o.parte ?? 1)) * (1 + gBon('xp')) * (typeof Eventos !== 'undefined' ? Eventos.mult('xp') : 1));
@@ -1989,6 +1989,7 @@ function makeDrop(id, n, x, z) {
 function gainXp(n) {
   if (typeof Renascer !== 'undefined' && n > 0) n = Math.max(1, Math.round(n * Renascer.xpMul()));   // 🔥 renascido: o XP vale 40%
   if (typeof Faccoes !== 'undefined' && n > 0) n = Math.round(n * Faccoes.bonus());   /* ⚖️ lado que venceu a última batalha: +10% */
+  if (P.lv < LV_MAX && P.xp >= xpNeed(P.lv)) P.xp = xpNeed(P.lv) - 1;   // XP que sobrou do tempo do máximo 200 (save da nuvem também passa aqui)
   P.xp += n;
   while (P.xp >= xpNeed(P.lv) && P.lv < LV_MAX) {
     P.xp -= xpNeed(P.lv); P.lv++;
@@ -4332,6 +4333,9 @@ function start(fromSave) {
     if (!CLASSES[P.cls] || !CLASSES[P.cls].hero) { P.cls = OLD_TO_HERO[P.cls] || 'kravenox'; P.gender = CLASSES[P.cls].gender; P.race = 'humano'; }
     if (inTower(P.z)) { if (zoneOf(P.x, P.z) === 'casa') { P.x = FARM.x - 11; P.z = FARM.z - 1; } else if (MASMORRAS[zoneOf(P.x, P.z)]) { const s = MASMORRAS[zoneOf(P.x, P.z)].saida; P.x = s.x; P.z = s.z; } else { P.x = CIT.x; P.z = CIT.z + 8; } }
     if (blocked(P.x, P.z)) { P.x = VIL.x; P.z = VIL.z + 10; }
+    // 11/12: o máximo subiu de 200 para 300. No 200 o XP continuava somando sem subir; o que passou de um nível fica
+    // com a barra quase cheia (sobe no próximo monstro), para ninguém pular dezenas de níveis de uma vez
+    if (P.lv < LV_MAX && P.xp >= xpNeed(P.lv)) P.xp = xpNeed(P.lv) - 1;
   } else {
     Object.assign(P, CREATE, { name: $('name-in').value.trim().replace(/\s+/g, ' ').slice(0, 16) });
     const r = CLASSES[P.cls].hero ? {} : RACES[P.race].bonus, c = CLASSES[P.cls].bonus;
