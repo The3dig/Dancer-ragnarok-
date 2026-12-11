@@ -10,7 +10,7 @@
 'use strict';
 const Mascotes = (() => {
   const FORA = ['kravenox', 'vermeColosso'];                                     // os chefes do mundo não viram mascote
-  const tipos = () => Object.keys(MOBDEF).filter(t => !t.startsWith('alfa_') && !FORA.includes(t));
+  const tipos = () => Object.keys(MOBDEF).filter(t => !t.startsWith('alfa_') && !t.startsWith('fd_') && !FORA.includes(t));
   const KEYS = ['pow', 'def', 'hp', 'sp', 'crit', 'spd'];
   const NOME = { pow: 'Dano', def: 'Defesa', hp: 'HP', sp: 'SP', crit: 'Crítico', spd: 'Velocidade' };
   const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };

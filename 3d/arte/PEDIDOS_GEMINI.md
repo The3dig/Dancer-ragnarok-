@@ -80,3 +80,24 @@ esperando virar .glb no TRELLIS.
 ## 08/12 · Estandartes da Arena de Solmira
 
 Recebido: folha com 4 estandartes (espadas, lua, sol, torre). Original em `arte/originais/estandartes_arena_gemini_0812.jpg`; recortes em `arte/arena/estandarte_*.webp`, usados em `arena.js`.
+
+## Pedidos de 11/12 · Fendas do Vazio (fendas.js)
+
+Os itens e as masmorras novas estão com ícone provisório (emoji e a arte da
+Cratera no painel das masmorras) até a folha chegar. Usar o prompt base do
+`PADRAO.md`.
+
+1. Folha F (8 ícones, 4x2), Conjunto do Vazio: 1) anel de bronze com um
+   sininho rachado e brilho roxo (`anel_setimo_sino`), 2) colar com um badalo
+   de sino escuro e fios de névoa roxa (`badalo_silencio`), 3) botas de placas
+   de pedra escura com rachaduras roxas (`grevas_sentinela_vazio`), 4) elmo
+   enorme de pedra queimada com brasas nas frestas (`elmo_gigante_cinzas`),
+   5) couraça negra com brasas laranja vivas entre as placas
+   (`couraca_brasas`), 6) manoplas cobertas de cinza com fendas de fogo
+   (`manoplas_cinzas_vivas`), 7) espada longa negra com uma coroa de espinhos
+   no punho e lâmina com rachaduras roxas (`lamina_rei_vazio`), 8) cristal
+   roxo em espiral, como um pedaço de céu rachado (`frag_fenda`)
+2. Ícones e faixas das 3 fendas (como os `dg_*` e `bn_*` de 05/12), uma por
+   imagem: Campanário do Vazio (sinos de bronze rachados no escuro roxo),
+   Cidade das Cinzas (cidade queimada com braseiros), Trono do Rei do Vazio
+   (trono negro com espinhos e coroa roxa)

@@ -563,6 +563,7 @@ const CASA_SALAS = Array.from({ length: 8 }, (_, k) => ({ i: 'casa' + (k + 1), c
 const MINA = { i: 'mina', mina: true, zona: 'minas', x: 720, z: TZ, y: 0, r: 24 };           // Mina da Forja (minas.js): caverna dos materiais de refino, fora do mapa
 const CRIPTA = { i: 'cripta', mina: true, zona: 'cripta', x: 800, z: TZ, y: 0, r: 24 };       // Cripta das Cartas (cartas.js): fragmentos e Cartas Arcanas, fora do mapa
 const MASMORRAS = {};
+const ZONAS_EXTRA = [];   // 🌀 salas fora do mapa registradas por outros arquivos (fendas.js: as Fendas do Vazio)
 // Templo do Eco Selado (templo.js): 6 salas retangulares em fila, fora do mapa (uma de cada vez é desenhada)
 const FORTE = { i: 'forte', mina: true, zona: 'forte', x: 1400, z: TZ, y: 0, r: 26 };          // 🏰 Fortaleza das Bandeiras (guerra.js)
 const ARENA = { i: 'arena', mina: true, zona: 'arena', x: 1300, z: TZ, y: 0, r: 22 };
@@ -579,6 +580,7 @@ function floorAt(x, z) {
   if (Math.hypot(x - ARENA.x, z - ARENA.z) < ARENA.r + 6) return ARENA;
   if (Math.hypot(x - FORTE.x, z - FORTE.z) < FORTE.r + 6) return FORTE;
   if (Math.hypot(x - CASTELO.x, z - CASTELO.z) < CASTELO.r + 6) return CASTELO;
+  for (const F of ZONAS_EXTRA) if (Math.hypot(x - F.x, z - F.z) < F.r + 6) return F;
   if (z > 1500 && typeof Catacumba !== 'undefined') return Catacumba.andarEm(x, z);   // 💀 Catacumbas do Ossário (catacumbas.js)
   return null;
 }
