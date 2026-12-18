@@ -4,11 +4,23 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 10/12 · 332**
-- `sw.js`: dancarina-v483 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v472
-- Último aviso em `3d/avisos.js`: **n342**
+- Tela de entrada: **versão 11/12 · 338**
+- `sw.js`: dancarina-v488 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v478
+- Último aviso em `3d/avisos.js`: **n347**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em outras conversas (até 11/12), juntado aqui em 18/12
+
+- **Fendas do Vazio**: 3 masmorras novas no Limiar (`3d/fendas.js`).
+- **Nível máximo 300**; XP das Fendas pelo nível de quem joga.
+- **Bots** no grupo e no PvP.
+- AUTO: botão "Atacar chefes" e chefes do mundo na lista.
+- Catacumbas: escada para baixo mais fácil de achar; Conjunto Sepulcral do Rei
+  (7 peças, Nv 125).
+
+Atenção: mais de uma conversa mexe no mesmo ramo. Antes de começar, fazer
+`git fetch` e juntar (`git merge`), e conferir aqui o que mudou.
 
 ## Feito recentemente (07 a 10/12)
 
