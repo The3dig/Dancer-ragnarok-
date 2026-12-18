@@ -18,7 +18,11 @@ const Central = (() => {
     { id: 'arena', nome: 'Arena de Duelos', sub: 'duelos com ranking · não é a das Facções', lv: 'Todos os níveis', lugar: 'Duelos com ranking', x: 46, z: 34, cor: 0xffa040, css: '#ffb050', abrir: () => falar('arena') },
     /* ⛏️ a masmorra do ferreiro Doran também abre daqui (Rone 07/12) */
     { id: 'mina', nome: 'Mina da Forja', sub: 'minério, têmpera e Selo da Forja', lv: '5 por semana', lugar: 'Materiais do refino', x: 46, z: 94, cor: 0xff9a40, css: '#ffb060', abrir: () => falar('mina') },
-  ];
+    /* 🌀 Fendas do Vazio (fendas.js, Rone 11/12): as três masmorras do fim do jogo, nas vagas que estavam livres */
+    { id: 'fsinos', nome: 'Campanário do Vazio', sub: 'Guardião do Sétimo Sino · Nv 140+', lv: 'Nv 140+', lugar: 'Fenda do Vazio · Conjunto do Vazio', x: -46, z: 94, cor: 0x9a7aff, css: '#b89aff', abrir: () => falar('fsinos') },
+    { id: 'fcinzas', nome: 'Cidade das Cinzas', sub: 'Gigante do Vazio · Nv 200+', lv: 'Nv 200+', lugar: 'Fenda do Vazio · Conjunto do Vazio', x: -46, z: -86, cor: 0xff7a3a, css: '#ff9a5a', abrir: () => falar('fcinzas') },
+    { id: 'ftrono', nome: 'Trono do Rei do Vazio', sub: 'O Rei do Vazio · Nv 300', lv: 'Nv 300', lugar: 'Fenda do Vazio · Lâmina do Rei', x: 46, z: -86, cor: 0x7a3aff, css: '#a070ff', abrir: () => falar('ftrono') },
+  ].filter(d => !d.id.startsWith('f') || (typeof Fendas !== 'undefined' && Fendas && MASMORRAS[d.id]));
   for (const d of DG) d.ry = d.x < 0 ? Math.PI / 2 : -Math.PI / 2;   /* frente (+z local) virada para o caminho do meio */
   const W = 3.4;   /* meia largura do vão do portal */
   /* escadinha (Rone 06/12: "queria tipo uma escadaria pequena", sem o herói entrar na pedra): medidas no espaço do portal */
@@ -91,6 +95,26 @@ const Central = (() => {
         for (const k of [-1, 1]) { const pt = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.7, 6), ferro); pt.rotation.z = -k * Math.PI / 2; pt.position.set(k * 1.6, 2, 0); p.add(pt); } }
       const cr = new THREE.Mesh(new THREE.OctahedronGeometry(0.9, 0), new THREE.MeshPhongMaterial({ color: 0xffa040, emissive: 0x803000, flatShading: true, shininess: 80 })); cr.scale.y = 1.4; cr.position.set(0, 0.3, 0.6); gg.add(cr);
       return t => { cr.rotation.y = t * 0.9; gg.rotation.y = Math.sin(t * 0.6) * 0.2; };
+    }
+    if (d.id === 'fsinos') {   /* 🔔 um sino de bronze balançando dentro de um anel do Vazio */
+      const bronze = new THREE.MeshPhongMaterial({ color: 0xb08a40, specular: 0xffe0a0, shininess: 80, emissive: 0x201406 });
+      const piv = new THREE.Group(); piv.position.set(0, 16.4, 0.3); g.add(piv);
+      const sino = new THREE.Mesh(new THREE.LatheGeometry([[0, 1.25], [0.25, 1.22], [0.42, 1.0], [0.48, 0.6], [0.6, 0.2], [0.78, 0.02], [0.8, 0]].map(([r, y]) => new THREE.Vector2(r, y)), 24), bronze); sino.scale.setScalar(1.7); sino.position.y = -2.4; piv.add(sino);
+      const aro = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.08, 6, 40), brilho); aro.position.set(0, 14.8, 0.3); g.add(aro);
+      return t => { piv.rotation.z = Math.sin(t * 1.6) * 0.3; aro.rotation.y = t * 0.5; };
+    }
+    if (d.id === 'fcinzas') {   /* 🔥 uma torre queimada com brasas subindo */
+      const carv = new THREE.MeshLambertMaterial({ color: 0x3a302c, emissive: 0x1a0804 }), gg = new THREE.Group(); gg.position.set(0, 13.4, 0.3); g.add(gg);
+      for (const [x, h] of [[-0.9, 2.6], [0, 3.4], [0.9, 2.2]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.8, h, 0.8), carv); b.position.set(x, h / 2, 0); gg.add(b); }
+      const fs = [0, 1, 2].map(k => { const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoTex, color: k ? 0xffa040 : d.cor, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.scale.set(1.6, 2.2, 1); f.position.set((k - 1) * 0.9, 3.2, 0.5); gg.add(f); return f; });
+      return t => { fs.forEach((f, k) => { f.position.y = 3.2 + Math.sin(t * 3 + k * 2) * 0.35; f.material.opacity = 0.7 + Math.sin(t * 9 + k) * 0.25; }); };
+    }
+    if (d.id === 'ftrono') {   /* 👑 uma coroa negra de espinhos flutuando sobre uma chama roxa */
+      const obs = new THREE.MeshPhongMaterial({ color: 0x1a1622, specular: 0xb090ff, shininess: 70 }), gg = new THREE.Group(); gg.position.set(0, 15, 0.3); g.add(gg);
+      const anel = new THREE.Mesh(new THREE.TorusGeometry(1.4, 0.22, 8, 28), obs); anel.rotation.x = Math.PI / 2; gg.add(anel);
+      for (let k = 0; k < 7; k++) { const a = k / 7 * Math.PI * 2, c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.3 + (k % 2) * 0.6, 5), obs); c.position.set(Math.sin(a) * 1.4, 0.7 + (k % 2) * 0.3, Math.cos(a) * 1.4); gg.add(c); }
+      const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoTex, color: d.cor, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.scale.set(2.6, 3, 1); f.position.y = -0.4; gg.add(f);
+      return t => { gg.rotation.y = t * 0.6; gg.position.y = 15 + Math.sin(t * 1.2) * 0.3; f.material.opacity = 0.6 + Math.sin(t * 4) * 0.25; };
     }
     /* cripta: cinco cartas grandes girando em volta de uma chama roxa */
     const cv = document.createElement('canvas'); cv.width = 128; cv.height = 180; const x = cv.getContext('2d');
@@ -216,6 +240,19 @@ const Central = (() => {
         { label: Minas.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Minas.corridaDoGrupo().nome} já começou)` : '👥 Entrar em grupo (2 a 6: mais difícil, saque maior)', fn: () => { Minas.entrar('grupo'); } },
         { label: '🏆 Ranking da Mina', fn: () => { Ranking.mostrar('minas', () => falar('mina')); return true; } }] },
   };
+  /* 🌀 pregoeiros das Fendas do Vazio */
+  if (typeof Fendas !== 'undefined' && Fendas) for (const F of Fendas.FENDAS) { const D = MASMORRAS[F.zona]; if (!D) continue; const nomes = { fsinos: 'Sineira Odália', fcinzas: 'Cinzeiro Brás', ftrono: 'Arauto Severino' };
+    PREG[F.zona] = { nome: nomes[F.zona], fala: eu => {
+      const Lmin = D.nivelMin(), c = D.corridaDoGrupo();
+      return `🎩 <b>Cuidado, ${eu}!</b> Esta é uma <b>Fenda do Vazio</b>: o <b>${F.nome}</b>. <i>${F.livro}</i><br><br>` +
+        `Três ondas${F.fases.some(f => f.t) ? ', um tenente' : ''} e o chefe em <b>15 minutos</b>. O chefe guarda um <b>baú só seu</b> com <b>🌀 Fragmentos do Vazio</b> e, às vezes, uma peça do <b>Conjunto do Vazio</b>. Com ${F.troca.custo} fragmentos eu troco por uma peça.<br><br>` +
+        `Nível: <b>${Lmin} ou mais</b>${Lmin < F.lv ? ` <small>(feita para o ${F.lv}: por enquanto o nível máximo do jogo é ${Lmin})</small>` : ''}. Você ainda pode entrar <b>${D.restam()} de ${D.limite} vezes</b> esta semana. ${semanaTxt}` +
+        (c ? `<br><br>👥 <b>${String(c.nome || '').replace(/[<>&]/g, '')}</b> já está lá dentro: quem entrar agora enfrenta os mesmos monstros.` : '') +
+        `<br><small>Se cair ou sair no meio, volte pelo portal: a corrida continua sem gastar outra entrada.</small>`; },
+      ops: eu => [{ label: `${F.icone} Entrar sozinho · restam ${D.restam()} de ${D.limite}`, fn: () => { D.entrar(); } },
+        { label: D.corridaDoGrupo() ? `👥 Entrar com quem já está lá dentro (${String(D.corridaDoGrupo().nome || '').replace(/[<>&]/g, '')})` : '👥 Entrar em grupo (2 a 6: monstros mais fortes, mais XP)', fn: () => { D.entrar('grupo'); } },
+        { label: `🌀 Trocar fragmentos (você tem ${(P.inv && P.inv.frag_fenda) || 0})`, fn: () => { Fendas.trocar(F.zona, () => falar(F.zona)); return true; } },
+        { label: '❓ Como vencer o chefe', fn: () => { dialog(`${F.icone} ${F.nome}`, F.dicaChefe, [{ label: 'Voltar', fn: () => { falar(F.zona); return true; } }]); return true; } }] }; }
   function falar(id) { const p = PREG[id], eu = (P && P.name) || 'viajante'; if (typeof Audio8 !== 'undefined') Audio8.sfx('pick'); dialog(`💬 ${p.nome}`, p.fala(eu), [...p.ops(eu), { label: 'Até mais' }]); }
   const pregs = [];
   function pregoeiros(pai) {

@@ -5,8 +5,16 @@
 //  nível deles, conversam no chat e aparecem nos recordes.
 //  Tudo é calculado pelo relógio, então todo mundo vê os mesmos bots, sem
 //  custo no servidor. Não tem botão de desligar: o Claude tira antes do lançamento.
-//  Eles não entram em Net.peers(): grupo, troca, partilha e chefes não os veem,
-//  e o golpe deles é só visual (não tira vida nem rouba monstro de ninguém).
+//  Eles não entram em Net.peers(): troca, partilha e chefes não os veem.
+//  Caçando sozinhos, o golpe deles é só visual (não tira vida nem rouba monstro de ninguém).
+//  👥 Grupo com bots (pedido do Ludi, como no Ragnarok Eternal Love): no painel do
+//    grupo dá para chamar bots de nível parecido (até 10 de diferença). Eles seguem
+//    você, batem de verdade nos monstros perto e contam no grupo (XP dividido com
+//    +10% por companheiro; os itens ficam com você). Na Torre, masmorras, Catacumbas
+//    e no Sítio/casa eles esperam do lado de fora. Só você vê o seu bot junto de você.
+//  🗡️ PvP com bots (Rone 10/12), nas regras do pvp.js: bot branco só com o modo PvP
+//    ligado; quem apanha revida e fica rosa; matar bot branco deixa você PK; metade
+//    dos bots caça PK por perto. Bot derrotado some por 90 s.
 // =====================================================================
 'use strict';
 const Bots = (() => {
@@ -96,6 +104,69 @@ const Bots = (() => {
   }
   function voltar(b, p) { const r = guardados.get(b.i); if (!r) return criar(b, p); guardados.delete(b.i); r.x = p.x; r.z = p.z; r.g.visible = true; vis.set(b.i, r); return r; }
   const privado = (x, z) => typeof zoneOf === 'function' && ['sitio', 'casa', 'castelo'].includes(zoneOf(x, z));
+
+  // ---------------- 👥 bots no grupo e 🗡️ bots no PvP: vida, cor do nome e raiva de cada um (só no seu jogo)
+  const MAXG = 6, EU = { eu: true, x: 0, z: 0 };
+  const grp = () => (P.botsGrupo = Array.isArray(P.botsGrupo) ? P.botsGrupo.filter(i => ROL[i]) : []);
+  const noGrupo = i => grp().includes(i);
+  const lvEf = b => Math.min(nivel(b), (P.lv || 1) + 10);              // no grupo bate no máximo como 10 níveis acima de você
+  const fora = () => inTower(P.z) || privado(P.x, P.z);                  // Torre, masmorras, Catacumbas, Sítio e casa: espera lá fora
+  const hpMax = b => Math.round((80 + nivel(b) * 17) * ((CLASSES[b.cls] || {}).hp || 1) * 1.3);
+  const atkB = (b, lv = nivel(b)) => 6 + lv * 3, defB = b => Math.round(nivel(b) * 0.5);
+  const EST = new Map();
+  function est(b) { let e = EST.get(b.i); if (!e) { e = { hp: hpMax(b), pink: 0, raiva: 0, morto: 0, px: null }; EST.set(b.i, e); } if (e.morto && Date.now() > e.morto + 90e3) { e.morto = 0; e.hp = hpMax(b); e.raiva = 0; e.pink = 0; } return e; }
+  const flB = e => e.pink > Date.now() ? 'p' : 'w';
+  const caçaPK = b => fr(b.i, 'pk') < 0.5;
+  // o PvP pergunta quais bots dá para atacar (as regras de zona vêm do pvp.js)
+  function alvosPvP(range, safe, guerra) {
+    if (typeof Net === 'undefined' || !Net.connected) return [];
+    const out = [];
+    for (const r of vis.values()) {
+      const b = r.b, e = est(b); if (noGrupo(b.i) || e.morto || !r.g.visible || safe(r.x, r.z)) continue;
+      if (flB(e) === 'w' && !P.pvpOn && !guerra(P.x, P.z)) continue;   // branco só com o modo PvP ligado
+      if (Math.hypot(r.x - P.x, r.z - P.z) > range) continue;
+      const px = e.px || (e.px = { isPeer: true, isBot: true, bot: b.i, peer: 'bot' + b.i, model: { h: 1.8 }, d: { name: b.nome, lv: 1, def: 0, rad: 0 }, dead: false, hp: 1, maxHp: 1, stun: 0 });
+      px.x = r.x; px.z = r.z; px.d.lv = nivel(b); px.fl = flB(e); px.dead = false; out.push(px);
+    }
+    return out;
+  }
+  // golpe que eu dei num bot: desconta a defesa, ele fica com raiva de você; morreu: diz a cor que ele tinha
+  function levar(i, bruto) {
+    const b = ROL[i], e = est(b), dano = Math.max(1, Math.round(bruto - defB(b) * 0.6));
+    if (e.morto) return { dano: 0 };
+    e.hp -= dano; e.raiva = Date.now() + 60e3;
+    if (e.hp > 0) return { dano };
+    const fl = flB(e); e.hp = 0; e.morto = Date.now(); e.raiva = 0; if (e.px) e.px.dead = true;
+    const r = vis.get(i); if (r) r.alvo = null;
+    return { dano, morreu: true, fl };
+  }
+  // chamar e dispensar do grupo
+  function candidatos() {
+    const ocup = new Set(grp());
+    return lista().filter(b => !ocup.has(b.i) && !est(b).morto && Math.abs(nivel(b) - (P.lv || 1)) <= 10)
+      .map(b => { const p = alvoXZ(b, Date.now()); return { b, d: Math.hypot(p.x - P.x, p.z - P.z) }; }).sort((a, c) => a.d - c.d).slice(0, 8).map(o => o.b);
+  }
+  function chamar(i, ocupadas) {
+    const b = ROL[i]; if (!b || noGrupo(i)) return;
+    if (ocupadas >= MAXG) { log(`👥 O grupo já tem ${MAXG} vagas ocupadas.`, 'bad'); return; }
+    grp().push(i); Audio8.sfx('buff'); log(`🤖 <b>${esc(b.nome)}</b> entrou no seu grupo e vai caçar junto com você.`, 'gold');
+    setTimeout(() => falar(b, ['bora!', 'partiu caçar 💪', 'tô contigo', 'opa, valeu pelo convite!'][hash(i, Date.now() >> 16) % 4]), 900);
+    if (typeof save === 'function') save();
+  }
+  function dispensar(i) {
+    const b = ROL[i]; P.botsGrupo = grp().filter(x => x !== i);
+    if (b) log(`🤖 <b>${esc(b.nome)}</b> saiu do grupo.`, 'sys'); if (typeof save === 'function') save();
+  }
+  // quantos bots do grupo estão juntos para dividir o XP deste monstro
+  const pertoDe = m => fora() || P.dead || Math.hypot(m.x - P.x, m.z - P.z) > 45 ? 0 : grp().length;
+  const info = i => { const b = ROL[i]; return b && { i, nome: b.nome, lv: nivel(b), cls: b.cls, gender: b.gender, g: b.g, ausente: fora() }; };
+  // golpe de verdade do bot do grupo (no monstro) ou do bot com raiva (em você)
+  function bater(r) {
+    const b = r.b, a = r.alvo; if (!a) return;
+    if (a === EU) { if (typeof PvP !== 'undefined' && PvP.golpeDeBot(b.nome, b.i, atkB(b) * rand(0.85, 1.15))) est(b).pink = Date.now() + 60e3; return; }
+    if (a.bot !== undefined) { const o = ROL[a.bot]; if (o) { const e = est(o); e.hp -= Math.max(1, Math.round(atkB(b, lvEf(b)) * 0.7 - defB(o) * 0.6)); if (e.hp <= 0) { e.hp = 0; e.morto = Date.now(); log(`🤖 <b>${esc(b.nome)}</b> derrotou <b>${esc(o.nome)}</b>, que atacou você.`, 'gold'); } } return; }
+    if (!a.dead && typeof dmgMob === 'function') dmgMob(a, atkB(b, lvEf(b)) * 0.7, Math.random() < 0.1, !!(CLASSES[b.cls] || {}).magic, 0x9fd8ff);
+  }
   let acc = 0;
   function update(dt) {
     if (typeof running !== 'undefined' && !running) return;
@@ -104,16 +175,43 @@ const Bots = (() => {
     if (acc > 0.5) {                                                       // quem deve aparecer
       acc = 0;
       const longe = inTower(P.z) || privado(P.x, P.z);
-      if (!longe) for (const b of lista()) { const p = alvoXZ(b, t); const d = Math.hypot(p.x - P.x, p.z - P.z); if (d < 60) perto.push([d, b, p]); }
+      if (!longe) for (const b of lista()) { if (noGrupo(b.i)) continue; const e = est(b); if (e.morto && t - e.morto > 3000) continue; const p = alvoXZ(b, t); const d = Math.hypot(p.x - P.x, p.z - P.z); if (d < 60) perto.push([d, b, p]); }
       perto.sort((a, c) => a[0] - c[0]); const quer = new Set(perto.slice(0, 16).map(o => o[1].i));   /* sai só bem depois de entrar: não fica criando e tirando */
+      if (!fora()) for (const i of grp()) { quer.add(i); if (!vis.has(i)) voltar(ROL[i], { x: P.x - Math.sin(P.face) * 3, z: P.z - Math.cos(P.face) * 3 }); }   // 👥 o grupo vem junto
       for (const i of [...vis.keys()]) if (!quer.has(i)) tirar(i);
       for (const [, b, p] of perto.slice(0, 12)) if (!vis.has(b.i)) voltar(b, p);
     }
+    EU.x = P.x; EU.z = P.z;
+    const safe = typeof PvP !== 'undefined' && PvP.safe ? PvP.safe : () => true;
+    const brigando = [...vis.values()].filter(o => o.alvo === EU);         // bots que estão batendo em você
+    let gk = 0;
     for (const r of vis.values()) {
-      const b = r.b, p = alvoXZ(b, t);
+      const b = r.b, e = est(b), sou = noGrupo(b.i);
+      let p = alvoXZ(b, t);
+      if (e.morto) {                                                       // 🗡️ caiu no PvP: fica no chão até sumir
+        r.alvo = null; r.g.position.set(r.x, groundY(r.x, r.z), r.z); r.lab.style.display = 'none';
+        if (r.L.sprite) r.L.sprite.update(dt, { dead: true, face: r.f }); else if (r.L.model) { r.L.inst.play('Death', { once: true }); r.L.inst.update(dt); }
+        continue;
+      }
+      if (sou) { const a = P.face + Math.PI + (gk++ - (grp().length - 1) / 2) * 0.7; p = { x: P.x + Math.sin(a) * 3.4, z: P.z + Math.cos(a) * 3.4 }; }   // 👥 anda atrás de você
       let tx = p.x, tz = p.z, sit = !!p.sit && !r.alvo;
+      // 🗡️ com raiva (você bateu nele) ou caçando PK: vai em você e bate de verdade
+      if (!sou && !P.dead && Net.connected && !safe(P.x, P.z) && !safe(r.x, r.z) && Math.hypot(r.x - P.x, r.z - P.z) < 18 && typeof PvP !== 'undefined' && PvP.state() === 'r' && caçaPK(b) && e.raiva < t) { e.raiva = t + 60e3; if (r.alvo !== EU) falar(b, ['PK na área! 🗡️', 'pega o PK!!', 'vermelho aqui, bora'][b.i % 3]); }
+      if (!sou && e.raiva > t && !P.dead && Math.hypot(r.x - P.x, r.z - P.z) < 40 && !safe(P.x, P.z)) { r.alvo = EU; tx = P.x; tz = P.z; sit = false; }
+      else if (r.alvo === EU) { r.alvo = null; e.raiva = 0; }
+      else if (sou) {                                                      // 👥 caça junto: primeiro quem está batendo em você, depois o bicho mais perto de você
+        r.cd -= dt;
+        const valido = a => a && (a.bot !== undefined ? vis.has(a.bot) && !est(ROL[a.bot]).morto && vis.get(a.bot).alvo === EU : !a.dead && mobs.includes(a) && Math.hypot(a.x - P.x, a.z - P.z) < 14);
+        if (!valido(r.alvo)) r.alvo = null;
+        if (!r.alvo && r.cd <= 0) {
+          r.cd = 0.6; const inim = brigando.find(o => flB(est(o.b)) !== 'w');
+          if (inim) r.alvo = { bot: inim.b.i, get x() { return inim.x; }, get z() { return inim.z; } };
+          else { let m0 = null, d0 = 12; for (const m of mobs) { if (m.dead || m.isPeer || m.invul || (m.d.facLado && typeof Faccoes !== 'undefined' && Faccoes.lado() === m.d.facLado)) continue; const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < d0) { d0 = d; m0 = m; } } r.alvo = m0; }
+        }
+        if (r.alvo) { tx = r.alvo.x; tz = r.alvo.z; sit = false; }
+      }
       // caça de mentira: chega perto de um bicho e bate (não tira vida)
-      if (!p.cid) {
+      else if (!p.cid) {
         r.cd -= dt;
         if (r.alvo && (r.alvo.dead || r.alvo.hp <= 0 || !mobs.includes(r.alvo) || r.cd < -9)) { r.alvo = null; r.cd = 2 + fr(b.i, t >> 12) * 4; }
         if (!r.alvo && r.cd <= 0) {
@@ -123,11 +221,11 @@ const Bots = (() => {
         }
         if (r.alvo) { tx = r.alvo.x; tz = r.alvo.z; }
       }
-      const dx = tx - r.x, dz = tz - r.z, d = Math.hypot(dx, dz), parar = r.alvo ? 1.7 : 0.4;
+      const dx = tx - r.x, dz = tz - r.z, d = Math.hypot(dx, dz), parar = r.alvo === EU ? 3.1 : r.alvo ? 1.7 : 0.4;
       const moving = d > parar;
       if (d > 40) { r.x = tx; r.z = tz; }                                  // trocou de mapa: aparece lá
       else if (moving) { const v = Math.min(d - parar, (d > 8 ? 6.5 : 4.2) * dt); r.x += dx / d * v; r.z += dz / d * v; r.f = Math.atan2(dx, dz); }
-      if (r.alvo && !moving) { r.golpe -= dt; r.f = Math.atan2(dx, dz); if (r.golpe <= 0) { r.golpe = 0.8 + fr(b.i, 'gp') * 0.6; r.k++; r.atkT = 0.3; } }
+      if (r.alvo && !moving) { r.golpe -= dt; r.f = Math.atan2(dx, dz); if (r.golpe <= 0) { r.golpe = 0.8 + fr(b.i, 'gp') * 0.6; r.k++; r.atkT = 0.3; if (sou || r.alvo === EU) bater(r); } }
       r.atkT = Math.max(0, r.atkT - dt);
       { const px = r.x - P.x, pz = r.z - P.z, pd = Math.hypot(px, pz) || 0.01; if (pd < 3) { r.x = P.x + px / pd * 3; r.z = P.z + pz / pd * 3; } }   /* não fica em cima de você (tampava a câmera) */
       r.g.position.set(r.x, typeof pisoY === 'function' ? pisoY(r.x, r.z) : groundY(r.x, r.z), r.z); r.g.rotation.y = r.f;
@@ -142,7 +240,8 @@ const Bots = (() => {
       r.g.visible = !privado(r.x, r.z) && Math.hypot(r.x - P.x, r.z - P.z) < (TOUCH ? 60 : 120);   /* longe: não desenha (05/12) */
       r.lab.style.display = sp.vis && near && r.g.visible ? 'block' : 'none';
       r.lab.style.transform = `translate(${sp.x | 0}px,${sp.y | 0}px) translate(-50%,-100%)`;
-      const html = `<span>${b.g ? `<em class="gtag">[${b.g.t}]</em> ` : ''}${esc(b.nome)}</span> <span class="lv">Nv ${nivel(b)}</span><small>${esc(className(b.cls, b.gender))}</small><i><b style="width:${r.alvo ? 70 + (hash(b.i, t >> 13) % 31) : 100}%"></b></i>`;
+      const ferido = e.hp < hpMax(b), cor = flB(e) === 'p' ? ' style="color:#ff8ad8"' : '';
+      const html = `<span${cor}>${sou ? '👥 ' : ''}${b.g ? `<em class="gtag">[${b.g.t}]</em> ` : ''}${esc(b.nome)}</span> <span class="lv">Nv ${nivel(b)}</span><small>${esc(className(b.cls, b.gender))}</small><i><b style="width:${ferido ? Math.max(0, Math.round(e.hp / hpMax(b) * 100)) : r.alvo && !sou ? 70 + (hash(b.i, t >> 13) % 31) : 100}%"></b></i>`;
       if (r.lab.dataset.h !== html) { r.lab.innerHTML = html; r.lab.dataset.h = html; }
       if (r.bubT > 0) {
         r.bubT -= dt; r.bub.classList.remove('hidden');
@@ -215,5 +314,6 @@ const Bots = (() => {
     const s = Net.say; Net.say = (txt, canal) => { s(txt, canal); try { ouviu(txt, canal); } catch (e) { } };
   }
   ligar();
-  return { get n() { return lista().length; }, lista, ranking, ouviu, GUILDAS, _vis: vis };
+  return { get n() { return lista().length; }, lista, ranking, ouviu, GUILDAS, _vis: vis, alvosPvP, levar,
+    grupo: { ids: grp, info, candidatos, chamar, dispensar, perto: pertoDe, MAX: MAXG } };
 })();

@@ -10,6 +10,9 @@ const AutoCaca = (() => {
   const RAIO = 30;                                                        // caça até 30 m do ponto onde começou
   let on = false, centro = null, potT = 0, skT = 0, mortes0 = 0, t0 = 0, win = null;
   const cfg = () => { const c = (P.autoCfg = P.autoCfg || { bichos: [], skills: [], hp: 50, sp: 30, parar: 20 }); if (!c.raio) c.raio = RAIO; return c; };
+  // 👑 pedido do grupo (Ludivicky, 10/12: "vai colocar o Boss no atk automático?"): chefe, mini, MVP e chefe do mundo
+  const ehChefe = m => !!(m.d.boss || m.d.mini || m.d.field || m.d.world);
+  const meuProtetor = m => m.d.facLado && typeof Faccoes !== 'undefined' && Faccoes.lado() === m.d.facLado;   // ⚔️ o protetor do seu lado na Arena das Facções não apanha
   const curas = () => ativas().filter(({ s }) => s.type === 'heal');   // 💚 pedido do Rone: curar sozinho quando estiver morrendo
   const ativas = () => SKILLS.map((s, i) => ({ s, i })).filter(({ s }) => s.type !== 'passiva' && (P.skillLv[s.id] || 0) > 0 && (typeof tierOk !== 'function' || tierOk(s)));
   // a melhor poção que você pode usar agora (a maior liberada para o seu nível)
@@ -17,9 +20,9 @@ const AutoCaca = (() => {
     const l = tipo === 'hp' ? ['red_x', 'red_g', 'red_m', 'red'] : ['blue_x', 'blue_g', 'blue_m', 'blue'];
     return l.find(id => ITEMS[id] && P.inv[id] > 0 && !(ITEMS[id].lvMin && P.lv < ITEMS[id].lvMin));
   }
-  const pertoTipos = () => {
+  const pertoTipos = () => {                                             // chefes do mundo também entram (antes o "O Primeiro Silêncio", o Kravenox da Torre, nunca aparecia)
     const c = {};
-    for (const m of mobs) if (!m.dead && !m.isPeer && !m.d.world && Math.hypot(m.x - P.x, m.z - P.z) < Math.max(45, (P.autoCfg && P.autoCfg.raio) || 0)) { c[m.type] = c[m.type] || { n: 0, d: m.d }; c[m.type].n++; }
+    for (const m of mobs) if (!m.dead && !m.isPeer && !meuProtetor(m) && Math.hypot(m.x - P.x, m.z - P.z) < Math.max(45, (P.autoCfg && P.autoCfg.raio) || 0)) { c[m.type] = c[m.type] || { n: 0, d: m.d }; c[m.type].n++; }
     return c;
   };
 
@@ -34,6 +37,7 @@ const AutoCaca = (() => {
         if (a === 'skill') { const k = C.skills.indexOf(v); if (k >= 0) C.skills.splice(k, 1); else C.skills.push(v); }
         if (a === 'hp' || a === 'sp' || a === 'parar' || a === 'cura') C[a] = Math.max(0, Math.min(90, (C[a] ?? 50) + (+v)));
         if (a === 'raio') C.raio = Math.max(10, Math.min(200, C.raio + (+v)));
+        if (a === 'chefes') C.chefes = !C.chefes;
         if (a === 'todos') C.bichos = Object.keys(pertoTipos());
         if (a === 'ir') { win.classList.add('hidden'); comecar(); return; }
         if (a === 'parar_ja') { parar('🤖 Caça automática parada.'); }
@@ -56,6 +60,7 @@ const AutoCaca = (() => {
       <div class="au-p">📏 Caçar até ${btn('raio', -10, '−', false)} <b>${C.raio} m</b> ${btn('raio', 10, '+', false)} de onde você começar <small>(perto: fica no lugar · longe: anda pelo mapa)</small></div>
       <h4>2. Quais bichos <small>(os que estão por perto)</small> ${tipos.length ? btn('todos', '', 'todos', false) : ''}</h4>
       <div class="au-l au-bichos">${tipos.length ? tipos.map(t => btn('bicho', t, `${MOBDEF[t].name} <small>Nv ${MOBDEF[t].lv}${perto[t] ? ' · ' + perto[t].n : ''}</small>`, C.bichos.includes(t))).join('') : '<small>Nenhum bicho por perto. Vá até o mapa de caça e abra de novo.</small>'}</div>
+      <div class="au-p">${btn('chefes', '', `${typeof uiIc === 'function' ? uiIc('ic_coroa', 'bs-ic') : '👑'} Atacar chefes ${C.chefes ? 'ligado' : 'desligado'}`, C.chefes)} <small>chefes, MVP, guardiões e chefes do mundo que aparecerem até ${C.raio} m${C.chefes ? '. Ele vai neles primeiro: leve poção.' : ''}</small></div>
       <h4>3. Habilidades que ele usa <small>(as marcadas, sempre que puder)</small></h4>
       <div class="au-l">${sk.length ? sk.map(({ s }) => btn('skill', s.id, `${s.icon} ${s.name}`, C.skills.includes(s.id))).join('') : '<small>Nenhuma habilidade aprendida ainda.</small>'}</div>
       <h4>4. Poções</h4>
@@ -74,11 +79,11 @@ const AutoCaca = (() => {
     const C = cfg();
     if (P.dead) return;
     { const perto = pertoTipos(); C.bichos = C.bichos.filter(t => perto[t]); }
-    if (!C.bichos.length) { log('🤖 Escolha pelo menos um bicho para caçar.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
+    if (!C.bichos.length && !C.chefes) { log('🤖 Escolha pelo menos um bicho (ou ligue Atacar chefes) para caçar.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
     if (typeof naCidadeXZ === 'function' ? naCidadeXZ(P.x, P.z) : (ZONES[zoneOf(P.x, P.z)] || {}).town) {   /* na Praia só a vila conta como cidade (antes a praia inteira: 'na cidade não tem o que caçar') */ log('🤖 Na cidade não tem o que caçar: vá até um mapa de caça.', 'bad'); Audio8.sfx('miss'); return; }
     if (typeof autoStop === 'function' && typeof AUTO !== 'undefined' && AUTO.on) autoStop('');
     on = true; centro = { x: P.x, z: P.z }; mortes0 = P.kills || 0; t0 = Date.now(); P.caca = null;
-    log(`🤖 <b>Caça automática</b> ligada: ${C.bichos.map(t => MOBDEF[t].name).join(', ')}. Mexa o personagem para parar.`, 'gold'); marcar();
+    log(`🤖 <b>Caça automática</b> ligada: ${[...C.bichos.map(t => MOBDEF[t].name), ...(C.chefes ? ['chefes que aparecerem'] : [])].join(', ')}. Mexa o personagem para parar.`, 'gold'); marcar();
   }
   function parar(msg) {
     if (!on) return; on = false; P.caca = null; centro = null; marcar();
@@ -100,11 +105,13 @@ const AutoCaca = (() => {
       if (m.state !== 'chase' && m.z > -300 && P.z > -300 && typeof riverX === 'function' && !inTower(m.z) && Math.sign(m.x - riverX(m.z)) !== Math.sign(P.x - riverX(P.z))) continue;   // do outro lado do rio: não escolhe (ia até a margem e ficava parado)   // dentro da cidade não dá para bater: ficava parado do lado da Raiz na Vila de Solmira
       if (m.state !== 'chase' && typeof CAPITAL !== 'undefined' && !inTower(m.z) && !inTower(P.z)) { const den = (x, z) => x > CAPITAL.x0 && x < CAPITAL.x1 && z > CAPITAL.z0 && z < CAPITAL.z1; if (den(m.x, m.z) !== den(P.x, P.z)) continue; }   // do outro lado do muro de Solmira: não escolhe (ficava empurrando o muro)
       if ((m.desvT && time - m.desvT < 6) || (m.semDano && time - m.semDano < 30)) continue;   /* desviando ou sem tomar dano: outro bicho */
-      if (m.dead || m.isPeer || m.d.world || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < 4))) continue;   // não deu para chegar: tenta outro por 30 s
+      const chefe = C.chefes && ehChefe(m);
+      if (chefe && (m.invul || meuProtetor(m))) continue;                    // Verme debaixo da terra ou protetor do seu lado: espera
+      if (m.dead || m.isPeer || (m.d.world && !chefe && !C.bichos.includes(m.type)) || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < 4))) continue;   // não deu para chegar: tenta outro por 30 s
       const dP = Math.hypot(m.x - P.x, m.z - P.z), dC = Math.hypot(m.x - centro.x, m.z - centro.z);
-      const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && !m.d.boss && !m.d.mini && !m.d.field : C.bichos.includes(m.type) && dC < C.raio;   /* seguindo: qualquer bicho perto de você e de quem você segue */
+      const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && (chefe || !ehChefe(m)) : (C.bichos.includes(m.type) || chefe) && dC < C.raio;   /* seguindo: qualquer bicho perto de você e de quem você segue */
       if (!ameaca && !quero) continue;
-      const sc = dP - (ameaca ? 100 : 0); if (sc < bd) { bd = sc; best = m; }
+      const sc = dP - (ameaca ? 100 : 0) - (chefe ? 50 : 0); if (sc < bd) { bd = sc; best = m; }
     }
     return best;
   }
@@ -131,7 +138,7 @@ const AutoCaca = (() => {
     if (lider) { centro = { x: lider.x, z: lider.z }; const dl = Math.hypot(lider.x - P.x, lider.z - P.z);
       if (dl > 14) { if (P.caca && !(P.caca.state === 'chase' && Math.hypot(P.caca.x - P.x, P.caca.z - P.z) < 4)) P.caca = null; return; } }
     /* vigia: se o alvo não perde vida em 8 s com você do lado dele, larga e marca por 30 s (qualquer motivo: desvio, imune, preso) */
-    if (P.caca && !P.caca.dead) { const m = P.caca; if (m !== tick.vg || m.hp < tick.vgHp) { tick.vg = m; tick.vgHp = m.hp; tick.vgT = time; } else if (Math.hypot(m.x - P.x, m.z - P.z) < 6 && time - tick.vgT > 8) { m.semDano = time; P.caca = null; tick.vg = null; } }
+    if (P.caca && !P.caca.dead) { const m = P.caca; if (m !== tick.vg || m.hp < tick.vgHp || m.invul) { tick.vg = m; tick.vgHp = m.hp; tick.vgT = time; } else if (Math.hypot(m.x - P.x, m.z - P.z) < 6 && time - tick.vgT > 8) { m.semDano = time; P.caca = null; tick.vg = null; } }
     if (!P.caca || P.caca.dead || !mobs.includes(P.caca)) P.caca = alvo(lider);
     if (!P.caca && lider) return;                                         // sem bicho perto: o seguir continua levando
     if (!P.caca) { const d = Math.hypot(P.x - centro.x, P.z - centro.z); if (d > 4) P.qGo = { x: centro.x, z: centro.z, name: 'o ponto de caça' }; return; }

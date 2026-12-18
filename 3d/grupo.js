@@ -131,7 +131,8 @@ const Grupo = (() => {
     let k = 0; return () => l[k++ % l.length];
   }
   // XP dividido igual (com +10% por companheiro): 2 no grupo = 55% para cada; 4 = 32,5%; 8 = 21%
-  function quantosPerto(m, ref = P.lv) { if (!gp() || !online()) return 1; return 1 + pertoDe(m, ref).length; }
+  const BG = () => typeof Bots !== 'undefined' && Bots.grupo ? Bots.grupo : null;   // 🤖 bots do grupo (bots.js)
+  function quantosPerto(m, ref = P.lv) { const nb = BG() ? BG().perto(m) : 0; if (!gp() || !online()) return 1 + nb; return 1 + pertoDe(m, ref).length + nb; }
   function parteXp(m, ref = P.lv) { const n = quantosPerto(m, ref); return n > 1 ? (1 + 0.1 * (n - 1)) / n : 1; }
   // do lado de quem NÃO matou: a parte dele, já com o desconto de diferença de nível (0 = leech: não ganha)
   function parteDoMatador(m, peer) {
@@ -181,6 +182,8 @@ const Grupo = (() => {
         if (a === 'lider' && r) { passarLider(r); desenhar(); return; }
         if (a === 'todos' && typeof Jogadores !== 'undefined') { Jogadores.chamarSeguir(membros().map(x => x.peer)); return; }
         if (a === 'chamar' && r) convidar(r);
+        if (a === 'bot' && BG()) BG().chamar(+v, membros().length + 1 + BG().ids().length);
+        if (a === 'botsai' && BG()) { BG().dispensar(+v); desenhar(); return; }
         if (a === 'ir' && r && typeof Jogadores !== 'undefined' && Jogadores.fechado(r)) { Jogadores.naoDa(r, Jogadores.fechado(r)); return; }
         if (a === 'ir' && r) { P.qGo = { x: r.x, z: r.z, name: r.n }; log(`🧭 Indo até <b>${esc(r.n)}</b>.`, 'sys'); if (typeof autoStart === 'function') autoStart(); fechar(); return; }
         if (a === 'sair') sair();
@@ -215,12 +218,17 @@ const Grupo = (() => {
     const slots = [vaga(P.name, P.lv, className(P.cls, P.gender), meuHp, gp() ? (souLider() ? 'líder do grupo' : '') : 'sem grupo', true, { cls: P.cls, gender: P.gender })];
     for (const r of M) { const hp = Math.max(0, Math.min(100, r.s.hp ?? 100)), d = Math.round(Math.hypot(r.x - P.x, r.z - P.z)), morto = r.s.st === 'd';
       slots.push(vaga(r.n, r.s.lv, cls(r), morto ? 0 : hp, morto ? '💀 caído' : juntos(r.x, r.z, P.x, P.z) ? '<span class="gr-perto">no mesmo mapa</span>' : (ZONES[zoneOf(r.x, r.z)] || {}).name || d + ' m', false, r.s.look, r.peer, morto)); }
+    // 🤖 bots do grupo: um espaço cada, com o botão de dispensar
+    const NB = BG() ? BG().ids().map(BG().info).filter(Boolean) : [];
+    for (const o of NB) slots.push(vaga('🤖 ' + o.nome, o.lv, className(o.cls, o.gender), 100, o.ausente ? 'esperando lá fora' : '<span class="gr-perto">com você</span>', false, { cls: o.cls, gender: o.gender }).replace(/<\/div>$/, `<button data-a="botsai" data-v="${o.i}" class="gp-mini" title="Tirar do grupo">✖</button></div>`));
+    const livres = 6 - 1 - M.length - NB.length;
+    const botsLista = BG() && livres > 0 ? BG().candidatos().map(b => `<div class="gr-fora"><span><b>🤖 ${esc(b.nome)}</b> <small>Nv ${BG().info(b.i).lv} · ${esc(className(b.cls, b.gender))}</small></span><button data-a="bot" data-v="${b.i}">➕ Chamar</button></div>`).join('') : '';
     while (slots.length < 6) slots.push(`<div class="gp-slot vazio"><div class="gp-corpo"><span class="gp-sem">＋</span></div><div class="gp-nome">Vaga livre</div><div class="gp-info">chame alguém ao lado ➜</div></div>`);
-    const h = `<div class="wt">👥 Grupo <small>${gp() ? `${M.length + 1} de 6` : 'sem grupo'}${L ? ` · 👑 ${esc(L)}` : ''}</small><span class="x" data-a="x">×</span></div>
+    const h = `<div class="wt">👥 Grupo <small>${gp() || NB.length ? `${M.length + NB.length + 1} de 6` : 'sem grupo'}${L ? ` · 👑 ${esc(L)}` : ''}</small><span class="x" data-a="x">×</span></div>
       <div class="gp-b"><div class="gp-slots">${slots.slice(0, 6).join('')}</div>
-      <div class="gp-lado"><div class="gr-sec">📨 Chamar para o grupo</div><div class="gp-lista">${chamar || '<div class="gr-vazio">Não tem mais ninguém on-line agora.</div>'}</div></div></div>
+      <div class="gp-lado"><div class="gr-sec">📨 Chamar para o grupo</div><div class="gp-lista">${chamar || '<div class="gr-vazio">Não tem mais ninguém on-line agora.</div>'}</div>${BG() && livres > 0 ? `<div class="gr-sec">🤖 Bots do seu nível</div><div class="gp-lista">${botsLista || '<div class="gr-vazio">Nenhum bot do seu nível (até 10 de diferença) on-line agora.</div>'}</div>` : ''}</div></div>
       <div class="gp-acoes">${M.length && souLider() ? '<button data-a="todos" class="gr-todos">📢 Todos me sigam</button>' : ''}<button data-a="regras" class="gp-sec">📜 Como funciona ${regras ? '▲' : '▼'}</button>${gp() ? '<button data-a="sair" class="perigo">🚪 Sair do grupo</button>' : ''}</div>
-      ${regras ? `<div class="gr-txt">Quando um de vocês mata um monstro e o outro está no <b>mesmo mapa</b>, <b>o XP é dividido</b> com +10% por companheiro, entre quem tem nível parecido (até 10 níveis de diferença). Quem está <b>mais de 10 níveis abaixo</b> pega <b>carona</b>: ganha um pouco de XP (até 0,8% de um nível por bicho) sem tirar nada de quem matou, mas a carona não conta para missões nem itens. O monstro conta nas <b>missões, desafios e aventuras</b> de todos, e os <b>itens são sorteados</b> entre quem está perto. Curas e proteções valem para o grupo perto (15 m). Nas masmorras em grupo, <b>todos precisam aceitar</b> para entrar.</div>` : ''}`;
+      ${regras ? `<div class="gr-txt">Quando um de vocês mata um monstro e o outro está no <b>mesmo mapa</b>, <b>o XP é dividido</b> com +10% por companheiro, entre quem tem nível parecido (até 10 níveis de diferença). Quem está <b>mais de 10 níveis abaixo</b> pega <b>carona</b>: ganha um pouco de XP (até 0,8% de um nível por bicho) sem tirar nada de quem matou, mas a carona não conta para missões nem itens. O monstro conta nas <b>missões, desafios e aventuras</b> de todos, e os <b>itens são sorteados</b> entre quem está perto. Curas e proteções valem para o grupo perto (15 m). Nas masmorras em grupo, <b>todos precisam aceitar</b> para entrar. Os <b>🤖 bots</b> do grupo seguem você e batem nos monstros perto, entram na divisão do XP, deixam os itens com você e esperam do lado de fora da Torre, masmorras, Catacumbas e Sítio.</div>` : ''}`;
     if (win.dataset.h !== h) { win.innerHTML = h; win.dataset.h = h; }
   }
   // convites recebidos e quem entrou/saiu do grupo

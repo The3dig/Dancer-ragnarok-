@@ -12,7 +12,7 @@
 const Montaria = (() => {
   const ID = 'valtrion', SELA = 2.02, VEL = 1.25;
   if (typeof ITEMS !== 'undefined') ITEMS[ID] = { name: 'Valtrion, a Ave de Guerra', ic: '🐦', kind: 'montaria', use: 'montaria', sell: 0, price: 0, desc: 'Montaria: +25% de velocidade. Montado não dá para lutar.' };
-  const BLOQ = ['minas', 'cripta', 'eco', 'arena', 'forte'];
+  const BLOQ = ['minas', 'cripta', 'eco', 'arena', 'forte', 'fsinos', 'fcinzas', 'ftrono'];   // 🌀 também nas Fendas do Vazio
 
   // ---------------- materiais e peças (compartilhados por todas as Valtrion na tela)
   const M = {};

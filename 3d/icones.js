@@ -9,6 +9,7 @@
 const Icones = (() => {
   const cache = {}, S = 128;
   const TEMAS = [
+    [/sepulcr/, { a: '#c8ffb8', b: '#123a1a', t: '#f0fff0', g: '#7dff6a', glow: '#7dff6a' }],   // 💀 Sepulcral: verde da lanterna do Mórbio
     [/primordial/, { a: '#7affe4', b: '#0f6a5c', t: '#e8fff8', g: '#3dffd2', glow: '#3dffd2' }],
     [/névoa|neblina|nevoa/, { a: '#c8d4e4', b: '#4a5a72', t: '#e8eef8', g: '#9ad0ff', mist: true }],
     [/soberano|coroa|imperial|eterna|sagrad|dourad|real\b/, { a: '#ffe08a', b: '#8a5a10', t: '#fff6d0', g: '#ff4060' }],
