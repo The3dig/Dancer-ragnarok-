@@ -1,6 +1,6 @@
 # Estado do jogo (atualizar ao fim de cada trabalho)
 
-Última atualização: 18/12/2026.
+Última atualização: 20/12/2026.
 
 ## Versões publicadas
 
@@ -9,6 +9,20 @@
 - Último aviso em `3d/avisos.js`: **n347**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 20/12: masmorras de jogo (`3d/jogos.js`)
+
+Salas de descanso, para quem quer uma pausa e brincar de outra coisa: entrada livre,
+todos os níveis, sem servidor. Portais na fileira de fora da Central (x = ±100).
+- **Cofre dos Blocos** (-100, 34): tudo é de blocos; bichos E cenário quebram e soltam
+  moedas; completo só com TODAS (1325). Objeto que quebra = monstro com `d.objeto`.
+- **Trilha dos Ventos** (100, 34): corrida em 3 pistas (setas/deslizar, pulo).
+- **Fliperama do Limiar** (-100, -40): salão de parque dos anos 90 com 21 máquinas e
+  3 jogos de tela (Selva dos Cipós, Invasores do Vazio, Tijolada) + prêmio surpresa.
+- Prêmio cheio 5 vezes por dia em cada um (`PREMIOS_DIA`); depois, 1/4.
+- Ganchos novos no `game3d.js`: `MOBDEF[t].modelo`, `d.objeto`, `m.aoMorrer`.
+- Teste: `node scripts/teste/jogos.js` (`TELAS=1` fotografa os jogos de tela).
+- Ideias pendentes: placar entre jogadores, mais jogos de tela.
 
 ## Feito em outras conversas (até 11/12), juntado aqui em 18/12
 

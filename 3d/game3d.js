@@ -1330,6 +1330,7 @@ function mobModel(type) {
   const ms = c => { const m = new THREE.MeshToonMaterial({ color: c }); mats.push(m); return m; };
   const r = { g, mats };
   if (type === 'vermeColosso' && typeof Verme !== 'undefined') return Verme.modelo(r, mt);
+  if (MOBDEF[type] && MOBDEF[type].modelo) return MOBDEF[type].modelo(r, mt);   /* 🧱 modelo próprio (jogos.js: bichos e objetos de blocos) */
   if (MOBDEF[type] && MOBDEF[type].facLado && typeof ArenaFac !== 'undefined') return ArenaFac.modelo(type, r, mt);   /* ⚔️ protetores da Arena das Facções */
   if (type === 'kravenox') return silencioModel(r, mt);                 /* 🤫 o chefe do topo agora é o Primeiro Silêncio (o id interno continua 'kravenox') */
   if (typeof ModelosIA !== 'undefined' && ModelosIA.has(type)) return ModelosIA.mob(type, r);        // chefes refeitos em 3D com IA (Meshy)
@@ -1912,6 +1913,8 @@ function killMob(m, o = {}) {
   else if (m.model.m3) corpses.push({ g: m.model.g, m3: m.model.body, t: 1.0 });
   else scene.remove(m.model.g);
   if (o.semPremio) return;                                              // morreu na mão de outro jogador
+  if (m.aoMorrer) m.aoMorrer(m);                                        /* 🧱 jogos.js: solta moedas */
+  if (m.d.objeto) return;                                               /* objeto quebrado não dá XP nem conta como bicho */
   if (!o.leech && (m.type === 'cataRei' || m.type === 'cataGuardiao') && typeof Net !== 'undefined' && Net.send) Net.send({ t: 'mvpmorte', id: 'cx:' + m.type, nome: m.d.name });   // 👑 painel de MVP: quem derrubou
   if (o.leech) {                                                        // 🍼 carona do grupo (leech): proporcional à diferença de nível
     // quanto mais abaixo de quem matou, mais rápido sobe (para encostar), mas sem virar elevador:
@@ -2734,6 +2737,7 @@ function updateMob(m, dt) {
     const noite = !!(LASTDAY && LASTDAY.night > 0.35);
     if (noite !== m.noite) { m.noite = noite; const b = MOBDEF.fungolino; m.d = noite ? { ...b, aggro: 9, speed: 2.0, xp: Math.round(b.xp * 1.5) } : { ...b, speed: 0.01 }; const sp = m.lab.querySelector('span'); if (sp) sp.innerHTML = `${b.name}${noite ? ' 🌙' : ' 💤'} <small>Nv ${b.lv}</small>`; }
   }
+  if (m.d.objeto) { m.state = 'idle'; m.timer = 9; m.tx = m.x; m.tz = m.z; m.atkCd = 9; }   /* 🧱 objeto que quebra (jogos.js): não anda nem ataca */
   if (m.type === 'kravenox') Kvx.ai(m, dt);
   else if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') Verme.ai(m, dt);
   // chefe e mini-chefe que ficam presos (ex.: Primeiro Guardião na entrada da ponte) pulam até o jogador em vez de parar de atacar

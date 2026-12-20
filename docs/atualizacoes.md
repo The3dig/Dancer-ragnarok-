@@ -2,6 +2,21 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 20/12
+
+- **Três salas de brincar no Limiar**: Na Central das Masmorras: o Cofre dos Blocos (quebre tudo e junte as moedas), a Trilha dos Ventos (corrida em três pistas) e o Fliperama do Limiar, um salão cheio de máquinas antigas com surpresas.
+
+## 11/12
+
+- **📈 Nível máximo 300**: O jogo agora vai até o **nível 300**. Quem estava parado no 200 volta a ganhar XP: o XP que tinha passado do 200 deixa a barra quase cheia, e o 201 vem no próximo monstro. A **🔥 Cidade das Cinzas** é o caminho do 200 ao 300: cada corrida completa vale uns **4 níveis** do seu nível, sem desconto por diferença de nível. O **👑 Trono do Rei do Vazio** agora pede o **nível 300**, e a **Lâmina do Rei do Vazio** também.
+- **🌀 Fendas do Vazio: 3 masmorras novas**: Para quem já está no topo: três **Fendas do Vazio** abriram na **Central das Masmorras do Limiar**, cada uma com o seu portal e o seu pregoeiro. **🔔 Campanário do Vazio** (Nv 140): fuja da badalada do Sétimo Sino para os círculos de silêncio. **🔥 Cidade das Cinzas** (Nv 200): a cinza gruda em você, e só os braseiros acesos limpam. **👑 Trono do Rei do Vazio** (Nv 300): a Sombra do Rei dos Espinhos e o próprio Rei do Vazio. São 15 minutos, 7 entradas por semana em cada uma, sozinho ou em grupo. Os chefes ficam **imunes** enquanto os ajudantes deles estão vivos. O chefe guarda um **baú só seu** com **🌀 Fragmentos do Vazio** e, às vezes, uma peça do novo **Conjunto do Vazio** (7 peças, acima do Sepulcral); com os fragmentos, o pregoeiro troca por peças. Caiu ou saiu no meio? Volte pelo portal: a corrida continua sem gastar outra entrada.
+
+## 10/12
+
+- **🤖 Bots no grupo e no PvP**: Agora dá para **chamar bots para o grupo**, como no Ragnarok: abra o 👥 Grupo e toque em **➕ Chamar** num bot do seu nível (até 10 de diferença). Ele segue você, **bate de verdade** nos monstros perto e entra na divisão do XP; os itens ficam com você. Na Torre, masmorras, Catacumbas e no Sítio ele espera do lado de fora. Os bots também entraram no **PvP**, nas mesmas regras: bot branco só com o 🗡️ modo PvP ligado, quem apanha **revida**, matar bot que não estava em combate deixa você PK e alguns bots **caçam PK**.
+- **💀 Conjunto Sepulcral do Rei**: **Equipamento novo acima do Primordial** (pedido do grupo: "há 1 mês não vem nada melhor"). São **7 peças** para qualquer classe, a partir do **Nv 125**: Foice, Coroa, Couraça, Manoplas, Grevas, Anel e Relicário Sepulcrais. Caem dos **Guardiões do Ossuário do 5º ao 9º andar** das Catacumbas (quanto mais fundo, mais chance) e do **Rei das Catacumbas** no 10º; bem raramente, dos monstros do 8º ao 10º. Bônus do conjunto: **3 peças** Dano +60, Defesa +50, HP +800, Crítico +5%; **5 peças** Dano +120, Defesa +100, HP +1800, Crítico +10%, Velocidade +6%; **as 7** Dano +190, Defesa +150, HP +2900, Crítico +17%, Velocidade +13%, SP +350.
+- **💀 Escada das Catacumbas mais fácil de achar**: Quem revirava o andar e não achava a **escada para baixo**: ao entrar em cada andar, o aviso agora diz **de que lado** ela fica (por exemplo, "no canto sudeste"), e no **minimapa** a escada virou um ponto verde maior que pisca, com uma seta ▼. Lembrete: ela só abre depois que você derruba o **Guardião do Ossuário** que fica ao lado dela.
+
 ## 08/12
 
 - **Torre do Cisma regulada**: Do 31º ao 90º andar a vida, o ataque e o XP dos monstros agora sobem um pouco a cada andar, sem saltos. O XP ficou parecido com o das Catacumbas do mesmo nível, e os guardiões dão bem mais XP que os monstros comuns.

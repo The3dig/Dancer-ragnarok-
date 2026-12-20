@@ -22,6 +22,8 @@ const Central = (() => {
     { id: 'fsinos', nome: 'Campanário do Vazio', sub: 'Guardião do Sétimo Sino · Nv 140+', lv: 'Nv 140+', lugar: 'Fenda do Vazio · Conjunto do Vazio', x: -46, z: 94, cor: 0x9a7aff, css: '#b89aff', abrir: () => falar('fsinos') },
     { id: 'fcinzas', nome: 'Cidade das Cinzas', sub: 'Gigante do Vazio · Nv 200+', lv: 'Nv 200+', lugar: 'Fenda do Vazio · Conjunto do Vazio', x: -46, z: -86, cor: 0xff7a3a, css: '#ff9a5a', abrir: () => falar('fcinzas') },
     { id: 'ftrono', nome: 'Trono do Rei do Vazio', sub: 'O Rei do Vazio · Nv 300', lv: 'Nv 300', lugar: 'Fenda do Vazio · Lâmina do Rei', x: 46, z: -86, cor: 0x7a3aff, css: '#a070ff', abrir: () => falar('ftrono') },
+    /* 🎮 masmorras de jogo (jogos.js, Rone 20/12): Cofre dos Blocos, Trilha dos Ventos e Fliperama, na fileira de fora */
+    ...(typeof Jogos !== 'undefined' && Jogos ? Jogos.DG.map(d => ({ ...d, abrir: () => falar(d.id) })) : []),
   ].filter(d => !d.id.startsWith('f') || (typeof Fendas !== 'undefined' && Fendas && MASMORRAS[d.id]));
   for (const d of DG) d.ry = d.x < 0 ? Math.PI / 2 : -Math.PI / 2;   /* frente (+z local) virada para o caminho do meio */
   const W = 3.4;   /* meia largura do vão do portal */
@@ -69,6 +71,7 @@ const Central = (() => {
   // enfeite de cada masmorra em cima do arco (3D, nada de desenho em pé)
   function enfeite(d, g) {
     const brilho = new THREE.MeshBasicMaterial({ color: d.cor, toneMapped: false });
+    if (d.enfeite) return d.enfeite(g, brilho);
     if (d.id === 'templo') {   /* o olho do Eco: cristal flutuante com dois anéis */
       const cr = new THREE.Mesh(new THREE.OctahedronGeometry(1.3, 0), new THREE.MeshPhongMaterial({ color: 0x9af0ff, emissive: 0x1a6a80, specular: 0xffffff, shininess: 90, flatShading: true })); cr.scale.y = 1.5; cr.position.y = 15.2; g.add(cr);
       const a1 = new THREE.Mesh(new THREE.TorusGeometry(2.1, 0.07, 6, 40), brilho); a1.position.y = 15.2; g.add(a1); const a2 = a1.clone(); a2.rotation.x = Math.PI / 2; g.add(a2);
@@ -288,6 +291,7 @@ const Central = (() => {
     const redesenha = () => { Faccoes.desenhar(pfCanvas); pfTex.needsUpdate = true; };
     Faccoes.ouvir(redesenha); redesenha(); Faccoes.buscar(true);
   }
+  if (typeof Jogos !== 'undefined' && Jogos) Object.assign(PREG, Jogos.PREG);
   function montar(pai) { for (const d of DG) portal(d, pai); pregoeiros(pai); painelFaccao(pai); if (C.LIM) C.LIM.ext = (x, z) => alturaDegrau(x - pai.position.x, z - pai.position.z); }
   function update(dt, lx, lz) {
     const t = performance.now() / 1000;
