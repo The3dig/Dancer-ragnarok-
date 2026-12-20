@@ -80,7 +80,7 @@ const Jogos = (() => {
   #jg-fliper .topo{display:flex;gap:12px;align-items:center;color:#ffe9a0;font:bold 16px Georgia,serif}
   #jg-fliper .topo button,#jg-fliper .ctl button{font:bold 18px Georgia,serif;color:#fff;background:#3a2a58;border:2px solid #9a7aff;border-radius:12px;padding:6px 14px}
   #jg-fliper .ctl{display:flex;gap:14px;align-items:center}
-  #jg-fliper .ctl button{width:64px;height:56px;font-size:24px;padding:0}
+  #jg-fliper .ctl button{width:58px;height:56px;font-size:24px;padding:0}
   #jg-fliper .ctl button.a{width:84px;background:#7a2a3a;border-color:#ff9a9a}
   #jg-fliper .ctl button:active{filter:brightness(1.6)}
   @media (hover:hover) and (pointer:fine){#jg-fliper .ctl{display:none}}`;
@@ -199,17 +199,17 @@ const Jogos = (() => {
     { const pin = new THREE.InstancedMesh(STUD, new THREE.MeshLambertMaterial({ color: 0x58b058 }), 1400); let n = 0; const m4 = new THREE.Matrix4();
       for (let x = -C.r; x <= C.r && n < 1400; x += 1.6) for (let z = -C.r; z <= C.r && n < 1400; z += 1.6) if (Math.hypot(x, z) < C.r - 0.5) { m4.makeTranslation(x, 0.05, z); pin.setMatrixAt(n++, m4); } pin.count = n; g.add(pin); }
     for (let k = 0; k < 56; k++) { const a = k / 56 * TAU, mats = []; const gg = new THREE.Group(); gg.position.set(Math.sin(a) * (C.r + 0.6), 0, Math.cos(a) * (C.r + 0.6)); gg.rotation.y = a; g.add(gg);
-      for (let j = 0; j < 6; j++) bloco(gg, mats, 9, 2, 1.2, CORES[(k + j) % 7], (j % 2) * 0.4, j * 1.2, 0); }
+      for (let j = 0; j < 12; j++) bloco(gg, mats, 9, 2, 1.2, CORES[(k + j) % 7], (j % 2) * 0.4, j * 1.2, 0); }
     /* teto de blocos coloridos (Rone 20/12: "no lego não tem teto"), com os pinos virados para baixo */
-    { const TY = 6 * 1.2 + 0.05, bx = new THREE.BoxGeometry(3.2, 0.5, 1.6), lst = [];
+    { const TY = 12 * 1.2 + 0.05, bx = new THREE.BoxGeometry(3.2, 0.5, 1.6), lst = [];
       for (let x = -C.r - 2; x <= C.r + 2; x += 3.2) for (let z = -C.r - 2; z <= C.r + 2; z += 1.6) if (Math.hypot(x, z) < C.r + 2.5) lst.push([x + ((Math.round(z / 1.6) % 2) ? 1.6 : 0), z]);
       const im = new THREE.InstancedMesh(bx, new THREE.MeshLambertMaterial({ color: 0xffffff }), lst.length), cor = new THREE.Color(), m4 = new THREE.Matrix4();
       lst.forEach(([x, z], k) => { m4.makeTranslation(x, TY + 0.25, z); im.setMatrixAt(k, m4); im.setColorAt(k, cor.setHex(CORES[(Math.abs(Math.round(x * 3 + z * 7))) % 7])); }); g.add(im);
       const pin = new THREE.InstancedMesh(STUD, new THREE.MeshLambertMaterial({ color: 0xf2f2f2 }), lst.length * 2); let n = 0;
       lst.forEach(([x, z], k) => { if (k % 3) return; for (const dx of [-0.8, 0.8]) { m4.makeTranslation(x + dx, TY - 0.05, z); pin.setMatrixAt(n, m4); pin.setColorAt(n, cor.setHex(CORES[(k + (dx > 0 ? 1 : 0)) % 7])); n++; } }); pin.count = n; g.add(pin);
-      const luzes = [0xffe0a0, 0xa0d0ff, 0xffa0d0]; for (let k = 0; k < 3; k++) { const pl = new THREE.PointLight(luzes[k], 0.7, 40, 1.4); pl.position.set(Math.sin(k * 2.1) * 12, TY - 0.8, Math.cos(k * 2.1) * 12); g.add(pl); } }
+      const luzes = [0xffe0a0, 0xa0d0ff, 0xffa0d0]; for (let k = 0; k < 3; k++) { const pl = new THREE.PointLight(luzes[k], 0.8, 50, 1.3); pl.position.set(Math.sin(k * 2.1) * 12, TY - 0.8, Math.cos(k * 2.1) * 12); g.add(pl); } }
     g.add(new THREE.HemisphereLight(0xfff4e0, 0x6a8a5a, 1.15));
-    { const pl = new THREE.PointLight(0xffe0a0, 1.0, 60, 1.2); pl.position.set(0, 6.4, 0); g.add(pl); }
+    { const pl = new THREE.PointLight(0xffe0a0, 1.0, 60, 1.2); pl.position.set(0, 12, 0); g.add(pl); }
     S.arco(C.r - 0.8, 0xffe9a0);
     const ENTRADA = { x: S.M.x, z: S.M.z + C.r - 6.5 };
 
@@ -426,6 +426,14 @@ const Jogos = (() => {
     selva: { nome: 'Selva dos Cipós', cor: '#3ab04a', fichas: p => Math.floor(p / 100), dica: 'Corra, pule os buracos, os troncos e as aranhas. Nos buracos grandes, pule no cipó e solte (▲) do outro lado. Pegue as barras de ouro. 2 minutos, 3 vidas.' },
     invasores: { nome: 'Invasores do Vazio', cor: '#9a7aff', fichas: p => Math.floor(p / 150), dica: 'Os olhos do Vazio descem em fileiras. Ande (◀ ▶) e atire (A). Não deixe chegarem embaixo. 3 vidas.' },
     tijolada: { nome: 'Tijolada', cor: '#ff8a2a', fichas: p => Math.floor(p / 100), dica: 'Rebata a bola com a tábua (◀ ▶) e quebre todos os tijolos. A lança a bola. 3 vidas.' },
+    castelo: { nome: 'Castelo das Chaves', cor: '#ffe060', fichas: p => Math.floor(p / 150), dica: 'Ande pelas salas (◀ ▶ ▲ ▼). Ache a chave e leve até o portão do castelo. O dragão persegue você: só com a espada dá para vencê-lo. Você carrega uma coisa de cada vez (A larga).' },
+    mineiro: { nome: 'Mineiro Voador', cor: '#e0a030', fichas: p => Math.floor(p / 150), dica: 'Segure ▲ para voar com a hélice. A solta dinamite: exploda as paredes de barro e os morcegos, mas fique longe da explosão. Resgate o mineiro preso lá embaixo antes de a energia acabar.' },
+    estrada: { nome: 'Estrada sem Fim', cor: '#ff5a6a', fichas: p => Math.floor(p / 120), dica: 'Acelere (▲ ou A) e desvie (◀ ▶). Ultrapasse a cota de carros antes do dia acabar: manhã, tarde, noite e neblina.' },
+    iglu: { nome: 'Iglu do Norte', cor: '#8ad8ff', fichas: p => Math.floor(p / 120), dica: 'Pule para baixo (▼) e para cima (▲) nas placas de gelo. Cada fileira branca vira um bloco do iglu. Com o iglu pronto, volte para a margem e entre nele antes de congelar.' },
+    pinball: { nome: 'Pinball do Limiar', cor: '#ff5ad8', fichas: p => Math.floor(p / 600), dica: '◀ e ▶ mexem as palhetas. Segure A para puxar a mola e solte para lançar a bola. Acenda as três luzes do alto para ganhar bônus. 3 bolas.' },
+    cobra: { nome: 'Cobrinha', cor: '#9aff6a', fichas: p => Math.floor(p / 60), dica: 'Vire com ◀ ▶ ▲ ▼, coma as frutinhas e cresça. Não bata no rabo nem na parede.' },
+    sapo: { nome: 'Sapo Saltador', cor: '#5aff5a', fichas: p => Math.floor(p / 120), dica: 'Pule (◀ ▶ ▲ ▼) pela estrada sem ser atropelado e atravesse o rio em cima dos troncos. Encha as quatro tocas.' },
+    surpresa: { nome: 'Máquina Surpresa', cor: '#ffcc33', fichas: p => 0, dica: 'Ninguém sabe o que tem dentro: ela sorteia um jogo.' },
   };
   const Fliper = (() => {
     const S = sala(FL), C = FL, g = S.g;
@@ -448,21 +456,33 @@ const Jogos = (() => {
       x.fillStyle = '#fff'; x.font = 'bold 16px monospace'; x.fillText('APERTE PARA JOGAR', 128, 170);
       if (id === 'selva') { x.fillStyle = '#3a8a2a'; x.fillRect(20, 130, 216, 8); x.fillStyle = '#ffcc33'; x.fillRect(180, 120, 14, 8); }
       if (id === 'invasores') for (let i = 0; i < 6; i++) { x.fillStyle = '#9a7aff'; x.fillRect(40 + i * 32, 128, 18, 10); }
+      if (id === 'surpresa') { x.fillStyle = '#ffcc33'; x.font = 'bold 70px monospace'; x.fillText('?', 128, 150); }
+      if (!['selva', 'invasores', 'tijolada', 'surpresa'].includes(id)) for (let i = 0; i < 9; i++) { x.fillStyle = G.cor; x.fillRect(20 + i * 25, 125 + (i % 2) * 6, 14, 8); }
       if (id === 'tijolada') for (let i = 0; i < 7; i++) { x.fillStyle = ['#e03a3a', '#ff8a2a', '#f2c030'][i % 3]; x.fillRect(22 + i * 31, 128, 28, 9); }
       const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
     }
     /* salão de parque dos anos 90 (Rone 20/12): máquinas em volta da parede e duas fileiras no meio, de costas uma para a outra */
-    const IDS = ['selva', 'invasores', 'tijolada'], POS = [];
-    for (let k = 0; k < 13; k++) { const a = Math.PI * (0.28 + k / 12 * 1.44), r = C.r - 2.2; POS.push([IDS[k % 3], Math.sin(a) * r, Math.cos(a) * r, Math.atan2(-Math.sin(a), -Math.cos(a))]); }
-    for (const fila of [-1, 1]) for (let k = 0; k < 4; k++) POS.push([IDS[(k + (fila > 0 ? 1 : 0)) % 3], -5.4 + k * 3.6, -3 + fila * 1.2, fila > 0 ? 0 : Math.PI]);
+    const JOGOS_L = ['selva', 'invasores', 'tijolada', 'castelo', 'mineiro', 'estrada', 'iglu', 'pinball', 'cobra', 'sapo'], IDS = [...JOGOS_L, ...JOGOS_L], POS = [];
+    IDS.splice(6, 0, 'surpresa');   /* a dourada fica no meio da parede do fundo */
+    for (let k = 0; k < 13; k++) { const a = Math.PI * (0.28 + k / 12 * 1.44), r = C.r - 2.2; POS.push([IDS[k], Math.sin(a) * r, Math.cos(a) * r, Math.atan2(-Math.sin(a), -Math.cos(a))]); }
+    for (const fila of [-1, 1]) for (let k = 0; k < 4; k++) POS.push([IDS[13 + (fila > 0 ? 4 : 0) + k], -5.4 + k * 3.6, -3 + fila * 1.2, fila > 0 ? 0 : Math.PI]);
     const MAQ = POS.map(([id, x, z, ry]) => {
       const gg = new THREE.Group(); gg.position.set(x, 0, z); gg.rotation.y = ry; g.add(gg); const G = GAMES[id], cor = new THREE.Color(G.cor);
       const corpo = new THREE.MeshLambertMaterial({ color: cor.clone().multiplyScalar(0.55) }), preto = new THREE.MeshLambertMaterial({ color: 0x141018 });
-      const b = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.6, 1.1), corpo); b.position.y = 1.3; b.castShadow = true; gg.add(b);
-      const painel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.15, 0.6), preto); painel.position.set(0, 1.15, 0.75); painel.rotation.x = 0.35; gg.add(painel);
-      for (const [bx, c] of [[-0.35, 0xff3030], [0.15, 0x30a0ff], [0.4, 0xffe030]]) { const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.06, 10), new THREE.MeshBasicMaterial({ color: c, toneMapped: false })); bt.position.set(bx, 1.26, 0.78); gg.add(bt); }
-      const tela = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), new THREE.MeshBasicMaterial({ map: telaTex(id), toneMapped: false })); tela.position.set(0, 1.9, 0.56); gg.add(tela);
-      const letreiro = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 0.3), new THREE.MeshBasicMaterial({ color: cor, toneMapped: false })); letreiro.position.set(0, 2.75, 0.45); gg.add(letreiro);
+      if (id === 'pinball') {   /* mesa de pinball: tampo inclinado com o desenho da mesa, pés e o painel de pontos atrás */
+        const mesa = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.3, 2.0), corpo); mesa.position.set(0, 0.95, 0.2); mesa.rotation.x = 0.1; gg.add(mesa);
+        const c2 = document.createElement('canvas'); c2.width = 128; c2.height = 208; const x2 = c2.getContext('2d'); x2.fillStyle = '#0a1438'; x2.fillRect(0, 0, 128, 208);
+        for (const [px, py] of [[40, 60], [88, 60], [64, 95]]) { x2.fillStyle = '#ff5ad8'; x2.beginPath(); x2.arc(px, py, 12, 0, TAU); x2.fill(); }
+        x2.strokeStyle = '#ffe060'; x2.lineWidth = 6; x2.beginPath(); x2.moveTo(30, 180); x2.lineTo(56, 192); x2.moveTo(98, 180); x2.lineTo(72, 192); x2.stroke(); x2.fillStyle = '#fff'; x2.beginPath(); x2.arc(70, 140, 5, 0, TAU); x2.fill();
+        const tt = new THREE.CanvasTexture(c2); tt.encoding = THREE.sRGBEncoding;
+        const tampo = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.85), new THREE.MeshBasicMaterial({ map: tt, toneMapped: false })); tampo.rotation.x = -Math.PI / 2 + 0.1; tampo.position.set(0, 1.12, 0.2); gg.add(tampo);
+        for (const [lx, lz] of [[-0.5, -0.6], [0.5, -0.6], [-0.5, 1.0], [0.5, 1.0]]) { const pe = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.85, 6), preto); pe.position.set(lx, 0.42, lz); gg.add(pe); }
+        const caixa = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 0.25), corpo); caixa.position.set(0, 1.75, -0.8); gg.add(caixa);
+      } else { const b = new THREE.Mesh(new THREE.BoxGeometry(1.5, 2.6, 1.1), id === 'surpresa' ? new THREE.MeshPhongMaterial({ color: 0xffc030, emissive: 0x402800, specular: 0xffffff, shininess: 80 }) : corpo); b.position.y = 1.3; b.castShadow = true; gg.add(b); }
+      const painel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.15, 0.6), preto); painel.position.set(0, 1.15, 0.75); painel.rotation.x = 0.35; if (id !== 'pinball') gg.add(painel);
+      for (const [bx, c] of [[-0.35, 0xff3030], [0.15, 0x30a0ff], [0.4, 0xffe030]]) { const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.06, 10), new THREE.MeshBasicMaterial({ color: c, toneMapped: false })); bt.position.set(bx, 1.26, 0.78); if (id !== 'pinball') gg.add(bt); }
+      const tela = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), new THREE.MeshBasicMaterial({ map: telaTex(id), toneMapped: false })); if (id === 'pinball') tela.position.set(0, 1.78, -0.67); else tela.position.set(0, 1.9, 0.56); gg.add(tela);
+      const letreiro = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.35, 0.3), new THREE.MeshBasicMaterial({ color: cor, toneMapped: false })); letreiro.position.set(0, id === 'pinball' ? 2.4 : 2.75, id === 'pinball' ? -0.8 : 0.45); gg.add(letreiro);
       const wx = S.M.x + x + Math.sin(ry) * 1.6, wz = S.M.z + z + Math.cos(ry) * 1.6;
       if (typeof addOb === 'function') addOb(S.M.x + x, S.M.z + z, 0.9);
       return { id, gg, tela, wx, wz, arm: true };
@@ -494,7 +514,7 @@ const Jogos = (() => {
       if (!dentro) { if (ok) { ok = false; S.hudOn(false); } return; }
       if (!ok) { ok = true; S.hudOn(true); }
       const j = J();
-      S.hud.innerHTML = `🕹️ Fliperama · prêmios cheios hoje: <b>${premiosRestam('fliper') * 2}</b> <small>· recordes: 🌴 ${num(j.rec.selva || 0)} · 👁️ ${num(j.rec.invasores || 0)} · 🧱 ${num(j.rec.tijolada || 0)}</small>`;
+      S.hud.innerHTML = `🕹️ Fliperama · ${JOGOS_L.length} jogos e a máquina surpresa · prêmios cheios hoje: <b>${premiosRestam('fliper') * 2}</b>`;
       for (const gg of GARRAS) { const ga = gg.userData.garra; ga.position.x = Math.sin(time * 0.7 + gg.position.x) * 0.5; ga.position.z = Math.cos(time * 0.5 + gg.position.x) * 0.5; }
       for (const q of MAQ) { q.tela.material.color.setScalar(0.85 + Math.sin(time * 3 + q.wx) * 0.15);
         const d = Math.hypot(P.x - q.wx, P.z - q.wz);
@@ -502,6 +522,8 @@ const Jogos = (() => {
       S.vigiaSaida(dt, () => { ok = false; S.hudOn(false); S.sair('🕹️ Você saiu do Fliperama do Limiar.'); });
     }
     function perguntar(id) {
+      if (id === 'surpresa') { const sort = JOGOS_L[Math.floor(Math.random() * JOGOS_L.length)], G2 = GAMES[sort]; Audio8.sfx('level');
+        dialog('🎁 Máquina Surpresa', `A máquina girou, piscou… e sorteou: <b>${G2.nome}</b>!<br><br>${G2.dica}`, [{ label: '▶️ Jogar', fn: () => { Arcade.abrir(sort); } }, { label: 'Agora não' }]); return; }
       const G = GAMES[id]; Audio8.sfx('pick');
       dialog(`🕹️ ${G.nome}`, `${G.dica}<br><br>Seu recorde: <b>${num(J().rec[id] || 0)}</b>.`, [{ label: '▶️ Jogar', fn: () => { Arcade.abrir(id); } }, { label: 'Agora não' }]);
     }
@@ -522,12 +544,12 @@ const Jogos = (() => {
     const W = 320, H = 200;
     const el = document.createElement('div'); el.id = 'jg-fliper'; el.className = 'hidden';
     el.innerHTML = `<div class="topo"><span id="jg-tit"></span><button id="jg-sair">✕ Sair</button></div><div class="moldura"><canvas width="${W}" height="${H}"></canvas></div>
-      <div class="ctl"><button data-k="l">◀</button><button data-k="r">▶</button><button data-k="u">▲</button><button data-k="a" class="a">A</button></div>`;
+      <div class="ctl"><button data-k="l">◀</button><button data-k="r">▶</button><button data-k="u">▲</button><button data-k="d">▼</button><button data-k="a" class="a">A</button></div>`;
     document.body.appendChild(el);
     const cv = el.querySelector('canvas'), x = cv.getContext('2d');
-    const K = { l: 0, r: 0, u: 0, a: 0 }, ED = { u: 0, a: 0 };
+    const K = { l: 0, r: 0, u: 0, d: 0, a: 0 }, ED = { u: 0, a: 0, d: 0, l: 0, r: 0 };
     let jogo = null, id = '', raf = 0, ult = 0;
-    const mapa = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ' ': 'a', Enter: 'a', z: 'a', Z: 'a', x: 'a', X: 'a' };
+    const mapa = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd', ' ': 'a', Enter: 'a', z: 'a', Z: 'a', x: 'a', X: 'a' };
     addEventListener('keydown', e => { if (!jogo) return; if (e.key === 'Escape') { fechar(); return; } const k = mapa[e.key]; if (!k) return; if (!K[k] && k in ED) ED[k] = 1; K[k] = 1; e.preventDefault(); e.stopPropagation(); }, true);
     addEventListener('keyup', e => { if (!jogo) return; const k = mapa[e.key]; if (k) { K[k] = 0; e.preventDefault(); e.stopPropagation(); } }, true);
     for (const b of el.querySelectorAll('.ctl button')) { const k = b.dataset.k;
@@ -559,12 +581,12 @@ const Jogos = (() => {
       if (surpresa.length) { log(`🎁 <b>Surpresa!</b> A máquina tocou a sirene e soltou um prêmio: ${surpresa.join(', ')}.`, 'gold'); if (typeof Audio8 !== 'undefined') Audio8.sfx('level'); }
     }
     function laco(t) {
-      if (!jogo) return; const dt = Math.min(0.05, (t - ult) / 1000); ult = t;
+      if (!jogo) return; const dt = Math.max(0, Math.min(0.05, (t - ult) / 1000)); ult = t;
       if (!jogo.acabou) jogo.passo(dt); else if (ED.a || ED.u) { jogo = FAB[id](); }
       x.fillStyle = '#000'; x.fillRect(0, 0, W, H); jogo.desenha();
       txt(`${num(Math.round(jogo.pts))}`, 6, 11, '#ffe060'); txt('♥'.repeat(Math.max(0, jogo.vidas)), W - 6, 11, '#ff5a6a', 10, 'right');
       if (jogo.acabou) { if (!jogo.pago) fimDe(jogo); R_(60, 70, 200, 60, 'rgba(0,0,0,.8)'); txt('FIM DE JOGO', W / 2, 92, '#ff5a6a', 16, 'center'); txt(`${num(Math.round(jogo.pts))} pontos`, W / 2, 110, '#fff', 11, 'center'); txt('A: jogar de novo', W / 2, 124, '#ffe060', 9, 'center'); }
-      ED.a = ED.u = 0;
+      for (const k in ED) ED[k] = 0;
       raf = requestAnimationFrame(laco);
     }
     const choca = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -667,6 +689,237 @@ const Jogos = (() => {
             R_(S.px, 184, S.pw, 6, '#e8e0f0'); R_(S.px + 4, 184, S.pw - 8, 2, '#fff');
             if (S.b) { R_(S.b.x - 3, S.b.y - 3, 6, 6, '#ffe060'); }
             txt(`nível ${S.nivel + 1}`, W / 2, 11, '#ffc080', 9, 'center'); if (S.presa) txt('A: lançar', W / 2, 150, '#fff', 9, 'center');
+          } };
+      },
+      /* 🏰 Castelo das Chaves (aventura de salas): ache a chave, abra o castelo, cuidado com o dragão (a espada vence ele). Carrega uma coisa de cada vez. */
+      castelo() {
+        const S = { pts: 0, vidas: 3, acabou: false, nivel: 0 }, COR = ['#3a6a3a', '#6a5a2a', '#2a5a6a', '#5a3a6a', '#2a4a8a', '#6a3a3a', '#3a5a4a', '#4a4a6a', '#6a4a2a'];
+        const sorte = ex => { let s; do s = [Math.floor(Math.random() * 3), Math.floor(Math.random() * 3)]; while (ex.some(e => e[0] === s[0] && e[1] === s[1])); return s; };
+        function nova() { S.rx = 1; S.ry = 2; S.x = 157; S.y = 140; S.leva = null; const ch = sorte([[1, 2], [1, 0]]), es = sorte([[1, 0], ch]), dr = sorte([[1, 2], es]);
+          S.it = { chave: { s: ch, x: 70 + Math.random() * 180, y: 60 + Math.random() * 90 }, espada: { s: es, x: 70 + Math.random() * 180, y: 60 + Math.random() * 90 } };
+          S.dr = { s: dr, x: 160, y: 90, vivo: true }; S.aberto = false; }
+        nova();
+        const aqui = s => s[0] === S.rx && s[1] === S.ry, CAST = { x: 120, y: 30, w: 80, h: 44 }, PORTA = { x: 150, y: 62, w: 20, h: 12 };
+        const solido = (x, y) => { if (S.rx === 1 && S.ry === 0 && x + 6 > CAST.x && x < CAST.x + CAST.w && y + 6 > CAST.y && y < CAST.y + CAST.h) return !(S.aberto && x + 6 > PORTA.x && x < PORTA.x + PORTA.w); return false; };
+        function morre() { Chip.sfx('morte'); S.vidas--; if (S.vidas <= 0) S.acabou = true; S.rx = 1; S.ry = 2; S.x = 157; S.y = 140; if (S.leva) { const I = S.it[S.leva]; I.s = [1, 2]; I.x = 120; I.y = 150; S.leva = null; } }
+        return { get pts() { return S.pts; }, get vidas() { return S.vidas; }, get acabou() { return S.acabou; }, set acabou(v) { S.acabou = v; },
+          passo(dt) {
+            const v = 80 * dt, nx = S.x + (K.r - K.l) * v, ny = S.y + (K.d - K.u) * v;
+            const portaX = x => x > 138 && x < 176, portaY = y => y > 92 && y < 128;
+            if (!solido(nx, S.y)) { if (nx < 16) { if (S.rx > 0 && portaY(S.y)) { S.rx--; S.x = 296; } } else if (nx > 298) { if (S.rx < 2 && portaY(S.y)) { S.rx++; S.x = 18; } } else S.x = nx; }
+            if (!solido(S.x, ny)) { if (ny < 22) { if (S.ry > 0 && portaX(S.x)) { S.ry--; S.y = 186; } } else if (ny > 188) { if (S.ry < 2 && portaX(S.x)) { S.ry++; S.y = 24; } } else S.y = ny; }
+            const eu = { x: S.x, y: S.y, w: 6, h: 6 };
+            if (S.leva) { const I = S.it[S.leva]; I.s = [S.rx, S.ry]; I.x = S.x + 8; I.y = S.y; if (ED.a) { S.leva = null; Chip.sfx('bip'); } }
+            else for (const k in S.it) { const I = S.it[k]; if (aqui(I.s) && choca(eu, { x: I.x, y: I.y, w: 10, h: 6 })) { S.leva = k; Chip.sfx('moeda'); break; } }
+            if (S.rx === 1 && S.ry === 0) { if (!S.aberto && S.leva === 'chave' && choca(eu, { x: PORTA.x - 4, y: PORTA.y, w: PORTA.w + 8, h: PORTA.h + 6 })) { S.aberto = true; Chip.sfx('onda'); S.pts += 300; }
+              if (S.aberto && choca(eu, { x: PORTA.x + 4, y: CAST.y + 20, w: PORTA.w - 8, h: 20 })) { S.pts += 1000 + S.nivel * 300; S.nivel++; Chip.sfx('fim'); nova(); return; } }
+            const D = S.dr; if (D.vivo && aqui(D.s)) { const dx = S.x - D.x, dy = S.y - D.y, d = Math.hypot(dx, dy) || 1, sp = (38 + S.nivel * 8) * dt; D.x += dx / d * sp; D.y += dy / d * sp;
+              if (choca(eu, { x: D.x, y: D.y, w: 14, h: 16 })) { if (S.leva === 'espada') { D.vivo = false; S.pts += 500; Chip.sfx('explode'); } else morre(); } }
+          },
+          desenha() {
+            const c = COR[S.ry * 3 + S.rx]; R_(0, 14, W, H - 14, '#101010');
+            R_(8, 16, W - 16, 4, c); R_(8, H - 6, W - 16, 4, c); R_(8, 16, 6, H - 18, c); R_(W - 14, 16, 6, H - 18, c);
+            if (S.ry > 0) R_(138, 16, 44, 4, '#101010'); if (S.ry < 2) R_(138, H - 6, 44, 4, '#101010'); if (S.rx > 0) R_(8, 92, 6, 40, '#101010'); if (S.rx < 2) R_(W - 14, 92, 6, 40, '#101010');
+            if (S.rx === 1 && S.ry === 0) { R_(CAST.x, CAST.y, CAST.w, CAST.h, '#c8c8d8'); for (let i = 0; i < 5; i++) R_(CAST.x + i * 18, CAST.y - 8, 8, 8, '#c8c8d8'); R_(PORTA.x, PORTA.y, PORTA.w, PORTA.h, S.aberto ? '#000' : '#7a4a20'); }
+            for (const k in S.it) { const I = S.it[k]; if (!aqui(I.s)) continue; if (k === 'chave') { R_(I.x, I.y + 2, 8, 2, '#ffcc33'); R_(I.x + 6, I.y, 4, 6, '#ffcc33'); } else { R_(I.x, I.y + 2, 10, 2, '#e8e8f0'); R_(I.x + 2, I.y, 2, 6, '#c08040'); } }
+            const D = S.dr; if (aqui(D.s)) { if (D.vivo) { R_(D.x + 4, D.y, 8, 6, '#3ac04a'); R_(D.x, D.y + 6, 14, 6, '#3ac04a'); R_(D.x + 2, D.y + 12, 3, 4, '#3ac04a'); R_(D.x + 9, D.y + 12, 3, 4, '#3ac04a'); R_(D.x + 9, D.y + 2, 2, 2, '#ff3030'); } else R_(D.x, D.y + 10, 16, 4, '#2a6a2a'); }
+            R_(S.x, S.y, 6, 6, '#ffe060');
+            txt(`fase ${S.nivel + 1}${S.leva ? ' · levando ' + S.leva : ''}`, W / 2, 11, '#c8c8d8', 9, 'center');
+          } };
+      },
+      /* ⛏️ Mineiro Voador: desça pelas galerias com a hélice (▲), exploda as paredes de barro com dinamite (A) e resgate o mineiro preso lá embaixo */
+      mineiro() {
+        const T = 16, S = { pts: 0, vidas: 3, acabou: false, nivel: 0 };
+        function nova() {
+          const n = S.nivel, g = []; for (let r = 0; r < 12; r++) g.push(Array.from({ length: 20 }, (_, c) => c === 0 || c === 19 || r === 11 ? '#' : '.'));
+          [3, 6, 9].forEach((r, k) => { const gap = (k + n) % 2 ? 2 : 15; for (let c = 1; c < 19; c++) if (c < gap || c > gap + 2) g[r][c] = '#'; });
+          [[1, 9 + (n % 3)], [4, 8 + (n % 4)], [7, 10 - (n % 3)], [10, 9]].forEach(([r, c]) => { g[r][c] = 'b'; g[r + 1] && g[r + 1][c] === '.' && (g[r + 1][c] = 'b'); });
+          S.g = g; S.x = 24; S.y = 47; S.vy = 0; S.en = 100; S.din = null; S.exp = 0;
+          S.bats = [[2, 5], [5, 13], [8, 6], [10, 14]].slice(0, 2 + Math.min(2, n)).map(([r, c]) => ({ x: c * T, y: 8 + r * T + 4, v: 30 + n * 6, vivo: true }));
+          const fim = (2 + n) % 2 ? 2 : 17; S.min = { x: fim * T, y: 8 + 10 * T + 2 };
+        }
+        nova();
+        const sol = (px, py) => { const c = Math.floor(px / T), r = Math.floor((py - 8) / T); if (r < 0) return false; const t = S.g[r] && S.g[r][c]; return t === '#' || t === 'b'; };
+        const bate = (x, y) => sol(x, y - 13) || sol(x + 7, y - 13) || sol(x, y - 1) || sol(x + 7, y - 1) || sol(x, y - 7) || sol(x + 7, y - 7);
+        function morre() { Chip.sfx('morte'); S.vidas--; if (S.vidas <= 0) S.acabou = true; else { const g = S.g, n = S.nivel; nova(); S.g = g; } }
+        return { get pts() { return S.pts; }, get vidas() { return S.vidas; }, get acabou() { return S.acabou; }, set acabou(v) { S.acabou = v; },
+          passo(dt) {
+            S.en = Math.max(0, S.en - dt * (K.u ? 3 : 1)); if (S.en <= 0) { morre(); return; }
+            const nx = S.x + (K.r - K.l) * 60 * dt; if (!bate(nx, S.y)) S.x = nx;
+            S.vy += (K.u && S.en > 0 ? -320 : 300) * dt; S.vy = Math.max(-70, Math.min(160, S.vy));
+            const ny = S.y + S.vy * dt; if (!bate(S.x, ny)) S.y = ny; else S.vy = 0;
+            if (ED.a && !S.din) { S.din = { x: S.x + 2, y: S.y - 4, t: 1.2 }; Chip.sfx('bip'); }
+            if (S.din && (S.din.t -= dt) <= 0) { const d = S.din, r = Math.floor((d.y - 8) / T), c = Math.floor(d.x / T); S.din = null; S.exp = 0.3; S.expP = d; Chip.sfx('explode');
+              for (const dr of [-1, 0, 1]) for (const dc of [-1, 0, 1]) if (S.g[r + dr] && S.g[r + dr][c + dc] === 'b') { S.g[r + dr][c + dc] = '.'; S.pts += 75; }
+              for (const b of S.bats) if (b.vivo && Math.hypot(b.x - d.x, b.y - d.y) < 26) { b.vivo = false; S.pts += 50; }
+              if (Math.hypot(S.x + 4 - d.x, S.y - 7 - d.y) < 18) { morre(); return; } }
+            S.exp -= dt;
+            const eu = { x: S.x, y: S.y - 14, w: 8, h: 14 };
+            for (const b of S.bats) { if (!b.vivo) continue; const nb = b.x + b.v * dt; if (sol(nb, b.y) || sol(nb + 10, b.y)) b.v *= -1; else b.x = nb; if (choca(eu, { x: b.x, y: b.y - 3, w: 10, h: 6 })) { morre(); return; } }
+            if (choca(eu, { x: S.min.x, y: S.min.y, w: 10, h: 14 })) { S.pts += 1000 + Math.round(S.en) * 10; S.nivel++; Chip.sfx('fim'); nova(); }
+          },
+          desenha() {
+            R_(0, 8, W, H - 8, '#140c08');
+            for (let r = 0; r < 12; r++) for (let c = 0; c < 20; c++) { const t = S.g[r][c]; if (t === '#') { R_(c * T, 8 + r * T, T, T, '#5a4a3a'); R_(c * T, 8 + r * T, T, 2, '#7a6a5a'); } else if (t === 'b') { R_(c * T + 1, 8 + r * T, T - 2, T, '#a0602a'); R_(c * T + 4, 8 + r * T + 5, 4, 3, '#7a4018'); } }
+            R_(S.min.x, S.min.y, 10, 14, '#f0c090'); R_(S.min.x, S.min.y, 10, 4, '#ffe060'); R_(S.min.x - 2, S.min.y - 6, 14, 4, '#fff'); txt('SOCORRO', S.min.x + 5, S.min.y - 8, '#fff', 6, 'center');
+            for (const b of S.bats) if (b.vivo) { const a = Math.floor(performance.now() / 120) % 2; R_(b.x + 3, b.y - 2, 4, 4, '#c04aff'); R_(b.x, b.y - (a ? 3 : 0), 3, 2, '#c04aff'); R_(b.x + 7, b.y - (a ? 3 : 0), 3, 2, '#c04aff'); }
+            if (S.din) { R_(S.din.x, S.din.y, 3, 7, '#e03030'); if (Math.floor(S.din.t * 8) % 2) R_(S.din.x + 1, S.din.y - 2, 1, 2, '#ffe060'); }
+            if (S.exp > 0 && S.expP) { x.fillStyle = 'rgba(255,200,80,.7)'; x.beginPath(); x.arc(S.expP.x, S.expP.y, 22 * (1 - S.exp / 0.3) + 6, 0, TAU); x.fill(); }
+            R_(S.x, S.y - 14, 8, 6, '#f0c090'); R_(S.x, S.y - 8, 8, 8, '#e0a030'); R_(S.x - 2, S.y - 17, 12, 2, K.u && Math.floor(performance.now() / 50) % 2 ? '#fff' : '#9a9aaa'); R_(S.x + 3, S.y - 16, 2, 2, '#9a9aaa');
+            R_(W / 2 - 50, 3, 100, 6, '#3a2a1a'); R_(W / 2 - 50, 3, S.en, 6, S.en > 30 ? '#5ad8ff' : '#ff5a6a'); txt(`galeria ${S.nivel + 1}`, 6, 22, '#c0a080', 8);
+          } };
+      },
+      /* 🏁 Estrada sem Fim: corrida de estrada; ultrapasse a cota de carros antes do dia acabar (manhã, tarde, noite e neblina) */
+      estrada() {
+        const S = { pts: 0, vidas: 0, acabou: false, dia: 1, t: 0, v: 0, x: 0, pos: 0, curva: 0, alvo: 0, passou: 0, cota: 20, carros: [], novaT: 0 }, DUR = 70;
+        const fase = () => { const f = S.t / DUR; return f < 0.35 ? 0 : f < 0.55 ? 1 : f < 0.85 ? 2 : 3; };
+        const CEU = ['#5aa0e8', '#e8804a', '#0a0a20', '#8a8a9a'], CHAO = ['#3a8a3a', '#7a6a3a', '#0a140a', '#6a7a6a'];
+        const centro = p => 160 + S.curva * (1 - p) * (1 - p) * 140 - S.x * (20 + p * 260) * 0.5, larg = p => 20 + p * 260;
+        return { get pts() { return S.pts; }, get vidas() { return 0; }, get acabou() { return S.acabou; }, set acabou(v) { S.acabou = v; },
+          passo(dt) {
+            S.t += dt; if (S.t > DUR) { if (S.passou >= S.cota) { S.dia++; S.t = 0; S.passou = 0; S.cota = 20 + S.dia * 8; S.pts += 500; Chip.sfx('onda'); } else { S.acabou = true; return; } }
+            const acel = K.u || K.a; S.v = Math.max(0, Math.min(230, S.v + (acel ? 70 : -40) * dt)); if (Math.abs(S.x) > 1) S.v = Math.min(S.v, 60);
+            S.x += (K.r - K.l) * 1.5 * dt; S.x = Math.max(-1.4, Math.min(1.4, S.x)); S.pos += S.v * dt;
+            if (Math.random() < dt * 0.25) S.alvoN = (Math.random() - 0.5) * 1.6; S.curva += ((S.alvoN || 0) - S.curva) * dt * 0.6; S.x -= S.curva * S.v / 230 * dt * 0.9;
+            if ((S.novaT -= dt) <= 0 && S.carros.length < 6) { S.novaT = 0.8 + Math.random(); S.carros.push({ z: 1.05, l: (Math.floor(Math.random() * 3) - 1) * 0.6, v: 90 + Math.random() * 40, cor: ['#e03a3a', '#3a7ae0', '#f2c030', '#9a5ae0', '#3ab04a'][Math.floor(Math.random() * 5)] }); }
+            for (let i = S.carros.length - 1; i >= 0; i--) { const c = S.carros[i]; c.z -= (S.v - c.v) * dt / 500;
+              if (c.z < 0.06 && c.z > -0.02 && Math.abs(c.l - S.x) < 0.38) { S.v = 25; c.z = 0.2; Chip.sfx('explode'); }
+              if (c.z < -0.08) { S.carros.splice(i, 1); S.passou++; S.pts += 20; if (S.passou === S.cota) Chip.sfx('moeda'); }
+              else if (c.z > 1.15) { S.carros.splice(i, 1); S.passou = Math.max(0, S.passou - 1); } }
+            S.pts += S.v * dt * 0.05;
+          },
+          desenha() {
+            const f = fase(), H0 = 90; R_(0, 14, W, H0 - 14, CEU[f]); if (f === 2) for (let i = 0; i < 25; i++) R_((i * 53) % W, 16 + (i * 29) % 60, 1, 1, '#fff');
+            R_(0, 74, W, 16, f === 2 ? '#141424' : '#4a5a7a'); for (let i = 0; i < 8; i++) R_(i * 44 + ((S.curva * 40) % 44), 66 + (i % 3) * 3, 30, 24 - (i % 3) * 3, f === 2 ? '#1a1a2a' : '#3a4a6a');
+            for (let y = H0; y < H; y += 2) { const p = (y - H0) / (H - H0), c = centro(p), w = larg(p), lista = Math.floor((1 / (p + 0.05)) * 3 + S.pos * 0.05) % 2;
+              R_(0, y, W, 2, f === 3 ? CHAO[3] : lista ? CHAO[f] : (f === 2 ? '#081008' : '#2f7a2f'));
+              if (f === 3 && p < 0.35) continue;
+              R_(c - w / 2 - w * 0.06, y, w * 1.12, 2, lista ? '#e8e8e8' : '#c03030'); R_(c - w / 2, y, w, 2, f === 2 ? '#1a1a1a' : '#5a5a5a'); if (lista) R_(c - w * 0.01, y, Math.max(1, w * 0.02), 2, '#e8e8e8'); }
+            const carros = S.carros.slice().sort((a, b) => b.z - a.z);
+            for (const c of carros) { if (c.z < -0.05 || c.z > 1) continue; const p = Math.max(0, 1 - c.z), y = H0 + p * (H - H0), s = 4 + p * 34, cx = centro(p) + c.l * larg(p) / 2;
+              if (f === 3 && p < 0.45) continue; if (f === 2) { R_(cx - s / 2, y - s * 0.3, s * 0.2, s * 0.15, '#ff3030'); R_(cx + s * 0.3, y - s * 0.3, s * 0.2, s * 0.15, '#ff3030'); continue; }
+              R_(cx - s / 2, y - s * 0.5, s, s * 0.4, c.cor); R_(cx - s * 0.35, y - s * 0.75, s * 0.7, s * 0.28, c.cor); R_(cx - s * 0.5, y - s * 0.15, s * 0.22, s * 0.15, '#111'); R_(cx + s * 0.28, y - s * 0.15, s * 0.22, s * 0.15, '#111'); }
+            const px = 160 - 18; R_(px, 168, 36, 14, '#f2f2f2'); R_(px + 6, 160, 24, 9, '#f2f2f2'); R_(px + 8, 162, 20, 5, '#5ad8ff'); R_(px - 2, 178, 9, 8, '#111'); R_(px + 29, 178, 9, 8, '#111');
+            txt(`dia ${S.dia} · faltam ${Math.max(0, S.cota - S.passou)} carros`, W / 2, 11, '#fff', 9, 'center'); txt(`${Math.round(S.v)} km/h`, W - 6, 24, '#ffe060', 8, 'right');
+            R_(6, 18, 60, 4, '#333'); R_(6, 18, 60 * (S.t / DUR), 4, '#ffe060');
+          } };
+      },
+      /* 🧊 Iglu do Norte: pule entre as fileiras de gelo (▲ ▼), cada fileira branca vira bloco do iglu; com o iglu pronto, volte para a margem */
+      iglu() {
+        const S = { pts: 0, vidas: 3, acabou: false, nivel: 0 }, YR = [86, 116, 146, 176], MARGEM = 56, BLOCOS = 12;
+        function nova() { S.lin = -1; S.x = 150; S.y = MARGEM; S.pulo = 0; S.blocos = 0; S.temp = 45; S.rows = YR.map((y, i) => ({ y, v: (i % 2 ? -1 : 1) * (28 + S.nivel * 6 + i * 3), azul: false, off: i * 37 })); }
+        nova();
+        const placas = r => [0, 1, 2].map(k => ((r.off + k * 110) % 330 + 330) % 330 - 10);
+        function morre() { Chip.sfx('morte'); S.vidas--; if (S.vidas <= 0) S.acabou = true; else { S.lin = -1; S.x = 150; S.y = MARGEM; S.temp = 45; S.pulo = 0; } }
+        return { get pts() { return S.pts; }, get vidas() { return S.vidas; }, get acabou() { return S.acabou; }, set acabou(v) { S.acabou = v; },
+          passo(dt) {
+            if ((S.temp -= dt) <= 0) { morre(); return; }
+            for (const r of S.rows) r.off += r.v * dt;
+            if (S.pulo > 0) { S.pulo -= dt; const yAlvo = S.lin < 0 ? MARGEM : YR[S.lin]; S.y += (yAlvo - S.y) * Math.min(1, dt * 14); if (S.pulo <= 0) { S.y = yAlvo;
+              if (S.lin >= 0) { const r = S.rows[S.lin]; if (!placas(r).some(px => S.x + 4 > px && S.x + 4 < px + 40)) { morre(); return; }
+                if (!r.azul && S.blocos < BLOCOS) { r.azul = true; S.blocos++; S.pts += 10; Chip.sfx('bip'); if (S.rows.every(q => q.azul)) S.rows.forEach(q => q.azul = false); } } }
+              return; }
+            S.x += (K.r - K.l) * 70 * dt; if (S.lin >= 0) S.x += S.rows[S.lin].v * dt;
+            if (S.x < -4 || S.x > W - 4) { if (S.lin >= 0) { morre(); return; } S.x = Math.max(0, Math.min(W - 8, S.x)); }
+            if (ED.d && S.lin < 3) { S.lin++; S.pulo = 0.25; Chip.sfx('pulo'); } else if (ED.u && S.lin >= 0) { S.lin--; S.pulo = 0.25; Chip.sfx('pulo'); }
+            if (S.lin < 0 && S.blocos >= BLOCOS && S.x > 236 && S.x < 270) { S.pts += 500 + Math.round(S.temp) * 15 + S.nivel * 200; S.nivel++; Chip.sfx('fim'); nova(); }
+          },
+          desenha() {
+            R_(0, 14, W, 50, '#1a2a5a'); R_(0, 64, W, H - 64, '#0a2a6a'); R_(0, 40, W, 24, '#e8f0ff');
+            for (let k = 0; k < S.blocos; k++) { const c = k % 4, r = Math.floor(k / 4); R_(232 + c * 10 + (r % 2) * 5, 52 - r * 6, 9, 5, '#bfe0ff'); }
+            if (S.blocos >= BLOCOS) R_(248, 46, 10, 10, '#000');
+            for (const r of S.rows) for (const px of placas(r)) { R_(px, r.y - 3, 40, 8, r.azul ? '#5ab0ff' : '#f2f6ff'); R_(px, r.y + 5, 40, 2, '#3a6aa0'); }
+            R_(S.x, S.y - 14, 8, 6, '#f0c090'); R_(S.x - 1, S.y - 16, 10, 3, '#c03030'); R_(S.x, S.y - 8, 8, 8, '#8a4a2a');
+            txt(`🌡 ${Math.ceil(S.temp)}°`, W / 2, 11, S.temp < 10 ? '#ff5a6a' : '#fff', 10, 'center'); txt(`iglu ${S.blocos}/${BLOCOS}`, 6, 24, '#bfe0ff', 8);
+          } };
+      },
+      /* 🎯 Pinball do Limiar: mesa com três para-choques, três luzes no alto e duas palhetas. Segure A para puxar a mola e solte. */
+      pinball() {
+        const S = { pts: 0, vidas: 3, acabou: false, bola: null, forca: 0, luz: [0, 0, 0], aL: 0.45, aR: 0.45, solto: 0 }, X0 = 85, BR = 3.5;
+        const SEG = [[88, 165, 88, 36], [88, 36, 112, 12], [112, 12, 208, 12], [208, 12, 233, 36], [233, 36, 233, 199], [222, 199, 222, 52], [88, 150, 114, 174], [222, 150, 206, 174], [222, 52, 214, 44], [222, 196, 233, 196]];
+        const PARA = [[130, 62, 10], [190, 62, 10], [160, 98, 10]], LUZ = [[118, 30], [160, 26], [202, 30]], PL = { x: 114, y: 176 }, PR = { x: 206, y: 176 }, LF = 30;
+        const nova = () => { S.bola = { x: 228, y: 190, vx: 0, vy: 0, mola: true }; };
+        nova();
+        const ponta = (lado, a) => lado < 0 ? { x: PL.x + Math.cos(a) * LF, y: PL.y + Math.sin(a) * LF } : { x: PR.x - Math.cos(a) * LF, y: PR.y + Math.sin(a) * LF };
+        function colSeg(b, x1, y1, x2, y2, r, e, vsx = 0, vsy = 0) {
+          const dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy, t = Math.max(0, Math.min(1, ((b.x - x1) * dx + (b.y - y1) * dy) / L2)), px = x1 + dx * t, py = y1 + dy * t, ex = b.x - px, ey = b.y - py, d = Math.hypot(ex, ey);
+          if (d >= r || d === 0) return false; const nx = ex / d, ny = ey / d; b.x = px + nx * r; b.y = py + ny * r;
+          const rvx = b.vx - vsx * t, rvy = b.vy - vsy * t, vn = rvx * nx + rvy * ny; if (vn < 0) { b.vx -= (1 + e) * vn * nx; b.vy -= (1 + e) * vn * ny; } return true;
+        }
+        return { get pts() { return S.pts; }, get vidas() { return S.vidas; }, get acabou() { return S.acabou; }, set acabou(v) { S.acabou = v; },
+          passo(dt) {
+            const b = S.bola;
+            if (b.mola) { if (K.a || K.u) S.forca = Math.min(1, S.forca + dt * 1.2); else if (S.forca > 0) { b.vy = -(260 + S.forca * 300); b.mola = false; S.forca = 0; Chip.sfx('pulo'); } return; }
+            const N = 6, h = dt / N;
+            for (let k = 0; k < N; k++) {
+              const aL0 = S.aL, aR0 = S.aR; S.aL += Math.max(-18 * h, Math.min(18 * h, (K.l ? -0.5 : 0.45) - S.aL)); S.aR += Math.max(-18 * h, Math.min(18 * h, (K.r ? -0.5 : 0.45) - S.aR));
+              b.vy += 230 * h; b.x += b.vx * h; b.y += b.vy * h;
+              for (const s of SEG) colSeg(b, s[0], s[1], s[2], s[3], BR + 1, 0.5);
+              for (const [lado, a, a0, P0] of [[-1, S.aL, aL0, PL], [1, S.aR, aR0, PR]]) { const t1 = ponta(lado, a), t0 = ponta(lado, a0); colSeg(b, P0.x, P0.y, t1.x, t1.y, BR + 2.5, 0.35, (t1.x - t0.x) / h, (t1.y - t0.y) / h); }
+              for (const [px, py, r] of PARA) { const dx = b.x - px, dy = b.y - py, d = Math.hypot(dx, dy); if (d < r + BR && d > 0) { const nx = dx / d, ny = dy / d; b.x = px + nx * (r + BR); b.y = py + ny * (r + BR); const vn = b.vx * nx + b.vy * ny; b.vx -= 2 * vn * nx; b.vy -= 2 * vn * ny; b.vx += nx * 90; b.vy += ny * 90; S.pts += 100; Chip.sfx('bip'); } }
+              const sp = Math.hypot(b.vx, b.vy); if (sp > 650) { b.vx *= 650 / sp; b.vy *= 650 / sp; }
+            }
+            LUZ.forEach(([lx, ly], i) => { if (!S.luz[i] && Math.hypot(b.x - lx, b.y - ly) < 8) { S.luz[i] = 1; S.pts += 250; Chip.sfx('moeda'); } });
+            if (S.luz.every(Boolean)) { S.luz = [0, 0, 0]; S.pts += 2000; Chip.sfx('onda'); }
+            if (Math.hypot(b.vx, b.vy) < 8 && b.y < 160) { if ((S.solto += dt) > 3) { b.vy = -120; b.vx = (Math.random() - 0.5) * 100; S.solto = 0; } } else S.solto = 0;
+            if (b.x > 222 && b.y > 186) { S.bola = { x: 228, y: 190, vx: 0, vy: 0, mola: true }; return; }
+            if (b.y > H + 6) { Chip.sfx('morte'); S.vidas--; if (S.vidas <= 0) S.acabou = true; else nova(); }
+          },
+          desenha() {
+            R_(X0, 8, 150, H - 8, '#0a1438'); x.strokeStyle = '#5ad8ff'; x.lineWidth = 2; x.beginPath(); for (const s of SEG) { x.moveTo(s[0], s[1]); x.lineTo(s[2], s[3]); } x.stroke();
+            x.fillStyle = '#1a2a5a'; x.beginPath(); x.arc(160, 130, 30, 0, TAU); x.fill(); txt('LIMIAR', 160, 134, '#3a5aa0', 10, 'center');
+            for (const [px, py, r] of PARA) { x.fillStyle = '#ff5ad8'; x.beginPath(); x.arc(px, py, r, 0, TAU); x.fill(); x.fillStyle = '#ffd0f4'; x.beginPath(); x.arc(px, py, r * 0.5, 0, TAU); x.fill(); }
+            LUZ.forEach(([lx, ly], i) => { x.fillStyle = S.luz[i] ? '#ffe060' : '#4a4a2a'; x.beginPath(); x.arc(lx, ly, 4, 0, TAU); x.fill(); });
+            x.strokeStyle = '#ffe060'; x.lineWidth = 5; x.lineCap = 'round'; for (const [lado, a, P0] of [[-1, S.aL, PL], [1, S.aR, PR]]) { const t = ponta(lado, a); x.beginPath(); x.moveTo(P0.x, P0.y); x.lineTo(t.x, t.y); x.stroke(); } x.lineCap = 'butt';
+            if (S.bola.mola) { R_(224, 194 - S.forca * 20, 8, 6 + S.forca * 20, '#c03030'); txt('segure A', 40, 120, '#fff', 9, 'center'); txt('e solte', 40, 132, '#fff', 9, 'center'); }
+            txt('◀ ▶ palhetas', 280, 120, '#9ab0ff', 8, 'center');
+            x.fillStyle = '#f2f2f2'; x.beginPath(); x.arc(S.bola.x, S.bola.y, BR, 0, TAU); x.fill();
+          } };
+      },
+      /* 🐍 Cobrinha (surpresa): coma as frutinhas e não bata no rabo nem na parede */
+      cobra() {
+        const T = 10, CW = 32, CH2 = 18, S = { pts: 0, vidas: 1, acabou: false, c: [[10, 9], [9, 9], [8, 9]], d: [1, 0], nd: [1, 0], t: 0 };
+        const fruta = () => { let f; do f = [Math.floor(Math.random() * CW), Math.floor(Math.random() * CH2)]; while (S.c.some(p => p[0] === f[0] && p[1] === f[1])); return f; };
+        S.f = fruta();
+        return { get pts() { return S.pts; }, get vidas() { return S.vidas; }, get acabou() { return S.acabou; }, set acabou(v) { S.acabou = v; },
+          passo(dt) {
+            if (ED.l && S.d[0] !== 1) S.nd = [-1, 0]; else if (ED.r && S.d[0] !== -1) S.nd = [1, 0]; else if (ED.u && S.d[1] !== 1) S.nd = [0, -1]; else if (ED.d && S.d[1] !== -1) S.nd = [0, 1];
+            if ((S.t += dt) < Math.max(0.05, 0.13 - S.c.length * 0.002)) return; S.t = 0; S.d = S.nd;
+            const h = [S.c[0][0] + S.d[0], S.c[0][1] + S.d[1]];
+            if (h[0] < 0 || h[1] < 0 || h[0] >= CW || h[1] >= CH2 || S.c.some(p => p[0] === h[0] && p[1] === h[1])) { Chip.sfx('morte'); S.vidas = 0; S.acabou = true; return; }
+            S.c.unshift(h); if (h[0] === S.f[0] && h[1] === S.f[1]) { S.pts += 10 + S.c.length; S.f = fruta(); Chip.sfx('moeda'); } else S.c.pop();
+          },
+          desenha() {
+            R_(0, 16, W, H - 16, '#0a1a0a'); x.strokeStyle = '#3ab04a'; x.strokeRect(0.5, 16.5, CW * T - 1, CH2 * T - 1);
+            R_(S.f[0] * T + 2, 16 + S.f[1] * T + 2, 6, 6, '#ff4a5a');
+            S.c.forEach((p, i) => R_(p[0] * T + 1, 16 + p[1] * T + 1, 8, 8, i ? '#3ab04a' : '#9aff6a'));
+            txt(`tamanho ${S.c.length}`, W / 2, 11, '#9aff6a', 9, 'center');
+          } };
+      },
+      /* 🐸 Sapo Saltador (surpresa): atravesse a estrada e o rio pulando nos troncos e chegue nas quatro tocas */
+      sapo() {
+        const T = 16, S = { pts: 0, vidas: 3, acabou: false, nivel: 0, tocas: [0, 0, 0, 0] };
+        const FAIXAS = { 10: ['carro', 50, 2], 9: ['carro', -70, 3], 8: ['carro', 40, 2], 7: ['carro', -90, 2], 5: ['tronco', 30, 3], 4: ['tronco', -45, 2], 3: ['tronco', 35, 3], 2: ['tronco', -55, 2] };
+        function nova() { S.lin = 11; S.x = 152; S.maior = 11; S.f = {}; for (const r in FAIXAS) { const [t, v, n] = FAIXAS[r]; S.f[r] = { t, v: v * (1 + S.nivel * 0.15), itens: Array.from({ length: n }, (_, k) => ({ x: k * (W / n) + r * 13, w: t === 'tronco' ? 56 : 22 })) }; } }
+        nova();
+        const yDe = l => 8 + l * T;
+        function morre() { Chip.sfx('morte'); S.vidas--; if (S.vidas <= 0) S.acabou = true; else { S.lin = 11; S.x = 152; } }
+        return { get pts() { return S.pts; }, get vidas() { return S.vidas; }, get acabou() { return S.acabou; }, set acabou(v) { S.acabou = v; },
+          passo(dt) {
+            for (const r in S.f) for (const it of S.f[r].itens) { it.x += S.f[r].v * dt; if (it.x > W + 10) it.x -= W + it.w + 20; if (it.x < -it.w - 10) it.x += W + it.w + 20; }
+            if (ED.u) { S.lin--; Chip.sfx('pulo'); if (S.lin < S.maior) { S.maior = S.lin; S.pts += 10; } } else if (ED.d && S.lin < 11) { S.lin++; Chip.sfx('pulo'); } else if (ED.l) S.x -= T; else if (ED.r) S.x += T;
+            S.x = Math.max(0, Math.min(W - 12, S.x)); const F = S.f[S.lin], eu = { x: S.x + 2, y: yDe(S.lin) + 3, w: 10, h: 10 };
+            if (F && F.t === 'carro' && F.itens.some(it => choca(eu, { x: it.x, y: yDe(S.lin) + 2, w: it.w, h: 12 }))) { morre(); return; }
+            if (F && F.t === 'tronco') { const em = F.itens.find(it => S.x + 6 > it.x && S.x + 6 < it.x + it.w); if (!em) { morre(); return; } S.x += F.v * dt; if (S.x < -6 || S.x > W - 6) { morre(); return; } }
+            if (S.lin <= 1) { const k = Math.round((S.x - 40) / 80); if (k >= 0 && k < 4 && !S.tocas[k] && Math.abs(S.x - (40 + k * 80)) < 14) { S.tocas[k] = 1; S.pts += 200; Chip.sfx('moeda'); S.lin = 11; S.x = 152; S.maior = 11;
+                if (S.tocas.every(Boolean)) { S.tocas = [0, 0, 0, 0]; S.nivel++; S.pts += 1000; Chip.sfx('fim'); nova(); } } else { morre(); } }
+          },
+          desenha() {
+            R_(0, yDe(1), W, T, '#1a5a1a'); for (let k = 0; k < 4; k++) R_(32 + k * 80, yDe(1) + 2, 22, 12, S.tocas[k] ? '#3ab04a' : '#0a2a0a');
+            R_(0, yDe(2), W, T * 4, '#1a3a8a'); R_(0, yDe(6), W, T, '#5a3a7a'); R_(0, yDe(7), W, T * 4, '#2a2a2a'); R_(0, yDe(11), W, T, '#5a3a7a');
+            for (const r in S.f) { const F = S.f[r]; for (const it of F.itens) { if (F.t === 'tronco') { R_(it.x, yDe(+r) + 3, it.w, 10, '#8a5a2a'); R_(it.x + 4, yDe(+r) + 5, it.w - 8, 2, '#a0703a'); } else { const c = ['#e03a3a', '#f2c030', '#3a7ae0', '#ff8a2a'][r % 4]; R_(it.x, yDe(+r) + 3, it.w, 10, c); R_(it.x + (F.v > 0 ? it.w - 6 : 2), yDe(+r) + 5, 4, 6, '#bfe8ff'); } } }
+            const y = yDe(S.lin); R_(S.x + 2, y + 4, 10, 9, '#5aff5a'); R_(S.x + 3, y + 2, 3, 3, '#5aff5a'); R_(S.x + 8, y + 2, 3, 3, '#5aff5a'); R_(S.x + 4, y + 3, 1, 1, '#000'); R_(S.x + 9, y + 3, 1, 1, '#000');
+            txt(`fase ${S.nivel + 1}`, W / 2, 11, '#9aff9a', 9, 'center');
           } };
       },
     };

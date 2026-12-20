@@ -18,7 +18,7 @@ async function abrir({ hash = '', celular = true, classe = null } = {}) {
   const ctx = await b.newContext(celular ? { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 } } : { viewport: { width: 1280, height: 720 } });
   const p = await ctx.newPage(), errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
-  p.on('pageerror', e => errs.push(String(e).slice(0, 200)));
+  p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 400)));
   const suf = String(Date.now()).slice(-6);
   await p.goto(`http://localhost:8765/3d/index.html?servidor=${encodeURIComponent('ws://localhost:8790')}${hash}`);
   passo('abrindo');

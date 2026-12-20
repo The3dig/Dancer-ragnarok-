@@ -25,6 +25,10 @@ todos os níveis, sem servidor. Portais na fileira de fora da Central (x = ±100
 - 20/12 (2ª): teto de blocos no Cofre, piso inteiro no Fliperama, cipó da Selva solta
   certo, músicas e efeitos de máquina antiga (`Chip` em jogos.js; desliga a música
   normal nas salas e religa ao sair).
+- 20/12 (3ª): teto do Cofre bem mais alto (14 m); Fliperama com 10 jogos (Selva,
+  Invasores, Tijolada, Castelo das Chaves, Mineiro Voador, Estrada sem Fim, Iglu do
+  Norte, Pinball do Limiar, Cobrinha, Sapo Saltador) em 20 máquinas + a Máquina
+  Surpresa dourada, que sorteia. Pinball tem mesa própria.
 - Ideias pendentes: placar entre jogadores, mais jogos de tela.
 
 ## Feito em outras conversas (até 11/12), juntado aqui em 18/12

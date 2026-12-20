@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 20/12
 
+- **Fliperama cheio de jogos**: O Fliperama do Limiar agora tem 10 jogos diferentes, um pinball de verdade e uma máquina dourada surpresa que sorteia o jogo.
 - **Três salas de brincar no Limiar**: Na Central das Masmorras: o Cofre dos Blocos (quebre tudo e junte as moedas), a Trilha dos Ventos (corrida em três pistas) e o Fliperama do Limiar, um salão cheio de máquinas antigas com surpresas.
 
 ## 11/12
