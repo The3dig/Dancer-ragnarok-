@@ -22,6 +22,9 @@ todos os níveis, sem servidor. Portais na fileira de fora da Central (x = ±100
 - Prêmio cheio 5 vezes por dia em cada um (`PREMIOS_DIA`); depois, 1/4.
 - Ganchos novos no `game3d.js`: `MOBDEF[t].modelo`, `d.objeto`, `m.aoMorrer`.
 - Teste: `node scripts/teste/jogos.js` (`TELAS=1` fotografa os jogos de tela).
+- 20/12 (2ª): teto de blocos no Cofre, piso inteiro no Fliperama, cipó da Selva solta
+  certo, músicas e efeitos de máquina antiga (`Chip` em jogos.js; desliga a música
+  normal nas salas e religa ao sair).
 - Ideias pendentes: placar entre jogadores, mais jogos de tela.
 
 ## Feito em outras conversas (até 11/12), juntado aqui em 18/12

@@ -86,6 +86,44 @@ const Jogos = (() => {
   @media (hover:hover) and (pointer:fine){#jg-fliper .ctl{display:none}}`;
   document.head.appendChild(css);
 
+
+  // ---------------- 🎵 músicas e efeitos no estilo das máquinas antigas (sintetizados, nada baixado; melodias feitas para o jogo)
+  const Chip = (() => {
+    let ctx = null, bus = null, cur = null, timer = 0, next = 0, i = 0, ruidoBuf = null;
+    const FREQ = n => { const m = /^([A-G])(#?)(\d)$/.exec(n); if (!m) return 0; return 440 * Math.pow(2, ({ C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[m[1]] + (m[2] ? 1 : 0) + (m[3] - 4) * 12) / 12); };
+    function init() { try { if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; ctx = new AC(); bus = ctx.createGain(); bus.gain.value = 0.16; bus.connect(ctx.destination); } if (ctx.state !== 'running') ctx.resume(); } catch (e) { } }
+    function tom(f, t, d, tipo = 'square', vol = 1, f2) { if (!ctx || !f) return; const o = ctx.createOscillator(), g = ctx.createGain(); o.type = tipo; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(bus); o.start(t); o.stop(t + d + 0.02); }
+    function ruido(t, d, vol) { if (!ctx) return; if (!ruidoBuf) { ruidoBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate); const a = ruidoBuf.getChannelData(0); for (let k = 0; k < a.length; k++) a[k] = Math.random() * 2 - 1; }
+      const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = ruidoBuf; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(g); g.connect(bus); s.start(t); s.stop(t + d + 0.02); }
+    const sep = t => t.trim().split(/\s+/);
+    const MUS = {
+      selva: { bpm: 150, m: sep('A4 - C5 A4 D5 - C5 A4 E5 - D5 C5 A4 - G4 - A4 - C5 A4 D5 - E5 G5 A5 - G5 E5 D5 - C5 -'), b: sep('A2 - A2 - D3 - D3 - E3 - E3 - A2 - A2 - A2 - A2 - D3 - D3 - E3 - E3 - A2 - E2 -'), hat: 1 },
+      invasores: { bpm: 112, m: sep('- - E4 - - - D4 - - - C4 - - - B3 - - - E4 - - - G4 - - - F#4 - - - B3 -'), b: sep('E2 - D2 - C2 - B1 - E2 - D2 - C2 - B1 - E2 - D2 - C2 - B1 - E2 - G2 - F#2 - B1 -') },
+      tijolada: { bpm: 160, m: sep('C5 E5 G5 E5 F5 A5 G5 - E5 G5 C6 G5 D5 F5 E5 -'), b: sep('C3 - G2 - F2 - G2 - C3 - G2 - G2 - C3 -'), hat: 1 },
+      salao: { bpm: 128, m: sep('G4 B4 D5 B4 C5 E5 D5 - B4 D5 G5 D5 A4 C5 B4 - G4 B4 D5 G5 E5 C5 A4 - F#4 A4 D5 C5 B4 A4 G4 -'), b: sep('G2 - D3 - C3 - D3 - G2 - D3 - D3 - G2 - G2 - D3 - C3 - A2 - D3 - D3 - G2 - D3 -'), hat: 1 },
+      corrida: { bpm: 172, m: sep('E5 E5 G5 E5 A5 G5 E5 D5 C5 D5 E5 - D5 C5 D5 - E5 E5 G5 E5 A5 G5 E5 G5 C6 B5 A5 G5 A5 - - -'), b: sep('C3 C3 G2 G2 A2 A2 G2 G2 F2 F2 C3 C3 G2 G2 G2 G2'), hat: 1 },
+      blocos: { bpm: 140, m: sep('C5 - D5 E5 - C5 G5 - F5 E5 D5 - E5 C5 D5 - C5 - D5 E5 - G5 A5 - G5 F5 E5 D5 C5 - - -'), b: sep('C3 - G2 - A2 - E2 - F2 - C3 - G2 - C3 -'), hat: 1 },
+    };
+    function passo() { if (!cur || !ctx) return; const M = MUS[cur], dur = 60 / M.bpm / 2; if (next < ctx.currentTime - 0.5) next = ctx.currentTime;
+      while (next < ctx.currentTime + 0.2) { const a = M.m[i % M.m.length], b = M.b[i % M.b.length]; if (a !== '-') tom(FREQ(a), next, dur * 0.9, 'square', 0.3); if (b !== '-') tom(FREQ(b), next, dur * 0.95, 'triangle', 0.6); if (M.hat && i % 2) ruido(next, 0.03, 0.08); i++; next += dur; } }
+    function tocar(n) { init(); if (!ctx || !MUS[n]) return; cur = n; i = 0; next = ctx.currentTime + 0.05; if (!timer) timer = setInterval(passo, 30); }
+    function parar() { cur = null; }
+    const SFX = { pulo: t => tom(300, t, 0.15, 'square', 0.4, 700), moeda: t => { tom(988, t, 0.07, 'square', 0.35); tom(1319, t + 0.07, 0.15, 'square', 0.35); }, morte: t => tom(440, t, 0.5, 'square', 0.4, 80), tiro: t => tom(1200, t, 0.08, 'square', 0.25, 300), explode: t => ruido(t, 0.25, 0.5),
+      bip: t => tom(660, t, 0.05, 'square', 0.3), tijolo: t => tom(880, t, 0.06, 'square', 0.3), cipo: t => tom(200, t, 0.12, 'triangle', 0.5, 400), fim: t => [523, 392, 330, 262].forEach((f, k) => tom(f, t + k * 0.15, 0.14, 'square', 0.35)), onda: t => [523, 659, 784, 1047].forEach((f, k) => tom(f, t + k * 0.08, 0.1, 'square', 0.3)) };
+    function sfx(n) { init(); if (ctx && SFX[n]) SFX[n](ctx.currentTime); }
+    addEventListener('pointerdown', () => { if (cur) init(); }, true);
+    return { init, tocar, parar, sfx };
+  })();
+  /* quem pede música: as salas e a máquina aberta. Enquanto alguém pede, a música normal do jogo fica desligada (e volta ao sair).
+     Quem já tinha desligado a música no 🎵 não ouve a música das salas, só os efeitos. */
+  const pedidos = {}; let tocando = null, calei = false;
+  function musica(dono, n) {
+    if (pedidos[dono] === n) return; pedidos[dono] = n;
+    const q = pedidos.arcade || pedidos.jfliper || pedidos.jblocos || pedidos.jcorrida || null; if (q === tocando) return; tocando = q;
+    if (q) { if (!calei && Audio8.musicOn && typeof toggleMusic === 'function') { toggleMusic(); calei = true; } if (calei) Chip.tocar(q); }
+    else { Chip.parar(); if (calei) { calei = false; if (!Audio8.musicOn && typeof toggleMusic === 'function') toggleMusic(); } }
+  }
+
   // =====================================================================
   //  🧱 COFRE DOS BLOCOS
   // =====================================================================
@@ -161,9 +199,17 @@ const Jogos = (() => {
     { const pin = new THREE.InstancedMesh(STUD, new THREE.MeshLambertMaterial({ color: 0x58b058 }), 1400); let n = 0; const m4 = new THREE.Matrix4();
       for (let x = -C.r; x <= C.r && n < 1400; x += 1.6) for (let z = -C.r; z <= C.r && n < 1400; z += 1.6) if (Math.hypot(x, z) < C.r - 0.5) { m4.makeTranslation(x, 0.05, z); pin.setMatrixAt(n++, m4); } pin.count = n; g.add(pin); }
     for (let k = 0; k < 56; k++) { const a = k / 56 * TAU, mats = []; const gg = new THREE.Group(); gg.position.set(Math.sin(a) * (C.r + 0.6), 0, Math.cos(a) * (C.r + 0.6)); gg.rotation.y = a; g.add(gg);
-      for (let j = 0; j < 4; j++) bloco(gg, mats, 9, 2, 1.2, CORES[(k + j) % 7], (j % 2) * 0.4, j * 1.2, 0); }
+      for (let j = 0; j < 6; j++) bloco(gg, mats, 9, 2, 1.2, CORES[(k + j) % 7], (j % 2) * 0.4, j * 1.2, 0); }
+    /* teto de blocos coloridos (Rone 20/12: "no lego não tem teto"), com os pinos virados para baixo */
+    { const TY = 6 * 1.2 + 0.05, bx = new THREE.BoxGeometry(3.2, 0.5, 1.6), lst = [];
+      for (let x = -C.r - 2; x <= C.r + 2; x += 3.2) for (let z = -C.r - 2; z <= C.r + 2; z += 1.6) if (Math.hypot(x, z) < C.r + 2.5) lst.push([x + ((Math.round(z / 1.6) % 2) ? 1.6 : 0), z]);
+      const im = new THREE.InstancedMesh(bx, new THREE.MeshLambertMaterial({ color: 0xffffff }), lst.length), cor = new THREE.Color(), m4 = new THREE.Matrix4();
+      lst.forEach(([x, z], k) => { m4.makeTranslation(x, TY + 0.25, z); im.setMatrixAt(k, m4); im.setColorAt(k, cor.setHex(CORES[(Math.abs(Math.round(x * 3 + z * 7))) % 7])); }); g.add(im);
+      const pin = new THREE.InstancedMesh(STUD, new THREE.MeshLambertMaterial({ color: 0xf2f2f2 }), lst.length * 2); let n = 0;
+      lst.forEach(([x, z], k) => { if (k % 3) return; for (const dx of [-0.8, 0.8]) { m4.makeTranslation(x + dx, TY - 0.05, z); pin.setMatrixAt(n, m4); pin.setColorAt(n, cor.setHex(CORES[(k + (dx > 0 ? 1 : 0)) % 7])); n++; } }); pin.count = n; g.add(pin);
+      const luzes = [0xffe0a0, 0xa0d0ff, 0xffa0d0]; for (let k = 0; k < 3; k++) { const pl = new THREE.PointLight(luzes[k], 0.7, 40, 1.4); pl.position.set(Math.sin(k * 2.1) * 12, TY - 0.8, Math.cos(k * 2.1) * 12); g.add(pl); } }
     g.add(new THREE.HemisphereLight(0xfff4e0, 0x6a8a5a, 1.15));
-    { const pl = new THREE.PointLight(0xffe0a0, 1.2, 70, 1.2); pl.position.set(0, 12, 0); g.add(pl); }
+    { const pl = new THREE.PointLight(0xffe0a0, 1.0, 60, 1.2); pl.position.set(0, 6.4, 0); g.add(pl); }
     S.arco(C.r - 0.8, 0xffe9a0);
     const ENTRADA = { x: S.M.x, z: S.M.z + C.r - 6.5 };
 
@@ -197,7 +243,7 @@ const Jogos = (() => {
       else { banner(`🧱 ONDA ${i + 1} DE ${ONDAS.length - 1}`); log(`🧱 <b>Onda ${i + 1}:</b> os bichos de blocos acordaram. Lembre: o cenário também quebra e solta moedas!`, 'bad'); }
     }
     function entrar() {
-      if (P.dead) return;
+      if (P.dead) return; Chip.init();
       limpar(); S.levar(ENTRADA.x, ENTRADA.z);
       run = { pegas: 0, moedas: [], quebrados: 0, onda: -1, bichos: false, fim: time + TEMPO_BL, espera: 2, acabou: false, completo: false };
       for (const o of LAYOUT) criar('jb_' + o.t, S.M.x + o.x, S.M.z + o.z, o.c || CORES[3]);
@@ -217,6 +263,7 @@ const Jogos = (() => {
     }
     function update(dt) {
       const dentro = S.dentro(); g.visible = dentro;
+      musica('jblocos', dentro ? 'blocos' : null);
       if (!dentro) { if (run) { premiar(true); limpar(); run = null; S.hudOn(false); } return; }
       if (!run) run = { pegas: 0, moedas: [], quebrados: 0, onda: ONDAS.length, acabou: true, completo: false, pago: true, fim: time };
       /* moedas: pulam, caem e voam para o herói (nenhuma se perde) */
@@ -299,7 +346,7 @@ const Jogos = (() => {
       R = { v: 12, dist: 0, moedas: 0, lane: 0, xl: 0, y: 0, vy: 0, objs: [], prox: 55, ima: 0, escudo: 0, conta: 3, morto: false, fimT: 0 };
       k.lane = 0; k.jump = false; for (let i = 0; i < 5; i++) semear();
     }
-    function entrar() { if (P.dead) return; nova(); S.levar(PX, PZ); S.hudOn(true); banner('🏃 TRILHA DOS VENTOS'); log('🏃 <b>Trilha dos Ventos:</b> você corre sozinho. <b>Troque de pista</b> (◀ ▶ ou deslize o dedo para os lados) e <b>pule</b> as barreiras baixas (▲, espaço ou deslize para cima). As barreiras altas (vermelhas) só desviando. Quanto mais longe, mais rápido!', 'gold'); }
+    function entrar() { if (P.dead) return; Chip.init(); nova(); S.levar(PX, PZ); S.hudOn(true); banner('🏃 TRILHA DOS VENTOS'); log('🏃 <b>Trilha dos Ventos:</b> você corre sozinho. <b>Troque de pista</b> (◀ ▶ ou deslize o dedo para os lados) e <b>pule</b> as barreiras baixas (▲, espaço ou deslize para cima). As barreiras altas (vermelhas) só desviando. Quanto mais longe, mais rápido!', 'gold'); }
     /* controles: teclado e deslizar o dedo (valem só durante a corrida) */
     const correndo = () => R && !R.morto && R.conta <= 0 && S.dentro();
     addEventListener('keydown', e => { if (!correndo()) return; const c = e.key;
@@ -324,6 +371,7 @@ const Jogos = (() => {
     }
     function update(dt) {
       const dentro = S.dentro(); g.visible = dentro;
+      musica('jcorrida', dentro ? 'corrida' : null);
       if (!dentro) { if (R) { limpar(); R = null; S.hudOn(false); } return; }
       if (!R) { nova(); R.morto = true; R.fimT = -99; }
       if (R.morto) { P.x = PX + R.xl; P.z = PZ; P.y = 0; S.hud.innerHTML = `🏃 ${num(R.dist)} m · 🪙 ${R.moedas}`; S.vigiaSaida(dt, () => { limpar(); R = null; S.hudOn(false); S.sair('🏃 Você saiu da Trilha dos Ventos.'); }); return; }
@@ -382,8 +430,8 @@ const Jogos = (() => {
   const Fliper = (() => {
     const S = sala(FL), C = FL, g = S.g;
     const chao = new THREE.Mesh(new THREE.CircleGeometry(C.r + 1, 40).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x1a1428 })); g.add(chao);
-    { const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.9, 1.9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), 400); let n = 0; const m4 = new THREE.Matrix4(), cor = new THREE.Color(), cs = [0x3a1a5a, 0x1a2a5a, 0x5a1a4a];
-      for (let x = -C.r; x <= C.r; x += 2) for (let z = -C.r; z <= C.r; z += 2) if (Math.hypot(x, z) < C.r - 1 && n < 400) { m4.makeTranslation(x, 0.02, z); q.setMatrixAt(n, m4); q.setColorAt(n, cor.setHex(cs[(Math.round(x / 2) + Math.round(z / 2) + 30) % 3])); n++; } q.count = n; g.add(q); }
+    { const q = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.9, 1.9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), 900); let n = 0; const m4 = new THREE.Matrix4(), cor = new THREE.Color(), cs = [0x3a1a5a, 0x1a2a5a, 0x5a1a4a];
+      for (let x = -C.r; x <= C.r; x += 2) for (let z = -C.r; z <= C.r; z += 2) if (Math.hypot(x, z) < C.r + 0.5 && n < 900) { m4.makeTranslation(x, 0.02, z); q.setMatrixAt(n, m4); q.setColorAt(n, cor.setHex(cs[(Math.round(x / 2) + Math.round(z / 2) + 30) % 3])); n++; } q.count = n; g.add(q); }
     const parede = new THREE.Mesh(new THREE.CylinderGeometry(C.r + 0.5, C.r + 0.5, 7, 40, 1, true), new THREE.MeshLambertMaterial({ color: 0x2a1a3a, side: THREE.BackSide })); parede.position.y = 3.5; g.add(parede);
     const neonM = [0xff5ad8, 0x5ad8ff, 0xffe060].map(c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false }));
     for (let k = 0; k < 3; k++) { const n = new THREE.Mesh(new THREE.TorusGeometry(C.r + 0.3, 0.06, 6, 80), neonM[k]); n.rotation.x = Math.PI / 2; n.position.y = 1.5 + k * 1.8; g.add(n); }
@@ -439,9 +487,10 @@ const Jogos = (() => {
         const garra = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.3, 4), neonM[2]); garra.position.y = 2.3; gg.add(garra); gg.userData.garra = garra;
         if (typeof addOb === 'function') addOb(S.M.x + gx, S.M.z + 11 - (gx - 9) * 0.8, 1.1); GARRAS.push(gg); } }
     let ok = false;
-    function entrar() { if (P.dead) return; S.levar(ENTRADA.x, ENTRADA.z); S.hudOn(true); ok = true; banner('🕹️ FLIPERAMA DO LIMIAR'); log('🕹️ <b>Fliperama do Limiar:</b> um salão de parque cheio de máquinas antigas. Chegue perto de uma para jogar. Cada partida vira <b>fichas</b>, e as fichas viram créditos (e o recorde fica guardado).', 'gold'); }
+    function entrar() { if (P.dead) return; Chip.init(); S.levar(ENTRADA.x, ENTRADA.z); S.hudOn(true); ok = true; banner('🕹️ FLIPERAMA DO LIMIAR'); log('🕹️ <b>Fliperama do Limiar:</b> um salão de parque cheio de máquinas antigas. Chegue perto de uma para jogar. Cada partida vira <b>fichas</b>, e as fichas viram créditos (e o recorde fica guardado).', 'gold'); }
     function update(dt) {
       const dentro = S.dentro(); g.visible = dentro;
+      musica('jfliper', dentro ? 'salao' : null);
       if (!dentro) { if (ok) { ok = false; S.hudOn(false); } return; }
       if (!ok) { ok = true; S.hudOn(true); }
       const j = J();
@@ -488,16 +537,17 @@ const Jogos = (() => {
     const R_ = (a, b, c, d, cor) => { x.fillStyle = cor; x.fillRect(Math.round(a), Math.round(b), Math.round(c), Math.round(d)); };
     const txt = (t, a, b, cor = '#fff', tam = 10, al = 'left') => { x.fillStyle = cor; x.font = `bold ${tam}px monospace`; x.textAlign = al; x.fillText(t, a, b); };
     function abrir(qual) {
+      Chip.init(); musica('arcade', qual);
       id = qual; jogo = FAB[qual](); el.classList.remove('hidden'); el.querySelector('#jg-tit').textContent = '🕹️ ' + GAMES[qual].nome;
       for (const k in K) K[k] = 0; ult = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(laco);
       if (typeof Audio8 !== 'undefined') Audio8.sfx('warp');
     }
     function fechar() {
-      if (!jogo) return; const j = jogo; jogo = null; cancelAnimationFrame(raf); el.classList.add('hidden');
+      if (!jogo) return; const j = jogo; jogo = null; cancelAnimationFrame(raf); el.classList.add('hidden'); musica('arcade', null);
       if (!j.acabou && j.pts > 0) fimDe(j, true);
     }
     function fimDe(j, saiu) {
-      if (j.pago) return; j.pago = true;
+      if (j.pago) return; j.pago = true; if (!saiu) Chip.sfx('fim');
       const pts = Math.round(j.pts), fichas = GAMES[id].fichas(pts), tem = premiosRestam('fliper') > 0 || (J().pr.fliperMeio || 0) > 0;
       let zeny = 0;
       if (fichas > 0) { zeny = Math.round(fichas * (20 + P.lv * 3) * (tem ? 1 : 0.25)); P.zeny += zeny;
@@ -523,34 +573,34 @@ const Jogos = (() => {
       /* 🌴 Selva dos Cipós: telas lado a lado na mata, buracos, cipós, troncos, aranhas e ouro */
       selva() {
         const CH = 150, hs = s => { let v = Math.sin(s * 127.1 + 7) * 43758.5453; return v - Math.floor(v); };
-        const S = { pts: 0, vidas: 3, acabou: false, tela: 0, x: 20, y: CH, vy: 0, chao: true, tempo: 120, inv: 0, cipo: null, ouro: {}, tela0: -1 };
+        const S = { pts: 0, vidas: 3, acabou: false, tela: 0, x: 20, y: CH, vy: 0, chao: true, tempo: 120, inv: 0, cipo: null, solto: 0, ouro: {}, tela0: -1 };
         function montar() {
           const h = hs(S.tela), tipo = S.tela === 0 ? 'nada' : ['buraco', 'cipo', 'troncos', 'aranha', 'cipo', 'troncos'][Math.floor(h * 6)];
           S.cena = { tipo, buraco: tipo === 'buraco' ? [140, 178] : tipo === 'cipo' ? [100, 220] : null, troncos: tipo === 'troncos' ? [{ x: 200 }, { x: 290 }] : [], aranha: tipo === 'aranha' ? { x: 160, v: 45 } : null, ouro: S.tela > 0 && hs(S.tela + 0.5) < 0.5 && !S.ouro[S.tela] ? (tipo === 'cipo' ? 270 : 280) : 0, ang: 0 };
         }
         montar();
-        const morrer = () => { S.vidas--; S.inv = 1.5; S.x = 20; S.y = CH; S.vy = 0; S.cipo = null; if (S.vidas <= 0) S.acabou = true; };
+        const morrer = () => { Chip.sfx('morte'); S.vidas--; S.inv = 1.5; S.x = 20; S.y = CH; S.vy = 0; S.cipo = null; if (S.vidas <= 0) S.acabou = true; };
         return { get pts() { return S.pts; }, get vidas() { return S.vidas; }, get acabou() { return S.acabou; }, set acabou(v) { S.acabou = v; },
           passo(dt) {
-            S.tempo -= dt; if (S.tempo <= 0) { S.acabou = true; return; } S.inv -= dt;
+            S.tempo -= dt; if (S.tempo <= 0) { S.acabou = true; return; } S.inv -= dt; S.solto -= dt;
             const c = S.cena; c.ang = Math.sin(performance.now() / 1000 * 1.7) * 0.95;
             const piv = { x: 160, y: 22 }, L = 100, ponta = { x: piv.x + Math.sin(c.ang) * L, y: piv.y + Math.cos(c.ang) * L };
-            if (S.cipo) { S.x = ponta.x - 4; S.y = ponta.y + 12; if (ED.u || ED.a) { S.cipo = null; S.vy = -140; S.chao = false; S.vx = Math.cos(c.ang) * 90 * Math.sign(Math.cos(performance.now() / 1000 * 1.7)) || 80; } }
+            if (S.cipo) { S.x = ponta.x - 4; S.y = ponta.y + 12; if (ED.u || ED.a) { S.cipo = null; S.solto = 0.8; S.vy = -120; S.chao = false; S.vx = K.r ? 100 : K.l ? -100 : (Math.cos(performance.now() / 1000 * 1.7) >= 0 ? 100 : -100); Chip.sfx('pulo'); } }   /* solto: não agarra de novo logo em seguida (antes ficava preso na corda, Rone 20/12) */
             else {
               const vx = (K.r - K.l) * 80; S.x += (S.chao ? vx : (S.vx ?? vx)) * dt;
-              if (S.chao && (ED.u || ED.a)) { S.vy = -175; S.chao = false; S.vx = vx; }
+              if (S.chao && (ED.u || ED.a)) { S.vy = -175; S.chao = false; S.vx = vx; Chip.sfx('pulo'); }
               if (!S.chao) { S.vy += 480 * dt; S.y += S.vy * dt; if (K.r || K.l) S.vx = vx; }
               const noBuraco = c.buraco && S.x + 4 > c.buraco[0] && S.x + 4 < c.buraco[1];
               if (!S.chao && S.y >= CH && !(noBuraco)) { S.y = CH; S.vy = 0; S.chao = true; S.vx = undefined; }
               if (S.chao && noBuraco) { S.chao = false; S.vy = 20; }
               if (S.y > H + 10) morrer();
-              if (c.tipo === 'cipo' && !S.chao && Math.hypot(S.x + 4 - ponta.x, S.y - 12 - ponta.y) < 14) S.cipo = true;
+              if (c.tipo === 'cipo' && !S.chao && S.solto <= 0 && Math.hypot(S.x + 4 - ponta.x, S.y - 12 - ponta.y) < 14) { S.cipo = true; Chip.sfx('cipo'); }
             }
             if (S.x > W - 6) { S.tela++; S.x = 6; montar(); S.pts += 10; } else if (S.x < 0) { if (S.tela > 0) { S.tela--; S.x = W - 10; montar(); } else S.x = 0; }
             const eu = { x: S.x, y: S.y - 16, w: 8, h: 16 };
             for (const t of c.troncos) { t.x -= 55 * dt; if (t.x < -12) t.x = W + 10; if (S.inv <= 0 && choca(eu, { x: t.x, y: CH - 10, w: 12, h: 10 })) morrer(); }
             if (c.aranha) { const a = c.aranha; a.x += a.v * dt; if (a.x < 90 || a.x > 250) a.v *= -1; if (S.inv <= 0 && choca(eu, { x: a.x, y: CH - 7, w: 12, h: 7 })) morrer(); }
-            if (c.ouro && choca(eu, { x: c.ouro, y: CH - 10, w: 12, h: 8 })) { S.pts += 200; S.ouro[S.tela] = 1; c.ouro = 0; }
+            if (c.ouro && choca(eu, { x: c.ouro, y: CH - 10, w: 12, h: 8 })) { S.pts += 200; S.ouro[S.tela] = 1; c.ouro = 0; Chip.sfx('moeda'); }
           },
           desenha() {
             const c = S.cena;
@@ -574,17 +624,17 @@ const Jogos = (() => {
         return { get pts() { return S.pts; }, get vidas() { return S.vidas; }, get acabou() { return S.acabou; }, set acabou(v) { S.acabou = v; },
           passo(dt) {
             S.inv -= dt; S.px = Math.max(4, Math.min(W - 20, S.px + (K.r - K.l) * 130 * dt));
-            if ((ED.a || ED.u) && !S.tiro) S.tiro = { x: S.px + 7, y: 176 };
+            if ((ED.a || ED.u) && !S.tiro) { S.tiro = { x: S.px + 7, y: 176 }; Chip.sfx('tiro'); }
             if (S.tiro) { S.tiro.y -= 240 * dt; if (S.tiro.y < 0) S.tiro = null; }
             const vivos = S.al.filter(a => a.vivo);
-            if (!vivos.length) { S.onda++; S.pts += 100; nova(); return; }
+            if (!vivos.length) { S.onda++; S.pts += 100; nova(); Chip.sfx('onda'); return; }
             const ritmo = S.vel * Math.max(0.25, vivos.length / 45);
             if ((S.passoT += dt) > ritmo) { S.passoT = 0; const xs = vivos.map(a => S.ox + a.c * 26), mn = Math.min(...xs), mx = Math.max(...xs) + 16;
               if ((S.dir > 0 && mx + 6 > W - 4) || (S.dir < 0 && mn - 6 < 4)) { S.dir *= -1; S.oy += 7; } else S.ox += 6 * S.dir; }
             if ((S.atiraT -= dt) <= 0) { S.atiraT = Math.max(0.35, 1.1 - S.onda * 0.1); const cols = {}; for (const a of vivos) if (!cols[a.c] || cols[a.c].l < a.l) cols[a.c] = a; const lst = Object.values(cols), q = lst[Math.floor(Math.random() * lst.length)], p = pos(q); S.tiros.push({ x: p.x + 7, y: p.y + 11 }); }
             for (let i = S.tiros.length - 1; i >= 0; i--) { const t = S.tiros[i]; t.y += (90 + S.onda * 10) * dt; if (t.y > H) { S.tiros.splice(i, 1); continue; }
-              if (S.inv <= 0 && choca({ x: t.x, y: t.y, w: 2, h: 5 }, { x: S.px, y: 180, w: 16, h: 8 })) { S.tiros.splice(i, 1); S.vidas--; S.inv = 1.2; if (S.vidas <= 0) S.acabou = true; } }
-            if (S.tiro) for (const a of vivos) { if (choca({ x: S.tiro.x, y: S.tiro.y, w: 2, h: 6 }, pos(a))) { a.vivo = 0; S.tiro = null; S.pts += (5 - a.l) * 10; break; } }
+              if (S.inv <= 0 && choca({ x: t.x, y: t.y, w: 2, h: 5 }, { x: S.px, y: 180, w: 16, h: 8 })) { S.tiros.splice(i, 1); S.vidas--; S.inv = 1.2; Chip.sfx('morte'); if (S.vidas <= 0) S.acabou = true; } }
+            if (S.tiro) for (const a of vivos) { if (choca({ x: S.tiro.x, y: S.tiro.y, w: 2, h: 6 }, pos(a))) { a.vivo = 0; S.tiro = null; S.pts += (5 - a.l) * 10; Chip.sfx('explode'); break; } }
             if (vivos.some(a => pos(a).y + 11 > 174)) S.acabou = true;
           },
           desenha() {
@@ -607,10 +657,10 @@ const Jogos = (() => {
             if (S.presa) { S.b = { x: S.px + S.pw / 2, y: 178, vx: 0, vy: 0 }; if (ED.a || ED.u) { S.presa = false; const v = 150 + S.nivel * 25; S.b.vx = v * 0.6 * (Math.random() < 0.5 ? -1 : 1); S.b.vy = -v * 0.8; } return; }
             const b = S.b; b.x += b.vx * dt; b.y += b.vy * dt;
             if (b.x < 3) { b.x = 3; b.vx *= -1; } if (b.x > W - 3) { b.x = W - 3; b.vx *= -1; } if (b.y < 16) { b.y = 16; b.vy *= -1; }
-            if (b.vy > 0 && b.y > 180 && b.y < 188 && b.x > S.px - 3 && b.x < S.px + S.pw + 3) { const off = (b.x - (S.px + S.pw / 2)) / (S.pw / 2), v = Math.hypot(b.vx, b.vy) * 1.01; b.vx = v * off * 0.85; b.vy = -Math.sqrt(Math.max(1, v * v - b.vx * b.vx)); }
-            if (b.y > H + 6) { S.vidas--; if (S.vidas <= 0) S.acabou = true; else S.presa = true; }
-            for (const t of S.tj) if (t.v && choca({ x: b.x - 3, y: b.y - 3, w: 6, h: 6 }, t)) { S.pts += t.v; t.v = 0; const dx = Math.min(Math.abs(b.x - t.x), Math.abs(b.x - t.x - t.w)), dy = Math.min(Math.abs(b.y - t.y), Math.abs(b.y - t.y - t.h)); if (dx < dy) b.vx *= -1; else b.vy *= -1; break; }
-            if (!S.tj.some(t => t.v)) { S.nivel++; S.pts += 200; nova(); }
+            if (b.vy > 0 && b.y > 180 && b.y < 188 && b.x > S.px - 3 && b.x < S.px + S.pw + 3) { const off = (b.x - (S.px + S.pw / 2)) / (S.pw / 2), v = Math.hypot(b.vx, b.vy) * 1.01; b.vx = v * off * 0.85; b.vy = -Math.sqrt(Math.max(1, v * v - b.vx * b.vx)); Chip.sfx('bip'); }
+            if (b.y > H + 6) { Chip.sfx('morte'); S.vidas--; if (S.vidas <= 0) S.acabou = true; else S.presa = true; }
+            for (const t of S.tj) if (t.v && choca({ x: b.x - 3, y: b.y - 3, w: 6, h: 6 }, t)) { S.pts += t.v; t.v = 0; Chip.sfx('tijolo'); const dx = Math.min(Math.abs(b.x - t.x), Math.abs(b.x - t.x - t.w)), dy = Math.min(Math.abs(b.y - t.y), Math.abs(b.y - t.y - t.h)); if (dx < dy) b.vx *= -1; else b.vy *= -1; break; }
+            if (!S.tj.some(t => t.v)) { S.nivel++; S.pts += 200; nova(); Chip.sfx('onda'); }
           },
           desenha() {
             R_(0, 14, W, 2, '#6a5a8a'); for (const t of S.tj) if (t.v) { R_(t.x, t.y, t.w, t.h, t.cor); R_(t.x, t.y, t.w, 2, 'rgba(255,255,255,.35)'); }
