@@ -96,5 +96,14 @@ pintado vai para a próxima folha do Gemini (`3d/arte/PEDIDOS_GEMINI.md`).
 ## Livro e conteúdo novo
 
 O livro é o cânone. Personagens e fatos: `The3dig/kravenox`, em `universo/`.
+
+**Onde está o texto do livro** (não está no ramo `main` do kravenox!):
+- `origin/livros-originais`: `livro/livro-1-reino-quebrado.md` e
+  `livro/livro-2-o-reino-da-escolha.md` (texto inteiro, ~80 mil palavras).
+- `origin/livros-reino-quebrado`: fichas de lugares em `universo/lugares/`
+  (cidade-submersa, floresta-morta, valdora, vale-dos-mortos) e o
+  `documentos/documento-mestre-v1.md`.
+- Ler sem trocar de ramo: `git show origin/livros-originais:livro/livro-1-reino-quebrado.md`.
+  Não ler o livro inteiro de uma vez: procurar o capítulo (`grep -n "^#"`).
 Conteúdo inventado para o jogo leva a marca "Criado para o jogo, não está no
 livro" (no comentário ou na ficha).
