@@ -4,7 +4,7 @@ Projeto pessoal do Rone. As regras gerais do universo ficam no repositório
 `The3dig/kravenox` (o livro é o cânone; mudanças de rumo vão para
 `decisoes.md`).
 
-**Comece lendo `ESTADO.md`**: o que está pronto, o que está pendente e as
+**Comece lendo `ESTADO.md` e `MEMORIA.md`**: o que está pronto, o que está pendente e as
 últimas versões. Ao terminar um trabalho, atualize o `ESTADO.md`.
 
 ## Idioma e jeito de falar
