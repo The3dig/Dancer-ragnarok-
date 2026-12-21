@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n350', data: '20/12', t: 'Salas de jogo de cara nova', d: 'O Fliperama do Limiar ficou escuro como os salões de antigamente: neon, luz negra e telas em demonstração. A Trilha dos Ventos e o Cofre dos Blocos também ficaram mais bonitos.' },
     { id: 'n349', data: '20/12', t: 'Fliperama cheio de jogos', d: 'O Fliperama do Limiar agora tem 10 jogos diferentes, um pinball de verdade e uma máquina dourada surpresa que sorteia o jogo.' },
     { id: 'n348', data: '20/12', t: 'Três salas de brincar no Limiar', d: 'Na Central das Masmorras: o Cofre dos Blocos (quebre tudo e junte as moedas), a Trilha dos Ventos (corrida em três pistas) e o Fliperama do Limiar, um salão cheio de máquinas antigas com surpresas.' },
     { id: 'n347', data: '11/12', t: '📈 Nível máximo 300', d: 'O jogo agora vai até o <b>nível 300</b>. Quem estava parado no 200 volta a ganhar XP: o XP que tinha passado do 200 deixa a barra quase cheia, e o 201 vem no próximo monstro. A <b>🔥 Cidade das Cinzas</b> é o caminho do 200 ao 300: cada corrida completa vale uns <b>4 níveis</b> do seu nível, sem desconto por diferença de nível. O <b>👑 Trono do Rei do Vazio</b> agora pede o <b>nível 300</b>, e a <b>Lâmina do Rei do Vazio</b> também.' },

@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 20/12
 
+- **Salas de jogo de cara nova**: O Fliperama do Limiar ficou escuro como os salões de antigamente: neon, luz negra e telas em demonstração. A Trilha dos Ventos e o Cofre dos Blocos também ficaram mais bonitos.
 - **Fliperama cheio de jogos**: O Fliperama do Limiar agora tem 10 jogos diferentes, um pinball de verdade e uma máquina dourada surpresa que sorteia o jogo.
 - **Três salas de brincar no Limiar**: Na Central das Masmorras: o Cofre dos Blocos (quebre tudo e junte as moedas), a Trilha dos Ventos (corrida em três pistas) e o Fliperama do Limiar, um salão cheio de máquinas antigas com surpresas.
 

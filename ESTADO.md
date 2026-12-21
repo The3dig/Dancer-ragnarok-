@@ -11,6 +11,7 @@
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
 ## Feito em 20/12: masmorras de jogo (`3d/jogos.js`)
+- 21/12 (reforma visual, crítica do Ludi): fliperama escuro anos 90 (carpete luz negra, neon nas paredes, poeira, gabinetes com lateral recortada, filetes de neon, telas em demonstração, efeito CRT nos jogos); Trilha dos Ventos com nebulosa e cristais; Cofre com plástico brilhante e porta dourada.
 
 Salas de descanso, para quem quer uma pausa e brincar de outra coisa: entrada livre,
 todos os níveis, sem servidor. Portais na fileira de fora da Central (x = ±100).
