@@ -37,7 +37,7 @@ const Jogos = (() => {
     ZONAS_EXTRA.push(M);
     if (typeof ZONES !== 'undefined') ZONES[o.zona] = { name: o.nome, music: o.musica };
     const saida = { x: LIM.x + o.portal.x + (o.portal.x < 0 ? 18 : -18), z: LIM.z + o.portal.z };
-    const g = new THREE.Group(); g.position.set(M.x, 0, M.z); g.visible = false; scene.add(g);
+    const g = new THREE.Group(); g.position.set(M.x, 0, M.z); g.visible = false;   /* só entra na cena quando o herói está dentro (21/12: o celular fechava) */
     const S = { M, g, saida, leaveT: 0, armada: false, dentro: () => Math.abs(P.z - M.z) < M.r + 4 && Math.abs(P.x - M.x) < M.r + 4 };
     S.arco = (zl, cor) => {   /* arco de luz da saída, em z local */
       const pm = PM('pedra_templo.jpg', [1, 1], new THREE.Color(0.75, 0.7, 0.8));
@@ -45,6 +45,12 @@ const Jogos = (() => {
       const t = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.5, 0.6), pm); t.position.set(0, 3.6, zl); g.add(t);
       const l = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.3), new THREE.MeshBasicMaterial({ color: cor || 0xe8e0ff, transparent: true, opacity: 0.6, toneMapped: false, side: THREE.DoubleSide })); l.position.set(0, 1.65, zl - 0.1); g.add(l);
       S.luz = l; S.saidaIn = { x: M.x, z: M.z + zl + 0.5 };
+    };
+    /* fora da sala ela sai da cena e devolve a memória da placa de vídeo (tudo volta sozinho ao entrar) */
+    S.mostra = dentro => {
+      if (dentro && !g.parent) scene.add(g);
+      else if (!dentro && g.parent) { scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { for (const k of ['map', 'emissiveMap', 'alphaMap']) if (m[k]) m[k].dispose(); m.dispose(); } }); }
+      g.visible = dentro;
     };
     S.levar = (x, z, face) => {
       if (typeof autoStop === 'function') autoStop('');
@@ -199,8 +205,15 @@ const Jogos = (() => {
     const chao = new THREE.Mesh(new THREE.CircleGeometry(C.r + 1, 48).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({ color: 0x4aa04a, specular: 0x333333, shininess: 40 })); chao.receiveShadow = true; g.add(chao);
     { const pin = new THREE.InstancedMesh(STUD, new THREE.MeshPhongMaterial({ color: 0x58b058, specular: 0x444444, shininess: 60 }), 1400); let n = 0; const m4 = new THREE.Matrix4();
       for (let x = -C.r; x <= C.r && n < 1400; x += 1.6) for (let z = -C.r; z <= C.r && n < 1400; z += 1.6) if (Math.hypot(x, z) < C.r - 0.5) { m4.makeTranslation(x, 0.05, z); pin.setMatrixAt(n++, m4); } pin.count = n; g.add(pin); }
-    for (let k = 0; k < 56; k++) { const a = k / 56 * TAU, mats = []; const gg = new THREE.Group(); gg.position.set(Math.sin(a) * (C.r + 0.6), 0, Math.cos(a) * (C.r + 0.6)); gg.rotation.y = a; g.add(gg);
-      for (let j = 0; j < 12; j++) bloco(gg, mats, 9, 2, 1.2, CORES[(k + j) % 7], (j % 2) * 0.4, j * 1.2, 0); }
+    /* parede: 672 blocos de 9×2 em duas peças instanciadas (21/12: antes eram 13 mil peças e o celular fechava) */
+    { const NB = 56 * 12, caixa = new THREE.InstancedMesh(new THREE.BoxGeometry(3.6, 1.2, 0.8), new THREE.MeshPhongMaterial({ specular: 0x666666, shininess: 70 }), NB),
+        pinos = new THREE.InstancedMesh(STUD, new THREE.MeshPhongMaterial({ specular: 0x666666, shininess: 70 }), NB * 18);
+      const pai = new THREE.Object3D(), fi = new THREE.Object3D(), cor = new THREE.Color(); pai.add(fi); let n = 0, np = 0;
+      for (let k = 0; k < 56; k++) { const a = k / 56 * TAU; pai.position.set(Math.sin(a) * (C.r + 0.6), 0, Math.cos(a) * (C.r + 0.6)); pai.rotation.y = a;
+        for (let j = 0; j < 12; j++) { const x0 = (j % 2) * 0.4, y0 = j * 1.2; cor.setHex(CORES[(k + j) % 7]);
+          fi.position.set(x0, y0 + 0.6, 0); pai.updateMatrixWorld(true); caixa.setMatrixAt(n, fi.matrixWorld); caixa.setColorAt(n++, cor);
+          for (let i = 0; i < 9; i++) for (let q = 0; q < 2; q++) { fi.position.set(x0 - 1.8 + 0.2 + i * 0.4, y0 + 1.25, -0.4 + 0.2 + q * 0.4); pai.updateMatrixWorld(true); pinos.setMatrixAt(np, fi.matrixWorld); pinos.setColorAt(np++, cor); } } }
+      caixa.receiveShadow = true; g.add(caixa); g.add(pinos); }
     /* teto de blocos coloridos (Rone 20/12: "no lego não tem teto"), com os pinos virados para baixo */
     { const TY = 12 * 1.2 + 0.05, bx = new THREE.BoxGeometry(3.2, 0.5, 1.6), lst = [];
       for (let x = -C.r - 2; x <= C.r + 2; x += 3.2) for (let z = -C.r - 2; z <= C.r + 2; z += 1.6) if (Math.hypot(x, z) < C.r + 2.5) lst.push([x + ((Math.round(z / 1.6) % 2) ? 1.6 : 0), z]);
@@ -278,7 +291,7 @@ const Jogos = (() => {
       salvar();
     }
     function update(dt) {
-      const dentro = S.dentro(); g.visible = dentro;
+      const dentro = S.dentro(); S.mostra(dentro);
       musica('jblocos', dentro ? 'blocos' : null);
       if (!dentro) { if (run) { premiar(true); limpar(); run = null; S.hudOn(false); } return; }
       if (CofreRoda) CofreRoda.rotation.z = run && run.completo ? CofreRoda.rotation.z + dt * 1.5 : Math.sin(time * 0.5) * 0.08;
@@ -398,7 +411,7 @@ const Jogos = (() => {
       return true;
     }
     function update(dt) {
-      const dentro = S.dentro(); g.visible = dentro;
+      const dentro = S.dentro(); S.mostra(dentro);
       musica('jcorrida', dentro ? 'corrida' : null);
       if (!dentro) { if (R) { limpar(); R = null; S.hudOn(false); } return; }
       if (!R) { nova(); R.morto = true; R.fimT = -99; }
@@ -619,7 +632,7 @@ const Jogos = (() => {
     let ok = false;
     function entrar() { if (P.dead) return; Chip.init(); S.levar(ENTRADA.x, ENTRADA.z); S.hudOn(true); ok = true; banner('🕹️ FLIPERAMA DO LIMIAR'); log('🕹️ <b>Fliperama do Limiar:</b> um salão de parque cheio de máquinas antigas. Chegue perto de uma para jogar. Cada partida vira <b>fichas</b>, e as fichas viram créditos (e o recorde fica guardado).', 'gold'); }
     function update(dt) {
-      const dentro = S.dentro(); g.visible = dentro;
+      const dentro = S.dentro(); S.mostra(dentro);
       musica('jfliper', dentro ? 'salao' : null);
       if (!dentro) { if (ok) { ok = false; S.hudOn(false); } return; }
       if (!ok) { ok = true; S.hudOn(true); }

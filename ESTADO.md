@@ -12,6 +12,7 @@
 
 ## Feito em 20/12: masmorras de jogo (`3d/jogos.js`)
 - 21/12 (reforma visual, crítica do Ludi): fliperama escuro anos 90 (carpete luz negra, neon nas paredes, poeira, gabinetes com lateral recortada, filetes de neon, telas em demonstração, efeito CRT nos jogos); Trilha dos Ventos com nebulosa e cristais; Cofre com plástico brilhante e porta dourada.
+- 21/12 (celular fechando): as salas de jogo só entram na cena quando o herói está dentro e devolvem a memória ao sair; a parede do Cofre virou 2 peças instanciadas (eram 13 mil); a cena pula o que está escondido no cálculo de cada quadro; bots escondidos saem da cena e no celular aparecem no máximo 9.
 
 Salas de descanso, para quem quer uma pausa e brincar de outra coisa: entrada livre,
 todos os níveis, sem servidor. Portais na fileira de fora da Central (x = ±100).

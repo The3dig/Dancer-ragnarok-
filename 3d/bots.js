@@ -35,6 +35,7 @@ const Bots = (() => {
   const B = ['', '', '', '', 'BR', 'zinha', 'zão', 'Dark', '007', 'Sama', 'RJ', 'SP', 'PvP', 'Gamer', '_X', 'Luz', 'Rox', '99', 'Mage', 'Sombra'];
   const RAROS = ['Tiozão do Pão', 'xXMortalXx', 'Senhor das Larvas', 'Vovó Pancadaria', 'Princesa Faísca', 'Lady Moranga', 'Sir Boletinho', 'Zé da Forja', 'Matador de Pompom', 'Dona Encrenca', 'Capitão Bigode', 'Noob Supremo'];
   const N = 120;
+  const CEL = matchMedia('(pointer:coarse)').matches;   /* no celular desenha menos bots de uma vez (21/12: fechava) */
   const DIA0 = Date.UTC(2026, 11, 1);
   const ROL = [];
   (() => {
@@ -99,10 +100,10 @@ const Bots = (() => {
   const guardados = new Map();
   function tirar(i) {
     const r = vis.get(i); if (!r) return; vis.delete(i);
-    r.g.visible = false; r.lab.style.display = 'none'; r.bub.classList.add('hidden'); r.alvo = null; guardados.set(i, r);
-    if (guardados.size > 24) { const [k, o] = guardados.entries().next().value; guardados.delete(k); scene.remove(o.g); o.lab.remove(); o.bub.remove(); }
+    r.g.visible = false; scene.remove(r.g); r.lab.style.display = 'none'; r.bub.classList.add('hidden'); r.alvo = null; guardados.set(i, r);
+    if (guardados.size > 24) { const [k, o] = guardados.entries().next().value; guardados.delete(k); o.lab.remove(); o.bub.remove(); }
   }
-  function voltar(b, p) { const r = guardados.get(b.i); if (!r) return criar(b, p); guardados.delete(b.i); r.x = p.x; r.z = p.z; r.g.visible = true; vis.set(b.i, r); return r; }
+  function voltar(b, p) { const r = guardados.get(b.i); if (!r) return criar(b, p); guardados.delete(b.i); r.x = p.x; r.z = p.z; r.g.visible = true; scene.add(r.g); vis.set(b.i, r); return r; }
   const privado = (x, z) => typeof zoneOf === 'function' && ['sitio', 'casa', 'castelo'].includes(zoneOf(x, z));
 
   // ---------------- 👥 bots no grupo e 🗡️ bots no PvP: vida, cor do nome e raiva de cada um (só no seu jogo)
@@ -176,10 +177,10 @@ const Bots = (() => {
       acc = 0;
       const longe = inTower(P.z) || privado(P.x, P.z);
       if (!longe) for (const b of lista()) { if (noGrupo(b.i)) continue; const e = est(b); if (e.morto && t - e.morto > 3000) continue; const p = alvoXZ(b, t); const d = Math.hypot(p.x - P.x, p.z - P.z); if (d < 60) perto.push([d, b, p]); }
-      perto.sort((a, c) => a[0] - c[0]); const quer = new Set(perto.slice(0, 16).map(o => o[1].i));   /* sai só bem depois de entrar: não fica criando e tirando */
+      perto.sort((a, c) => a[0] - c[0]); const quer = new Set(perto.slice(0, CEL ? 9 : 16).map(o => o[1].i));   /* sai só bem depois de entrar: não fica criando e tirando */
       if (!fora()) for (const i of grp()) { quer.add(i); if (!vis.has(i)) voltar(ROL[i], { x: P.x - Math.sin(P.face) * 3, z: P.z - Math.cos(P.face) * 3 }); }   // 👥 o grupo vem junto
       for (const i of [...vis.keys()]) if (!quer.has(i)) tirar(i);
-      for (const [, b, p] of perto.slice(0, 12)) if (!vis.has(b.i)) voltar(b, p);
+      for (const [, b, p] of perto.slice(0, CEL ? 6 : 12)) if (!vis.has(b.i)) voltar(b, p);
     }
     EU.x = P.x; EU.z = P.z;
     const safe = typeof PvP !== 'undefined' && PvP.safe ? PvP.safe : () => true;

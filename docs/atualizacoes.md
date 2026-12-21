@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 21/12
+
+- **Jogo mais leve no celular**: O jogo estava fechando sozinho no celular. Agora as salas de jogo só são montadas quando você entra, o mundo deixa de calcular o que está escondido e aparecem menos bots de uma vez no celular. A cena ficou com metade das peças.
+
 ## 20/12
 
 - **Salas de jogo de cara nova**: O Fliperama do Limiar ficou escuro como os salões de antigamente: neon, luz negra e telas em demonstração. A Trilha dos Ventos e o Cofre dos Blocos também ficaram mais bonitos.

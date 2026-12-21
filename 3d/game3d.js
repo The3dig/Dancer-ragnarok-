@@ -58,6 +58,13 @@ renderer.domElement.id = 'cv3';
 document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
+/* 21/12: o celular fechava. A cada quadro o three.js recalculava a posição de tudo, até das salas escondidas
+   (milhares de peças). Agora o que está escondido no primeiro nível da cena é pulado; quando aparece, recalcula sozinho. */
+scene.updateMatrixWorld = function (force) {
+  if (this.matrixAutoUpdate) this.updateMatrix();
+  if (this.matrixWorldNeedsUpdate || force) { this.matrixWorld.copy(this.matrix); this.matrixWorldNeedsUpdate = false; force = true; }
+  for (const c of this.children) if (c.visible || c.isLight) c.updateMatrixWorld(force);
+};
 const SKY_GREEN = new THREE.Color(0xa8b6bf), SKY_DESERT = new THREE.Color(0xd9c4a2);
 const SKY_TOP_G = new THREE.Color(0x4b6684), SKY_TOP_D = new THREE.Color(0x7690ac);
 scene.fog = new THREE.Fog(SKY_GREEN.clone(), TOUCH ? 32 : 38, TOUCH ? 125 : 165);   /* celular: névoa mais perto, menos coisa desenhada (05/12) */
