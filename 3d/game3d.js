@@ -21,6 +21,7 @@ const rr = (a, b) => a + R() * (b - a);
 THREE.ColorManagement.legacyMode = false;
 { const setHSL0 = THREE.Color.prototype.setHSL; THREE.Color.prototype.setHSL = function (h, s, l) { setHSL0.call(this, h, s, l); return this.convertSRGBToLinear(); }; }
 const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.debug.checkShaderErrors = false;   /* 22/12: conferir erro de cada shader parava o jogo a cada material novo (3 perguntas seguidas à placa de vídeo) */
 // placas e cartazes nítidos mesmo vistos de lado ou de cima (pedido do Rone: "todas as placas do jogo estão desfocadas"):
 // toda textura desenhada no jogo (CanvasTexture) ganha filtro anisotrópico
 { const MAXA = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 1), CT = THREE.CanvasTexture;
@@ -4458,8 +4459,9 @@ $('btn-cont').onclick = () => start(true);
 renderCreate();
 (function loadModels() {
   const btn = $('btn-new'), cont = $('btn-cont'), label = btn.textContent;
-  btn.disabled = true; cont.disabled = true;
+  btn.disabled = true; cont.disabled = true; window.CARREGA3D = true;
   Promise.all([ModelKit.load(p => { btn.textContent = `⏳ Carregando personagens… ${Math.round(p * 100)}%`; }), SpriteKit.load(), Props.load()]).then(([ok]) => {
+    window.CARREGA3D = false;
     Props.decorate();
     btn.disabled = false; cont.disabled = false; btn.textContent = label;
     if (SpriteKit.ready) spriteNPCs(); else if (ok) upgradeNPCs();
@@ -4515,7 +4517,10 @@ function loop(now) {
     updateLabels(); updateHUD(); drawBeat(); drawMinimap(); if (BigMap.open) BigMap.draw();
   } else {
     // vitrine na tela de título
-    time += dt; const ph = time % 4;
+    /* 22/12: enquanto os modelos carregam, a paisagem fica parada e quase não é desenhada: o aparelho inteiro
+       trabalha no carregamento e o "Toque para entrar" chega antes. O sobrevoo começa quando está tudo pronto. */
+    if (window.CARREGA3D) { if (now - (loop.vit || 0) < (window.VITRINE_MS || 500)) return; loop.vit = now; } else time += dt;
+    const ph = time % 4;
     if (CLS().rhythm) P.dance = ph < 1.2 ? 1 - ph / 1.2 : 0; else { P.dance = 0; P.cast = ph < 0.6 ? 1 - ph / 0.6 : 0; }
     P.moving = false; P.onGround = true;
     animateLyra(dt);

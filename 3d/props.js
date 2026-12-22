@@ -12,9 +12,11 @@ const Props = (() => {
 
   async function load() {
     const loader = new THREE.GLTFLoader();
+    /* 22/12: baixa todos ao mesmo tempo (era um esperando o outro); a montagem continua na ordem */
+    const baixa = {}; for (const n of NAMES) if (!(window.GLB && window.GLB[n])) { baixa[n] = script(`${window.GAME_BASE || ''}props/${n}.js`); baixa[n].catch(() => { }); }
     try {
       for (const n of NAMES) {
-        if (!(window.GLB && window.GLB[n])) await script(`${window.GAME_BASE || ''}props/${n}.js`);
+        if (baixa[n]) await baixa[n];
         const g = await new Promise((ok, no) => loader.parse(b64(window.GLB[n]), '', ok, no));
         delete window.GLB[n];
         g.scene.traverse(o => {

@@ -14,8 +14,9 @@ fs.mkdirSync(FOTOS, { recursive: true });
 
 const passo = m => { if (process.env.PASSOS) console.log('passo:', m); };
 async function abrir({ hash = '', celular = true, classe = null } = {}) {
-  const b = await chromium.launch();
+  const b = await chromium.launch(process.env.PORTA ? { args: ['--remote-debugging-port=' + process.env.PORTA] } : {});   /* PORTA: deixa outros scripts conversarem com este jogo (vivo.js) */
   const ctx = await b.newContext(celular ? { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 } } : { viewport: { width: 1280, height: 720 } });
+  await ctx.addInitScript(() => { window.VITRINE_MS = 6000; });   /* a placa de vídeo do teste é de mentira (lenta): quase não desenha a abertura enquanto carrega */
   const p = await ctx.newPage(), errs = [];
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
   p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 400)));

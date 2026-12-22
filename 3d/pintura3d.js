@@ -1,0 +1,183 @@
+// =====================================================================
+//  🎨 Acabamento de pintura dos monstros (22/12). O Rone viu as cartas pintadas e disse: "não é isso que
+//  encontramos no jogo". Aqui fica o ateliê que aproxima o monstro do jogo da pintura:
+//   - UM material só para todos (leve no celular): cor por vértice, textura de detalhe (metal riscado, pele,
+//     pano, pedra rachada), brilho de metal e um contorno de luz na borda, como nas cartas;
+//   - sombra nas dobras (onde uma peça encosta na outra), calculada uma vez por tipo de monstro, aos poucos;
+//   - formas que faltavam: tubo que afina (chifre, coral, barba, raiz), rocha lascada, faixa curva, lâmina;
+//   - boneco com ossos: as peças viram uma malha só, então cada monstro é UM desenho por quadro.
+//  Nada é baixado: a textura é feita por conta aqui dentro.
+// =====================================================================
+'use strict';
+const Pintura3D = (() => {
+  const PI = Math.PI, TAU2 = PI * 2;
+  const GEO = { sph: new THREE.SphereGeometry(1, 14, 10), box: new THREE.BoxGeometry(1, 1, 1), cone: new THREE.ConeGeometry(1, 1, 8), cyl: new THREE.CylinderGeometry(1, 1, 1, 10), crystal: new THREE.OctahedronGeometry(.22) };
+  /* tipo de superfície de cada peça (vai no 4º número do atributo aEm) */
+  const TX = { nada: 0, metal: 1, pele: 2, pano: 3, pedra: 4, rachado: 5, liquido: 6, gelo: 7 };
+  const M = (c, o = {}) => { const { tx, musgo, ...r } = o; const m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .75, metalness: 0 }, r)); if (tx) m.userData.tx = TX[tx]; if (musgo) m.userData.musgo = musgo; return m; };
+  const B = c => new THREE.MeshBasicMaterial({ color: c });
+  const txDe = m => m.isMeshBasicMaterial ? 0 : m.userData.tx !== undefined ? m.userData.tx : m.metalness > .3 ? 1 : m.roughness >= .85 ? 3 : 2;
+
+  // ---------------- textura de detalhe: 4 desenhos numa imagem só (vermelho metal, verde pele, azul pano, alfa pedra)
+  const sorteio = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const DET = (() => {
+    const N = 256, rd = sorteio(20261222), dado = new Uint8Array(N * N * 4), C = [0, 1, 2, 3].map(() => new Float32Array(N * N));
+    const ruido = (nx, ny) => { const a = new Float32Array(nx * ny); for (let i = 0; i < a.length; i++) a[i] = rd(); return (x, y) => { const fx = x * nx, fy = y * ny, ix = Math.floor(fx), iy = Math.floor(fy), u = fx - ix, v = fy - iy, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v), x0 = ix % nx, x1 = (ix + 1) % nx, y0 = iy % ny * nx, y1 = (iy + 1) % ny * nx; const p = a[y0 + x0] + (a[y0 + x1] - a[y0 + x0]) * s, q = a[y1 + x0] + (a[y1 + x1] - a[y1 + x0]) * s; return p + (q - p) * t; }; };
+    const celulas = n => { const px = new Float32Array(n * n), py = new Float32Array(n * n); for (let i = 0; i < n * n; i++) { px[i] = rd(); py[i] = rd(); } return (x, y) => { const fx = x * n, fy = y * n, ix = Math.floor(fx), iy = Math.floor(fy); let a = 9, b = 9; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const k = ((iy + j + n) % n) * n + (ix + i + n) % n, dx = ix + i + px[k] - fx, dy = iy + j + py[k] - fy, d = dx * dx + dy * dy; if (d < a) { b = a; a = d; } else if (d < b) b = d; } return [Math.sqrt(a), Math.sqrt(b)]; }; };
+    const r6 = ruido(6, 6), r14 = ruido(14, 14), r40 = ruido(40, 40), r90 = ruido(90, 90), fio = ruido(60, 7), dobra = ruido(9, 4), esc = celulas(15), rac = celulas(6), rac2 = celulas(13);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const u = x / N, v = y / N, i = y * N + x;
+      C[0][i] = .5 + (r6(u, v) - .5) * .42 + (r14(u, v) - .5) * .3 + (r40(u, v) - .5) * .16;
+      const [e1, e2] = esc(u, v); C[1][i] = .28 + Math.min(1, (e2 - e1) * 2.4) * .34 + (r6(v, u) - .5) * .4 + (r40(u, v) - .5) * .16;
+      C[2][i] = .5 + (fio(u, v) - .5) * .42 + (dobra(u, v) - .5) * .5 + (r90(u, v) - .5) * .16;
+      const [a1, a2] = rac(u + (r14(u, v) - .5) * .05, v + (r14(v, u) - .5) * .05), [b1, b2] = rac2(u, v), fenda = Math.min(1, (a2 - a1) * 9), lasca = Math.min(1, (b2 - b1) * 5);
+      C[3][i] = .12 + fenda * .46 + (r6(u, v) - .5) * .34 + (r40(v, u) - .5) * .24 + (lasca - .8) * .12 + (fenda < .55 && fenda > .3 ? .16 : 0);
+    }
+    /* riscos finos no metal, claros e escuros */
+    for (let k = 0; k < 130; k++) { let x = rd() * N, y = rd() * N; const a = -.5 + rd() * 1.3 + (rd() < .3 ? 1.6 : 0), n = 8 + rd() * 46, f = (rd() < .6 ? 1 : -1) * (.1 + rd() * .24), dx = Math.cos(a), dy = Math.sin(a); for (let j = 0; j < n; j++) { const i = ((y | 0) & 255) * N + ((x | 0) & 255); C[0][i] += f * Math.sin(j / n * PI); x += dx; y += dy; } }
+    for (let c = 0; c < 4; c++) { let s = 0; for (const z of C[c]) s += z; s = s / (N * N) - .5; for (let i = 0; i < N * N; i++) dado[i * 4 + c] = Math.max(0, Math.min(255, (C[c][i] - s) * 255)); }
+    const t = new THREE.DataTexture(dado, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
+  })();
+
+  // ---------------- o material: Lambert do jogo (luz, sombra e névoa iguais ao resto) + detalhe, metal e contorno
+  /* por vértice, em 8 bits: aCor = cor (raiz quadrada, para não formar degraus no escuro) + superfície; aEm = brilho próprio
+     (raiz, até 2) + tamanho do desenho de detalhe. Com índices, um monstro ocupa uns 300 KB na placa de vídeo. */
+  const F_CAB = 'varying vec4 vCor; varying vec4 vEm; varying vec3 vPO; varying vec3 vNO; uniform sampler2D uDet;\n';
+  const F_DET = `float idM = floor(vCor.w + .5); vec3 aNO = abs(vNO); vec2 uvD = (aNO.y > aNO.x && aNO.y > aNO.z) ? vPO.xz : (aNO.x > aNO.z ? vPO.zy : vPO.xy); vec4 dtM = texture2D(uDet, uvD * vEm.w);
+    float dM = idM < .5 ? .5 : idM < 1.5 ? dtM.r : idM < 2.5 ? dtM.g : idM < 3.5 ? dtM.b : idM < 4.5 ? dtM.a : idM < 5.5 ? dtM.r * .3 + dtM.a * .7 : idM < 6.5 ? .5 : dtM.a * .4 + dtM.r * .6;
+    float fM = idM < .5 ? 0. : idM < 1.5 ? 1.15 : idM < 2.5 ? 1.1 : idM < 3.5 ? 1.0 : idM < 4.5 ? 1.7 : idM < 5.5 ? 1.75 : idM < 6.5 ? 0. : .8;
+    float gM = idM < .5 ? 0. : idM < 1.5 ? .6 : idM < 2.5 ? .22 : idM < 3.5 ? .05 : idM < 4.5 ? .07 : idM < 5.5 ? .5 : idM < 6.5 ? 1.5 : 1.1;
+    float tomM = max(.12, 1. + (dM - .5) * fM); diffuseColor.rgb *= vCor.rgb * tomM;
+    vec3 totalEmissiveRadiance = emissive + vEm.rgb * tomM;`;
+  const F_LUZ = `vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;
+    if (idM > .5) { vec3 vM = normalize(vViewPosition); float bM = 1. - saturate(dot(normal, vM)); bM = bM * bM * bM;
+      outgoingLight += bM * (.05 + gM * .13) * irradiance * vec3(.8, .92, 1.15);
+      #if NUM_DIR_LIGHTS > 0
+      { vec3 hM = normalize(directionalLights[0].direction + vM); float sM = pow(saturate(dot(normal, hM)), idM > 5.5 ? 70. : 26.) * gM * (idM > 5.5 ? .5 : .5 * tomM); outgoingLight += sM * directionalLights[0].color * (idM > 5.5 ? vec3(1.) : diffuseColor.rgb * 1.1 + .035); }
+      #endif
+    }`;
+  function acabV(sh) {
+    sh.uniforms.uDet = { value: DET };
+    sh.vertexShader = 'attribute vec4 aCor; attribute vec4 aEm; varying vec4 vCor; varying vec4 vEm; varying vec3 vPO; varying vec3 vNO;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCor = vec4(aCor.rgb * aCor.rgb, aCor.w * 7.96875); vEm = vec4(aEm.rgb * aEm.rgb * 2., aEm.w * 3.); vPO = position; vNO = normal;');
+    sh.fragmentShader = F_CAB + sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;', F_DET).replace('vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;', F_LUZ);
+  }
+  const LITM = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); LITM.onBeforeCompile = acabV;
+  /* levou golpe: o mesmo desenho, aceso por um instante (é o mesmo programa, só muda a luz própria) */
+  const LITF = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, emissive: 0xb06a50 }); LITF.onBeforeCompile = acabV;
+
+  // a luz do MMO é mais escura que a do jogo de plataforma: clareia as cores escuras (menos que antes: a pintura precisa de contraste)
+  function tom(m) {
+    const c = m.color.clone().convertLinearToSRGB(), hsl = {}; c.getHSL(hsl);
+    c.setHSL(hsl.h, Math.min(1, hsl.s * (hsl.l > .75 ? .5 : 1)), Math.max(.27, Math.min(.86, hsl.l * 1.2 + .1))); c.convertSRGBToLinear(); return c;
+  }
+
+  // ---------------- formas
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  /* tubo que afina ao longo de um caminho: chifre, coral, raiz, mecha de barba, tentáculo */
+  function afila(pts, r0, r1, seg = 9, rad = 6, f = null) {
+    const c = new THREE.CatmullRomCurve3(pts.map(p => V(p[0], p[1], p[2]))), fr = c.computeFrenetFrames(seg, false), pos = [], nor = [], ind = [], p = V(0, 0, 0), n = V(0, 0, 0);
+    for (let i = 0; i <= seg; i++) { const t = i / seg, r = (r0 + (r1 - r0) * t) * (f ? f(t) : 1); c.getPointAt(t, p);
+      for (let j = 0; j <= rad; j++) { const a = j / rad * TAU2; n.set(0, 0, 0).addScaledVector(fr.normals[i], -Math.cos(a)).addScaledVector(fr.binormals[i], Math.sin(a)).normalize(); pos.push(p.x + r * n.x, p.y + r * n.y, p.z + r * n.z); nor.push(n.x, n.y, n.z); } }
+    for (let i = 0; i < seg; i++) for (let j = 0; j < rad; j++) { const a = i * (rad + 1) + j, b = a + rad + 1; ind.push(a, b, a + 1, b, b + 1, a + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setIndex(ind); return g;
+  }
+  /* pedra lascada: faces retas e irregulares */
+  function rocha(sem = 1, det = 1, força = .2) {
+    const g = new THREE.IcosahedronGeometry(1, det), ps = g.attributes.position, h = (x, y, z) => { const s = Math.sin(x * 12.9898 + y * 78.233 + z * 37.719 + sem * 4.1) * 43758.5453; return s - Math.floor(s); };
+    for (let i = 0; i < ps.count; i++) { const x = ps.getX(i), y = ps.getY(i), z = ps.getZ(i), k = 1 + (h(Math.round(x * 50), Math.round(y * 50), Math.round(z * 50)) - .5) * 2 * força; ps.setXYZ(i, x * k, y * k, z * k); }
+    g.computeVertexNormals(); return g;
+  }
+  const domo = (seg = 16, an = 6, ate = PI / 2) => new THREE.SphereGeometry(1, seg, an, 0, TAU2, 0, ate);
+  const aro = (esp = .05, seg = 20) => new THREE.TorusGeometry(1, esp, 5, seg).rotateX(PI / 2);   /* deitado, raio 1: usar com escala */
+  const faixa = (r, alt, ini, arco, seg = 14, r2 = r) => new THREE.CylinderGeometry(r, r2, alt, seg, 1, true, ini, arco);   /* tira curva; ângulo 0 = frente (+z) */
+  const torno = (perfil, seg = 20) => new THREE.LatheGeometry(perfil.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+  /* placa recortada (lâmina, escudo, pena): pontos no plano xy, com quina chanfrada */
+  function placa(pts, prof = .02, quina = .008, curvas = 4) {
+    const s = new THREE.Shape(); pts.forEach((p, i) => i ? (p.length === 4 ? s.quadraticCurveTo(p[0], p[1], p[2], p[3]) : s.lineTo(p[0], p[1])) : s.moveTo(p[0], p[1])); s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, { depth: prof, bevelEnabled: quina > 0, bevelThickness: quina, bevelSize: quina, bevelSegments: 1, curveSegments: curvas }); g.translate(0, 0, -prof / 2); return g;
+  }
+  /* entorta uma forma: f(v) muda o ponto; refaz as normais */
+  function molda(g, f) { const ps = g.attributes.position, v = V(0, 0, 0); for (let i = 0; i < ps.count; i++) { v.fromBufferAttribute(ps, i); f(v); ps.setXYZ(i, v.x, v.y, v.z); } g.computeVertexNormals(); return g; }
+  /* capa ou manto: pano com dobras e barra rasgada. Topo no 0, desce em -y */
+  function pano(larg, alt, abre = .5, rasga = .07, dobras = 5, semente = 3) {
+    const rd = sorteio(semente), nx = 16, ny = 9, g = new THREE.PlaneGeometry(1, 1, nx, ny), ps = g.attributes.position, barra = Array.from({ length: nx + 1 }, () => rd());
+    for (let i = 0; i < ps.count; i++) { const u = ps.getX(i) + .5, t = .5 - ps.getY(i), w = larg * (1 + t * abre), x = (u - .5) * w, on = Math.sin(u * PI * 2 * dobras) * .5 + Math.sin(u * PI * 2 * dobras * .37 + 1) * .5; ps.setXYZ(i, x, -t * alt - (t > .99 ? (barra[Math.round(u * nx)] - .5) * 2 * rasga : 0), on * .045 * (.25 + t) - Math.abs(u - .5) * .1 * larg + t * -.06); }
+    g.computeVertexNormals(); return g;
+  }
+
+  // ---------------- juntar: peças → uma forma só (cor, brilho + superfície, osso). lista: [{ g, mat, m (matriz), b (osso) }]
+  const liso = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function juntar(lista, op = {}) {
+    let n = 0, ni = 0; const bx = new THREE.Box3(), pecas = [];
+    for (const q of lista) {
+      if (!q.g.attributes.normal) q.g.computeVertexNormals();
+      q.g.computeBoundingBox(); const cen = q.g.boundingBox.getCenter(V(0, 0, 0)), mei = q.g.boundingBox.getSize(V(0, 0, 0)).multiplyScalar(.5), inv = q.m.clone().invert();
+      const g = q.g.clone(); g.applyMatrix4(q.m); g.computeBoundingBox(); g.computeBoundingSphere(); bx.union(g.boundingBox); const c = g.attributes.position.count;
+      pecas.push({ g, mat: q.mat, b: q.b || 0, w: q.w, cen, mei, inv, vira: q.m.determinant() < 0, esf: g.boundingSphere.clone(), ini: n, n: c, fino: Math.min(mei.x, mei.y, mei.z) < 1e-4 }); n += c; ni += g.index ? g.index.count : c;
+    }
+    const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), cor8 = new Uint8Array(n * 4), em8 = new Uint8Array(n * 4), ind = n > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), si = op.ossos ? new Uint8Array(n * 4) : null, sw = op.ossos ? new Uint8Array(n * 4) : null;
+    const y0 = bx.min.y, alt = Math.max(.01, bx.max.y - y0), esc = Math.max(8, Math.min(255, Math.round((op.det || 2.3) / alt / 3 * 255))), verde = new THREE.Color(0x5a7a2e).convertSRGBToLinear(), r8 = x => Math.max(0, Math.min(255, Math.round(Math.sqrt(Math.max(0, x)) * 255)));
+    let oi = 0;
+    pecas.forEach((q, k) => {
+      const P = q.g.attributes.position, N = q.g.attributes.normal; pos.set(P.array.length === q.n * 3 ? P.array : P.array.slice(0, q.n * 3), q.ini * 3);
+      if (q.g.index) { const I = q.g.index.array; for (let i = 0; i < I.length; i += 3) { ind[oi++] = I[i] + q.ini; ind[oi++] = I[i + (q.vira ? 2 : 1)] + q.ini; ind[oi++] = I[i + (q.vira ? 1 : 2)] + q.ini; } } else for (let i = 0; i < q.n; i++) ind[oi++] = q.ini + i;
+      const mt = q.mat, tx = txDe(mt), glow = tx === 0, cor = glow ? new THREE.Color(0) : mt.isMeshStandardMaterial ? tom(mt) : mt.color, jit = 1 + ((k * 37 % 17) / 17 - .5) * .09;
+      const e = glow ? mt.color : mt.emissive && mt.emissive.getHex() ? mt.emissive.clone().multiplyScalar(mt.isMeshStandardMaterial ? mt.emissiveIntensity * 1.3 : 1) : cor.clone().multiplyScalar(op.luz === undefined ? .26 : op.luz);
+      const mus = mt.userData.musgo || 0;
+      for (let i = 0; i < q.n; i++) { const j = q.ini + i, y = pos[j * 3 + 1], nx = N.getX(i), ny = N.getY(i), nz = N.getZ(i);
+        nor[j * 4] = Math.round(nx * 127); nor[j * 4 + 1] = Math.round(ny * 127); nor[j * 4 + 2] = Math.round(nz * 127);
+        /* em cima mais claro, embaixo e para baixo mais escuro: volume de pintura */
+        const kk = glow ? 1 : jit * (.66 + .38 * liso(0, .6, (y - y0) / alt)) * (.80 + .22 * (ny * .5 + .5));
+        let r = cor.r, gg = cor.g, bb = cor.b;
+        if (mus && ny > .1) { const x = pos[j * 3], z = pos[j * 3 + 2], s = Math.sin(x * 19.1 + z * 13.3) * Math.sin(y * 17.7 + x * 11.1), a = liso(-.1, .5, s) * mus * Math.min(1, ny * 1.6); r += (verde.r - r) * a; gg += (verde.g - gg) * a; bb += (verde.b - bb) * a; }
+        cor8[j * 4] = r8(r * kk); cor8[j * 4 + 1] = r8(gg * kk); cor8[j * 4 + 2] = r8(bb * kk); cor8[j * 4 + 3] = tx * 32; em8[j * 4] = r8(e.r * kk / 2); em8[j * 4 + 1] = r8(e.g * kk / 2); em8[j * 4 + 2] = r8(e.b * kk / 2); em8[j * 4 + 3] = esc;
+        if (si) { if (q.w) { const [oa, ob, pw] = q.w(pos[j * 3], y, pos[j * 3 + 2]); si[j * 4] = op.idx[oa]; si[j * 4 + 1] = op.idx[ob]; sw[j * 4 + 1] = Math.round(pw * 255); sw[j * 4] = 255 - sw[j * 4 + 1]; } else { si[j * 4] = q.b; sw[j * 4] = 255; } } }
+      q.glow = glow; q.g.dispose(); q.g = null;
+    });
+    const geo = new THREE.BufferGeometry(); geo.setIndex(new THREE.BufferAttribute(ind, 1)); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); geo.setAttribute('aCor', new THREE.BufferAttribute(cor8, 4, true)); geo.setAttribute('aEm', new THREE.BufferAttribute(em8, 4, true));
+    if (si) { geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); }
+    geo.computeBoundingBox(); geo.computeBoundingSphere(); if (si) geo.boundingSphere.radius *= 1.3;   /* folga para braços e armas em movimento */
+    fila.push({ geo, pecas, r: alt * .05 }); if (!ligado) { ligado = true; setTimeout(proxima, 400); }
+    return geo;
+  }
+  /* sombra nas dobras: cada ponto olha se tem outra peça logo à frente dele. Um tipo de monstro por vez, em fatias
+     curtas, para nunca travar o jogo; o monstro aparece antes e a sombra entra em seguida. */
+  const fila = []; let ligado = false;
+  function proxima() {
+    const K = fila[0]; if (!K) { ligado = false; return; }
+    const t0 = performance.now(), { geo, pecas, r } = K, pos = geo.attributes.position.array, nor = geo.attributes.normal.array, cor8 = geo.attributes.aCor.array, em8 = geo.attributes.aEm.array, p = V(0, 0, 0), q = V(0, 0, 0), rn = r / 127;
+    if (K.k === undefined) { K.k = 0; K.i = 0; }
+    while (K.k < pecas.length) {
+      const A = pecas[K.k]; if (A.glow) { K.k++; K.i = 0; continue; }
+      if (!A.viz) A.viz = pecas.filter(b => b !== A && !b.glow && !b.fino && b.esf.center.distanceTo(A.esf.center) < b.esf.radius + A.esf.radius + r);
+      for (; K.i < A.n; K.i++) {
+        const j = A.ini + K.i; let oc = 0; p.set(pos[j * 3] + nor[j * 4] * rn, pos[j * 3 + 1] + nor[j * 4 + 1] * rn, pos[j * 3 + 2] + nor[j * 4 + 2] * rn);
+        for (const b of A.viz) { const dx = p.x - b.esf.center.x, dy = p.y - b.esf.center.y, dz = p.z - b.esf.center.z; if (dx * dx + dy * dy + dz * dz > b.esf.radius * b.esf.radius) continue;
+          q.copy(p).applyMatrix4(b.inv).sub(b.cen); const ex = q.x / (b.mei.x || 1), ey = q.y / (b.mei.y || 1), ez = q.z / (b.mei.z || 1), d = ex * ex + ey * ey + ez * ez; if (d < 1.35) oc += (1.35 - d) * .75; if (oc > 1) break; }
+        if (oc > 0) { const s = Math.sqrt(1 - Math.min(1, oc) * .55); for (let c = 0; c < 3; c++) { cor8[j * 4 + c] *= s; em8[j * 4 + c] *= s; } }
+        if ((K.i & 127) === 0 && performance.now() - t0 > 5) { K.i++; return void setTimeout(proxima, 60); }
+      }
+      A.viz = null; K.k++; K.i = 0;
+    }
+    geo.attributes.aCor.needsUpdate = true; geo.attributes.aEm.needsUpdate = true; fila.shift(); setTimeout(proxima, 60);
+  }
+
+  // ---------------- boneco com ossos. ossos: [nome, pai, x, y, z] (posição de descanso); monta(p) põe as peças:
+  //                  p(osso, forma, material, x, y, z, sx, sy, sz, rx, ry, rz)
+  const forma = {};
+  function assar(chave, ossos, monta, op = {}) {
+    if (forma[chave]) return forma[chave];
+    const idx = {}; ossos.forEach((b, i) => idx[b[0]] = i); const lista = [], e = new THREE.Euler(), qt = new THREE.Quaternion();
+    const p = (osso, g, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => { const q = { g, mat, b: idx[osso] || 0, m: new THREE.Matrix4().compose(V(x, y, z), qt.setFromEuler(e.set(rx, ry, rz)).clone(), V(sx, sy, sz)) }; lista.push(q); return q; };   /* q.w = (x, y, z) => [ossoA, ossoB, peso de B]: pele que dobra entre dois ossos */
+    monta(p); const geo = juntar(lista, { ossos: true, idx, ...op });
+    return (forma[chave] = { geo, ossos });
+  }
+  function esqueleto(K, sombra) {
+    const O = {}, L = K.ossos.map(b => { const o = new THREE.Bone(); O[b[0]] = o; return o; });
+    K.ossos.forEach(([, pai, x, y, z], i) => { if (pai < 0) L[i].position.set(x, y, z); else { const q = K.ossos[pai]; L[i].position.set(x - q[2], y - q[3], z - q[4]); L[pai].add(L[i]); } });
+    const sk = new THREE.SkinnedMesh(K.geo, LITM); K.ossos.forEach((b, i) => { if (b[1] < 0) sk.add(L[i]); }); sk.bind(new THREE.Skeleton(L)); sk.castShadow = sombra;
+    return { sk, O };
+  }
+  const pisca = (malha, m) => { const mt = m.flash > 0 ? LITF : LITM; if (malha.material !== mt) malha.material = mt; };
+  return { TX, M, B, GEO, DET, LITM, LITF, txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, assar, esqueleto, pisca, liso, sorteio, forma, get pendentes() { return fila.length; } };
+})();
