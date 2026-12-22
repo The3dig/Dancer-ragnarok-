@@ -20,7 +20,8 @@ async function abrir({ hash = '', celular = true, classe = null } = {}) {
   p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
   p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 400)));
   const suf = String(Date.now()).slice(-6);
-  await p.goto(`http://localhost:8765/3d/index.html?servidor=${encodeURIComponent('ws://localhost:8790')}${hash}`);
+  /* o servidor local às vezes engasga: tenta abrir até 3 vezes (22/12) */
+  for (let t = 1; ; t++) { try { await p.goto(`http://localhost:8765/3d/index.html?servidor=${encodeURIComponent('ws://localhost:8790')}${hash}`, { timeout: 40000 }); break; } catch (e) { if (t >= 3) throw e; passo('abrir de novo'); } }
   passo('abrindo');
   await p.waitForSelector('.in-go', { timeout: 60000 });
   await p.waitForFunction(() => !document.getElementById('btn-new').disabled, null, { timeout: 90000 });

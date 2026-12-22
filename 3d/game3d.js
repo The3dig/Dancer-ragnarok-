@@ -63,7 +63,7 @@ const scene = new THREE.Scene();
 scene.updateMatrixWorld = function (force) {
   if (this.matrixAutoUpdate) this.updateMatrix();
   if (this.matrixWorldNeedsUpdate || force) { this.matrixWorld.copy(this.matrix); this.matrixWorldNeedsUpdate = false; force = true; }
-  for (const c of this.children) if (c.visible || c.isLight) c.updateMatrixWorld(force);
+  for (const c of this.children) if (c.visible || c.isLight || c.userData._nh) c.updateMatrixWorld(force);   /* _nh: escondido pela névoa, precisa da posição certa para reaparecer */
 };
 /* 22/12: sala grande escondida há mais de 1 minuto devolve a memória das formas à placa de vídeo
    (elas voltam sozinhas quando a sala aparece de novo). Só grupos grandes (salas e masmorras). */
@@ -164,7 +164,7 @@ const _ncS = new THREE.Sphere();
 function nevoaCull() {
   if (!scene.fog || !running) return;
   const lim = scene.fog.far + 6, cp = camera.position;
-  scene.traverse(o => {
+  for (const raiz of scene.children) if (raiz.visible || raiz.userData._nh) raiz.traverse(o => {   /* 22/12: pula as salas escondidas */
     if (!(o.isMesh || o.isSprite || o.isPoints) || o.isInstancedMesh || o === sky || !o.geometry) return;
     const ud = o.userData;
     if (ud._nc === undefined) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ud._nc = ms.every(m => m && m.fog !== false); }
@@ -2089,6 +2089,11 @@ function bossBar(dt) {
 let railT = 0;
 function railTick(dt) {
   if ((railT -= dt) > 0) return; railT = 0.4;
+  /* 22/12 (revisão de telas): com um painel aberto, tutorial e avisos grandes saem da frente (voltam ao fechar) */
+  { let larg = 0; for (const w of document.querySelectorAll('.win:not(.hidden):not(#status):not(#quest):not(#chat)')) larg = Math.max(larg, w.offsetWidth);
+    document.body.classList.toggle('com-janela', larg > 0);
+    /* tela cheia (Ficha, Bestiário...): analógico, AUTO, botões e barra não ficam desenhados por cima */
+    document.body.classList.toggle('com-janela-cheia', larg > innerWidth * 0.7); }
   P.ui = P.ui || { kvx: false, evo: false, quest: false };
   let r = $('rail');
   if (!r) {

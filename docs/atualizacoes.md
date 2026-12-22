@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 21/12
 
+- **Telas mais limpas**: Com um painel aberto, o tutorial e os avisos grandes saem da frente. Nas telas cheias (Ficha e Bestiário) os botões de jogar não ficam mais por cima. No MVP, os nomes dos chefes aparecem inteiros.
 - **Jogo mais leve no celular**: O jogo estava fechando sozinho no celular. Agora as salas de jogo só são montadas quando você entra, o mundo deixa de calcular o que está escondido e aparecem menos bots de uma vez no celular. A cena ficou com metade das peças.
 
 ## 20/12

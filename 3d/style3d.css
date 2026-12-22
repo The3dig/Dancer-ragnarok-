@@ -1766,3 +1766,11 @@ body.touch #portal-aviso b { font-size: 16px; }
 #facbar b { display: block; height: 100%; width: 100%; }
 #facbar .escuridao b { background: linear-gradient(90deg, #5a1a9a, #a050ff); } #facbar .luz b { background: linear-gradient(90deg, #c89020, #ffe070); }
 #facbar em { font: 700 10px Nunito, sans-serif; color: #fff; text-shadow: 0 0 3px #000; font-style: normal; }
+
+/* 22/12: painel aberto: tutorial e avisos grandes não tampam o título */
+body.com-janela #anuncio, body.com-janela #tutorial, body.com-janela #evocard { opacity: 0 !important; pointer-events: none !important; }
+/* 22/12: nome do chefe não corta mais ("Raiz Petri..."): quebra em duas linhas; o "último a derrotar" ocupa menos */
+.mv-lt { flex-wrap: wrap; row-gap: 0; } .mv-lt b { white-space: normal; line-height: 1.1; }
+.mv-l .mv-k { flex: 0.9; }
+@media (max-height: 460px) { .mv-lt b { font-size: 12.5px; } .mv-k b { font-size: 15px; } .mv-k small { font-size: 10px; } }
+body.com-janela-cheia #touch, body.com-janela-cheia #t-auto, body.com-janela-cheia #hotbar { visibility: hidden !important; }
