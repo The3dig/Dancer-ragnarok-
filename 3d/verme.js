@@ -42,30 +42,18 @@ const Verme = (() => {
   }
 
   // ---------------- o desenho: um verme enorme saindo da terra (anéis, placas, boca redonda cheia de dentes)
-  function modelo(r, mt) {
-    const g = r.g, b = new THREE.Group(); g.add(b); r.b = b;
-    const glow = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
-    const segs = [], N = 12;
-    for (let i = 0; i < N; i++) {
-      const rr = 2.1 - i * 0.06, s = new THREE.Group(); s.position.y = i * 1.25; b.add(s); segs.push(s);
-      mesh(new THREE.SphereGeometry(rr, 16, 12), mt(i % 2 ? 0x5a2a22 : 0x4a201a), 0, 0, 0, s).scale.set(1, 0.75, 1);
-      mesh(new THREE.TorusGeometry(rr * 0.98, 0.16, 6, 22), mt(0x2a120e), 0, 0, 0, s).rotation.x = Math.PI / 2;
-      for (let k = 0; k < 5; k++) { const a = k / 5 * TAU + i, sp = mesh(new THREE.ConeGeometry(0.22, 0.9, 5), mt(0xd8c8a8), Math.sin(a) * rr, 0.2, Math.cos(a) * rr, s); sp.rotation.x = Math.cos(a) * 1.3; sp.rotation.z = -Math.sin(a) * 1.3; }
-    }
-    const head = new THREE.Group(); head.position.y = N * 1.25 + 0.6; b.add(head); r.head = head;
-    mesh(new THREE.SphereGeometry(2.3, 18, 14), mt(0x5a2a22), 0, 0, 0, head).scale.set(1, 0.9, 1);
-    const boca = new THREE.Group(); boca.position.set(0, 0.2, 1.8); head.add(boca);
-    mesh(new THREE.CircleGeometry(1.5, 24), glow(0xff3010), 0, 0, 0.12, boca);
-    mesh(new THREE.TorusGeometry(1.6, 0.35, 8, 24), mt(0x3a100c), 0, 0, 0, boca);
-    for (let k = 0; k < 14; k++) { const a = k / 14 * TAU, d = mesh(new THREE.ConeGeometry(0.16, 0.8, 5), mt(0xf0e6d0), Math.cos(a) * 1.35, Math.sin(a) * 1.35, 0.25, boca); d.rotation.z = a + Math.PI / 2; d.rotation.x = 0.4; }
-    for (const [x, y] of [[-1.2, 1.3], [1.2, 1.3], [-0.6, 1.8], [0.6, 1.8]]) mesh(new THREE.SphereGeometry(0.2, 8, 6), glow(0xffd040), x, y, 1.6, head);
-    for (const sd of [-1, 1]) { const mand = mesh(new THREE.ConeGeometry(0.35, 2.6, 6), mt(0x2a120e), sd * 1.9, -0.6, 1.6, head); mand.rotation.x = 1.4; mand.rotation.z = sd * 0.5; }
+  function modelo(r) {   /* 22/12: refeito em cima da carta pintada (chefes3d.js): placas de rocha, espinhos e a bocarra que abre */
+    const g = r.g, b = new THREE.Group(), { sk, O, N, Y } = Chefes3D.verme(); b.add(sk); g.add(b); r.b = b; sk.frustumCulled = false; g.addEventListener('removed', () => sk.skeleton.dispose());
+    const gomos = Array.from({ length: N }, (_, i) => O['s' + i]);
     r.anim = (m, t) => {
-      const sobe = m.sobe ?? 1; b.position.y = -(N * 1.25 + 4) * (1 - sobe);
-      segs.forEach((s, i) => { s.position.x = Math.sin(t * 1.6 + i * 0.45) * i * 0.07; s.position.z = Math.cos(t * 1.2 + i * 0.4) * i * 0.04; });
-      head.position.x = Math.sin(t * 1.6 + N * 0.45) * N * 0.07; head.rotation.x = 0.35 + (m.swing || 0) * 0.8;
+      Pintura3D.pisca(sk, m); const sobe = m.sobe ?? 1, sw = m.swing || 0, bote = Math.sin(Math.min(1, sw) * Math.PI), furia = m.hp < m.maxHp * 0.4 ? 1.5 : 1; b.position.y = -(N * 1.25 + 5) * (1 - sobe);
+      const cx = i => Math.sin(t * 1.6 * furia + i * 0.45) * i * 0.07, cz = i => Math.cos(t * 1.2 * furia + i * 0.4) * i * 0.05 + Math.pow(i / N, 2.4) * (1.4 + bote * 4.2);   /* o corpo ondula e a parte de cima se curva para a frente no bote */
+      const cy = i => i * 1.25 - Math.pow(i / N, 3) * bote * 3.2;
+      for (let i = 0; i < N; i++) { const q = gomos[i]; q.position.set(cx(i), cy(i), cz(i)); q.rotation.set(Math.atan2(cz(i + 1) - cz(Math.max(0, i - 1)), i ? 2.5 : 1.25) * 0.9, 0, -Math.atan2(cx(i + 1) - cx(Math.max(0, i - 1)), i ? 2.5 : 1.25) * 0.9); }
+      O.cab.position.set(cx(N), cy(N) + 0.6, cz(N)); O.cab.rotation.set(0.28 + bote * 0.75 + Math.sin(t * 0.9) * 0.06, Math.sin(t * 0.7) * 0.16, 0);
+      O.mand.rotation.x = 0.32 + Math.max(0, Math.sin(t * 1.5 * furia)) * 0.18 + bote * 0.5;
     };
-    r.h = N * 1.25 + 3; g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+    r.mats = []; r.m3 = true; r.h = Y + 2.4;
     return r;
   }
 
@@ -159,7 +147,8 @@ const Verme = (() => {
     // 2 peças PRIMORDIAIS garantidas (às vezes 3), as melhores do jogo; completar as 5 leva várias vitórias
     const MIT = ['presa_primordial', 'elmo_primordial', 'carapaca_primordial', 'anel_primordial', 'coracao_verme'].sort(() => Math.random() - 0.5), ids = MIT.slice(0, Math.random() < 0.3 ? 3 : 2), id = ids[0];
     for (const k of ids) P.inv[k] = (P.inv[k] || 0) + 1; P.inv.quitina_colossal = (P.inv.quitina_colossal || 0) + 5; P.inv.presa_verme = (P.inv.presa_verme || 0) + 15;
-    P.inv.nucleo_abismo = (P.inv.nucleo_abismo || 0) + 20; P.inv.frag_cisma = (P.inv.frag_cisma || 0) + 15; P.inv.selo_forja = (P.inv.selo_forja || 0) + 3; P.inv.lagrima_soberano = (P.inv.lagrima_soberano || 0) + 1;   // materiais do ✨ Despertar P.zeny += 120000; P.inv.essencia = (P.inv.essencia || 0) + 10;
+    P.inv.nucleo_abismo = (P.inv.nucleo_abismo || 0) + 20; P.inv.frag_cisma = (P.inv.frag_cisma || 0) + 15; P.inv.selo_forja = (P.inv.selo_forja || 0) + 3; P.inv.lagrima_soberano = (P.inv.lagrima_soberano || 0) + 1;   /* materiais do ✨ Despertar */
+    P.zeny += 120000; P.inv.essencia = (P.inv.essencia || 0) + 10;   /* 22/12: estava dentro do comentário e ninguém recebia */
     P.title = 'Matador do Verme'; $('pname').innerHTML = `${P.name}<small>« ${P.title} »</small>`;
     log(`🏆 <b>O VERME COLOSSAL FOI DERROTADO!</b> Você recebeu ${ids.map(k => `<b>${ITEMS[k].ic} ${ITEMS[k].name}</b>`).join(' e ')}, 20 🌑 Núcleos do Abismo, 15 🔺 Fragmentos, 3 🔰 Selos, 1 🩸 Lágrima do Soberano, 5 Quitinas Colossais, 15 Presas do Abismo, 10 Essências e <b>120.000 cr</b>. Título: « Matador do Verme ». Vitórias: ${P.vermeKills}.`, 'gold');
     log(`🐛 Ele volta a acordar em 15 dias: <b>${fmtData(proximo())}, às 20h</b>.`, 'sys');

@@ -170,7 +170,7 @@ const Castelo = (() => {
   for (const x of [-4.6, 4.6]) { box(0.6, 0.5, 3, madeira(0x5a3a24), x, 0.25, 13.5); ob(x, 13, 0.6); ob(x, 14.5, 0.6); }
   tapete(3, 9, 0, 14, tapeteT('#7a0e1c', '#d9a63a', '#b8862a'));
   const SAIDA_IN = { x: C.x, z: C.z + K * 18.2 };
-  const portal = new THREE.Mesh(new THREE.PlaneGeometry(3, 3.8), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.55, toneMapped: false, side: THREE.FrontSide, depthWrite: false })); portal.rotation.y = Math.PI;   // só se vê de dentro (de fora deixava o personagem 'fantasma') portal.position.set(0, 1.9, 18.75); g.add(portal);
+  const portal = new THREE.Mesh(new THREE.PlaneGeometry(3, 3.8), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.55, toneMapped: false, side: THREE.FrontSide, depthWrite: false })); portal.rotation.y = Math.PI;   /* só se vê de dentro (de fora deixava o personagem 'fantasma') */ portal.position.set(0, 1.9, 18.75); g.add(portal);
   const QUADRO = { x: C.x - K * 4.6, z: C.z + K * 10.4 };
   const quadroMat = new THREE.MeshBasicMaterial({ toneMapped: false, side: THREE.DoubleSide });
   { const q = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.8), quadroMat); q.position.set(-4.6, 1.9, 9.46); g.add(q); box(2.8, 2, 0.12, madeira(0x6a4a2a), -4.6, 1.9, 9.36); }   // encostada na parede

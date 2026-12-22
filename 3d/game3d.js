@@ -2272,7 +2272,7 @@ function nearestN(r, n) {
   for (let i = 0; l.length && l.length < n; i++) l.push(l[i]);
   return l;
 }
-function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; setTimeout(() => { try { const s0 = SKILLS[i]; if (s0 && !P.dead && (P.cds[s0.id] || 0) > cd0 + 0.01) falaMagia(P.x, P.y + 2.9, P.z, s0.icon + ' ' + s0.name); } catch (e) { } }, 0);   // só se a habilidade saiu mesmo (começou a recarga) P.usouSkill = 1;
+function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; setTimeout(() => { try { const s0 = SKILLS[i]; if (s0 && !P.dead && (P.cds[s0.id] || 0) > cd0 + 0.01) falaMagia(P.x, P.y + 2.9, P.z, s0.icon + ' ' + s0.name); } catch (e) { } }, 0);   /* só se a habilidade saiu mesmo (começou a recarga) */ P.usouSkill = 1;
   const c = CLS();
   if (!SKILLS[i] || P.dead || dialogOpen) return;
   if (P.montado && typeof Montaria !== 'undefined' && SKILLS[i].type !== 'passiva') Montaria.descer();
@@ -2606,7 +2606,8 @@ function updatePlayer(dt) {
     P.deadT -= dt;
     if (P.deadT <= 0) {
       P.dead = false; P.hp = Math.round(stats.maxHp() * 0.5); P.sp = Math.round(stats.maxSp() * 0.5);
-      const h = P.voltaCastelo && typeof Castelo !== 'undefined' ? Castelo.volta() : P.voltaArena && typeof Arena !== 'undefined' ? Arena.volta() : inMem(P.x, P.z) ? { x: MREF.x + 3, z: MREF.z + 7 } : inCidade(P.x, P.z) ? { x: CREF.x + 3, z: CREF.z + 7 } : homePos();   // nas terras do fundo, volta para a cidade de lá if (P.voltaCastelo) { P.voltaCastelo = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); }
+      const h = P.voltaCastelo && typeof Castelo !== 'undefined' ? Castelo.volta() : P.voltaArena && typeof Arena !== 'undefined' ? Arena.volta() : inMem(P.x, P.z) ? { x: MREF.x + 3, z: MREF.z + 7 } : inCidade(P.x, P.z) ? { x: CREF.x + 3, z: CREF.z + 7 } : homePos();   /* nas terras do fundo, volta para a cidade de lá */
+      if (P.voltaCastelo) { P.voltaCastelo = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); }   /* 22/12: esta linha estava dentro do comentário: quem morria no Duelo uma vez voltava sempre para o castelo */
       P.x = h.x; P.z = h.z; P.y = groundY(P.x, P.z);
     }
     return;
@@ -2939,7 +2940,8 @@ let TREMOR = 0;                                                   // tremor da t
 function updateCamera(dt) {
   if (window.VR_ATIVO && typeof VR !== 'undefined') { VR.cameraVR(); return; }   // 🥽 câmera maquete
   const big = inTower(P.z) && (Tower.floor === TOP || Tower.floor === AB_FUNDO);                   // topo da torre: câmera para o gigante
-  camS.pitch = clamp(camS.pitch, -0.45, 1.25);   // dá para olhar de baixo para cima (antes parava em 0,08) camS.dist = clamp(camS.dist, big ? 10 : 4, big ? 32 : 18);
+  camS.pitch = clamp(camS.pitch, -0.45, 1.25);   /* dá para olhar de baixo para cima (antes parava em 0,08) */
+  camS.dist = clamp(camS.dist, big ? 10 : 3, big ? 40 : TOUCH ? 22 : 32);   /* 22/12: o limite estava dentro do comentário: a roda do mouse passava por dentro do herói ou ia até sumir */
   // a câmera nunca gira sozinha: só quem joga vira a câmera (antes ela se alinhava nas escadarias da Torre e trocava a direção do joystick)
   const tx = P.x, ty = P.y + (big ? 4.5 : 1.3), tz = P.z;
   camS.x = lerp(camS.x, tx, Math.min(1, dt * 10)); camS.y = lerp(camS.y, ty, Math.min(1, dt * 10)); camS.z = lerp(camS.z, tz, Math.min(1, dt * 10));
@@ -4073,19 +4075,27 @@ document.addEventListener('touchmove', e => { if (e.touches && e.touches.length 
 let _ultToque = 0; document.addEventListener('touchend', e => { const t = Date.now(); if (t - _ultToque < 300 && (e.target.tagName === 'CANVAS' || e.target === document.body || e.target.id === 'hud' || e.target.id === 'labels')) e.preventDefault(); _ultToque = t; }, { passive: false });
 const cvEl = renderer.domElement;
 let drag = null;
+/* 🤏 22/12: dois dedos na tela aproximam e afastam a câmera (no celular não tinha como; no computador é a roda do mouse) */
+const dedos = new Map(); let pinca = null;
+const vaoDedos = () => { const [a, b] = [...dedos.values()]; return Math.max(24, Math.hypot(a.x - b.x, a.y - b.y)); };
+const soltaDedo = e => { if (dedos.delete(e.pointerId) && pinca && dedos.size < 2) { pinca = null; drag = null; } };
+document.addEventListener('gesturestart', e => e.preventDefault());   /* o iPhone não pode dar zoom na página inteira */
 cvEl.addEventListener('contextmenu', e => e.preventDefault());
 cvEl.addEventListener('pointerdown', e => {
   if (!running) return;
   Audio8.init();
+  if (e.pointerType === 'touch') { dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (dedos.size === 2) { pinca = { d: vaoDedos(), z: camS.dist }; drag = null; return; } if (dedos.size > 2) return; }
   drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), b: e.button, id: e.pointerId, mouse: e.pointerType === 'mouse' };
 });
 addEventListener('pointermove', e => {
+  if (dedos.has(e.pointerId)) { const q = dedos.get(e.pointerId); q.x = e.clientX; q.y = e.clientY; if (pinca && dedos.size === 2) { camS.dist = pinca.z * pinca.d / vaoDedos(); return; } }
   if (!drag || e.pointerId !== drag.id) return;
   const ts = e.pointerType === 'touch' ? 1.4 : 1;
   camS.yaw -= (e.clientX - drag.x) * 0.006 * ts; camS.pitch += (e.clientY - drag.y) * 0.005;
   drag.x = e.clientX; drag.y = e.clientY;
 });
 addEventListener('pointerup', e => {
+  soltaDedo(e);
   if (!drag || e.pointerId !== drag.id) return;
   const d = drag; drag = null;
   // PC: clique rápido (sem arrastar) = clicar no mundo, como no Ragnarok. Arrastar continua girando a câmera.
@@ -4175,7 +4185,7 @@ function pontoNoChao(ray, out) {
 }
 // cursor muda em cima de monstro (mira) e de NPC (mão)
 cvEl.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || drag || !running) return; const a = soMouse(e.clientX, e.clientY); cvEl.style.cursor = !a ? 'default' : a.tipo === 'mob' ? 'crosshair' : 'pointer'; });
-addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.id) drag = null; });
+addEventListener('pointercancel', e => { soltaDedo(e); if (drag && e.pointerId === drag.id) drag = null; });
 cvEl.addEventListener('wheel', e => { camS.dist += e.deltaY * 0.01; e.preventDefault(); }, { passive: false });
 addEventListener('keydown', e => {
   if (!running || e.target.tagName === 'INPUT') return;

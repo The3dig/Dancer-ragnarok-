@@ -51,7 +51,7 @@ const Pintura3D = (() => {
     vec3 totalEmissiveRadiance = emissive + vEm.rgb * tomM;`;
   const F_LUZ = `vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;
     if (idM > .5) { vec3 vM = normalize(vViewPosition); float bM = 1. - saturate(dot(normal, vM)); bM = bM * bM * bM;
-      outgoingLight += bM * (.05 + gM * .13) * irradiance * vec3(.8, .92, 1.15);
+      outgoingLight += bM * (.05 + gM * .13) * (irradiance + .3) * vec3(.8, .92, 1.15);   /* o + .3 segura o contorno à noite */
       #if NUM_DIR_LIGHTS > 0
       { vec3 hM = normalize(directionalLights[0].direction + vM); float sM = pow(saturate(dot(normal, hM)), idM > 5.5 ? 70. : 26.) * gM * (idM > 5.5 ? .5 : .5 * tomM); outgoingLight += sM * directionalLights[0].color * (idM > 5.5 ? vec3(1.) : diffuseColor.rgb * 1.1 + .035); }
       #endif
@@ -63,7 +63,7 @@ const Pintura3D = (() => {
   }
   const LITM = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); LITM.onBeforeCompile = acabV;
   /* levou golpe: o mesmo desenho, aceso por um instante (é o mesmo programa, só muda a luz própria) */
-  const LITF = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, emissive: 0xb06a50 }); LITF.onBeforeCompile = acabV;
+  const LITF = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, emissive: 0x4a2418 }); LITF.onBeforeCompile = acabV;
 
   // a luz do MMO é mais escura que a do jogo de plataforma: clareia as cores escuras (menos que antes: a pintura precisa de contraste)
   function tom(m) {
@@ -123,7 +123,7 @@ const Pintura3D = (() => {
       const P = q.g.attributes.position, N = q.g.attributes.normal; pos.set(P.array.length === q.n * 3 ? P.array : P.array.slice(0, q.n * 3), q.ini * 3);
       if (q.g.index) { const I = q.g.index.array; for (let i = 0; i < I.length; i += 3) { ind[oi++] = I[i] + q.ini; ind[oi++] = I[i + (q.vira ? 2 : 1)] + q.ini; ind[oi++] = I[i + (q.vira ? 1 : 2)] + q.ini; } } else for (let i = 0; i < q.n; i++) ind[oi++] = q.ini + i;
       const mt = q.mat, tx = txDe(mt), glow = tx === 0, cor = glow ? new THREE.Color(0) : mt.isMeshStandardMaterial ? tom(mt) : mt.color, jit = 1 + ((k * 37 % 17) / 17 - .5) * .09;
-      const e = glow ? mt.color : mt.emissive && mt.emissive.getHex() ? mt.emissive.clone().multiplyScalar(mt.isMeshStandardMaterial ? mt.emissiveIntensity * 1.3 : 1) : cor.clone().multiplyScalar(op.luz === undefined ? .26 : op.luz);
+      const e = glow ? mt.color : mt.emissive && mt.emissive.getHex() ? mt.emissive.clone().multiplyScalar(mt.isMeshStandardMaterial ? mt.emissiveIntensity * 1.3 : 1) : cor.clone().multiplyScalar(op.luz === undefined ? .36 : op.luz);
       const mus = mt.userData.musgo || 0;
       for (let i = 0; i < q.n; i++) { const j = q.ini + i, y = pos[j * 3 + 1], nx = N.getX(i), ny = N.getY(i), nz = N.getZ(i);
         nor[j * 4] = Math.round(nx * 127); nor[j * 4 + 1] = Math.round(ny * 127); nor[j * 4 + 2] = Math.round(nz * 127);

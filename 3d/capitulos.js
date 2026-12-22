@@ -41,75 +41,44 @@ const Capitulos = (() => {
     { k: 'cprisao', rom: 'I', nome: 'A Prisão entre Mundos', ref: 'Livro II, cap. 11', lv: 200, musica: 'entre', cor: 0x6a9aff, css: '#8ab0ff',
       frase: '"Não havia chão nem céu, apenas milhares de correntes, cada uma presa a algo que Kravenox não conseguia compreender."',
       ceu: ['#02030a', '#0c1430', '#1a2a5a'], luz: [0x8aa8ff, 0x0a0c18, 0.75],
-      bichos: [['elo', 'Elo Vivo', 0, null, 0x9ab0d0], ['prisioneiro', 'Prisioneiro do Entre', 4, 'soldadoMemoria', 0x8aa0ff], ['sentinela', 'Sentinela das Correntes', 8, 'sentinelaMuralha', 0x3a4a7a], ['sussurro', 'Voz Presa', 12, 'sussurro', 0x6a8aff]],
-      chefe: ['Sombra de Seis Asas', 'cataRei', 0x2a2a4a, 2.3] },
+      bichos: [['elo', 'Elo Vivo', 0, 'cp_elo'], ['prisioneiro', 'Prisioneiro do Entre', 4, 'cp_prisioneiro'], ['sentinela', 'Sentinela das Correntes', 8, 'cp_sentinela'], ['sussurro', 'Voz Presa', 12, 'cp_voz']],
+      chefe: ['Sombra de Seis Asas', 'ch_seisasas'] },
     { k: 'cespinhos', rom: 'II', nome: 'A Cidade dos Espinhos', ref: 'Livro II, cap. 16', lv: 220, musica: 'espinhos', cor: 0xff5a5a, css: '#ff8a7a',
       frase: '"A cada curva da montanha, novas construções apareciam. O símbolo dos Espinhos estava em toda parte."',
       ceu: ['#1a0608', '#5a1a1a', '#c8704a'], luz: [0xffc0a0, 0x2a0a0a, 0.85],
-      bichos: [['estatua', 'Estátua que Pisca', 2, 'sentinelaMuralha', 0x9a9088], ['devoto', 'Devoto dos Espinhos', 6, 'damaSemOlhos', 0xa02a2a], ['guardatemplo', 'Guarda do Templo', 10, 'guardaEspinhos', 0x6a1a1a], ['espinho', 'Espinho Andante', 14, 'raizNegra', 0x3a0a10]],
-      chefe: ['Guardião do Livro Vazio', 'primeiroGuardiao', 0x8a2a2a, 2.0] },
+      bichos: [['estatua', 'Estátua que Pisca', 2, 'cp_estatua'], ['devoto', 'Devoto dos Espinhos', 6, 'cp_devoto'], ['guardatemplo', 'Guarda do Templo', 10, 'cp_guarda'], ['espinho', 'Espinho Andante', 14, 'cp_espinho']],
+      chefe: ['Guardião do Livro Vazio', 'ch_golem'] },
     { k: 'cbiblio', rom: 'III', nome: 'A Biblioteca do Fim', ref: 'Livro II, cap. 21', lv: 240, musica: 'escolha', cor: 0xe0b060, css: '#f2c86a',
       frase: '"As estantes começaram a se mover, livros caíram, portas apareceram."',
       ceu: ['#0a0604', '#2a1a0e', '#4a3018'], luz: [0xffd8a0, 0x1a0e06, 0.7],
-      bichos: [['livro', 'Livro que Voa', 0, null, 0x7a2a1a], ['tinta', 'Leitor de Tinta', 6, 'sombraVale', 0x1a1a3a], ['pagina', 'Página Rasgada', 10, 'ecoCidade', 0xe8dcc0], ['corredor', 'Guarda do Corredor', 14, 'guardaOssos', 0x5a4a3a]],
-      chefe: ['O Bibliotecário', 'cataGuardiao', 0x3a2a1a, 2.0] },
+      bichos: [['livro', 'Livro que Voa', 0, 'cp_livro'], ['tinta', 'Leitor de Tinta', 6, 'cp_leitor'], ['pagina', 'Página Rasgada', 10, 'cp_pagina'], ['corredor', 'Guarda do Corredor', 14, 'cp_corredor']],
+      chefe: ['O Escriba de Tinta', 'ch_escriba'] },   /* era "O Bibliotecário", mas no livro ele ajuda os irmãos: não podia ser caçado */
     { k: 'cestrada', rom: 'IV', nome: 'A Estrada entre as Estrelas', ref: 'Livro II, cap. 27', lv: 260, musica: 'estrelas', cor: 0xb0a0ff, css: '#c8b8ff',
       frase: '"Do outro lado havia uma cidade construída sobre o céu. E todas as pessoas tinham algo em comum: nenhuma possuía rosto."',
       ceu: ['#000004', '#0a0628', '#2a1a5a'], luz: [0xc8c0ff, 0x08061a, 0.8],
-      bichos: [['semrosto', 'Sem-Rosto', 2, 'soldadoMemoria', 0xe8e8f0], ['espelho', 'Portador de Espelho', 6, 'damaSemOlhos', 0xc0c8e0], ['estrela', 'Estrela Caída', 10, 'lumeErrante', 0xffe08a], ['vigia', 'Vigia das Torres', 14, 'guardaOssos', 0x6a6a9a]],
-      chefe: ['Estátua do Rei do Último Mundo', 'cataRei', 0xa0a0b0, 2.4] },
+      bichos: [['semrosto', 'Sem-Rosto', 2, 'cp_semrosto'], ['espelho', 'Portador de Espelho', 6, 'cp_espelho'], ['estrela', 'Estrela Caída', 10, 'cp_estrela'], ['vigia', 'Vigia das Torres', 14, 'cp_vigia']],
+      chefe: ['Estátua do Rei do Último Mundo', 'ch_estatua'] },
     { k: 'csemnome', rom: 'V', nome: 'Um Mundo sem Nome', ref: 'Livro II, cap. 32', lv: 280, musica: 'semNome', cor: 0xe8f0ff, css: '#e8f0ff',
       frase: '"Aquela cidade não tinha nome; aquele mundo não tinha história. E, mesmo assim, havia pessoas vivendo, escolhendo, amando, construindo."',
       ceu: ['#c8d0e0', '#e8ecf4', '#ffffff'], luz: [0xffffff, 0x9aa0b0, 1.0],
-      bichos: [['porta', 'Porta Errante', 0, null, 0xf0ece0], ['possib', 'Possibilidade', 6, 'memoriaAfogada', 0x9ae8ff], ['ecosem', 'Eco sem História', 10, 'ecoCinza', 0xf4f4f8], ['sombrasem', 'Sombra sem Nome', 14, 'sombraVale', 0x8a8a98]],
-      chefe: ['O Que Não Foi Escrito', 'guardiaoBrancoRio', 0xf8f8ff, 2.1] },
+      bichos: [['porta', 'Porta Errante', 0, 'cp_porta'], ['possib', 'Possibilidade', 6, 'cp_possib'], ['ecosem', 'Eco sem História', 10, 'cp_ecosem'], ['sombrasem', 'Sombra sem Nome', 14, 'cp_sombrasem']],
+      chefe: ['O Que Não Foi Escrito', 'ch_reigelo'] },
   ];
   CAP.forEach((C, i) => { C.i = i; C.x = 2550 + i * 200; C.topo = C.lv + 20; });
 
-  // ---------------- modelos: os de sempre com outra cor e alguns feitos só para os capítulos
-  function tingir(r, cor, k = 0.6, brilho = 0) {
-    const c = new THREE.Color(cor), troca = new Map();
-    r.g.traverse(o => { if (!o.material) return; const L = [].concat(o.material).map(m => { if (!m || !m.color) return m; let n = troca.get(m); if (!n) { n = m.clone(); n.color.lerp(c, k); if (n.emissive && brilho) { n.emissive.setHex(brilho); n.userData.em = brilho; } troca.set(m, n); } return n; }); o.material = Array.isArray(o.material) ? L : L[0]; });
-    if (r.mats) r.mats = r.mats.map(m => troca.get(m) || m);
-    return r;
-  }
-  const PROPRIO = {
-    elo: (r, mt, cor) => {   /* três elos de corrente flutuando, com um olho no do meio */
-      const m = mt(cor), olho = new THREE.MeshBasicMaterial({ color: 0xff4040, toneMapped: false }), corpo = new THREE.Group(); r.g.add(corpo); r.corpo = corpo;
-      const geo = new THREE.TorusGeometry(0.42, 0.11, 8, 18);
-      for (let k = 0; k < 3; k++) { const e = new THREE.Mesh(geo, m); e.position.y = 0.6 + k * 0.62; e.rotation.y = k % 2 ? Math.PI / 2 : 0; e.castShadow = true; corpo.add(e); }
-      const o = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), olho); o.position.set(0, 1.22, 0); corpo.add(o);
-      r.h = 2.4; r.anim = (mb, t) => { corpo.position.y = Math.sin(t * 2.4 + mb.seed) * 0.15; corpo.rotation.y = t * 0.8 + mb.seed; corpo.children.forEach((e, k) => { e.rotation.z = Math.sin(t * 3 + k) * 0.25; }); };
-    },
-    livro: (r, mt, cor) => {   /* livro voando: capas batendo como asas, páginas claras */
-      const capa = mt(cor), pag = mt(0xe8dcb8), corpo = new THREE.Group(); corpo.position.y = 1.3; r.g.add(corpo); r.corpo = corpo;
-      const lombo = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.9, 0.12), capa); corpo.add(lombo);
-      r.capas = [-1, 1].map(s => { const p = new THREE.Group(); corpo.add(p); const c = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.9, 0.05), capa); c.position.x = s * 0.36; c.castShadow = true; p.add(c); const f = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.8, 0.08), pag); f.position.set(s * 0.33, 0, 0.05); p.add(f); return { p, s }; });
-      const olho = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffe060, toneMapped: false })); olho.position.set(0, 0.1, 0.1); corpo.add(olho);
-      r.h = 2.0; r.anim = (mb, t) => { const a = 0.5 + Math.sin(t * (mb.moving ? 9 : 4) + mb.seed) * 0.45; for (const { p, s } of r.capas) p.rotation.y = s * a; corpo.position.y = 1.3 + Math.sin(t * 2 + mb.seed) * 0.18; corpo.rotation.x = 0.35; };
-    },
-    porta: (r, mt, cor) => {   /* porta andante: batente, folha que abre e fecha, olho na fechadura */
-      const mad = mt(cor), bat = mt(0xb8b0a0), corpo = new THREE.Group(); r.g.add(corpo); r.corpo = corpo;
-      for (const [w, h, x, y] of [[0.16, 2.4, -0.62, 1.2], [0.16, 2.4, 0.62, 1.2], [1.4, 0.18, 0, 2.45]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.22), bat); b.position.set(x, y, 0); b.castShadow = true; corpo.add(b); }
-      const dob = new THREE.Group(); dob.position.set(-0.54, 0, 0); corpo.add(dob); r.folha = dob;
-      const f = new THREE.Mesh(new THREE.BoxGeometry(1.08, 2.3, 0.1), mad); f.position.set(0.54, 1.15, 0); f.castShadow = true; dob.add(f);
-      const olho = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: 0x40d0ff, toneMapped: false })); olho.position.set(0.9, 1.1, 0.08); dob.add(olho);
-      r.h = 2.8; r.anim = (mb, t) => { dob.rotation.y = -0.25 - Math.max(0, Math.sin(t * 1.6 + mb.seed)) * 0.9; corpo.position.y = mb.moving ? Math.abs(Math.sin(t * 7 + mb.seed)) * 0.2 : 0; };
-    },
-  };
+  // ---------------- monstros: cada um com o modelo dele (chefes3d.js), carta própria e lugar no Bestiário
   const TIPO = {};   /* tipo do monstro → capítulo */
   for (const C of CAP) {
     C.tipos = [];
-    C.bichos.forEach(([id, nome, dl, molde, cor]) => {
+    const lugar = `Capítulo ${C.rom} · ${C.nome}`;
+    C.bichos.forEach(([id, nome, dl, visual]) => {
       const t = 'cap_' + C.k + '_' + id, lv = C.lv + dl; C.tipos.push(t); TIPO[t] = C;
-      const base = molde && MOBDEF[molde] ? molde : molde ? 'soldadoMemoria' : null;
-      MOBDEF[t] = { name: nome, lv, hp: vida(lv), atk: dano(lv), def: defesa(lv), xp: xpDe(lv), zeny: [lv * 30, lv * 55], speed: 2.8, aggro: 14, respawn: 1e9, drops: DROPS(), capitulo: C.k,
-        modelo: base ? (() => tingir(mobModel(base), cor, 0.6)) : ((r, mt) => { PROPRIO[id](r, mt, cor); return r; }) };
+      MOBDEF[t] = { name: nome, lv, hp: vida(lv), atk: dano(lv), def: defesa(lv), xp: xpDe(lv), zeny: [lv * 30, lv * 55], speed: 2.8, aggro: 14, respawn: 1e9, drops: DROPS(), capitulo: C.k, modelo: r => Modelos3D.mob(t, r, visual) };
+      if (typeof cartaDeMonstro === 'function') cartaDeMonstro(t, lugar);
     });
-    const [nome, molde, cor, esc] = C.chefe, t = 'cap_' + C.k + '_chefe', lv = C.topo; C.tipoChefe = t; TIPO[t] = C;
-    const base = MOBDEF[molde] ? molde : 'cataRei';
-    MOBDEF[t] = { name: nome, lv, hp: vida(lv) * 14, atk: Math.round(dano(lv) * 1.4), def: defesa(lv) + 40, xp: xpDe(lv) * 22, zeny: [lv * 600, lv * 900], speed: 2.6, aggro: 22, respawn: 1e9, mini: true, base: C.tipos[1], drops: DROPS_CHEFE(), capitulo: C.k,
-      modelo: () => { const r = tingir(mobModel(base), cor, 0.55, 0x100810); r.g.scale.multiplyScalar(esc); r.h = (r.h || 2) * esc; return r; } };
+    const [nome, visual] = C.chefe, t = 'cap_' + C.k + '_chefe', lv = C.topo; C.tipoChefe = t; TIPO[t] = C;
+    MOBDEF[t] = { name: nome, lv, hp: vida(lv) * 14, atk: Math.round(dano(lv) * 1.4), def: defesa(lv) + 40, xp: xpDe(lv) * 22, zeny: [lv * 600, lv * 900], speed: 2.6, aggro: 22, respawn: 1e9, mini: true, rad: 2, base: C.tipos[1], drops: DROPS_CHEFE(), capitulo: C.k, modelo: r => Modelos3D.mob(t, r, visual) };
+    if (typeof cartaDeMonstro === 'function') cartaDeMonstro(t, lugar);
   }
 
   // ---------------- texturas desenhadas no jogo

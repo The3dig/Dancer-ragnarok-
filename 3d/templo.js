@@ -376,7 +376,7 @@ const Templo = (() => {
       if (sala.pil.every(p => time < p.aceso) && time > sala.vulnAte) { sala.vulnAte = time + 12; for (const p of sala.pil) p.aceso = 0; banner('🔥 O ESCUDO CAIU!'); Audio8.sfx('boom'); log('🔥 Os 4 pilares estão acesos: o Guardião está <b>vulnerável por 12 segundos</b>!', 'gold'); }
       g.invul = time > sala.vulnAte;
       { const acesos = sala.pil.filter(p => time < p.aceso).length, txt = g.invul ? `🛡️ IMUNE · acenda os pilares: <b>${acesos}/4</b>` : `🔥 VULNERÁVEL · ${Math.ceil(sala.vulnAte - time)} s`, sp = g.lab && g.lab.querySelector('span');
-        if (sp && sp.dataset.t !== txt) { sp.dataset.t = txt; sp.innerHTML = `Guardião do Eco <small>${txt}</small>`; } }   // antes só aparecia "Imune" no golpe e não dava para saber o que fazer if (g.model && g.model.g) g.model.g.traverse(o => { if (o.material && o.material.emissive && o.isMesh) o.material.emissive.setHex(g.invul ? 0x101830 : 0x301000); });
+        if (sp && sp.dataset.t !== txt) { sp.dataset.t = txt; sp.innerHTML = `Guardião do Eco <small>${txt}</small>`; } }   // antes só aparecia "Imune" no golpe e não dava para saber o que fazer
       // armadilhas: círculos no chão que explodem
       if ((sala.armT -= dt) <= 0) {
         sala.armT = 2.4;
