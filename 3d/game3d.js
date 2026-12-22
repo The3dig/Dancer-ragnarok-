@@ -65,6 +65,18 @@ scene.updateMatrixWorld = function (force) {
   if (this.matrixWorldNeedsUpdate || force) { this.matrixWorld.copy(this.matrix); this.matrixWorldNeedsUpdate = false; force = true; }
   for (const c of this.children) if (c.visible || c.isLight) c.updateMatrixWorld(force);
 };
+/* 22/12: sala grande escondida há mais de 1 minuto devolve a memória das formas à placa de vídeo
+   (elas voltam sozinhas quando a sala aparece de novo). Só grupos grandes (salas e masmorras). */
+setInterval(() => {
+  const t = performance.now();
+  for (const c of scene.children) {
+    const u = c.userData; if (c.visible) { u._oc = 0; u._lib = false; continue; }
+    if (u._lib || c.isLight) continue; if (!u._oc) { u._oc = t; continue; }
+    if (t - u._oc < 60e3) continue;
+    let n = 0; c.traverse(() => n++); u._lib = true; if (n < 150) continue;
+    c.traverse(o => { if (o.geometry && o.geometry.dispose) o.geometry.dispose(); });
+  }
+}, 10e3);
 const SKY_GREEN = new THREE.Color(0xa8b6bf), SKY_DESERT = new THREE.Color(0xd9c4a2);
 const SKY_TOP_G = new THREE.Color(0x4b6684), SKY_TOP_D = new THREE.Color(0x7690ac);
 scene.fog = new THREE.Fog(SKY_GREEN.clone(), TOUCH ? 32 : 38, TOUCH ? 125 : 165);   /* celular: névoa mais perto, menos coisa desenhada (05/12) */
@@ -392,11 +404,15 @@ const TEX = {
 };
 // texturas fotográficas (ambientCG, CC0) em 3d/tex
 const TLOAD = new THREE.TextureLoader();
-const PHOTO = {};
+const PHOTO = {}, PHOTO_B = {};
 function photo(n, rep) {
   const k = n + (rep ? rep.join('x') : '');
   if (PHOTO[k]) return PHOTO[k];
-  const t = TLOAD.load(`${window.GAME_BASE || ''}tex/${n}`); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+  /* 22/12: cada repetição carregava a imagem de novo (pedra.jpg 39 vezes na memória do celular).
+     Agora a imagem é baixada uma vez e as repetições são cópias leves que dividem a mesma imagem. */
+  let b = PHOTO_B[n];
+  if (!b) { b = PHOTO_B[n] = { c: [] }; b.t = TLOAD.load(`${window.GAME_BASE || ''}tex/${n}`, () => { for (const c of b.c) c.needsUpdate = true; }); b.t.wrapS = b.t.wrapT = THREE.RepeatWrapping; b.t.encoding = THREE.sRGBEncoding; b.t.anisotropy = 4; }
+  const t = b.t.clone(); b.c.push(t);
   if (rep) t.repeat.set(rep[0], rep[1]);
   return (PHOTO[k] = t);
 }
