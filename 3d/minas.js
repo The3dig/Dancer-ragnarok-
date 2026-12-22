@@ -153,7 +153,7 @@ function criarMasmorra(C) {
   function update(dt) {
     leaveT -= dt;
     if (tema.update) tema.update(dt);
-    luzSaida.material.opacity = 0.45 + Math.sin(time * 2) * 0.15;
+    brilhoArco(luzSaida);
     const dentro = inTower(P.z) && zoneOf(P.x, P.z) === C.zona;
     g.visible = dentro;                                                 // fora dela a caverna some: as luzes dela pesavam no mapa todo (o jogo travava)
     if (!dentro) { if (run) { fimGrupo(); limpar(); run = null; hud(false); } return; }
@@ -316,7 +316,7 @@ const Minas = criarMasmorra({
     const pgeo = new THREE.BufferGeometry(); pgeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const poeira = new THREE.Points(pgeo, new THREE.PointsMaterial({ size: 0.09, map: pontoTex(), color: 0xffd8a0, transparent: true, opacity: 0.45, depthWrite: false })); g.add(poeira);
     // luzes: quentes como os lampiões, e tremem um pouco
-    const luzes = [[0, 5, 0, 1.3], [0, 4, R - 6, 1.2], [0, 4, -R + 8, 1.2], [R * 0.55, 4.5, -2, 0.8], [-R * 0.55, 4.5, -2, 0.8]].map(([x, y, z, i], k) => { const l = new THREE.PointLight(k ? 0xffa850 : 0xffc890, i, 30); l.position.set(x, y, z); l.userData.i = i; g.add(l); return l; });
+    const luzes = [[0, 5, 0, 1.3], [0, 4, R - 6, 1.2], [0, 4, -R + 8, 1.2], [R * 0.55, 4.5, -2, 0.8], [-R * 0.55, 4.5, -2, 0.8]].map(([x, y, z, i], k) => { const l = new LuzP(k ? 0xffa850 : 0xffc890, i, 30); l.position.set(x, y, z); l.userData.i = i; g.add(l); return l; });
     let t = 0;
     return { update: dt => {
       t += dt;

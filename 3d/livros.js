@@ -40,7 +40,7 @@ const Livros = (() => {
       const capa = new THREE.MeshLambertMaterial({ map: tc });
       const liv = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.07, 0.66), [folhas, lombo, capa, lombo, folhas, folhas]); liv.position.set(k ? 0.28 : -0.28, 0.07, 0); liv.rotation.y = k ? -0.06 : 0.05; tampo.add(liv);
     });
-    const luz = new THREE.PointLight(0xffd8a0, 0.6, 5); luz.position.set(0, 2.2, 0.6); g.add(luz);
+    const luz = new LuzP(0xffd8a0, 0.6, 5); luz.position.set(0, 2.2, 0.6); g.add(luz);
     return g;
   }
   // ---------------- onde estão (para o "tocar para ler")

@@ -218,7 +218,7 @@ const Praia = (() => {
     for (const [dx, dz, r] of [[-2.6, 0, 1.57], [2.6, 0.3, 1.4], [0, 2.7, 0]]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.32, 2.2, 8).rotateZ(Math.PI / 2), madeiraE); t.position.set(x + dx, y + 0.3, z + dz); t.rotation.y = r; ARQ.add(t); }
     const F = ctex(64, 128, g => { const r = g.createRadialGradient(32, 92, 2, 32, 80, 50); r.addColorStop(0, 'rgba(255,250,210,1)'); r.addColorStop(0.3, 'rgba(255,170,60,.95)'); r.addColorStop(0.7, 'rgba(255,60,20,.4)'); r.addColorStop(1, 'rgba(120,0,0,0)'); g.fillStyle = r; g.beginPath(); g.moveTo(32, 4); g.quadraticCurveTo(62, 70, 32, 124); g.quadraticCurveTo(2, 70, 32, 4); g.fill(); });
     const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: F, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(x, y + 0.8, z); f.scale.set(1.2, 1.9, 1); G.add(f);
-    const l = new THREE.PointLight(0xff9a50, 1.1, 16); l.position.set(x, y + 1.5, z); G.add(l); addOb(x, z, 1.0); return f; })();
+    const l = new LuzP(0xff9a50, 1.1, 16); l.position.set(x, y + 1.5, z); G.add(l); addOb(x, z, 1.0); return f; })();
 
   // ---------------------------------------------------------------- o farol nas pedras (a luz gira à noite)
   const farol = (() => {

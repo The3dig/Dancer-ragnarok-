@@ -64,7 +64,7 @@ const Jogos = (() => {
     };
     S.vigiaSaida = (dt, aoSair) => {
       S.leaveT -= dt; if (!S.saidaIn) return;
-      if (S.luz) S.luz.material.opacity = 0.45 + Math.sin(time * 2) * 0.15;
+      if (S.luz) brilhoArco(S.luz);
       const d = Math.hypot(P.x - S.saidaIn.x, P.z - S.saidaIn.z); if (d > 4) S.armada = true;
       if (S.leaveT <= 0 && S.armada && !P.dead && d < 1.6) aoSair();
     };
@@ -221,9 +221,9 @@ const Jogos = (() => {
       lst.forEach(([x, z], k) => { m4.makeTranslation(x, TY + 0.25, z); im.setMatrixAt(k, m4); im.setColorAt(k, cor.setHex(CORES[(Math.abs(Math.round(x * 3 + z * 7))) % 7])); }); g.add(im);
       const pin = new THREE.InstancedMesh(STUD, new THREE.MeshLambertMaterial({ color: 0xf2f2f2 }), lst.length * 2); let n = 0;
       lst.forEach(([x, z], k) => { if (k % 3) return; for (const dx of [-0.8, 0.8]) { m4.makeTranslation(x + dx, TY - 0.05, z); pin.setMatrixAt(n, m4); pin.setColorAt(n, cor.setHex(CORES[(k + (dx > 0 ? 1 : 0)) % 7])); n++; } }); pin.count = n; g.add(pin);
-      const luzes = [0xffe0a0, 0xa0d0ff, 0xffa0d0]; for (let k = 0; k < 3; k++) { const pl = new THREE.PointLight(luzes[k], 0.8, 50, 1.3); pl.position.set(Math.sin(k * 2.1) * 12, TY - 0.8, Math.cos(k * 2.1) * 12); g.add(pl); } }
-    g.add(new THREE.HemisphereLight(0xfff4e0, 0x6a8a5a, 1.15));
-    { const pl = new THREE.PointLight(0xffe0a0, 1.0, 60, 1.2); pl.position.set(0, 12, 0); g.add(pl); }
+      const luzes = [0xffe0a0, 0xa0d0ff, 0xffa0d0]; for (let k = 0; k < 3; k++) { const pl = new LuzP(luzes[k], 0.8, 50, 1.3); pl.position.set(Math.sin(k * 2.1) * 12, TY - 0.8, Math.cos(k * 2.1) * 12); g.add(pl); } }
+    g.add(new LuzC(0xfff4e0, 0x6a8a5a, 1.15));
+    { const pl = new LuzP(0xffe0a0, 1.0, 60, 1.2); pl.position.set(0, 12, 0); g.add(pl); }
     S.arco(C.r - 0.8, 0xffe9a0);
     /* a porta do cofre no fundo: roda dourada com raios e trinco, moldura de blocos e pilhas de moedas */
     { const ouro = new THREE.MeshPhongMaterial({ color: 0xffc030, emissive: 0x3a2200, specular: 0xffffff, shininess: 100 }), aco = new THREE.MeshPhongMaterial({ color: 0x9aa0b0, specular: 0xffffff, shininess: 90 });
@@ -336,8 +336,8 @@ const Jogos = (() => {
     const S = sala(CO), C = CO, g = S.g, PIS = 2.6, ZH = 22;   /* largura da pista; z local onde o herói corre */
     const PX = S.M.x, PZ = S.M.z + ZH;
     /* céu do Limiar, ponte de pedra que rola, pilares dos lados */
-    g.add(new THREE.HemisphereLight(0xb0c8ff, 0x2a1a4a, 0.75));
-    { const pl = new THREE.PointLight(0xa0e0ff, 1.1, 60, 1.3); pl.position.set(0, 8, ZH - 6); g.add(pl); const p2 = new THREE.PointLight(0xff5ad8, 0.8, 50, 1.4); p2.position.set(0, 6, ZH - 30); g.add(p2); }
+    g.add(new LuzC(0xb0c8ff, 0x2a1a4a, 0.75));
+    { const pl = new LuzP(0xa0e0ff, 1.1, 60, 1.3); pl.position.set(0, 8, ZH - 6); g.add(pl); const p2 = new LuzP(0xff5ad8, 0.8, 50, 1.4); p2.position.set(0, 6, ZH - 30); g.add(p2); }
     const ceuTex = (() => { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 512);
       gr.addColorStop(0, '#05030f'); gr.addColorStop(0.45, '#1a0f3a'); gr.addColorStop(0.62, '#3a1a5a'); gr.addColorStop(0.75, '#0f2a4a'); gr.addColorStop(1, '#05030f'); x.fillStyle = gr; x.fillRect(0, 0, 1024, 512);
       for (let i = 0; i < 14; i++) { const px = Math.random() * 1024, py = 150 + Math.random() * 220, r = 60 + Math.random() * 140, n = x.createRadialGradient(px, py, 0, px, py, r); n.addColorStop(0, ['rgba(255,90,216,.22)', 'rgba(90,216,255,.2)', 'rgba(154,90,255,.22)'][i % 3]); n.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = n; x.fillRect(px - r, py - r, r * 2, r * 2); }
@@ -494,8 +494,8 @@ const Jogos = (() => {
     for (const [k, y] of [[0, 0.25], [1, 4.4]]) { const n = new THREE.Mesh(new THREE.TorusGeometry(C.r + 0.35, 0.045, 6, 120), neonM[k]); n.rotation.x = Math.PI / 2; n.position.y = y; g.add(n); }
     const teto = new THREE.Mesh(new THREE.CircleGeometry(C.r + 1, 48).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x030205 })); teto.position.y = 7; g.add(teto);
     { const spotM = new THREE.MeshBasicMaterial({ color: 0xfff0d0, toneMapped: false }); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU, r = k % 2 ? 8 : 16; const sp = new THREE.Mesh(new THREE.CircleGeometry(0.18, 12).rotateX(Math.PI / 2), spotM); sp.position.set(Math.sin(a) * r, 6.98, Math.cos(a) * r); g.add(sp); } }
-    g.add(new THREE.HemisphereLight(0x7a7ab8, 0x1a1028, 0.55));
-    const LUZES = [[0xff3ad0, -9, -8], [0x3ad8ff, 9, -8], [0x9a5aff, 0, 6], [0xffb060, 0, -16]].map(([c, x, z]) => { const pl = new THREE.PointLight(c, 0.9, 22, 1.6); pl.position.set(x, 5.5, z); g.add(pl); return pl; });
+    g.add(new LuzC(0x7a7ab8, 0x1a1028, 0.55));
+    const LUZES = [[0xff3ad0, -9, -8], [0x3ad8ff, 9, -8], [0x9a5aff, 0, 6], [0xffb060, 0, -16]].map(([c, x, z]) => { const pl = new LuzP(c, 0.9, 22, 1.6); pl.position.set(x, 5.5, z); g.add(pl); return pl; });
     /* brilho no chão (luz falsa, leve): um disco que some nas bordas */
     const brilhoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(0.4, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
     const brilho = (cor, w, l) => new THREE.Mesh(new THREE.PlaneGeometry(w, l).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: brilhoTex, color: cor, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));

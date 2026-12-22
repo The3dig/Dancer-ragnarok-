@@ -179,17 +179,20 @@ const Icones = (() => {
   function cartaTipo(I) { if (I.arcana) return 'arcana'; if (I.arte && !I.mob) return 'lenda'; const D = I.mob && MOBDEF[I.mob]; return D && (D.boss || D.world) ? 'ouro' : D && (D.mini || D.field || D.alfa) ? 'bronze' : 'prata'; }
   function mobPng(t) { const k = typeof SPR_MOBS !== 'undefined' && SPR_MOBS[t] && SPR_MOBS[t].img; const b = k && typeof SPR !== 'undefined' && SPR[k] ? SPR[k] : t === 'kravenox' && typeof SPR !== 'undefined' && SPR.k_down_0 ? SPR.k_down_0 : null; return b ? 'data:image/png;base64,' + b : null; }
   const CARTA_ART = ['arcana_eclipse', 'arcana_olho', 'arcana_vazio', 'arcana_maos', 'arcana_vento', 'arcana_pacto', 'arcana_estrela', 'arcana_essencia', 'carta_campeao'];
-  const CARTA_PINT = ['kravenox'];
+  /* 22/12: retrato pintado de cada monstro (arte/cartas/<tipo>.webp): os chefes são do Gemini; os outros foram pintados em
+     cima do próprio modelo do jogo (scripts/retratos/). Chegou um novo do Gemini? É só trocar o arquivo. */
+  const RETRATOS = new Set('besouro cap_cbiblio_chefe cap_cbiblio_corredor cap_cbiblio_livro cap_cbiblio_pagina cap_cbiblio_tinta cap_cespinhos_chefe cap_cespinhos_devoto cap_cespinhos_espinho cap_cespinhos_estatua cap_cespinhos_guardatemplo cap_cestrada_chefe cap_cestrada_espelho cap_cestrada_estrela cap_cestrada_semrosto cap_cestrada_vigia cap_cprisao_chefe cap_cprisao_elo cap_cprisao_prisioneiro cap_cprisao_sentinela cap_cprisao_sussurro cap_csemnome_chefe cap_csemnome_ecosem cap_csemnome_porta cap_csemnome_possib cap_csemnome_sombrasem caranguejo carrasco cataCarrasco cataCavaleiro cataEspectro cataGuardiao cataOssudo cataRei cataSacerdote cataVerme cristalVivo cristalizado damaSemOlhos ecoCidade ecoCinza esfera fd_brasa fd_eco_cinza fd_eco_sino fd_espinho fd_gigante fd_guardiao_sino fd_queimado fd_rei fd_sentinela fd_sineiro fd_sombra fd_tenente fungolino guardaEspinhos guardaOssos guardiao guardiaoBranco guardiaoBrancoRio kravenox larva larvaAbismo larvaAntiga larvaCinza larvaCristal larvaFogo larvaMae larvaPernalta lumeErrante maoPalida medusa memoria memoriaAfogada pompom primeiroGuardiao raizNegra raizOssuda raizPetra raizRio raizSuspensa reiCaranguejo sentinela sentinelaMuralha sentinelaSubmersa serpe serpenteOnda soldadoMemoria sombraFonte sombraVale sussurro tartaruga verme vermeColosso zunzum'.split(' '));
+  const retrato = t => { const q = String(t || '').replace(/^alfa_/, ''); return RETRATOS.has(q) ? (window.GAME_BASE || '') + 'arte/cartas/' + q + '.webp' : null; };
   function carta(id, cls = '') {
     const I = ITEMS[id]; if (!I || I.kind !== 'carta') return null;
     /* cartas com arte pintada (folha D do Gemini, 07/12): arcanas e Campeão Sombrio */
     const base = id.replace(/_t\d$/, '');
-    /* 22/12: retrato pintado do monstro em arte/cartas/<monstro>.webp (os que já chegaram ficam na lista) */
-    if (I.mob && CARTA_PINT.includes(I.mob)) return `<span class="ico-carta c-${cartaTipo(I)} ${cls}"><span class="icc-pic icc-pint"><img src="${window.GAME_BASE || ''}arte/cartas/${I.mob}.webp" alt=""></span><span class="icc-gema"></span></span>`;
+    /* 22/12: retrato pintado do monstro em arte/cartas/<monstro>.webp (lista RETRATOS) */
+    if (I.mob && retrato(I.mob)) return `<span class="ico-carta c-${cartaTipo(I)} ${cls}"><span class="icc-pic icc-pint"><img src="${retrato(I.mob)}" alt="" loading="lazy" decoding="async"></span><span class="icc-gema"></span></span>`;
     if (CARTA_ART.includes(base)) return `<span class="ico-carta c-${cartaTipo(I)} ${cls}"><span class="icc-pic icc-pint"><img src="${window.GAME_BASE || ''}arte/icones/c_${base}.webp" alt=""></span><span class="icc-gema"></span></span>`;
     const png = I.mob ? mobPng(I.mob) : null, pic = png ? `<img src="${png}" alt="">` : `<i>${I.arte || (I.mob && typeof iconeMob === 'function' ? iconeMob(I.mob) : '🃏')}</i>`;
     return `<span class="ico-carta c-${cartaTipo(I)} ${cls}"><span class="icc-pic">${pic}</span><span class="icc-gema"></span></span>`;
   }
   function html(id, cls = '') { const c = carta(id, cls); if (c) return c; if (ITEMS[id] && ITEMS[id].img) return `<img class="ico-eq ${cls}${ITEMS[id].set === 'amigos' ? ' ico-lenda' : ''}" src="${ITEMS[id].img}" alt="">`;   /* itens dos amigos: aura dourada (pedido do Rone) */   /* ícone desenhado (triângulos das Catacumbas) */ const u = equip(id); return u ? `<img class="ico-eq ${cls}" src="${u}" alt="">` : `<span>${ITEMS[id] ? ITEMS[id].ic : '?'}</span>`; }
-  return { equip, html, carta, cartaTipo, mobPng };
+  return { equip, html, carta, cartaTipo, mobPng, retrato, RETRATOS };
 })();

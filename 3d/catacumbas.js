@@ -525,7 +525,7 @@ const Catacumba = (() => {
 
   // ---------------------------------------------------------------- luzes: 8 tochas mais perto e 2 fogos verdes acendem de verdade
   let luzes = null, luzT = 0;
-  function luzesCriar() { if (luzes) return; luzes = { q: [], v: [] }; for (let i = 0; i < (TOUCH ? 5 : 8); i++) { const l = new THREE.PointLight(0xff9440, 0, 24, 1.6); scene.add(l); luzes.q.push(l); } for (let i = 0; i < 2; i++) { const l = new THREE.PointLight(0x6aff8a, 0, 30, 1.5); scene.add(l); luzes.v.push(l); } }
+  function luzesCriar() { if (luzes) return; luzes = { q: [], v: [] }; for (let i = 0; i < (TOUCH ? 5 : 8); i++) { const l = new LuzP(0xff9440, 0, 24, 1.6); scene.add(l); luzes.q.push(l); } for (let i = 0; i < 2; i++) { const l = new LuzP(0x6aff8a, 0, 30, 1.5); scene.add(l); luzes.v.push(l); } }
   function luzesAtualizar(dt) {
     if (!luzes) return; const o = G[atual]; if (!o) return;
     if (luzes.k !== atual) { luzes.k = atual; const TM = TEMAS[atual]; luzes.q.forEach(l => l.color.setHex(TM.tocha)); luzes.v.forEach(l => l.color.setHex(TM.extra === 'cristais' ? 0xa060ff : TM.extra === 'lava' ? 0xff5a18 : TM.extra === 'gelo' ? 0x9ae0ff : 0x6aff8a)); }

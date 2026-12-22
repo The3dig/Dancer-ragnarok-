@@ -289,7 +289,7 @@ const Central = (() => {
     add(new THREE.BoxGeometry(PF.w + 0.4, PF.h + 0.4, 0.5), pedra, 0, PF.y + PF.h / 2, -0.1);
     const m = new THREE.MeshBasicMaterial({ map: pfTex, toneMapped: false });
     const f = new THREE.Mesh(new THREE.PlaneGeometry(PF.w, PF.h), m); f.position.set(0, PF.y + PF.h / 2, 0.17); g.add(f);
-    const lz = new THREE.PointLight(0xffe8c0, 1.2, 22, 1.6); lz.position.set(0, PF.y + PF.h, 4); g.add(lz);
+    const lz = new LuzP(0xffe8c0, 1.2, 22, 1.6); lz.position.set(0, PF.y + PF.h, 4); g.add(lz);
     const redesenha = () => { Faccoes.desenhar(pfCanvas); pfTex.needsUpdate = true; };
     Faccoes.ouvir(redesenha); redesenha(); Faccoes.buscar(true);
   }

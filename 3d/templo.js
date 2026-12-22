@@ -62,7 +62,7 @@ const Templo = (() => {
     const portal = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.8), new THREE.MeshBasicMaterial({ color: 0xa0e0ff, transparent: true, opacity: 0, toneMapped: false, side: THREE.DoubleSide })); portal.position.set(0, 1.9, PORTA - 0.6); g.add(portal);
     // nome da sala na parede da entrada
     const placa = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), texto([NOMES[S.sala]], 512, 128)); placa.position.set(0, 5.45, -HL + 0.05); placa.scale.set(0.85, 0.8, 1); g.add(placa);   // acima da porta, de frente para quem entra
-    const luz = new THREE.PointLight(0xffe0b0, 1.2, 40); luz.position.set(0, 5, 0); g.add(luz);
+    const luz = new LuzP(0xffe0b0, 1.2, 40); luz.position.set(0, 5, 0); g.add(luz);
     return { S, g, box, porta, portal, aberta: false, obs: [] };
   }
   function abrir(sala, msg) {

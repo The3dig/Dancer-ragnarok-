@@ -124,6 +124,32 @@ sun.castShadow = true; sun.shadow.mapSize.set(TOUCH ? 1024 : 2048, TOUCH ? 1024 
 Object.assign(sun.shadow.camera, { left: -35, right: 35, top: 35, bottom: -35, near: 1, far: 140 });
 sun.shadow.bias = -0.0008;
 scene.add(sun, sun.target);
+// 💡 22/12: número FIXO de luzes. Cada mapa tinha as suas (43 no jogo todo) e, ao ligar ou desligar uma, o aparelho refazia
+// TODOS os materiais: era a travada ao trocar de lugar. Agora existem sempre as mesmas luzes de verdade (3 no celular,
+// 5 no computador) e elas vão para as lâmpadas acesas mais perto de você. Para acender algo no mapa: new LuzP(cor, força,
+// alcance, queda), igual a uma PointLight; para o clima de uma sala fechada: new LuzC(céu, chão, força).
+class LuzP extends THREE.Object3D { constructor(cor = 0xffffff, forca = 1, alcance = 0, queda = 2) { super(); this.isLight = this.isLuzP = true; this.type = 'LuzP'; this.color = new THREE.Color(cor); this.intensity = forca; this.distance = alcance; this.decay = queda; LUZES.lista.push(new WeakRefSeguro(this)); } }
+class LuzC extends THREE.Object3D { constructor(ceu = 0xffffff, chao = 0x000000, forca = 1) { super(); this.isLight = this.isLuzC = true; this.type = 'LuzC'; this.color = new THREE.Color(ceu); this.groundColor = new THREE.Color(chao); this.intensity = forca; LUZES.salas.push(new WeakRefSeguro(this)); } }
+const WeakRefSeguro = typeof WeakRef !== 'undefined' ? WeakRef : class { constructor(o) { this.o = o; } deref() { return this.o; } };   /* luz de monstro que morreu sai da memória sozinha */
+const LUZES = { lista: [], salas: [], postos: [], sala: new THREE.HemisphereLight(0xffffff, 0x000000, 0), t: 0, px: 1e9, pz: 1e9 };
+for (let i = 0; i < (TOUCH ? 3 : 5); i++) { const l = new THREE.PointLight(0xffffff, 0, 30, 1.5); scene.add(l); LUZES.postos.push({ l, alvo: null, k: 0, sai: false }); }
+scene.add(LUZES.sala);
+{ const v = new THREE.Vector3(), acesa = o => { for (let p = o; p; p = p.parent) { if (!p.visible) return false; if (p === scene) return true; } return false; };
+  LUZES.update = dt => {
+    const cx = camera.position.x, cz = camera.position.z, pulo = Math.hypot(cx - LUZES.px, cz - LUZES.pz) > 25; LUZES.px = cx; LUZES.pz = cz;
+    if (pulo || (LUZES.t -= dt) <= 0) {
+      LUZES.t = 0.2; const c = []; let mortos = 0;
+      for (const w of LUZES.lista) { const o = w.deref(); if (!o) { mortos++; continue; } if (!(o.intensity > 0.01) || !acesa(o)) continue; o.getWorldPosition(v); const al = o.distance || 90, d = Math.hypot(v.x - P.x, v.z - P.z), f = 1 - d / (al * 1.2 + 14); if (f > 0) c.push([o, o.intensity * f * f * Math.min(1.6, 0.6 + al / 60)]); }
+      if (mortos > 40) LUZES.lista = LUZES.lista.filter(w => w.deref());
+      c.sort((a, b) => b[1] - a[1]); const quer = new Set(c.slice(0, LUZES.postos.length).map(q => q[0]));
+      for (const p of LUZES.postos) { p.sai = !p.alvo || !quer.has(p.alvo); if (!p.sai) quer.delete(p.alvo); }
+      for (const o of quer) { const p = LUZES.postos.find(q => q.sai && (pulo || q.k < 0.05)); if (p) { p.alvo = o; p.sai = false; p.k = pulo ? 1 : 0; } }
+      let s = null; for (const w of LUZES.salas) { const o = w.deref(); if (o && acesa(o) && (!s || o.intensity > s.intensity)) s = o; }
+      if (s) { LUZES.sala.color.copy(s.color); LUZES.sala.groundColor.copy(s.groundColor); LUZES.sala.intensity = s.intensity; } else LUZES.sala.intensity = 0;
+    }
+    for (const p of LUZES.postos) { const a = p.alvo; p.k = p.sai || !a ? Math.max(0, p.k - dt * 5) : Math.min(1, p.k + dt * 4); if (!a || p.k <= 0) { p.l.intensity = 0; if (p.sai) p.alvo = null; continue; } a.getWorldPosition(p.l.position); p.l.color.copy(a.color); p.l.distance = a.distance; p.l.decay = a.decay; p.l.intensity = a.intensity * p.k; }
+  };
+}
 // ---------------------------------------------------------------- tratamento de cor de cinema (pós-processamento)
 const POST = (() => {
   if (!renderer.capabilities.isWebGL2) return null;
@@ -2936,6 +2962,13 @@ function animateModel(dt) {
 }
 
 // ---------------------------------------------------------------- câmera
+/* 22/12: brilho do arco de saída das salas. Quem entra nasce perto do arco e a câmera ficava ATRÁS dele, olhando através da luz:
+   a tela inteira saía tingida (no Fliperama, tudo rosa). Agora ele quase some quando está entre a câmera e o herói. */
+const _ba = new THREE.Vector3(), _bn = new THREE.Vector3();
+function brilhoArco(m, base = 0.45, vel = 2) {
+  m.getWorldPosition(_ba); m.getWorldDirection(_bn); const lado = (x, z) => (x - _ba.x) * _bn.x + (z - _ba.z) * _bn.z, dc = lado(camera.position.x, camera.position.z), dp = lado(P.x, P.z);
+  m.material.opacity = dc * dp < 0 ? 0.04 : (base + Math.sin(time * vel) * 0.15) * Math.min(1, Math.max(0.05, (Math.abs(dc) - 0.6) / 2.2));
+}
 let TREMOR = 0;                                                   // tremor da tela (golpes grandes)
 function updateCamera(dt) {
   if (window.VR_ATIVO && typeof VR !== 'undefined') { VR.cameraVR(); return; }   // 🥽 câmera maquete
@@ -4519,6 +4552,7 @@ function loop(now) {
   lastFrame = now;
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   if (typeof Controle !== 'undefined') try { Controle.update(dt); } catch (e) { console.warn(e); }   // controle: também na tela de entrar
+  LUZES.update(dt);
   if (running && typeof Net !== 'undefined' && Net.pausa) {      // sem conexão: o mundo para (o jogo é todo on-line)
     Net.update(dt); sky.position.copy(camera.position); draw();
   } else if (running) {

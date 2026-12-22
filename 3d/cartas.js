@@ -76,7 +76,7 @@ const Cartas = (() => {
         bs(1.3, 0.9, 2.5, pedraS, 0.45); bs(1.45, 0.22, 2.65, pedraT, 1.0); bs(0.9, 0.12, 1.9, pedraS, 1.17);
         const cruz = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.06, 0.14), borda); cruz.position.set(0, 1.25, -0.4); sg.add(cruz); const cz = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.8), borda); cz.position.set(0, 1.25, -0.25); sg.add(cz);
         addOb(M.x + sg.position.x, M.z + sg.position.z, 1.4); }
-      [[0, 5, 0], [0, 4, R - 6], [0, 4, -R + 8]].forEach(([x, y, z], i) => { const l = new THREE.PointLight(i ? 0xb080ff : 0xffd0a0, 1.3, 30); l.position.set(x, y, z); g.add(l); });
+      [[0, 5, 0], [0, 4, R - 6], [0, 4, -R + 8]].forEach(([x, y, z], i) => { const l = new LuzP(i ? 0xb080ff : 0xffd0a0, 1.3, 30); l.position.set(x, y, z); g.add(l); });
       return { update: dt => { for (const c of cartas) { c.rotation.y += dt * (0.5 + (c.userData.f % 3) * 0.2); c.position.y += Math.sin(time * 1.5 + c.userData.f) * dt * 0.3; } } };
     },
   });

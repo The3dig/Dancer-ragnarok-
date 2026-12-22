@@ -82,7 +82,7 @@ const Arena = (() => {
   const grade = new THREE.MeshLambertMaterial({ color: 0x3a3028, emissive: 0x0a0806 });
   for (let k = -3; k <= 3; k++) add(new THREE.BoxGeometry(0.1, 1.2, 0.1), grade, k * 0.5, 5.6, R - 0.9);
   add(new THREE.BoxGeometry(3.6, 0.12, 0.12), grade, 0, 5.05, R - 0.9);
-  const luz = new THREE.PointLight(0xffd8a0, 1.4, 70); luz.position.set(0, 12, 0); g.add(luz);
+  const luz = new LuzP(0xffd8a0, 1.4, 70); luz.position.set(0, 12, 0); g.add(luz);
   const portao = add(new THREE.PlaneGeometry(3.6, 4.6), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.6, toneMapped: false, side: THREE.DoubleSide }), 0, 2.3, R - 0.6);
   const SAIDA_IN = { x: A.x, z: A.z + R - 1.2 };
   let armada = false, dentroAntes = false;

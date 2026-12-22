@@ -174,7 +174,7 @@ const Pintura3D = (() => {
     return (forma[chave] = { geo, ossos });
   }
   function esqueleto(K, sombra) {
-    const O = {}, L = K.ossos.map(b => { const o = new THREE.Bone(); O[b[0]] = o; return o; });
+    const O = {}, L = K.ossos.map(b => { const o = new THREE.Bone(); o.name = b[0]; O[b[0]] = o; return o; });
     K.ossos.forEach(([, pai, x, y, z], i) => { if (pai < 0) L[i].position.set(x, y, z); else { const q = K.ossos[pai]; L[i].position.set(x - q[2], y - q[3], z - q[4]); L[pai].add(L[i]); } });
     const sk = new THREE.SkinnedMesh(K.geo, LITM); K.ossos.forEach((b, i) => { if (b[1] < 0) sk.add(L[i]); }); sk.bind(new THREE.Skeleton(L)); sk.castShadow = sombra;
     return { sk, O };

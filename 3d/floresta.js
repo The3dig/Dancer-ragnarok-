@@ -181,7 +181,7 @@ const Floresta = (() => {
     const fx = CLAR.x, fz = CLAR.z + 3;
     for (let k = 0; k < 7; k++) { const a = k / 7 * TAU, s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), pedraE); s.position.set(fx + Math.cos(a) * 0.8, y + 0.15, fz + Math.sin(a) * 0.8); ARQ.add(s); }
     fogo.push(brilho(fx, y + 0.8, fz, 0x9ad8ff, 2.4, 0.8), brilho(fx, y + 1.2, fz, 0xe8f4ff, 1.1, 0.9)); addOb(fx, fz, 0.9);
-    const luz = new THREE.PointLight(0x9ad8ff, 1.3, 26); luz.position.set(fx, y + 2, fz); G.add(luz);
+    const luz = new LuzP(0x9ad8ff, 1.3, 26); luz.position.set(fx, y + 2, fz); G.add(luz);
     // troncos para sentar e a árvore de Lira (morta, com uma fita amarrada)
     for (const [dx, dz, r] of [[-3, 5, 0.4], [3.4, 5.6, -0.5], [0, 7, 1.57]]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.38, 2.4, 8).rotateZ(Math.PI / 2), casca); t.position.set(fx + dx, y + 0.35, fz + dz - 3); t.rotation.y = r; ARQ.add(t); }
     const fita = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 1.4), new THREE.MeshLambertMaterial({ color: 0xc03040, side: THREE.DoubleSide })); fita.position.set(CLAR.x - 6.6, y + 3.3, CLAR.z - 5.4); fita.rotation.z = 0.2; G.add(fita);
@@ -255,8 +255,8 @@ const Floresta = (() => {
     irmao(1); irmao(-1);
     const ins = ctex(512, 96, g => { g.fillStyle = 'rgba(24,20,32,.0)'; g.fillRect(0, 0, 512, 96); g.fillStyle = '#e8dcc8'; g.font = 'bold 34px Georgia'; g.textAlign = 'center'; g.shadowColor = '#ffd890'; g.shadowBlur = 10; g.fillText('ANTES DE HAVER DOIS,', 256, 40); g.fillText('HOUVE UM.', 256, 82); });
     const ip = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.86), new THREE.MeshBasicMaterial({ map: ins, transparent: true, toneMapped: false })); ip.position.set(HALL.x, sy + 0.62, HALL.z + 3.02); G.add(ip);
-    const luz = new THREE.PointLight(0xffd8a0, 1.4, 34); luz.position.set(HALL.x, sy + 9, HALL.z); G.add(luz);
-    const lt = new THREE.PointLight(0xff8a50, 0.9, 20); lt.position.set(TUN.x, sy + 4, (TUN.z0 + TUN.z1) / 2); G.add(lt);
+    const luz = new LuzP(0xffd8a0, 1.4, 34); luz.position.set(HALL.x, sy + 9, HALL.z); G.add(luz);
+    const lt = new LuzP(0xff8a50, 0.9, 20); lt.position.set(TUN.x, sy + 4, (TUN.z0 + TUN.z1) / 2); G.add(lt);
   })();
 
   // ---------------------------------------------------------------- passagem de volta para Valdora (arco igual ao das outras passagens)

@@ -186,7 +186,7 @@ const Castelo = (() => {
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (quadroMat.map) quadroMat.map.dispose(); quadroMat.map = t; quadroMat.needsUpdate = true;
   }
   // luzes (só acesas com você lá dentro: o castelo inteiro some quando você sai)
-  for (const [x, z, c, i] of [[0, 0, 0xffd8a0, 1.2], [-18, 0, 0xc8d8ff, 0.9], [18, 0, 0xffb070, 1.1], [0, -15.5, 0xffe0b0, 1], [0, 14, 0xffd8a0, 0.9]]) { const l = new THREE.PointLight(c, i, 30); l.position.set(x, 5, z); g.add(l); }
+  for (const [x, z, c, i] of [[0, 0, 0xffd8a0, 1.2], [-18, 0, 0xc8d8ff, 0.9], [18, 0, 0xffb070, 1.1], [0, -15.5, 0xffe0b0, 1], [0, 14, 0xffd8a0, 0.9]]) { const l = new LuzP(c, i, 30); l.position.set(x, 5, z); g.add(l); }
   // pontos de onde saem os monstros da Caçada e onde ficam os baús (atrás dos móveis, em todas as salas)
   const SPAWNS = [[-9, -7], [9, -7], [-9, 7], [9, 7], [-20, 0], [20, -5], [0, -12], [0, 16]];
   const ESCONDERIJOS = [[-22.5, -6], [-23.5, 6], [-12.5, 5.5], [-16, 6], [13, 5.8], [22, -6], [23, 5.5], [15.5, -5.8], [-6.8, -20.5], [6.5, -21], [6.6, -10], [-6.8, -11], [-5.6, 17.5], [5.6, 17.5], [-10.2, -8.2], [10.2, 8.2]];
@@ -463,7 +463,7 @@ const Castelo = (() => {
       n.act.update(dt, { face: perto && !anda ? Math.atan2(P.x - (C.x + K * n.x), P.z - (C.z + K * n.z)) : n.face, moving: anda });
     }
     for (const f of g.userData.fogos) f.scale.set(1.1 + Math.sin(time * 11 + f.position.x) * 0.1, 1.5 + Math.sin(time * 8 + f.position.z) * 0.15, 1);
-    portal.material.opacity = 0.4 + Math.sin(time * 2.5) * 0.15;
+    brilhoArco(portal, 0.4, 2.5);
     if (!bobo.act && typeof SpriteKit !== 'undefined' && SpriteKit.ready) { bobo.act = SpriteKit.actor({ kind: 'dir', base: 's_menino' }); bobo.g.add(bobo.act.root); const ch = typeof iconeSprite === 'function' ? iconeSprite('🃏') : null; if (ch) { ch.position.y = 2.4; bobo.g.add(ch); } }
     if (bobo.act) bobo.act.update(dt, { face: Math.atan2(P.x - bobo.x, P.z - bobo.z), moving: false });
     if (a.ativo && a.tipo === 'monstros') caçada(dt);

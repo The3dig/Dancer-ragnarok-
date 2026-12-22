@@ -77,7 +77,7 @@ const Memorias = (() => {
     for (const [dx, dz, ry] of [[-7, -6, 0.4], [7, -6, -0.4], [-8, 6, 2.6]]) { const b = new THREE.Mesh(new THREE.ConeGeometry(2.6, 3, 4, 1, true), lona); b.position.set(M0.x + dx, 1.8, M0.z + dz); b.rotation.y = ry; ARQ.add(b); addOb(M0.x + dx, M0.z + dz, 2.4); }
     const fog = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.1, 0.3, 10), rocha); fog.position.set(M0.x + 6, 0.45, M0.z + 2); ARQ.add(fog); addOb(M0.x + 6, M0.z + 2, 1.1); brilho(M0.x + 6, 1.2, M0.z + 2, 0xffa050, 4, 0.8);   // fogueira fora do centro: antes quem chegava caía em cima dela e ficava preso
     for (let k = 0; k < 6; k++) { const a = k / 6 * TAU, x = M0.x + Math.sin(a) * 12, z = M0.z + Math.cos(a) * 12; const pau = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.4, 6), mad); pau.position.set(x, 1.5, z); ARQ.add(pau); lanternas.push(brilho(x, 2.8, z, 0x9af0ff, 1.4, 0.8)); }
-    const l = new THREE.PointLight(0xffb070, 1.3, 26); l.position.set(M0.x + 3, 4, M0.z + 1); G.add(l); }
+    const l = new LuzP(0xffb070, 1.3, 26); l.position.set(M0.x + 3, 4, M0.z + 1); G.add(l); }
 
   // ---------------------------------------------------------------- a Porta dos Três Espinhos (livro): enorme, sem fechadura, uma marca no centro
   const PT = ILHAS[4], porta = new THREE.Group(); porta.position.set(PT.x + PT.r - 3, 0.3, PT.z); porta.rotation.y = -Math.PI / 2; G.add(porta);
@@ -92,11 +92,11 @@ const Memorias = (() => {
     const fresta = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 11.6), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })); fresta.position.set(0, 6, -0.34); fresta.rotation.y = Math.PI; porta.add(fresta);
     const ceu = brilho(PT.x + PT.r + 2, 7, PT.z, 0xffffff, 26, 0.55);
     addOb(porta.position.x, PT.z - 2, 1.6); addOb(porta.position.x, PT.z + 2, 1.6); addOb(porta.position.x, PT.z, 1.6);
-    const l = new THREE.PointLight(0xfff4d0, 1.4, 34); l.position.set(PT.x + 4, 8, PT.z); G.add(l); }
+    const l = new LuzP(0xfff4d0, 1.4, 34); l.position.set(PT.x + 4, 8, PT.z); G.add(l); }
   const PORTA_PT = { x: porta.position.x - 3, z: PT.z };
 
   // luzes frias da caverna
-  for (const I of ILHAS.slice(1)) { const l = new THREE.PointLight(0x6ad8ff, 0.9, 34); l.position.set(I.x, 7, I.z); G.add(l); }
+  for (const I of ILHAS.slice(1)) { const l = new LuzP(0x6ad8ff, 0.9, 34); l.position.set(I.x, 7, I.z); G.add(l); }
   if (typeof fundir === 'function') fundir(ARQ);
 
   // ---------------------------------------------------------------- passagens: a queda em O Fundo e a luz de volta

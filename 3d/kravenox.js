@@ -16,7 +16,7 @@ function kravenoxModel(r, mt) {
   // cores um pouco mais claras e um brilho próprio arroxeado: antes era quase preto e virava só uma sombra na arena escura
   const black = mt(0x2a2232), black2 = mt(0x382c42), plate = mt(0x4a3c52), claw = mt(0x6a5a74), tooth = mt(0xf0eae0), mouthM = mt(0x6a0a10);
   [[black, 0x120814], [black2, 0x1a0a1c], [plate, 0x24101e], [mouthM, 0x5a0008]].forEach(([m, e]) => { m.userData.em = e; m.emissive.setHex(e); });
-  const luz = new THREE.PointLight(0xff3040, 2.2, 40, 1.6); luz.position.set(0, 2.2 * S, 3.5 * S); g.add(luz); r.luz = luz;   // luz vermelha na frente dele
+  const luz = new LuzP(0xff3040, 2.2, 40, 1.6); luz.position.set(0, 2.2 * S, 3.5 * S); g.add(luz); r.luz = luz;   // luz vermelha na frente dele
   const eyeM = new THREE.MeshBasicMaterial({ color: 0xff0a0a, toneMapped: false }), auraM = new THREE.MeshBasicMaterial({ color: 0xff1a1a, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false });
   r.eyeM = eyeM;
   const add = (geo, m, x, y, z, p = b) => mesh(geo, m, x, y, z, p);
@@ -179,7 +179,7 @@ function silencioModel(r, mt) {
   const auraM = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false });
   r.aura = []; const au = add(new THREE.RingGeometry(1.2, 2.6, 32).rotateX(-Math.PI / 2), auraM, 0, 0.02, 0); r.aura.push(au); r.auraM = auraM;
   r.olhos = []; r.sobr = []; r.eyeM = branco;
-  const luz = new THREE.PointLight(0xc8d0ff, 1.2, 30, 1.8); luz.position.set(0, 3 * S, 2.5 * S); g.add(luz); r.luz = luz;
+  const luz = new LuzP(0xc8d0ff, 1.2, 30, 1.8); luz.position.set(0, 3 * S, 2.5 * S); g.add(luz); r.luz = luz;
   r.anim = (m, t) => {
     b.position.y = 0.6 + Math.sin(t * 1.1 + (m.seed || 0)) * 0.25;                  /* flutua */
     halo.rotation.z = t * 0.25;

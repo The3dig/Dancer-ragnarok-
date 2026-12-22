@@ -31,7 +31,7 @@ const Guerra = (() => {
   const ban = [0xc03030, 0x3060c0, 0xd8a840, 0x40a060, 0x8a40c0];
   for (let k = 0; k < 10; k++) { const a = k / 10 * TAU, b = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 3.2), new THREE.MeshLambertMaterial({ color: ban[k % 5], side: THREE.DoubleSide })); b.position.set(Math.sin(a) * (R + 0.3), 3.6, Math.cos(a) * (R + 0.3)); b.rotation.y = a + Math.PI; g.add(b); }
   for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.3, t = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3, 1.6), pedra); t.position.set(Math.sin(a) * 10, 1.5, Math.cos(a) * 10); g.add(t); addOb(F.x + Math.sin(a) * 10, F.z + Math.cos(a) * 10, 1.1); }   // barricadas
-  const luz = new THREE.PointLight(0xffe0c0, 1.3, 70); luz.position.set(0, 12, 0); g.add(luz);
+  const luz = new LuzP(0xffe0c0, 1.3, 70); luz.position.set(0, 12, 0); g.add(luz);
   const portao = new THREE.Mesh(new THREE.PlaneGeometry(3, 3.4), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.6, toneMapped: false, side: THREE.DoubleSide })); portao.position.set(0, 1.7, R - 0.6); g.add(portao);
   const SAIDA_IN = { x: F.x, z: F.z + R - 1.2 }; let armada = false, dentroAntes = false;
 
@@ -96,7 +96,7 @@ const Guerra = (() => {
     if (!dentroAntes) { dentroAntes = true; armada = false; }
     if (!a) { sair('🏰 A guerra acabou: a Fortaleza fechou.'); return; }
     garantirCoracao();
-    portao.material.opacity = 0.45 + Math.sin(time * 2) * 0.15;
+    brilhoArco(portao);
     // o Coração pulsa: quem está perto leva dano
     if (coracao && !coracao.dead && (pulsoT -= dt) <= 0) { pulsoT = 5; ring(coracao.x, coracao.z, 6, 0x60c0ff, 0.6); if (Math.hypot(P.x - coracao.x, P.z - coracao.z) < 6 && !P.dead) { const d = Math.round(stats.maxHp() * 0.12); P.hp -= d; floater(P.x, P.y + 2, P.z, d, 'hurt'); if (P.hp <= 0) { P.hp = 0; P.dead = true; P.deadT = 3; onDeath(); } } }
     const d = Math.hypot(P.x - SAIDA_IN.x, P.z - SAIDA_IN.z); if (d > 4) armada = true;

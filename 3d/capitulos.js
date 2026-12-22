@@ -126,8 +126,8 @@ const Capitulos = (() => {
     const { C, g } = S; S.feito = true;
     const chao = new THREE.Mesh(new THREE.CircleGeometry(R + 1, 64).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: CHAO[C.k](), color: 0xffffff })); chao.receiveShadow = true; g.add(chao);
     const ceu = new THREE.Mesh(new THREE.SphereGeometry(R + 90, 24, 12), new THREE.MeshBasicMaterial({ map: ceuTex(C.ceu), side: THREE.BackSide, fog: false, depthWrite: false })); g.add(ceu);
-    g.add(new THREE.HemisphereLight(C.luz[0], C.luz[1], C.luz[2]));
-    const sol = new THREE.PointLight(C.luz[0], 0.8, 140, 1.2); sol.position.set(0, 30, 0); g.add(sol);
+    g.add(new LuzC(C.luz[0], C.luz[1], C.luz[2]));
+    const sol = new LuzP(C.luz[0], 0.8, 140, 1.2); sol.position.set(0, 30, 0); g.add(sol);
     /* beira: anel de luz no chão e, por fora, o vazio de cada capítulo */
     const anel = new THREE.Mesh(new THREE.RingGeometry(R - 0.6, R + 0.2, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.cor, transparent: true, opacity: 0.55, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); anel.position.y = 0.03; g.add(anel);
     CENA[C.k](S);
@@ -163,7 +163,7 @@ const Capitulos = (() => {
       const alt = new THREE.Mesh(new THREE.BoxGeometry(3, 1.1, 2), pedra); alt.position.y = 0.55; g.add(alt); ob(S, 0, 0, 1.9);
       const livro = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 1), new THREE.MeshLambertMaterial({ color: 0xf0e8d0, emissive: 0x3a2a10 })); livro.position.y = 1.2; g.add(livro);
       const luz = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ map: brilhoTex, color: 0xffd080, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); luz.position.y = 2.2; g.add(luz); S.olha = luz;
-      const pl = new THREE.PointLight(0xff9a50, 1.2, 30, 1.5); pl.position.set(0, 4, 0); g.add(pl);
+      const pl = new LuzP(0xff9a50, 1.2, 30, 1.5); pl.position.set(0, 4, 0); g.add(pl);
       S.anima = t => { if (S.olha) S.olha.quaternion.copy(camera.quaternion); };
     },
     cbiblio(S) {   /* corredores de estantes em anéis, livros voando em roda e velas */
@@ -178,7 +178,7 @@ const Capitulos = (() => {
       const vela = new THREE.MeshBasicMaterial({ map: brilhoTex, color: 0xffb060, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), vs = [];
       for (let k = 0; k < 40; k++) { const a = Math.random() * TAU, r = 8 + Math.random() * (R - 12); vs.push(new THREE.Vector3(Math.sin(a) * r, 5.6, Math.cos(a) * r)); }
       const pts = new THREE.Points(new THREE.BufferGeometry().setFromPoints(vs), new THREE.PointsMaterial({ size: 1.2, map: brilhoTex, color: 0xffb060, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(pts);
-      for (const [x, z] of [[0, 0], [-26, -20], [26, -20]]) { const pl = new THREE.PointLight(0xffb060, 0.9, 34, 1.6); pl.position.set(x, 6, z); g.add(pl); }
+      for (const [x, z] of [[0, 0], [-26, -20], [26, -20]]) { const pl = new LuzP(0xffb060, 0.9, 34, 1.6); pl.position.set(x, 6, z); g.add(pl); }
       S.anima = t => { voando.rotation.y = t * 0.05; voando.position.y = Math.sin(t * 0.6) * 0.4; };
     },
     cestrada(S) {   /* estrada de estrelas atravessando, torres soltas no céu e a estátua do rei na praça */
@@ -199,7 +199,7 @@ const Capitulos = (() => {
       const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.2, 3.6, 10), pedra); corpo.position.y = 3.2; est2.add(corpo);
       const cab = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 10), pedra); cab.position.y = 5.5; est2.add(cab);
       for (let k = 0; k < 7; k++) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.1, 6), pedra); const a = -1.2 + k * 0.4; e.position.set(Math.sin(a) * 0.6, 6.1 + Math.cos(a) * 0.3, 0); e.rotation.z = -a * 0.8; est2.add(e); }
-      const pl = new THREE.PointLight(0xb0a0ff, 1.0, 40, 1.5); pl.position.set(0, 8, -10); g.add(pl);
+      const pl = new LuzP(0xb0a0ff, 1.0, 40, 1.5); pl.position.set(0, 8, -10); g.add(pl);
       S.anima = t => { if (S.estrada) S.estrada.offset.y = -t * 0.15; };
     },
     csemnome(S) {   /* campo branco cheio de portas soltas (sem parede nenhuma) e folhas em branco no ar */
@@ -255,7 +255,7 @@ const Capitulos = (() => {
       for (let i = S.fila.length - 1; i >= 0; i--) if (S.fila[i].t <= time) { const p = pontoMob(S); if (p) { poe(S, S.fila[i].tipo, p[0], p[1]); S.fila.splice(i, 1); } }
       if (S.chefeT && S.chefeT <= time && !meus(S).some(m => m.chefe)) { S.chefeT = 0; const m = poe(S, C.tipoChefe, 0, -R * 0.45); m.chefe = true; log(`📖 <b>${C.chefe[0]}</b> voltou ao ${C.nome}.`, 'gold'); }
       /* saída */
-      S.leaveT -= dt; if (S.luz) S.luz.material.opacity = 0.45 + Math.sin(time * 2) * 0.15;
+      S.leaveT -= dt; if (S.luz) brilhoArco(S.luz);
       const d = Math.hypot(P.x - S.saidaIn.x, P.z - S.saidaIn.z); if (d > 4) S.armada = true;
       if (S.leaveT <= 0 && S.armada && !P.dead && d < 1.6) sair(S, `📖 Você fechou o Capítulo ${C.rom}.`);
     }

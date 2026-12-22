@@ -161,7 +161,7 @@ const Vale = (() => {
     const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2.8, 6).rotateZ(Math.PI / 2), madeira); tr.position.set(sx, sy + 3.5, sz); ARQ.add(tr);
     const b = new THREE.Mesh(new THREE.LatheGeometry([[0.05, 0], [0.35, -0.1], [0.5, -0.6], [0.7, -1.1], [0.75, -1.2]].map(([a, c]) => new THREE.Vector2(a, c)), 16), new THREE.MeshPhongMaterial({ color: 0x8a6a2a, shininess: 60, side: THREE.DoubleSide }));
     b.position.set(sx, sy + 3.4, sz); G.add(b); sino.m = b; addOb(sx, sz, 1.4);
-    const luz = new THREE.PointLight(0xffb060, 1.2, 30); luz.position.set(CAMP.x, y0 + 4, CAMP.z); G.add(luz);
+    const luz = new LuzP(0xffb060, 1.2, 30); luz.position.set(CAMP.x, y0 + 4, CAMP.z); G.add(luz);
   })();
 
   // passagens (Floresta Morta ↔ Vale)

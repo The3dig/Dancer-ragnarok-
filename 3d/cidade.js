@@ -116,9 +116,9 @@ const Cidade = (() => {
     for (let j = 0; j < 8; j++) { const a = j / 8 * TAU, x = I.x + Math.sin(a) * (I.r - 1.2), z = I.z + Math.cos(a) * (I.r - 1.2);
       const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.2, 6), pedraE); p.position.set(x, 1.4, z); ARQ.add(p); lanternas.push(brilho(x, 2.6, z, 0x9ad8ff, 1.6, 0.8)); }
     lanternas.push(brilho(I.x, 1.2, I.z, 0x6ab8ff, 3.2, 0.8)); addOb(I.x, I.z, 0.9);
-    const luz = new THREE.PointLight(0x9ac8ff, 1.3, 30); luz.position.set(I.x, 4, I.z); G.add(luz);
-    const l4 = new THREE.PointLight(0xffc860, 1.2, 30); l4.position.set(ILHAS[4].x, 5, ILHAS[4].z); G.add(l4);
-    const l3 = new THREE.PointLight(0xb070ff, 1.0, 34); l3.position.set(ILHAS[3].x, 6, ILHAS[3].z); G.add(l3);
+    const luz = new LuzP(0x9ac8ff, 1.3, 30); luz.position.set(I.x, 4, I.z); G.add(luz);
+    const l4 = new LuzP(0xffc860, 1.2, 30); l4.position.set(ILHAS[4].x, 5, ILHAS[4].z); G.add(l4);
+    const l3 = new LuzP(0xb070ff, 1.0, 34); l3.position.set(ILHAS[3].x, 6, ILHAS[3].z); G.add(l3);
   })();
 
   // ---------------------------------------------------------------- passagens: a queda no fim da Ponte dos Mortos e a luz de volta

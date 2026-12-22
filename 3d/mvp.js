@@ -58,6 +58,7 @@ const MVP = (() => {
   const FOTO = { kravenox: (window.GAME_BASE || '') + 'arte/ui/silencio_retrato.webp' }   /* o chefe do topo agora é o Primeiro Silêncio: retrato pintado no Gemini (Rone 07/12) */, fila = new Set(); let rt = null;
   function fotoMob(tipo) {
     if (tipo in FOTO) return FOTO[tipo];
+    { const pt = typeof Icones !== 'undefined' && Icones.retrato && Icones.retrato(tipo); if (pt) return (FOTO[tipo] = pt); }   /* 22/12: retrato pintado */
     let url = '';
     try {
       const N = 128; if (!rt) { rt = new THREE.WebGLRenderTarget(N, N); rt.texture.encoding = THREE.sRGBEncoding; }

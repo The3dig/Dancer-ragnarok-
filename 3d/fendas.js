@@ -341,7 +341,7 @@ const Fendas = (() => {
       g.visible = dentro;                                                // fora dela tudo some (as luzes pesavam no mapa todo)
       if (!dentro) { if (run) { guardar(); if (run.acabou) fimGrupo(); limpar(); run = null; hud(false); } return; }
       if (tema.update) tema.update(dt);
-      luzSaida.material.opacity = 0.45 + Math.sin(time * 2) * 0.15;
+      brilhoArco(luzSaida);
       if (!run) run = { f: C.fases.length, fim: time + 1, espera: 0, acabou: true, grupo: { id: 'fim', n: 1, host: false, local: true }, mecT: {} };   // voltou de outro jeito: só a saída
       const G = run.grupo;
       if (!G.host && !run.acabou && !G.local) {                          // companheiro: segue o relógio e as fases de quem conduz
@@ -412,8 +412,8 @@ const Fendas = (() => {
     const chao = new THREE.Mesh(new THREE.CircleGeometry(R + 1, 56).rotateX(-Math.PI / 2), PM(o.tex || 'pedra_templo.jpg', [10, 10], o.corChao)); chao.receiveShadow = true; g.add(chao);
     const parede = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.6, R + 3, o.alt || 12, 40, 1, true), PM('pedra.jpg', [12, 2], o.corParede, { side: THREE.BackSide, emissive: new THREE.Color(o.corParede).multiplyScalar(0.25) })); parede.position.y = (o.alt || 12) / 2; g.add(parede);
     const teto = new THREE.Mesh(new THREE.CircleGeometry(R + 3, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: o.corTeto })); teto.position.y = o.alt || 12; g.add(teto);
-    g.add(new THREE.HemisphereLight(o.luzCeu, o.luzChao, o.luzK || 1.0));
-    const pl = new THREE.PointLight(o.luz, 1.4, R * 2.4, 1.2); pl.position.set(0, 9, -4); g.add(pl);
+    g.add(new LuzC(o.luzCeu, o.luzChao, o.luzK || 1.0));
+    const pl = new LuzP(o.luz, 1.4, R * 2.4, 1.2); pl.position.set(0, 9, -4); g.add(pl);
     // rachaduras do Vazio no chão (riscos que brilham)
     const rm = new THREE.MeshBasicMaterial({ color: o.racha, toneMapped: false });
     for (let k = 0; k < 14; k++) { const a = k * 2.399, r = 5 + (k * 7.3) % (R - 8), l = 2 + (k % 4); const b = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, l), rm); b.position.set(Math.sin(a) * r, 0.03, Math.cos(a) * r); b.rotation.y = a * 1.7; g.add(b); }
@@ -459,7 +459,7 @@ const Fendas = (() => {
         const chao = new THREE.Mesh(new THREE.RingGeometry(4.6, 5, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.0, depthWrite: false, toneMapped: false })); chao.position.set(x, 0.05, z); g.add(chao);
         brasas.push({ x, z, tig, f, chao }); addOb(M0(g).x + x, M0(g).z + z, 0.9);
       }
-      const l1 = new THREE.PointLight(0xff8a3a, 1.6, 22, 1.5), l2 = l1.clone(); g.add(l1); g.add(l2);
+      const l1 = new LuzP(0xff8a3a, 1.6, 22, 1.5), l2 = l1.clone(); g.add(l1); g.add(l2);
       // cinza caindo
       const n = 260, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 2 * R; pos[i * 3 + 1] = Math.random() * 12; pos[i * 3 + 2] = (Math.random() - 0.5) * 2 * R; }
       const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));

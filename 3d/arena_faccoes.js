@@ -130,7 +130,7 @@ const ArenaFac = (() => {
       estatua(sg, lado);
       /* feixe de luz do céu sobre a estátua */
       if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.CylinderGeometry(4, 9, 110, 16, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: lado === 'luz' ? OURO : ROXO, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), P0.x, 95, P0.z); feixes.push(fx); }   /* começa acima da cabeça: o feixe aditivo por cima deixava o Thornox branco */
-      const luz = new THREE.PointLight(lado === 'luz' ? 0xffe0a0 : 0xb070ff, lado === 'luz' ? 1.3 : 2.4, 110, 1.4); luz.position.set(P0.x, 30, P0.z + (lado === 'luz' ? -18 : 18)); G.add(luz);
+      const luz = new LuzP(lado === 'luz' ? 0xffe0a0 : 0xb070ff, lado === 'luz' ? 1.3 : 2.4, 110, 1.4); luz.position.set(P0.x, 30, P0.z + (lado === 'luz' ? -18 : 18)); G.add(luz);
     }
 
     // ---------------- portão leste (torres, arco e a placa com o nome)
