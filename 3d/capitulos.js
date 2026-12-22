@@ -38,29 +38,29 @@ const Capitulos = (() => {
 
   // ---------------- os 5 capítulos
   const CAP = [
-    { k: 'cprisao', rom: 'I', nome: 'A Prisão entre Mundos', ref: 'Livro II, cap. 11', lv: 200, musica: 'entre', cor: 0x6a9aff, css: '#8ab0ff',
+    { k: 'cprisao', nevoa: 0x0c1630, rom: 'I', nome: 'A Prisão entre Mundos', ref: 'Livro II, cap. 11', lv: 200, musica: 'entre', cor: 0x6a9aff, css: '#8ab0ff',
       frase: '"Não havia chão nem céu, apenas milhares de correntes, cada uma presa a algo que Kravenox não conseguia compreender."',
-      ceu: ['#02030a', '#0c1430', '#1a2a5a'], luz: [0x8aa8ff, 0x0a0c18, 0.75],
+      ceu: ['#02030a', '#0c1430', '#1a2a5a'], luz: [0xa8c4ff, 0x28345c, 1.15],
       bichos: [['elo', 'Elo Vivo', 0, 'cp_elo'], ['prisioneiro', 'Prisioneiro do Entre', 4, 'cp_prisioneiro'], ['sentinela', 'Sentinela das Correntes', 8, 'cp_sentinela'], ['sussurro', 'Voz Presa', 12, 'cp_voz']],
       chefe: ['Sombra de Seis Asas', 'ch_seisasas'] },
-    { k: 'cespinhos', rom: 'II', nome: 'A Cidade dos Espinhos', ref: 'Livro II, cap. 16', lv: 220, musica: 'espinhos', cor: 0xff5a5a, css: '#ff8a7a',
+    { k: 'cespinhos', nevoa: 0x7a3428, rom: 'II', nome: 'A Cidade dos Espinhos', ref: 'Livro II, cap. 16', lv: 220, musica: 'espinhos', cor: 0xff5a5a, css: '#ff8a7a',
       frase: '"A cada curva da montanha, novas construções apareciam. O símbolo dos Espinhos estava em toda parte."',
-      ceu: ['#1a0608', '#5a1a1a', '#c8704a'], luz: [0xffc0a0, 0x2a0a0a, 0.85],
+      ceu: ['#1a0608', '#5a1a1a', '#c8704a'], luz: [0xffd0b0, 0x4a2420, 1.0],
       bichos: [['estatua', 'Estátua que Pisca', 2, 'cp_estatua'], ['devoto', 'Devoto dos Espinhos', 6, 'cp_devoto'], ['guardatemplo', 'Guarda do Templo', 10, 'cp_guarda'], ['espinho', 'Espinho Andante', 14, 'cp_espinho']],
       chefe: ['Guardião do Livro Vazio', 'ch_golem'] },
-    { k: 'cbiblio', rom: 'III', nome: 'A Biblioteca do Fim', ref: 'Livro II, cap. 21', lv: 240, musica: 'escolha', cor: 0xe0b060, css: '#f2c86a',
+    { k: 'cbiblio', nevoa: 0x2a180c, rom: 'III', nome: 'A Biblioteca do Fim', ref: 'Livro II, cap. 21', lv: 240, musica: 'escolha', cor: 0xe0b060, css: '#f2c86a',
       frase: '"As estantes começaram a se mover, livros caíram, portas apareceram."',
-      ceu: ['#0a0604', '#2a1a0e', '#4a3018'], luz: [0xffd8a0, 0x1a0e06, 0.7],
+      ceu: ['#0a0604', '#2a1a0e', '#4a3018'], luz: [0xffe0b0, 0x3a2412, 0.8],
       bichos: [['livro', 'Livro que Voa', 0, 'cp_livro'], ['tinta', 'Leitor de Tinta', 6, 'cp_leitor'], ['pagina', 'Página Rasgada', 10, 'cp_pagina'], ['corredor', 'Guarda do Corredor', 14, 'cp_corredor']],
       chefe: ['O Escriba de Tinta', 'ch_escriba'] },   /* era "O Bibliotecário", mas no livro ele ajuda os irmãos: não podia ser caçado */
-    { k: 'cestrada', rom: 'IV', nome: 'A Estrada entre as Estrelas', ref: 'Livro II, cap. 27', lv: 260, musica: 'estrelas', cor: 0xb0a0ff, css: '#c8b8ff',
+    { k: 'cestrada', nevoa: 0x140c34, rom: 'IV', nome: 'A Estrada entre as Estrelas', ref: 'Livro II, cap. 27', lv: 260, musica: 'estrelas', cor: 0xb0a0ff, css: '#c8b8ff',
       frase: '"Do outro lado havia uma cidade construída sobre o céu. E todas as pessoas tinham algo em comum: nenhuma possuía rosto."',
-      ceu: ['#000004', '#0a0628', '#2a1a5a'], luz: [0xc8c0ff, 0x08061a, 0.8],
+      ceu: ['#000004', '#0a0628', '#2a1a5a'], luz: [0xd0c8ff, 0x2a2458, 1.0],
       bichos: [['semrosto', 'Sem-Rosto', 2, 'cp_semrosto'], ['espelho', 'Portador de Espelho', 6, 'cp_espelho'], ['estrela', 'Estrela Caída', 10, 'cp_estrela'], ['vigia', 'Vigia das Torres', 14, 'cp_vigia']],
       chefe: ['Estátua do Rei do Último Mundo', 'ch_estatua'] },
-    { k: 'csemnome', rom: 'V', nome: 'Um Mundo sem Nome', ref: 'Livro II, cap. 32', lv: 280, musica: 'semNome', cor: 0xe8f0ff, css: '#e8f0ff',
+    { k: 'csemnome', nevoa: 0xdfe5f0, rom: 'V', nome: 'Um Mundo sem Nome', ref: 'Livro II, cap. 32', lv: 280, musica: 'semNome', cor: 0xe8f0ff, css: '#e8f0ff',
       frase: '"Aquela cidade não tinha nome; aquele mundo não tinha história. E, mesmo assim, havia pessoas vivendo, escolhendo, amando, construindo."',
-      ceu: ['#c8d0e0', '#e8ecf4', '#ffffff'], luz: [0xffffff, 0x9aa0b0, 1.0],
+      ceu: ['#dfe5f0', '#c8d4e8', '#8fa6cc'], luz: [0xf4f8ff, 0x8a94ac, .8],
       bichos: [['porta', 'Porta Errante', 0, 'cp_porta'], ['possib', 'Possibilidade', 6, 'cp_possib'], ['ecosem', 'Eco sem História', 10, 'cp_ecosem'], ['sombrasem', 'Sombra sem Nome', 14, 'cp_sombrasem']],
       chefe: ['O Que Não Foi Escrito', 'ch_reigelo'] },
   ];
@@ -85,13 +85,21 @@ const Capitulos = (() => {
   const tex = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); } t.anisotropy = 4; return t; };
   const ceuTex = cs => tex(4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, cs[2]); g.addColorStop(0.55, cs[1]); g.addColorStop(1, cs[0]); x.fillStyle = g; x.fillRect(0, 0, w, h); });
   const brilhoTex = tex(64, 64, (x) => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); });
+  /* chão de pedra partida: placas irregulares com fenda entre elas (e, na Prisão, luz dentro da fenda). Emenda nas beiradas */
+  function pedraTex(n, base, varia, fenda, brilho, rep) {
+    const N = 512, px = [], py = [], tom = [], c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N), d = im.data, B0 = new THREE.Color(base), F0 = new THREE.Color(fenda), L0 = brilho ? new THREE.Color(brilho) : null, hx = q => [q.r, q.g, q.b].map(v => Math.pow(v, 1 / 2.2) * 255);
+    for (let i = 0; i < n * n; i++) { px.push(Math.random()); py.push(Math.random()); tom.push(1 + (Math.random() - .5) * varia); }
+    const gr = 24, ru = Array.from({ length: gr * gr }, () => Math.random()), nz = (u, v) => { const a = u * gr, b = v * gr, ia = Math.floor(a), ib = Math.floor(b), s = a - ia, t = b - ib, q = (i, j) => ru[((ib + j) % gr) * gr + (ia + i) % gr]; return (q(0, 0) * (1 - s) + q(1, 0) * s) * (1 - t) + (q(0, 1) * (1 - s) + q(1, 1) * s) * t; }, b = hx(B0), f = hx(F0), l = L0 && hx(L0);
+    for (let y = 0; y < N; y++) for (let xx = 0; xx < N; xx++) { const w = (nz(xx / N, y / N) - .5) * .5, fx = xx / N * n + w, fy = y / N * n + w * .7, ix = Math.floor(fx), iy = Math.floor(fy); let a1 = 9, a2 = 9, k1 = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const k = ((iy + j + n) % n) * n + (ix + i + n) % n, dx = ix + i + px[k] - fx, dy = iy + j + py[k] - fy, q = dx * dx + dy * dy; if (q < a1) { a2 = a1; a1 = q; k1 = k; } else if (q < a2) a2 = q; }
+      const e = Math.sqrt(a2) - Math.sqrt(a1), m = Math.min(1, Math.max(0, (e - .025) / .06)), luz = Math.min(1, Math.max(0, (e - .06) / .1)), t = tom[k1] * (.82 + luz * .18) * (.86 + nz(xx / N * 3 % 1, y / N * 3 % 1) * .28), o = (y * N + xx) * 4, g = l && k1 % 3 === 0 ? Math.max(0, 1 - e / .05) : 0; for (let q = 0; q < 3; q++) d[o + q] = Math.min(255, (f[q] * (1 - m) + b[q] * t * m) * (1 - g) + (l ? l[q] * g : 0)); d[o + 3] = 255; }
+    x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = 4; return t;
+  }
   const CHAO = {
-    cprisao: () => tex(512, 512, (x, w, h) => { x.fillStyle = '#0a0e1c'; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${40 + Math.random() * 40},${50 + Math.random() * 40},${90 + Math.random() * 60},.5)`; x.fillRect(Math.random() * w, Math.random() * h, 3 + Math.random() * 10, 2 + Math.random() * 6); }
-      x.strokeStyle = 'rgba(120,170,255,.55)'; x.lineWidth = 2; for (let i = 0; i < 14; i++) { x.beginPath(); let px = Math.random() * w, py = Math.random() * h; x.moveTo(px, py); for (let k = 0; k < 6; k++) { px += (Math.random() - 0.5) * 120; py += (Math.random() - 0.5) * 120; x.lineTo(px, py); } x.stroke(); } }, 10),
-    cespinhos: () => tex(512, 512, (x, w, h) => { x.fillStyle = '#5a4a44'; x.fillRect(0, 0, w, h); for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) { const v = 70 + Math.random() * 40; x.fillStyle = `rgb(${v + 20},${v},${v - 6})`; x.fillRect(c * 64 + (r % 2) * 32 + 2, r * 64 + 2, 60, 60); } x.fillStyle = 'rgba(120,20,20,.35)'; for (let i = 0; i < 40; i++) x.fillRect(Math.random() * w, Math.random() * h, 2, 14); }, 12),
-    cbiblio: () => tex(512, 512, (x, w, h) => { for (let i = 0; i < 16; i++) { const v = 60 + Math.random() * 30; x.fillStyle = `rgb(${v + 40},${v + 14},${v - 10})`; x.fillRect(0, i * 32, w, 31); x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect((i * 137) % w, i * 32, 3, 32); } x.fillStyle = 'rgba(10,10,30,.55)'; for (let i = 0; i < 6; i++) { x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 20 + Math.random() * 30, 10 + Math.random() * 16, 0, 0, TAU); x.fill(); } }, 10),
-    cestrada: () => tex(512, 512, (x, w, h) => { x.fillStyle = '#06041a'; x.fillRect(0, 0, w, h); for (let i = 0; i < 700; i++) { const a = Math.random(); x.fillStyle = `rgba(${200 + a * 55},${200 + a * 40},255,${0.2 + a * 0.7})`; x.fillRect(Math.random() * w, Math.random() * h, a > 0.95 ? 3 : 1.5, a > 0.95 ? 3 : 1.5); } }, 8),
-    csemnome: () => tex(512, 512, (x, w, h) => { x.fillStyle = '#e4e6ec'; x.fillRect(0, 0, w, h); for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(180,186,200,${Math.random() * 0.25})`; x.beginPath(); x.arc(Math.random() * w, Math.random() * h, 4 + Math.random() * 20, 0, TAU); x.fill(); } }, 8),
+    cprisao: () => pedraTex(7, 0x3a4664, .5, 0x080c1a, 0x6ab0ff, 9),
+    cespinhos: () => pedraTex(11, 0xa08a78, .45, 0x3a2420, null, 11),
+    cbiblio: () => tex(512, 512, (x, w, h) => { for (let i = 0; i < 16; i++) { const v = 60 + Math.random() * 30; x.fillStyle = `rgb(${v + 40},${v + 14},${v - 10})`; x.fillRect(0, i * 32, w, 31); x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect((i * 137) % w, i * 32, 3, 32); for (let k = 0; k < 9; k++) { x.fillStyle = `rgba(${Math.random() < .5 ? '30,14,4' : '190,130,70'},.13)`; x.fillRect(Math.random() * w, i * 32 + Math.random() * 30, 30 + Math.random() * 120, 1 + Math.random() * 2); } } x.fillStyle = 'rgba(10,10,30,.5)'; for (let i = 0; i < 3; i++) { x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 14 + Math.random() * 20, 8 + Math.random() * 12, 0, 0, TAU); x.fill(); } }, 12),
+    cestrada: () => { const t = pedraTex(6, 0x2e2660, .4, 0x0a0820, 0x8a78ff, 8), x = t.image.getContext('2d'); for (let i = 0; i < 420; i++) { const a = Math.random(); x.fillStyle = `rgba(${220 + a * 35},${215 + a * 30},255,${0.25 + a * 0.7})`; const s = a > .95 ? 3 : 1.4; x.fillRect(Math.random() * 512, Math.random() * 512, s, s); } return t; },
+    csemnome: () => pedraTex(6, 0xe2e6f0, .1, 0xa8b2c8, null, 9),
   };
 
   // ---------------- molde da área (entrada, saída pelo arco de luz, aparece só com você dentro)
@@ -105,7 +113,7 @@ const Capitulos = (() => {
     S.saida = { x: LIM.x + PORTAL.x - 18, z: LIM.z + PORTAL.z };
     S.mostra = dentro => {
       if (dentro && !g.parent) scene.add(g);
-      else if (!dentro && g.parent) { scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { for (const k of ['map', 'emissiveMap']) if (m[k] && m[k] !== brilhoTex) m[k].dispose(); m.dispose(); } }); }
+      else if (!dentro && g.parent) { scene.remove(g); g.traverse(o => { if (o.geometry) o.geometry.dispose(); for (const m of [].concat(o.material || [])) { if (m === Pintura3D.LITM) continue;   /* material de todos os monstros: não apagar */ for (const k of ['map', 'emissiveMap']) if (m[k] && m[k] !== brilhoTex) m[k].dispose(); m.dispose(); } }); }
       g.visible = dentro;
     };
     return S;
@@ -117,11 +125,6 @@ const Capitulos = (() => {
     for (let t = 0; t < 40; t++) { const a = Math.random() * TAU, r = longe + Math.random() * (raio - longe); const x = Math.sin(a) * r, z = Math.cos(a) * r; if (Math.hypot(x, z - (R - 12)) > 14) return [x, z]; }
     return [0, -20];
   }
-  function instancias(geo, mat, lista, sombra = true) {   /* lista: [x, y, z, ry, sx, sy, sz] */
-    const im = new THREE.InstancedMesh(geo, mat, lista.length), o = new THREE.Object3D();
-    lista.forEach(([x, y, z, ry = 0, sx = 1, sy = 1, sz = 1, rx = 0, rz = 0], i) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz); o.updateMatrix(); im.setMatrixAt(i, o.matrix); });
-    im.castShadow = sombra; im.receiveShadow = true; return im;
-  }
   function montar(S) {
     const { C, g } = S; S.feito = true;
     const chao = new THREE.Mesh(new THREE.CircleGeometry(R + 1, 64).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: CHAO[C.k](), color: 0xffffff })); chao.receiveShadow = true; g.add(chao);
@@ -130,7 +133,7 @@ const Capitulos = (() => {
     const sol = new LuzP(C.luz[0], 0.8, 140, 1.2); sol.position.set(0, 30, 0); g.add(sol);
     /* beira: anel de luz no chão e, por fora, o vazio de cada capítulo */
     const anel = new THREE.Mesh(new THREE.RingGeometry(R - 0.6, R + 0.2, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: C.cor, transparent: true, opacity: 0.55, toneMapped: false, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); anel.position.y = 0.03; g.add(anel);
-    CENA[C.k](S);
+    CenasCapitulos[C.k](S, { ob, R, livre: lugarLivre, tex, brilhoTex });   /* o cenário fica em capitulos_cena.js */
     /* arco de saída, perto de onde se chega */
     const pedra = typeof PM === 'function' ? PM('pedra_templo.jpg', [1, 1], new THREE.Color(0.75, 0.7, 0.8)) : new THREE.MeshLambertMaterial({ color: 0x8a8090 });
     const zl = R - 3;
@@ -139,84 +142,6 @@ const Capitulos = (() => {
     S.luz = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 3.4), new THREE.MeshBasicMaterial({ color: C.cor, transparent: true, opacity: 0.6, toneMapped: false, side: THREE.DoubleSide })); S.luz.position.set(0, 1.7, zl - 0.1); g.add(S.luz);
     S.saidaIn = { x: S.M.x, z: S.M.z + zl + 0.5 };
   }
-  const CENA = {
-    cprisao(S) {   /* correntes que descem do nada, gaiolas e pedras soltas flutuando no vazio */
-      const { g } = S, ferro = new THREE.MeshPhongMaterial({ color: 0x5a6a8a, specular: 0x9ab0ff, shininess: 50 }), elos = [];
-      for (let k = 0; k < 18; k++) { const [x, z] = lugarLivre(R - 6); ob(S, x, z, 0.7); for (let j = 0; j < 34; j++) elos.push([x, 0.3 + j * 0.62, z, j % 2 ? Math.PI / 2 : 0]); }
-      g.add(instancias(new THREE.TorusGeometry(0.32, 0.08, 6, 14), ferro, elos));
-      const gaiola = new THREE.MeshPhongMaterial({ color: 0x3a4460, specular: 0x6a80c0 }), barras = [];
-      for (let k = 0; k < 7; k++) { const [x, z] = lugarLivre(R - 8, 14), y = 6 + Math.random() * 6; for (let b = 0; b < 10; b++) { const a = b / 10 * TAU; barras.push([x + Math.sin(a) * 1.1, y, z + Math.cos(a) * 1.1]); } elos.length = 0; }
-      g.add(instancias(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 5), gaiola, barras));
-      const ilhas = []; for (let k = 0; k < 40; k++) { const a = Math.random() * TAU, r = R + 8 + Math.random() * 50; ilhas.push([Math.sin(a) * r, -6 + Math.random() * 30, Math.cos(a) * r, Math.random() * 3, 2 + Math.random() * 5, 1 + Math.random() * 2, 2 + Math.random() * 5]); }
-      g.add(instancias(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshLambertMaterial({ color: 0x1a2038 }), ilhas, false));
-      S.anima = t => { };
-    },
-    cespinhos(S) {   /* templos de pedra, espinhos negros em feixes de três e as estátuas que piscam */
-      const { g } = S, pedra = typeof PM === 'function' ? PM('pedra.jpg', [2, 2], new THREE.Color(0.8, 0.72, 0.68)) : new THREE.MeshLambertMaterial({ color: 0x8a7a70 }), telha = new THREE.MeshLambertMaterial({ color: 0x5a1a1a });
-      const casas = [], tetos = [];
-      for (let k = 0; k < 16; k++) { const a = k / 16 * TAU + 0.1, r = R - 7, w = 5 + Math.random() * 3, h = 5 + Math.random() * 5, x = Math.sin(a) * r, z = Math.cos(a) * r; if (Math.hypot(x, z - (R - 8)) < 14) continue; casas.push([x, h / 2, z, a, w, h, w]); tetos.push([x, h + 2, z, a + Math.PI / 4, w * 0.78, 4, w * 0.78]); ob(S, x, z, w * 0.62); }
-      g.add(instancias(new THREE.BoxGeometry(1, 1, 1), pedra, casas)); g.add(instancias(new THREE.ConeGeometry(1, 1, 4), telha, tetos));
-      const espinho = new THREE.MeshPhongMaterial({ color: 0x1a0a0e, specular: 0x8a2a3a, shininess: 60 }), esp = [];
-      for (let k = 0; k < 22; k++) { const [x, z] = lugarLivre(R - 12, 10); ob(S, x, z, 1.1); for (const s of [-1, 0, 1]) esp.push([x + s * 0.5, 1.6 + (s ? 0 : 0.6), z, 0, 0.35, 3.2 + (s ? 0 : 1.2), 0.35, 0, -s * 0.35]); }
-      g.add(instancias(new THREE.ConeGeometry(1, 1, 6), espinho, esp));
-      /* altar no meio com o livro que se abre sozinho */
-      const alt = new THREE.Mesh(new THREE.BoxGeometry(3, 1.1, 2), pedra); alt.position.y = 0.55; g.add(alt); ob(S, 0, 0, 1.9);
-      const livro = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.12, 1), new THREE.MeshLambertMaterial({ color: 0xf0e8d0, emissive: 0x3a2a10 })); livro.position.y = 1.2; g.add(livro);
-      const luz = new THREE.Mesh(new THREE.PlaneGeometry(3, 3), new THREE.MeshBasicMaterial({ map: brilhoTex, color: 0xffd080, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); luz.position.y = 2.2; g.add(luz); S.olha = luz;
-      const pl = new LuzP(0xff9a50, 1.2, 30, 1.5); pl.position.set(0, 4, 0); g.add(pl);
-      S.anima = t => { if (S.olha) S.olha.quaternion.copy(camera.quaternion); };
-    },
-    cbiblio(S) {   /* corredores de estantes em anéis, livros voando em roda e velas */
-      const { g } = S, madeira = new THREE.MeshLambertMaterial({ color: 0x5a3a22 });
-      const lombos = tex(256, 256, (x, w, h) => { x.fillStyle = '#2a1a10'; x.fillRect(0, 0, w, h); for (let r = 0; r < 4; r++) { let cx = 4; while (cx < w - 4) { const bw = 8 + Math.random() * 14, cs = ['#7a2a1a', '#2a4a6a', '#3a5a2a', '#6a5a2a', '#4a2a5a', '#8a6a3a']; x.fillStyle = cs[Math.floor(Math.random() * cs.length)]; x.fillRect(cx, r * 64 + 8, bw - 2, 52 - Math.random() * 10); x.fillStyle = 'rgba(255,220,140,.35)'; x.fillRect(cx + 1, r * 64 + 16, bw - 4, 2); cx += bw; } x.fillStyle = '#3a2414'; x.fillRect(0, r * 64 + 60, w, 6); } });
-      const est = new THREE.MeshLambertMaterial({ map: lombos }), estantes = [];
-      for (const [rr, n, gap] of [[20, 14, 2], [34, 22, 3], [48, 30, 4]]) for (let k = 0; k < n; k++) { if (k % (n / gap | 0) === 0) continue; const a = k / n * TAU, x = Math.sin(a) * rr, z = Math.cos(a) * rr, comp = rr * TAU / n * 0.86; if (Math.hypot(x, z - (R - 8)) < 10) continue; estantes.push([x, 2.6, z, a + Math.PI / 2, comp, 5.2, 1]); for (let s = -1; s <= 1; s++) ob(S, x + Math.cos(a) * s * comp / 3, z - Math.sin(a) * s * comp / 3, 0.9); }
-      g.add(instancias(new THREE.BoxGeometry(1, 1, 1), [madeira, madeira, madeira, madeira, est, est], estantes));
-      const voando = new THREE.Group(); g.add(voando); const capa = new THREE.MeshLambertMaterial({ color: 0x7a2a1a }), lv = [];
-      for (let k = 0; k < 60; k++) { const a = Math.random() * TAU, r = 6 + Math.random() * (R - 10); lv.push([Math.sin(a) * r, 5 + Math.random() * 9, Math.cos(a) * r, Math.random() * TAU, 1, 1, 1, Math.random(), Math.random()]); }
-      voando.add(instancias(new THREE.BoxGeometry(0.7, 0.12, 0.5), capa, lv, false));
-      const vela = new THREE.MeshBasicMaterial({ map: brilhoTex, color: 0xffb060, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }), vs = [];
-      for (let k = 0; k < 40; k++) { const a = Math.random() * TAU, r = 8 + Math.random() * (R - 12); vs.push(new THREE.Vector3(Math.sin(a) * r, 5.6, Math.cos(a) * r)); }
-      const pts = new THREE.Points(new THREE.BufferGeometry().setFromPoints(vs), new THREE.PointsMaterial({ size: 1.2, map: brilhoTex, color: 0xffb060, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); g.add(pts);
-      for (const [x, z] of [[0, 0], [-26, -20], [26, -20]]) { const pl = new LuzP(0xffb060, 0.9, 34, 1.6); pl.position.set(x, 6, z); g.add(pl); }
-      S.anima = t => { voando.rotation.y = t * 0.05; voando.position.y = Math.sin(t * 0.6) * 0.4; };
-    },
-    cestrada(S) {   /* estrada de estrelas atravessando, torres soltas no céu e a estátua do rei na praça */
-      const { g } = S, est = tex(64, 512, (x, w, h) => { const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(160,140,255,0)'); gr.addColorStop(0.5, 'rgba(220,210,255,.85)'); gr.addColorStop(1, 'rgba(160,140,255,0)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); for (let i = 0; i < 160; i++) { x.fillStyle = '#fff'; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
-      est.wrapT = THREE.RepeatWrapping; est.repeat.set(1, 6); S.estrada = est;
-      for (const ry of [0, Math.PI / 2]) { const e = new THREE.Mesh(new THREE.PlaneGeometry(7, R * 2).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: est, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -1 })); e.rotation.y = ry; e.position.y = 0.05 + ry * 0.01; g.add(e); }
-      const torre = new THREE.MeshLambertMaterial({ color: 0x3a3460, emissive: 0x0a0820 }), ts = [];
-      for (let k = 0; k < 26; k++) { const a = Math.random() * TAU, r = R + 10 + Math.random() * 40, h = 10 + Math.random() * 22; ts.push([Math.sin(a) * r, 4 + Math.random() * 20, Math.cos(a) * r, a, 4 + Math.random() * 4, h, 4 + Math.random() * 4]); }
-      g.add(instancias(new THREE.BoxGeometry(1, 1, 1), torre, ts, false));
-      const janela = new THREE.PointsMaterial({ size: 0.6, color: 0xffe0a0, transparent: true, opacity: 0.9 }), jv = [];
-      for (const [x, y, z, , w, h, d] of ts) for (let i = 0; i < 8; i++) jv.push(new THREE.Vector3(x + (Math.random() - 0.5) * w, y + (Math.random() - 0.5) * h, z + (Math.random() - 0.5) * d));
-      g.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(jv), janela));
-      const sv = []; for (let i = 0; i < 700; i++) { const a = Math.random() * TAU, b = Math.random() * 1.3, r = R + 80; sv.push(new THREE.Vector3(Math.sin(a) * Math.cos(b) * r, Math.sin(b) * r, Math.cos(a) * Math.cos(b) * r)); }
-      g.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(sv), new THREE.PointsMaterial({ size: 1.6, map: brilhoTex, color: 0xffffff, transparent: true, depthWrite: false, fog: false })));
-      /* estátua do Rei do Último Mundo (o livro: "era ele, o Kravenox do trono") */
-      const pedra = new THREE.MeshLambertMaterial({ color: 0x8a8aa0 }), est2 = new THREE.Group(); est2.position.set(0, 0, -14); g.add(est2); ob(S, 0, -14, 2.4);
-      const pe = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.6, 1.4, 16), pedra); pe.position.y = 0.7; est2.add(pe);
-      const corpo = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.2, 3.6, 10), pedra); corpo.position.y = 3.2; est2.add(corpo);
-      const cab = new THREE.Mesh(new THREE.SphereGeometry(0.7, 12, 10), pedra); cab.position.y = 5.5; est2.add(cab);
-      for (let k = 0; k < 7; k++) { const e = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.1, 6), pedra); const a = -1.2 + k * 0.4; e.position.set(Math.sin(a) * 0.6, 6.1 + Math.cos(a) * 0.3, 0); e.rotation.z = -a * 0.8; est2.add(e); }
-      const pl = new LuzP(0xb0a0ff, 1.0, 40, 1.5); pl.position.set(0, 8, -10); g.add(pl);
-      S.anima = t => { if (S.estrada) S.estrada.offset.y = -t * 0.15; };
-    },
-    csemnome(S) {   /* campo branco cheio de portas soltas (sem parede nenhuma) e folhas em branco no ar */
-      const { g } = S, bat = new THREE.MeshLambertMaterial({ color: 0x6a5a48 }), folha = new THREE.MeshLambertMaterial({ color: 0xb89a70 }), b1 = [], b2 = [], fs = [];
-      for (let k = 0; k < 30; k++) { const [x, z] = lugarLivre(R - 6, 10), a = Math.random() * TAU, c = Math.cos(a), s = Math.sin(a); ob(S, x, z, 1.1);
-        for (const d of [-0.75, 0.75]) b1.push([x + c * d, 1.4, z - s * d, a, 0.2, 2.8, 0.26]); b1.push([x, 2.9, z, a, 1.7, 0.2, 0.26]);
-        const ab = Math.random() * 1.4; b2.push([x - c * 0.65 + Math.cos(a + ab) * 0.65, 1.35, z + s * 0.65 - Math.sin(a + ab) * 0.65, a + ab, 1.28, 2.7, 0.1]); }
-      g.add(instancias(new THREE.BoxGeometry(1, 1, 1), bat, b1)); g.add(instancias(new THREE.BoxGeometry(1, 1, 1), folha, b2));
-      const luzPorta = []; for (const [x, , z] of b2) luzPorta.push(new THREE.Vector3(x, 1.4, z));
-      g.add(new THREE.Points(new THREE.BufferGeometry().setFromPoints(luzPorta), new THREE.PointsMaterial({ size: 3, map: brilhoTex, color: 0xa0e8ff, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending })));
-      const papel = new THREE.Group(); g.add(papel);
-      for (let k = 0; k < 50; k++) { const a = Math.random() * TAU, r = 4 + Math.random() * (R - 8); fs.push([Math.sin(a) * r, 3 + Math.random() * 10, Math.cos(a) * r, Math.random() * TAU, 1, 1, 1, Math.random(), Math.random()]); }
-      papel.add(instancias(new THREE.PlaneGeometry(0.5, 0.7), new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.DoubleSide }), fs, false));
-      S.anima = t => { papel.rotation.y = -t * 0.03; papel.position.y = Math.sin(t * 0.5) * 0.5; };
-    },
-  };
-
   // ---------------- monstros: aparecem quando você entra, renascem enquanto você está lá
   const QUANTOS = 34, RENASCE = 10, CHEFE_VOLTA = 480;
   const meus = S => mobs.filter(m => !m.dead && m.capS === S);
@@ -247,9 +172,10 @@ const Capitulos = (() => {
     let estava = false;
     function update(dt) {
       const dentro = S.dentro(); S.mostra(dentro);
-      if (!dentro) { if (estava) { estava = false; limpar(S); } return; }
+      if (!dentro) { if (estava) { estava = false; limpar(S); scene.fog.near = S.nv[0]; scene.fog.far = S.nv[1]; } return; }
       if (!S.feito) montar(S);
-      if (!estava) { estava = true; povoar(S); }
+      if (!estava) { estava = true; S.nv = [scene.fog.near, scene.fog.far]; povoar(S); }
+      scene.fog.color.setHex(C.nevoa); scene.fog.near = 34; scene.fog.far = TOUCH ? 150 : 190;   /* cada capítulo tem a névoa dele (a da Central, vermelha, tingia o fundo) */
       if (S.anima) S.anima(time);
       /* quem morreu volta depois de um tempo, num lugar longe de você */
       for (let i = S.fila.length - 1; i >= 0; i--) if (S.fila[i].t <= time) { const p = pontoMob(S); if (p) { poe(S, S.fila[i].tipo, p[0], p[1]); S.fila.splice(i, 1); } }

@@ -117,7 +117,7 @@ const Pintura3D = (() => {
       pecas.push({ g, mat: q.mat, b: q.b || 0, w: q.w, cen, mei, inv, vira: q.m.determinant() < 0, esf: g.boundingSphere.clone(), ini: n, n: c, fino: Math.min(mei.x, mei.y, mei.z) < 1e-4 }); n += c; ni += g.index ? g.index.count : c;
     }
     const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), cor8 = new Uint8Array(n * 4), em8 = new Uint8Array(n * 4), ind = n > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), si = op.ossos ? new Uint8Array(n * 4) : null, sw = op.ossos ? new Uint8Array(n * 4) : null;
-    const y0 = bx.min.y, alt = Math.max(.01, bx.max.y - y0), esc = Math.max(8, Math.min(255, Math.round((op.det || 2.3) / alt / 3 * 255))), verde = new THREE.Color(0x5a7a2e).convertSRGBToLinear(), r8 = x => Math.max(0, Math.min(255, Math.round(Math.sqrt(Math.max(0, x)) * 255)));
+    const y0 = bx.min.y, alt = Math.max(.01, bx.max.y - y0), esc = Math.max(8, Math.min(255, Math.round((op.tile || (op.det || 2.3) / alt) / 3 * 255)))   /* tile: desenhos de detalhe por metro (cenário) */, verde = new THREE.Color(0x5a7a2e).convertSRGBToLinear(), r8 = x => Math.max(0, Math.min(255, Math.round(Math.sqrt(Math.max(0, x)) * 255)));
     let oi = 0;
     pecas.forEach((q, k) => {
       const P = q.g.attributes.position, N = q.g.attributes.normal; pos.set(P.array.length === q.n * 3 ? P.array : P.array.slice(0, q.n * 3), q.ini * 3);
@@ -128,7 +128,7 @@ const Pintura3D = (() => {
       for (let i = 0; i < q.n; i++) { const j = q.ini + i, y = pos[j * 3 + 1], nx = N.getX(i), ny = N.getY(i), nz = N.getZ(i);
         nor[j * 4] = Math.round(nx * 127); nor[j * 4 + 1] = Math.round(ny * 127); nor[j * 4 + 2] = Math.round(nz * 127);
         /* em cima mais claro, embaixo e para baixo mais escuro: volume de pintura */
-        const kk = glow ? 1 : jit * (.66 + .38 * liso(0, .6, (y - y0) / alt)) * (.80 + .22 * (ny * .5 + .5));
+        const kk = glow ? 1 : op.chapado ? jit * (.74 + .28 * (ny * .5 + .5)) : jit * (.66 + .38 * liso(0, .6, (y - y0) / alt)) * (.80 + .22 * (ny * .5 + .5));
         let r = cor.r, gg = cor.g, bb = cor.b;
         if (mus && ny > .1) { const x = pos[j * 3], z = pos[j * 3 + 2], s = Math.sin(x * 19.1 + z * 13.3) * Math.sin(y * 17.7 + x * 11.1), a = liso(-.1, .5, s) * mus * Math.min(1, ny * 1.6); r += (verde.r - r) * a; gg += (verde.g - gg) * a; bb += (verde.b - bb) * a; }
         cor8[j * 4] = r8(r * kk); cor8[j * 4 + 1] = r8(gg * kk); cor8[j * 4 + 2] = r8(bb * kk); cor8[j * 4 + 3] = tx * 32; em8[j * 4] = r8(e.r * kk / 2); em8[j * 4 + 1] = r8(e.g * kk / 2); em8[j * 4 + 2] = r8(e.b * kk / 2); em8[j * 4 + 3] = esc;
@@ -138,6 +138,7 @@ const Pintura3D = (() => {
     const geo = new THREE.BufferGeometry(); geo.setIndex(new THREE.BufferAttribute(ind, 1)); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); geo.setAttribute('aCor', new THREE.BufferAttribute(cor8, 4, true)); geo.setAttribute('aEm', new THREE.BufferAttribute(em8, 4, true));
     if (si) { geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); }
     geo.computeBoundingBox(); geo.computeBoundingSphere(); if (si) geo.boundingSphere.radius *= 1.3;   /* folga para braços e armas em movimento */
+    if (op.semSombra) return geo;
     fila.push({ geo, pecas, r: alt * .05 }); if (!ligado) { ligado = true; setTimeout(proxima, 400); }
     return geo;
   }
