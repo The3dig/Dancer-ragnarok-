@@ -117,3 +117,11 @@ Hoje a viagem rápida usa brasões desenhados no código (quests.js, `brasaoCida
 > Folha 3×3 de brasões de cidade para um RPG de fantasia sombria, pintados à mão, mesmo estilo, escudo dourado com borda escura, fundo transparente, sem texto. 1 Vila de Solmira: sol sobre campo verde. 2 Oásis de Kharum: palmeira e duna dourada. 3 Cidadela do Cisma: torre de pedra roxa partida ao meio. 4 Acampamento de Valdora: tenda de couro e bandeira vermelha. 5 Clareira de Lira: árvore antiga com uma lira. 6 Praia de Cômodo: ondas azuis e concha. 7 Vigília do Vale: tocha acesa sobre vale escuro. 8 Refúgio Suspenso: ilha flutuando com correntes. 9 Margem das Memórias: lua sobre rio azul-escuro.
 
 Recortes: `3d/arte/cidades/<id>.webp` (solmira, kharum, cidadela, acampamento, clareira, praia, vigilia, refugio, margem) e pôr os ids em `BRASAO_PINT`.
+
+## Como pedir agora (22/12): pela pasta do Drive
+
+- Pasta `kravenox/arte-pedidos` no Drive do Rone (id 1Ko2HOTrX4fES5BlfDD0pTrVIpjES_Vuf).
+- O Claude escreve o pedido no documento `PEDIDO ATUAL` (id 1Z29jpE50D9x_uQFE-Mmls0eMiNdK6M6oQuUs0xFzCaM).
+- O Rone diz ao Gemini: "Abra o documento PEDIDO ATUAL na minha pasta kravenox/arte-pedidos do Drive e faça o pedido". O app do Gemini lê o Drive, mas não grava imagem lá.
+- O Rone salva a imagem pronta em `arte-pedidos/prontas` (id 146opkz0zR5wRAeRzyl4HvSxrCiREse2n). O Claude busca sozinho pelo conector do Drive, guarda o original em `originais/` e recorta.
+- A API do Gemini também está ligada (chave no ambiente, `scripts/gemini.py`), mas imagem pela API só funciona com o faturamento ligado (no plano grátis o limite é 0).
