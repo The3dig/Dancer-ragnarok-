@@ -328,7 +328,9 @@ const Modelos3D = (() => {
   const FLOAT = new Set(['memoriaAfogada', 'lumeErrante', 'zunzum', 'esfera', 'ecoCinza', 'memoria', 'medusa', 'sussurro', 'damaSemOlhos', 'ecoCidade', 'sombraFonte']);
   const baseOf = t => (MOBDEF[t] && MOBDEF[t].base) || t;
   let on = true; try { on = localStorage.getItem('monstros3d') !== '0'; } catch (e) { }
-  const has = t => on && !!R[baseOf(t)];
+  const has = t => on && !!(R[t] || R[baseOf(t)]);
+  /* tamanho: o do próprio bicho, o que veio no registro, o da base ou o de um parecido */
+  const ALT = {}, altura = (type, t, tam, pad) => { const D = MOBDEF[type] || {}; return (SPR_MOBS[type] || SPR_MOBS[t] || {}).h || ALT[t] || (SPR_MOBS[D.base] || SPR_MOBS[tam] || {}).h || pad; };
 
   // ---------------- o acabamento (material pintado, sombra nas dobras, junção das peças) fica em pintura3d.js (22/12)
   const { LITM, juntar, assar, esqueleto, pisca, afila, domo, aro, faixa, torno, placa, molda, pano, rocha, liso } = Pintura3D;
@@ -392,7 +394,7 @@ const Modelos3D = (() => {
       galho(0, .16, .42, 0, c1); galho(-.16, .14, .36, -.05, c2); galho(.16, .14, .36, .05, c2); galho(-.3, .06, .3, -.1, c1); galho(.3, .06, .3, .1, c1); galho(-.1, -.06, .34, -.02, c1); galho(.12, -.08, .32, .03, c2); galho(-.4, -.06, .2, -.12, c2); galho(.4, -.06, .2, .12, c2); }
   }
   function crabMob(type, t, r) {
-    const o = CRAB[t], d = SPR_MOBS[type] || SPR_MOBS[t] || { h: 1.1 }, K = assar('crab_' + t, OSSOS_CRAB, p => montaCrab(p, o));
+    const o = CRAB[t], d = { h: altura(type, t, null, 1.1) }, K = assar('crab_' + t, OSSOS_CRAB, p => montaCrab(p, o));
     const { sk, O } = esqueleto(K, !TOUCH || !!(MOBDEF[type] && MOBDEF[type].boss)), bb = K.geo.boundingBox, H = (d.h || 1.1) * (o.rei ? 1.12 : 1), k = H / (bb.max.y - Math.min(0, bb.min.y));
     const root = new THREE.Group(); root.add(sk); root.scale.setScalar(k); root.position.y = -Math.min(0, bb.min.y) * k; r.g.add(root);
     r.g.addEventListener('removed', () => sk.skeleton.dispose());
@@ -574,7 +576,7 @@ const Modelos3D = (() => {
   const TIPO_GOLPE = { espada: 'corte', montante: 'corte', machado: 'corte', espadaGelo: 'corte', lanca: 'estocada', alabarda: 'estocada', tridente: 'estocada', cajado: 'magia', punho: 'soco' };
   const suave = x => x * x * (3 - 2 * x);
   function cavMob(type, t, r) {
-    const o = CAV[t], L = o.larg || 1, K = assar('cav_' + t, o.ossos || ossosCav(L), p => (o.monta || montaCav)(p, o)), d = SPR_MOBS[type] || SPR_MOBS[t] || SPR_MOBS[o.tam] || { h: 3 }, H = d.h || 3, k = H / (o.altura || ALTURA_CAV);
+    const o = CAV[t], L = o.larg || 1, K = assar('cav_' + t, o.ossos || ossosCav(L), p => (o.monta || montaCav)(p, o)), H = altura(type, t, o.tam, 3), k = H / (o.altura || ALTURA_CAV);
     const { sk, O } = esqueleto(K, !TOUCH || !!(MOBDEF[type] && (MOBDEF[type].boss || MOBDEF[type].mini || MOBDEF[type].alfa)));
     const body = new THREE.Group(); body.add(sk); body.scale.setScalar(k); r.g.add(body);
     const { quadril, peito, cabeca, ombroD, cotoveloD, ombroE, cotoveloE, coxaD, joelhoD, coxaE, joelhoE, capa } = O;
@@ -699,7 +701,7 @@ const Modelos3D = (() => {
     return L;
   }
   function gomosMob(type, t, r) {
-    const o = GOMOS[t], d = SPR_MOBS[type] || SPR_MOBS[t] || { h: 1.2 }, S = (d.h || 1.2) / 1.2 * (o.cobra ? 1 : 1.04), K = assar('gomo_' + t, ossosGomos(o), p => montaGomos(p, o), { det: 2.3 * (o.cobra ? 1 : .8) });
+    const o = GOMOS[t], S = altura(type, t, o.tam, 1.2) / 1.2 * (o.cobra ? 1 : 1.04), K = assar('gomo_' + t, ossosGomos(o), p => montaGomos(p, o), { det: 2.3 * (o.cobra ? 1 : .8) });
     const { sk, O } = esqueleto(K, !TOUCH || !!(MOBDEF[type] && (MOBDEF[type].boss || MOBDEF[type].alfa))), root = new THREE.Group(); root.add(sk); root.scale.setScalar(S); r.g.add(root); sk.frustumCulled = false;
     const n = o.n, esp = o.comp / n, G0 = o.gros, ph = Math.random() * 10; let fase = Math.random() * 10, ultimo = null;
     const cabo = Array.from({ length: n }, (_, i) => O['g' + i]), pata = o.patas ? cabo.map((_, i) => [O['p' + i + 'D'], O['p' + i + 'E']]) : null, xs = new Float32Array(n), ys = new Float32Array(n), zs = new Float32Array(n);
@@ -739,12 +741,15 @@ const Modelos3D = (() => {
     return r;
   }
   // ---------------- um monstro no mundo
-  function mob(type, r) {
-    if (PROPRIO[baseOf(type)]) return PROPRIO[baseOf(type)](type, r);
-    if (CRAB[baseOf(type)]) return crabMob(type, baseOf(type), r);
-    if (CAV[baseOf(type)]) return cavMob(type, baseOf(type), r);
-    if (GOMOS[baseOf(type)]) return gomosMob(type, baseOf(type), r);
-    const t = baseOf(type), K = bake(t), d = SPR_MOBS[type] || SPR_MOBS[t] || { h: 1.5 };
+  /* quem desenha: o modelo com o nome do próprio bicho (Fendas, Capítulos) ganha do modelo da base */
+  const visual = t => PROPRIO[t] || CAV[t] || GOMOS[t] || CRAB[t] ? t : baseOf(t);
+  function mob(type, r, quem) {
+    const t = quem || visual(type);
+    if (PROPRIO[t]) return PROPRIO[t](type, r);
+    if (CRAB[t]) return crabMob(type, t, r);
+    if (CAV[t]) return cavMob(type, t, r);
+    if (GOMOS[t]) return gomosMob(type, t, r);
+    const K = bake(t), d = { h: altura(type, t, null, 1.5) };
     const H = (d.h || 1.5) * (SIDE.has(t) ? 0.85 : 1), k = SIDE.has(t) ? (d.h || 1.5) * 1.45 / K.len : H / K.h;
     const body = new THREE.Group(); body.scale.setScalar(k); body.position.y = -K.minY * k; r.g.add(body);
     const cast = !TOUCH || (MOBDEF[type] && (MOBDEF[type].boss || MOBDEF[type].alfa));
@@ -767,6 +772,6 @@ const Modelos3D = (() => {
   /* outros arquivos (chefes3d.js, capitulos.js) penduram modelos aqui: registra('tipo', { cav: {...} }) para cavaleiro
      com cores próprias, { r: () => modelo solto } ou { faz: (tipo, r) => r } para um modelo com ossos só dele */
   const PROPRIO = {};
-  function registra(t, q) { if (q.cav) CAV[t] = q.cav; if (q.gomos) GOMOS[t] = q.gomos; if (q.crab) CRAB[t] = q.crab; if (q.faz) PROPRIO[t] = q.faz; R[t] = q.r || R[t] || (() => makeGhost({ c1: 0x444444, eye: 0xffffff })); if (q.float) FLOAT.add(t); }
-  return { has, mob, registra, CAV, GOMOS, R, make: { larva: makeLarva, fantasma: makeGhost, raiz: makeRoot, boca: makeBoca, cinzas: makeCinzas, prisao: makePrisao, lampiao: makeLampiao, afogada: makeAfogada, lume: makeLume, nevoa: makeNevoa, dama: makeDama, alto: makeAlto, esqueleto: makeEsqueleto, sussurro: makeSussurro }, montaCav, montaArma, montaRosto, ossosCav, mistura };
+  function registra(t, q) { if (q.cav) CAV[t] = q.cav; if (q.gomos) GOMOS[t] = q.gomos; if (q.crab) CRAB[t] = q.crab; if (q.faz) PROPRIO[t] = q.faz; if (q.h) ALT[t] = q.h; R[t] = q.r || R[t] || (() => makeGhost({ c1: 0x444444, eye: 0xffffff })); if (q.float) FLOAT.add(t); }
+  return { has, mob, registra, altura, CAV, GOMOS, R, make: { larva: makeLarva, fantasma: makeGhost, raiz: makeRoot, boca: makeBoca, cinzas: makeCinzas, prisao: makePrisao, lampiao: makeLampiao, afogada: makeAfogada, lume: makeLume, nevoa: makeNevoa, dama: makeDama, alto: makeAlto, esqueleto: makeEsqueleto, sussurro: makeSussurro }, montaCav, montaArma, montaRosto, ossosCav, mistura };
 })();

@@ -15,8 +15,8 @@ const Monstros3D = (() => {
   // ---------------- molde dos bonecos livres: { ossos, monta(p), anima(O, q), flutua, alt }
   //  q = { t (tempo com fase própria), mv (andando), sw (golpe 1→0), bote (0→1→0), dt, passo (fase do andar) }
   function vivo(t, def) {
-    registra(t, { float: def.flutua, faz: (type, r) => {
-      const K = assar('v_' + t, def.ossos, p => def.monta(p, def), def.op), bb = K.geo.boundingBox, d = SPR_MOBS[type] || SPR_MOBS[t] || SPR_MOBS[def.tam] || { h: 2 }, H = d.h || 2, k = H / (def.alt || (bb.max.y - Math.min(0, bb.min.y)));
+    registra(t, { float: def.flutua, h: def.h, faz: (type, r) => {
+      const K = assar('v_' + t, def.ossos, p => def.monta(p, def), def.op), bb = K.geo.boundingBox, H = Modelos3D.altura(type, t, def.tam, 2), k = H / (def.alt || (bb.max.y - Math.min(0, bb.min.y)));
       const { sk, O } = esqueleto(K, !TOUCH || !!(MOBDEF[type] && (MOBDEF[type].boss || MOBDEF[type].mini || MOBDEF[type].alfa))), body = new THREE.Group(); body.add(sk); body.scale.setScalar(k); r.g.add(body);
       r.g.addEventListener('removed', () => sk.skeleton.dispose());
       const base = {}; for (const [n] of def.ossos) base[n] = O[n].position.clone();
@@ -221,7 +221,7 @@ const Monstros3D = (() => {
     const ou = M(0xd8b468, { tx: 'gelo', emissive: 0xc88a30, emissiveIntensity: .25 }), oc = M(0xf4e2b0, { tx: 'gelo', emissive: 0xe0b860, emissiveIntensity: .35 }), al = M(0xfff4d8, { tx: 'liquido', emissive: 0xffe0a0, emissiveIntensity: .75 }), rd = sorteio(19);
     /* a pessoa de luz, encolhida, com a mão no vidro */
     p('alma', GEO.sph, al, 0, 1.2, .05, .075, .09, .08); p('alma', afila([[0, 1.12, .02], [0, .98, -.02], [0, .82, .02]], .055, .06, 6, 8), al); for (const s of [-1, 1]) { p('alma', afila([[s * .055, 1.08, .02], [s * .13, .98, .08], [s * .09, 1.06, .17]], .026, .018, 6, 6), al); p('alma', afila([[s * .045, .82, .02], [s * .08, .74, .14], [s * .05, .6, .04]], .04, .022, 6, 6), al); p('alma', GEO.sph, B(0x6a3a10), s * .026, 1.21, .125, .011, .016, .008); }
-    const lado = (b, s) => { for (let k = 0; k < 7; k++) { const a = PI / 2 * s + (k - 3) * .42 * s, r = .22 + rd() * .05, h = .75 + rd() * .55 - Math.abs(k - 3) * .08; p(b, new THREE.CylinderGeometry(.06, 1, 1, 6), k % 2 ? ou : oc, Math.sin(a) * r, .95 + h * .22, Math.cos(a) * r * .9, .1, h, .075, -Math.cos(a) * .12, a, Math.sin(a) * .12); p(b, new THREE.CylinderGeometry(1, .04, 1, 6), k % 2 ? oc : ou, Math.sin(a) * r * .8, .5 - rd() * .06, Math.cos(a) * r * .75, .1, .55 + rd() * .2, .08, Math.cos(a) * .22, a, -Math.sin(a) * .22); } }; lado('cD', -1); lado('cE', 1);
+    const lado = (b, s) => { for (let k = 0; k < 7; k++) { const a = (PI / 2 + .42 + (k - 3) * .36) * s, r = .22 + rd() * .05, h = .75 + rd() * .55 - Math.abs(k - 3) * .08; p(b, new THREE.CylinderGeometry(.06, 1, 1, 6), k % 2 ? ou : oc, Math.sin(a) * r, .95 + h * .22, Math.cos(a) * r * .9, .1, h, .075, -Math.cos(a) * .12, a, Math.sin(a) * .12); p(b, new THREE.CylinderGeometry(1, .04, 1, 6), k % 2 ? oc : ou, Math.sin(a) * r * .8, .5 - rd() * .06, Math.cos(a) * r * .75, .1, .55 + rd() * .2, .08, Math.cos(a) * .22, a, -Math.sin(a) * .22); } }; lado('cD', -1); lado('cE', 1);
     for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; p('solto', new THREE.OctahedronGeometry(1), k % 2 ? oc : ou, Math.sin(a) * (.45 + rd() * .1), .55 + rd() * .8, Math.cos(a) * (.45 + rd() * .1), .03, .06 + rd() * .05, .03, rd(), 0, rd()); }
   }, anima(O, q) { const f = .05 + Math.max(0, Math.sin(q.t * 1.2)) * .06 + q.bote * .28; O.cD.rotation.z = f; O.cE.rotation.z = -f; O.solto.rotation.y = q.t * .9; O.alma.rotation.y = Math.sin(q.t * .9) * .35; O.alma.position.y = q.base.alma.y + Math.sin(q.t * 1.7) * .03; O.corpo.rotation.y = Math.sin(q.t * .5) * .3; } });
 

@@ -14,7 +14,7 @@ const Pintura3D = (() => {
   const GEO = { sph: new THREE.SphereGeometry(1, 14, 10), box: new THREE.BoxGeometry(1, 1, 1), cone: new THREE.ConeGeometry(1, 1, 8), cyl: new THREE.CylinderGeometry(1, 1, 1, 10), crystal: new THREE.OctahedronGeometry(.22) };
   /* tipo de superfície de cada peça (vai no 4º número do atributo aEm) */
   const TX = { nada: 0, metal: 1, pele: 2, pano: 3, pedra: 4, rachado: 5, liquido: 6, gelo: 7 };
-  const M = (c, o = {}) => { const { tx, musgo, ...r } = o; const m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .75, metalness: 0 }, r)); if (tx) m.userData.tx = TX[tx]; if (musgo) m.userData.musgo = musgo; return m; };
+  const M = (c, o = {}) => { const { tx, musgo, puro, ...r } = o; const m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .75, metalness: 0 }, r)); if (tx) m.userData.tx = TX[tx]; if (musgo) m.userData.musgo = musgo; if (puro) m.userData.puro = true; return m; };   /* puro: não clareia a cor (tinta e sombra são pretas mesmo) */
   const B = c => new THREE.MeshBasicMaterial({ color: c });
   const txDe = m => m.isMeshBasicMaterial ? 0 : m.userData.tx !== undefined ? m.userData.tx : m.metalness > .3 ? 1 : m.roughness >= .85 ? 3 : 2;
 
@@ -67,6 +67,7 @@ const Pintura3D = (() => {
 
   // a luz do MMO é mais escura que a do jogo de plataforma: clareia as cores escuras (menos que antes: a pintura precisa de contraste)
   function tom(m) {
+    if (m.userData.puro) return m.color.clone();
     const c = m.color.clone().convertLinearToSRGB(), hsl = {}; c.getHSL(hsl);
     c.setHSL(hsl.h, Math.min(1, hsl.s * (hsl.l > .75 ? .5 : 1)), Math.max(.27, Math.min(.86, hsl.l * 1.2 + .1))); c.convertSRGBToLinear(); return c;
   }
