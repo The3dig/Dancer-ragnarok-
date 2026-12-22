@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 22/12
 
+- **📖 Capítulos do Livro**: Cinco mapas novos de caça para o nível 200 ao 300, tirados do livro II: a Prisão entre Mundos, a Cidade dos Espinhos, a Biblioteca do Fim, a Estrada entre as Estrelas e o Mundo sem Nome. O portal fica na Central das Masmorras, com a Cronista Ilda. E a viagem rápida agora mostra o brasão de cada cidade.
 - **Cartas de cara nova**: Todas as cartas ganharam molduras pintadas: prata nas comuns, bronze nas de campo, ouro nas de chefe e a moldura roxa de runas nas Arcanas.
 
 ## 21/12

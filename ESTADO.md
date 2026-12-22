@@ -16,6 +16,8 @@
 - 22/12 (memória do celular): `photo()` baixa cada textura uma vez e as repetições dividem a imagem (pedra.jpg estava 39 vezes na placa de vídeo, madeira 25); grupo grande escondido há mais de 1 min libera as formas da placa de vídeo.
 - 22/12 (revisão de telas): com painel aberto, tutorial e avisos grandes somem da frente; em tela cheia (Ficha, Bestiário) o analógico, AUTO, botões e barra não ficam por cima; nomes dos chefes no MVP não cortam mais. Névoa e cálculo de posição pulam as salas escondidas. `base.js` tenta abrir a página 3 vezes.
 - 22/12: cartas com molduras pintadas (Gemini): prata, bronze, ouro, arcana (`arte/ui/carta_*.webp`); o desenho do monstro fica na janela. Próximo: pintar os monstros das cartas.
+- 22/12: **Capítulos do Livro** (`3d/capitulos.js`): 5 mapas de caça do Nv 200 ao 300, portal na Central (vaga 100,-40) com a Cronista Ilda. I Prisão entre Mundos (Nv 200), II Cidade dos Espinhos (220), III Biblioteca do Fim (240), IV Estrada entre as Estrelas (260), V Mundo sem Nome (280), do livro II. 34 monstros locais que voltam em 10 s e um chefe por capítulo (volta em 8 min). Vida ≈ 1/3 de um monstro das Fendas. Teste: `scripts/teste/capitulos.js`.
+- 22/12: viagem rápida com **brasão de cada cidade** desenhado no jogo (escudo, cor e símbolo) e o nome em destaque. Folha pintada pedida ao Gemini (`PEDIDOS_GEMINI.md`); quando chegar, os arquivos vão em `arte/cidades/<id>.webp` e entram em `BRASAO_PINT` (quests.js).
 - 22/12: sombra no celular refeita a cada 3 quadros (era 2) e só o que está a até 42 m projeta sombra (média de desenhos por quadro de ~460 para ~350).
 
 Salas de descanso, para quem quer uma pausa e brincar de outra coisa: entrada livre,

@@ -185,13 +185,41 @@ const Quests = (() => {
     dialog('📋 Quadro de Caça · ' + CITY_N[city], `Contratos de caça desta cidade. <b>Cada quadro dá ${LIM_CACA} contratos por dia</b>: para fazer mais, viaje e pegue nos quadros das <b>outras cidades</b>.<br><small>Aqui hoje: <b>${u} de ${LIM_CACA}</b>${u >= LIM_CACA ? ' · este quadro abre de novo amanhã' : ''}${outros.length ? `<br>Ainda com contratos hoje: ${outros.join(', ')}` : ''}</small>`, opts);
   }
   const CITY_N = { solmira: 'Vila de Solmira', kharum: 'Oásis de Kharum', cidadela: 'Cidadela do Cisma', acampamento: 'Acampamento de Valdora', clareira: 'Clareira de Lira', praia: 'Praia de Cômodo', vigilia: 'Vigília do Vale', refugio: 'Refúgio Suspenso', margem: 'Margem das Memórias' };
+  /* 🛡️ brasão de cada cidade na viagem rápida (Rone 22/12: "não dá pra saber a cidade ali"): desenhado aqui mesmo,
+     escudo com a cor e o símbolo da cidade. Quando chegar a folha pintada do Gemini, os arquivos vão em arte/cidades/<id>.webp
+     e entram na lista BRASAO_PINT. Criado para o jogo, não está no livro. */
+  const BRASAO_PINT = [];
+  const BRASAO = { solmira: ['#3f8a3a', '#1f4a1c', 'sol'], kharum: ['#d0a048', '#7a5418', 'palma'], cidadela: ['#6a5a90', '#2e2448', 'torre'], acampamento: ['#a8502e', '#55220e', 'tenda'], clareira: ['#2f7a58', '#123c28', 'arvore'],
+    praia: ['#2f78b8', '#123a64', 'onda'], vigilia: ['#8a2a2a', '#3a0c0c', 'chama'], refugio: ['#4a9ab0', '#1a4a5a', 'ilha'], margem: ['#4a4aa0', '#1a1a4a', 'lua'] };
+  const BRASAO_CACHE = {};
+  function brasaoCidade(c) {
+    if (BRASAO_PINT.includes(c)) return (window.GAME_BASE || '') + 'arte/cidades/' + c + '.webp';
+    if (BRASAO_CACHE[c]) return BRASAO_CACHE[c];
+    const [cor, escuro, simb] = BRASAO[c] || ['#666', '#222', 'sol'], W = 120, H = 140, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'), esc = () => { x.beginPath(); x.moveTo(10, 10); x.lineTo(W - 10, 10); x.lineTo(W - 10, 62); x.quadraticCurveTo(W - 14, 112, W / 2, H - 6); x.quadraticCurveTo(14, 112, 10, 62); x.closePath(); };
+    esc(); const gr = x.createLinearGradient(0, 10, 0, H); gr.addColorStop(0, cor); gr.addColorStop(1, escuro); x.fillStyle = gr; x.fill();
+    x.lineWidth = 8; x.strokeStyle = '#6a4a14'; x.stroke(); x.lineWidth = 4; x.strokeStyle = '#f2c86a'; x.stroke();
+    x.save(); esc(); x.clip(); x.fillStyle = 'rgba(255,255,255,.12)'; x.fillRect(10, 10, W / 2 - 10, H); x.restore();
+    x.fillStyle = '#ffe9a8'; x.strokeStyle = '#ffe9a8'; x.lineWidth = 6; x.lineCap = 'round'; x.lineJoin = 'round';
+    const cx = W / 2, cy = 66, P2 = (pts) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); };
+    if (simb === 'sol') { x.beginPath(); x.arc(cx, cy, 16, 0, TAU); x.fill(); for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; x.beginPath(); x.moveTo(cx + Math.cos(a) * 23, cy + Math.sin(a) * 23); x.lineTo(cx + Math.cos(a) * 33, cy + Math.sin(a) * 33); x.stroke(); } }
+    else if (simb === 'palma') { x.beginPath(); x.moveTo(cx - 4, cy + 34); x.quadraticCurveTo(cx + 8, cy + 8, cx + 2, cy - 18); x.stroke(); for (const [a, b] of [[-34, -8], [-26, -28], [0, -34], [26, -28], [34, -6]]) { x.beginPath(); x.moveTo(cx + 2, cy - 18); x.quadraticCurveTo(cx + a * 0.5, cy - 18 + b * 0.8 - 6, cx + a, cy - 18 + b * 0.4 + 14); x.stroke(); } x.beginPath(); x.ellipse(cx, cy + 36, 30, 6, 0, 0, TAU); x.fill(); }
+    else if (simb === 'torre') { P2([[cx - 20, cy + 34], [cx - 20, cy - 16], [cx - 26, cy - 16], [cx - 26, cy - 30], [cx - 16, cy - 30], [cx - 16, cy - 22], [cx - 5, cy - 22], [cx - 5, cy - 30], [cx + 5, cy - 30], [cx + 5, cy - 22], [cx + 16, cy - 22], [cx + 16, cy - 30], [cx + 26, cy - 30], [cx + 26, cy - 16], [cx + 20, cy - 16], [cx + 20, cy + 34]]); x.closePath(); x.fill(); x.fillStyle = escuro; x.beginPath(); x.moveTo(cx - 8, cy + 34); x.lineTo(cx - 8, cy + 14); x.arc(cx, cy + 14, 8, Math.PI, 0); x.lineTo(cx + 8, cy + 34); x.fill(); x.fillRect(cx - 3, cy - 8, 6, 12); }
+    else if (simb === 'tenda') { P2([[cx - 34, cy + 32], [cx, cy - 30], [cx + 34, cy + 32]]); x.closePath(); x.fill(); x.fillStyle = escuro; P2([[cx - 10, cy + 32], [cx, cy + 4], [cx + 10, cy + 32]]); x.closePath(); x.fill(); x.beginPath(); x.moveTo(cx, cy - 30); x.lineTo(cx, cy - 42); x.stroke(); x.fillStyle = '#ffe9a8'; P2([[cx, cy - 42], [cx + 14, cy - 37], [cx, cy - 32]]); x.fill(); }
+    else if (simb === 'arvore') { x.fillRect(cx - 5, cy + 4, 10, 30); for (const [a, b, r] of [[0, -12, 20], [-16, 0, 15], [16, 0, 15], [0, 6, 16]]) { x.beginPath(); x.arc(cx + a, cy + b, r, 0, TAU); x.fill(); } }
+    else if (simb === 'onda') { for (const dy of [-16, 2, 20]) { x.beginPath(); for (let k = 0; k <= 60; k++) { const px = cx - 32 + k * 64 / 60, py = cy + dy + Math.sin(k / 60 * TAU * 1.5) * 6; k ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } }
+    else if (simb === 'chama') { x.beginPath(); x.moveTo(cx, cy - 36); x.bezierCurveTo(cx + 26, cy - 8, cx + 22, cy + 18, cx, cy + 22); x.bezierCurveTo(cx - 22, cy + 18, cx - 26, cy - 8, cx, cy - 36); x.fill(); x.fillStyle = '#ff8a3a'; x.beginPath(); x.moveTo(cx, cy - 12); x.bezierCurveTo(cx + 12, cy + 2, cx + 10, cy + 16, cx, cy + 18); x.bezierCurveTo(cx - 10, cy + 16, cx - 12, cy + 2, cx, cy - 12); x.fill(); x.fillStyle = '#ffe9a8'; x.fillRect(cx - 4, cy + 22, 8, 16); }
+    else if (simb === 'ilha') { P2([[cx - 30, cy + 2], [cx + 30, cy + 2], [cx + 12, cy + 20], [cx, cy + 36], [cx - 12, cy + 20]]); x.closePath(); x.fill(); for (const [a, r] of [[-12, 10], [4, 13], [18, 8]]) { x.beginPath(); x.arc(cx + a, cy - 8, r, 0, TAU); x.fill(); } x.lineWidth = 3; for (const s of [-1, 1]) { x.beginPath(); x.moveTo(cx + s * 26, cy + 2); x.lineTo(cx + s * 34, cy - 34); x.stroke(); } }
+    else if (simb === 'lua') { x.beginPath(); x.arc(cx + 4, cy - 12, 20, 0, TAU); x.fill(); x.fillStyle = cor; x.beginPath(); x.arc(cx + 14, cy - 18, 17, 0, TAU); x.fill(); x.lineWidth = 5; for (const dy of [16, 30]) { x.beginPath(); for (let k = 0; k <= 40; k++) { const px = cx - 30 + k * 60 / 40, py = cy + dy + Math.sin(k / 40 * TAU) * 4; k ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } }
+    return (BRASAO_CACHE[c] = cv.toDataURL());
+  }
   function travel(from) {
     const opts = Object.keys(BOARDS).filter(c => c !== from).map(c => P.warps[c]
-      ? { label: `🧭 ${CITY_N[c]} — 50 cr`, html: typeof ARTE_CIDADE !== 'undefined' && ARTE_CIDADE[c] ? `<img class="dest-ic" src="${arteSrc(ARTE_CIDADE[c])}" alt="">🧭 ${CITY_N[c]} — 50 cr` : null, fn: () => {
+      ? { label: `🧭 ${CITY_N[c]} — 50 cr`, html: `<img class="dest-ic brasao" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${CITY_N[c]}</b><small>🪙 50 coroas</small></span>`, fn: () => {
           if (P.zeny < 50) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); return; }
           P.zeny -= 50; const b = BOARDS[c]; P.x = b.x + 2.5; P.z = b.z + 2.5; P.y = groundY(P.x, P.z); P.vy = 0;
           Audio8.sfx('buff'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x80c0ff, 30, 4, 0.9); log(`🧭 Você viajou para <b>${CITY_N[c]}</b>.`, 'sys'); } }
-      : { label: `🔒 ${CITY_N[c]} — fale com o Guia de lá uma vez`, fn: () => { travel(from); return true; } });
+      : { label: `🔒 ${CITY_N[c]} — fale com o Guia de lá uma vez`, html: `<img class="dest-ic brasao off" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${CITY_N[c]}</b><small>🔒 fale com o Guia de lá uma vez</small></span>`, fn: () => { travel(from); return true; } });
     if (typeof Central !== 'undefined' && Central) opts.unshift({ label: '🌀 Central das Masmorras (Limiar) — grátis', fn: () => { closeDialog(); Central.ir(); } });   /* Templo, Cripta, Arena e Catacumbas num lugar só (04/12) */
     opts.push({ label: 'Fechar' });
     dialog('🧭 Viagem rápida', 'Leva você até outra cidade que você já visitou. <small>(Cidade nova: fale com o Guia de Viagem de lá uma vez.)</small>', opts);

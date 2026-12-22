@@ -109,3 +109,11 @@ Pedido: 4 molduras vazias de carta (prata, bronze, ouro, arcana), sem texto.
 - Gemini: as 4 numa folha (`originais/molduras_carta_gemini_2212.jpg`). **Escolhido** (mesmo estilo dos ícones).
   Recortes em `ui/carta_{prata,bronze,ouro,arcana}.webp`, usados em `.ico-carta` (style3d.css).
 Próximo: pintura dos monstros para dentro das molduras (folhas de 6, chefes primeiro).
+
+## 22/12 · Brasões das 9 cidades (viagem rápida) · PEDIDO, ainda não feito
+
+Hoje a viagem rápida usa brasões desenhados no código (quests.js, `brasaoCidade`). Prompt para o Gemini:
+
+> Folha 3×3 de brasões de cidade para um RPG de fantasia sombria, pintados à mão, mesmo estilo, escudo dourado com borda escura, fundo transparente, sem texto. 1 Vila de Solmira: sol sobre campo verde. 2 Oásis de Kharum: palmeira e duna dourada. 3 Cidadela do Cisma: torre de pedra roxa partida ao meio. 4 Acampamento de Valdora: tenda de couro e bandeira vermelha. 5 Clareira de Lira: árvore antiga com uma lira. 6 Praia de Cômodo: ondas azuis e concha. 7 Vigília do Vale: tocha acesa sobre vale escuro. 8 Refúgio Suspenso: ilha flutuando com correntes. 9 Margem das Memórias: lua sobre rio azul-escuro.
+
+Recortes: `3d/arte/cidades/<id>.webp` (solmira, kharum, cidadela, acampamento, clareira, praia, vigilia, refugio, margem) e pôr os ids em `BRASAO_PINT`.
