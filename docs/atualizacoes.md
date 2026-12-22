@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 22/12
+
+- **Cartas de cara nova**: Todas as cartas ganharam molduras pintadas: prata nas comuns, bronze nas de campo, ouro nas de chefe e a moldura roxa de runas nas Arcanas.
+
 ## 21/12
 
 - **Telas mais limpas**: Com um painel aberto, o tutorial e os avisos grandes saem da frente. Nas telas cheias (Ficha e Bestiário) os botões de jogar não ficam mais por cima. No MVP, os nomes dos chefes aparecem inteiros.

@@ -15,6 +15,7 @@
 - 21/12 (celular fechando): as salas de jogo só entram na cena quando o herói está dentro e devolvem a memória ao sair; a parede do Cofre virou 2 peças instanciadas (eram 13 mil); a cena pula o que está escondido no cálculo de cada quadro; bots escondidos saem da cena e no celular aparecem no máximo 9.
 - 22/12 (memória do celular): `photo()` baixa cada textura uma vez e as repetições dividem a imagem (pedra.jpg estava 39 vezes na placa de vídeo, madeira 25); grupo grande escondido há mais de 1 min libera as formas da placa de vídeo.
 - 22/12 (revisão de telas): com painel aberto, tutorial e avisos grandes somem da frente; em tela cheia (Ficha, Bestiário) o analógico, AUTO, botões e barra não ficam por cima; nomes dos chefes no MVP não cortam mais. Névoa e cálculo de posição pulam as salas escondidas. `base.js` tenta abrir a página 3 vezes.
+- 22/12: cartas com molduras pintadas (Gemini): prata, bronze, ouro, arcana (`arte/ui/carta_*.webp`); o desenho do monstro fica na janela. Próximo: pintar os monstros das cartas.
 
 Salas de descanso, para quem quer uma pausa e brincar de outra coisa: entrada livre,
 todos os níveis, sem servidor. Portais na fileira de fora da Central (x = ±100).

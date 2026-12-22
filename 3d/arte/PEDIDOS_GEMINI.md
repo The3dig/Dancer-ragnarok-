@@ -101,3 +101,11 @@ Cratera no painel das masmorras) até a folha chegar. Usar o prompt base do
    imagem: Campanário do Vazio (sinos de bronze rachados no escuro roxo),
    Cidade das Cinzas (cidade queimada com braseiros), Trono do Rei do Vazio
    (trono negro com espinhos e coroa roxa)
+
+## 22/12 · Molduras das cartas (teste Muse × Gemini)
+
+Pedido: 4 molduras vazias de carta (prata, bronze, ouro, arcana), sem texto.
+- Muse: chegaram prata, bronze, arcana e depois o ouro, em aquarela (`originais/moldura_carta_*_muse_2212.png`). Guardado, sem uso.
+- Gemini: as 4 numa folha (`originais/molduras_carta_gemini_2212.jpg`). **Escolhido** (mesmo estilo dos ícones).
+  Recortes em `ui/carta_{prata,bronze,ouro,arcana}.webp`, usados em `.ico-carta` (style3d.css).
+Próximo: pintura dos monstros para dentro das molduras (folhas de 6, chefes primeiro).

@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n353', data: '22/12', t: 'Cartas de cara nova', d: 'Todas as cartas ganharam molduras pintadas: prata nas comuns, bronze nas de campo, ouro nas de chefe e a moldura roxa de runas nas Arcanas.' },
     { id: 'n352', data: '21/12', t: 'Telas mais limpas', d: 'Com um painel aberto, o tutorial e os avisos grandes saem da frente. Nas telas cheias (Ficha e Bestiário) os botões de jogar não ficam mais por cima. No MVP, os nomes dos chefes aparecem inteiros.' },
     { id: 'n351', data: '21/12', t: 'Jogo mais leve no celular', d: 'O jogo estava fechando sozinho no celular. Agora as salas de jogo só são montadas quando você entra, o mundo deixa de calcular o que está escondido e aparecem menos bots de uma vez no celular. A cena ficou com metade das peças.' },
     { id: 'n350', data: '20/12', t: 'Salas de jogo de cara nova', d: 'O Fliperama do Limiar ficou escuro como os salões de antigamente: neon, luz negra e telas em demonstração. A Trilha dos Ventos e o Cofre dos Blocos também ficaram mais bonitos.' },
