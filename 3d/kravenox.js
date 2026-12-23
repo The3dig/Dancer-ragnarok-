@@ -144,50 +144,17 @@ function kravenoxModel(r, mt) {
 // da ausência"). Entra no lugar do Kravenox no topo da Torre (Rone 06/12). A aparência é criada para o jogo (o livro
 // só diz que "a criatura desceu e o céu inteiro ficou negro"): um vulto altíssimo de breu que flutua, sem rosto, só uma
 // máscara lisa e branca, mãos compridas e uma auréola rachada atrás da cabeça. Por dentro não tem luz nenhuma.
-function silencioModel(r, mt) {
-  const S = 3, g = r.g, b = new THREE.Group(); b.scale.setScalar(S); g.add(b); r.b = b;
-  const breu = mt(0x1c1826); breu.userData.em = 0x0a0612; breu.emissive.setHex(0x0a0612);
-  const borda = new THREE.MeshBasicMaterial({ color: 0xcfd8ff, transparent: true, opacity: 0.22, side: THREE.BackSide, depthWrite: false, toneMapped: false });
-  const branco = new THREE.MeshBasicMaterial({ color: 0xeef0f8, toneMapped: false });
-  const add = (geo, m, x, y, z, p = b) => mesh(geo, m, x, y, z, p);
-  /* manto: um sino comprido de breu, com um contorno pálido (o "brilho ao contrário") */
-  const perfil = [[0.02, 0], [1.25, 0.05], [1.05, 0.7], [0.8, 1.6], [0.62, 2.5], [0.5, 3.0], [0.25, 3.25], [0.02, 3.3]].map(([x, y]) => new THREE.Vector2(x, y));
-  const manto = add(new THREE.LatheGeometry(perfil, 28), breu, 0, 0.35, 0);
-  const contorno = add(new THREE.LatheGeometry(perfil.map(v => new THREE.Vector2(v.x * 1.06, v.y)), 28), borda, 0, 0.33, 0);
-  /* barra rasgada embaixo: pontas que somem no ar */
-  for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, c = add(new THREE.ConeGeometry(0.16, 0.9 + (k % 3) * 0.35, 5), breu, Math.cos(a) * 1.1, 0.05, Math.sin(a) * 1.1); c.rotation.x = Math.PI; }
-  /* cabeça e máscara lisa, sem olhos nem boca */
-  const head = new THREE.Group(); head.position.set(0, 3.95, 0.05); b.add(head); r.head = head;
-  const hs = add(new THREE.SphereGeometry(0.48, 22, 16), breu, 0, 0, 0, head); hs.scale.set(0.95, 1.25, 1);
-  add(new THREE.SphereGeometry(0.5, 22, 16), borda, 0, 0, 0, head).scale.set(1, 1.3, 1.05);
-  const masc = add(new THREE.SphereGeometry(0.36, 20, 14, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.18, Math.PI * 0.62), branco, 0, -0.02, 0.17, head); masc.scale.set(1, 1.35, 0.9);
-  /* capuz */
-  const capuz = add(new THREE.ConeGeometry(0.72, 1.3, 20, 1, true), breu, 0, 0.3, -0.12, head); capuz.rotation.x = -0.25;
-  /* auréola rachada atrás da cabeça */
-  const halo = new THREE.Group(); halo.position.set(0, 4.05, -0.55); b.add(halo); r.halo = halo;
-  for (let k = 0; k < 7; k++) { const a0 = k / 7 * Math.PI * 2 + 0.12, t = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.05, 6, 16, Math.PI * 2 / 7 - 0.22), branco); t.rotation.z = a0; halo.add(t); }
-  /* braços compridos e mãos de dedos finos */
-  r.arms = [-1, 1].map(s => {
-    const p = new THREE.Group(); p.position.set(s * 0.6, 3.0, 0.05); p.rotation.z = s * 0.25; b.add(p);
-    add(new THREE.CylinderGeometry(0.13, 0.2, 2.1, 10), breu, 0, -1.05, 0, p);
-    const mao = new THREE.Group(); mao.position.set(0, -2.15, 0.05); p.add(mao);
-    add(new THREE.SphereGeometry(0.17, 12, 10), breu, 0, 0, 0, mao);
-    for (let k = -2; k <= 2; k++) { const d = add(new THREE.ConeGeometry(0.035, 0.55, 5), breu, k * 0.07, -0.3, 0.04, mao); d.rotation.z = k * 0.12; }
-    return p;
-  });
-  /* "aura" usada nas fases de fúria do chefe: anel de sombra no chão */
-  const auraM = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false });
-  r.aura = []; const au = add(new THREE.RingGeometry(1.2, 2.6, 32).rotateX(-Math.PI / 2), auraM, 0, 0.02, 0); r.aura.push(au); r.auraM = auraM;
-  r.olhos = []; r.sobr = []; r.eyeM = branco;
-  const luz = new LuzP(0xc8d0ff, 1.2, 30, 1.8); luz.position.set(0, 3 * S, 2.5 * S); g.add(luz); r.luz = luz;
-  r.anim = (m, t) => {
-    b.position.y = 0.6 + Math.sin(t * 1.1 + (m.seed || 0)) * 0.25;                  /* flutua */
-    halo.rotation.z = t * 0.25;
-    r.arms.forEach((a, i) => { a.rotation.x = Math.sin(t * 0.9 + i * 1.7) * 0.25 - (m.state === 'attack' ? 0.9 : 0); });
-    head.rotation.y = Math.sin(t * 0.4) * 0.3;
-    contorno.material.opacity = 0.16 + Math.sin(t * 2.3) * 0.06;
-  };
-  r.h = 4.6 * S;
+/* 23/12: modelo novo, feito no ateliê olhando a arte dele (chefes3d.js, 'silencio'). Aqui entram o contorno verde-água da carta,
+   a luz e o anel de sombra no chão */
+const SIL_CONT = (() => { const m = new THREE.MeshBasicMaterial({ color: 0x58d8c8, side: THREE.BackSide, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
+  /* a casca é engordada e a profundidade dela vai 3,5 m para trás: só sobra o que passa da silhueta, nada aparece por dentro do manto */
+  m.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * .011;').replace('#include <project_vertex>', '#include <project_vertex>\n vec4 pz = projectionMatrix * (mvPosition - vec4(0., 0., 3.5, 0.)); gl_Position.z = pz.z / pz.w * gl_Position.w;'); }; m.customProgramCacheKey = () => 'contornoSil'; return m; })();
+function silencioModel(r) {
+  Modelos3D.mob('silencio', r, 'silencio'); let sk = null; r.g.traverse(o => { if (o.isSkinnedMesh) sk = o; });
+  const ct = new THREE.SkinnedMesh(sk.geometry, SIL_CONT); ct.bind(sk.skeleton, sk.bindMatrix); ct.frustumCulled = false; sk.parent.add(ct);
+  const S = r.h / 4.6, auraM = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35, depthWrite: false }), au = new THREE.Mesh(new THREE.RingGeometry(0.2, 2.2, 36).rotateX(-Math.PI / 2), auraM); au.scale.setScalar(S); au.position.y = 0.06; r.g.add(au); r.auraM = auraM;
+  const luz = new LuzP(0xb8f0e8, 1.3, 34, 1.7); luz.position.set(0, 2.6 * S, 2.6 * S); r.g.add(luz); r.luz = luz;
+  const anima = r.anim; r.anim = (m, t) => { anima(m, t); SIL_CONT.opacity = 0.42 + Math.sin(t * 1.7) * 0.12 + (m.swing > 0 ? 0.25 : 0); au.scale.setScalar(S * (1 + Math.sin(t * 1.2) * 0.06)); };
   return r;
 }
 const Kvx = (() => {
@@ -365,8 +332,8 @@ const Kvx = (() => {
     if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) {
       const y = groundY(tl.x, tl.z), from = new THREE.Vector3(tl.x + Math.sin(tl.a) * 2, y + 12, tl.z + Math.cos(tl.a) * 2);
       const to = new THREE.Vector3(tl.x + Math.sin(tl.a) * tl.len, y + 1, tl.z + Math.cos(tl.a) * tl.len);
-      SpriteKit.fx('fx_raio', { from, to, h: 5, life: 0.7 });
-      SpriteKit.fx('fx_explosao', { x: to.x, y: to.y + 1, z: to.z, h: 6, life: 0.6, grow: 1.5 });
+      SpriteKit.fx('fx_raio', { from, to, h: 5, life: 0.7, cor: 0x9ff4e6 });   /* os golpes dele têm a cor da auréola; o aviso no chão continua vermelho */
+      SpriteKit.fx('fx_explosao', { x: to.x, y: to.y + 1, z: to.z, h: 6, life: 0.6, grow: 1.5, cor: 0x9ff4e6 });
       return;
     }
     const geo = new THREE.CylinderGeometry(1.2, 1.2, tl.len, 12, 1, true); geo.rotateX(Math.PI / 2); geo.translate(0, 0, tl.len / 2);
@@ -379,7 +346,7 @@ const Kvx = (() => {
     if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) {
       const n = Math.max(6, Math.round(r * 1.4));
       for (let k = 0; k < n; k++) { const a = k / n * TAU, rr = r * (0.25 + Math.random() * 0.75), px = x + Math.cos(a) * rr, pz = z + Math.sin(a) * rr;
-        SpriteKit.fx(k % 2 ? 'fx_espinhos' : 'fx_espinhos2', { x: px, y: groundY(px, pz), z: pz, h: 3 + Math.random() * 3, bottom: true, life: 1.1 }); }
+        SpriteKit.fx(k % 2 ? 'fx_espinhos' : 'fx_espinhos2', { x: px, y: groundY(px, pz), z: pz, h: 3 + Math.random() * 3, bottom: true, life: 1.1, cor: 0x9ff4e6 }); }
       return;
     }
     const n = Math.max(5, Math.round(r * 1.6)), y = groundY(x, z);
@@ -392,7 +359,7 @@ const Kvx = (() => {
     burst(new THREE.Vector3(x, y + 1, z), 0xff2a2a, 30, r, 0.8);
   }
   function clawFx(m) {
-    if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) { const fx_ = Math.sin(m.face), fz = Math.cos(m.face); SpriteKit.fx(Math.random() < 0.5 ? 'fx_garra1' : 'fx_garra2', { x: m.x + fx_ * 9, y: groundY(m.x, m.z) + 5, z: m.z + fz * 9, h: 12, life: 0.4, flip: Math.random() < 0.5 }); return; }
+    if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) { const fx_ = Math.sin(m.face), fz = Math.cos(m.face); SpriteKit.fx(Math.random() < 0.5 ? 'fx_garra1' : 'fx_garra2', { x: m.x + fx_ * 9, y: groundY(m.x, m.z) + 5, z: m.z + fz * 9, h: 12, life: 0.4, flip: Math.random() < 0.5, cor: 0x9ff4e6 }); return; }
     const geo = new THREE.RingGeometry(5, 11, 32, 1, -Math.PI * 0.4, Math.PI * 0.8); geo.rotateX(-Math.PI / 2);
     const c = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
     c.position.set(m.x, groundY(m.x, m.z) + 3, m.z); c.rotation.y = m.face - Math.PI / 2; scene.add(c);
@@ -469,7 +436,7 @@ const Kvx = (() => {
         requestAnimationFrame(cai);
       } else {
         scene.remove(g);
-        if (boss) { if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) SpriteKit.fx('fx_explosao', { x, y: y0 + 1, z, h: 7, life: 0.6, grow: 1.6 }); ring(x, z, 4.2, 0xff7a20, 0.5); burst(new THREE.Vector3(x, y0 + 0.6, z), 0x2a1a14, 10, 3, 0.7); }
+        if (boss) { if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) SpriteKit.fx('fx_explosao', { x, y: y0 + 1, z, h: 7, life: 0.6, grow: 1.6, cor: 0xff7a20 }); ring(x, z, 4.2, 0xff7a20, 0.5); burst(new THREE.Vector3(x, y0 + 0.6, z), 0x2a1a14, 10, 3, 0.7); }
         tremer(0.25);
       }
     };

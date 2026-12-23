@@ -338,6 +338,7 @@ const SpriteKit = (() => {
   // ---------------- efeitos de sprite (garra, espinhos, raio, explosão, orbe)
   // o: { x, y, z, h (altura), life, rise, flip, from/to (raio entre dois pontos), color }
   function fx(name, o) {
+    if (typeof Golpes !== 'undefined' && Golpes.tem(name)) return Golpes.fx(name, o);   /* garra, espinhos, raio e explosão: refeitos em golpes.js */
     const t = tex(name); if (!t) return null;
     const m = new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: true, toneMapped: false });
     if (o.color !== undefined) m.color.set(o.color);
@@ -361,6 +362,7 @@ const SpriteKit = (() => {
     f.s.scale.set(len, f.h, 1);
   }
   function tick(dt) {
+    if (typeof Golpes !== 'undefined') Golpes.tick(dt);
     for (const f of fxs) {
       f.life -= dt;
       const k = Math.max(0, f.life / f.max);

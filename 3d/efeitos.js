@@ -36,13 +36,15 @@ const VFX = (() => {
   };
   T.beam.wrapT = THREE.RepeatWrapping;
   // espírito: cabeça redonda, cauda ondulada e olhos vazados
-  T.ghost = tex(64, 96, (g) => {
-    const r = g.createRadialGradient(32, 30, 4, 32, 40, 40); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.6, 'rgba(255,255,255,.75)'); r.addColorStop(1, 'rgba(255,255,255,.15)');
-    g.fillStyle = r; g.beginPath(); g.arc(32, 30, 22, Math.PI, 0); g.lineTo(54, 60);
-    for (let i = 0; i <= 6; i++) g.quadraticCurveTo(54 - i * 7.3 + 3.6, 70 + (i % 2 ? -8 : 10) + i * 3, 54 - (i + 1) * 7.3 + (i === 6 ? 7.3 : 0), 64 + i * 4);
-    g.lineTo(10, 30); g.fill();
-    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';
-    g.beginPath(); g.ellipse(24, 30, 4.5, 7, 0, 0, 6.3); g.fill(); g.beginPath(); g.ellipse(40, 30, 4.5, 7, 0, 0, 6.3); g.fill(); g.beginPath(); g.ellipse(32, 44, 5, 3.5, 0, 0, 6.3); g.fill();
+  T.ghost = tex(160, 240, (g) => {
+    /* 23/12: redesenhado em tamanho grande: cabeça redonda, bracinhos, cauda que afina e enrola, borda acesa e corpo translúcido */
+    const forma = () => { g.beginPath(); g.moveTo(30, 92); g.bezierCurveTo(26, 34, 58, 18, 82, 18); g.bezierCurveTo(112, 18, 138, 40, 132, 94); g.bezierCurveTo(150, 100, 154, 122, 142, 128); g.bezierCurveTo(134, 131, 128, 124, 126, 120); g.bezierCurveTo(124, 158, 104, 176, 98, 194); g.bezierCurveTo(94, 208, 104, 216, 114, 212); g.bezierCurveTo(106, 232, 74, 228, 70, 202); g.bezierCurveTo(66, 180, 42, 160, 36, 120); g.bezierCurveTo(34, 126, 24, 132, 17, 126); g.bezierCurveTo(8, 116, 14, 98, 30, 92); g.closePath(); };
+    g.save(); g.shadowColor = '#fff'; g.shadowBlur = 16; forma(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fill(); g.restore();
+    g.save(); forma(); g.clip(); const r = g.createRadialGradient(80, 70, 6, 80, 92, 96); r.addColorStop(0, 'rgba(255,255,255,.75)'); r.addColorStop(.55, 'rgba(255,255,255,.25)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 160, 240);
+    g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 5; for (const x of [58, 82, 106]) { g.beginPath(); g.moveTo(x, 124); g.quadraticCurveTo(x + 6, 160, 86, 196); g.stroke(); } g.restore();
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 4; forma(); g.stroke();
+    g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; for (const [x, a] of [[62, .12], [100, -.12]]) { g.beginPath(); g.ellipse(x, 74, 9, 14, a, 0, 6.3); g.fill(); } g.beginPath(); g.ellipse(81, 104, 8, 6, 0, 0, 6.3); g.fill();
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = '#fff'; for (const x of [65, 103]) { g.beginPath(); g.arc(x, 69, 3.4, 0, 6.3); g.fill(); }
   });
 
   // ---------------- geometrias reutilizadas
@@ -86,47 +88,20 @@ const VFX = (() => {
     }, () => { parts--; });
   }
   function puff(pos, color, n, o = {}) { for (let i = 0; i < n; i++) particle(pos, color, o); }
-  function flash(pos, color, size = 2.5, life = 0.25) {
-    const s = new THREE.Sprite(smat(T.glow, color)); s.position.copy(pos); s.scale.setScalar(size * 0.4);
-    add(s, life, k => { s.scale.setScalar(size * (0.4 + k * 0.8)); s.material.opacity = 1 - k; });
-    const c = new THREE.Sprite(smat(T.spark, 0xffffff)); c.position.copy(pos); c.scale.setScalar(size * 0.6); c.material.rotation = rand(0, 3);
-    add(c, life * 0.8, k => { c.scale.setScalar(size * (0.6 + k * 0.4)); c.material.opacity = 1 - k; });
-  }
-  function wave(x, z, r, color, life = 0.5, y) {
-    const m = new THREE.Mesh(G.plane, mat(T.wave, color)); m.position.set(x, (y ?? groundY(x, z)) + 0.12, z);
-    add(m, life, k => { const s = r * 2 * (0.15 + Math.sqrt(k) * 0.85); m.scale.set(s, 1, s); m.material.opacity = 1 - k * k; });
-  }
-  function rune(x, z, r, color, life = 1, follow) {
-    const m = new THREE.Mesh(G.plane, mat(T.rune, color)); m.position.set(x, groundY(x, z) + 0.08, z);
-    add(m, life, (k, dt) => { if (follow) m.position.set(P.x, P.y + 0.08, P.z); m.rotation.y += dt * 1.2; const s = r * 2 * Math.min(1, k * 5); m.scale.set(s, 1, s); m.material.opacity = Math.min(1, (1 - k) * 3); });
-  }
-  function pillar(x, z, r, h, color, life = 0.7, follow, op = 1) {
-    const m = new THREE.Mesh(G.pillar, mat(T.beam, color)); m.position.set(x, groundY(x, z), z);
-    add(m, life, (k, dt) => { if (follow) m.position.set(P.x, P.y, P.z); const w = r * (k < 0.2 ? k / 0.2 : 1 - (k - 0.2) * 0.9); m.scale.set(w, h, w); m.material.map.offset.y -= dt * 2; m.material.opacity = op * (1 - k); });
-  }
+  /* 23/12: as peças de luz (estalo, onda, círculo, coluna, raio...) são desenhadas no shader de golpes.js. Antes eram texturas de 64 e
+     128 pixels em cilindros e placas: a coluna tinha borda dura e tapava o herói de branco */
+  function flash(pos, color, size = 2.5, life = 0.25) { Golpes.luz('estalo', { x: pos.x, y: pos.y, z: pos.z, h: size * 1.45, cor: C(color).getHex(), life: life * 1.35, frente: 0.5 + size * 0.2 }); }
+  function wave(x, z, r, color, life = 0.5, y) { Golpes.luz('onda', { x, y: (y ?? groundY(x, z)) + 0.12, z, h: r * 2.15, cor: C(color).getHex(), life: life * 1.2 }); }
+  function rune(x, z, r, color, life = 1, follow) { Golpes.luz('circulo', { x, y: groundY(x, z) + 0.09, z, h: r * 2.1, cor: C(color).getHex(), life, p: [1 / Math.max(0.6, Math.min(1.4, life)), 1, 1], upd: follow ? (k, dt, f) => f.m.position.set(P.x, P.y + 0.09, P.z) : null }); }
+  function pillar(x, z, r, h, color, life = 0.7, follow, op = 1) { Golpes.luz('coluna', { x, y: groundY(x, z), z, w: r * 3.6, h: h * 1.1, cor: C(color).getHex(), life, forca: 0.35 + op * 0.65, frente: 0.1, upd: follow ? (k, dt, f) => f.m.position.set(P.x, P.y, P.z) : null }); }
+  /* brotos 3D (golpes.js): pedra, cristal ou espinho em brasa quando a cor é de sangue ou de breu */
   function spikes(x, z, n, r, color, kind, life = 0.9, h = 1.6) {
-    const M = kind === 'rocha' ? PM('rocha_clara.jpg', [1, 1], new THREE.Color(1.5, 1.4, 1.25)) : new THREE.MeshPhongMaterial({ color, emissive: C(color).multiplyScalar(0.45), shininess: 80, transparent: true, opacity: 0.92 });
-    for (let i = 0; i < n; i++) {
-      const a = rand(0, TAU), d = n === 1 ? 0 : rand(0.4, r), sx = x + Math.cos(a) * d, sz = z + Math.sin(a) * d, hh = h * rand(0.6, 1.2);
-      const m = new THREE.Mesh(G.cone, M); m.position.set(sx, groundY(sx, sz) - 0.1, sz); m.rotation.set(rand(-0.35, 0.35), rand(0, TAU), rand(-0.35, 0.35)); m.castShadow = false;
-      const delay = rand(0, 0.12);
-      const e2 = add(m, life, k => { const e = Math.max(0, k - delay / life); const g = e < 0.15 ? e / 0.15 : e > 0.7 ? 1 - (e - 0.7) / 0.3 : 1; m.scale.set(1 + hh * 0.3, Math.max(0.001, hh * g), 1 + hh * 0.3); });
-      live[live.length - 1].keepMat = true; if (i === n - 1) live[live.length - 1].done = () => M.dispose();
-    }
-    puff(new THREE.Vector3(x, groundY(x, z) + 0.3, z), kind === 'rocha' ? 0x8a7a68 : color, 8, { map: T.smoke, size: 1.2, grow: 1.5, speed: 2, op: 0.5 });
+    const c = C(color), escuro = Math.max(c.r, c.g, c.b) < 0.6; Golpes.brotos(x, z, n, r, kind === 'rocha' ? 0x8f8172 : escuro ? 0xff1c2c : color, kind === 'rocha' ? 'rocha' : escuro ? 'espinho' : 'cristal', life, h);
+    puff(new THREE.Vector3(x, groundY(x, z) + 0.3, z), kind === 'rocha' ? 0x8a7a68 : color, 6, { map: T.smoke, size: 1.2, grow: 1.5, speed: 2, op: 0.35 });
   }
   // raio em zigue-zague (de cima ou entre dois pontos)
   function bolt(from, to, color, life = 0.35, width = 1) {
-    const g = new THREE.Group(), pts = [from.clone()], n = 7;
-    for (let i = 1; i < n; i++) { const p = from.clone().lerp(to, i / n); p.x += rand(-0.6, 0.6); p.y += rand(-0.4, 0.4); p.z += rand(-0.6, 0.6); pts.push(p); }
-    pts.push(to.clone());
-    const mm = mat(null, color), core = mat(null, 0xffffff);
-    for (let i = 0; i < pts.length - 1; i++) {
-      const a = pts[i], b = pts[i + 1], len = a.distanceTo(b);
-      for (const [m, w] of [[mm, 2.6 * width], [core, 1 * width]]) { const s = new THREE.Mesh(G.seg, m); s.position.copy(a); s.lookAt(b); s.scale.set(w, w, len); g.add(s); }
-    }
-    add(g, life, k => { mm.opacity = (1 - k) * (Math.random() < 0.3 ? 0.4 : 1); core.opacity = 1 - k; }, () => { mm.dispose(); core.dispose(); });
-    flash(to, color, 2.4, 0.3);
+    Golpes.luz('raio', { de: from, para: to, h: 2.6 * width, cor: C(color).getHex(), life: life * 1.3, p: [0.11, 1.15, 0], frente: 0.4 }); flash(to, color, 2.4, 0.3);
   }
   // corte: arco colorido varrendo na frente do personagem, com um núcleo branco
   function arc(color, big, tilt = rand(-0.5, 0.5), dir = 1) {
@@ -141,6 +116,12 @@ const VFX = (() => {
     }, () => { m.material.dispose(); w.material.dispose(); });
   }
   const ZV = new THREE.Vector3(0, 0, 1);
+  /* cauda de luz atrás de um projétil: segue(posição, direção, distância) a cada quadro; cresce conforme ele se afasta da mão */
+  function cometa(from, color, h, comp, life) {
+    const v0 = from.clone(), n = new THREE.Vector3(), f = Golpes.luz('cometa', { de: from, para: from.clone().add(new THREE.Vector3(0, 0.01, 0)), h, cor: C(color).getHex(), life, frente: 0.35 });
+    f.segue = (p, dir, d) => { n.copy(dir).multiplyScalar(1 / Math.max(0.001, d)); const c = Math.max(h * 0.6, Math.min(comp, p.distanceTo(v0) + h * 0.5)), a = f.u.uDe.value, b = f.u.uPara.value; b.copy(p).addScaledVector(n, h * 0.5); a.copy(b).addScaledVector(n, -c - h * 0.5); f.u.uAsp.value = (c + h * 0.5) / (h * 0.5); };
+    return f;
+  }
   function projectile(from, tgt, color, style, onHit, speed = 22) {
     const g = new THREE.Group(); g.position.copy(from);
     let body = null;
@@ -150,18 +131,18 @@ const VFX = (() => {
     const halo = new THREE.Sprite(smat(T.glow, color)); halo.scale.setScalar(style === 'flecha' ? 0.5 : style === 'sombra' ? 1.3 : 1.0); g.add(halo);
     if (style !== 'flecha') { const c = new THREE.Sprite(smat(T.spark, 0xffffff)); c.scale.setScalar(0.6); g.add(c); }
     let done = false, trailT = 0;
-    const tp = new THREE.Vector3(), dir = new THREE.Vector3();
+    const tp = new THREE.Vector3(), dir = new THREE.Vector3(), cauda = cometa(from, color, style === 'flecha' ? 0.45 : 1.05, style === 'flecha' ? 1.6 : 2.6, 3); halo.visible = false;
     add(g, 3, (k, dt) => {
       if (done) return;
       if (!tgt || tgt.dead) { done = true; return; }
       tp.set(tgt.x, groundY(tgt.x, tgt.z) + Math.min(tgt.model.h * 0.5, 3), tgt.z);
-      dir.subVectors(tp, g.position); const d = dir.length();
+      dir.subVectors(tp, g.position); const d = dir.length(); cauda.segue(g.position, dir, d);
       if (d < 0.6) { done = true; onHit && onHit(tgt); impact(tp, color, style); return; }
       dir.multiplyScalar(1 / d); g.position.addScaledVector(dir, Math.min(d, speed * dt));
       if (body) { if (style === 'flecha') body.quaternion.setFromUnitVectors(ZV, dir); else { body.rotation.x += dt * 9; body.rotation.y += dt * 7; } }
       halo.material.rotation += dt * 6;
-      if ((trailT -= dt) <= 0) { trailT = 0.025; particle(g.position, color, { size: style === 'flecha' ? 0.18 : 0.42, speed: 0.3, life: 0.35, shrink: true, op: 0.8 }); if (style === 'sombra') particle(g.position, 0x6a20a0, { map: T.smoke, size: 0.7, speed: 0.6, life: 0.5, op: 0.6 }); }
-    }, () => { g.traverse(o => { if (o.material) o.material.dispose(); }); });
+      if ((trailT -= dt) <= 0) { trailT = 0.05; particle(g.position, color, { map: T.spark, size: style === 'flecha' ? 0.16 : 0.3, speed: 0.9, life: 0.4, shrink: true, op: 0.9 }); if (style === 'sombra') particle(g.position, 0x6a20a0, { map: T.smoke, size: 0.7, speed: 0.6, life: 0.5, op: 0.6 }); }
+    }, () => { cauda.acaba(); g.traverse(o => { if (o.material) o.material.dispose(); }); });
     live[live.length - 1].alive = () => !done;
   }
   function impact(p, color, style) {
@@ -196,7 +177,9 @@ const VFX = (() => {
   const me = (up = 1) => new THREE.Vector3(P.x, P.y + up, P.z);
 
   // ---------------- por tipo de habilidade
-  function strike(s, tgt) {
+  /* 23/12: cada habilidade dos heróis tem a própria cena (cenas.js); o que vem abaixo só vale para quem não tem */
+  const cena = (s, tgt, o) => typeof Cenas !== 'undefined' && Cenas.toca(s, tgt, o);
+  function strike(s, tgt) { if (cena(s, tgt)) return;
     const e = elem(s), c = s.color, p = at(tgt);
     const n = Math.min(3, s.hits || 1);
     for (let i = 0; i < n; i++) setTimeout(() => arc(c, s.mult >= 2.5, i % 2 ? 0.6 : -0.5, i % 2 ? -1 : 1), i * 90);
@@ -210,7 +193,7 @@ const VFX = (() => {
       if (s.plunder || s.steal) puff(p, 0xffcf40, 8, { map: T.spark, size: 0.25, speed: 4, g: 7 });
     }, 70);
   }
-  function nova(s) {
+  function nova(s) { if (cena(s)) return;
     const e = elem(s), c = s.color, r = s.r || 4, x = P.x, z = P.z;
     wave(x, z, r, c, 0.55); setTimeout(() => wave(x, z, r * 0.7, 0xffffff, 0.4), 80);
     flash(me(1), c, 3, 0.3);
@@ -226,6 +209,7 @@ const VFX = (() => {
     } else if (e === 'terra' || /bigorna/i.test(s.name)) {
       spikes(x, z, 12, r, 0xb0a090, 'rocha', 1.0, 1.6);
       if (/bigorna/i.test(s.name)) for (let i = 0; i < 6; i++) setTimeout(() => meteor(x + rand(-r, r) * 0.7, z + rand(-r, r) * 0.7, 0x808890, 0.6), i * 70);
+    } else if (/^espinhos/.test(s.fx || '')) { /* os espinhos já vêm do skillFx */
     } else if (e === 'sangue' || e === 'espinho') {
       spikes(x, z, 14, r, e === 'sangue' ? 0x8a0a14 : 0x2a1020, 'cristal', 0.9, 1.9);
     } else if (e === 'cristal') {
@@ -262,23 +246,17 @@ const VFX = (() => {
   // =================================================================
   // esfera do Vazio: uma bola negra que cresce, puxa tudo para dentro e implode num clarão
   function orbeVazio(x, y, z, r, cor = 0x9a50ff, life = 0.9) {
-    const g = new THREE.Group(); g.position.set(x, y, z);
-    const nucleo = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0x050008, transparent: true, depthWrite: false, fog: false })); g.add(nucleo);
-    const aura = new THREE.Sprite(smat(T.glow, cor)); g.add(aura);
-    const anel = new THREE.Mesh(G.plane, mat(T.wave, cor)); anel.rotation.x = 0.35; g.add(anel);
-    add(g, life, (k, dt) => {
-      const cr = k < 0.75 ? Math.sin(k / 0.75 * Math.PI / 2) : 1 - (k - 0.75) / 0.25;
-      nucleo.scale.setScalar(Math.max(0.01, r * 0.45 * cr)); aura.scale.setScalar(r * 2.2 * cr + 0.2); anel.scale.set(r * 2.4 * cr, 1, r * 2.4 * cr); anel.rotation.z += dt * 3;
-      aura.material.opacity = 0.9 * (1 - k * 0.5);
+    Golpes.luz('vazio', { x, y, z, h: r * 2.9, cor, life, frente: r * 0.6 });
+    const g = new THREE.Object3D(); add(g, life, () => {
       if (Math.random() < 0.8) { const a = rand(0, TAU), d = r * 1.6, h = rand(-0.5, 1.5); particle(new THREE.Vector3(x + Math.cos(a) * d, y + h, z + Math.sin(a) * d), cor, { v: new THREE.Vector3(-Math.cos(a) * d * 2.2, -h * 2, -Math.sin(a) * d * 2.2), drag: 0, life: 0.45, size: 0.3, shrink: true }); }
-    }, () => { nucleo.geometry.dispose(); g.traverse(o => { if (o.material) o.material.dispose(); }); const p = new THREE.Vector3(x, y, z); flash(p, 0xd8b0ff, r * 1.6, 0.35); flash(p, 0xffffff, r, 0.2); wave(x, z, r * 1.3, cor, 0.5); puff(p, 0x2a0040, 10, { map: T.smoke, size: 1.4, grow: 1.6, speed: 5, op: 0.6 }); });
+    }, () => { const p = new THREE.Vector3(x, y, z); flash(p, 0xd8b0ff, r * 1.8, 0.35); wave(x, z, r * 1.3, cor, 0.5); puff(p, 0x2a0040, 10, { map: T.smoke, size: 1.4, grow: 1.6, speed: 5, op: 0.6 }); });
   }
   // correntes: elos de luz que saem do chão em volta e prendem o centro
   function correntes(x, z, r, cor, n = 7, deChao = true) {
     const gy = groundY(x, z), c0 = new THREE.Vector3(x, gy + 1.1, z);
     for (let i = 0; i < n; i++) setTimeout(() => {
       const a = i / n * TAU + rand(-0.2, 0.2), px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r, pe = new THREE.Vector3(px, groundY(px, pz) + 0.1, pz);
-      bolt(deChao ? pe : c0, deChao ? c0 : pe, cor, 0.55, 1.4);
+      Golpes.luz('corrente', { de: deChao ? pe : c0, para: deChao ? c0 : pe, h: 0.62, cor, life: 0.8, frente: 0.3 }); flash(pe, cor, 1.3, 0.25);
       for (let j = 1; j < 5; j++) particle(new THREE.Vector3().lerpVectors(pe, c0, j / 5), cor, { map: T.spark, size: 0.45, speed: 0.3, life: 0.5 });
     }, i * 45);
   }
@@ -336,7 +314,7 @@ const VFX = (() => {
     // Kravenox: as quatro essências caem e se juntam
     quarta: (s, x, z) => { const cs = [0xffe8a0, 0x8ad8ff, 0x9a50ff, 0xd01a2a], r = (s.r || 8) * 0.5; cs.forEach((c, i) => { const a = i / 4 * TAU + 0.4; setTimeout(() => pillar(x + Math.cos(a) * r, z + Math.sin(a) * r, 0.7, 12, c, 0.7), i * 80); }); setTimeout(() => { const p = new THREE.Vector3(x, groundY(x, z) + 1, z); flash(p, 0xffffff, 6, 0.4); pillar(x, z, r * 0.8, 14, 0xffffff, 0.6); wave(x, z, s.r || 8, 0xe0e0ff, 0.6); }, 420); },
   };
-  function blast(s, tgt) {
+  function blast(s, tgt) { if (cena(s, tgt)) return;
     const e = elem(s), c = s.color, r = s.r || 3, x = tgt.x, z = tgt.z, gy = groundY(x, z), p = new THREE.Vector3(x, gy + 0.6, z);
     rune(x, z, r, c, 0.9);
     if (ESP_BLAST[s.id]) { ESP_BLAST[s.id](s, x, z); return; }
@@ -353,6 +331,7 @@ const VFX = (() => {
         add(a, 0.3, k => { a.position.lerpVectors(from, new THREE.Vector3(px, g2 + 0.3, pz), k); }, () => { a.material.dispose(); puff(new THREE.Vector3(px, g2 + 0.2, pz), 0xc8b090, 3, { map: T.smoke, size: 0.6, speed: 2, op: 0.4 }); }); }, i * 40);
     else if (e === 'veneno') { for (let i = 0; i < 16; i++) particle(new THREE.Vector3(x + rand(-r, r) * 0.6, gy + 0.5, z + rand(-r, r) * 0.6), 0x60e040, { map: T.smoke, size: 1.6, grow: 1.2, speed: 0.8, g: -0.6, life: rand(1.2, 1.8), op: 0.55 }); flash(p, 0x80ff60, 2.5, 0.3); }
     else if (e === 'cristal') { spikes(x, z, 9, r, 0x8ad8ff, 'cristal', 1.0, 2.2); flash(p, 0xbfe8ff, 3, 0.3); }
+    else if (/^espinhos/.test(s.fx || '')) flash(p, c, 3, 0.3);
     else if (e === 'espinho' || e === 'sangue') spikes(x, z, 10, r, e === 'sangue' ? 0x8a0a14 : 0x1a0a1a, 'cristal', 0.9, 2.4);
     else { setTimeout(() => { flash(p, c, 3.5, 0.35); wave(x, z, r * 1.2, c, 0.5); puff(p, c, 16, { map: T.spark, size: 0.35, speed: 7, g: 6, life: 0.6, spin: true }); }, 100); }
     if (e !== 'luz' && e !== 'sombra') setTimeout(() => wave(x, z, r, 0xffffff, 0.35), 160);
@@ -387,26 +366,27 @@ const VFX = (() => {
     const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.16, 2.4, 8).rotateX(Math.PI / 2), mat(null, 0xffffff)); g.add(sh);
     const tip = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.7, 8).rotateX(Math.PI / 2).translate(0, 0, 1.5), mat(null, color)); g.add(tip);
     const h = new THREE.Sprite(smat(T.glow, color)); h.scale.set(1.6, 1.6, 1); g.add(h);
-    let done = false, trailT = 0; const tp = new THREE.Vector3(), dir = new THREE.Vector3();
+    let done = false, trailT = 0; const tp = new THREE.Vector3(), dir = new THREE.Vector3(), cauda = cometa(from, color, 1.5, 5, 2); h.visible = false;
     add(g, 2, (k, dt) => {
       if (done) return; if (!tgt || tgt.dead) { done = true; return; }
       tp.set(tgt.x, groundY(tgt.x, tgt.z) + Math.min(tgt.model.h * 0.5, 3), tgt.z);
-      dir.subVectors(tp, g.position); const d = dir.length();
+      dir.subVectors(tp, g.position); const d = dir.length(); cauda.segue(g.position, dir, d);
       if (d < 0.8) { done = true; onHit && onHit(tgt); impact(tp, color, ''); flash(tp, 0xffffff, 3, 0.3); return; }
       dir.multiplyScalar(1 / d); g.position.addScaledVector(dir, Math.min(d, 32 * dt)); g.lookAt(tp);
       if ((trailT -= dt) <= 0) { trailT = 0.02; particle(g.position, color, { map: T.spark, size: 0.5, speed: 0.4, life: 0.3, shrink: true }); }
-    }, () => { g.traverse(o => { if (o.material) o.material.dispose(); if (o.geometry) o.geometry.dispose(); }); });
+    }, () => { cauda.acaba(); g.traverse(o => { if (o.material) o.material.dispose(); if (o.geometry) o.geometry.dispose(); }); });
     live[live.length - 1].alive = () => !done;
   }
-  function shoot(s, from, tgt, onHit, j = 0) {
+  function shoot(s, from, tgt, onHit, j = 0) { if (typeof Cenas !== 'undefined' && Cenas.tiro(s, from, tgt, onHit, j)) return;
     const e = elem(s);
     if (s.fx === 'espiritos') { spirit(from, tgt, s.color, onHit, j); return; }
     if (s.fx === 'lanca') { lance(from, tgt, s.color, onHit); return; }
     if (e === 'raio') { bolt(from, at(tgt), 0xbfe4ff, 0.3); onHit && onHit(tgt); return; }
     projectile(from, tgt, s.color, styleOf(s), onHit, e === 'flecha' ? 34 : 22);
   }
-  function drain(s, tgt) {
-    const from = at(tgt), col = elem(s) === 'sombra' ? 0x9a50ff : 0xd01828;
+  function drain(s, tgt) { if (typeof Cenas !== 'undefined' && Cenas.tem(s)) return;   /* a cena do tiro já mostrou a vida voltando */
+    const from = at(tgt), col = elem(s) === 'sombra' && s.color !== 0xa01020 ? 0x9a50ff : 0xff2030;
+    Golpes.luz('raio', { de: from, para: me(1.1), h: 1.5, cor: col, life: 0.75, p: [0.2, 0.9, 1], frente: 0.4 });
     for (let i = 0; i < 14; i++) setTimeout(() => {
       const st = from.clone().add(new THREE.Vector3(rand(-0.5, 0.5), rand(-0.3, 0.6), rand(-0.5, 0.5)));
       const sp = new THREE.Sprite(smat(T.glow, col)); sp.position.copy(st); sp.scale.setScalar(0.4);
@@ -415,7 +395,7 @@ const VFX = (() => {
     }, i * 30);
     setTimeout(() => flash(me(1.1), col, 2, 0.3), 450);
   }
-  function dash(s, x0, z0) {
+  function dash(s, x0, z0, tgt) { if (cena(s, tgt, { x0, z0 })) return;
     const c = s.color, x1 = P.x, z1 = P.z, d = Math.hypot(x1 - x0, z1 - z0), steps = Math.max(2, Math.round(d / 0.8));
     for (let i = 0; i <= steps; i++) { const k = i / steps, px = x0 + (x1 - x0) * k, pz = z0 + (z1 - z0) * k; particle(new THREE.Vector3(px, groundY(px, pz) + 1, pz), c, { size: 1.2, speed: 0.2, life: 0.35 + k * 0.2, op: 0.5 }); puff(new THREE.Vector3(px, groundY(px, pz) + 0.2, pz), 0xb8a890, 1, { map: T.smoke, size: 0.8, speed: 1, op: 0.35 }); }
     arc(c, true, 0, 1); flash(me(1), c, 2.4, 0.25);
@@ -487,7 +467,7 @@ const VFX = (() => {
     else if (e === 'marca') { segue(T.rune, 0xd8b0ff, 1.4, k => ({ y: 2.6, s: 1.4, rot: k * 4 }), 1.2); sobe(T.spark, 0xd8b0ff, 10); }
     return true;
   }
-  function buff(s) {
+  function buff(s) { if (cena(s)) return;
     const e = elem(s), c = s.color;
     if (assinaturaBuff(s)) return;   // forma própria
     rune(P.x, P.z, 1.8, c, 1.2, true); pillar(P.x, P.z, 0.9, 3.5, c, 0.9, true, 0.35);
@@ -496,7 +476,7 @@ const VFX = (() => {
     if (e === 'sangue') puff(me(1), 0xa00010, 10, { map: T.smoke, size: 1.2, grow: 1.4, speed: 2, op: 0.5 });
     if (e === 'terra' || /pele de pedra|escudo|barreira|muralha|promessa/i.test(s.name)) { const sh = new THREE.Mesh(new THREE.SphereGeometry(1.3, 20, 14), mat(T.wave, c)); add(sh, 0.9, k => { sh.position.set(P.x, P.y + 1, P.z); const q = 0.6 + k * 0.6; sh.scale.set(q, q * 1.15, q); sh.material.opacity = 1 - k; }, () => sh.geometry.dispose()); }
   }
-  function heal(s, area) {
+  function heal(s, area) { if (!area && cena(s)) return;
     if (!area && assinaturaCura(s)) { rune(P.x, P.z, 1.2, 0x7dffb0, 0.8, true); return; }
     const c = elem(s) === 'luz' ? 0xffe8a0 : 0x7dffb0;
     pillar(P.x, P.z, 0.9, 5, c, 1.0, true, 0.45); rune(P.x, P.z, area ? (s.r || 3) : 1.6, c, 1.1, true);
@@ -505,12 +485,11 @@ const VFX = (() => {
   function summon(s) { rune(P.x + Math.sin(P.face) * 1.5, P.z + Math.cos(P.face) * 1.5, 1.6, 0x7a30c0, 1.2); puff(me(0.5), 0x2a0a3a, 12, { map: T.smoke, size: 1.4, grow: 1.4, speed: 2, op: 0.55 }); }
 
   // ✨ habilidade "suprema" (as de nível 12 e as da 2ª e 3ª classe): runa grande, coluna de luz e ondas na cor da classe
-  function supremo(s) {
+  function supremo(s) { if (typeof Cenas !== 'undefined' && Cenas.tem(s)) return;
     const c = s.color || 0xffd860, x = P.x, z = P.z;
-    rune(x, z, (s.r || 4) + 1.5, c, 1.4); rune(x, z, (s.r || 4) * 0.6, 0xffffff, 1.0);
-    pillar(x, z, 1.4, 9, c, 0.9, true, 0.8);
-    for (let k = 0; k < 3; k++) setTimeout(() => wave(P.x, P.z, (s.r || 4) + 1 + k * 1.6, c, 0.6), k * 120);
-    flash(new THREE.Vector3(x, P.y + 1.2, z), c, 4, 0.35); puff(new THREE.Vector3(x, P.y + 1, z), c, 22, { up: 4 });
+    rune(x, z, Math.min(7, (s.r || 4) + 1), c, 1.4); pillar(x, z, 1.25, 8, c, 0.95, true, 0.8);
+    for (let k = 0; k < 2; k++) setTimeout(() => wave(P.x, P.z, (s.r || 4) + 1 + k * 2, c, 0.6), k * 160);
+    flash(new THREE.Vector3(x, P.y + 1.2, z), c, 3.4, 0.35); puff(new THREE.Vector3(x, P.y + 1, z), c, 14, { map: T.spark, size: 0.28, speed: 4, life: 0.7 });
     if (typeof TREMOR !== 'undefined') TREMOR = Math.max(TREMOR, 0.35);
   }
   function update(dt) {
@@ -536,5 +515,7 @@ const VFX = (() => {
     try { renderer.compile(scene, camera); } catch (e) { }
     scene.remove(g);
   }
-  return { supremo, pillar, rune, particle, T, spirit, lance, warm, basic, projectile, strike, nova, blast, shoot, drain, dash, buff, heal, summon, arc, flash, wave, update, elem };
+  /* objeto avulso com vida própria: upd(k, dt); atraso em segundos */
+  const peca = (obj, life, upd, atraso) => { if (atraso) setTimeout(() => add(obj, life, upd), atraso * 1000); else add(obj, life, upd); return obj; };
+  return { peca, supremo, pillar, rune, particle, T, spirit, lance, warm, basic, projectile, strike, nova, blast, shoot, drain, dash, buff, heal, summon, arc, flash, wave, update, elem };
 })();
