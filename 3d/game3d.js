@@ -166,14 +166,15 @@ const POST = (() => {
   const half = renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float');
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: half ? THREE.HalfFloatType : THREE.UnsignedByteType, samples: TOUCH ? 0 : 4 });
   const mat = new THREE.ShaderMaterial({
-    uniforms: { tD: { value: rt.texture } },
+    uniforms: { tD: { value: rt.texture }, frio: { value: 1 }, onda: { value: 0 }, t: { value: 0 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
-    fragmentShader: `uniform sampler2D tD; varying vec2 vUv;
+    fragmentShader: `uniform sampler2D tD; uniform float frio, onda, t; varying vec2 vUv;
       void main(){
-        vec3 c = texture2D(tD, vUv).rgb;
+        vec2 uv = onda > .01 ? vUv + vec2(sin(vUv.y * 17. + t * 1.9), cos(vUv.x * 13. + t * 1.5)) * .0042 * onda * (1. - pow(abs(vUv - .5) * 2., vec2(6.))) : vUv;   /* debaixo d'água a vista ondula */
+        vec3 c = texture2D(tD, uv).rgb;
         float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
         c = mix(vec3(l), c, 0.8);                                                     // menos saturação
-        c += vec3(-0.012, 0.0, 0.018) * (1.0 - smoothstep(0.0, 0.25, l));             // sombras frias
+        c += vec3(-0.012, 0.0, 0.018) * frio * (1.0 - smoothstep(0.0, 0.25, l));      // sombras frias (nas catacumbas quase nada: o preto virava azul)
         c += vec3(0.02, 0.01, -0.012) * smoothstep(0.35, 1.0, l);                     // luzes quentes
         c = pow(max(c, 0.0), vec3(1.08));                                             // contraste
         float v = smoothstep(0.98, 0.38, length((vUv - 0.5) * vec2(1.15, 1.0)));
@@ -185,7 +186,7 @@ const POST = (() => {
   });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); q.frustumCulled = false;
   const ps = new THREE.Scene(); ps.add(q); const pc = new THREE.Camera();
-  return { render() {
+  return { frio: mat.uniforms.frio, onda: mat.uniforms.onda, t: mat.uniforms.t, render() {
     const w = renderer.domElement.width, h = renderer.domElement.height;
     if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
     renderer.setRenderTarget(rt); renderer.render(scene, camera); renderer.setRenderTarget(null); renderer.render(ps, pc);
@@ -318,6 +319,7 @@ function segueDir(a, dt, dx, dz) {
   return { x: Math.sin(a), z: Math.cos(a) };
 }
 function autoDir(dt) {
+  if (typeof Nado !== 'undefined' && Nado.guiado) return Nado.auto(dt);   /* no poço o AUTO nada sozinho pela rota */
   if ((AUTO.tgT -= dt) <= 0) { AUTO.tgT = 0.4; AUTO.tg = questTarget(); }
   const T = AUTO.tg;
   if (!T) { autoStop('🚶 Objetivo concluído.'); return null; }
@@ -2171,6 +2173,7 @@ function nearestMob(r, cone = true) {
 }
 function handPos() { const v = new THREE.Vector3(); (L.orb || L.handR).getWorldPosition(v); return v; }
 function attack() {
+  if (typeof Nado !== 'undefined' && Nado.ativo) return;   /* na água o botão grande é o de mergulhar */
   if (P.dead || dialogOpen || P.atkCd > 0) return;
   if (alvoOk() && !P.caca && Math.hypot(P.alvo.x - P.x, P.alvo.z - P.z) > CLS().range + 0.4 + (P.alvo.d.rad ?? (P.alvo.d.boss ? 1.6 : 0))) { P.caca = P.alvo; return; }   // alvo longe: vai até ele
   if (P.montado && typeof Montaria !== 'undefined') Montaria.descer();          // montado não luta: desce e ataca
@@ -2639,14 +2642,16 @@ function updatePlayer(dt) {
     vx *= sp; vz *= sp; P.moving = true;
   }
   if (P.dashT > 0) { P.dashT -= dt; vx = Math.sin(P.face) * 17; vz = Math.cos(P.face) * 17; if (Math.random() < 0.6) burst(new THREE.Vector3(P.x, P.y + 0.3, P.z), 0xffffff, 1, 1, 0.3); }
+  if (typeof Nado !== 'undefined' && Nado.ativo) { const v = Math.hypot(vx, vz); if (v > 5.2) { vx *= 5.2 / v; vz *= 5.2 / v; } P.dashT = 0; }   /* nadar é mais devagar que correr */
   const nx = P.x + vx * dt, nz = P.z + vz * dt;
   // já está DENTRO de um lugar bloqueado (beira do rio, empurrão de bicho): deixa sair andando para qualquer lado
   // (antes recusava todo passo e o AUTO da Lady Ingrid travou na margem do rio nos Campos Dourados)
-  if (!P.dead && blocked(P.x, P.z) && (!inTower(P.z) || zoneOf(P.x, P.z) === 'casa')) {   /* em casa também: o móvel novo pode cair em cima de você */ const f = pontoLivre(P.x, P.z); if (f) { P.x += (f.x - P.x) * Math.min(1, dt * 8); P.z += (f.z - P.z) * Math.min(1, dt * 8); } }
+  if (!P.dead && blocked(P.x, P.z) && (!inTower(P.z) || zoneOf(P.x, P.z) === 'casa' || (typeof Catacumba !== 'undefined' && Catacumba.atual >= 0 && P.y > -0.5))) {   /* em casa também: o móvel novo pode cair em cima de você */ const f = pontoLivre(P.x, P.z); if (f) { P.x += (f.x - P.x) * Math.min(1, dt * 8); P.z += (f.z - P.z) * Math.min(1, dt * 8); } }
   else { if (!blocked(nx, P.z)) P.x = nx; if (!blocked(P.x, nz)) P.z = nz; }
   const gy = pisoY(P.x, P.z);
+  if (typeof Nado !== 'undefined' && Nado.passo(dt, vx, vz)) { /* água funda: quem manda é o nado (nado.js) */ } else {
   P.vy -= 20 * dt; P.y += P.vy * dt;
-  if (P.y <= gy) { P.y = gy; P.vy = 0; P.onGround = true; } else P.onGround = P.y - gy < 0.05;
+  if (P.y <= gy) { P.y = gy; P.vy = 0; P.onGround = true; } else P.onGround = P.y - gy < 0.05; }
   if (Object.keys(P.buffs).length && Math.random() < 0.2) burst(new THREE.Vector3(P.x, P.y + rand(0.3, 1.5), P.z), CLS().colors.accent, 1, 0.8, 0.5);
 
   for (const d of drops) if (d.t > DROP_ESPERA && Math.hypot(d.x - P.x, d.z - P.z) < 1.3) {
@@ -2864,7 +2869,8 @@ function animateSprite(dt) {
   lyra.position.set(P.x, P.y, P.z); lyra.rotation.y = P.face;
   const mont = !!P.montado && typeof Montaria !== 'undefined';
   if (mont) Montaria.update(dt); else if (typeof Montaria !== 'undefined') Montaria.update(dt);
-  L.sprite.update(dt, { face: P.face, moving: P.moving && P.onGround && !mont, jump: mont ? Montaria.SELA : 0, atk: Math.max(P.attackAnim, P.cast), dead: P.dead, flash: P.hurtT > 0, fury: !!P.buffs.furia, sit: P.sit || mont, dourado: typeof Cos !== 'undefined' && Cos.nivelIrmandade ? Cos.nivelIrmandade() : 0, traje: typeof Loja !== 'undefined' && Loja.meu() ? Loja.brilhoDe(Loja.meu()) : typeof Trajes !== 'undefined' ? Trajes.cor() : 0, trajeK: typeof Loja !== 'undefined' && Loja.meu() ? 0.24 : typeof Trajes !== 'undefined' ? Trajes.forca() : 0, skin: (typeof Loja !== 'undefined' && Loja.fxDe(Loja.meu())) || ((P.tier || 0) >= 3 ? FX_QUARTA[P.cls] || FX_QUARTA.erya : null), gy: (running ? groundY(P.x, P.z) : P.y) - P.y });
+  const nd = typeof Nado !== 'undefined' && Nado.ativo;
+  L.sprite.update(dt, { nada: nd ? Nado.S.ang : undefined, face: P.face, moving: nd ? Nado.S.mexe : P.moving && P.onGround && !mont, jump: mont ? Montaria.SELA : 0, atk: Math.max(P.attackAnim, P.cast), dead: P.dead, flash: P.hurtT > 0, fury: !!P.buffs.furia, sit: P.sit || mont, dourado: typeof Cos !== 'undefined' && Cos.nivelIrmandade ? Cos.nivelIrmandade() : 0, traje: typeof Loja !== 'undefined' && Loja.meu() ? Loja.brilhoDe(Loja.meu()) : typeof Trajes !== 'undefined' ? Trajes.cor() : 0, trajeK: typeof Loja !== 'undefined' && Loja.meu() ? 0.24 : typeof Trajes !== 'undefined' ? Trajes.forca() : 0, skin: (typeof Loja !== 'undefined' && Loja.fxDe(Loja.meu())) || ((P.tier || 0) >= 3 ? FX_QUARTA[P.cls] || FX_QUARTA.erya : null), gy: (running ? groundY(P.x, P.z) : P.y) - P.y });
   lyra.visible = true;
 }
 function animateModel(dt) {
@@ -2919,7 +2925,7 @@ function updateCamera(dt) {
     if (templo && z < -813.5 && (templo(x, z, 0.12) || y > (Math.hypot(x - FHALL.x, z - FHALL.z) < 14.5 ? 11 : 4.6))) { want = Math.max(1.6, camS.dist * (k - 1) / 16); break; }
     const l = OB.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL));
     if (l && y < groundY(x, z) + 5 && !(inTower(P.z) && zoneOf(P.x, P.z) === 'castelo') && l.some(o => o.r > 2 && Math.hypot(x - o.x, z - o.z) < o.r + 0.8)) { want = Math.max(2.2, camS.dist * (k - 1) / 16); break; }
-    if (inTower(camS.z) && zoneOf(camS.x, camS.z) !== 'castelo') { const fc = floorAt(x, z); if (!fc || (!fc.lim && Math.hypot(x - fc.x, z - fc.z) > fc.r - (fc.casa ? 1 : 0.4)) || (fc.casa && typeof ALT_CASA !== 'undefined' && y > (fc.y || 0) + ALT_CASA - 0.5)) {   // na casa a câmera fica embaixo do teto
+    if (inTower(camS.z) && zoneOf(camS.x, camS.z) !== 'castelo') { const fc = floorAt(x, z); if (!fc || (!fc.cata && Math.hypot(x - fc.x, z - fc.z) > fc.r - (fc.casa ? 1 : 0.4)) || (fc.casa && typeof ALT_CASA !== 'undefined' && y > (fc.y || 0) + ALT_CASA - 0.5)) {   // na casa a câmera fica embaixo do teto
       want = Math.max(1.4, camS.dist * (k - 1) / 16); break; } }
     if (typeof Castelo !== 'undefined' && Castelo.camFora(x, z, y)) { want = Math.max(1.6, camS.dist * (k - 1) / 16); break; }
     if (z > 1500 && typeof Catacumba !== 'undefined' && Catacumba.camFora(x, z, y)) { want = Math.max(1.6, camS.dist * (k - 1) / 16); break; }   // 💀 nas Catacumbas a câmera não entra na parede nem no teto   // 🏰 dentro do castelo a câmera não atravessa parede nem teto   // só a parede da Torre aproxima a câmera (corrimão e pilar não)
@@ -2928,6 +2934,7 @@ function updateCamera(dt) {
   const cx = camS.x + dx * camS.cur, cz = camS.z + dz * camS.cur;
   let cy = camS.y + dy * camS.cur;
   cy = Math.max(cy, (inTower(cz) ? groundY(camS.x, camS.z) : height(cx, cz)) + 0.6);
+  if (typeof Nado !== 'undefined' && Nado.ativo) cy = Nado.camera(cy);
   camera.position.set(cx, cy, cz);
   camera.lookAt(camS.x, camS.y, camS.z);
   verPorTras(dt);
@@ -4185,8 +4192,8 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-function doJump() { if (P.onGround && !P.dead && !dialogOpen) { P.vy = 7.5; P.sit = false; } }
-function doDash() { if (P.dashCd <= 0 && !P.dead && !dialogOpen) { P.dashT = 0.2; P.dashCd = 0.9; P.sit = false; Som.toca('corre', { vol: 0.9 }); } }
+function doJump() { if (typeof Nado !== 'undefined' && Nado.ativo) return; if (P.onGround && !P.dead && !dialogOpen) { P.vy = 7.5; P.sit = false; } }
+function doDash() { if (typeof Nado !== 'undefined' && Nado.ativo) return; if (P.dashCd <= 0 && !P.dead && !dialogOpen) { P.dashT = 0.2; P.dashCd = 0.9; P.sit = false; Som.toca('corre', { vol: 0.9 }); } }
 
 // ---------------------------------------------------------------- controles por toque
 const joy = { x: 0, y: 0, id: null };
@@ -4462,7 +4469,7 @@ const naoVisto = () => document.hidden || performance.now() - ultimoDesenho > 50
 let mudo = 0;   // > 0: o que acontece agora é longe de você (luta do grupo a 2 km): sem som
 { const s0 = Audio8.sfx; Audio8.sfx = function () { if (running && (naoVisto() || mudo > 0)) return; return s0.apply(this, arguments); }; }
 function passoJogo(dt) {
-  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Caminho !== 'undefined') Caminho.tick(); if (typeof Deserto !== 'undefined') Deserto.update(dt); if (typeof Ferraria !== 'undefined') Ferraria.update(dt); if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); if (typeof VFX !== 'undefined') VFX.update(dt); animateLyra(dt); updateCamera(dt); SpriteKit.tick(dt); updateQuestArrow(); watchFps(dt);
+  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Caminho !== 'undefined') Caminho.tick(); if (typeof Deserto !== 'undefined') Deserto.update(dt); if (typeof Ferraria !== 'undefined') Ferraria.update(dt); if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); if (typeof VFX !== 'undefined') VFX.update(dt); animateLyra(dt); updateCamera(dt); if (typeof Nado !== 'undefined') Nado.update(dt); SpriteKit.tick(dt); updateQuestArrow(); watchFps(dt);
 }
 function passoFundo(dt) {
   update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); 

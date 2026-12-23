@@ -2,6 +2,7 @@
 //   node scripts/teste/caminhos.js [nome,nome]     (precisa do sobe.sh ligado; abre um jogo próprio). Nomes: reino, praia, valdora,
 //     floresta, vale, cidade, memorias, masmorras, viagem. Sem nome roda tudo (~3 min): em segundo plano.
 //   PORTA=9333 node scripts/teste/caminhos.js vale   (usa o jogo já aberto pelo vivo.js)
+//   SO=catacumbas node scripts/teste/caminhos.js masmorras   (só as masmorras com esse nome)
 //   TRAVA=1 ... mostra por onde o herói passou quando ele não chega
 // Para cada mapa: (1) enche o chão a partir da cidade e vê se todo NPC, passagem e bicho está num lugar aonde dá para chegar;
 // (2) manda o herói andar sozinho (o AUTO de verdade, com o relógio acelerado) entre pontos distantes e confere se chegou;
@@ -43,7 +44,7 @@ const masmorras = async () => {
 const DG = [...[0, 1, 2, 3, 4].map(i => ['capítulo ' + (i + 1), () => { P.zeny = 1e6; return Capitulos.entrar(i); }]), ...[0, 3, 7, 9].map(i => ['catacumbas ' + (i + 1), () => Catacumba.irPara(i)])];
 const espera = ms => new Promise(f => setTimeout(f, ms)); if (!window.__semDesenho) { window.__semDesenho = renderer.render.bind(renderer); renderer.render = () => {}; }
 P.lv = 300; const out = [], passo = n => { for (let i = 0; i < n; i++) passoJogo(0.05); };
-for (const [n, f] of DG) { try { dialogOpen = false; const r = f(); if (r && r.then) await r; for (let w = 0; w < 24; w++) { await espera(150); passo(4); const F0 = floorAt(P.x, P.z); if (F0 && mobs.filter(m => !m.dead && Math.hypot(m.x - F0.x, m.z - F0.z) < F0.r + 5).length > 3 && w > 4) break; } dialogOpen = false; try { closeDialog(); } catch (e) { } const F = floorAt(P.x, P.z), perto = mobs.filter(m => !m.dead && F && Math.hypot(m.x - F.x, m.z - F.z) < F.r + 5);
+for (const [n, f] of DG.filter(q => !window.__SO || q[0].includes(window.__SO))) { try { dialogOpen = false; const r = f(); if (r && r.then) await r; for (let w = 0; w < 24; w++) { await espera(150); passo(4); const F0 = floorAt(P.x, P.z); if (F0 && mobs.filter(m => !m.dead && Math.hypot(m.x - F0.x, m.z - F0.z) < F0.r + 5).length > 3 && w > 4) break; } dialogOpen = false; try { closeDialog(); } catch (e) { } const F = floorAt(P.x, P.z), perto = mobs.filter(m => !m.dead && F && Math.hypot(m.x - F.x, m.z - F.z) < F.r + 5);
   /* todos alcançáveis? */ const semCam = perto.filter(m => { const c = Caminho.acha(P.x, P.z, m.x, m.z); return !c || !c.chegou; }).map(m => m.type + '@' + (m.x - F.x).toFixed(0) + ',' + (m.z - F.z).toFixed(0));
   P.autoCfg = { bichos: [...new Set(perto.filter(m => !m.d.world).map(m => m.type))], chefes: true, skills: [], hp: 0, sp: 0, parar: 0, raio: 200, cura: 0 }; const k0 = P.kills || 0, t0 = time; let parado = 0, px = P.x, pz = P.z, tp = time, onde = []; AutoCaca.comecar(); const ligou = AutoCaca.on;
   while (time - t0 < 60 && AutoCaca.on) { P.hp = stats.maxHp(); P.sp = stats.maxSp(); P.dead = false; dialogOpen = false; AutoCaca._tick(); passo(2); const m = P.caca; if (m && !m.dead && Math.hypot(m.x - P.x, m.z - P.z) < CLS().range + 1.5 + (m.d.rad || 0)) m.hp = Math.min(m.hp, 1); if (time - tp > 2) { if (Math.hypot(P.x - px, P.z - pz) < 0.6 && mobs.some(q => !q.dead && !q.invul && P.autoCfg.bichos.includes(q.type) && F && Math.hypot(q.x - F.x, q.z - F.z) < F.r + 5) && !(m && Math.hypot(m.x - P.x, m.z - P.z) < CLS().range + 1.5)) { parado += 2; onde.push((P.x - (F ? F.x : 0)).toFixed(0) + ',' + (P.z - (F ? F.z : 0)).toFixed(0)); } px = P.x; pz = P.z; tp = time; } if (Math.random() < 0.03) await espera(0); }
@@ -62,6 +63,7 @@ mobs.push(...g); return out.join('\n');
   const so = process.argv[2], nomes = Object.keys(MAPAS).filter(n => !so || so.split(',').includes(n)); let p, fim;
   if (porta) { const b = await chromium.connectOverCDP('http://localhost:' + porta); p = b.contexts()[0].pages()[0]; fim = () => p.evaluate(() => { if (window.__semDesenho) { renderer.render = window.__semDesenho; window.__semDesenho = null; } }); }
   else { const T = await require('./base').abrir({}); p = T.p; fim = () => T.fim(); }
+  if (process.env.SO) await p.evaluate(s => { window.__SO = s; }, process.env.SO);
   if (process.env.TRAVA) await p.evaluate(() => { window.__TRAVA = 1; });
   for (const [n, f] of [['masmorras', masmorras], ['viagem', viagem]]) if (!so || so.split(',').includes(n)) console.log('RES ' + n + '\n' + await p.evaluate(f).catch(e => 'FALHOU ' + String(e.message || e).slice(0, 300)));
   for (const n of nomes) { const t = Date.now(), r = await p.evaluate(dentro, [n, MAPAS[n]]).catch(e => ({ nome: n, falha: String(e.message || e).slice(0, 400) })); console.log('RES', JSON.stringify(r, null, process.env.TRAVA ? 1 : 0), Math.round((Date.now() - t) / 1000) + 's'); }

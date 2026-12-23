@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 23/12
 
+- **💀 As Catacumbas renasceram**: A entrada agora fica no **fundo de um poço**: desça a escada no Limiar, **mergulhe** e nade 40 metros até o portão afundado (as bolhas enchem o fôlego, as almas mostram o caminho; quem preferir toca em **Descer sozinho**). Lá embaixo os **dez andares** foram refeitos do zero: corredores bem mais largos e compridos, abóbadas, túmulos, estátuas e tochas de verdade.
 - **🌲 A Floresta Morta como no livro**: Árvores **enormes e sem folhas** fecham o céu, as **raízes saem do chão como ossos** e os marcos da estrada mostram os dois espinhos entrelaçados. No meio dela, a **Clareira de Lira** é o único lugar onde ainda nascem flores.
 - **🎻 Músicas com orquestra e cartas esculpidas**: Dez mapas de caça ganharam as **músicas regravadas com orquestra** do Quadros do Cisma, e doze monstros têm **carta nova com escultura**: o Rei do Vazio, a Sentinela sem Rosto, a Larva-Mãe, a Raiz Negra e outros. As músicas também dão a volta sem nenhum soluço.
 - **🌳 Árvores novas e os Campos Dourados refeitos**: O Reino ganhou um **bosque de verdade**: carvalhos, bétulas douradas, choupos, salgueiros na beira do rio e pinheiros, todos balançando no vento. O **rio** agora corre, com junco e nenúfar nas margens, e os Campos têm ponte de pedra, **moinho girando**, cercas, fardos, espantalhos e flores. O céu e as serras do horizonte também mudaram.

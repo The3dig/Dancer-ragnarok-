@@ -12,7 +12,7 @@
 const Som = (() => {
   const SR = 24000, cfg = (() => { try { return Object.assign({ m: 0.8, e: 0.85, a: 0.8 }, JSON.parse(localStorage.getItem('kvx_som') || '{}')); } catch (e) { return { m: 0.8, e: 0.85, a: 0.8 }; } })();
   const mao = 'ontouchend' in document, MAX = mao ? 22 : 34, LEVE = () => typeof MODO_LEVE !== 'undefined' && MODO_LEVE;
-  let dados = null, pediu = false, ctx = null, efx, amb, ui, ecoIn, ecoOut, conv, ruido, vivas = 0, guardado = 0;
+  let dados = null, pediu = false, ctx = null, filA = null, efx, amb, ui, ecoIn, ecoOut, conv, ruido, vivas = 0, guardado = 0;
   const bufs = new Map(), quando = new Map(), ultima = new Map();
 
   // ---------------- banco (IMA-ADPCM, 24 kHz)
@@ -31,7 +31,8 @@ const Som = (() => {
   function liga() {
     if (ctx || !Audio8.ctx) return !!ctx; ctx = Audio8.ctx; pede();
     const lim = ctx.createDynamicsCompressor(); lim.threshold.value = -7; lim.knee.value = 5; lim.ratio.value = 14; lim.attack.value = 0.003; lim.release.value = 0.2; Audio8.master.disconnect(); Audio8.master.connect(lim); lim.connect(ctx.destination);   /* nada estoura, nem com dez golpes juntos */
-    const g = v => { const q = ctx.createGain(); q.gain.value = v; q.connect(Audio8.master); return q; }; efx = g(cfg.e); amb = g(cfg.a); ui = g(cfg.e * 0.8);
+    filA = ctx.createBiquadFilter(); filA.type = 'lowpass'; filA.frequency.value = 20000; filA.Q.value = 0.3; filA.connect(Audio8.master);   /* debaixo d'água (nado.js) tudo passa por aqui abafado */
+    const g = (v, d) => { const q = ctx.createGain(); q.gain.value = v; q.connect(d); return q; }; efx = g(cfg.e, filA); amb = g(cfg.a, filA); ui = g(cfg.e * 0.8, Audio8.master);
     ecoIn = ctx.createGain(); conv = ctx.createConvolver(); ecoOut = ctx.createGain(); ecoOut.gain.value = 0; if (!LEVE()) { ecoIn.connect(conv); conv.connect(ecoOut); ecoOut.connect(efx); }
     const n = SR * 5, B = ctx.createBuffer(1, n, SR), d = B.getChannelData(0); let a = 0, b = 0, c = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; a = 0.997 * a + 0.03 * w; b = 0.96 * b + 0.08 * w; c = 0.7 * c + 0.18 * w; d[i] = a * 1.6 + b * 0.8 + c * 0.5; } for (let i = 0; i < SR / 2; i++) { const k = i / (SR / 2); d[i] = d[i] * k + d[n - SR / 2 + i] * (1 - k); } ruido = B; ruido.fim = 4.5;   /* ruído rosado de 4,5 s sem emenda: base de vento, água e brasa */
     volumes(); return true;
@@ -129,7 +130,7 @@ const Som = (() => {
 
   // ---------------- passos
   function chao(x, z) {
-    if (typeof isWater === 'function' && !inTower(z) && (isWater(x + 1.1, z) || isWater(x - 1.1, z) || isWater(x, z + 1.1) || isWater(x, z - 1.1))) return 'agua'; const Z = L[zoneOf(x, z)]; if (inTower(z) || z < -300) return (Z && Z.chao) || (z < -300 && z > -900 && x < 250 && x > -250 ? 'pedra' : inTower(z) ? 'pedra' : 'grama');
+    if (typeof isWater === 'function' && !inTower(z) && (isWater(x + 1.1, z) || isWater(x - 1.1, z) || isWater(x, z + 1.1) || isWater(x, z - 1.1))) return 'agua'; const Z = L[zoneOf(x, z)]; if (z > 1500 && typeof Catacumba !== 'undefined' && Catacumba.atual === 4) return 'molhado';   /* Ossário Alagado */ if (inTower(z) || z < -300) return (Z && Z.chao) || (z < -300 && z > -900 && x < 250 && x > -250 ? 'pedra' : inTower(z) ? 'pedra' : 'grama');
     if (typeof groundMix === 'function') { const w = groundMix(x, z, 0).w; if (w[2] > 0.45 || w[3] > 0.5) return 'pedra'; if (w[1] > 0.45) return 'areia'; if (w[0] > 0.5) return 'terra'; } return 'grama';
   }
   let pe = 0; function passo() { if (!ctx || !dados) return; let c = chao(P.x, P.z); if (c === 'molhado') c = Math.random() < 0.28 ? 'agua' : 'pedra'; pe ^= 1; toca('p_' + c, { vol: (P.montado ? 0.95 : 0.72) * (P.dashT > 0 ? 1.3 : 1), tom: P.montado ? 0.78 : 1, treme: 0.14, pan: pe ? 0.07 : -0.07, folga: 0.08, eco: 0.8 }); }
@@ -147,5 +148,7 @@ const Som = (() => {
     win.tr(); win.classList.toggle('hidden');
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && win) win.classList.add('hidden'); });
-  return { toca, liga, ambiente, bicho, golpe, painel, volumes, cfg, familia, chao, fontes, LUGARES: L, get pronto() { return !!(ctx && dados); }, get vivas() { return vivas; }, get abertos() { return [bufs.size, guardado]; } };
+  /* ouvido debaixo d'água: efeitos e ambiente abafados, música lá longe e o ronco do fundo */
+  let abafado = false; function abafa(on) { abafado = on; if (!ctx || !filA) return; const t = ctx.currentTime; filA.frequency.setTargetAtTime(on ? 620 : 20000, t, on ? 0.10 : 0.25); if (Audio8.volume) Audio8.volume(cfg.m * (on ? 0.42 : 1)); const F = camada('fundoagua', rolo('lowpass', 210, 1.1, 0)); F.a.gain.setTargetAtTime(on ? 1.1 : 0, t, 0.4); }
+  return { toca, liga, abafa, ambiente, bicho, golpe, painel, volumes, cfg, familia, chao, fontes, LUGARES: L, get pronto() { return !!(ctx && dados); }, get vivas() { return vivas; }, get abertos() { return [bufs.size, guardado]; } };
 })();

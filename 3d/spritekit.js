@@ -306,9 +306,10 @@ const SpriteKit = (() => {
     if (st.dead) { a.mat.rotation = lerpA(a.mat.rotation, Math.PI / 2 * (sx < 0 ? -1 : 1), dt * 8); }
     else a.mat.rotation = lerpA(a.mat.rotation, st.moving && a.set.kind === 'one' && !a.opt.float ? Math.sin(a.t * (st.freq || 9)) * 0.03 : 0, dt * 10);   // gingado bem leve (era até 7,5° de cada lado e deixava os bichos tortos)
     a.spr.center.set(0.5, st.dead ? 0.15 : 0);
+    if (st.nada !== undefined) { a.mat.rotation = st.nada; a.spr.center.set(0.5, 0.5); y += sy * 0.5; }   /* nadando: gira pelo meio do corpo, a cabeça aponta para onde vai */
     a.spr.position.y = y;
     if (st.gy !== undefined) a.shadow.position.y = st.gy + 0.03;
-    a.shadow.visible = !st.dead && a.opt.shadow !== false && !(st.jump > 1);   // montado: a sombra é a da montaria
+    a.shadow.visible = !st.dead && st.nada === undefined && a.opt.shadow !== false && !(st.jump > 1);   // montado: a sombra é a da montaria
     // cor: luz da região, golpe recebido, sono
     a.tint.copy(light);
     if (st.sleeping) a.tint.multiplyScalar(0.35);
