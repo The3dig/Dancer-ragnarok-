@@ -90,7 +90,7 @@ const Contas = (() => {
   }
   function useSlot(i) { slot = i; SAVE_KEY = key(i); if (typeof Vida !== 'undefined' && Vida.useSlot) Vida.useSlot(i); }
   const whenReady = fn => $('btn-new').disabled ? setTimeout(() => whenReady(fn), 300) : fn();
-  setInterval(() => { const b = intro.querySelector('.in-go'); if (b) b.textContent = $('btn-new').disabled ? $('btn-new').textContent : '🔊 Toque para entrar'; }, 300);
+  setInterval(() => { const b = intro.querySelector('.in-go'); if (b) b.textContent = $('btn-new').disabled ? $('btn-new').textContent : 'Toque para entrar'; }, 300);
   function play(i) {
     if ($('btn-new').disabled) return whenReady(() => play(i));
     useSlot(i); slots.classList.add('hidden'); window.INTRO = false;

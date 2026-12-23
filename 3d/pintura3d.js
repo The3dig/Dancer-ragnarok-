@@ -54,7 +54,7 @@ const Pintura3D = (() => {
     float luzJ = 1.;
     if (idM > 7.5) { gM = .04; luzJ = 1. - .55 * uNoite; float hN = max(.001, length(vNO.xz)); vec2 q = aNO.y > .92 ? vPO.xz : vec2((vPO.x * vNO.z - vPO.z * vNO.x) / hN, vPO.y / max(.3, hN));   /* anda junto com a parede, em qualquer giro */
       if (idM < 8.5) tomM = 1. + (dtM.r - .5) * .42 + (dtM.a - .5) * .16;
-      else if (idM > 12.5) { vec2 g = vec2(q.x + q.y, q.x - q.y) / .19, c = floor(g), f = abs(g - c - .5); float h = fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453); tomM = mix(.16, .72 + .5 * h, smoothstep(.47, .39, max(f.x, f.y))); luzJ = .34 + 1.3 * uNoite; gM = .9; }
+      else if (idM > 12.5) { vec2 g = vec2(q.x + q.y, q.x - q.y) / .19, c = floor(g), f = abs(g - c - .5); float h = fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453); tomM = mix(.16, .72 + .5 * h, smoothstep(.47, .39, max(f.x, f.y))); luzJ = .34 + .62 * uNoite; gM = .9; }
       else { bool deita = idM > 9.5 && idM < 10.5, telh = idM > 10.5 && idM < 11.5; float l;
         if (telh) { float fl = vEm.w * 2.6667, n = floor(fl), y = fl - n, u = q.x / .34 + .5 * mod(n, 2.), cx = floor(u), x = u - cx, h = fract(sin(dot(vec2(cx, n), vec2(12.9898, 78.233))) * 43758.5453), y0 = .34 * pow(abs(x - .5) * 2., 3.);
           l = mix(.4, 1., smoothstep(y0, y0 + .14, y)) * mix(.62, 1., smoothstep(0., .08, x) * smoothstep(0., .08, 1. - x)) * (1. - .26 * smoothstep(.62, 1., y)) * (.8 + .42 * h) * (.9 + .2 * dtM.r); }

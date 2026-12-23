@@ -13,7 +13,7 @@ const Casas3D = (() => {
 
   // ---------------- cores de obra
   const PEDRA = M(0x9d917f, { tx: 'bloco' }), BASE = M(0x7f7668, { tx: 'pedra', musgo: .5 }), CANTO = M(0xb3a78f, { tx: 'pedra' }), DEGRAU = M(0x9a907e, { tx: 'pedra', musgo: .2 });
-  const FERRO = M(0x2c2a2c, { tx: 'metal' }), LATAO = M(0xc89a3a, { tx: 'metal' }), VITRAL = M(0x33424e, { tx: 'vitral', emissive: 0xffa23c }), ESCURO = M(0x120d0a, { puro: true }), CHAMA = B(0xffc668);
+  const FERRO = M(0x2c2a2c, { tx: 'metal' }), LATAO = M(0xc89a3a, { tx: 'metal' }), VITRAL = M(0x33424e, { tx: 'vitral', emissive: 0xff7f1c }), ESCURO = M(0x120d0a, { puro: true }), CHAMA = B(0xffc668);
   const TABUA = M(0x8a6240, { tx: 'tabua' }), TABUAD = M(0x8a6240, { tx: 'tabuaD' }), PAU = M(0x6b4a2e, { tx: 'pano' }), PAUC = M(0x9a7248, { tx: 'pano' }), LENHA = M(0xc79a62, { tx: 'pano' }), VIME = M(0xb98a48, { tx: 'pano' }), BARRO = M(0xb0603a, { tx: 'pedra' });
   const VERDE = [0x3f6a2c, 0x5a8a34, 0x7aa442].map(c => M(c, { tx: 'pano' })), FLOR = [0xe8506a, 0xf4c83c, 0xb070e8, 0xf6f0ea, 0xf08a3c].map(c => M(c, { tx: 'pano' }));
 

@@ -140,7 +140,10 @@ const Solmira = (() => {
     vis.forEach((b, i) => { for (let j = 0; j < i; j++) { const o = vis[j]; if (Math.abs(o.sx - b.sx) < 150 && b.sy > o.sy - 34) b.sy = o.sy - 34; }
       b.el.style.transform = `translate(${b.sx | 0}px,${b.sy | 0}px) translate(-50%,-100%)`; });
   }
-  const OI = ['Bom dia!', 'Bom dia, vizinha!', 'Olá!', 'Que dia lindo!', 'Como vai a família?', 'Bom dia, seu Doran!', 'Viu o Kravenox no sábado?'];
+  /* 23/12: o cumprimento combina com a hora do Reino (à noite diziam "Que dia lindo!") */
+  const OI_D = ['Bom dia!', 'Bom dia, vizinha!', 'Olá!', 'Que dia lindo!', 'Como vai a família?', 'Bom dia, seu Doran!', 'Viu o Kravenox no sábado?'];
+  const OI_N = ['Boa noite!', 'Boa noite, vizinha!', 'Olha quantas estrelas!', 'Hora de fechar a barraca.', 'Já acendeu o lampião?', 'Boa noite, seu Doran!', 'Não vá longe no escuro, hein!'];
+  const oi = () => { const l = LASTDAY && LASTDAY.night > 0.4 ? OI_N : OI_D; return l[Math.floor(Math.random() * l.length)]; };
   const COMPRA = ['Dois pães, por favor!', 'Quanto custa?', 'Vou levar este!', 'Me vê um quilo?', 'Está fresquinho?', 'Embrulha para presente?'];
 
   // ================= 🏰 A capital (pedido do Rone: "aumenta a cidade pra valer, tipo Prontera no Rag; é a nossa capital,
@@ -461,7 +464,7 @@ const Solmira = (() => {
           if (m.no.loja) { m.face = m.no.loja.ry + Math.PI; if (Math.random() < 0.6) falar(m, COMPRA[Math.floor(Math.random() * COMPRA.length)]); } }
         else { m.x += dx / d * passo; m.z += dz / d * passo; m.face = Math.atan2(dx, dz); anda = true; }
       }
-      if (anda && Math.random() < dt * 0.25) { const o = moradores.find(o => o !== m && Math.hypot(o.x - m.x, o.z - m.z) < 2.5); if (o) falar(m, OI[Math.floor(Math.random() * OI.length)]); }   // cruzou com alguém: cumprimenta
+      if (anda && Math.random() < dt * 0.25) { const o = moradores.find(o => o !== m && Math.hypot(o.x - m.x, o.z - m.z) < 2.5); if (o) falar(m, oi()); }   // cruzou com alguém: cumprimenta
       // parado perto de você: olha para você
       const pd = Math.hypot(P.x - m.x, P.z - m.z);
       m.g.position.set(m.x, groundY(m.x, m.z), m.z);

@@ -2556,6 +2556,8 @@ function update(dt) {
   sun.intensity = DAY.sunI; sun.color.copy(DAY.sunC); hemi.intensity = DAY.hemiI; hemi.color.copy(DAY.hemiC);
   // nos mapas de fora (Valdora, Floresta, Praia) a noite tem luar: antes o chão ficava preto e só sobravam vultos
   if (inVal(P.z) && DAY.night > 0) { hemi.intensity = Math.max(hemi.intensity, 0.42 + 0.85 * DAY.night); hemi.color.lerp(LUAR, 0.6 * DAY.night); sun.intensity = Math.max(sun.intensity, 0.55 * DAY.night); sun.color.lerp(LUAR, DAY.night); }
+  /* 23/12: luar também no mapa do Reino (Solmira, campos, deserto), mais leve: no celular a noite ficava preta */
+  else if (!inTower(P.z) && DAY.night > 0) { hemi.intensity = Math.max(hemi.intensity, 0.42 + 0.5 * DAY.night); hemi.color.lerp(LUAR, 0.45 * DAY.night); sun.intensity = Math.max(sun.intensity, 0.45 * DAY.night); sun.color.lerp(LUAR, 0.9 * DAY.night); }
   const des = inTower(P.z) ? 0 : smooth(40, 70, P.x);
   skyMat.uniforms.horizon.value.copy(SKY_GREEN).lerp(SKY_DESERT, des); skyMat.uniforms.top.value.copy(SKY_TOP_G).lerp(SKY_TOP_D, des); const dark = inTower(P.z) ? 1 : smooth(150, 166, P.x);
   skyMat.uniforms.horizon.value.lerp(DAY.horizon, DAY.mixH); skyMat.uniforms.top.value.lerp(DAY.top, DAY.mixT);
@@ -4499,8 +4501,8 @@ function loop(now) {
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;   /* 23/12: nunca negativo. Num quadro lento, tickFundo põe 'last' à frente e o tempo andava para trás: a câmera fugia do herói */
   if (typeof Controle !== 'undefined') try { Controle.update(dt); } catch (e) { console.warn(e); }   // controle: também na tela de entrar
   LUZES.update(dt);
-  /* casas e barracas nascem quando se chega perto; na abertura, primeiro as de onde o herói está e depois as do sobrevoo */
-  if (running) Casas3D.tick(P.x, P.z, scene.fog.far + 25, 5); else { Casas3D.tick(P.x, P.z, 120, 12); if (window.INTRO) Casas3D.tick(camera.position.x, camera.position.z, 120, 8); }
+  /* casas e barracas nascem quando se chega perto; na abertura, primeiro as de onde o herói está e depois as de Solmira (o cenário da abertura) */
+  if (running) Casas3D.tick(P.x, P.z, scene.fog.far + 25, 5); else { Casas3D.tick(P.x, P.z, 120, 12); if (window.INTRO) Casas3D.tick(VIL.x, VIL.z, 95, 8); }
   if (running && typeof Net !== 'undefined' && Net.pausa) {      // sem conexão: o mundo para (o jogo é todo on-line)
     Net.update(dt); sky.position.copy(camera.position); draw();
   } else if (running) {
@@ -4516,10 +4518,10 @@ function loop(now) {
     if (CLS().rhythm) P.dance = ph < 1.2 ? 1 - ph / 1.2 : 0; else { P.dance = 0; P.cast = ph < 0.6 ? 1 - ph / 0.6 : 0; }
     P.moving = false; P.onGround = true;
     animateLyra(dt);
-    if (window.INTRO) {                    // abertura: a câmera sobrevoa o mundo
-      const t = time * 0.035, cx = -40 + Math.sin(t) * 95, cz = Math.sin(t * 1.7) * 45;
-      camera.position.set(cx, height(cx, cz) + 16 + Math.sin(t * 2) * 3, cz);
-      camera.lookAt(-40 + Math.sin(t + 0.25) * 95, height(cx, cz) + 6, Math.sin((t + 0.25) * 1.7) * 45);
+    if (window.INTRO) {                    // abertura: a câmera gira devagar em volta da praça de Solmira (23/12: antes sobrevoava o campo)
+      const a = 2.5 + time * 0.045, r = 41 + Math.sin(time * 0.07) * 5, cx = VIL.x + Math.sin(a) * r, cz = VIL.z + Math.cos(a) * r;
+      camera.position.set(cx, height(cx, cz) + 13.5 + Math.sin(time * 0.11) * 2.5, cz);
+      camera.lookAt(VIL.x - Math.sin(a) * 14, 4.5, VIL.z - Math.cos(a) * 14);
       camera.clearViewOffset();
     } else {
       camera.position.set(P.x + Math.sin(time * 0.2) * 5, P.y + 1.8, P.z + Math.cos(time * 0.2) * 5);
