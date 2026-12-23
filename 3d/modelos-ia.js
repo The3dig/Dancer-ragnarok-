@@ -85,6 +85,7 @@ const ModelosIA = (() => {
         gltf.scene.traverse(o => {
           if (!o.isMesh) return;
           if (!o.geometry.attributes.normal) o.geometry.computeVertexNormals();
+          if (TOUCH && typeof Props !== 'undefined') Props.encolhe(o.material.map, 512);
           o.material = new THREE.MeshLambertMaterial({ map: o.material.map });   /* mesma luz das casas (Lambert), sem brilho de metal */
           o.castShadow = !TOUCH; o.receiveShadow = true;
         });

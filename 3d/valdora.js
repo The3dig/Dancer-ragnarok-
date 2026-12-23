@@ -260,7 +260,7 @@ const Valdora = (() => {
   const FEIXE = ctex(16, 128, g => { const r = g.createLinearGradient(0, 0, 0, 128); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(0.6, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = r; g.fillRect(0, 0, 16, 128); });
   const corCss = c => '#' + c.toString(16).padStart(6, '0');
   function placa(d) {
-    const c = document.createElement('canvas'); c.width = 1024; c.height = 300; const x2 = c.getContext('2d'), cor = corCss(d[4]);
+    const c = document.createElement('canvas'); const qp = TOUCH ? 0.62 : 1; c.width = Math.round(1024 * qp); c.height = Math.round(300 * qp); const x2 = c.getContext('2d'), cor = corCss(d[4]); x2.scale(qp, qp);   /* 23/12: no celular a placa tem 62% do tamanho (as oito gastavam 12 MB) */
     x2.fillStyle = 'rgba(14,10,20,.88)'; x2.beginPath(); x2.roundRect(8, 8, 1008, 284, 34); x2.fill();
     x2.strokeStyle = cor; x2.lineWidth = 8; x2.stroke(); x2.strokeStyle = 'rgba(255,230,180,.35)'; x2.lineWidth = 2; x2.beginPath(); x2.roundRect(24, 24, 976, 252, 24); x2.stroke();
     x2.textAlign = 'center'; x2.fillStyle = '#e8d8b8'; x2.font = 'bold 34px Georgia'; x2.fillText('PORTAL PARA', 512, 72);

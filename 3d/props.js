@@ -5,10 +5,21 @@
 'use strict';
 const Props = (() => {
   const NAMES = ['rock_07', 'rock_09', 'rock_moss_set_01', 'wooden_barrels_01', 'wooden_crate_01', 'wine_barrel_01', 'wooden_lantern_01', 'stone_fire_pit', 'wooden_bucket_01', 'dead_tree_trunk_02', 'tree_stump_01'];
-  const lib = {};
+  const lib = {}, SIMPLES = new Map();
   let ready = false;
   const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
   const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+
+  /* 23/12, só no celular: cada objeto escaneado traz três imagens (cor, relevo e brilho). Relevo e brilho são tirados do arquivo
+     ANTES de abrir, então nem são descompactados (37 MB a menos na memória de vídeo), e o material vira o simples do jogo */
+  const leve = buf => {
+    const n = new DataView(buf).getUint32(12, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n)));
+    for (const m of J.materials || []) { delete m.normalTexture; delete m.occlusionTexture; if (m.pbrMetallicRoughness) delete m.pbrMetallicRoughness.metallicRoughnessTexture; }
+    const t = new TextEncoder().encode(JSON.stringify(J)), tam = Math.ceil(t.length / 4) * 4, resto = new Uint8Array(buf, 20 + n), out = new Uint8Array(20 + tam + resto.length), d = new DataView(out.buffer);
+    d.setUint32(0, 0x46546C67, true); d.setUint32(4, 2, true); d.setUint32(8, out.length, true); d.setUint32(12, tam, true); d.setUint32(16, 0x4E4F534A, true); out.fill(32, 20, 20 + tam); out.set(t, 20); out.set(resto, 20 + tam); return out.buffer;
+  };
+  /* imagem maior que 'max' vira uma menor (o celular mostra o objeto com poucos centímetros) */
+  function encolhe(t, max) { const im = t && t.image; if (!im || Math.max(im.width, im.height) <= max) return; const k = max / Math.max(im.width, im.height), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); if (im.close) im.close(); t.image = c; t.needsUpdate = true; }
 
   async function load() {
     const loader = new THREE.GLTFLoader();
@@ -17,12 +28,13 @@ const Props = (() => {
     try {
       for (const n of NAMES) {
         if (baixa[n]) await baixa[n];
-        const g = await new Promise((ok, no) => loader.parse(b64(window.GLB[n]), '', ok, no));
+        const g = await new Promise((ok, no) => loader.parse(TOUCH ? leve(b64(window.GLB[n])) : b64(window.GLB[n]), '', ok, no));
         delete window.GLB[n];
         g.scene.traverse(o => {
           if (!o.isMesh) return;
           o.castShadow = true; o.receiveShadow = true;
           const m = o.material; m.metalness = 0; m.metalnessMap = null; m.roughness = 0.95; m.envMapIntensity = 0; m.needsUpdate = true;
+          if (TOUCH) { encolhe(m.map, 512); o.material = SIMPLES.get(m) || (SIMPLES.set(m, new THREE.MeshLambertMaterial({ map: m.map, color: m.color, side: m.side, alphaTest: m.alphaTest })), SIMPLES.get(m)); o.geometry.deleteAttribute('tangent'); }
         });
         const box = new THREE.Box3().setFromObject(g.scene), size = box.getSize(new THREE.Vector3());
         lib[n] = { scene: g.scene, h: size.y || 1, w: Math.max(size.x, size.z) || 1, minY: box.min.y };
@@ -139,5 +151,5 @@ const Props = (() => {
   // lanternas mais fortes à noite
   const glows = [];
   function setNight(n) { const k = 0.35 + 0.65 * n; for (const g of glows) { g.material.opacity = 0.55 * k; g.scale.setScalar(1.2 + n * 0.6); } }
-  return { load, decorate, place, setNight, get ready() { return ready; } };
+  return { load, decorate, place, setNight, encolhe, get ready() { return ready; } };
 })();

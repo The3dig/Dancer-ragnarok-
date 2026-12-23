@@ -1595,7 +1595,7 @@ function npcMark(n) {
   if (n.markK === k) return; n.markK = k;
   n.bang.visible = !!k; if (k) { n.bang.material.map = markTex(k); n.bang.material.toneMapped = false; n.bang.material.fog = false; n.bang.material.transparent = true; n.bang.material.needsUpdate = true; n.bang.scale.setScalar(live ? 1.9 : 0.6); n.bang.renderOrder = 999; }
   if (live && !n.beam) {
-    const am = () => new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false });
+    const am = () => somePerto(new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }));
     n.beam = new THREE.Mesh(BEAM_G, am()); n.ring = new THREE.Mesh(RING_G, am()); n.ring.position.y = 0.08; n.g.add(n.beam, n.ring);
   }
   if (n.beam) { n.beam.visible = n.ring.visible = live; if (live) { const c = new THREE.Color(k.split(':')[1]); n.beam.material.color.copy(c); n.ring.material.color.copy(c); } }
@@ -1604,22 +1604,30 @@ function npcMark(n) {
 const PAPEL = { guerra: '🏰', arena: '⚔️', templo: '🏛️', cartas: '🃏', shop: '🧪', healer: '❤️', smith: '⚒️', warp: '🧭', pescador: '🎣' };
 // ícones pintados sobre a cabeça dos NPCs (folha do Gemini, pedido do Rone); o emoji fica só de reserva
 const ICO_NPC = { '🧪': 'pocao', '❤️': 'coracao', '⚒️': 'bigorna', '🧭': 'mapa', '🎣': 'pesca', '🃏': 'cartas', '⚔️': 'espadas', '🏛️': 'templo', '🏰': 'castelo', '🧳': 'mala' }, ICO_NPC_T = {};
+/* 23/12: marca de missão, ícone de NPC e coluna de luz vão sumindo quando estão colados na câmera (o "!" tapava metade da tela) */
+function somePerto(m) {
+  m.onBeforeCompile = sh => {
+    sh.vertexShader = 'varying float vPerto;\n' + sh.vertexShader.replace(m.isSpriteMaterial ? 'gl_Position = projectionMatrix * mvPosition;' : '#include <project_vertex>', t => t + '\n vPerto = smoothstep(3.2, 6.5, -mvPosition.z);');
+    sh.fragmentShader = 'varying float vPerto;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.a *= vPerto;');
+  };
+  m.customProgramCacheKey = () => 'somePerto'; return m;
+}
 function iconeSprite(em) {
   const nm = ICO_NPC[em];
   if (nm) {
     const t = ICO_NPC_T[nm] || (ICO_NPC_T[nm] = (() => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/npc/' + nm + '.webp'); t.encoding = THREE.sRGBEncoding; return t; })());
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: true, fog: false, toneMapped: false, transparent: true })); s.scale.setScalar(1.05); return s;
+    const s = new THREE.Sprite(somePerto(new THREE.SpriteMaterial({ map: t, depthTest: true, fog: false, toneMapped: false, transparent: true }))); s.scale.setScalar(1.05); return s;
   }
   const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d');
   x.fillStyle = 'rgba(16,10,24,.78)'; x.beginPath(); x.arc(48, 48, 44, 0, TAU); x.fill(); x.lineWidth = 5; x.strokeStyle = '#f2c86a'; x.stroke();
   x.font = '58px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(em, 48, 52);
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: true, fog: false, toneMapped: false, transparent: true })); s.scale.setScalar(1.0); return s;   // maior: antes não dava para ver qual era
+  const s = new THREE.Sprite(somePerto(new THREE.SpriteMaterial({ map: t, depthTest: true, fog: false, toneMapped: false, transparent: true }))); s.scale.setScalar(1.0); return s;   // maior: antes não dava para ver qual era
 }
 function bangSprite() {
   const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
   x.font = 'bold 54px Verdana'; x.textAlign = 'center'; x.lineWidth = 6; x.strokeStyle = '#000'; x.strokeText('!', 32, 52); x.fillStyle = '#ffcf40'; x.fillText('!', 32, 52);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, fog: false, toneMapped: false, transparent: true })); s.scale.setScalar(0.6); return s;   // transparente: sem ele aparecia um quadrado em volta do medalhão
+  const s = new THREE.Sprite(somePerto(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, fog: false, toneMapped: false, transparent: true }))); s.scale.setScalar(0.6); return s;   // transparente: sem ele aparecia um quadrado em volta do medalhão
 }
 for (const n of NPCS) {
   const [cloth, hair, hat] = n.look;

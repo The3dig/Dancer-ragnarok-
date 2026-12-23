@@ -177,10 +177,13 @@ const Bots = (() => {
       acc = 0;
       const longe = inTower(P.z) || privado(P.x, P.z);
       if (!longe) for (const b of lista()) { if (noGrupo(b.i)) continue; const e = est(b); if (e.morto && t - e.morto > 3000) continue; const p = alvoXZ(b, t); const d = Math.hypot(p.x - P.x, p.z - P.z); if (d < 60) perto.push([d, b, p]); }
-      perto.sort((a, c) => a[0] - c[0]); const quer = new Set(perto.slice(0, CEL ? 9 : 16).map(o => o[1].i));   /* sai só bem depois de entrar: não fica criando e tirando */
+      /* 23/12 (o Rone autorizou decidir): os bots ficam, mas dão lugar a gente de verdade. Cada jogador real perto tira um bot da
+         tela, e no modo leve aparece menos ainda */
+      const reais = typeof Net !== 'undefined' && Net.peers ? Net.peers().filter(q => Math.hypot(q.x - P.x, q.z - P.z) < 60).length : 0, cabe = Math.max(0, (QUAL.level === 0 ? 4 : CEL ? 6 : 12) - reais);
+      perto.sort((a, c) => a[0] - c[0]); const quer = new Set(perto.slice(0, Math.ceil(cabe * 1.4)).map(o => o[1].i));   /* sai só bem depois de entrar: não fica criando e tirando */
       if (!fora()) for (const i of grp()) { quer.add(i); if (!vis.has(i)) voltar(ROL[i], { x: P.x - Math.sin(P.face) * 3, z: P.z - Math.cos(P.face) * 3 }); }   // 👥 o grupo vem junto
       for (const i of [...vis.keys()]) if (!quer.has(i)) tirar(i);
-      for (const [, b, p] of perto.slice(0, CEL ? 6 : 12)) if (!vis.has(b.i)) voltar(b, p);
+      for (const [, b, p] of perto.slice(0, cabe)) if (!vis.has(b.i)) voltar(b, p);
     }
     EU.x = P.x; EU.z = P.z;
     const safe = typeof PvP !== 'undefined' && PvP.safe ? PvP.safe : () => true;
