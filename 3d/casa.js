@@ -4,29 +4,13 @@
 //  e a bancada de reformas, onde você compra móveis com o tempo.
 // =====================================================================
 'use strict';
-// 🏠 teto e paredes até o teto (pedido do Rone: "coloca teto e arruma a casa"; antes as paredes paravam em 3,6 m
-// e aparecia o céu roxo em cima). Faixa de parede de "base" até ALT_CASA, cornija de madeira na emenda, forro de
-// tábuas virado para baixo (visto de cima some), três vigas e um lustre de velas. A câmera não passa do teto (game3d).
+// 🏠 teto (pedido do Rone: "coloca teto e arruma a casa"): forro de tábuas virado para baixo (visto de cima some) e o lustre
+// de velas. Piso, paredes, vigas, janelas e móveis vêm de moveis3d.js. A câmera não passa do teto (game3d).
 const ALT_CASA = 6.2;
-function tetoCasa(g, H, base, parede, cor) {
-  const W = H * 2 + 1, alt = ALT_CASA - base, ym = base + alt / 2;
-  const caixa = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.receiveShadow = true; g.add(o); return o; };
-  for (const [x, z, w, d] of [[0, -H, W, 0.5], [0, H, W, 0.5], [-H, 0, 0.5, W], [H, 0, 0.5, W]]) caixa(w, alt, d, parede, x, ym, z);
-  const mad = PM('madeira.jpg', [2, 1], new THREE.Color(cor || 0x9a6a44));
-  for (const [x, z, w, d] of [[0, -H + 0.32, W, 0.25], [0, H - 0.32, W, 0.25], [-H + 0.32, 0, 0.25, W], [H - 0.32, 0, 0.25, W]]) { caixa(w, 0.22, d, mad, x, ALT_CASA - 0.85, z); caixa(w, 0.3, d, mad, x, ALT_CASA - 0.15, z); }   // a faixa de baixo fica acima do arco das portas (antes cortava o arco)
-  const forro = new THREE.Mesh(new THREE.PlaneGeometry(W, W), PM('madeira.jpg', [5, 5], new THREE.Color(cor || 0x9a6a44).multiplyScalar(1.15)));
+function tetoCasa(g, H, cor) {
+  const W = H * 2 + 1, forro = new THREE.Mesh(new THREE.PlaneGeometry(W, W), PM('madeira.jpg', [5, 5], new THREE.Color(cor || 0x9a6a44).multiplyScalar(1.15)));
   forro.rotation.x = Math.PI / 2; forro.position.y = ALT_CASA; g.add(forro);
-  for (const z of [-H / 2, 0, H / 2]) caixa(W, 0.35, 0.4, mad, 0, ALT_CASA - 0.2, z);
-  // lustre: aro de ferro com velas acesas, pendurado por uma corrente
-  const ferro = new THREE.MeshLambertMaterial({ color: 0x2a2420 }), vela = new THREE.MeshLambertMaterial({ color: 0xf4ecd8 }), chama = new THREE.MeshBasicMaterial({ color: 0xffc860, toneMapped: false });
-  const lu = new THREE.Group(); lu.position.y = ALT_CASA - 1.5; g.add(lu);
-  const aro = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.04, 6, 24), ferro); aro.rotation.x = Math.PI / 2; lu.add(aro);
-  const cor2 = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 4), ferro); cor2.position.y = 0.75; lu.add(cor2);
-  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2, x = Math.cos(a) * 0.7, z = Math.sin(a) * 0.7;
-    const v = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.22, 6), vela); v.position.set(x, 0.12, z); lu.add(v);
-    const c = new THREE.Mesh(new THREE.SphereGeometry(0.035, 6, 4), chama); c.scale.y = 1.8; c.position.set(x, 0.28, z); lu.add(c);
-    const r = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.75, 3), ferro); r.position.set(x / 2, 0.35, z / 2); r.rotation.set(Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7); lu.add(r); }
-  return lu;
+  const lu = Moveis3D.peca('lustreFerro'); lu.position.y = ALT_CASA - 1.6; g.add(lu); return lu;
 }
 const Casa = (() => {
   const C = CASA, H = 7.6;                                 // meia-largura da sala
@@ -47,48 +31,16 @@ const Casa = (() => {
     trofeu: ['Troféu da Torre', '🏆', 2500, { essencia: 1, lasca: 4 }],
     estandarte: ['Estandarte do Soberano', '🚩', 1500, { fio: 6 }],
   };
-  const madeira = PM('madeira.jpg', [1, 1], new THREE.Color(1.35, 1.15, 0.95));
-  const madeiraE = PM('madeira.jpg', [1, 1], new THREE.Color(0.85, 0.68, 0.52));
-  const pedra = PM('pedra.jpg', [1, 1], new THREE.Color(1.3, 1.25, 1.35));
   const g = new THREE.Group(); g.position.set(C.x, C.y, C.z); scene.add(g);
-  const box = (w, h, d, m, x, y, z, par = g) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; par.add(o); return o; };
-  // piso de tábuas, paredes rebocadas com vigas, janelas com luz do dia
-  box(H * 2 + 1, 0.4, H * 2 + 1, PM('madeira.jpg', [6, 6], new THREE.Color(1.25, 1.05, 0.85)), 0, -0.2, 0);
-  const reboco = PM('reboco.jpg', [3, 1.2], new THREE.Color(1.45, 1.35, 1.2));
-  for (const [x, z, w, d] of [[0, -H, H * 2 + 1, 0.5], [-H, 0, 0.5, H * 2 + 1], [H, 0, 0.5, H * 2 + 1]]) box(w, 3.6, d, reboco, x, 1.8, z);
-  // parede da frente com a porta no meio (pedido do Rone: "casa ainda zoada": o vão era mais largo que a verga, sobravam
-  // frestas em cima e se via a paisagem pintada lá fora; agora a parede fecha até o batente e a porta é de madeira, fechada)
-  const PX = 1.1;                                                                     // meia-largura do vão da porta
-  for (const sx of [-1, 1]) box(H + 0.5 - PX, 3.6, 0.5, reboco, sx * (PX + (H + 0.5 - PX) / 2), 1.8, H);
-  box(PX * 2, 0.8, 0.5, reboco, 0, 3.2, H);
-  { const mo = PM('madeira.jpg', [1, 1], new THREE.Color(0.8, 0.55, 0.32)), fol = PM('madeira.jpg', [1, 2], new THREE.Color(1.05, 0.78, 0.5)), ferro = new THREE.MeshLambertMaterial({ color: 0x2a2420 }), latao = new THREE.MeshPhongMaterial({ color: 0xd8a84a, shininess: 90 });
-    for (const sx of [-1, 1]) box(0.22, 2.95, 0.62, mo, sx * (PX + 0.02), 1.47, H);  // batentes
-    box(PX * 2 + 0.66, 0.26, 0.66, mo, 0, 2.93, H);                                    // verga de madeira
-    box(PX * 2 + 0.5, 0.06, 0.7, mo, 0, 0.03, H);                                      // soleira
-    for (const sx of [-1, 1]) { const f = new THREE.Group(); f.position.set(sx * PX, 0, H - 0.05); g.add(f);   // duas folhas fechadas, de tábuas
-      box(PX - 0.02, 2.78, 0.1, fol, -sx * (PX / 2), 1.42, 0, f);
-      for (const y of [0.55, 1.45, 2.35]) box(PX - 0.12, 0.14, 0.04, mo, -sx * (PX / 2), y, -0.07, f);         // travessas
-      for (const y of [0.55, 2.35]) box(0.42, 0.07, 0.03, ferro, -sx * 0.25, y, -0.1, f);                       // dobradiças
-      const pux = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.022, 6, 12), latao); pux.position.set(-sx * (PX - 0.18), 1.35, -0.12); f.add(pux); }
-    const placa = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.38), new THREE.MeshBasicMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 76; const x = c.getContext('2d'); x.fillStyle = '#4a2a14'; x.fillRect(0, 0, 256, 76); x.strokeStyle = '#d8a84a'; x.lineWidth = 5; x.strokeRect(4, 4, 248, 68); x.fillStyle = '#ffe2a0'; x.font = 'bold 40px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SAIR', 128, 40); const t = new THREE.CanvasTexture(c); return t; })() }));
-    placa.position.set(0, 3.35, H - 0.27); placa.rotation.y = Math.PI; g.add(placa);
-    const luz = new THREE.Mesh(new THREE.PlaneGeometry(PX * 2, 0.9).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: 0.35, toneMapped: false, depthWrite: false })); luz.position.set(0, 0.03, H - 0.75); g.add(luz); }
-  for (let k = -3; k <= 3; k++) { box(0.25, 3.6, 0.3, madeiraE, k * 2.2, 1.8, -H + 0.35); if (k !== 0) box(0.3, 3.6, 0.25, madeiraE, -H + 0.35, 1.8, k * 2.2);   /* na parede oeste a viga do meio cortava a porta do Quarto Real */ box(0.3, 3.6, 0.25, madeiraE, H - 0.35, 1.8, k * 2.2); }
-  // janelas centralizadas no vão entre duas vigas (vigas a cada 2,2; o meio do vão fica em ±3,3), com moldura inteira e peitoril
-  const JAN = [[-H + 0.26, -3.3, Math.PI / 2], [H - 0.26, -3.3, -Math.PI / 2], [-3.3, -H + 0.26, 0], [3.3, -H + 0.26, 0]];
-  for (const [x, z, ry] of JAN) {
-    const j = new THREE.Group(); j.position.set(x, 0, z); j.rotation.y = ry; g.add(j);
-    const w = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.3), new THREE.MeshBasicMaterial({ color: 0xbfe0ff, toneMapped: false })); w.position.set(0, 2.1, 0); w.userData.janela = true; j.add(w);
-    box(1.44, 0.12, 0.12, madeiraE, 0, 2.81, 0.05, j); box(0.12, 1.54, 0.12, madeiraE, -0.66, 2.1, 0.05, j); box(0.12, 1.54, 0.12, madeiraE, 0.66, 2.1, 0.05, j);
-    box(0.06, 1.3, 0.05, madeiraE, 0, 2.1, 0.03, j); box(1.2, 0.06, 0.05, madeiraE, 0, 2.1, 0.03, j);      // cruz da vidraça
-    box(1.6, 0.1, 0.26, madeiraE, 0, 1.4, 0.1, j);                                                        // peitoril
-  }
-  const doorM = new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.55, toneMapped: false }); const dg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2.8), doorM); dg.position.set(0, 1.4, H - 0.1); g.add(dg);
-  tetoCasa(g, H, 3.6, reboco, 0xb07a4a);
-  const luz = new LuzP(0xffd8a0, 1.6, 26); luz.position.set(0, 4.4, 0); g.add(luz);
-  // ---------------- acabamento (pedido do Rone: "deixa ela linda, ainda mais com os cômodos novos"). Só nas paredes e
-  // no que se vê lá fora, para não brigar com os móveis que se compram. Criado para o jogo.
-  { const tx = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
+  const peca = (tipo, x, y, z, ry = 0, par = g) => { const m = Moveis3D.peca(tipo); m.position.set(x, y, z); m.rotation.y = ry; par.add(m); return m; };
+  // cômodo inteiro numa peça só: piso de tábuas, lambri, enxaimel, vigas, janelas com cortina e a porta (moveis3d.js)
+  const JAN = [[0, -5.75], [1, -4.2], [3, 2.65], [2, -4.4], [2, 4.4]];                         // [parede, posição]: longe dos lugares onde os móveis ficam
+  g.add(Casas3D.peca('salaCasa', o => { Moveis3D.sala(o, H, { portas: [[2, 0, 1.55], [1, -0.5, 1.6]], jan: JAN, oculos: [[0, -1.3], [0, 2.5]] });
+    o.em(0, 0, H - 0.25, Math.PI, 1, () => Casas3D.porta(o, Casas3D.FAM[0], { w: 2.1, h: 3, degrau: false })); }, { luz: .2, fiel: 1.25 }));
+  {
+    const tx = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
+    const placa = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.38), new THREE.MeshBasicMaterial({ map: tx(256, 76, x => { x.fillStyle = '#4a2a14'; x.fillRect(0, 0, 256, 76); x.strokeStyle = '#d8a84a'; x.lineWidth = 5; x.strokeRect(4, 4, 248, 68); x.fillStyle = '#ffe2a0'; x.font = 'bold 40px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SAIR', 128, 40); }) }));
+    placa.position.set(0, 3.42, H - 0.5); placa.rotation.y = Math.PI; g.add(placa);
     // paisagem do Sítio vista de dentro: céu, morros, árvores e o sol
     const paisagem = tx(256, 160, (x, w, h) => { const cg = x.createLinearGradient(0, 0, 0, h); cg.addColorStop(0, '#7ab8e8'); cg.addColorStop(0.6, '#cfe6f2'); cg.addColorStop(1, '#f2e8c8'); x.fillStyle = cg; x.fillRect(0, 0, w, h);
       x.fillStyle = '#fff6c0'; x.beginPath(); x.arc(200, 40, 16, 0, 7); x.fill();
@@ -96,66 +48,42 @@ const Casa = (() => {
       for (let i = 0; i < 9; i++) { const ax = 12 + i * 29, ay = 112 + (i % 3) * 6; x.fillStyle = '#3a5a2a'; x.beginPath(); x.arc(ax, ay, 9, 0, 7); x.fill(); x.fillStyle = '#5a3a20'; x.fillRect(ax - 1, ay + 6, 3, 8); }
       x.fillStyle = 'rgba(255,255,255,.8)'; for (const [cx, cy] of [[50, 30], [120, 22]]) { x.beginPath(); x.arc(cx, cy, 10, 0, 7); x.arc(cx + 12, cy + 3, 8, 0, 7); x.arc(cx - 11, cy + 4, 7, 0, 7); x.fill(); } });
     const pM = new THREE.MeshBasicMaterial({ map: paisagem, toneMapped: false });
-    g.traverse(o => { const q = o.isMesh && o.geometry.type === 'PlaneGeometry' && o.geometry.parameters; if (q && o.userData.janela) o.material = pM; });   // as janelas mostram a paisagem
-    /* a porta agora é de madeira, fechada: a paisagem pintada atrás dela saiu */
-    // cortinas presas no alto de cada janela
-    const pano = PM('reboco.jpg', [0.5, 1], new THREE.Color(0.75, 0.25, 0.3));
-    for (const [x, z, ry] of JAN) {
-      const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c);
-      box(1.9, 0.05, 0.05, PM('madeira.jpg', [1, 1], new THREE.Color(0.9, 0.7, 0.3)), 0, 3.0, 0.18, c);   // varão
-      for (const sd of [-1, 1]) { box(0.24, 1.75, 0.06, pano, sd * 0.8, 2.1, 0.2, c); box(0.1, 0.1, 0.1, PM('madeira.jpg', [1, 1], new THREE.Color(0.9, 0.7, 0.3)), sd * 0.8, 1.55, 0.25, c); } }
-    // rodapé e sanca de madeira escura em volta
-    for (const [x, z, w, d] of [[0, -H + 0.27, H * 2, 0.06], [-H + 0.27, 0, 0.06, H * 2], [H - 0.27, 0, 0.06, H * 2]]) { box(w || 0.06, 0.28, d || 0.06, madeiraE, x, 0.14, z); box(w || 0.06, 0.22, d || 0.06, madeiraE, x, 3.45, z); }
-    for (const sx of [-1, 1]) { const w = H - 0.27 - 1.35, cx = sx * (1.35 + w / 2); box(w, 0.28, 0.06, madeiraE, cx, 0.14, H - 0.27); box(w, 0.22, 0.06, madeiraE, cx, 3.45, H - 0.27); }
-    // arandelas acesas nas paredes
-    const chama = new THREE.MeshBasicMaterial({ color: 0xffc060, toneMapped: false }), latao = new THREE.MeshPhongMaterial({ color: 0xb88a3a, shininess: 80 });
-    for (const [x, z, ry] of [[-H + 0.3, 3.3, Math.PI / 2], [H - 0.3, 1.6, -Math.PI / 2], [-1.2, -H + 0.3, 0], [-2.2, H - 0.3, Math.PI], [2.2, H - 0.3, Math.PI]]) {
-      const a = new THREE.Group(); a.position.set(x, 0, z); a.rotation.y = ry; g.add(a);
-      box(0.18, 0.3, 0.06, latao, 0, 2.55, 0.03, a); box(0.06, 0.06, 0.25, latao, 0, 2.6, 0.15, a);
-      const v = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.22, 8), new THREE.MeshLambertMaterial({ color: 0xf2ead8 })); v.position.set(0, 2.75, 0.28); a.add(v);
-      const f = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 5), chama); f.position.set(0, 2.9, 0.28); f.scale.y = 1.6; a.add(f); }
-    // dois quadros na parede da porta (nenhum móvel encosta ali)
-    const quadroT = (fundo, f) => tx(96, 72, (x, w, h) => { x.fillStyle = fundo; x.fillRect(0, 0, w, h); f(x, w, h); });
-    const Q = [quadroT('#8ac0e0', (x) => { x.fillStyle = '#4a7a3a'; x.beginPath(); x.moveTo(0, 72); x.lineTo(30, 30); x.lineTo(55, 55); x.lineTo(75, 25); x.lineTo(96, 72); x.fill(); x.fillStyle = '#f6f0e0'; x.beginPath(); x.moveTo(30, 30); x.lineTo(24, 38); x.lineTo(36, 38); x.fill(); x.fillStyle = '#ffe080'; x.beginPath(); x.arc(78, 14, 7, 0, 7); x.fill(); }),
-               quadroT('#3a2a3a', (x) => { x.fillStyle = '#d8a8c8'; for (let i = 0; i < 6; i++) { x.beginPath(); x.arc(48 + Math.cos(i) * 14, 36 + Math.sin(i) * 14, 9, 0, 7); x.fill(); } x.fillStyle = '#ffd860'; x.beginPath(); x.arc(48, 36, 8, 0, 7); x.fill(); x.fillStyle = '#4a7a3a'; x.fillRect(46, 50, 4, 22); })];
-    for (const [i, xq] of [[0, -4.3], [1, 4.3]]) { const fr = box(1.5, 1.15, 0.08, PM('madeira.jpg', [1, 1], new THREE.Color(0.7, 0.5, 0.25)), xq, 2.0, H - 0.3);
-      const q = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.95), new THREE.MeshLambertMaterial({ map: Q[i] })); q.position.set(xq, 2.0, H - 0.35); q.rotation.y = Math.PI; g.add(q); }
+    for (const [w, v] of JAN) { const j = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.8), pM), f = H - 0.26; j.position.set(w === 1 ? -f : w === 3 ? f : v, 2.3, w === 0 ? -f : w === 2 ? f : v); j.rotation.y = w * Math.PI / 2; g.add(j); }
     // capacho na entrada
     const cap = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tx(64, 32, (x, w, h) => { x.fillStyle = '#8a6a3a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#5a3a1a'; x.lineWidth = 3; x.strokeRect(3, 3, w - 6, h - 6); x.fillStyle = '#f2d890'; x.font = 'bold 14px Georgia'; x.textAlign = 'center'; x.fillText('LAR', 32, 22); }) }));
-    cap.position.set(0, 0.025, H - 1.0); g.add(cap); }
+    cap.position.set(0, 0.04, H - 1.1); g.add(cap);
+  }
+  tetoCasa(g, H, 0xb07a4a);
+  const luz = new LuzP(0xffd8a0, 1.6, 26); luz.position.set(0, 4.4, 0); g.add(luz);
   // baú (sempre existe)
   const bau = new THREE.Group(); bau.position.set(-H + 1.6, 0, -H + 1.4); g.add(bau);
-  box(1.6, 0.8, 1, madeira, 0, 0.4, 0, bau); const tampa = box(1.65, 0.3, 1.05, madeira, 0, 0.95, 0, bau);
-  const ferro = new THREE.MeshPhongMaterial({ color: 0x6a6a72, shininess: 60 }); for (const x of [-0.6, 0.6]) box(0.12, 1.15, 1.08, ferro, x, 0.58, 0, bau);
-  box(0.25, 0.25, 0.08, new THREE.MeshPhongMaterial({ color: 0xe8b828, emissive: 0x3a2400, shininess: 100 }), 0, 0.75, 0.55, bau);
+  peca('bau', 0, 0, 0, 0, bau); const tampa = peca('bauTampa', 0, 0.95, 0, 0, bau);
   const BAU = { x: C.x - H + 1.6, z: C.z - H + 1.4 };
   // bancada de reformas
-  const banc = new THREE.Group(); banc.position.set(H - 1.4, 0, H - 2.4); g.add(banc);
-  box(1.8, 0.15, 0.9, madeira, 0, 0.9, 0, banc); for (const [x, z] of [[-0.8, -0.35], [0.8, -0.35], [-0.8, 0.35], [0.8, 0.35]]) box(0.12, 0.9, 0.12, madeiraE, x, 0.45, z, banc);
-  box(0.6, 0.2, 0.4, madeiraE, -0.4, 1.05, 0, banc); box(0.1, 0.5, 0.1, ferro, 0.4, 1.2, 0, banc);
+  peca('bancada2', H - 1.4, 0, H - 2.4, -Math.PI / 2);
   const BANC = { x: C.x + H - 1.4, z: C.z + H - 2.4 };
   addOb(BAU.x, BAU.z, 1.0); addOb(BANC.x, BANC.z, 1.0);
 
   // ---------------- móveis que aparecem quando comprados
   const objs = {};
-  const BUILD = {
-    tapete: p => { const t = new THREE.Mesh(new THREE.PlaneGeometry(6, 4).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x8a2a2a })); t.position.y = 0.02; p.add(t); const b2 = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 3.4).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xb08a3a })); b2.position.y = 0.025; p.add(b2); const c2 = new THREE.Mesh(new THREE.PlaneGeometry(5, 3).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x6a1a1e })); c2.position.y = 0.03; p.add(c2); },
-    cama: p => { p.position.set(H - 1.6, 0, -H + 2); box(2, 0.5, 3.2, madeira, 0, 0.35, 0, p); box(1.8, 0.25, 3, new THREE.MeshLambertMaterial({ color: 0xe8e0d0 }), 0, 0.7, 0, p); box(1.8, 0.3, 1.6, new THREE.MeshLambertMaterial({ color: 0x3a5a8a }), 0, 0.75, 0.6, p); box(1.2, 0.25, 0.6, new THREE.MeshLambertMaterial({ color: 0xf4f0e8 }), 0, 0.88, -1.1, p); box(2.1, 1.3, 0.2, madeiraE, 0, 0.75, -1.6, p); addOb(C.x + H - 1.6, C.z - H + 2, 1.5); },
-    mesa: p => { p.position.set(-2.5, 0, 1.5); box(2.4, 0.15, 1.4, madeira, 0, 1.0, 0, p); for (const [x, z] of [[-1, -0.55], [1, -0.55], [-1, 0.55], [1, 0.55]]) box(0.14, 1, 0.14, madeiraE, x, 0.5, z, p); for (const z of [-1.1, 1.1]) box(2, 0.12, 0.45, madeiraE, 0, 0.55, z, p); const pao = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 8), new THREE.MeshLambertMaterial({ color: 0xc08a40 })); pao.scale.set(1.4, 0.7, 1); pao.position.set(0.4, 1.15, 0); p.add(pao); addOb(C.x - 2.5, C.z + 1.5, 1.3); },
-    estante: p => { p.position.set(1.5, 0, -H + 0.7); box(2.6, 3, 0.6, madeiraE, 0, 1.5, 0, p); const cores = [0x8a2a2a, 0x2a4a8a, 0x3a6a2a, 0x8a6a2a, 0x5a2a6a]; for (let r = 0; r < 3; r++) for (let k = 0; k < 9; k++) box(0.22, 0.6 + (k % 3) * 0.08, 0.4, new THREE.MeshLambertMaterial({ color: cores[(k + r) % 5] }), -1.1 + k * 0.27, 0.55 + r * 0.95, 0.05, p); addOb(C.x + 1.5, C.z - H + 0.7, 1.4); },
-    lareira: p => { p.position.set(-H + 0.9, 0, 2.5); p.rotation.y = Math.PI / 2; box(3, 2.4, 1, pedra, 0, 1.2, 0, p); box(3.4, 0.3, 1.3, pedra, 0, 2.5, 0, p); box(1.6, 1.3, 0.4, new THREE.MeshBasicMaterial({ color: 0x1a0a04 }), 0, 0.75, 0.35, p); box(1.4, 0.2, 2, pedra, 0, 3.6, -0.3, p);
-      const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fireTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(0, 0.9, 0.6); f.scale.set(1.1, 1.3, 1); p.add(f); p.userData.fire = f; const l = new LuzP(0xff8a40, 1.4, 12); l.position.set(0, 1, 1.2); p.add(l); p.userData.light = l; addOb(C.x - H + 0.9, C.z + 2.5, 1.6); },
-    plantas: p => { for (const [x, z] of [[-H + 0.9, -H + 3.2], [H - 0.9, 2.5], [-1.5, H - 0.9]]) { const v = new THREE.Group(); v.position.set(x, 0, z); p.add(v); box(0.5, 0.5, 0.5, PM('terra.jpg', [1, 1], 0xa06040), 0, 0.25, 0, v); for (let k = 0; k < 5; k++) { const fl = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), new THREE.MeshLambertMaterial({ color: k % 2 ? 0xf08ac8 : 0x5a9a3a })); fl.position.set(Math.sin(k * 1.3) * 0.18, 0.65 + k * 0.08, Math.cos(k * 1.3) * 0.18); v.add(fl); } } },
-    trofeu: p => { p.position.set(3.2, 0, -H + 0.9); box(1, 1.1, 0.8, pedra, 0, 0.55, 0, p); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.15, 0.6, 12), new THREE.MeshPhongMaterial({ color: 0xe8b828, emissive: 0x4a3000, shininess: 120 })); t.position.y = 1.45; p.add(t); const e = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), new THREE.MeshPhongMaterial({ color: 0x8a40ff, emissive: 0x4a10a0 })); e.position.y = 1.95; p.add(e); p.userData.spin = e; addOb(C.x + 3.2, C.z - H + 0.9, 0.7); },
-    estandarte: p => { p.position.set(-4, 0, -H + 0.32); const c = document.createElement('canvas'); c.width = 64; c.height = 160; const x = c.getContext('2d'); x.fillStyle = '#4a0a14'; x.beginPath(); x.moveTo(0, 0); x.lineTo(64, 0); x.lineTo(64, 140); x.lineTo(32, 160); x.lineTo(0, 140); x.fill(); x.fillStyle = '#b08a3a'; x.fillRect(0, 0, 64, 6); x.fillStyle = '#120608'; x.beginPath(); x.arc(32, 66, 16, 0, 6.3); x.fill(); x.fillStyle = '#ff3a3a'; x.fillRect(25, 62, 5, 3); x.fillRect(35, 62, 5, 3);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 3), new THREE.MeshLambertMaterial({ map: new THREE.CanvasTexture(c), transparent: true, alphaTest: 0.5, side: THREE.DoubleSide })); m.position.y = 2; p.add(m); },
+  const poe = (p, tipo, x, y, z, ...r) => { const m = Moveis3D.peca(tipo, ...r); m.position.set(x, y, z); p.add(m); return m; };
+  const BUILD = {   /* as formas estão em moveis3d.js; aqui só o lugar, a colisão e o que se mexe */
+    tapete: p => poe(p, 'tapete', 0, 0, 0, 0x8a2a2a, 6, 4),
+    cama: p => { poe(p, 'cama', 0, 0, 0); addOb(C.x + H - 1.6, C.z - H + 2, 1.5); },
+    mesa: p => { p.position.set(-2.5, 0, 1.5); poe(p, 'mesa', 0, 0, 0); addOb(C.x - 2.5, C.z + 1.5, 1.3); },
+    estante: p => { poe(p, 'estante', 0, 0, 0, 0x6a4630); addOb(C.x + 1.5, C.z - H + 0.7, 1.4); },
+    lareira: p => { poe(p, 'lareira', 0, 0, 0);
+      const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fireTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(0, 0.95, 0.5); f.scale.set(1.1, 1.3, 1); p.add(f); p.userData.fire = f; const l = new LuzP(0xff8a40, 1.4, 12); l.position.set(0, 1, 1.4); p.add(l); p.userData.light = l; addOb(C.x - H + 0.9, C.z + 2.5, 1.6); },
+    plantas: p => [[-H + 0.9, -H + 3.2], [H - 0.9, 1.2], [-2.3, H - 0.9]].forEach(([x, z], i) => { const v = poe(p, 'vaso', x, 0, z, i); v.scale.setScalar(1.15); }),
+    trofeu: p => { poe(p, 'trofeu', 0, 0, 0); const e = poe(p, 'cristalG', 0, 2.05, 0, 0xa050ff); e.scale.setScalar(0.42); p.userData.spin = e; addOb(C.x + 3.2, C.z - H + 0.9, 0.7); },
+    estandarte: p => { const m = poe(p, 'estandarteK', 0, 3.5, 0); m.scale.setScalar(1.15); },
   };
   let _fire = null;
   function fireTex() { if (_fire) return _fire; const c = document.createElement('canvas'); c.width = 64; c.height = 128; const x = c.getContext('2d'), r = x.createRadialGradient(32, 92, 2, 32, 80, 50); r.addColorStop(0, 'rgba(255,250,210,1)'); r.addColorStop(0.3, 'rgba(255,170,60,.95)'); r.addColorStop(0.7, 'rgba(255,60,20,.4)'); r.addColorStop(1, 'rgba(120,0,0,0)'); x.fillStyle = r; x.beginPath(); x.moveTo(32, 4); x.quadraticCurveTo(62, 70, 32, 124); x.quadraticCurveTo(2, 70, 32, 4); x.fill(); return (_fire = new THREE.CanvasTexture(c)); }
   // 🎁 os móveis de parede vão para um lugar SORTEADO quando você compra (pedido do Rone: arrumar é difícil, e assim
   // é surpresa onde vai estar). Para mudar, fale com a Governanta Clara: ela troca o móvel de lugar.
   const SLOT = { b0: { w: 'b', v: -3.2 }, b1: { w: 'b', v: 0.6 }, b2: { w: 'b', v: 4.4 }, l1: { w: 'l', v: 3.4 }, r0: { w: 'r', v: -4.2 }, r1: { w: 'r', v: -0.2 } };   // a parede oeste perto do meio fica livre: é a porta dos cômodos
-  const FUNDO = { cama: 1.8, estante: 0.4, lareira: 0.6, trofeu: 0.5, estandarte: 0.12 };      // quanto o móvel sai da parede
+  const FUNDO = { cama: 1.95, estante: 0.62, lareira: 0.85, trofeu: 0.9, estandarte: 0.4 };      // quanto o móvel sai da parede
   const LEGADO = { estante: 'b1', trofeu: 'b2', estandarte: 'b0', lareira: 'l1', cama: 'r0' };   // quem já tinha fica onde estava
   const posOf = () => (S().pos = S().pos || {});
   const livres = (menos) => Object.keys(SLOT).filter(sl => !Object.entries(posOf()).some(([k, v]) => v === sl && k !== menos && S().mov[k]));

@@ -55,13 +55,13 @@ const Casas3D = (() => {
     o.p(cil6, FERRO, 0, -.07 * k, 0, .012 * k, .14 * k, .012 * k); o.p(GEO.cone, FERRO, 0, -.18 * k, 0, .13 * k, .12 * k, .13 * k); o.p(cil6, CHAMA, 0, -.33 * k, 0, .075 * k, .18 * k, .075 * k); o.p(cil6, FERRO, 0, -.44 * k, 0, .1 * k, .04 * k, .1 * k);
     for (let i = 0; i < 4; i++) { const a = i / 4 * PI * 2 + .78; o.p(caixa, FERRO, Math.cos(a) * .09 * k, -.33 * k, Math.sin(a) * .09 * k, .015 * k, .2 * k, .015 * k); }
   }
-  function porta(o, q, { w = 1.06, h = 2.02, lado = 1 } = {}) {   /* no meio da soleira, virada para +z */
+  function porta(o, q, { w = 1.06, h = 2.02, lado = 1, degrau = true } = {}) {   /* no meio da soleira, virada para +z */
     o.p(placa(arco(w + .02, h, 8), .05, 0), ESCURO, 0, 0, -.01); o.p(placa(arco(w - .06, h - .05, 8), .05, 0), q.porta, 0, .02, .045);
     for (const y of [.42, 1.28]) { o.p(caixa, FERRO, -w * .14, y, .085, w * .62, .07, .02); o.p(cil6, FERRO, w * .2, y, .085, .055, .02, .055, PI / 2); }
     o.p(new THREE.TorusGeometry(.07, .016, 4, 10), LATAO, w * .3, .92, .1);
     const r = w / 2 + .12; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) o.p(caixa, CANTO, s * (r + (i % 2 ? .03 : -.01)), .19 + i * .375, .06, i % 2 ? .3 : .22, .35, .2);
     for (let i = 0; i < 7; i++) { const a = (i + .5) / 7 * PI; o.p(caixa, CANTO, Math.cos(a) * r, h - w / 2 + Math.sin(a) * r, .06, .23, i === 3 ? .34 : .25, i === 3 ? .26 : .2, 0, 0, a - PI / 2); }
-    o.p(caixa, DEGRAU, 0, .04, .42, w + .75, .14, .8); o.p(caixa, DEGRAU, 0, .11, .3, w + .42, .16, .5);
+    if (degrau) { o.p(caixa, DEGRAU, 0, .04, .42, w + .75, .14, .8); o.p(caixa, DEGRAU, 0, .11, .3, w + .42, .16, .5); }
     o.em(lado * (w / 2 + .52), 1.98, .05, 0, 1, () => { o.p(caixa, FERRO, 0, .02, .16, .035, .035, .34); o.p(caixa, FERRO, 0, -.08, .02, .04, .26, .03); viga(o, 0, 0, 0, 0, 0, .001, FERRO, .001); o.em(0, 0, .3, 0, 1, () => lanterna(o)); });
   }
   function barril(o, k = 1) { o.p(torno([[0, 0], [.26, 0], [.32, .2], [.345, .4], [.32, .6], [.26, .8], [.23, .8], [.23, .74], [0, .74]], 12), TABUA, 0, 0, 0, k, k, k); for (const [y, r] of [[.12, .305], [.68, .305], [.4, .352]]) o.p(faixa(r, .05, 0, PI * 2, 12), FERRO, 0, y * k, 0, k, k, k); }

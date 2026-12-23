@@ -88,7 +88,7 @@ const Pintura3D = (() => {
   }
 
   /* casas e cenário de fora: o sol do mapa é forte e desbota; aqui a cor escurece e satura para chegar na tela como foi escolhida */
-  function tomObra(m) { const c = m.color.clone(); if (!m.userData.puro) c.setRGB(Math.pow(c.r, 1.5) * .86, Math.pow(c.g, 1.5) * .86, Math.pow(c.b, 1.5) * .86); return c; }
+  function tomObra(m, e) { const c = m.color.clone(); if (!m.userData.puro) c.setRGB(Math.pow(c.r, e) * .86, Math.pow(c.g, e) * .86, Math.pow(c.b, e) * .86); return c; }   /* e: 1,5 no sol; 1,25 dentro de casa */
 
   // ---------------- formas
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -143,7 +143,7 @@ const Pintura3D = (() => {
     pecas.forEach((q, k) => {
       const P = q.g.attributes.position, N = q.g.attributes.normal; pos.set(P.array.length === q.n * 3 ? P.array : P.array.slice(0, q.n * 3), q.ini * 3);
       if (q.g.index) { const I = q.g.index.array; for (let i = 0; i < I.length; i += 3) { ind[oi++] = I[i] + q.ini; ind[oi++] = I[i + (q.vira ? 2 : 1)] + q.ini; ind[oi++] = I[i + (q.vira ? 1 : 2)] + q.ini; } } else for (let i = 0; i < q.n; i++) ind[oi++] = q.ini + i;
-      const mt = q.mat, tx = txDe(mt), glow = tx === 0, cor = glow ? new THREE.Color(0) : mt.isMeshStandardMaterial ? op.fiel ? tomObra(mt) : tom(mt) : mt.color,   /* fiel: a cor como foi escolhida, sem clarear (casas) */
+      const mt = q.mat, tx = txDe(mt), glow = tx === 0, cor = glow ? new THREE.Color(0) : mt.isMeshStandardMaterial ? op.fiel ? tomObra(mt, op.fiel === true ? 1.5 : op.fiel) : tom(mt) : mt.color,   /* fiel: a cor como foi escolhida, sem clarear (casas) */
          jit = 1 + ((k * 37 % 17) / 17 - .5) * .09;
       const e = glow ? mt.color : mt.emissive && mt.emissive.getHex() ? mt.emissive.clone().multiplyScalar(mt.isMeshStandardMaterial ? mt.emissiveIntensity * 1.3 : 1) : cor.clone().multiplyScalar(op.luz === undefined ? .36 : op.luz);
       const mus = mt.userData.musgo || 0, aV = q.g.attributes.aV;   /* aV: fileira da telha */
