@@ -84,9 +84,9 @@ const SKY_TOP_G = new THREE.Color(0x4b6684), SKY_TOP_D = new THREE.Color(0x3f86c
 scene.fog = new THREE.Fog(SKY_GREEN.clone(), TOUCH ? 32 : 38, TOUCH ? 125 : 165);   /* celular: névoa mais perto, menos coisa desenhada (05/12) */
 // céu em gradiente com sol
 const skyMat = new THREE.ShaderMaterial({
-  uniforms: { top: { value: SKY_TOP_G.clone() }, horizon: { value: SKY_GREEN.clone() }, sunDir: { value: new THREE.Vector3(0.5, 0.75, 0.3).normalize() }, night: { value: 0 } },
+  uniforms: { top: { value: SKY_TOP_G.clone() }, horizon: { value: SKY_GREEN.clone() }, sunDir: { value: new THREE.Vector3(0.5, 0.75, 0.3).normalize() }, night: { value: 0 }, cisma: { value: 0 }, tempo: { value: 0 } },
   vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); vec4 p = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position = vec4(p.xy, p.w * 0.9999, p.w); }',
-  fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 sunDir; uniform float night; varying vec3 vDir;
+  fragmentShader: `uniform vec3 top; uniform vec3 horizon; uniform vec3 sunDir; uniform float night, cisma, tempo; varying vec3 vDir;
     void main(){ vec3 d = normalize(vDir); float h = clamp(d.y, 0.0, 1.0);
       vec3 c = mix(horizon, top, pow(h, 0.5));
       float s = max(dot(d, sunDir), 0.0);
@@ -102,6 +102,15 @@ const skyMat = new THREE.ShaderMaterial({
       vec3 sd = floor(d * 220.0); float st = fract(sin(dot(sd, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
       c += vec3(0.9, 0.92, 1.0) * step(0.9975, st) * night * smoothstep(0.05, 0.3, d.y) * (1.0 - cl);
       float mo = max(dot(d, -sunDir), 0.0); c += vec3(0.8, 0.85, 1.0) * (pow(mo, 900.0) * 1.6 + pow(mo, 30.0) * 0.08) * night;
+      /* a ferida do Cisma: "uma faixa escura atravessava o horizonte como uma cicatriz" (livro I, cap. 8) */
+      if (cisma > 0.0) {
+        float az = atan(d.x, -d.z), r1 = sin(az * 9.0 + 1.0) * 0.45 + sin(az * 21.0 + 2.7) * 0.27 + sin(az * 47.0 + 0.4) * 0.17, r2 = abs(fract(az * 13.0 + 0.3) - 0.5) + abs(fract(az * 31.0) - 0.5) * 0.6 + abs(fract(az * 71.0 + 0.7) - 0.5) * 0.35 - 0.48, ctr = 0.235 + 0.085 * sin(az * 1.5 + 0.5) + 0.02 * r1;
+        float larg = max(0.0, (0.030 + 0.014 * sin(az * 4.0 + 0.8) + 0.010 * r1 + 0.020 * r2) * (1.0 - smoothstep(0.85, 1.7, abs(az - 0.1)))), dy = d.y - ctr - 0.008 * r2 * sin(az * 5.0), fora = max(abs(dy) - larg, 0.0);
+        float corpo = larg > 0.0005 ? 1.0 - smoothstep(0.72, 1.0, abs(dy) / larg) : 0.0, brasa = (exp(-abs(abs(dy) - larg) * 330.0) * 1.1 + exp(-abs(abs(dy) - larg) * 60.0) * 0.32) * smoothstep(0.0, 0.012, larg) * (0.45 + 0.55 * sin(az * 17.0 + dy * 60.0 + tempo * 0.5) * sin(az * 6.3 + 1.0) + 0.35), halo = exp(-fora * 8.0) * min(1.0, larg * 28.0), g = 0.0;
+        for (int i = 0; i < 8; i++) { float f = float(i), s1 = mod(f, 2.0) * 2.0 - 1.0, L1 = 0.09 + 0.09 * fract(sin(f * 12.9) * 43.7), u = (dy * s1 - larg * 0.6) / L1; if (u > 0.0 && u < 1.0) { float xx = az + 1.25 - f * 0.36 - sin(f * 7.3) * 0.12 - s1 * 0.14 * u - 0.035 * sin(u * 11.0 + f) * u; g += (1.0 - smoothstep(0.0, 0.010 * (1.0 - u) + 0.0015, abs(xx))) * (1.0 - u * 0.6); } }
+        c = mix(c, c * 0.6 + vec3(0.17, 0.02, 0.035), halo * 0.75 * cisma); c = mix(c, vec3(0.010, 0.0, 0.016), corpo * cisma);
+        c += (vec3(1.0, 0.27, 0.09) * brasa * 1.05 + vec3(1.0, 0.2, 0.08) * g * 0.75) * cisma * (0.78 + 0.22 * sin(tempo * 0.8 + az * 6.0)); c += vec3(1.0, 0.42, 0.22) * step(0.990, st) * corpo * cisma * 0.8;
+      }
       gl_FragColor = vec4(c, 1.0);
       #include <tonemapping_fragment>
       #include <encodings_fragment>
@@ -2585,6 +2594,7 @@ function update(dt) {
   else if (inVale(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(VALE_H_, 0.9); skyMat.uniforms.top.value.lerp(VALE_T, 0.9); }
   else if (inFlo(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(FLO_H, 0.9); skyMat.uniforms.top.value.lerp(FLO_T, 0.9); }
   else if (inVal(P.z) && !inPraia(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(ASH_H, 0.85); skyMat.uniforms.top.value.lerp(ASH_T, 0.85); }
+  skyMat.uniforms.cisma.value = inVale(P.x, P.z) ? 1 : inFlo(P.x, P.z) ? 0.6 : 0; skyMat.uniforms.tempo.value = time;   /* a cicatriz no céu, vista também da Floresta Morta */
   if (typeof Props !== 'undefined' && Props.setNight) Props.setNight(DAY.night);
   mountains.material.color.copy(skyMat.uniforms.horizon.value).multiplyScalar(0.5 + 0.44 * des * (1 - dark)).lerp(MOUNT_C, 0.25 * (1 - des)).lerp(SERRA_DESERTO, 0.16 * des * (1 - dark) * (1 - DAY.night)); mountains.scale.y = 1 - 0.6 * des * (1 - dark);   /* no deserto o fundo é serra avermelhada na poeira, não um paredão marrom */
   updateFireflies(dt, DAY.night * (1 - dark));

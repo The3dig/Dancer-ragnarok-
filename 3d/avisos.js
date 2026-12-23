@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n363', data: '23/12', t: '🌫️ O Vale dos Mortos', d: 'O Vale dos Mortos foi refeito como está no livro: a cicatriz do Cisma no céu, os sete sinos nas montanhas, milhares de túmulos na névoa, mãos que saem da terra e apontam o norte, e a Ponte dos Mortos, feita de ossos de verdade. Não responda às vozes.' },
     { id: 'n362', data: '23/12', t: '🌑 O Templo da Primeira Raiz', d: 'O túnel da Floresta Morta, perto do Guardião Branco, foi refeito como está no livro: a parede dos dois espinhos, o túnel de raízes petrificadas com cristais que guardam vozes, os mortos presos nas paredes e a estátua dos dois irmãos de rostos iguais. Antes de haver dois, houve um.' },
     { id: 'n361', data: '23/12', t: '🏜️ As Areias Rubras agora são deserto', d: 'O deserto foi refeito: dunas de areia vermelha, um arco de pedra gigante na entrada, cactos, camelos, uma caravana acampada, a ossada de um bicho enorme e as ruínas do Guardião com um colosso sem rosto. De vez em quando passa um redemoinho.' },
     { id: 'n360', data: '23/12', t: '⚒️ A Ferraria do Doran abriu as portas', d: 'O Ferreiro Doran agora tem oficina de verdade em Solmira: fornalha, fole, bigorna e armas na parede. Ele trabalha o dia todo, e o seu refino é filmado ali dentro. As outras lojas da praça também ganharam casa própria: padaria com forno, livraria, barco da peixaria, floricultura, alfaiate e quitanda.' },

@@ -343,6 +343,7 @@ const Audio8 = (() => {
       case 'coin': tone(sfxBus, 'square', 988, t, 0.05, 0.08); tone(sfxBus, 'square', 1319, t + 0.05, 0.12, 0.08); break;
       case 'pick': tone(sfxBus, 'triangle', 700, t, 0.06, 0.12, { slide: 1100 }); break;
       case 'die': tone(sfxBus, 'square', 300, t, 0.25, 0.1, { slide: 60 }); break;
+      case 'sino': [[1, 0.2, 5], [2.01, 0.11, 3.6], [2.41, 0.075, 3], [3.02, 0.05, 2.2], [4.53, 0.022, 1.3]].forEach(([k, g, d]) => tone(sfxBus, 'sine', 87 * k, t, 0.02, g, { rel: d })); break;   /* sino grande e distante */
       case 'warp': tone(sfxBus, 'sine', 300, t, 0.4, 0.15, { slide: 1200, vib: 20 }); break;
       case 'click': tone(sfxBus, 'triangle', 1200, t, 0.03, 0.06); break;
       case 'anvil': [0, 0.32].forEach(d => { noise(sfxBus, t + d, 0.05, 0.4, 'highpass', 4000); [1760, 2637, 3520].forEach((f, i) => tone(sfxBus, 'sine', f, t + d, 0.5 - i * 0.12, 0.09 - i * 0.02)); }); break;
