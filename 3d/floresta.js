@@ -47,6 +47,8 @@ const Floresta = (() => {
     }
     return false;
   }
+  /* igual ao blocked() do jogo, que ainda não pode ser chamado daqui (o mapa está sendo montado) */
+  const ocupado = (x, z, r = 0.45) => { if (out(x, z, r)) return true; const l = OB.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL)); return !!l && l.some(o => Math.hypot(x - o.x, z - o.z) < o.r + r); };
   function zona(x, z) {
     if (z < MONTE + 2 && (naSala(x, z) || noTunel(x, z) || Math.abs(x - WALL.x) < 8)) return 'templo';
     if (Math.hypot(x - CLAR.x, z - CLAR.z) < 16) return 'clareira';
@@ -55,27 +57,28 @@ const Floresta = (() => {
   // cor e mistura de texturas: chão cinzento de cinza e folhas mortas, trilha de terra, pedra no templo
   function mix(x, z, y) {
     const n = Math.sin(x * 0.7) * Math.cos(z * 0.6) * 0.03 + Math.sin(x * 0.23 + z * 0.19) * 0.04;
-    const t = [0.36 + n, 0.35 + n, 0.37 + n], w = [0.8, 0, 0, 0.15];               // terra cinzenta, quase nada de grama
-    if (dRoad(x, z) < 3) { w[0] = 1; t[0] = 0.5; t[1] = 0.44; t[2] = 0.4; }
-    const dc = Math.hypot(x - CLAR.x, z - CLAR.z); if (dc < 14) { w[0] = 0.45; t[0] = 0.4; t[1] = 0.46; t[2] = 0.4; }   // a clareira ainda tem um pouco de verde
+    const mancha = 0.5 + 0.5 * Math.sin(x * 0.083 + Math.sin(z * 0.061) * 2.1) * Math.cos(z * 0.077 + 0.7), q = 0.72 + 0.5 * mancha + n * 3;
+    const t = [0.62 * q, 0.92 * q, 1.32 * q], w = [1, 0, 0, 0];   /* 24/12: cinza sobre terra escura (a textura de terra é laranja; estes números a deixam cinzenta) */
+    const dr = dRoad(x, z) + n * 14; if (dr < 4.2) { const k = 1 - smooth(1.8, 4.2, dr); t[0] = lerp(t[0], 1.02, k); t[1] = lerp(t[1], 1.55, k); t[2] = lerp(t[2], 2.15, k); }   // "sobre uma camada fina de cinzas"
+    const dc = Math.hypot(x - CLAR.x, z - CLAR.z); if (dc < 19) { const k = 1 - smooth(11.5, 18.5, dc + n * 26 + Math.sin(Math.atan2(x - CLAR.x, z - CLAR.z) * 5) * 1.6); w[0] = lerp(w[0], 0.12, k); t[0] = lerp(t[0], 0.62, k); t[1] = lerp(t[1], 0.80, k); t[2] = lerp(t[2], 0.46, k); }   // a clareira ainda é verde
     if (Math.hypot(x - GUARD.x, z - GUARD.z) < 16) { w[2] = 0.6; t[0] = t[1] = t[2] = 0.58 + n; }
     if (z < MONTE + 4) w[3] = Math.min(1, (MONTE + 4 - z) / 8);
     if (naSala(x, z) || noTunel(x, z)) { w[2] = 1; w[3] = 0; t[0] = 0.5; t[1] = 0.47; t[2] = 0.52; }
     const raiz = Math.abs(Math.sin(x * 0.29 + Math.sin(z * 0.19) * 2.2) + Math.cos(z * 0.31 + Math.sin(x * 0.15)));
-    if (raiz < 0.07 && z > MONTE) { t[0] = 0.66; t[1] = 0.62; t[2] = 0.54; }  // veios claros: raízes como ossos
+    if (raiz < 0.06 && z > MONTE && dc > 19) { t[0] *= 1.35; t[1] *= 1.32; t[2] *= 1.25; }  // veios claros: raízes como ossos
     return { t, w };
   }
 
   // ---------------------------------------------------------------- tudo do mapa vai num grupo (só aparece aqui dentro)
   const G = new THREE.Group(); G.visible = false; scene.add(G);
-  const ARQ = new THREE.Group(); G.add(ARQ);
+  const ARQ = new THREE.Group(); G.add(ARQ); const ARVS = [], CONSTROI = [], SERRA_M = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide });
   const fogo = [], runas = [];                                     // peças paradas: viram poucas malhas no fim
   const ctex = (w, hh, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; draw(c.getContext('2d'), w, hh); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
   const GLOW = ctex(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
   const brilho = (x, y, z, cor, s, op = 0.5) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: cor, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: op, toneMapped: false })); m.position.set(x, y, z); m.scale.setScalar(s); G.add(m); return m; };
   const casca = PM('casca.jpg', [2, 3], 0x8a7c70, { emissive: 0x0c0a0c }), osso = new THREE.MeshLambertMaterial({ color: 0xa89e88 });
   // raiz de verdade (20/11, o Rone achou as antigas "muito zoadas": eram tubos brancos e grossos por igual, pareciam bananas no escuro)
-  const raizM = PM('casca.jpg', [1, 1], 0x857868, { emissive: 0x0c0a0c });   // mesma casca do tronco
+  const raizM = PM('casca.jpg', [1, 1], 0xb8a88e, { emissive: 0x14120f });   // 24/12: "como ossos expostos"
   // tubo que afina: grosso em r0 no começo, fino em r1 na ponta (e afina também no começo se meio=true)
   function raizTubo(pts, r0, r1, seg = 16, rad = 7, meio = false, sem = 1) {
     const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, seg, 1, rad), pos = g.attributes.position, uv = g.attributes.uv, P = new THREE.Vector3(), V = new THREE.Vector3();
@@ -160,9 +163,11 @@ const Floresta = (() => {
       if (dRoad(x, z) < 5 || Math.hypot(x - CLAR.x, z - CLAR.z) < 18 || Math.hypot(x - GUARD.x, z - GUARD.z) < 19 || Math.hypot(x - FGATE.x, z - FGATE.z) < 12 || Math.hypot(x - FGATE_V.x, z - FGATE_V.z) < 12 || Math.abs(x - WALL.x) < 14 && z < WALL.z + 12 || lista.some(o => Math.hypot(o.x - x, o.z - z) < 6.5)) continue;
       lista.push({ x, z, s: rand(1.0, 1.7), r: rand(0, TAU), c: false });   // sem os cristais roxos no tronco (o Rone achou feio)
     }
+    const NV = 4; for (const o of lista) { o.y = h(o.x, o.z) - 0.35; o.e = 'colossal'; o.v = Math.floor(rand(0, NV)); o.k = o.s * 0.86; o.ry = o.r; }
     const mk = (geo, mat, l) => { const im = new THREE.InstancedMesh(geo, mat, l.length); im.castShadow = !TOUCH; im.frustumCulled = false; l.forEach((o, i) => im.setMatrixAt(i, M4(o.x, h(o.x, o.z) - 0.3, o.z, rand(-0.05, 0.05), o.r, rand(-0.05, 0.05), o.s))); G.add(im); return im; };
-    mk(geoT, casca, lista); lista.forEach((o, i) => { o.v = i % VAR_R; }); raizVar.forEach((g, v) => { const l = lista.filter(o => o.v === v); if (l.length) mk(g, raizM, l); }); if (lista.some(o => o.c)) mk(geoC, cristalM, lista.filter(o => o.c));
-    lista.forEach(o => addOb(o.x, o.z, 1.3 * o.s));
+    Bosque.mata(lista, { cena: G, perto: TOUCH ? 40 : 64 });   /* 24/12: as colossais do bosque.js (de longe viram foto) */
+    raizVar.forEach((g, v) => { const l = lista.filter((o, i) => i % VAR_R === v); if (l.length) mk(g, raizM, l); });
+    lista.forEach(o => addOb(o.x, o.z, 1.3 * o.s)); ARVS.push(...lista);
     // ossos e raízes soltas pelo chão
     // raiz solta: sai da terra, faz uma curva baixa e volta para a terra (as pontas ficam enterradas)
     const solts = [0, 1, 2, 3].map(v => { let sd = 991 + v * 577; const rnd = (a = 0, b = 1) => { sd = (sd * 16807) % 2147483647; return a + (sd / 2147483647) * (b - a); };
@@ -187,8 +192,16 @@ const Floresta = (() => {
     const luz = new LuzP(0x9ad8ff, 1.3, 26); luz.position.set(fx, y + 2, fz); G.add(luz);
     // troncos para sentar e a árvore de Lira (morta, com uma fita amarrada)
     for (const [dx, dz, r] of [[-3, 5, 0.4], [3.4, 5.6, -0.5], [0, 7, 1.57]]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.38, 2.4, 8).rotateZ(Math.PI / 2), casca); t.position.set(fx + dx, y + 0.35, fz + dz - 3); t.rotation.y = r; ARQ.add(t); }
-    const fita = new THREE.Mesh(new THREE.PlaneGeometry(0.25, 1.4), new THREE.MeshLambertMaterial({ color: 0xc03040, side: THREE.DoubleSide })); fita.position.set(CLAR.x - 6.6, y + 3.3, CLAR.z - 5.4); fita.rotation.z = 0.2; G.add(fita);
-    const arv = new THREE.Mesh(new THREE.LatheGeometry([[0.8, 0], [0.5, 1], [0.4, 4], [0.15, 7]].map(([r, yy]) => new THREE.Vector2(r, yy)), 8), casca); arv.position.set(CLAR.x - 7, y - 0.2, CLAR.z - 6); ARQ.add(arv); addOb(CLAR.x - 7, CLAR.z - 6, 0.9);
+    /* 24/12: a árvore dela é uma colossal pequena, com a fita vermelha dando a volta no tronco e a ponta solta no vento */
+    const lx = CLAR.x - 7.4, lz = CLAR.z - 6.4, LV = [{ x: lx, y: y - 0.25, z: lz, k: 0.58, ry: 0.8, e: 'colossal', v: 0 }]; addOb(lx, lz, 1.0);
+    const fitaM = new THREE.MeshLambertMaterial({ color: 0xc8283c, emissive: 0x3a060c, side: THREE.DoubleSide }), vt = [], ix = []; for (let i = 0; i <= 26; i++) { const t = i / 26, a = t * 7.4, r = 0.60 - t * 0.04; vt.push(lx + Math.sin(a) * r, y + 1.5 + t * 0.9, lz + Math.cos(a) * r, lx + Math.sin(a) * r, y + 1.68 + t * 0.9, lz + Math.cos(a) * r); if (i < 26) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
+    const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.Float32BufferAttribute(vt, 3)); vg.setIndex(ix); vg.computeVertexNormals(); G.add(new THREE.Mesh(vg, fitaM));
+    const solta = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.18, 14, 1).translate(0.75, 0, 0), fitaM.clone()); solta.material.onBeforeCompile = sh => { sh.uniforms.uV = Bosque.VENTO; sh.vertexShader = 'uniform float uV;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.z += sin(uV * 3.2 - position.x * 4.2) * 0.16 * position.x; transformed.y += -position.x * position.x * 0.24 + sin(uV * 2.3 - position.x * 3.0) * 0.07 * position.x;'); }; solta.position.set(lx + 0.45, y + 2.45, lz + 0.42); solta.rotation.y = -0.7; G.add(solta);
+    /* em volta, só mudas vivas: o único lugar da floresta onde ainda cresce alguma coisa */
+    for (const [a, r, e, v, k] of [[0.55, 13.6, 'betula', 0, 0.62], [2.55, 13.4, 'betula', 1, 0.7], [3.75, 14.2, 'carvalho', 1, 0.52], [5.6, 13.6, 'betula', 0, 0.5], [4.1, 11.9, 'betula', 1, 0.4]]) { const x = CLAR.x + Math.sin(a) * r, z = CLAR.z + Math.cos(a) * r; if (dRoad(x, z) < 3.4 || ocupado(x, z, 0.7)) continue; LV.push({ x, y: h(x, z) - 0.1, z, k, ry: a * 3, e, v }); addOb(x, z, 0.45); }
+    Bosque.mata(LV, { cena: G });
+    { const F = [], C = [], m4 = (x, z, k) => M4(x, h(x, z) - 0.03, z, 0, rand(0, TAU), 0, k); for (let i = 0; i < 900 && (F.length < (TOUCH ? 90 : 170) || C.length < (TOUCH ? 90 : 160)); i++) { const a = rand(0, TAU), r = Math.sqrt(Math.random()) * 15.5, x = CLAR.x + Math.sin(a) * r, z = CLAR.z + Math.cos(a) * r; if (dRoad(x, z) < 2.4 || Math.hypot(x - fx, z - fz) < 2.6) continue; if (i % 2 && F.length < (TOUCH ? 90 : 170)) F.push(m4(x, z, rand(0.6, 1.0))); else if (r > 6 && C.length < (TOUCH ? 90 : 160)) C.push(m4(x, z, rand(0.35, 0.6))); }
+      for (const [P9, L] of [[Bosque.flores(), F], [Bosque.capim(), C]]) { const im = new THREE.InstancedMesh(P9.geo, P9.mat, L.length); L.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, new THREE.Color(1, 1, 1)); }); im.frustumCulled = false; im.receiveShadow = true; G.add(im); } }
   })();
 
   // ---------------------------------------------------------------- clareira do Guardião Branco: pilares quebrados da Ordem da Essência
@@ -228,17 +241,32 @@ const Floresta = (() => {
   // ---------------------------------------------------------------- passagem de volta para Valdora (arco igual ao das outras passagens)
   if (typeof Valdora !== 'undefined' && Valdora.arch) Valdora.arch(G, FGATE.x - 1, FGATE.z, -Math.PI / 2, '← Valdora', h(FGATE.x - 1, FGATE.z));
 
-  // ---------------------------------------------------------------- horizonte: montanhas escuras e névoa baixa entre as árvores
-  (function horizonte() {
-    const P2 = [], C = [], I = [], cx = B.x0 + B.w / 2, cz = B.z0 + B.h / 2;
-    const n = 120; for (let i = 0; i <= n; i++) {
-      const a = i / n * TAU, x = cx + Math.cos(a) * (B.w / 2 + 70), z = cz + Math.sin(a) * (B.h / 2 + 70), hh = 30 + 30 * (0.5 + 0.5 * Math.sin(a * 6 + 1.3) * Math.cos(a * 2.7)) + (Math.sin(a) < -0.3 ? 30 : 0);
-      P2.push(x, -5, z, x, hh, z); C.push(0.12, 0.11, 0.14, 0.2, 0.19, 0.24);
-      if (i < n) { const b = i * 2; I.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
-    }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I);
-    const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; G.add(m);
+  // ---------------------------------------------------------------- raízes-costela, troncos caídos, marcos e o chão de folhas mortas (24/12)
+  (function detalhes() {
+    const rd = Pintura3D.sorteio(404), P9 = [], livre = (x, z, r) => !ocupado(x, z, r) && z > MONTE + 9 && Math.hypot(x - CLAR.x, z - CLAR.z) > 19 && Math.hypot(x - GUARD.x, z - GUARD.z) > 19 && Math.hypot(x - FGATE.x, z - FGATE.z) > 11 && Math.hypot(x - FGATE_V.x, z - FGATE_V.z) > 11 && P9.every(p => Math.hypot(p.x - x, p.z - z) > p.r + r + 3), lugar = (r, rua) => { for (let i = 0; i < 400; i++) { const x = B.x0 + 14 + rd() * (B.w - 28), z = MONTE + 10 + rd() * (B.z0 + B.h - MONTE - 24); if (dRoad(x, z) > rua && livre(x, z, r)) return [x, z]; } return null; };
+    const poe = (nome, v, x, z, ry, k, r, obs) => { P9.push({ nome, v, x, z, r, m: M4(x, h(x, z) - 0.05, z, 0, ry, 0, k) }); for (const [ox, oz, or] of obs) addOb(x + (Math.cos(ry) * ox + Math.sin(ry) * oz) * k, z + (-Math.sin(ry) * ox + Math.cos(ry) * oz) * k, or * k); };
+    /* arcos de raiz sobre a trilha: passa-se por baixo */
+    const trilha = (x, z) => { let m = [0, 1e9]; for (let k = 0; k < 24; k++) { const a = k / 24 * Math.PI, d = Math.max(dRoad(x + Math.cos(a) * 5, z + Math.sin(a) * 5), dRoad(x - Math.cos(a) * 5, z - Math.sin(a) * 5)); if (d < m[1]) m = [a, d]; } return m[0]; };
+    { let n = 0; for (let x = B.x0 + 42; x < B.x0 + B.w - 30 && n < 5; x += 6) { let bz = null, bd = 2; for (let z = MONTE + 14; z < B.z0 + B.h - 14; z += 1.5) { const d = dRoad(x, z); if (d < bd) { bd = d; bz = z; } } if (bz == null || Math.hypot(x - CLAR.x, bz - CLAR.z) < 24 || Math.hypot(x - GUARD.x, bz - GUARD.z) < 24 || P9.some(p => Math.hypot(p.x - x, p.z - bz) < 38)) continue; const a = trilha(x, bz), ry = -a + Math.PI / 2; if ([-1, 1].some(s => ocupado(x + Math.cos(ry) * 4.6 * s, bz - Math.sin(ry) * 4.6 * s, 0.3))) continue; poe('costela', 2, x, bz, ry, 1, 6, [[-4.6, 0, 0.75], [4.6, 0, 0.75]]); n++; } }
+    for (let i = 0; i < (TOUCH ? 9 : 12); i++) { const p = lugar(5, 6.5); if (!p) break; const v = i % 3 === 2 ? 1 : 0, ob = []; for (let k = 0; k < 6; k++) for (const s of v ? [1] : [-1, 1]) ob.push([s * 2.0, -4 + k * 1.6, 0.42]); poe('costela', v, p[0], p[1], rd() * 6.28, 0.95 + rd() * 0.35, 5, ob); }
+    for (let i = 0; i < 8; i++) { const p = lugar(5, 7); if (!p) break; poe('tombada', i % 2, p[0], p[1], rd() * 6.28, 0.9 + rd() * 0.35, 5, [-4, -2.9, -1.8, -0.7, 0.4, 1.5, 2.6, 3.7].map(x => [x, 0, 1.05])); }
+    { let ult = null, k = 0; for (let i = 0; i < 900 && k < 13; i++) { const x = B.x0 + 16 + rd() * (B.w - 32), z = MONTE + 10 + rd() * (B.z0 + B.h - MONTE - 24), d = dRoad(x, z); if (d < 3.4 || d > 4.6 || !livre(x, z, 0.8) || P9.some(p => p.nome === 'marco' && Math.hypot(p.x - x, p.z - z) < 24)) continue; const a = trilha(x, z); poe('marco', k % 3, x, z, -a + (rd() < 0.5 ? 0 : Math.PI), 0.9 + rd() * 0.25, 1, [[0, 0, 0.6]]); k++; } }
+    for (let i = 0; i < 14; i++) { const p = lugar(1.4, 5); if (p) poe('pedrasC', 0, p[0], p[1], rd() * 6, 0.8 + rd() * 0.8, 1.4, [[0, 0, 0.6]]); }
+    /* soldadas em blocos, feitas quando se entra na floresta */
+    let ob = null; CONSTROI.push(function* () { const F = new Map(), Bl = new Map(); for (const p of P9) { const k = Math.floor(p.x / 48) + ',' + Math.floor(p.z / 48); if (!Bl.has(k)) Bl.set(k, []); Bl.get(k).push(p); } for (const b of [...Bl.values()].sort((a, c) => Math.hypot(a[0].x - P.x, a[0].z - P.z) - Math.hypot(c[0].x - P.x, c[0].z - P.z))) { let cx = 0, cz = 0; for (const p of b) { const c = p.nome + p.v; if (!F.has(c)) { F.set(c, FlorMorta.forma(p.nome, p.v)); yield; } cx += p.x / b.length; cz += p.z / b.length; } const d = new THREE.Matrix4().makeTranslation(-cx, 0, -cz), g = Pintura3D.soldar(b.map(p => [{ geometry: F.get(p.nome + p.v) }, d.clone().multiply(p.m)])); g.computeBoundingSphere(); g.userData.corte = [0.05, 0.12]; const m = new THREE.Mesh(g, Pintura3D.LITM); m.position.set(cx, 0, cz); m.castShadow = !TOUCH; m.receiveShadow = true; G.add(m); yield; } });
+    /* cogumelos no pé das árvores, folhas mortas e capim seco */
+    const cop = (geo, mat, L, cor) => { const im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((m, i) => { im.setMatrixAt(i, m); if (cor) im.setColorAt(i, cor(i)); }); im.frustumCulled = false; im.receiveShadow = true; G.add(im); return im; }, CG = [], FO = [], CS = [], tr = [];
+    for (const t of ARVS) if (rd() < 0.42) { const a = rd() * 6.28, r = 1.5 * t.s + rd() * 0.5, x = t.x + Math.sin(a) * r, z = t.z + Math.cos(a) * r; CG.push(M4(x, h(x, z) - 0.02, z, 0, rd() * 6, 0, 0.9 + rd() * 0.9)); }
+    for (let i = 0; i < (TOUCH ? 700 : 1500); i++) { const x = B.x0 + 8 + rd() * (B.w - 16), z = MONTE + 6 + rd() * (B.z0 + B.h - MONTE - 14); if (Math.hypot(x - CLAR.x, z - CLAR.z) < 12) continue; const e = 0.5, nx = h(x + e, z) - h(x - e, z), nz = h(x, z + e) - h(x, z - e); FO.push(M4(x, h(x, z) + 0.035, z, nz, rd() * 6, -nx, 1.1 + rd() * 1.3)); }
+    for (let i = 0; i < (TOUCH ? 520 : 1100); i++) { const x = B.x0 + 8 + rd() * (B.w - 16), z = MONTE + 6 + rd() * (B.z0 + B.h - MONTE - 14); if (dRoad(x, z) < 3.4 || Math.hypot(x - CLAR.x, z - CLAR.z) < 17 || Math.sin(x * 0.12) * Math.cos(z * 0.1) + Math.sin(x * 0.27 + z * 0.2) * 0.5 < 0.15) continue; CS.push(M4(x, h(x, z) - 0.04, z, 0, rd() * 6, 0, 0.4 + rd() * 0.5)); }
+    if (CG.length) cop(FlorMorta.forma('cogumelo'), Pintura3D.LITM, CG);
+    cop(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: FlorMorta.folhas(), alphaTest: 0.4, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), FO);
+    const cs = Bosque.capim(), mc = Bosque.folhagem(Bosque.texP('capim'), { forca: 0.15, sombra: 0.08 }); cop(cs.geo, mc, CS, i => tr[i % 3] || (tr[i % 3] = new THREE.Color([0x8e8790, 0x7d7680, 0xa39a96][i % 3])));
   })();
+
+  // ---------------------------------------------------------------- horizonte: serras em camadas (neblina.js) e lençol de névoa parada
+  { const cx = B.x0 + B.w / 2, cz = B.z0 + B.h / 2; for (const [fora, hb, hv, n, sem, tom] of [[128, 34, 44, 150, 5, 0.86], [92, 18, 34, 170, 9, 0.66], [62, 8, 22, 190, 13, 0.46]]) { const m = new THREE.Mesh(Neblina.serra(cx, cz, B.w / 2 + fora, B.h / 2 + fora, hb, hv, n, sem, tom, 0.45), SERRA_M); m.frustumCulled = false; m.renderOrder = -0.5; G.add(m); } }
+  const nevoaF = Neblina.lencol(G, { altura: h, dens: (x, z) => smooth(2.6, -0.2, h(x, z)) * smooth(13, 26, Math.hypot(x - CLAR.x, z - CLAR.z)) * smooth(MONTE - 2, MONTE + 8, z), Y: TOUCH ? [0.4, 0.95] : [0.3, 0.7, 1.15], cor: 'mix(hor * .50, hor * .95, b)', forca: 0.55 });
   // esporos parados no ar (a floresta "prendia a respiração")
   const esporos = (() => {
     const N = TOUCH ? 70 : 140, pos = new Float32Array(N * 3), sd = [];
@@ -289,6 +317,8 @@ const Floresta = (() => {
       if (v && dF < 3.4) { if (!portalTravado()) { cool = 1.5; armada = false; go('valdora'); return; } }
     }
     if (!v) return;
+    Neblina.TEMPO.value = time; nevoaF.poe(); SERRA_M.color.copy(skyMat.uniforms.horizon.value);
+    if (CONSTROI.length) { if (typeof CONSTROI[0] === 'function') CONSTROI[0] = CONSTROI[0](); if (CONSTROI[0].next().done) CONSTROI.shift(); }   /* uma peça por quadro, começando pelas de perto */
     /* chamas do templo: acesas na primeira visita, só aparecem de perto */
     if (fogos.length && typeof Golpes !== 'undefined') { for (const [x, y, z, cor, w, hh] of fogos.splice(0)) Golpes.luz('fogo', { x, y, z, w, h: hh, cor, life: 1e9, p: [cor === 0x9a40ff ? 1 : 0, 1, 1], frente: 0.1, upd: (k, d2, f) => { f.m.visible = inFlo(P.x, P.z) && Math.hypot(P.x - x, P.z - z) < 48; f.u.uK.value = 0.4; } });
       Golpes.luz('coluna', { x: HALL.x, y: 1.8, z: HALL.z, w: 9, h: 14, cor: 0xffdc9a, life: 1e9, forca: 0.42, cobre: 0.2, upd: (k, d2, f) => { f.m.visible = inFlo(P.x, P.z) && Math.hypot(P.x - HALL.x, P.z - HALL.z) < 40; f.u.uK.value = 0.24; } }); }
