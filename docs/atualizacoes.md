@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 23/12
 
+- **⚒️ A Ferraria do Doran abriu as portas**: O Ferreiro Doran agora tem oficina de verdade em Solmira: fornalha, fole, bigorna e armas na parede. Ele trabalha o dia todo, e o seu refino é filmado ali dentro. As outras lojas da praça também ganharam casa própria: padaria com forno, livraria, barco da peixaria, floricultura, alfaiate e quitanda.
 - **✨ Habilidades novas de ver**: Cada habilidade de cada herói ganhou o próprio efeito: espinhos que brotam do chão, espadas de luz caindo do céu, buracos negros, asas, correntes, gaiolas e muito mais. O Primeiro Silêncio, no topo da Torre, também está de cara nova. E o jogo ficou mais leve no celular.
 - **🌙 Noite em Solmira e abertura nova**: A abertura do jogo agora mostra **Solmira viva**, girando em volta da praça. De **noite** o Reino tem luar (dá para enxergar bem no celular), as janelas das casas acendem em âmbar e os moradores dão **boa noite**.
 - **🏰 Cidades, castelo da guilda e brasões novos**: **Kharum** ganhou casas de adobe com cúpula e palmeiras, a **Cidadela do Cisma** casas escuras e os acampamentos tendas com fogueira. O **castelo da guilda** foi todo refeito por dentro: trono, vitrais, banquete, biblioteca e arsenal. As guildas agora têm **brasões desenhados** (16 para escolher). E o seu herói **não some mais** atrás de árvore, trigo, casa ou muro: o que está na frente se desmancha em volta dele. O mapa também ficou mais leve.

@@ -83,9 +83,10 @@ const Solmira = (() => {
 
   // ---------------- barracas de feira dos dois lados da rua (de frente para ela)
   const feira = new THREE.Group(); scene.add(feira);
+  const BANCAS = [], banca = (g, x, z, ry) => { BANCAS.push({ x, z, ry, tipo: g.userData.tipo }); return g; };   /* cada barraca de rua ganha um vendedor (mais abaixo) */
   // do lado sul a oeste ficam mais para fora, longe da tenda da Cartomante Zaíra
   [[21, -1], [27, -1], [21, 1], [27, 1], [-22, -1], [-27, 1], [-32.5, 1]].forEach(([dx, s]) => {
-    const x = VIL.x + dx, z = VIL.z + s * 7.8; feira.attach(house(x, z, s < 0 ? 0 : Math.PI, 3.2, 2.4, null, 'tent'));
+    const x = VIL.x + dx, z = VIL.z + s * 7.8, ry = s < 0 ? 0 : Math.PI; feira.attach(banca(house(x, z, ry, 3.2, 2.4, null, 'tent'), x, z, ry));
   });
   fundir(feira); decor(feira, 30);
 
@@ -102,25 +103,34 @@ const Solmira = (() => {
   // como no começo de um desenho clássico: cada um no seu ofício, gente comprando e se cumprimentando).
   // Ficam na frente das casas novas; o jogador não compra nelas. Criadas para o jogo.
   const LOJAS = [
-    { g: -150, nome: 'Padaria', tipo: 'pao', cor: '#c8863a', vend: 's_mascate', fala: ['Pão quentinho, saindo do forno!', 'Broa de milho fresquinha!', 'Bolo de fubá, só hoje!'] },
-    { g: -115, nome: 'Livraria', tipo: 'livros', cor: '#4a5f8a', vend: 's_ancia', fala: ['Chegou um livro novo de Auren!', 'Histórias do Reino, quem quer?', 'Ler faz bem, viu?'] },
-    { g: -28, nome: 'Peixaria', tipo: 'peixe', cor: '#3a7a9a', vend: 's_aldeao', fala: ['Peixe fresco do rio!', 'Olha a sardinha!', 'Pescado hoje cedinho!'] },
-    { g: 28, nome: 'Floricultura', tipo: 'flores', cor: '#c05a7a', vend: 's_ancia', fala: ['Flores para a moça bonita!', 'Rosas do Sítio, cheirosas!', 'Um buquê alegra a casa!'] },
-    { g: 65, nome: 'Alfaiate', tipo: 'tecidos', cor: '#7a4a8a', vend: 's_senhora', fala: ['Costuro capa sob medida!', 'Tecido bom, preço justo!', 'Remendo na hora!'] },
-    { g: 115, nome: 'Quitanda', tipo: 'quitanda', cor: '#5a8a3a', vend: 's_aldea', fala: ['Maçã docinha, freguesa!', 'Abóbora, cenoura e couve!', 'Fruta madura é aqui!'] },
+    { g: -150, nome: 'Padaria', placa: [.78, 2.44, 1.24, 1.7], v0: [.78, 0], tipo: 'pao', cor: '#c8863a', vend: 's_mascate', fala: ['Pão quentinho, saindo do forno!', 'Broa de milho fresquinha!', 'Bolo de fubá, só hoje!'] },
+    { g: -115, nome: 'Livraria', placa: [0, 2.64, 1.24, 1.9], v0: [0, .1], tipo: 'livros', cor: '#4a5f8a', vend: 's_ancia', fala: ['Chegou um livro novo de Auren!', 'Histórias do Reino, quem quer?', 'Ler faz bem, viu?'] },
+    { g: -28, nome: 'Peixaria', placa: [0, 3.3, -.9, 2], v0: [0, -.35], tipo: 'peixe', cor: '#3a7a9a', vend: 's_aldeao', fala: ['Peixe fresco do rio!', 'Olha a sardinha!', 'Pescado hoje cedinho!'] },
+    { g: 28, nome: 'Floricultura', placa: [0, 3.4, -.55, 2.1], v0: [0, -1.0], tipo: 'flores', cor: '#c05a7a', vend: 's_ancia', fala: ['Flores para a moça bonita!', 'Rosas do Sítio, cheirosas!', 'Um buquê alegra a casa!'] },
+    { g: 65, nome: 'Alfaiate', placa: [0, 3.42, -1.0, 1.9], v0: [0, .05], tipo: 'tecidos', cor: '#7a4a8a', vend: 's_senhora', fala: ['Costuro capa sob medida!', 'Tecido bom, preço justo!', 'Remendo na hora!'] },
+    { g: 115, nome: 'Quitanda', placa: [0, 2.62, 1.26, 1.8], v0: [0, -.85], tipo: 'quitanda', cor: '#5a8a3a', vend: 's_aldea', fala: ['Maçã docinha, freguesa!', 'Abóbora, cenoura e couve!', 'Fruta madura é aqui!'] },
   ];
   const mercG = new THREE.Group(); scene.add(mercG);
   for (const L of LOJAS) {
     const a = L.g * Math.PI / 180, ux = Math.cos(a), uz = Math.sin(a), tx = -uz, tz = ux;        // u: da fonte para a loja; t: ao longo do balcão
     const em = (r, t) => [VIL.x + ux * r + tx * t, VIL.z + uz * r + tz * t];
-    const ry = Math.atan2(-ux, -uz), [bx, bz] = em(31.6, 0), [cx, cz] = em(32.1, 0), y0 = gy(bx, bz);   // virada para a praça
+    const ry = Math.atan2(-ux, -uz), [cx, cz] = em(31.5, 0), y0 = gy(cx, cz);   // virada para a praça
     const loja = new THREE.Group(); loja.position.set(cx, y0, cz); loja.rotation.y = ry; mercG.add(loja);
-    loja.add(Casas3D.barraca(3.2, 2.2, L.tipo, L.cor, true));
-    const pl = Casas3D.placaNome(L.nome, L.tipo); pl.position.set(0, 3.12, 1.12); loja.add(pl);
-    addOb(bx, bz, 1.3);
-    L.vendedor = em(32.7, 0); L.fregues = em(29.8, 0); L.ry = ry;
+    /* 23/12: cada ofício com a sua construção (LOJA em casas3d.js). placa: onde vai o nome; v: onde fica o vendedor (x ao lado, z para a frente) */
+    loja.add(Casas3D.loja(L.tipo)); const [px, py, pz, W] = L.placa, pl = Casas3D.placaNome(L.nome, null, W); pl.position.set(px, py, pz); loja.add(pl);
+    const doLocal = (lx, lz) => em(31.5 - lz, -lx);                                             // do desenho da loja para o mapa
+    for (const lx of [-1.45, 0, 1.45]) addOb(...doLocal(lx, 0), 1.15);
+    if (L.tipo === 'pao') { const [fx, fz] = doLocal(-1.4, -.55); smokes.push(new THREE.Vector3(fx, y0 + 3.9, fz)); }   // fumaça do forno
+    L.vendedor = doLocal(...L.v0); L.fregues = doLocal(L.v0[0], 2.1); L.ry = ry;
   }
   decor(mercG, 30);
+
+  /* quem cuida de cada barraca de rua: rosto, lugar e o que anuncia. Criados para o jogo */
+  const FEIRANTE = {
+    frutas: { v: [[0, -.25]], rostos: ['s_aldea', 's_velha', 's_aldeao'], fala: ['Fruta docinha, direto do Sítio!', 'Leve três e pague duas!', 'Pode provar, freguês!'] },
+    pocoes: { v: [[0, .25]], rostos: ['s_estranho', 's_ancia'], fala: ['Poção que cura até saudade!', 'Cuidado, essa aí borbulha!', 'Receita da minha avó!'] },
+    tecidos: { v: [[2.35, 1.3]], rostos: ['s_mascate', 's_senhora'], fala: ['Seda de Kharum, veja o brilho!', 'Vim de longe com esse carroção!', 'Lã para o inverno!'] },
+  };
 
   // ---------------- balões de fala (vendedores anunciando e moradores se cumprimentando)
   const baloes = [];
@@ -144,7 +154,10 @@ const Solmira = (() => {
   const OI_D = ['Bom dia!', 'Bom dia, vizinha!', 'Olá!', 'Que dia lindo!', 'Como vai a família?', 'Bom dia, seu Doran!', 'Viu o Kravenox no sábado?'];
   const OI_N = ['Boa noite!', 'Boa noite, vizinha!', 'Olha quantas estrelas!', 'Hora de fechar a barraca.', 'Já acendeu o lampião?', 'Boa noite, seu Doran!', 'Não vá longe no escuro, hein!'];
   const oi = () => { const l = LASTDAY && LASTDAY.night > 0.4 ? OI_N : OI_D; return l[Math.floor(Math.random() * l.length)]; };
-  const COMPRA = ['Dois pães, por favor!', 'Quanto custa?', 'Vou levar este!', 'Me vê um quilo?', 'Está fresquinho?', 'Embrulha para presente?'];
+  const COMPRA = {   /* o que o freguês pede em cada loja */
+    todos: ['Vou levar este!', 'Quanto custa?', 'Embrulha para presente?'], pao: ['Dois pães, por favor!', 'Ainda está quentinho?', 'Um bolo de fubá!'], livros: ['Tem história de dragão?', 'Vou levar este aqui!', 'Esse eu já li!'], peixe: ['Está fresco mesmo?', 'Um quilo de sardinha!', 'Pode limpar para mim?'],
+    flores: ['Um buquê, por favor!', 'Essas são do Sítio?', 'Que cheiro bom!'], tecidos: ['Faz uma capa para mim?', 'Tem dessa em azul?', 'Só um remendo aqui!'], quitanda: ['Essa abóbora é das grandes!', 'Me vê meia dúzia!', 'As maçãs estão lindas!'],
+  };
 
   // ================= 🏰 A capital (pedido do Rone: "aumenta a cidade pra valer, tipo Prontera no Rag; é a nossa capital,
   // tem que ser grande"). Muralha em volta de tudo (CAPITAL, em game3d.js), Avenida Real até o Castelo ao norte,
@@ -403,7 +416,7 @@ const Solmira = (() => {
   fundir(bairro); decor(bairro, 45);
   // praça do mercado (sudoeste) e parque com lago (sudeste)
   const merc = new THREE.Group(); scene.add(merc);
-  for (const [x, z, r] of [[-136, 67, Math.PI / 2], [-136, 74, Math.PI / 2], [-128, 79, Math.PI], [-121, 79, Math.PI], [-121, 67, -Math.PI / 2]]) merc.attach(house(x, z, r, 3.2, 2.4, null, 'tent'));
+  for (const [x, z, r] of [[-136, 67, Math.PI / 2], [-136, 74, Math.PI / 2], [-128, 79, Math.PI], [-121, 79, Math.PI], [-121, 67, -Math.PI / 2]]) merc.attach(banca(house(x, z, r, 3.2, 2.4, null, 'tent'), x, z, r));
   fundir(merc); decor(merc, 30);
   chaoPedra(-139, -117, 63, 82);
   { const y = gy(-80, 77), agua = new THREE.Mesh(new THREE.CircleGeometry(4.2, 24).rotateX(-Math.PI / 2), typeof waterMat !== 'undefined' ? waterMat : new THREE.MeshLambertMaterial({ color: 0x4a8ab8 }));
@@ -448,6 +461,8 @@ const Solmira = (() => {
     });    for (const G of GUARDAS) { G.g = new THREE.Group(); scene.add(G.g); G.act = SpriteKit.actor({ kind: 'dir', base: 's_aldeao' }); G.g.add(G.act.root); G.g.position.set(G.x, groundY(G.x, G.z), G.z); }
     for (const L of LOJAS) { const g = new THREE.Group(); scene.add(g); const act = SpriteKit.actor({ kind: 'dir', base: L.vend }); g.add(act.root);
       L.v = { g, act, x: L.vendedor[0], z: L.vendedor[1], cd: 3 + Math.random() * 10 }; g.position.set(L.v.x, groundY(L.v.x, L.v.z), L.v.z); }
+    BANCAS.forEach((B, i) => { const F = FEIRANTE[B.tipo] || FEIRANTE.frutas, [lx, lz] = F.v[0], c = Math.cos(B.ry), n = Math.sin(B.ry), g = new THREE.Group(); scene.add(g); const act = SpriteKit.actor({ kind: 'dir', base: F.rostos[i % F.rostos.length] }); g.add(act.root);
+      B.fala = F.fala; B.v = { g, act, x: B.x + lx * c + lz * n, z: B.z - lx * n + lz * c, cd: 4 + Math.random() * 14 }; g.position.set(B.v.x, groundY(B.v.x, B.v.z), B.v.z); });
   }
   function update(dt) {
     const perto = Math.hypot(P.x - VIL.x, P.z - VIL.z) < 110 && !inTower(P.z);
@@ -461,7 +476,7 @@ const Solmira = (() => {
         if (!m.alvo) { const v = m.no.viz, lj = v.filter(n => n.loja); m.alvo = lj.length && Math.random() < 0.45 ? lj[Math.floor(Math.random() * lj.length)] : v[Math.floor(Math.random() * v.length)]; }   // gostam de passar nas lojinhas
         const dx = m.alvo.x - m.x, dz = m.alvo.z - m.z, d = Math.hypot(dx, dz), passo = m.vel * dt;
         if (d <= passo) { m.x = m.alvo.x; m.z = m.alvo.z; m.no = m.alvo; m.alvo = null; m.para = m.no.loja ? 5 + Math.random() * 5 : m.no.porta ? 2 + Math.random() * 5 : Math.random() < 0.4 ? 1 + Math.random() * 3 : 0;
-          if (m.no.loja) { m.face = m.no.loja.ry + Math.PI; if (Math.random() < 0.6) falar(m, COMPRA[Math.floor(Math.random() * COMPRA.length)]); } }
+          if (m.no.loja) { m.face = m.no.loja.ry + Math.PI; if (Math.random() < 0.6) { const F = COMPRA[m.no.loja.tipo] || COMPRA.todos; falar(m, F[Math.floor(Math.random() * F.length)]); } } }
         else { m.x += dx / d * passo; m.z += dz / d * passo; m.face = Math.atan2(dx, dz); anda = true; }
       }
       if (anda && Math.random() < dt * 0.25) { const o = moradores.find(o => o !== m && Math.hypot(o.x - m.x, o.z - m.z) < 2.5); if (o) falar(m, oi()); }   // cruzou com alguém: cumprimenta
@@ -474,7 +489,7 @@ const Solmira = (() => {
   function updateVila(dt) {
     update(dt);
     const perto = Math.hypot(P.x - VIL.x, P.z - VIL.z) < 110 && !inTower(P.z);
-    for (const L of LOJAS) if (L.v) { L.v.g.visible = perto;
+    for (const L of [...LOJAS, ...BANCAS]) if (L.v) { L.v.g.visible = perto;
       if (!perto) continue;
       const pd = Math.hypot(P.x - L.v.x, P.z - L.v.z);
       L.v.act.update(dt, { face: pd < 5 ? Math.atan2(P.x - L.v.x, P.z - L.v.z) : L.ry, moving: false });

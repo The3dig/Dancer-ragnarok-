@@ -879,15 +879,7 @@ const Vida = (() => {
         log(`⚗️ A Oficina fez <b>${n}× ${it(id).ic} ${it(id).name}</b> (−${custo.toLocaleString('pt-BR')} pontos).`, 'item'); try { save(); } catch (e) { } oficina(voltar); return true; } })),
       ...(voltar ? [{ label: '← Voltar', fn: () => { voltar(); return true; } }] : []), { label: 'Fechar' }]);
   }
-  // forja e bigorna ao lado do Ferreiro
-  {
-    const fx = VIL.x - 14.6, fz = VIL.z - 9.6, fy = groundY(fx, fz), g = new THREE.Group(); g.position.set(fx, fy, fz); scene.add(g);
-    g.add(Casas3D.peca('forja', o => Casas3D.forja(o)));
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,170,80,.9)'); gr.addColorStop(1, 'rgba(255,90,20,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    glow.position.set(0.25, 1.2, 0.5); glow.scale.setScalar(2.6); g.add(glow);
-    glow.onBeforeRender = () => { const k = 0.75 + 0.25 * Math.sin(time * 7) * Math.sin(time * 3.1); glow.material.opacity = k; };
-    addOb(fx, fz, 1.6); addOb(fx + 2.2, fz + 1.2, 0.6);
-  }
+  // a oficina do Doran (forja, bigorna, armas) fica em ferraria.js
   // ---------------- refino: o Doran martela a peça na bigorna (animação) e o resultado aparece no fim
   let usarSelo = false;
   function refine() {

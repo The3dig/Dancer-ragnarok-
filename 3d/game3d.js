@@ -1091,7 +1091,7 @@ const windU = { value: 0 };
   window.wheat.castShadow = false;
 }
 {
-  const grassOk = (x, z) => x < 44 && dRoad(x, z) > 3.8 && Math.hypot(x - VIL.x, z - VIL.z) > 18 && Math.hypot(x - LAIR.x, z - LAIR.z) > 21 &&
+  const grassOk = (x, z) => x < 44 && dRoad(x, z) > 3.8 && Math.hypot(x - VIL.x, z - VIL.z) > 18 && Math.hypot(x - VIL.x + 15.6, z - VIL.z + 12.6) > 6 /* ferraria */ && Math.hypot(x - LAIR.x, z - LAIR.z) > 21 &&
     !isWater(x, z) && Math.abs(x - riverX(z)) > 5.5 && !WHEAT.some(([wx, wz, ww, wd]) => x > wx && x < wx + ww && z > wz && z < wz + wd) && Math.abs(x) < WX - 6 && Math.abs(z) < WZ - 6;
   const gg = cardGeo([[0, 0.45, 0, 0, 0, 1.3, 0.9, -0.65, true], [0, 0.45, 0, Math.PI / 2, 0, 1.3, 0.9, -0.65, true], [0, 0.45, 0, Math.PI / 4, 0, 1.3, 0.9, -0.65, true]]);
   const gm = new THREE.MeshLambertMaterial({ map: photo('capim.png'), alphaTest: 0.4, side: THREE.DoubleSide });
@@ -1125,6 +1125,8 @@ function house(x, z, rot, w, d, roofC, style) {
   } else if (style === 'tent') {
     // barraca de feira (casas3d.js): cada tipo com a sua mercadoria; por dentro, o fundo pintado (cenas do Gemini, pedido do Rone)
     const k = Math.abs(Math.round(x + z * 3)) % 3, tipo = roofC && roofC.fundo || ['frutas', 'pocoes', 'tecidos'][k], cor = typeof roofC === 'string' ? roofC : roofC && roofC.cor || ['#a83a2e', '#2e5a8a', '#8a6a2a'][k];
+    const novo = !(roofC && roofC.fundo) && { pocoes: 'pocoes', tecidos: 'carrocao' }[tipo]; g.userData.tipo = tipo;
+    if (novo) { g.add(Casas3D.loja(novo)); addOb(x, z, 1.9); return g; }   /* 23/12: pavilhão das poções e carroção de tecidos têm construção própria (casas3d.js, LOJA) */
     g.add(Casas3D.barraca(w, d, tipo, cor));
     const BANCA = (roofC && roofC.fundo ? 'fundo_' : 'banca_') + tipo, bm = MATC[BANCA] || (MATC[BANCA] = new THREE.MeshLambertMaterial({ color: 0xd8d0c4, emissive: 0x3a3430, map: (() => { const t = TLOAD.load((window.GAME_BASE || '') + 'arte/cenario/' + BANCA + '.webp'); t.encoding = THREE.sRGBEncoding; return t; })() }));
     if (!bm.emissiveMap) { bm.emissiveMap = bm.map; bm.needsUpdate = true; }   /* acende um pouco, mas escurece à noite como o resto (antes ficava sempre aceso e parecia quadro) */
@@ -1484,7 +1486,7 @@ const NPCS = [
   { id: 'watch', name: 'Vigia Morvan', x: CIT.x + 2, z: CIT.z - 16, look: [0x2a2430, 0x1a1a1a, 'helm'] },
   { id: 'healer', name: 'Curandeira Ilsa', x: CIT.x - 8, z: CIT.z + 2, look: [0x3a2848, 0xd8d8d8, 'veil'] },
   { id: 'shop', name: 'Mercador Dravo', x: CIT.x + 8, z: CIT.z + 3, look: [0x5a2a2a, 0x2a1a0a, 'cap'] },
-  { id: 'smith', name: 'Ferreiro Doran', x: VIL.x - 12.2, z: VIL.z - 10, /* atrás da bigorna (pedido do Rone: "tá comendo a bigorna") */ look: [0x4a3a2a, 0x2a1a0a, 'cap'] },
+  { id: 'smith', name: 'Ferreiro Doran', x: VIL.x - 15.08, z: VIL.z - 11.75, /* na frente da bigorna, dentro da ferraria (ferraria.js) */ look: [0x4a3a2a, 0x2a1a0a, 'cap'] },
   { id: 'guerra', name: 'Comandante Varek', x: VIL.x + 8, z: VIL.z - 15.5, look: [0x3a3a4a, 0x8a2a2a, 'helm'] },   // Guerra de Guildas (guerra.js)
   { id: 'arena', name: 'Mestre Brakus', x: VIL.x + 15, z: VIL.z - 9, look: [0x8a3a2a, 0x3a2a1a, 'helm'] },   // na frente do portão da Arena (arena.js)
   { id: 'templo', name: 'Estudiosa Ilka', x: VIL.x + 10, z: VIL.z - 10, look: [0x4a6a8a, 0x2a2a3a, 'cap'] },   // na frente da entrada do Templo (templo.js)
@@ -1648,7 +1650,7 @@ for (const n of NPCS) {
   const pap = PAPEL[n.id]; if (pap) { const ps = iconeSprite(pap); ps.position.y = 2.75; g.add(ps); n.papel = ps; }   // ícone do que ele faz (🧪 loja, ❤️ cura...)
   g.traverse(o => { if (o.isMesh) o.castShadow = true; });
   addOutline(g);
-  addOb(n.x, n.z, 1.6);
+  addOb(n.x, n.z, n.id === 'smith' ? 0.95 : 1.6);   /* o Doran trabalha dentro da oficina: dá para entrar e andar em volta */
 }
 
 // ---------------------------------------------------------------- jogadora
@@ -2927,6 +2929,7 @@ function brilhoArco(m, base = 0.45, vel = 2) {
 let TREMOR = 0;                                                   // tremor da tela (golpes grandes)
 function updateCamera(dt) {
   if (window.VR_ATIVO && typeof VR !== 'undefined') { VR.cameraVR(); return; }   // 🥽 câmera maquete
+  if (typeof Ferraria !== 'undefined' && Ferraria.filmando()) return;             /* o refino é filmado na bigorna */
   const big = inTower(P.z) && (Tower.floor === TOP || Tower.floor === AB_FUNDO);                   // topo da torre: câmera para o gigante
   camS.pitch = clamp(camS.pitch, -0.45, 1.25);   /* dá para olhar de baixo para cima (antes parava em 0,08) */
   camS.dist = clamp(camS.dist, big ? 10 : 3, big ? 40 : TOUCH ? 22 : 32);   /* 22/12: o limite estava dentro do comentário: a roda do mouse passava por dentro do herói ou ia até sumir */
@@ -4483,7 +4486,7 @@ const naoVisto = () => document.hidden || performance.now() - ultimoDesenho > 50
 let mudo = 0;   // > 0: o que acontece agora é longe de você (luta do grupo a 2 km): sem som
 { const s0 = Audio8.sfx; Audio8.sfx = function () { if (running && (naoVisto() || mudo > 0)) return; return s0.apply(this, arguments); }; }
 function passoJogo(dt) {
-  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); if (typeof VFX !== 'undefined') VFX.update(dt); animateLyra(dt); updateCamera(dt); SpriteKit.tick(dt); updateQuestArrow(); watchFps(dt);
+  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Ferraria !== 'undefined') Ferraria.update(dt); if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); if (typeof VFX !== 'undefined') VFX.update(dt); animateLyra(dt); updateCamera(dt); SpriteKit.tick(dt); updateQuestArrow(); watchFps(dt);
 }
 function passoFundo(dt) {
   update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); 
