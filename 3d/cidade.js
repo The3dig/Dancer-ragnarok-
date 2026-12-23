@@ -23,111 +23,85 @@ const Cidade = (() => {
   CID_H = h; CID_OUT = out; CID_ZONA = zona;
 
   const G = new THREE.Group(); G.visible = false; scene.add(G);
-  const ARQ = new THREE.Group(); G.add(ARQ);
   const ctex = (w, hh, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; draw(c.getContext('2d'), w, hh); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
   const GLOW = ctex(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
   const brilho = (x, y, z, cor, s, op = 0.5, fog = true) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: cor, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: op, toneMapped: false, fog })); m.position.set(x, y, z); m.scale.setScalar(s); G.add(m); return m; };
-  const pedra = PM('pedra.jpg', [2, 2], 0x7a7488), pedraE = PM('pedra.jpg', [1, 2], 0x4e4a5c), laje = PM('pedra.jpg', [6, 6], 0x8a8498), rocha = new THREE.MeshLambertMaterial({ color: 0x2a2432, flatShading: true });
-  const raizM = new THREE.MeshLambertMaterial({ color: 0x140c14, emissive: 0x1a0610 });
-  const cristais = [new THREE.MeshLambertMaterial({ color: 0x8a4aff, emissive: 0x4a10a0, emissiveIntensity: 1, flatShading: true }), new THREE.MeshLambertMaterial({ color: 0xffc860, emissive: 0x6a4010, emissiveIntensity: 1, flatShading: true })];
-  // bloco de pedra com quinas chanfradas (nada de caixa reta)
-  const bloco = (w, hh, d, bv = 0.12) => { const sh = new THREE.Shape(); sh.moveTo(-w / 2 + bv, -hh / 2 + bv); sh.lineTo(w / 2 - bv, -hh / 2 + bv); sh.lineTo(w / 2 - bv, hh / 2 - bv); sh.lineTo(-w / 2 + bv, hh / 2 - bv); const g = new THREE.ExtrudeGeometry(sh, { depth: d - bv * 2, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelSegments: 2 }); g.translate(0, 0, -(d - bv * 2) / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 3, uv.getY(i) / 3); return g; };
-
-  // ---------------------------------------------------------------- as ilhas: laje em cima, rocha pontuda embaixo, raízes penduradas
-  ILHAS.forEach((I, k) => {
-    const topo = new THREE.Mesh(new THREE.CircleGeometry(I.r, 40).rotateX(-Math.PI / 2), laje); topo.position.set(I.x, 0.3, I.z); topo.receiveShadow = true; G.add(topo);
-    const pts = [[I.r, 0.3], [I.r * 1.02, -0.4], [I.r * 0.9, -2.5], [I.r * 0.6, -I.r * 0.6], [I.r * 0.25, -I.r * 1.2], [0.5, -I.r * 1.6]].map(([r, y]) => new THREE.Vector2(r, y));
-    const base = new THREE.LatheGeometry(pts, 18), ps = base.attributes.position, v = new THREE.Vector3();
-    for (let i = 0; i < ps.count; i++) { v.fromBufferAttribute(ps, i); if (v.y < -0.5) { const n = 1 + Math.sin(v.x * 0.9 + k) * Math.cos(v.z * 0.8) * 0.18; v.x *= n; v.z *= n; ps.setXYZ(i, v.x, v.y, v.z); } }
-    base.computeVertexNormals(); const b = new THREE.Mesh(base, rocha); b.position.set(I.x, 0, I.z); G.add(b);
-    for (let j = 0; j < 7; j++) { const a = j / 7 * TAU + k, rr = I.r * rand(0.4, 0.9), x0 = Math.sin(a) * rr, z0 = Math.cos(a) * rr, L = rand(6, 16);
-      const curva = [new THREE.Vector3(x0, -1, z0), new THREE.Vector3(x0 * 1.1, -L * 0.4, z0 * 1.1 + 0.5), new THREE.Vector3(x0 * 0.9 + 0.8, -L, z0 * 0.95)];
-      const r = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(curva), 10, rand(0.12, 0.3), 5), raizM); r.position.set(I.x, 0, I.z); ARQ.add(r); }
-  });
-
-  // ---------------------------------------------------------------- torres quebradas, arcos e muros pela beira das ilhas
-  ILHAS.forEach((I, k) => {
-    const n = k === 0 ? 3 : 6;
-    for (let j = 0; j < n; j++) {
-      const a = j / n * TAU + k * 0.7 + 0.3, rr = I.r - 2.6, x = I.x + Math.sin(a) * rr, z = I.z + Math.cos(a) * rr;
-      if (PONTES.some(p => segD(x, z, p.A.x, p.A.z, p.B.x, p.B.z) < 5)) continue;          // não fecha a saída das pontes
-      if (j % 2 === 0) {                                                                       // torre rachada, cortada torta
-        const alt = rand(6, 16), t = new THREE.Mesh(new THREE.LatheGeometry([[2, 0], [1.9, 0.6], [1.6, 0.8], [1.5, alt * 0.85], [1.8, alt * 0.88], [1.8, alt]].map(([r, y]) => new THREE.Vector2(r, y)), 12, 0, TAU * rand(0.7, 1)), pedra);
-        t.material = pedra; t.position.set(x, 0.3, z); t.rotation.set(rand(-0.1, 0.1), rand(0, 6), rand(-0.12, 0.12)); ARQ.add(t); addOb(x, z, 2.1);
-        for (let q = 0; q < 4; q++) { const e = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.4, 0.9), 0), pedraE); e.position.set(x + rand(-3, 3), 0.5, z + rand(-3, 3)); e.rotation.set(rand(0, 3), rand(0, 3), 0); ARQ.add(e); }
-      } else {                                                                                 // arco quebrado
-        const g = new THREE.Group(); g.position.set(x, 0.3, z); g.rotation.y = a + Math.PI / 2; ARQ.add(g);
-        for (const o of [-1.6, 1.6]) { const c = new THREE.Mesh(bloco(0.9, 5.4, 0.9), pedra); c.position.set(o, 2.7, 0); g.add(c); }
-        const arco = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.4, 8, 16, Math.PI * rand(0.55, 1)), pedra); arco.position.y = 5.3; g.add(arco);
-        addOb(x + Math.cos(a) * 1.6, z - Math.sin(a) * 1.6, 0.7); addOb(x - Math.cos(a) * 1.6, z + Math.sin(a) * 1.6, 0.7);
-      }
-    }
-  });
-
-  // ---------------------------------------------------------------- cristais enormes presos por raízes (muitos no Jardim de Cristais)
-  const brilhosCristal = [];
-  ILHAS.forEach((I, k) => {
-    const n = k === 3 ? 9 : k === 0 ? 1 : 3;
-    for (let j = 0; j < n; j++) {
-      const a = j / n * TAU + k, rr = k === 3 ? rand(5, I.r - 4) : I.r - 5, x = I.x + Math.sin(a) * rr, z = I.z + Math.cos(a) * rr;
-      if (PONTES.some(p => segD(x, z, p.A.x, p.A.z, p.B.x, p.B.z) < 4)) continue;
-      const s = rand(1.2, 2.4), m = cristais[j % 2], c = new THREE.Mesh(new THREE.OctahedronGeometry(1, 0), m); c.scale.set(s * 0.8, s * 2.6, s * 0.8); c.position.set(x, 0.3 + s * 2.2, z); c.rotation.set(rand(-0.3, 0.3), rand(0, 6), rand(-0.3, 0.3)); ARQ.add(c);
-      for (let q = 0; q < 3; q++) { const aa = q / 3 * TAU, pts = [new THREE.Vector3(Math.cos(aa) * s * 1.5, 0, Math.sin(aa) * s * 1.5), new THREE.Vector3(Math.cos(aa + 1) * s * 0.9, s * 2, Math.sin(aa + 1) * s * 0.9), new THREE.Vector3(Math.cos(aa + 2) * s * 0.5, s * 4, Math.sin(aa + 2) * s * 0.5)];
-        const r = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.14, 5), raizM); r.position.set(x, 0.3, z); ARQ.add(r); }
-      brilhosCristal.push(brilho(x, 0.3 + s * 2.2, z, j % 2 ? 0xffc860 : 0x9a5aff, s * 4, 0.35)); addOb(x, z, s);
-    }
-  });
+  /* 23/12: a cidade inteira refeita (peças em cidade_submersa.js). Ângulos: seno = x, cosseno = z; 0 olha para o sul */
+  const TEMPO = { value: 0 }, Y = 0.3, fogos = [], brilhosCristal = [], lanternas = [];
+  const poe = (I, nome, v, a, r, ry, k = 1, lim = [5, 8, 5], obs = [], ...extra) => {
+    const x = I.x + Math.sin(a) * r, z = I.z + Math.cos(a) * r, m = CidadeSub.peca(nome, v, lim, ...extra); m.position.set(x, Y, z); m.rotation.y = ry; m.scale.setScalar(k); G.add(m);
+    for (const [lx, lz, R] of obs) addOb(x + (lx * Math.cos(ry) + lz * Math.sin(ry)) * k, z + (-lx * Math.sin(ry) + lz * Math.cos(ry)) * k, R * k); return { x, z };
+  };
+  const TORRE = [[0, 0, 2.7]], CANTO = [[-2.2, -1.9, .7], [-.2, -1.9, .65], [1.2, -1.9, .65], [2.4, -1.9, .65], [-2.5, -.6, .6], [-2.5, .8, .6], [-2.5, 1.9, .5], [1.6, .7, .8]], FACHADA = [[-3.5, 0, 1.1], [-2.2, 0, .8], [0, -.4, 1.3], [2.2, 0, .8], [3.5, 0, 1.2]], COLUNAS = [[-2.7, 0, .7], [-1.3, 0, .5], [0, 0, .5], [1.2, 0, .6], [2.7, 0, .6], [1.6, 1.6, .7]], CANT = [[0, .3, 1.3], [-1.7, -.4, 1.1], [1.7, -.4, 1.1]], PI = Math.PI;
+  const torre = (I, v, a, r) => poe(I, 'torre', v, a, r, a * 1.7, 1, [5, 20, 5], TORRE), canto = (I, a, r, v = 0) => poe(I, 'ruina', v, a, r, a + PI, 1, [6, 5, 5], CANTO), fachada = (I, a, r) => poe(I, 'ruina', 1, a, r, a + PI, 1, [9, 9, 4], FACHADA), colunas = (I, a, r) => poe(I, 'ruina', 2, a, r, a + PI, 1, [8, 7, 4], COLUNAS);
+  const cristal = (I, c, a, r, k) => { const q = poe(I, 'cristal', c, a, r, a * 2.3, k, [6, 6, 6], [[0, 0, 1.75]]); brilhosCristal.push(brilho(q.x, Y + 2.4 * k, q.z, [0x9a5aff, 0xffc860, 0x6ac8ff][c], 8.5 * k, 0.3)); };
+  const poste = (I, a, r) => { const q = poe(I, 'poste', 0, a, r, a, 1, [1, 3, 1], [[0, 0, .35]]); lanternas.push(brilho(q.x, Y + 2.62, q.z, 0x8ad8ff, 2.2, 0.8)); };
+  ILHAS.forEach((I, k) => poe(I, 'ilha', k, 0, 0, 0, 1, [I.r * 2, 30, I.r * 2], [], I.r, k));
+  {
+    const [R0, PQ, TR, JC, OF] = ILHAS;
+    /* Refúgio Suspenso: o único lugar com luz acesa */
+    fachada(R0, PI, 13.3); canto(R0, 2.3, 12.4); torre(R0, 2, -2.45, 13.2); torre(R0, 1, 0.05, 13.6); colunas(R0, -0.8, 12.9); for (const a of [1.3, 0.42, -0.4, -1.2, -1.95, 2.72]) poste(R0, a, 10.4);
+    poe(R0, 'braseiro', 0, 0, 0, 0, 1, [2.4, 2, 2.4], [[0, 0, 1.25]]); fogos.push([R0.x, Y + 1.5, R0.z, 0x4ab8ff, 1.9, 2.3, 0]);
+    /* Praça Quebrada: a fonte das três crianças */
+    poe(PQ, 'fonte', 0, 0, 0, -0.9, 1, [7, 5, 7], [[0, 0, 3.4]]); fachada(PQ, 0, 15.6); torre(PQ, 0, 0.78, 15.7); canto(PQ, -0.85, 15.2); torre(PQ, 1, -1.62, 16); colunas(PQ, 3.28, 15.8); cristal(PQ, 0, 2.1, 14.4, 0.8); cristal(PQ, 1, -2.85, 14.8, 0.62); for (const a of [0.4, 1.3, -0.4, -1.3, 2.4, -2.6]) poste(PQ, a, 9.2);
+    /* Torres Rachadas */
+    [[0, 0.32], [1, 0.98], [2, 2.25], [4, 2.92], [5, -2.68], [6, -1.95], [8, -1.2]].forEach(([v, a]) => torre(TR, v, a, 13.7)); cristal(TR, 2, 0, 0, 0.72); poe(TR, 'ruina', 3, -2.5, 6.6, 0.6, 1, [3, 8, 6], [[0, 1, 1.2], [0, -0.6, 1.2]]); poe(TR, 'ruina', 3, 0.75, 7.2, 3.9, 1, [3, 8, 6], [[0, 1, 1.2], [0, -0.6, 1.2]]);
+    /* Jardim de Cristais: "maiores que torres", em volta da árvore */
+    poe(JC, 'arvore', 0, 0, 0, 0, 1, [12, 14, 12], [[0, 0, 2.2]]); brilho(JC.x, Y + 9.5, JC.z, 0xa060ff, 17, 0.3); [0.1, 1.0, 1.85, -0.75, -2.3, 3.3].forEach((a, i) => poe(JC, 'canteiro', i % 3, a, 10, a + PI, 1, [6, 2, 4], CANT)); [[0, 0.52, 1.1], [1, 1.12, 0.85], [0, 2.08, 1.5], [2, 3.12, 1.0], [0, -2.36, 1.25], [1, -1.98, 0.7], [2, -0.98, 0.95], [0, -0.3, 2.0]].forEach(([c, a, k]) => cristal(JC, c, a, 16.6 - k, k));
+    /* O Fundo: as raízes que seguram a irmã esquecida */
+    poe(OF, 'ninho', 0, 0, 0, 0, 1, [36, 16, 36], [], OF.r); cristal(OF, 1, 2.3, 13, 0.8); cristal(OF, 0, -2.6, 13, 0.95); cristal(OF, 1, 0.15, 13.2, 0.7);
+  }
 
   // ---------------------------------------------------------------- as pontes que atravessam o nada (e o caminho invisível)
   const degraus = [];
   for (const p of PONTES) {
-    const dx = p.B.x - p.A.x, dz = p.B.z - p.A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L, ry = Math.atan2(dx, dz);
-    const t0 = (p.A.r - 1) / L, t1 = 1 - (p.B.r - 1) / L;
-    for (let t = t0; t < t1; t += 1.6 / L) {
-      const x = p.A.x + dx * t, z = p.A.z + dz * t;
-      if (p.inv) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.75, 6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd880, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); d.position.set(x + rand(-0.3, 0.3), 0.32, z + rand(-0.3, 0.3)); G.add(d); degraus.push(d); continue; }
-      const s = new THREE.Mesh(bloco(LARG * 2, 0.5, 1.5, 0.08), pedra); s.position.set(x, 0.05, z); s.rotation.y = ry; s.rotation.z = rand(-0.02, 0.02); ARQ.add(s);
-    }
-    if (!p.inv) for (let t = t0; t < t1; t += 4 / L) for (const o of [-1, 1]) {   // corrimão quebrado
-      const x = p.A.x + dx * t + uz * o * (LARG - 0.1), z = p.A.z + dz * t - ux * o * (LARG - 0.1); if (Math.random() < 0.3) continue;
-      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, rand(0.6, 1.3), 6), pedraE); c.position.set(x, 0.7, z); ARQ.add(c); }
+    const dx = p.B.x - p.A.x, dz = p.B.z - p.A.z, L = Math.hypot(dx, dz), ux = dx / L, uz = dz / L;
+    for (const [I, s] of [[p.A, 1], [p.B, -1]]) { const a = Math.atan2(ux * s, uz * s); poe(I, 'arco', p.inv ? 3 : (I.x + p.B.z) & 1, a, I.r - 1.1, a, 1, [7, 8, 2], [[-2.75, 0, .8], [2.75, 0, .8]]); }
+    if (p.inv) { for (let d = p.A.r - 1; d < L - p.B.r + 1; d += 1.35) degraus.push([p.A.x + ux * d + (Math.sin(d * 7.1) * 0.35), p.A.z + uz * d + Math.cos(d * 5.3) * 0.35, d]); continue; }
+    const c = L - p.A.r - p.B.r + 1.3, m = p.A.r - 0.65 + c / 2, b = CidadeSub.peca('ponte', Math.round(c), [5, 7, c], c); b.position.set(p.A.x + ux * m, Y, p.A.z + uz * m); b.rotation.y = Math.atan2(-ux, -uz); G.add(b);
   }
+  /* o caminho invisível: placas de luz que só aparecem perto dos pés */
+  const RUNA = ctex(128, 128, g => { g.translate(64, 64); g.strokeStyle = '#fff'; const hex = (r, w) => { g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 6; i++) g.lineTo(Math.cos(i / 6 * TAU) * r, Math.sin(i / 6 * TAU) * r); g.stroke(); }; hex(56, 5); hex(44, 2); for (let i = 0; i < 3; i++) { g.rotate(TAU / 3); g.lineWidth = 4; g.beginPath(); g.moveTo(0, -34); g.quadraticCurveTo(20, -8, 0, 0); g.stroke(); } const r = g.createRadialGradient(0, 0, 8, 0, 0, 56); r.addColorStop(0, 'rgba(255,255,255,.34)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 56, 0, 7); g.fill(); });
+  const placas = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.75, 1.75).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: RUNA, color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }), Math.max(1, degraus.length)); placas.frustumCulled = false; { const o = new THREE.Object3D(), c = new THREE.Color(0, 0, 0); degraus.forEach(([x, z, d], i) => { o.position.set(x, 0.36, z); o.rotation.y = d * 2.1; o.updateMatrix(); placas.setMatrixAt(i, o.matrix); placas.setColorAt(i, c); }); } G.add(placas);
 
-  // ---------------------------------------------------------------- o vazio: estrelas, névoa roxa, pedras flutuando e uma luz dourada lá no fundo
+  // ---------------------------------------------------------------- o vazio: um redemoinho lá embaixo, o resto da cidade boiando em volta e a sombra que passa
+  const RM = [B.x0 + B.w / 2, B.z0 + B.h / 2];
   (function vazio() {
-    const N = 900, pos = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const a = rand(0, TAU), e = rand(-1, 1), r = 380; pos.set([B.x0 + B.w / 2 + Math.cos(a) * Math.sqrt(1 - e * e) * r, e * r * 0.6, B.z0 + B.h / 2 + Math.sin(a) * Math.sqrt(1 - e * e) * r], i * 3); }
+    const N = 900, pos = new Float32Array(N * 3); for (let i = 0; i < N; i++) { const a = rand(0, TAU), e = rand(-0.2, 1), r = 380; pos.set([RM[0] + Math.cos(a) * Math.sqrt(1 - e * e) * r, e * r * 0.6, RM[1] + Math.sin(a) * Math.sqrt(1 - e * e) * r], i * 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const st = new THREE.Points(g, new THREE.PointsMaterial({ map: pontoTex(), alphaTest: 0.02, color: 0xd8c8ff, size: 1.6, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.85 })); st.frustumCulled = false; G.add(st);
-    for (let i = 0; i < 14; i++) brilho(B.x0 + rand(-150, B.w + 150), rand(-80, 40), B.z0 + rand(-150, B.h + 150), [0x5a2a9a, 0x2a1a6a, 0x8a2a6a][i % 3], rand(90, 180), 0.18, false);
-    brilho(B.x0 + B.w / 2, -220, B.z0 + B.h / 2, 0xffc860, 260, 0.35, false);                        // a Fonte? lá embaixo, uma luz que pulsa
+    for (let i = 0; i < 9; i++) brilho(B.x0 + rand(-150, B.w + 150), rand(-30, 70), B.z0 + rand(-170, B.h + 150), [0x5a2a9a, 0x2a1a6a, 0x8a2a6a][i % 3], rand(90, 180), 0.16, false);
+    const mar = new THREE.Mesh(new THREE.CircleGeometry(420, 48).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ depthWrite: false, uniforms: { tD: { value: DETAIL }, t: TEMPO, hor: skyMat.uniforms.horizon },
+      vertexShader: 'varying vec2 vP; void main(){ vP = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `uniform sampler2D tD; uniform float t; uniform vec3 hor; varying vec2 vP;
+        void main(){ float r = length(vP), g = 3.4 * exp(-r * .011) + t * .035 * exp(-r * .006); vec2 q = mat2(cos(g), -sin(g), sin(g), cos(g)) * vP * .0052; float a = texture2D(tD, q).r, b = texture2D(tD, q * 2.7 + a * .16).r, n = smoothstep(.46, 1.05, a * .75 + b * .55);
+          vec3 c = mix(vec3(.006, .002, .018), vec3(.17, .06, .36), n); c = mix(c, vec3(.42, .16, .5), smoothstep(.86, 1.25, a + b * .55) * .55); float m = exp(-r * .021); c += vec3(1., .58, .2) * m * (.5 + .5 * n) * (.8 + .2 * sin(t * .7));   /* a Fonte? uma luz que pulsa lá no fundo */
+          gl_FragColor = vec4(mix(c, hor, smoothstep(190., 400., r)), 1.);
+          #include <tonemapping_fragment>
+          #include <encodings_fragment>
+        }` })); mar.position.set(RM[0], -78, RM[1]); mar.renderOrder = -0.6; G.add(mar);
+    /* "uma forma colossal... uma cidade suspensa no vazio, de torres quebradas" */
+    const rd = Pintura3D.sorteio(404), o = new THREE.Object3D(), c = new THREE.Color(), nL = TOUCH ? 18 : 26; for (let v = 0; v < 3; v++) { const im = new THREE.InstancedMesh(CidadeSub.longe(v), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), nL); im.frustumCulled = false; im.renderOrder = -0.5;
+      for (let i = 0; i < nL; i++) { let x, z, y, k = 0; do { const a = rd() * TAU, r = 1 + rd() * 0.85; x = RM[0] + Math.cos(a) * (B.w / 2 + 26) * r; z = RM[1] + Math.sin(a) * (B.h / 2 + 26) * r; y = -52 + rd() * 70; } while (++k < 8 && ILHAS.some(I => Math.hypot(x - I.x, z - I.z) < I.r + 30)); const d = Math.hypot(x - RM[0], z - RM[1]) / 280, e = 0.9 + rd() * 1.5 + d; o.position.set(x, y, z); o.rotation.set((rd() - 0.5) * (rd() < 0.2 ? 5 : 0.7), rd() * TAU, (rd() - 0.5) * 0.6); o.scale.setScalar(e); o.updateMatrix(); im.setMatrixAt(i, o.matrix); const q = Math.max(0, 1.25 - d); im.setColorAt(i, c.setRGB(0.032 + 0.036 * q, 0.019 + 0.021 * q, 0.048 + 0.048 * q));   /* escuros, sumindo na bruma */ } G.add(im); }
   })();
-  const pedras = (() => {
-    const L = []; for (let i = 0; i < 60; i++) { const x = rand(B.x0 - 40, B.x0 + B.w + 40), z = rand(B.z0 - 40, B.z0 + B.h + 40); if (ilhaDe(x, z) >= 0 || naPonte(x, z, -6)) continue; L.push({ x, z, y: rand(-25, 18), s: rand(0.6, 3.2), r: rand(0, 6), v: rand(0.1, 0.4) }); }
-    const im = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), rocha, L.length); im.frustumCulled = false; G.add(im); return { im, L };
-  })();
-  // torres distantes, flutuando de cabeça para baixo (silhuetas)
-  for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, x = B.x0 + B.w / 2 + Math.cos(a) * 220, z = B.z0 + B.h / 2 + Math.sin(a) * 180, alt = rand(20, 40);
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(3, 5, alt, 8), new THREE.MeshBasicMaterial({ color: 0x140e20, fog: false })); t.position.set(x, rand(-30, 30), z); t.rotation.z = rand(-2.6, 2.6); G.add(t); }
+  const escombros = [0, 1, 2, 3].map(v => { const L = [], n = [16, 14, 9, 7][v]; for (let i = 0; i < 400 && L.length < n; i++) { const x = rand(B.x0 - 20, B.x0 + B.w + 20), z = rand(B.z0 - 20, B.z0 + B.h + 20); if (ilhaDe(x, z, -3.5) >= 0 || naPonte(x, z, -4)) continue; L.push({ x, z, y: rand(-16, 13), s: rand(0.6, v === 0 ? 2.6 : 1.5), r: rand(0, 6), v: rand(0.1, 0.4) }); } const im = new THREE.InstancedMesh(CidadeSub.forma('escombro', v), Pintura3D.LITM, L.length); im.frustumCulled = false; G.add(im); return { im, L }; });
+  /* "uma sombra gigantesca passou pela escuridão e voltou, mais próxima" */
+  const sombra = (() => { const n = 30, im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 9), new THREE.MeshBasicMaterial({ color: 0x05020c, fog: false }), n), olhos = [-1, 1].map(() => brilho(0, -99, 0, 0xffc040, 5, 0.9, false)); im.frustumCulled = false; im.visible = false; im.renderOrder = -0.45; G.add(im); return { im, n, olhos, t: 8, u: 0, sent: 1, y: -44, giro: 0 }; })();
 
-  // ---------------------------------------------------------------- o Refúgio Suspenso: lanternas e uma fogueira azul
-  const lanternas = [];
-  (function refugio() {
-    const I = ILHAS[0];
-    for (let j = 0; j < 8; j++) { const a = j / 8 * TAU, x = I.x + Math.sin(a) * (I.r - 1.2), z = I.z + Math.cos(a) * (I.r - 1.2);
-      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.2, 6), pedraE); p.position.set(x, 1.4, z); ARQ.add(p); lanternas.push(brilho(x, 2.6, z, 0x9ad8ff, 1.6, 0.8)); }
-    lanternas.push(brilho(I.x, 1.2, I.z, 0x6ab8ff, 3.2, 0.8)); addOb(I.x, I.z, 0.9);
-    const luz = new LuzP(0x9ac8ff, 1.3, 30); luz.position.set(I.x, 4, I.z); G.add(luz);
+  {
+    const luz = new LuzP(0x9ac8ff, 1.3, 30); luz.position.set(ILHAS[0].x, 4, ILHAS[0].z); G.add(luz);
+    const l1 = new LuzP(0x9aa8ff, 1.1, 32); l1.position.set(ILHAS[1].x, 5.5, ILHAS[1].z); G.add(l1);
     const l4 = new LuzP(0xffc860, 1.2, 30); l4.position.set(ILHAS[4].x, 5, ILHAS[4].z); G.add(l4);
     const l3 = new LuzP(0xb070ff, 1.0, 34); l3.position.set(ILHAS[3].x, 6, ILHAS[3].z); G.add(l3);
-  })();
+  }
 
   // ---------------------------------------------------------------- passagens: a queda no fim da Ponte dos Mortos e a luz de volta
-  const SWIRL = ctex(128, 128, g => { g.translate(64, 64); for (let k = 0; k < 5; k++) { g.rotate(TAU / 5); g.beginPath(); for (let t = 0; t < 1; t += 0.02) g.lineTo(Math.cos(t * 5) * t * 60, Math.sin(t * 5) * t * 60); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 5; g.stroke(); } });
-  const queda = new THREE.Mesh(new THREE.CircleGeometry(2.2, 32).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: SWIRL, color: 0x9a5aff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
-  queda.position.set(VGATE_C.x, 0.65, VGATE_C.z); if (typeof Vale !== 'undefined' && Vale.G) Vale.G.add(queda); else scene.add(queda);
-  const subida = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 30, 16, 1, true), new THREE.MeshBasicMaterial({ color: 0xffe8b0, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-  subida.position.set(CGATE.x, 15, CGATE.z); G.add(subida); brilho(CGATE.x, 1, CGATE.z, 0xffe8b0, 4, 0.7);
-  fundir(ARQ);
+  /* a queda (no fim da Ponte dos Mortos) e a luz que devolve ao Vale são peças de luz do golpes.js, acesas na primeira visita */
+  let acesas = false; const acende = () => { if (acesas || typeof Golpes === 'undefined') return; acesas = true;
+    Golpes.luz('portal', { x: VGATE_C.x, y: 0.72, z: VGATE_C.z, w: 5.4, h: 5.4, cor: 0x9a5aff, p: [0, 1, 1], modo: 3, life: 1e9, upd: (k, d2, f) => { f.m.visible = inVale(P.x, P.z) && Math.hypot(P.x - VGATE_C.x, P.z - VGATE_C.z) < 60; f.u.uK.value = 0.4; } });
+    Golpes.luz('coluna', { x: CGATE.x, y: Y, z: CGATE.z, w: 5, h: 26, cor: 0xffe2a0, life: 1e9, upd: (k, d2, f) => { f.m.visible = inCidade(P.x, P.z) && Math.hypot(P.x - CGATE.x, P.z - CGATE.z) < 90; f.u.uK.value = 0.3; } });
+    for (const [x, y, z, cor, w, hh, tp] of fogos.splice(0)) Golpes.luz('fogo', { x, y, z, w, h: hh, cor, life: 1e9, p: [tp, 1, 1], frente: 0.1, upd: (k, d2, f) => { f.m.visible = inCidade(P.x, P.z) && Math.hypot(P.x - x, P.z - z) < 60; f.u.uK.value = 0.4; } }); };
+  brilho(CGATE.x, 1, CGATE.z, 0xffe8b0, 4, 0.7);
 
   // ---------------------------------------------------------------- mapas
   const map = { x0: B.x0, z0: B.z0, w: B.w, h: B.h, places: ILHAS.map(I => [I, I.n]).concat([[{ x: CGATE.x, z: CGATE.z + 4 }, '⬆ Vale']]), cities: [{ c: ILHAS[0], z: 'refugio', n: 'Refúgio Suspenso', R: 16 }] };
@@ -155,10 +129,11 @@ const Cidade = (() => {
     else log('A luz te puxa para cima: você voltou à <b>Ponte dos Mortos</b>.', 'sys');
   }
   let dentro = false, armada = true, cool = 0;
+  const m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), q4 = new THREE.Quaternion(), s3 = new THREE.Vector3(), eu = new THREE.Euler(), corP = new THREE.Color();
   function update(dt) {
     cool -= dt;
     const v = inCidade(P.x, P.z); if (v !== dentro) { dentro = v; G.visible = v; if (v) ensureMaps(); }
-    queda.rotation.y += dt * 1.4;
+    if (v || inVale(P.x, P.z)) acende();
     const dQ = Math.hypot(P.x - VGATE_C.x, P.z - VGATE_C.z), dS = Math.hypot(P.x - CGATE.x, P.z - CGATE.z);
     if (!armada && (v ? dS : dQ) > 6) armada = true;
     if (!P.dead && cool <= 0 && armada) {
@@ -166,10 +141,15 @@ const Cidade = (() => {
       if (v && dS < 2.6) { if (!portalTravado()) { cool = 1.5; armada = false; go('vale'); return; } }
     }
     if (!v) return;
-    for (const d of degraus) { const dd = Math.hypot(P.x - d.position.x, P.z - d.position.z); d.material.opacity = Math.max(0, Math.min(0.85, (7 - dd) / 4)); }   // o caminho invisível aparece sob os pés
+    TEMPO.value = time;
+    /* o caminho invisível aparece sob os pés, em onda */
+    if (Math.abs(P.z - ILHAS[4].z) < 26) { degraus.forEach(([x, z, d], i) => { const dd = Math.hypot(P.x - x, P.z - z), k = Math.max(0, Math.min(1, (8 - dd) / 4.5)) * (0.72 + 0.28 * Math.sin(time * 3 - dd * 1.3)); placas.setColorAt(i, corP.setRGB(1.0 * k, 0.8 * k, 0.42 * k)); }); placas.instanceColor.needsUpdate = true; }
     for (const l of lanternas) l.material.opacity = 0.6 + Math.sin(time * 4 + l.position.x) * 0.2;
     for (const b of brilhosCristal) b.material.opacity = 0.28 + Math.sin(time * 1.5 + b.position.z) * 0.1;
-    const m4 = new THREE.Matrix4(); pedras.L.forEach((o, i) => { m4.compose(new THREE.Vector3(o.x, o.y + Math.sin(time * o.v + o.r) * 1.2, o.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(time * o.v * 0.3, o.r + time * o.v * 0.2, 0)), new THREE.Vector3(o.s, o.s, o.s)); pedras.im.setMatrixAt(i, m4); }); pedras.im.instanceMatrix.needsUpdate = true;
+for (const E of escombros) { E.L.forEach((o, i) => { m4.compose(v3.set(o.x, o.y + Math.sin(time * o.v + o.r) * 1.2, o.z), q4.setFromEuler(eu.set(time * o.v * 0.3, o.r + time * o.v * 0.2, o.r)), s3.set(o.s, o.s, o.s)); E.im.setMatrixAt(i, m4); }); E.im.instanceMatrix.needsUpdate = true; }
+    /* a sombra gigantesca: vai, e volta mais perto */
+    const S = sombra; if (S.u <= 0) { if ((S.t -= dt) <= 0) { S.u = 0.0001; S.y = S.sent > 0 ? -50 : -33; S.giro = rand(-0.5, 0.5); S.cx = P.x; S.cz = P.z; if (S.sent < 0 && !S.dito) { S.dito = true; log('🌑 <i>Lá embaixo, alguma coisa se moveu. Uma sombra gigantesca passou pela escuridão e voltou, mais próxima.</i>', 'sys'); } } }
+    else { S.u += dt / 15; if (S.u >= 1) { S.u = 0; S.t = S.sent > 0 ? 5 : rand(35, 70); S.sent = -S.sent; S.im.visible = false; S.olhos.forEach(e => { e.position.y = -99; }); } else { S.im.visible = true; const X = (S.u * 2 - 1) * 210 * S.sent, cg = Math.cos(S.giro), sg = Math.sin(S.giro); for (let i = 0; i < S.n; i++) { const w = i / (S.n - 1), x = X - S.sent * i * 4.4, z = Math.sin(x * 0.035 + time * 0.5) * 13, k = (i === 0 ? 6.2 : 8.2 * Math.pow(1 - w, 0.62) + 0.5) * (1 + 0.05 * Math.sin(i * 1.9)), y = S.y + Math.sin(x * 0.05 + time * 0.4) * 3; m4.compose(v3.set(S.cx + x * cg - z * sg, y, S.cz + x * sg + z * cg), q4.identity(), s3.set(k * 1.25, k * 0.72, k)); S.im.setMatrixAt(i, m4); if (i === 0) S.olhos.forEach((e, q) => { const ex = x + S.sent * 4.6, ez = z + (q ? 2.7 : -2.7); e.position.set(S.cx + ex * cg - ez * sg, y + 3.2, S.cz + ex * sg + ez * cg); }); } S.im.instanceMatrix.needsUpdate = true; } }
   }
-  return { update, map, G, get dentro() { return dentro; } };
+  return { update, map, G, sombra, get dentro() { return dentro; } };
 })();
