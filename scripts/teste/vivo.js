@@ -8,6 +8,8 @@ const { abrir } = require('./base');
 (async () => {
   const t = Date.now(), T = await abrir({ hash: process.env.HASH || '', celular: !process.env.MAC });
   await T.p.evaluate(() => { window.__erros = []; window.addEventListener('error', e => window.__erros.push(String(e.message).slice(0, 200))); setInterval(() => { if (!window.MORTAL) { P.hp = P.maxHp; P.dead = false; } }, 50); });
+  /* a tela da Presença abre sozinha uma vez por dia e tapava as fotos: fecha ela */
+  await T.p.evaluate(() => { setInterval(() => { const b = [...document.querySelectorAll('button')].find(b => b.offsetParent && b.textContent.trim() === 'Depois'); if (b) b.click(); }, 600); });
   console.log('PRONTO', process.env.PORTA, Math.round((Date.now() - t) / 1000) + 's', JSON.stringify(T.errs.slice(0, 5)));
   setInterval(() => { if (T.errs.length > (T.vistos || 0)) { console.log('ERRO', T.errs.slice(T.vistos || 0).join('\n')); T.vistos = T.errs.length; } }, 1000);
 })().catch(e => { console.log('FALHOU', e.message); process.exit(1); });

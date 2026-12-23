@@ -41,28 +41,24 @@ const Castelo = (() => {
   const L = (c, o = {}) => new THREE.MeshLambertMaterial({ color: c, ...o }), PH = (c, e = 0, sh = 60) => new THREE.MeshPhongMaterial({ color: c, emissive: e, shininess: sh });
   const ouro = PH(0xd9a63a, 0x2a1800, 90), ferro = PH(0x4a4a52, 0, 50);
   const madeira = c => PM('madeira.jpg', [1, 1], new THREE.Color(c));
-  const piso = PM('pedra.jpg', [10, 10], new THREE.Color(0.78, 0.74, 0.7)), pisoV = PM('pedra.jpg', [5, 5], new THREE.Color(0.7, 0.66, 0.62));
-  const paredeM = PM('pedra.jpg', [6, 2], new THREE.Color(0.72, 0.66, 0.6)), rodape = madeira(0x5a3a24);
+
   const box = (w, h, d, mat, x, y, z, par = g, ry = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; par.add(o); return o; };
-  const cil = (rt, rb, h, mat, x, y, z, seg = 14, par = g) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat); o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; };
   const ob = (x, z, r) => addOb(C.x + K * x, C.z + K * z, r * K);
   // 🪑 móveis em TAMANHO DE GENTE (pedido do Rone: "aumentou o lugar mas aumentou os móveis também"): o castelo é K vezes
   // maior, mas mesas, cadeiras, estantes e bonecos ficam do tamanho certo para o personagem (ESC metros por unidade)
   const ESC = 1.2;
   const nat = (x, z, ry = 0, esc = ESC) => { const o = new THREE.Group(); o.position.set(x, 0, z); o.rotation.y = ry; o.scale.setScalar(esc / K); g.add(o); return o; };
   const obN = (x, z, r) => addOb(C.x + K * x, C.z + K * z, r);
+  /* peças do ateliê (moveis3d.js) no espaço do castelo; esc: tamanho dentro dele (1 = ampliada junto com o castelo) */
+  const p3 = (tipo, x, y, z, ry = 0, ...r) => { const m = Moveis3D.peca(tipo, ...r); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
+  const p3n = (tipo, x, z, ry = 0, esc = ESC, ...r) => { const o = nat(x, z, ry, esc), m = Moveis3D.peca(tipo, ...r); o.add(m); return m; };
   let mapaMundoMat = null;   // o mapa do mundo desenhado na mesa do banquete (feito na 1ª entrada, para não atrasar o começo do jogo)
-  // tapetes com borda e desenho (canvas), nada de cor lisa
-  const tapeteT = (base, borda, motivo) => tex(256, 512, (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); x.strokeStyle = borda; x.lineWidth = 14; x.strokeRect(10, 10, w - 20, h - 20); x.lineWidth = 3; x.strokeRect(28, 28, w - 56, h - 56);
-    x.fillStyle = motivo; for (let y = 70; y < h - 60; y += 70) { x.beginPath(); x.moveTo(w / 2, y - 22); x.lineTo(w / 2 + 26, y); x.lineTo(w / 2, y + 22); x.lineTo(w / 2 - 26, y); x.fill(); } for (let k = 0; k < 900; k++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.08})`; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); } });
-  const tapete = (w, d, x, z, t, ry = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), L(0xffffff, { map: t })); m.position.set(x, 0.03, z); m.rotation.y = ry; g.add(m); return m; };
+  const tapete = (w, d, x, z, cor) => d > w ? p3('tapete', x, 0.03, z, Math.PI / 2, cor, d, w) : p3('tapete', x, 0.03, z, 0, cor, w, d);
   // paredes: blocos de pedra com rodapé de madeira e cornija; deixam vão nas portas e ficam transparentes se taparem a câmera
   const paredes = [];
   function parede(x0, z0, x1, z1) {
     const len = Math.hypot(x1 - x0, z1 - z0), ang = Math.atan2(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, H = 6;
-    const mat = paredeM.clone(); mat.map = paredeM.map.clone(); mat.map.repeat.set(len / 4, 1.6); mat.map.needsUpdate = true; mat.transparent = true;
-    const w = box(0.6, H, len, mat, cx, H / 2, cz, g, ang); paredes.push(w);
-    w.userData.extras = [box(0.72, 0.5, len, rodape, cx, 0.25, cz, g, ang), box(0.8, 0.35, len, PM('pedra.jpg', [len / 3, 1], new THREE.Color(0.55, 0.5, 0.46)), cx, H - 0.1, cz, g, ang)];   // somem junto com a parede
+    const w = p3('muroSalao', cx, 0, cz, ang, 0, +len.toFixed(2)); paredes.push(w);
     for (let t = 0.3; t <= len - 0.3; t += 0.7) ob(x0 + (x1 - x0) * t / len, z0 + (z1 - z0) * t / len, 0.45);   // (antes a ponta da parede comia a porta e o pessoal enroscava)
   }
   // contorno de uma sala com os vãos das portas
@@ -77,8 +73,7 @@ const Castelo = (() => {
   const feitas = new Set(); const paredeUnica = (k, fn) => { if (!feitas.has(k)) { feitas.add(k); fn(); } };
   // pisos e tetos de cada sala
   for (const [k, [x0, x1, z0, z1]] of Object.entries(SALAS)) {
-    const w = x1 - x0, d = z1 - z0, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, pm = k === 'saguao' ? piso : pisoV.clone(); if (pm !== piso) { pm.map = pisoV.map.clone(); pm.map.repeat.set(w / 3, d / 3); pm.map.needsUpdate = true; }
-    const ch = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), pm); ch.position.set(cx, 0.01, cz); ch.receiveShadow = true; g.add(ch);
+    const w = x1 - x0, d = z1 - z0, [cor, jeito] = { saguao: [0x7a6a58, 'xadrez'], vest: [0x8a7c6a, 'pedra'], arsenal: [0x77706a, 'pedra'], banquete: [0x8a5c38, 'tabua'], biblio: [0x6a4630, 'tabua'] }[k]; p3('pisoSalao', (x0 + x1) / 2, 0, (z0 + z1) / 2, 0, cor, w, d, jeito);
     // sem teto nem vigas: a câmera fica de longe, por cima, como numa casa de bonecas (pedido do Rone: a câmera presa na sala atrapalhava a luta)
   }
   // paredes (cada parede compartilhada só uma vez)
@@ -94,81 +89,71 @@ const Castelo = (() => {
     }
   }
   // arcos de pedra nas portas
-  for (const [eixo, pos, c, larg] of PORTAS) { const a = new THREE.Mesh(new THREE.TorusGeometry(larg / 2 + 0.2, 0.32, 8, 20, Math.PI), PM('pedra.jpg', [2, 1], new THREE.Color(0.6, 0.55, 0.5))); if (eixo === 'x') { a.position.set(pos, 3.6, c); a.rotation.y = Math.PI / 2; } else a.position.set(c, 3.6, pos); g.add(a); paredes.push(a); }
+  for (const [eixo, pos, c, larg] of PORTAS) paredes.push(eixo === 'x' ? p3('arcoSalao', pos, 0, c, Math.PI / 2, 0, larg) : p3('arcoSalao', c, 0, pos, 0, 0, larg));
   { const fora = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), L(0x241c16)); fora.position.y = -0.02; g.add(fora); }   // fora das salas: chão escuro (antes aparecia o vazio preto)
   // ----- SAGUÃO: colunas, tapete até o trono, trono, mesa de guerra, lustres, vitrais e tapeçarias
-  for (const x of [-7.5, 7.5]) for (const z of [-5, 0, 5]) { paredes.push(cil(0.55, 0.62, 5.6, PM('pedra.jpg', [1, 3], new THREE.Color(0.75, 0.7, 0.65)), x, 2.8, z)); box(1.4, 0.4, 1.4, PM('pedra.jpg', [1, 1], new THREE.Color(0.55, 0.5, 0.46)), x, 0.2, z); box(1.4, 0.4, 1.4, PM('pedra.jpg', [1, 1], new THREE.Color(0.55, 0.5, 0.46)), x, 5.6, z); const an = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.06, 8, 20).rotateX(Math.PI / 2), ouro); an.position.set(x, 1.1, z); g.add(an); ob(x, z, 0.8); }
-  tapete(3.2, 17.6, 0, 0, tapeteT('#7a0e1c', '#d9a63a', '#b8862a'));   // termina na porta (antes invadia o tapete do vestíbulo e os dois piscavam)
-  box(7, 0.3, 3.4, PM('pedra.jpg', [2, 1], new THREE.Color(0.6, 0.55, 0.5)), 0, 0.15, -7.2); box(5, 0.3, 2.4, PM('pedra.jpg', [2, 1], new THREE.Color(0.66, 0.6, 0.55)), 0, 0.45, -7.4);
-  { const tr = new THREE.Group(); tr.position.set(0, 0.6, -7.7); g.add(tr); box(1.7, 0.6, 1.3, ouro, 0, 0.3, 0, tr); box(1.4, 0.2, 1.1, L(0x7a0e1c), 0, 0.68, 0.05, tr); box(1.7, 2.8, 0.25, ouro, 0, 1.9, -0.55, tr); box(1.3, 2.2, 0.05, L(0x7a0e1c), 0, 1.9, -0.41, tr); for (const s2 of [-1, 1]) { box(0.22, 0.55, 1.2, ouro, 0.82 * s2, 0.95, 0, tr); const p = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), ouro); p.position.set(0.82 * s2, 3.4, -0.55); tr.add(p); } ob(0, -7.6, 1.4); }
-  { const mesa = nat(0, 1); cil(2.4, 2.4, 0.18, madeira(0x9a6a40), 0, 1.0, 0, 28, mesa); cil(0.5, 0.75, 1, madeira(0x6a4a2a), 0, 0.5, 0, 10, mesa);
+  for (const x of [-7.5, 7.5]) for (const z of [-5, 0, 5]) { const c = p3('colunas', x, 0, z, 0, 0xd8ccb8, 1); c.scale.set(1.15, 0.94, 1.15); paredes.push(c); ob(x, z, 0.8); }
+  tapete(3.2, 17.6, 0, 0, 0x8a1424);   // termina na porta (antes invadia o tapete do vestíbulo e os dois piscavam)
+  p3('trono', 0, 0, -7.35, 0, 0xd9a63a); ob(0, -7.6, 1.4);
+  { const mesa = nat(0, 1); mesa.add(Moveis3D.peca('mesaRedonda'));
     const mapaT = tex(256, 256, (x, w) => { x.fillStyle = '#d8c8a0'; x.beginPath(); x.arc(128, 128, 126, 0, 7); x.fill(); x.strokeStyle = '#6a4a2a'; x.lineWidth = 3; for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(40 + k * 30, 60); x.quadraticCurveTo(128, 30 + k * 30, 210, 90 + k * 18); x.stroke(); } x.fillStyle = '#a8182a'; for (let k = 0; k < 7; k++) { x.beginPath(); x.arc(60 + Math.random() * 140, 60 + Math.random() * 140, 6, 0, 7); x.fill(); } });
-    const mp = new THREE.Mesh(new THREE.CircleGeometry(2.1, 28).rotateX(-Math.PI / 2), L(0xffffff, { map: mapaT })); mp.position.y = 1.1; mesa.add(mp);
-    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2, c2 = new THREE.Group(); c2.position.set(Math.cos(a) * 3, 0, Math.sin(a) * 3); c2.rotation.y = -a - Math.PI / 2; mesa.add(c2);   /* encosto para fora: antes ficava virado para a mesa */ box(0.7, 0.1, 0.7, madeira(0x5a3a24), 0, 0.6, 0, c2); box(0.7, 1, 0.1, madeira(0x5a3a24), 0, 1.1, -0.32, c2); for (const [dx, dz] of [[-0.3, -0.3], [0.3, -0.3], [-0.3, 0.3], [0.3, 0.3]]) box(0.08, 0.6, 0.08, madeira(0x4a2a14), dx, 0.3, dz, c2); }
+    const mp = new THREE.Mesh(new THREE.CircleGeometry(1.5, 28).rotateX(-Math.PI / 2), L(0xffffff, { map: mapaT })); mp.position.y = 1.055; mesa.add(mp);
     obN(0, 1, 3.4); }
   // lustres (com velas que brilham)
   const velas = [];
-  function lustre(x, z, r = 1.1) { const l = new THREE.Group(); l.position.set(x, 5.3, z); g.add(l); box(0.05, 0.6, 0.05, ferro, 0, 0.35, 0, l); const an = new THREE.Mesh(new THREE.TorusGeometry(r, 0.07, 8, 28).rotateX(Math.PI / 2), ferro); l.add(an); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; box(0.09, 0.3, 0.09, L(0xf0e6d0), Math.cos(a) * r, 0.18, Math.sin(a) * r, l); const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilhoT, color: 0xffc060, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(Math.cos(a) * r, 0.45, Math.sin(a) * r); f.scale.setScalar(0.35); l.add(f); velas.push(f); } }
+  function lustre(x, z, r = 1.1) { const l = p3('lustreFerro', x, 5, z); l.scale.setScalar(r / 0.85); for (let k = 0; k < 8; k += 2) { const a = k / 8 * Math.PI * 2, f = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilhoT, color: 0xffc060, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(Math.cos(a) * 0.84, 0.34, Math.sin(a) * 0.84); f.scale.setScalar(0.42); l.add(f); velas.push(f); } }
   const brilhoT = tex(64, 64, (x) => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,250,220,1)'); r.addColorStop(0.3, 'rgba(255,190,90,.7)'); r.addColorStop(1, 'rgba(255,120,0,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); });
   lustre(0, -3); lustre(0, 5);
   // vitrais (luz colorida) nas paredes do saguão
-  const vitralT = tex(128, 256, (x, w, h) => { const cs = ['#d03040', '#3060d0', '#e0b030', '#30a060', '#8040c0']; x.fillStyle = '#1a1208'; x.fillRect(0, 0, w, h); for (let yy = 0; yy < 8; yy++) for (let xx = 0; xx < 4; xx++) { x.fillStyle = cs[(xx + yy * 3) % 5]; x.fillRect(6 + xx * 30, 6 + yy * 31, 26, 27); } x.globalCompositeOperation = 'destination-in'; x.beginPath(); x.moveTo(0, h); x.lineTo(0, 50); x.quadraticCurveTo(w / 2, -20, w, 50); x.lineTo(w, h); x.fill(); });
-  for (const [x, z, ry] of [[-10.65, -5, Math.PI / 2], [10.65, -5, -Math.PI / 2], [-10.65, 5, Math.PI / 2], [10.65, 5, -Math.PI / 2]]) { const v = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.8), new THREE.MeshBasicMaterial({ map: vitralT, transparent: true, toneMapped: false, side: THREE.DoubleSide })); v.position.set(x, 3.4, z); v.rotation.y = ry; g.add(v); }
+  for (const [x, z, ry] of [[-10.68, -5, Math.PI / 2], [10.68, -5, -Math.PI / 2], [-10.68, 5, Math.PI / 2], [10.68, 5, -Math.PI / 2]]) p3('vitralSalao', x, 1.75, z, ry);
   // tapeçarias (contam a história do Reino) e estandartes da guilda
-  const tapecaria = (cor, seed) => tex(128, 256, (x, w, h) => { x.fillStyle = cor; x.fillRect(0, 0, w, h); x.strokeStyle = '#d9a63a'; x.lineWidth = 6; x.strokeRect(5, 5, w - 10, h - 10); x.fillStyle = '#f0d8a0'; x.beginPath(); x.arc(w / 2, 70, 26, 0, 7); x.fill(); x.fillStyle = '#2a1a10'; x.fillRect(w / 2 - 4, 110, 8, 90); x.beginPath(); x.moveTo(w / 2 - 30, 140); x.lineTo(w / 2 + 30, 140); x.lineWidth = 6; x.strokeStyle = '#2a1a10'; x.stroke(); for (let k = 0; k < 6; k++) { x.fillStyle = '#d9a63a'; x.fillRect(12 + k * 18, h - 22, 10, 14); } });
-  for (const [x, z, ry, c] of [[-10.65, 0, Math.PI / 2, '#2a3a6a'], [10.65, 0, -Math.PI / 2, '#3a5a2a']]) { const t = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 3.4), L(0xffffff, { map: tapecaria(c), side: THREE.DoubleSide })); t.position.set(x, 3.2, z); t.rotation.y = ry; g.add(t); }
+  p3('tapecaria', -5.6, 4.9, -8.6, 0, 0x2a3a6a, 1); p3('tapecaria', 9.4, 4.9, -8.6, 0, 0x3a5a2a);   /* na parede do fundo: antes ficavam penduradas dentro das portas do arsenal e do banquete */
   const bandMat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, transparent: true, alphaTest: 0.5 }); let bandKey = '';
-  for (const [x, z] of [[-4, -8.65], [4, -8.65]]) { const b2 = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 3.6), bandMat); b2.position.set(x, 3.6, z); g.add(b2); box(2.2, 0.08, 0.08, ouro, x, 5.45, z + 0.05); }
+  for (const [x, z] of [[-2.35, -8.55], [2.35, -8.55]]) {   /* dos dois lados do trono (o da direita tapava a porta da biblioteca) */ const b2 = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 3.6), bandMat); b2.position.set(x, 3.6, z); g.add(b2); box(2.2, 0.08, 0.08, ouro, x, 5.45, z + 0.05); }
   function estandarte() {
     const G = typeof Guilda !== 'undefined' ? Guilda.info() : null, k = G ? G.emblema + G.sigla : '';
     if (k === bandKey) return; bandKey = k;
-    const c = document.createElement('canvas'); c.width = 128; c.height = 256; const x = c.getContext('2d');
+    const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d'); x.scale(2, 2);
     x.fillStyle = '#7a0e1c'; x.beginPath(); x.moveTo(0, 0); x.lineTo(128, 0); x.lineTo(128, 220); x.lineTo(64, 256); x.lineTo(0, 220); x.fill();
     x.fillStyle = '#d9a63a'; x.fillRect(0, 0, 128, 12); x.fillRect(8, 12, 6, 205); x.fillRect(114, 12, 6, 205);
-    x.font = '64px serif'; x.textAlign = 'center'; x.fillText(G ? G.emblema : '🛡️', 64, 110); x.fillStyle = '#ffe080'; x.font = 'bold 34px Georgia'; x.fillText(G ? G.sigla : '', 64, 170);
+    x.textAlign = 'center'; Brasoes.pinta(x, G ? G.emblema : '🛡️', 26, 38, 76); x.fillStyle = '#ffe080'; x.font = 'bold 34px Georgia'; x.fillText(G ? G.sigla : '', 64, 172);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (bandMat.map) bandMat.map.dispose(); bandMat.map = t; bandMat.needsUpdate = true;
   }
   // tochas nas paredes (fogo de sprite)
   const fogoT = tex(64, 64, (x) => { const r = x.createRadialGradient(32, 40, 2, 32, 36, 30); r.addColorStop(0, 'rgba(255,250,200,1)'); r.addColorStop(0.35, 'rgba(255,170,60,.9)'); r.addColorStop(1, 'rgba(255,60,0,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); });
   g.userData.fogos = [];
-  function tocha(x, z, ry) { const t = new THREE.Group(); t.position.set(x, 2.6, z); t.rotation.y = ry; g.add(t); box(0.12, 0.5, 0.12, ferro, 0, 0, 0.15, t); box(0.3, 0.12, 0.3, ferro, 0, 0.3, 0.2, t); const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(0, 0.65, 0.2); f.scale.set(0.6, 0.9, 1); t.add(f); g.userData.fogos.push(f); }
+  function tocha(x, z, ry) { const t = new THREE.Group(); t.position.set(x, 2.6, z); t.rotation.y = ry; g.add(t); t.add(Moveis3D.peca('tochaParede')); const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(0, 0.65, 0.2); f.scale.set(0.6, 0.9, 1); t.add(f); g.userData.fogos.push(f); }
   for (const z of [-7, 7]) { tocha(-10.6, z, Math.PI / 2); tocha(10.6, z, -Math.PI / 2); }
   for (const [x, z, ry] of [[-24.6, -4, Math.PI / 2], [-24.6, 4, Math.PI / 2], [24.6, -4, -Math.PI / 2], [24.6, 4, -Math.PI / 2], [-5.6, 14, Math.PI / 2], [5.6, 14, -Math.PI / 2], [-7.6, -16, Math.PI / 2], [7.6, -16, -Math.PI / 2]]) tocha(x, z, ry);
   // ----- ARSENAL (oeste): armaduras, suportes de lanças e espadas, escudos na parede, barris
-  for (const z of [-5, -1.6, 1.6, 5]) { const a = nat(-22.4, z, Math.PI / 2, 1.35);   /* no mesmo lugar do alvo do boneco (BONECOS) */ box(0.9, 0.15, 0.9, madeira(0x4a2a14), 0, 0.08, 0, a); box(0.1, 1.2, 0.1, ferro, 0, 0.7, 0, a); const tm = PH(0x9aa8c0, 0, 90); cil(0.42, 0.34, 0.9, tm, 0, 1.6, 0, 12, a); for (const s2 of [-1, 1]) { const o2 = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), tm); o2.position.set(0.48 * s2, 1.95, 0); a.add(o2); } const e2 = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), tm); e2.position.y = 2.35; a.add(e2); box(0.36, 0.06, 0.1, L(0x1a1a1a), 0, 2.33, 0.26, a); obN(-22.4, z, 0.7); }
-  for (const x of [-20, -16]) { const r2 = nat(x, -6.6); box(2.6, 0.12, 0.4, madeira(0x5a3a24), 0, 1.4, 0, r2); box(2.6, 0.12, 0.4, madeira(0x5a3a24), 0, 0.4, 0, r2); for (let k = 0; k < 5; k++) { cil(0.03, 0.03, 2.6, madeira(0x6a4a2a), -1 + k * 0.5, 1.4, 0.05, 6, r2); const p = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.3, 6), PH(0xdfe6f0, 0, 100)); p.position.set(-1 + k * 0.5, 2.85, 0.05); r2.add(p); } obN(x, -6.6, 1.5); }
-  for (const [x, z] of [[-18, 6.6], [-14, 6.6]]) { for (let k = 0; k < 3; k++) { const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.1, 16), PH([0xa8182a, 0x24408e, 0xd9a63a][k], 0, 40)); sh.rotation.x = Math.PI / 2; sh.position.set(x - 0.9 + k * 0.9, 3, z + 0.02); g.add(sh); const bo = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), ouro); bo.position.set(x - 0.9 + k * 0.9, 3, z - 0.06); g.add(bo); } }
-  for (const [x, z] of [[-13, -5.6], [-13.6, -5.1]]) { const bg = nat(x, z); cil(0.45, 0.45, 1, madeira(0x6a3a1a), 0, 0.5, 0, 14, bg); obN(x, z, 0.6); }
-  tapete(8, 4, -18, 0, tapeteT('#24408e', '#d9a63a', '#8aa8e0'), Math.PI / 2);
+  for (const z of [-5, -1.6, 1.6, 5]) { p3n('armadura', -22.4, z, Math.PI / 2, 1.35, 0x9aa8c0); obN(-22.4, z, 0.7); }   /* no mesmo lugar do alvo do boneco (BONECOS) */
+  for (const x of [-20, -16]) { p3n('lancas', x, -6.5); obN(x, -6.6, 1.5); }
+  for (const x of [-18, -14]) p3('escudos', x, 2.9, 6.62, Math.PI);
+  for (const [x, z] of [[-13, -5.6], [-13.6, -5.1]]) { nat(x, z).add(Casas3D.peca('barril', o => Casas3D.barril(o, 1.15))); obN(x, z, 0.6); }
+  tapete(8, 4, -18, 0, 0x24408e);
   // ----- BANQUETE (leste): mesa comprida com toalha, cadeiras, pratos e velas, lareira, barris
-  { const m2 = nat(18, 0); box(9, 0.14, 2, madeira(0x7a4a2a), 0, 1.0, 0, m2); box(9.1, 0.04, 1.4, L(0xf0e8d8), 0, 1.09, 0, m2); { const mp = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.63).rotateX(-Math.PI / 2), L(0xd8c8a0)); mp.position.set(0, 1.115, 0); m2.add(mp); g.userData.mapaMesa = mp; box(3.0, 0.03, 1.72, madeira(0x5a3a24), 0, 1.1, 0, m2); }   /* 🗺️ moldura do mapa do mundo no meio da mesa */ for (const x of [-4, 4]) for (const z of [-0.8, 0.8]) box(0.14, 1, 0.14, madeira(0x5a3a24), x, 0.5, z, m2);
-    for (let k = 0; k < 6; k++) for (const s2 of [-1, 1]) { const c2 = new THREE.Group(); c2.position.set(-3.6 + k * 1.45, 0, 1.4 * s2); c2.rotation.y = s2 > 0 ? Math.PI : 0; m2.add(c2); box(0.6, 0.08, 0.6, madeira(0x5a3a24), 0, 0.6, 0, c2); box(0.6, 1, 0.08, madeira(0x5a3a24), 0, 1.1, -0.28, c2); for (const [dx, dz] of [[-0.25, -0.25], [0.25, -0.25], [-0.25, 0.25], [0.25, 0.25]]) box(0.07, 0.6, 0.07, madeira(0x4a2a14), dx, 0.3, dz, c2); if (k === 2 || k === 3) continue;   /* no meio fica o mapa */ const pr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.04, 14), L(0xe8e8e8)); pr.position.set(-3.6 + k * 1.45, 1.13, 0.45 * s2); m2.add(pr); const cc = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), L([0xd08a3a, 0xc04030, 0x70a040][k % 3])); cc.position.set(-3.6 + k * 1.45, 1.2, 0.45 * s2); m2.add(cc); }
-    for (const x of [-2.9, 2.9]) { box(0.1, 0.35, 0.1, L(0xf0e6d0), x, 1.3, 0, m2); const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilhoT, color: 0xffc060, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(x, 1.6, 0); f.scale.setScalar(0.35); m2.add(f); velas.push(f); }
+  { const m2 = nat(18, 0); m2.add(Moveis3D.peca('mesaCastelo')); const mp = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.63).rotateX(-Math.PI / 2), L(0xd8c8a0)); mp.position.set(0, 1.1, 0); m2.add(mp); g.userData.mapaMesa = mp; box(3.02, 0.03, 1.75, madeira(0x7a5234), 0, 1.078, 0, m2);   /* 🗺️ mapa do mundo, com moldura, no meio da mesa */
     for (let t = -2; t <= 2; t += 0.5) obN(18 + t, 0, 1.7); }
-  { const lr = new THREE.Group(); lr.position.set(24.2, 0, 0); lr.rotation.y = -Math.PI / 2; g.add(lr); box(3.2, 2.6, 1, PM('pedra.jpg', [2, 2], new THREE.Color(0.5, 0.45, 0.4)), 0, 1.3, 0, lr); box(1.7, 1.4, 0.3, L(0x140804), 0, 0.8, 0.4, lr); const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(0, 0.9, 0.6); f.scale.set(1.3, 1.4, 1); lr.add(f); g.userData.fogos.push(f); box(3.6, 0.3, 1.3, PM('pedra.jpg', [2, 1], new THREE.Color(0.6, 0.55, 0.5)), 0, 2.7, 0, lr); ob(24.2, 0, 1.2); }
-  for (const [x, z] of [[13, -6], [13.5, -6], [13.25, -5.55]]) { const bg = nat(x, z); cil(0.42, 0.42, 0.9, madeira(0x6a3a1a), 0, 0.45, 0, 14, bg); obN(x, z, 0.55); }
+  { const lr = p3('lareira', 24.05, 0, 0, -Math.PI / 2), f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(0, 0.95, 0.5); f.scale.set(1.3, 1.4, 1); lr.add(f); g.userData.fogos.push(f); ob(24.2, 0, 1.2); }
+  p3n('barris', 13.4, -6.2, 0, 1.25, 0x7a4a26); obN(13.1, -6.2, 0.95); obN(13.8, -6.2, 0.95);
   lustre(18, 0, 1.4);
   // ----- BIBLIOTECA (norte): estantes, mesa de estudo, globo, velas
-  const cores = [0x8a2a2a, 0x2a4a8a, 0x3a6a2a, 0x8a6a2a, 0x5a2a6a, 0x2a6a6a];
-  const faixaLivros = (() => { const M = {}; return (nome, w, h, u0, frac) => {   /* faixa de livros pintada (Gemini, Rone 04/12) no fundo da prateleira */
-      const mat = M[nome] || (M[nome] = (() => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/' + nome + '.webp'); t.encoding = THREE.sRGBEncoding; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; return new THREE.MeshLambertMaterial({ map: t }); })());
-      const gm = new THREE.PlaneGeometry(w, h), uv = gm.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * frac, 0.05 + uv.getY(i) * 0.9);
-      const m = new THREE.Mesh(gm, mat); m.receiveShadow = true; return m; }; })();
-  function estante(x, z, ry) { const e2 = nat(x, z, ry, 1.4); box(3, 3.6, 0.08, madeira(0x4a2a14), 0, 1.8, -0.26, e2); for (const sx of [-1.45, 1.45]) box(0.1, 3.6, 0.6, madeira(0x4a2a14), sx, 1.8, 0, e2); box(3, 0.12, 0.6, madeira(0x4a2a14), 0, 3.6, 0, e2); for (let r2 = 0; r2 < 4; r2++) { box(2.8, 0.06, 0.5, madeira(0x5a3a24), 0, 0.4 + r2 * 0.85, 0.05, e2); const fx = faixaLivros('livros_classicos', 2.8, 0.8, (x * 0.37 + z * 0.21 + r2 * 0.29) % 1, 0.8); fx.position.set(0, 0.83 + r2 * 0.85, -0.02); e2.add(fx); } }
+
+  const estante = (x, z, ry) => p3n('estante', x, z, ry, 1.45, [0x5a3a24, 0x4a2e1c, 0x63402a, 0x523422, 0x5e3c20][Math.abs(Math.round(x * 3 + z * 5)) % 5]);   /* cada cor traz os livros em outra ordem */
   // (pedido do Rone: "na biblioteca encha de livros") estantes nas três paredes, livros empilhados e mesas de leitura
   for (let x = -6.2; x <= 6.3; x += 1.78) { estante(x, -21.6, 0); obN(x, -21.6, 1.3); }
   for (let z = -19.8; z <= -10.5; z += 1.78) { estante(-7.6, z, Math.PI / 2); obN(-7.6, z, 1.3); }
   for (let z = -19.8; z <= -13; z += 1.78) { estante(7.6, z, -Math.PI / 2); obN(7.6, z, 1.3); }
-  { const pilha = (x, z, n) => { const pg = nat(x, z, Math.random() * 6); for (let k = 0; k < n; k++) { const b = box(0.5, 0.1, 0.36, L(cores[(k * 3 + n) % 6]), (Math.random() - 0.5) * 0.06, 0.05 + k * 0.1, 0, pg); b.rotation.y = (Math.random() - 0.5) * 0.5; } };
+  { const pilha = (x, z, n) => p3n('pilhaChao', x, z, 0, 1.25, 0, n);
     for (const [x, z, n] of [[-5.6, -19.6, 7], [-5.2, -19.9, 4], [5.4, -19.6, 6], [6.2, -11.8, 5], [-6.4, -11.2, 8], [-6.1, -10.9, 3]]) pilha(x, z, n); }
-  for (const [mx, mz] of [[-1, -15.5], [2.5, -12.4], [-5.2, -15.8]]) { const mt = nat(mx, mz); box(3, 0.12, 1.5, madeira(0x6a4a2a), 0, 1, 0, mt); for (const [dx, dz] of [[-1.3, -0.6], [1.3, -0.6], [-1.3, 0.6], [1.3, 0.6]]) box(0.12, 1, 0.12, madeira(0x4a2a14), dx, 0.5, dz, mt); box(0.8, 0.06, 0.6, L(0xf0e6c8), -0.5, 1.09, 0, mt); box(0.1, 0.3, 0.1, L(0xf0e6d0), 0.9, 1.21, 0, mt); const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilhoT, color: 0xffc060, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(0.9, 1.5, 0); f.scale.setScalar(0.35); mt.add(f); velas.push(f); for (let k = 0; k < 4; k++) box(0.42, 0.09, 0.3, L(cores[(k + mx * 3 & 7) % 6]), 0.4, 1.11 + k * 0.09, 0.2, mt); obN(mx, mz, 1.9); }
+  for (const [mx, mz] of [[-1, -15.5], [2.5, -12.4], [-5.2, -15.8]]) { p3n('mesaleitura', mx, mz, 0, 1.2, 0x6a4630); obN(mx, mz, 1.7); }
   // (o globo azul num pino foi tirado: pedido do Rone)
-  tapete(6, 4, 0, -16, tapeteT('#3a2a4a', '#d9a63a', '#8a6ab8'));
+  tapete(6, 4, 0, -16, 0x4a2f6a);
   if (typeof Livros !== 'undefined') { Livros.pulpito(nat(4.4, -17.6, -0.5)); obN(4.4, -17.6, 0.6); Livros.ponto(C.x + K * 4.4, C.z + K * -17.6, () => dentro()); }   // 📚 os dois livros de verdade (pedido do Rone)
   lustre(0, -15.5, 1);
   // ----- VESTÍBULO (sul): bancos, armaduras de guarda, o quadro das brincadeiras e o portal de saída
-  for (const x of [-4.6, 4.6]) { box(0.6, 0.5, 3, madeira(0x5a3a24), x, 0.25, 13.5); ob(x, 13, 0.6); ob(x, 14.5, 0.6); }
-  tapete(3, 9, 0, 14, tapeteT('#7a0e1c', '#d9a63a', '#b8862a'));
+  for (const x of [-4.9, 4.9]) { p3n('bancoSala', x, 13.75, x > 0 ? -Math.PI / 2 : Math.PI / 2, 1.5); ob(x, 13, 0.6); ob(x, 14.5, 0.6); }
+  tapete(3, 9, 0, 14, 0x8a1424);
   const SAIDA_IN = { x: C.x, z: C.z + K * 18.2 };
   const portal = new THREE.Mesh(new THREE.PlaneGeometry(3, 3.8), new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.55, toneMapped: false, side: THREE.FrontSide, depthWrite: false })); portal.rotation.y = Math.PI;   /* só se vê de dentro (de fora deixava o personagem 'fantasma') */ portal.position.set(0, 1.9, 18.75); g.add(portal);
   const QUADRO = { x: C.x - K * 4.6, z: C.z + K * 10.4 };

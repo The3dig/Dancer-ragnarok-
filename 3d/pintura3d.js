@@ -73,10 +73,10 @@ const Pintura3D = (() => {
     }`;
   /* 23/12: o que fica entre a câmera e o herói se desmancha num círculo em volta dele (folhagem, casa, muro).
      uHeroi: posição do herói vista da câmera; w = 0 desliga. Usar em material com vViewPosition (Lambert, Phong) */
-  const HEROI = { value: new THREE.Vector4(0, 0, -10, 0) };
+  const HEROI = { value: new THREE.Vector4(0, 0, -10, 0) }, CIMA = { value: new THREE.Vector3(0, 1, 0) };   /* CIMA: para onde é "para cima" na vista da câmera; o chão e o tapete não se desmancham */
   const F_VER = `if (uHeroi.w > 0.) { vec3 vH = -vViewPosition; float tH = clamp(dot(vH, uHeroi.xyz) / max(.01, dot(uHeroi.xyz, uHeroi.xyz)), 0., 1.), dH = length(vH - tH * uHeroi.xyz), rH = .55 + 1.75 * tH, sH = (1. - tH) * length(uHeroi.xyz);
-      if (sH > .5 && dH < rH) { float kH = max(smoothstep(rH * .5, rH, dH), 1. - smoothstep(.5, 1.1, sH)); if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) >= kH) discard; } }`;
-  const verHeroi = sh => { sh.uniforms.uHeroi = HEROI; sh.fragmentShader = 'uniform vec4 uHeroi;\n' + sh.fragmentShader.replace('#include <map_fragment>', F_VER + '\n#include <map_fragment>'); };
+      if (sH > .5 && dH < rH && dot(vH - uHeroi.xyz, uCima) > -.7) { float kH = max(smoothstep(rH * .78, rH, dH), 1. - smoothstep(.5, 1.1, sH)); if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) >= kH) discard; } }`;
+  const verHeroi = sh => { sh.uniforms.uHeroi = HEROI; sh.uniforms.uCima = CIMA; sh.fragmentShader = 'uniform vec4 uHeroi; uniform vec3 uCima;\n' + sh.fragmentShader.replace('#include <map_fragment>', F_VER + '\n#include <map_fragment>'); };
   function acabV(sh) {
     sh.uniforms.uDet = { value: DET }; sh.uniforms.uNoite = NOITE;
     sh.vertexShader = 'attribute vec4 aCor; attribute vec4 aEm; varying vec4 vCor; varying vec4 vEm; varying vec3 vPO; varying vec3 vNO;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCor = vec4(aCor.rgb * aCor.rgb, aCor.w * 15.9375); vEm = vec4(aEm.rgb * aEm.rgb * 2., aEm.w * 3.); vPO = position; vNO = normal;');
@@ -253,5 +253,5 @@ const Pintura3D = (() => {
     return { sk, O };
   }
   const pisca = (malha, m) => { const mt = m.flash > 0 ? LITF : LITM; if (malha.material !== mt) malha.material = mt; };
-  return { TX, NOITE, HEROI, verHeroi, M, B, GEO, DET, LITM, LITF, LITC, CENARIO: [], txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, assar, esqueleto, pisca, detalhe, reduz, vagas, liso, sorteio, forma, get pendentes() { return fila.length; } };
+  return { TX, NOITE, HEROI, CIMA, verHeroi, M, B, GEO, DET, LITM, LITF, LITC, CENARIO: [], txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, assar, esqueleto, pisca, detalhe, reduz, vagas, liso, sorteio, forma, get pendentes() { return fila.length; } };
 })();

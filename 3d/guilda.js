@@ -10,7 +10,7 @@
 // =====================================================================
 'use strict';
 const Guilda = (() => {
-  const EMBLEMAS = ['🛡️', '⚔️', '🐉', '🦅', '🐺', '💀', '🔥', '🌙', '⭐', '👑', '🌹', '🕷️', '🦇', '🗡️', '🏹', '🔱'];
+  const EMBLEMAS = Brasoes.lista, br = (e, w) => Brasoes.svg(e, w), CASTELO = `<img src="${window.GAME_BASE || ''}arte/npc/castelo.webp" alt="">`;   /* 23/12: escudos desenhados (brasoes.js); o servidor guarda o emoji */
   const CARGO = { lider: '👑 Líder', oficial: '⭐ Oficial', membro: 'Membro' };
   let st = { guilda: null, cargo: null, convites: [] }, aberta = false, pollT = 0, msg = '', avisados = new Set(), pendente = 0, chamadoT = 0;
   // XP para chegar a cada nível (o nível 1 vem ao fundar)
@@ -51,7 +51,7 @@ const Guilda = (() => {
     const nvAntes = nivel();
     try {
       st = await Nuvem.api('GET', '/conta/guilda' + q());
-      for (const c of st.convites || []) if (!avisados.has(c.id)) { avisados.add(c.id); log(`📨 <b>${esc(c.de)}</b> convidou você para a guilda <b>${esc(c.emblema)} [${esc(c.sigla)}] ${esc(c.nome)}</b>. Abra 🛡️ Guilda para responder.`, 'gold'); Audio8.sfx('buff'); }
+      for (const c of st.convites || []) if (!avisados.has(c.id)) { avisados.add(c.id); log(`📨 <b>${esc(c.de)}</b> convidou você para a guilda <b>${br(c.emblema, 16)} [${esc(c.sigla)}] ${esc(c.nome)}</b>. Abra 🛡️ Guilda para responder.`, 'gold'); Audio8.sfx('buff'); }
     } catch (e) { }
     marcar(); if (aberta) render();
     if (st.guilda && nvAntes && nivel() > nvAntes) { banner(`🛡️ GUILDA NÍVEL ${nivel()}!`); log(`🛡️ A guilda <b>${esc(st.guilda.nome)}</b> subiu para o <b>nível ${nivel()}</b>! Veja as vantagens novas em 🛡️ Guilda.`, 'gold'); Audio8.sfx('level'); }
@@ -83,23 +83,23 @@ const Guilda = (() => {
     let h = `<div class="wt">🛡️ Guilda<button class="x" data-a="fechar">×</button></div><div class="gw-b">`;
     if (msg) h += `<div class="gw-msg">${esc(msg)}</div>`;
     if (!g) {
-      if ((st.convites || []).length) h += `<div class="gw-sec">📨 Convites</div>` + st.convites.map(c => `<div class="gw-row"><span>${esc(c.emblema)} <b>[${esc(c.sigla)}] ${esc(c.nome)}</b> <small>de ${esc(c.de)}</small></span><span><button data-a="aceitar" data-v="${c.id}">Entrar</button><button data-a="recusar" data-v="${c.id}" class="sec">Recusar</button></span></div>`).join('');
+      if ((st.convites || []).length) h += `<div class="gw-sec">📨 Convites</div>` + st.convites.map(c => `<div class="gw-row"><span>${br(c.emblema, 24)} <b>[${esc(c.sigla)}] ${esc(c.nome)}</b> <small>de ${esc(c.de)}</small></span><span><button data-a="aceitar" data-v="${c.id}">Entrar</button><button data-a="recusar" data-v="${c.id}" class="sec">Recusar</button></span></div>`).join('');
       h += `<div class="gw-sec">✨ Criar uma guilda <small>(custa 10.000 cr)</small></div>
         <form class="gw-form" data-f="criar"><input name="gnome" maxlength="20" placeholder="Nome da guilda"><input name="sigla" maxlength="4" placeholder="Sigla (ex.: KVX)" style="text-transform:uppercase">
-        <div class="gw-emb">${EMBLEMAS.map((e, i) => `<label><input type="radio" name="emblema" value="${e}" ${i ? '' : 'checked'}><span>${e}</span></label>`).join('')}</div>
+        <div class="gw-emb">${EMBLEMAS.map((e, i) => `<label><input type="radio" name="emblema" value="${e}" ${i ? '' : 'checked'}><span>${br(e, 34)}</span></label>`).join('')}</div>
         <button type="submit">🛡️ Criar guilda</button></form>
         <p class="gw-dica">Na guilda, ninguém ataca ninguém. Na <b>Torre do Cisma</b> o PvP é livre para quem não é da sua guilda.</p>`;
     } else {
       // painel novo em abas (pedido do Rone: o antigo era uma lista comprida e simples)
       const lider = eu === 'lider', chefe = eu === 'lider' || eu === 'oficial';
       const nv = nivel(), xp = (g.xp || 0) + pendente, a0 = XPN[nv - 1] || 0, a1 = XPN[nv], b = bonus(), nOn = g.membros.filter(mb => mb.nome === String(P.name || '').toLowerCase() || on.has(mb.nome)).length;
-      h += `<div class="gw-banner"><div class="gw-escudo">${esc(g.emblema)}</div><div class="gw-tit"><b>${esc(g.nome)}</b><span class="gw-sig">[${esc(g.sigla)}]</span><small>Nível ${nv} · ${g.membros.length} membros · 🟢 ${nOn} on-line · você é ${CARGO[eu] || eu}</small>
+      h += `<div class="gw-banner"><div class="gw-escudo">${br(g.emblema, 62)}</div><div class="gw-tit"><b>${esc(g.nome)}</b><span class="gw-sig">[${esc(g.sigla)}]</span><small>Nível ${nv} · ${g.membros.length} membros · 🟢 ${nOn} on-line · você é ${CARGO[eu] || eu}</small>
         <div class="gw-xp">${a1 ? `<i style="width:${Math.min(100, (xp - a0) / (a1 - a0) * 100)}%"></i>` : '<i style="width:100%"></i>'}</div><small>${a1 ? `${Math.floor(xp).toLocaleString('pt-BR')} / ${a1.toLocaleString('pt-BR')} XP para o nível ${nv + 1}` : 'nível máximo!'}</small></div></div>`;
-      const ABAS = [['castelo', '🏰', 'Castelo'], ['membros', '👥', 'Membros'], ['vant', '🎁', 'Vantagens'], ['mural', '📌', 'Mural'], ['gerir', '⚙️', 'Gerenciar']];
+      const ABAS = [['castelo', CASTELO, 'Castelo'], ['membros', uiIc('btn_grupo', ''), 'Membros'], ['vant', uiIc('ic_presente', ''), 'Vantagens'], ['mural', uiIc('ic_alfinete', ''), 'Mural'], ['gerir', uiIc('ic_engrenagem', ''), 'Gerenciar']];
       h += `<div class="gw-abas">${ABAS.map(([k, ic, nm]) => `<button data-a="aba" data-v="${k}" class="${aba === k ? 'on' : ''}"><span>${ic}</span>${nm}</button>`).join('')}</div>`;
       if (aba === 'castelo') {
         const ag = typeof Castelo !== 'undefined' ? Castelo.agora() : null;
-        h += `<div class="gw-card gw-cast"><div class="gw-cast-ic">🏰</div><div><b>Castelo da ${esc(g.nome)}</b><small>O saguão da guilda: só os membros entram e se veem lá dentro.</small></div><button data-a="castelo" class="gw-grande">Entrar no castelo</button></div>`;
+        h += `<div class="gw-card gw-cast"><div class="gw-cast-ic">${CASTELO}</div><div><b>Castelo da ${esc(g.nome)}</b><small>O saguão da guilda: só os membros entram e se veem lá dentro.</small></div><button data-a="castelo" class="gw-grande">Entrar no castelo</button></div>`;
         if (typeof Castelo !== 'undefined') h += `<div class="gw-card${ag && ag.ativo ? ' gw-vivo' : ''}"><div class="gw-sec">🎪 Brincadeiras das 21h</div>${Castelo.info(false)}</div>`;
         h += `<div class="gw-card"><div class="gw-sec">🏆 Guerra de Guildas</div><small>Domingo, das 18h às 19h, na Fortaleza das Bandeiras (Comandante Varek, em Solmira). A guilda que mais danificar o Coração ganha +10% de XP e drop na semana.</small></div>`;
       }
@@ -155,7 +155,7 @@ const Guilda = (() => {
     const tipo = f.dataset.f, d = Object.fromEntries(new FormData(f).entries());
     if (tipo === 'criar') {
       if (P.zeny < 10000) { msg = '⚠️ Criar uma guilda custa 10.000 cr.'; Audio8.sfx('miss'); return render(); }
-      if (await acao('criar', { gnome: d.gnome, sigla: d.sigla, emblema: d.emblema })) { P.zeny -= 10000; save(); log(`🛡️ Você fundou a guilda <b>${esc(d.emblema)} [${esc(String(d.sigla).toUpperCase())}] ${esc(d.gnome)}</b>!`, 'gold'); Audio8.sfx('level'); }
+      if (await acao('criar', { gnome: d.gnome, sigla: d.sigla, emblema: d.emblema })) { P.zeny -= 10000; save(); log(`🛡️ Você fundou a guilda <b>${br(d.emblema, 16)} [${esc(String(d.sigla).toUpperCase())}] ${esc(d.gnome)}</b>!`, 'gold'); Audio8.sfx('level'); }
     }
     if (tipo === 'aviso') { if (await acao('aviso', { texto: d.texto })) log('📌 Aviso da guilda salvo.', 'sys'); }
     if (tipo === 'convidar') { if (await acao('convidar', { alvo: d.alvo })) log(`📨 Convite enviado para <b>${esc(d.alvo)}</b>.`, 'sys'); }
