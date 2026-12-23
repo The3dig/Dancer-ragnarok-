@@ -127,13 +127,14 @@ const Deserto = (() => {
     const im = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: 0xf0c896, transparent: true, opacity: .34, depthWrite: false, side: THREE.DoubleSide }), n); im.frustumCulled = false; im.renderOrder = 3; scene.add(im); const p = Array.from({ length: n }, () => ({ x: (Math.random() - .5) * 46, z: (Math.random() - .5) * 46, y: .06 + Math.pow(Math.random(), 2.4) * 1.5, l: 1.4 + Math.random() * 3, v: 7 + Math.random() * 7, f: Math.random() * 6 })); return { im, p };
   }
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V(1, 1, 1), _p = V(0, 0, 0), _e = new THREE.Euler(), VX = .86, VZ = .5, VANG = -Math.atan2(VZ, VX);
-  let Pj = null;   /* o jogador (P é o nome da função que põe pedra, aqui dentro) */
+  let soldT = 0, Pj = null;   /* o jogador (P é o nome da função que põe pedra, aqui dentro) */
   function update(dt) {
     if (!Pj) Pj = JOGADOR(); if (typeof running === 'undefined' || inTower(Pj.z) || Pj.z < -300) { if (wind) wind.im.visible = false; if (aves) aves.g.visible = false; return; }
     const perto = Pj.x > -2 && Pj.x < 190; grupo.visible = perto; if (!perto) return;
     if (!fila) { scene.add(grupo); fila = LISTA.slice().sort((a, b) => Math.hypot(a.x - Pj.x, a.z - Pj.z) - Math.hypot(b.x - Pj.x, b.z - Pj.z)); }
     for (let i = 0; i < 4 && fila.length; i++) monta(fila.shift());
     if (typeof Casas3D !== 'undefined' && !fila.length && !grupo.userData.pronto) grupo.userData.pronto = true;
+    if (grupo.userData.pronto && !grupo.userData.soldado && (soldT -= dt) < 0) { soldT = 0.3; if (!Casas3D.soldaGrupo(grupo)) grupo.userData.soldado = true; }   /* 24/12: as peças pequenas viram blocos (eram 90 desenhos vistos da ponte) */
     /* a fogueira da caravana fica acesa */
     if (!fogo && typeof Golpes !== 'undefined') { fogo = Golpes.luz('fogo', { x: 78, y: groundY(78, 17) + .18, z: 17, w: 1.5, h: 1.7, cor: 0xff7418, life: 1e9, p: [0, 1, 1], frente: .1, upd: (k, dt2, f) => { f.m.visible = Math.hypot(Pj.x - 78, Pj.z - 17) < 60 && !inTower(Pj.z) && Pj.z > -300; f.u.uK.value = .4; luzF.intensity = 1.25 + .3 * Math.sin(time * 10) * Math.sin(time * 4.1); } }); const luzF = new LuzP(0xff8a3a, 1.3, 11, 1.8); luzF.position.set(78, groundY(78, 17) + 1.3, 17); scene.add(luzF); }
     const des = Pj.x > 46 && Pj.x < 156, t = time; if (!des) { if (wind) wind.im.visible = false; if (rolas) for (const r of rolas) r.m.visible = false; if (aves) aves.g.visible = false; return; }

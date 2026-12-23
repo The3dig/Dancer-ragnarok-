@@ -76,7 +76,7 @@ const Pintura3D = (() => {
   const HEROI = { value: new THREE.Vector4(0, 0, -10, 0) }, CIMA = { value: new THREE.Vector3(0, 1, 0) };   /* CIMA: para onde é "para cima" na vista da câmera; o chão e o tapete não se desmancham */
   const F_VER = `if (uHeroi.w > 0.) { vec3 vH = -vViewPosition; float tH = clamp(dot(vH, uHeroi.xyz) / max(.01, dot(uHeroi.xyz, uHeroi.xyz)), 0., 1.), dH = length(vH - tH * uHeroi.xyz), rH = .55 + 1.75 * tH, sH = (1. - tH) * length(uHeroi.xyz);
       if (sH > .5 && dH < rH && dot(vH - uHeroi.xyz, uCima) > -.7) { float kH = max(smoothstep(rH * .78, rH, dH), 1. - smoothstep(.5, 1.1, sH)); if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) >= kH) discard; } }`;
-  const verHeroi = sh => { sh.uniforms.uHeroi = HEROI; sh.uniforms.uCima = CIMA; sh.fragmentShader = 'uniform vec4 uHeroi; uniform vec3 uCima;\n' + sh.fragmentShader.replace('#include <map_fragment>', F_VER + '\n#include <map_fragment>'); };
+  const verHeroi = sh => { sh.uniforms.uHeroi = HEROI; sh.uniforms.uCima = CIMA; sh.fragmentShader = 'uniform vec4 uHeroi; uniform vec3 uCima;\n' + sh.fragmentShader.replace('#include <map_fragment>', '{ float dcV = length(vViewPosition); if (dcV < 0.7 + 1.5 * fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453)) discard; }\n' + F_VER + '\n#include <map_fragment>'); };   /* o que encosta na câmera também some em pontinhos */
   function acabV(sh) {
     sh.uniforms.uDet = { value: DET }; sh.uniforms.uNoite = NOITE;
     sh.vertexShader = 'attribute vec4 aCor; attribute vec4 aEm; varying vec4 vCor; varying vec4 vEm; varying vec3 vPO; varying vec3 vNO;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCor = vec4(aCor.rgb * aCor.rgb, aCor.w * 15.9375); vEm = vec4(aEm.rgb * aEm.rgb * 2., aEm.w * 3.); vPO = position; vNO = normal;');
@@ -232,7 +232,7 @@ const Pintura3D = (() => {
      feito na primeira vez que precisa, no máximo dois por rodada (vagas), para nunca dar tranco */
   const vagas = { n: 0 };
   function detalhe(o, d, px, esc = 1) {
-    const g0 = o.userData.g0 || (o.userData.g0 = o.geometry), u = g0.userData; if (!u.faixas) return; const k = esc / (Math.max(.1, d) * px * 1.3), nv = u.corte[1] * k < 1 ? 1 : u.corte[0] * k < 1 ? 0 : -1;   /* menor que 1,3 ponto na tela */
+    const g0 = o.userData.g0 || (o.userData.g0 = o.geometry), u = g0.userData; if (!u.faixas) return; const k = esc / (Math.max(.1, d) * px * 1.3 * (1 + 3 * Math.max(0, Math.min(1, (d - 32) / 70)))), nv = u.corte[1] * k < 1 ? 1 : u.corte[0] * k < 1 ? 0 : -1;   /* menor que 1,3 ponto na tela; dentro da névoa, onde não se vê o detalhe, até 5 (24/12) */
     let g = g0; if (nv >= 0) { const L = u.longe || (u.longe = []); if (!L[nv]) { if (vagas.n-- <= 0) return; L[nv] = reduz(g0, u.corte[nv]); } g = L[nv]; } if (o.geometry !== g) o.geometry = g;
   }
 

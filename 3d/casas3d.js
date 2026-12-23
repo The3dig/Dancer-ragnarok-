@@ -499,11 +499,24 @@ const Casas3D = (() => {
     if (!FILA.size) return; const t0 = performance.now();
     do { let qual = null, dm = R; for (const [k, f] of FILA) for (const c of f.cs) { const e = c.matrixWorld.elements, d = Math.hypot(e[12] - x, e[14] - z); if (d < dm && c.parent && aVista(c)) { dm = d; qual = k; } } if (!qual) return; faz1(qual, FILA.get(qual).faz); } while (performance.now() - t0 < ms);
   }
+  /* 24/12: junta as peças paradas e pequenas de um grupo em blocos de 'cel' metros: um desenho por bloco. Só mexe em quem já tem a
+     forma feita; o bloco espera até todas as dele ficarem prontas. Devolve quantas peças ainda faltam. Peça que se mexe: userData.vivo = true */
+  function soldaGrupo(G, cel = 42, maxTri = 4000) {
+    const B = new Map(), falta = new Set(); for (const f of FILA.values()) for (const c of f.cs) falta.add(c); let resta = 0;
+    for (const c of G.children) { if (!c.isMesh || c.isInstancedMesh || c.children.length || c.userData.vivo || c.userData.soldada || (c.material !== LITM && c.material !== Pintura3D.LITC)) continue; const k = Math.floor(c.position.x / cel) + ',' + Math.floor(c.position.z / cel); if (!B.has(k)) B.set(k, []); B.get(k).push(c); }
+    for (const L of B.values()) {
+      if (L.some(c => falta.has(c))) { resta += L.length; continue; } const P = L.filter(c => { const g = c.userData.g0 || c.geometry; return g.userData.faixas && g.index && g.index.count / 3 <= maxTri; }); if (P.length < 2) continue;
+      let cx = 0, cz = 0; for (const c of P) { cx += c.position.x / P.length; cz += c.position.z / P.length; } const d = new THREE.Matrix4().makeTranslation(-cx, 0, -cz), g = Pintura3D.soldar(P.map(c => { c.updateMatrix(); return [{ geometry: c.userData.g0 || c.geometry }, d.clone().multiply(c.matrix)]; })); g.computeBoundingSphere();
+      const corte = P.map(c => (c.userData.g0 || c.geometry).userData.corte).filter(Boolean); if (corte.length) g.userData.corte = corte.reduce((a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1])]);
+      const m = new THREE.Mesh(g, LITM); m.position.set(cx, 0, cz); m.castShadow = P.some(c => c.castShadow); m.receiveShadow = true; m.userData.soldada = true; for (const c of P) { G.remove(c); const i = Pintura3D.CENARIO.indexOf(c); if (i >= 0) Pintura3D.CENARIO.splice(i, 1); } G.add(m); Pintura3D.CENARIO.push(m); return resta + 1;   /* um bloco por vez */
+    }
+    return resta;
+  }
   /* faz já tudo o que falta dentro de um grupo (entrar no castelo) */
   function agora(g) { const falta = new Set(); g.traverse(o => { if (o.isMesh) for (const [k, f] of FILA) if (f.cs.includes(o)) falta.add(k); }); for (const k of falta) if (FILA.has(k)) faz1(k, FILA.get(k).faz); }
   /* altura do telhado e lugar da chaminé, sem montar a casa (a fumaça precisa disso já) */
   function medidas(w, d, fam) { const q = FAM[fam], J = .17, LG = q.eixo === 'x' ? d : w, L = LG + J * 2 + 1.02, A = (LG * .5 + .42) * (q.cisma ? 1.36 : 1), yT = 2.07 + 1.62 - curva(A, q.palha ? .22 : .2)((LG + J * 2) / L) + .1, topo = yT + A + .55; return { L, A, yT, topo, fumaca: q.chafora ? V(w / 2 + .3, topo + .5, -d * .12) : V(w * .26, topo + .5, -d * .2) }; }
   const vila = (w, d, fam, op) => { const c = copia(['v', w, d, fam, op && op.sitio ? 's' : ''].join(), () => montaVila(w, d, fam, op), [w + 1.4, 8, d + 1.4]); c.userData.fumaca = medidas(w, d, fam).fumaca; return c; };
 
-  return { GASTO, FILA, tick, agora, vila, deserto, barraca, placaNome, peca, palmeira, tenda, fogueira, poco, torreRedonda, trecho, passadico, estandarte, torreSino, canteiro, banco, forja, bigorna, quadro, telhaCone, prisma, seteira, telhado, enxaimel, arco, MERC, FAM, toldo, livro, espada, tiras, folhagem, janela, porta, lanterna, barril, caixote, chamine, floreira, viga, copia, mat: { PEDRA, BASE, CANTO, DEGRAU, FERRO, LATAO, VITRAL, ESCURO, CHAMA, TABUA, TABUAD, PAU, PAUC, LENHA, VIME, BARRO, VERDE, FLOR, MURO, ARDOSIA, TERRACOTA, ESTAND }, ferraria, fole, loja, LOJA };
+  return { soldaGrupo, GASTO, FILA, tick, agora, vila, deserto, barraca, placaNome, peca, palmeira, tenda, fogueira, poco, torreRedonda, trecho, passadico, estandarte, torreSino, canteiro, banco, forja, bigorna, quadro, telhaCone, prisma, seteira, telhado, enxaimel, arco, MERC, FAM, toldo, livro, espada, tiras, folhagem, janela, porta, lanterna, barril, caixote, chamine, floreira, viga, copia, mat: { PEDRA, BASE, CANTO, DEGRAU, FERRO, LATAO, VITRAL, ESCURO, CHAMA, TABUA, TABUAD, PAU, PAUC, LENHA, VIME, BARRO, VERDE, FLOR, MURO, ARDOSIA, TERRACOTA, ESTAND }, ferraria, fole, loja, LOJA };
 })();

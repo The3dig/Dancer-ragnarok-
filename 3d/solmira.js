@@ -189,12 +189,9 @@ const Solmira = (() => {
     geo.dispose();   /* pintada no chão (RUAS_PEDRA em game3d.js), sem placa por cima */
   }
   const copa = new THREE.MeshLambertMaterial({ color: 0x4a7a34, flatShading: true });
-  const troncoM = PM('casca.jpg', [1, 3]), folhaOutono = cardMat('folhas.png'); folhaOutono.color.setRGB(1.25, 0.9, 0.55);
+  const arvCidade = [];
   function arvore3D(x, y, z, k) {
-    const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = x * 2.3 + z; g.scale.setScalar(k); scene.add(g);
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.32, 3.6, 7), troncoM); t.position.y = 1.8; t.castShadow = true; g.add(t);
-    const f = new THREE.Mesh(LEAF_G, Math.abs(Math.round(x + z)) % 4 === 1 ? folhaOutono : leafMat); f.castShadow = !TOUCH; g.add(f);
-    if (typeof FOLIAGE !== 'undefined') FOLIAGE.push(f);
+    const n = Math.abs(Math.round(x * 3 + z)); arvCidade.push({ x, y, z, k: k * 0.82, ry: Math.abs(x * 2.3 + z) % 6.28, e: n % 4 === 1 ? 'betula' : 'carvalho', v: n % 2 });   /* 24/12: do bosque.js, plantadas juntas no fim (plantarCidade) */
   }
   function arvoreCanteiro(x, z) { const y = gy(x, z);
     pecaEm('canteiroArv', o => K3.canteiro(o, 1.7, 1.7, 21), x, y, z, 0, capG);
@@ -497,5 +494,6 @@ const Solmira = (() => {
     for (const G of GUARDAS) if (G.act) { G.g.visible = perto; if (perto) G.act.update(dt, { face: Math.hypot(P.x - G.x, P.z - G.z) < 4 ? Math.atan2(P.x - G.x, P.z - G.z) : G.face, moving: false }); }   // guardas de vigia
     if (!perto) { for (const b of baloes) b.el.remove(); baloes.length = 0; } else tickBaloes(dt);
   }
+  if (arvCidade.length) Bosque.mata(arvCidade);
   return { update: updateVila, moradores: () => moradores || [] };
 })();
