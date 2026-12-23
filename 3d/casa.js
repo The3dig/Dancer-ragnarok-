@@ -247,5 +247,6 @@ const Casa = (() => {
     if (Math.hypot(P.x - BANC.x, P.z - BANC.z) < 2.6) return { label: '🔨 Reformas da casa', fn: () => reformas() };
     return null;
   }
-  return { bauMenu, update, nearest, entrar, sair, furnish, menuMudar, fazer, door: OUT_DOOR, MOVEIS, BUILD };
+  const FOTO = { plantas: p => poe(p, 'vaso', 0, 0, 0, 1) };   /* a foto do Livro mostra um vaso só (os três ficam longe um do outro) */
+  return { FOTO, bauMenu, update, nearest, entrar, sair, furnish, menuMudar, fazer, door: OUT_DOOR, MOVEIS, BUILD };
 })();

@@ -9,6 +9,8 @@ const Casas3D = (() => {
   const PI = Math.PI, caixa = GEO.box, cil = GEO.cyl, bola = GEO.sph, cil6 = new THREE.CylinderGeometry(1, 1, 1, 6), pedra = [1, 2, 3, 4].map(s => rocha(s, 0, .22)), folha20 = rocha(7, 0, .3);
   const geoDe = (pos, ind, aV) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); if (aV) g.setAttribute('aV', new THREE.Float32BufferAttribute(aV, 1)); g.setIndex(ind); g.computeVertexNormals(); return g; };
 
+  const CORTE = [.1, .24];   /* de longe somem as peças com menos de 10 cm (e depois 24 cm) */
+
   // ---------------- cores de obra
   const PEDRA = M(0x9d917f, { tx: 'bloco' }), BASE = M(0x7f7668, { tx: 'pedra', musgo: .5 }), CANTO = M(0xb3a78f, { tx: 'pedra' }), DEGRAU = M(0x9a907e, { tx: 'pedra', musgo: .2 });
   const FERRO = M(0x2c2a2c, { tx: 'metal' }), LATAO = M(0xc89a3a, { tx: 'metal' }), VITRAL = M(0x33424e, { tx: 'vitral', emissive: 0xffa23c }), ESCURO = M(0x120d0a, { puro: true }), CHAMA = B(0xffc668);
@@ -36,7 +38,7 @@ const Casas3D = (() => {
     for (let i = 0; i < n; i++) { const [x, y, z, nx, ny, nz] = onde(rd), a = rd() * PI * 2, k = tam * (.7 + rd() * .6), b = pos.length / 3; N.set(nx + (rd() - .5) * .9, ny + (rd() - .5) * .9, nz + (rd() - .5) * .9).normalize(); U.set(Math.cos(a), Math.sin(a), .31).cross(N).normalize(); W.crossVectors(N, U);
       for (const [u, w, h] of [[-1, 0, 0], [0, -.62, .22], [1, 0, 0], [0, .62, .22]]) { q.set(x, y, z).addScaledVector(U, u * k).addScaledVector(W, w * k).addScaledVector(N, h * k); pos.push(q.x, q.y, q.z); }
       ind.push(b, b + 1, b + 2, b, b + 2, b + 3); }
-    return geoDe(pos, ind);
+    const g = geoDe(pos, ind); g.userData.miudo = tam * 1.6; return g;
   }
   function floreira(o, w, sem) {   /* centro em cima do peitoril, virada para +z */
     o.p(caixa, PAU, 0, 0, .1, w, .15, .19); o.p(caixa, PAUC, 0, .085, .1, w + .05, .035, .23);
@@ -141,7 +143,7 @@ const Casas3D = (() => {
     if (q.caixotes || op.sitio) o.em(op.sitio ? w * .43 : w / 4 + .3, 0, d / 2 + .5, .15, 1, () => { if (!op.sitio) { caixote(o, .5); o.em(.1, .5, -.03, .5, 1, () => caixote(o, .36)); } o.em(op.sitio ? 0 : .58, 0, .02, 0, 1, () => barril(o, op.sitio ? .95 : .85)); });
     if (q.lenha) o.em(w / 4 + .75, 0, d / 2 + .42, 0, 1, () => barril(o, .9));
     if (q.hera) { const onde = (x0, x1, h, z, ry) => rd2 => { const u = rd2(), x = x0 + (x1 - x0) * u, y = Math.pow(rd2(), .8) * h * (.45 + .55 * Math.abs(Math.sin(u * 5 + fam))), s = Math.sin(ry), cs = Math.cos(ry), zz = z + (y > H1 ? J : 0) + .03; return [x * cs + zz * s, y, -x * s + zz * cs, s, .15, cs]; }; for (let k = 0; k < 3; k++) { o.p(folhagem(60, .12, 40 + k + fam, onde(-d / 2 + .05, d * .12, 3.3, w / 2, PI / 2)), VERDE[k]); o.p(folhagem(34, .12, 60 + k + fam, onde(w * .28, w / 2 + .02, 3.0, d / 2, 0)), VERDE[k]); } o.p(afila([[w / 2 + .04, 0, d * .3], [w / 2 + .06, .8, d * .22], [w / 2 + .05, 1.7, d * .3], [w / 2 + .22, 2.6, d * .2]], .05, .02, 6, 5), PAU); }
-    const m = o.fim(.4, { luz: .16, fiel: true }); m.frustumCulled = true; m.userData.fumaca = q.chafora ? V(w / 2 + .3, topo + .5, -d * .12) : V(cx, topo + .5, cz); return m;
+    const m = o.fim(.4, { luz: .16, fiel: true, corte: CORTE }); m.frustumCulled = true; m.userData.fumaca = q.chafora ? V(w / 2 + .3, topo + .5, -d * .12) : V(cx, topo + .5, cz); return m;
   }
   const enxaimelMini = (o, q, W, H) => { for (const s of [-1, 1]) viga(o, s * (W / 2 - .05), 0, s * (W / 2 - .05), H, .16, .11, q.viga, .1); viga(o, -W / 2, H, W / 2, H, .16, .11, q.viga, .1); viga(o, -W / 2, .02, W / 2, .02, .16, .11, q.viga, .1); };
 
@@ -194,7 +196,7 @@ const Casas3D = (() => {
       for (const [x, y, W, H] of [[0, .16, w, .11], [0, 2.24, w, .11], [-w / 2 + .1, 1.2, .1, 2.1], [w / 2 - .1, 1.2, .1, 2.1]]) o.p(caixa, PAU, x, y, -d / 2 + .1, W - (W > 1 ? .1 : 0), H, .08); }
     o.em(-w / 2 + .42, yF - .04, d / 2 - .06, 0, .85, () => lanterna(o)); for (let i = 0; i < 3; i++) { const x = w / 2 - .4 - i * .2; o.p(cil6, VIME, x, yF - .16, d / 2 - .06, .008, .26, .008); for (let j = 0; j < 3; j++) o.p(frutaG, i % 2 ? CREME : FRUTA.maca, x + (j % 2 ? .02 : -.02), yF - .3 - j * .07, d / 2 - .06, .04, .045, .04); }
     for (const s of [-1, 1]) o.p(jarroG, s > 0 ? BARRO : M(0x8a6a4a, { tx: 'pedra' }), s * (w / 2 + .3), 0, d / 2 - .05, 1.25, 1.2 + s * .15, 1.25);
-    return o.fim(.8, { luz: .2, fiel: true });
+    return o.fim(.8, { luz: .2, fiel: true, corte: CORTE });
   }
   const barraca = (w, d, tipo, cor, semFundo) => copia(['b', w, d, tipo, cor, semFundo ? 1 : 0].join(), () => montaBarraca(w, d, tipo, cor, semFundo));
 
@@ -286,7 +288,7 @@ const Casas3D = (() => {
     o.em(0, 0, 0, PI / 2, 1, () => telhado(o, { telha: q.telha, viga: q.viga, cume: q.cume }, 1.15, 2.75, .5, 2.42, { fil: 3, esp: .05, cede: .05, abre: .02, nz: 4 })); o.em(1.18, 2.2, .12, 0, .8, () => lanterna(o));
   }
   /* monta qualquer peça de cenário uma vez e devolve cópias dela: peca('banco', o => banco(o)) */
-  const peca = (chave, faz, op) => copia('x' + chave, () => { const o = obra(); faz(o); return o.fim(.4, { luz: .16, fiel: true, ...op }); });
+  const peca = (chave, faz, op) => copia('x' + chave, () => { const o = obra(); faz(o); return o.fim(.4, { luz: .16, fiel: true, corte: CORTE, ...op }); });
 
   // ---------------- guarda as formas prontas: casa igual não é feita de novo
   const pronta = new Map();

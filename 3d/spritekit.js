@@ -319,7 +319,9 @@ const SpriteKit = (() => {
     a.mat.color.copy(a.tint);
     { const U = a.mat.userData.skin; if (U) { const k = st.skin; U.uHue.value = k ? k.h || 0 : 0; U.uSat.value = k ? k.s ?? 1 : 1; U.uBri.value = k ? k.b ?? 1 : 1; U.uMix.value = k ? k.m || 0 : 0; U.uNeg.value = k ? k.n || 0 : 0; if (k && k.c !== undefined) U.uCor.value.setHex(k.c);
       if (k && k.anim) U.uHue.value = (a.t * 0.6) % 6.283; } }
-    const op = st.fade ?? 1;
+    let op = st.fade ?? 1;
+    /* 23/12: quem passa entre a câmera e o herói, colado na câmera, vai sumindo (um morador tapava a tela inteira). O próprio herói não */
+    { const cx = camera.position.x - _w.x, cz = camera.position.z - _w.z, d = Math.sqrt(cx * cx + cz * cz); if (d < 4 && Math.abs(_w.x - P.x) + Math.abs(_w.z - P.z) > 0.4 && cx * (P.x - camera.position.x) + cz * (P.z - camera.position.z) < 0) op *= Math.max(0, Math.min(1, (d - 2) / 2)); }
     a.mat.transparent = op < 1; a.mat.opacity = op;
     // silhueta dourada por cima (funciona até com roupa preta): mesma imagem, pintada de ouro e somada à luz
     const brilho = st.dourado ? 0xffb428 : st.traje;                 // dourado da Irmandade ou a cor do traje de classe

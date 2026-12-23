@@ -190,12 +190,14 @@ const draw = () => { if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsU
 const _ncS = new THREE.Sphere();
 function nevoaCull() {
   if (!scene.fog || !running) return;
-  const lim = scene.fog.far + 6, cp = camera.position;
+  const lim = scene.fog.far + 6, cp = camera.position, px1 = 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight; Pintura3D.vagas.n = 4;
   for (const raiz of scene.children) if (raiz.visible || raiz.userData._nh) raiz.traverse(o => {   /* 22/12: pula as salas escondidas */
     if (!(o.isMesh || o.isSprite || o.isPoints) || o.isInstancedMesh || o === sky || !o.geometry) return;
     const ud = o.userData;
     /* 22/12: no celular só projeta sombra o que está perto (a sombra desenhava 400 peças a mais por quadro) */
     if (TOUCH && o.isMesh) { if (ud._cs === undefined) ud._cs = o.castShadow; if (ud._cs) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); _ncS.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); o.castShadow = _ncS.center.distanceTo(P) - _ncS.radius < 42; } }
+    /* monstro, casa e móvel do ateliê: de longe, sem as peças miúdas (pintura3d.js) */
+    if (o.material === Pintura3D.LITM || o.material === Pintura3D.LITF) { _ncS.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); Pintura3D.detalhe(o, _ncS.center.distanceTo(cp) - _ncS.radius * 0.6, px1, o.matrixWorld.getMaxScaleOnAxis()); }
     if (ud._nc === undefined) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ud._nc = ms.every(m => m && m.fog !== false); }
     if (!ud._nc) return;
     if (!o.visible && !ud._nh) return;
@@ -529,7 +531,7 @@ let decorT = 0;
 function decorTick(dt) {
   if ((decorT -= dt) > 0) return; decorT = 0.5;
   const fora = inTower(P.z) || inVal(P.z);
-  for (const g of DECOR) g.visible = !fora && Math.hypot(g.userData.dc.x - P.x, g.userData.dc.z - P.z) < 190 + g.userData.df;
+  for (const g of DECOR) g.visible = !fora && Math.hypot(g.userData.dc.x - P.x, g.userData.dc.z - P.z) < scene.fog.far + 10 + g.userData.df;   /* 23/12: era 190 fixo; além da névoa não se vê nada */
 }
 // ---------------------------------------------------------------- mundo
 const WX = 220, WZ = 90;
@@ -2659,7 +2661,7 @@ function updatePlayer(dt) {
   const nx = P.x + vx * dt, nz = P.z + vz * dt;
   // já está DENTRO de um lugar bloqueado (beira do rio, empurrão de bicho): deixa sair andando para qualquer lado
   // (antes recusava todo passo e o AUTO da Lady Ingrid travou na margem do rio nos Campos Dourados)
-  if (blocked(P.x, P.z) && !inTower(P.z) && !P.dead) { const f = pontoLivre(P.x, P.z); if (f) { P.x += (f.x - P.x) * Math.min(1, dt * 8); P.z += (f.z - P.z) * Math.min(1, dt * 8); } }
+  if (!P.dead && blocked(P.x, P.z) && (!inTower(P.z) || zoneOf(P.x, P.z) === 'casa')) {   /* em casa também: o móvel novo pode cair em cima de você */ const f = pontoLivre(P.x, P.z); if (f) { P.x += (f.x - P.x) * Math.min(1, dt * 8); P.z += (f.z - P.z) * Math.min(1, dt * 8); } }
   else { if (!blocked(nx, P.z)) P.x = nx; if (!blocked(P.x, nz)) P.z = nz; }
   const gy = pisoY(P.x, P.z);
   P.vy -= 20 * dt; P.y += P.vy * dt;
@@ -4499,7 +4501,7 @@ function loop(now) {
   if (document.hidden) return;
   if (FRAME_MS && now - lastFrame < FRAME_MS - 3) return;
   lastFrame = now;
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;   /* 23/12: nunca negativo. Num quadro lento, tickFundo põe 'last' à frente e o tempo andava para trás: a câmera fugia do herói */
   if (typeof Controle !== 'undefined') try { Controle.update(dt); } catch (e) { console.warn(e); }   // controle: também na tela de entrar
   LUZES.update(dt);
   if (running && typeof Net !== 'undefined' && Net.pausa) {      // sem conexão: o mundo para (o jogo é todo on-line)

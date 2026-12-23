@@ -131,16 +131,16 @@ const Pintura3D = (() => {
   function juntar(lista, op = {}) {
     let n = 0, ni = 0; const bx = new THREE.Box3(), pecas = [];
     for (const q of lista) {
-      if (q.g === GEO.sph) { const s = q.m.getMaxScaleOnAxis() / (op.ref || 1); if (s < .05) q.g = MINI; else if (s < .11) q.g = MEDIA; }
+      if (q.g === GEO.sph) { const s = q.m.getMaxScaleOnAxis() / (op.ref || 1); if (s < .06) q.g = MINI; else if (s < .16) q.g = MEDIA; }
       if (!q.g.attributes.normal) q.g.computeVertexNormals();
       q.g.computeBoundingBox(); const cen = q.g.boundingBox.getCenter(V(0, 0, 0)), mei = q.g.boundingBox.getSize(V(0, 0, 0)).multiplyScalar(.5), inv = q.m.clone().invert();
-      const g = q.g.clone(); g.applyMatrix4(q.m); g.computeBoundingBox(); g.computeBoundingSphere(); bx.union(g.boundingBox); const c = g.attributes.position.count;
-      pecas.push({ g, mat: q.mat, b: q.b || 0, w: q.w, cen, mei, inv, vira: q.m.determinant() < 0, esf: g.boundingSphere.clone(), ini: n, n: c, fino: Math.min(mei.x, mei.y, mei.z) < 1e-4 }); n += c; ni += g.index ? g.index.count : c;
+      const g = q.g.clone(); g.applyMatrix4(q.m); g.computeBoundingBox(); g.computeBoundingSphere(); bx.union(g.boundingBox); const c = g.attributes.position.count, E = q.m.elements, lado = [mei.x * Math.hypot(E[0], E[1], E[2]), mei.y * Math.hypot(E[4], E[5], E[6]), mei.z * Math.hypot(E[8], E[9], E[10])].sort((a, b) => b - a);
+      pecas.push({ g, mat: q.mat, b: q.b || 0, w: q.w, cen, mei, inv, vira: q.m.determinant() < 0, esf: g.boundingSphere.clone(), ini: n, n: c, fino: Math.min(mei.x, mei.y, mei.z) < 1e-4, tam: q.g.userData.miudo || lado[1] * 2, fixo: !!q.g.attributes.aV });   /* tam: a segunda maior medida (o que se vê de longe) */ n += c; ni += g.index ? g.index.count : c;
     }
     const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), cor8 = new Uint8Array(n * 4), em8 = new Uint8Array(n * 4), ind = n > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), si = op.ossos ? new Uint8Array(n * 4) : null, sw = op.ossos ? new Uint8Array(n * 4) : null;
     const y0 = bx.min.y, alt = Math.max(.01, bx.max.y - y0), esc = Math.max(8, Math.min(255, Math.round((op.tile || (op.det || 2.3) / alt) / 3 * 255)))   /* tile: desenhos de detalhe por metro (cenário) */, verde = new THREE.Color(0x5a7a2e).convertSRGBToLinear(), r8 = x => Math.max(0, Math.min(255, Math.round(Math.sqrt(Math.max(0, x)) * 255)));
     let oi = 0;
-    pecas.forEach((q, k) => {
+    pecas.forEach((q, k) => { q.oi = oi;
       const P = q.g.attributes.position, N = q.g.attributes.normal; pos.set(P.array.length === q.n * 3 ? P.array : P.array.slice(0, q.n * 3), q.ini * 3);
       if (q.g.index) { const I = q.g.index.array; for (let i = 0; i < I.length; i += 3) { ind[oi++] = I[i] + q.ini; ind[oi++] = I[i + (q.vira ? 2 : 1)] + q.ini; ind[oi++] = I[i + (q.vira ? 1 : 2)] + q.ini; } } else for (let i = 0; i < q.n; i++) ind[oi++] = q.ini + i;
       const mt = q.mat, tx = txDe(mt), glow = tx === 0, cor = glow ? new THREE.Color(0) : mt.isMeshStandardMaterial ? op.fiel ? tomObra(mt, op.fiel === true ? 1.5 : op.fiel) : tom(mt) : mt.color,   /* fiel: a cor como foi escolhida, sem clarear (casas) */
@@ -155,11 +155,12 @@ const Pintura3D = (() => {
         if (mus && ny > .1) { const x = pos[j * 3], z = pos[j * 3 + 2], s = Math.sin(x * 19.1 + z * 13.3) * Math.sin(y * 17.7 + x * 11.1), a = liso(-.1, .5, s) * mus * Math.min(1, ny * 1.6); r += (verde.r - r) * a; gg += (verde.g - gg) * a; bb += (verde.b - bb) * a; }
         cor8[j * 4] = r8(r * kk); cor8[j * 4 + 1] = r8(gg * kk); cor8[j * 4 + 2] = r8(bb * kk); cor8[j * 4 + 3] = tx * 16; em8[j * 4] = r8(e.r * kk / 2); em8[j * 4 + 1] = r8(e.g * kk / 2); em8[j * 4 + 2] = r8(e.b * kk / 2); em8[j * 4 + 3] = aV ? Math.round(aV.getX(i) * 255) : esc;
         if (si) { if (q.w) { const [oa, ob, pw] = q.w(pos[j * 3], y, pos[j * 3 + 2]); si[j * 4] = op.idx[oa]; si[j * 4 + 1] = op.idx[ob]; sw[j * 4 + 1] = Math.round(pw * 255); sw[j * 4] = 255 - sw[j * 4 + 1]; } else { si[j * 4] = q.b; sw[j * 4] = 255; } } }
-      q.glow = glow; q.g.dispose(); q.g = null;
+      q.on = oi - q.oi; q.glow = glow; q.g.dispose(); q.g = null;
     });
     const geo = new THREE.BufferGeometry(); geo.setIndex(new THREE.BufferAttribute(ind, 1)); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); geo.setAttribute('aCor', new THREE.BufferAttribute(cor8, 4, true)); geo.setAttribute('aEm', new THREE.BufferAttribute(em8, 4, true));
     if (si) { geo.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); geo.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4, true)); }
     geo.computeBoundingBox(); geo.computeBoundingSphere(); if (si) geo.boundingSphere.radius *= 1.3;   /* folga para braços e armas em movimento */
+    geo.userData.corte = op.corte || [alt * .045, alt * .1]; geo.userData.faixas = pecas.map(q => [q.oi, q.on, q.ini, q.n, q.tam, q.fixo]);   /* para simplificar de longe: ver detalhe() */
     if (op.semSombra) return geo;
     fila.push({ geo, pecas, r: alt * .05 }); if (!ligado) { ligado = true; setTimeout(proxima, 400); }
     return geo;
@@ -197,11 +198,34 @@ const Pintura3D = (() => {
   /* várias malhas pintadas (casas de uma rua) viram uma só: um desenho por quadro. lista: [[malha, matriz]] */
   function soldar(lista) {
     let n = 0, ni = 0; for (const [m] of lista) { n += m.geometry.attributes.position.count; ni += m.geometry.index.count; }
-    const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), cor = new Uint8Array(n * 4), em = new Uint8Array(n * 4), ind = n > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), v = V(0, 0, 0), nm = new THREE.Matrix3(); let o = 0, oi = 0;
+    const pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), cor = new Uint8Array(n * 4), em = new Uint8Array(n * 4), ind = n > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), v = V(0, 0, 0), nm = new THREE.Matrix3(), faixas = []; let o = 0, oi = 0;
     for (const [m, mt] of lista) { const A = m.geometry.attributes, c = A.position.count, I = m.geometry.index.array; nm.getNormalMatrix(mt); cor.set(A.aCor.array, o * 4); em.set(A.aEm.array, o * 4);
       for (let i = 0; i < c; i++) { v.fromBufferAttribute(A.position, i).applyMatrix4(mt); const j = o + i; pos[j * 3] = v.x; pos[j * 3 + 1] = v.y; pos[j * 3 + 2] = v.z; const na = A.normal.array; v.set(na[i * 4], na[i * 4 + 1], na[i * 4 + 2]).applyMatrix3(nm).normalize(); nor[j * 4] = Math.round(v.x * 127); nor[j * 4 + 1] = Math.round(v.y * 127); nor[j * 4 + 2] = Math.round(v.z * 127); }
+      for (const [a, b, d, e, t, x] of m.geometry.userData.faixas || []) faixas.push([a + oi, b, d + o, e, t, x]);
       for (let i = 0; i < I.length; i++) ind[oi++] = I[i] + o; o += c; }
-    const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(ind, 1)); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aCor', new THREE.BufferAttribute(cor, 4, true)); g.setAttribute('aEm', new THREE.BufferAttribute(em, 4, true)); g.computeBoundingBox(); g.computeBoundingSphere(); return g;
+    const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(ind, 1)); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aCor', new THREE.BufferAttribute(cor, 4, true)); g.setAttribute('aEm', new THREE.BufferAttribute(em, 4, true)); g.computeBoundingBox(); g.computeBoundingSphere(); if (faixas.length) { g.userData.faixas = faixas; g.userData.corte = lista[0][0].geometry.userData.corte; } return g;
+  }
+
+  /* de longe, menos faces: some a peça menor que c e, nas grandes, os pontos que caem na mesma casinha de tamanho c viram um só.
+     Usa os MESMOS pontos na placa de vídeo (só a lista de faces é nova): quase não gasta memória */
+  function reduz(geo, c) {
+    const ind = geo.index.array, pos = geo.attributes.position.array, nor = geo.attributes.normal.array, I = new ind.constructor(ind.length), casa = new Map(); let t = 0;
+    for (const [oi, on, ini, n, tam, fixo] of geo.userData.faixas) {
+      if (tam < c) continue; if (fixo || on <= 72) { I.set(ind.subarray(oi, oi + on), t); t += on; continue; }
+      casa.clear(); const r = new Uint32Array(n);
+      for (let i = 0; i < n; i++) { const j = ini + i, x = nor[j * 4], y = nor[j * 4 + 1], z = nor[j * 4 + 2], ax = Math.abs(x), ay = Math.abs(y), az = Math.abs(z), lado = ax > ay && ax > az ? (x > 0 ? 0 : 1) : ay > az ? (y > 0 ? 2 : 3) : z > 0 ? 4 : 5;   /* o lado da face entra na conta: quina continua quina */
+        const k = (((Math.floor(pos[j * 3] / c) + 512) * 1024 + Math.floor(pos[j * 3 + 1] / c) + 512) * 1024 + Math.floor(pos[j * 3 + 2] / c) + 512) * 6 + lado; let v = casa.get(k); if (v === undefined) casa.set(k, v = j); r[i] = v; }
+      for (let i = oi; i < oi + on; i += 3) { const a = r[ind[i] - ini], b = r[ind[i + 1] - ini], d = r[ind[i + 2] - ini]; if (a !== b && b !== d && a !== d) { I[t++] = a; I[t++] = b; I[t++] = d; } }
+    }
+    if (t > ind.length * .85 || !t) return geo;
+    const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(I.slice(0, t), 1)); for (const k of Object.keys(geo.attributes)) g.setAttribute(k, geo.attributes[k]); g.boundingBox = geo.boundingBox; g.boundingSphere = geo.boundingSphere; return g;
+  }
+  /* escolhe o nível de uma malha pintada: d = distância até a câmera, px = tamanho de um ponto da tela a 1 m. Cada nível é
+     feito na primeira vez que precisa, no máximo dois por rodada (vagas), para nunca dar tranco */
+  const vagas = { n: 0 };
+  function detalhe(o, d, px, esc = 1) {
+    const g0 = o.userData.g0 || (o.userData.g0 = o.geometry), u = g0.userData; if (!u.faixas) return; const k = esc / (Math.max(.1, d) * px * 1.3), nv = u.corte[1] * k < 1 ? 1 : u.corte[0] * k < 1 ? 0 : -1;   /* menor que 1,3 ponto na tela */
+    let g = g0; if (nv >= 0) { const L = u.longe || (u.longe = []); if (!L[nv]) { if (vagas.n-- <= 0) return; L[nv] = reduz(g0, u.corte[nv]); } g = L[nv]; } if (o.geometry !== g) o.geometry = g;
   }
 
   // ---------------- boneco com ossos. ossos: [nome, pai, x, y, z] (posição de descanso); monta(p) põe as peças:
@@ -221,5 +245,5 @@ const Pintura3D = (() => {
     return { sk, O };
   }
   const pisca = (malha, m) => { const mt = m.flash > 0 ? LITF : LITM; if (malha.material !== mt) malha.material = mt; };
-  return { TX, NOITE, M, B, GEO, DET, LITM, LITF, txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, assar, esqueleto, pisca, liso, sorteio, forma, get pendentes() { return fila.length; } };
+  return { TX, NOITE, M, B, GEO, DET, LITM, LITF, txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, assar, esqueleto, pisca, detalhe, reduz, vagas, liso, sorteio, forma, get pendentes() { return fila.length; } };
 })();

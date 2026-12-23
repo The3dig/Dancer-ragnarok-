@@ -647,7 +647,7 @@ const Modelos3D = (() => {
     const fim = (n - 1) * esp, rd = Pintura3D.sorteio(o.c1 & 1023);
     /* a pele: anéis ao longo do corpo, presos aos dois gomos mais próximos (dobra macia) */
     const casca = (a0, a1, mat, inc) => {
-      const na = 9, nz = (n - 1) * (o.cobra ? 3 : 6) + 5, pos = [], ind = [];
+      const na = 7, nz = (n - 1) * (o.cobra ? 3 : 5) + 4, pos = [], ind = [];
       for (let i = 0; i <= nz; i++) { const z = R0 * .45 - i / nz * (fim + R0 * .75), u = Math.max(0, -z) / (fim + .001), ruga = o.cobra ? 1 : 1 + .13 * Math.cos(z / esp * PI * 2), ponta = i === nz ? .02 : i === nz - 1 ? .6 : 1, r = raioGomo(o, Math.min(1, u)) * ruga * ponta * inc;
         for (let j = 0; j <= na; j++) { const a = a0 + (a1 - a0) * j / na, s = Math.sin(a), c = Math.cos(a); pos.push(c * r * (o.cobra ? 1 : 1.12), s * r * (s < 0 ? (o.cobra ? .6 : .82) : (o.cobra ? .82 : .98)), z); } }
       for (let i = 0; i < nz; i++) for (let j = 0; j < na; j++) { const a = i * (na + 1) + j, b = a + na + 1; ind.push(a, a + 1, b, b, a + 1, b + 1); }
@@ -683,8 +683,8 @@ const Modelos3D = (() => {
     }
     /* cabeça de larva: funil carnudo, duas fileiras de dentes, quatro mandíbulas em gancho, olhos em fila */
     const cz = R0 * .35, bz = cz + R0 * .95;
-    p('cab', molda(new THREE.SphereGeometry(1, 20, 14), v => { const f = Math.max(0, v.z); v.x *= 1 - f * .18; v.y *= 1 - f * .14; v.x += Math.sin(v.y * 9) * .02; }), pele, 0, 0, cz + R0 * .1, R0 * 1.2, R0 * 1.08, R0 * 1.05);
-    p('cab', molda(new THREE.TorusGeometry(R0 * .66, R0 * .22, 9, 26), v => { const a = Math.atan2(v.y, v.x); v.multiplyScalar(1 + .06 * Math.sin(a * 8)); }), barriga, 0, 0, bz); p('cab', new THREE.TorusGeometry(R0 * .56, R0 * .1, 6, 22), M(0x7a2a30, { tx: 'pele' }), 0, 0, bz + R0 * .16);
+    p('cab', molda(new THREE.SphereGeometry(1, 16, 11), v => { const f = Math.max(0, v.z); v.x *= 1 - f * .18; v.y *= 1 - f * .14; v.x += Math.sin(v.y * 9) * .02; }), pele, 0, 0, cz + R0 * .1, R0 * 1.2, R0 * 1.08, R0 * 1.05);
+    p('cab', molda(new THREE.TorusGeometry(R0 * .66, R0 * .22, 7, 20), v => { const a = Math.atan2(v.y, v.x); v.multiplyScalar(1 + .06 * Math.sin(a * 8)); }), barriga, 0, 0, bz); p('cab', new THREE.TorusGeometry(R0 * .56, R0 * .1, 5, 16), M(0x7a2a30, { tx: 'pele' }), 0, 0, bz + R0 * .16);
     p('cab', new THREE.ConeGeometry(R0 * .6, R0 * .7, 18, 1, true), M(0x3a1014, { tx: 'pele', side: THREE.DoubleSide }), 0, 0, bz - R0 * .2, 1, 1, 1, -PI / 2); p('cab', new THREE.CircleGeometry(R0 * .3, 14), luz || preto, 0, 0, bz - R0 * .28);
     for (let k = 0; k < 13; k++) { const a = k / 13 * PI * 2; p('cab', afila([[Math.cos(a) * R0 * .6, Math.sin(a) * R0 * .6, bz + R0 * .12], [Math.cos(a) * R0 * .44, Math.sin(a) * R0 * .44, bz + R0 * .34], [Math.cos(a) * R0 * .26, Math.sin(a) * R0 * .26, bz + R0 * .3]], R0 * .075, R0 * .008, 4, 5), dente); }
     for (let k = 0; k < 9; k++) { const a = k / 9 * PI * 2 + .2; p('cab', GEO.cone, dente, Math.cos(a) * R0 * .36, Math.sin(a) * R0 * .36, bz - R0 * .02, R0 * .05, R0 * .24, R0 * .05, 0, 0, a + PI / 2); }
