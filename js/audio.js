@@ -288,9 +288,9 @@ const Audio8 = (() => {
   // 24/12: três tocadores. O laço não pula mais: perto do fim o tocador de reserva entra mudo no mesmo ponto da música,
   // acerta o passo pela velocidade e os dois se trocam; a música do lugar volta de onde parou; e a batalha entra por cima.
   let fileBus = null, fileName = null, cur = null, base = null, luta = null;
-  const onde = {}, decks = [];
+  const onde = {}, decks = []; let atrasoT = 0.03, saltoT = 0.03;
   const laco = n => LOOPS[n] || (typeof MUSICAS_NOVAS !== 'undefined' && MUSICAS_NOVAS[n]) || null;
-  const calado = () => !musicOn || volM <= 0;
+  const calado = () => !musicOn || volM <= 0, forca = n => (laco(n) || {}).v || 1;   /* v: ganho para todas soarem com o mesmo volume */
   function deck() {
     const el = new window.Audio(); el.preload = 'auto'; el.crossOrigin = 'anonymous'; el.setAttribute('playsinline', '');
     const g = ctx.createGain(); g.gain.value = 0;
@@ -318,21 +318,25 @@ const Audio8 = (() => {
     if (falta < 0.6) { d.virando = true; setTimeout(() => vira(d), Math.max(0, falta * 1000)); }
   }
   function vira(d) {
-    const n = d.prox; if (d !== cur || d.el.paused) { d.virando = false; return; }
-    if (!n) { d.virando = false; return; }
-    const volta = d.b - d.a; let k = 0;
-    try { n.el.currentTime = Math.max(0, d.el.currentTime - volta + 0.03); } catch (e) { }
+    const n = d.prox; if (d !== cur || d.el.paused || !n) { d.virando = false; return; }
+    const volta = d.b - d.a, falta = () => (d.el.duration || d.b + 0.5) - d.el.currentTime; let pulos = 0, ult = ctx.currentTime;
+    try { n.el.currentTime = Math.max(0, d.el.currentTime - volta + atrasoT); } catch (e) { }
     n.el.play().catch(() => { });
+    /* a troca fica marcada no relógio do áudio (não depende do jogo estar rápido): começa 1,1 s depois ou, se sobra pouco, um tiquinho antes do fim */
+    const t0 = ctx.currentTime, T = t0 + Math.max(0.1, Math.min(1.1, falta() - 0.32)), seg = 0.22, va = d.g.gain.value, vb = forca(n.nome);
+    const marca = () => { for (const [q, a, b] of [[d, va, 0], [n, 0, vb]]) { const g = q.g.gain; g.cancelScheduledValues(ctx.currentTime); g.setValueAtTime(a, ctx.currentTime); g.setValueAtTime(a, T); g.linearRampToValueAtTime(b, T + seg); } }; marca();
     const rel = setInterval(() => {
       if (cur !== d || d.prox !== n) { clearInterval(rel); return; }
-      const dif = n.el.currentTime - (d.el.currentTime - volta), resta = (d.el.duration || d.b + 0.5) - d.el.currentTime; k++;
-      if (n.el.paused || n.el.readyState < 3) { if (resta < 0.12) { clearInterval(rel); d.prox = null; d.virando = false; d.el.currentTime = d.a; } return; }   /* a reserva não carregou a tempo: volta do jeito antigo */
-      n.el.playbackRate = Math.abs(dif) > 0.01 ? Math.max(0.75, Math.min(1.3, 1 - dif * 3)) : 1;
-      if (!((Math.abs(dif) <= 0.012 && k > 2) || resta < 0.32)) return;
-      clearInterval(rel); n.el.playbackRate = 1; const seg = Math.max(0.06, Math.min(0.24, resta - 0.05));
-      rampa(d, 0, seg); rampa(n, 1, seg); cur = n; d.prox = null; d.virando = false; const vez = ++d.vez; setTimeout(() => { if (d !== cur && d.vez === vez) d.el.pause(); }, seg * 1000 + 120);
-      api.voltas = (api.voltas || 0) + 1; api.desvio = dif;
-    }, 50);
+      const t = ctx.currentTime, dif = n.el.currentTime - (d.el.currentTime - volta), toca = !n.el.paused && n.el.readyState >= 3;
+      if (t > T + seg) {   /* trocou */
+        clearInterval(rel); cur = n; d.prox = null; d.virando = false; d.el.pause(); d.vez++; api.voltas = (api.voltas || 0) + 1; api.desvio = dif; return;
+      }
+      if (!toca) { if (t > T - 0.06) { clearInterval(rel); d.prox = null; d.virando = false; for (const [q, v] of [[d, va], [n, 0]]) { q.g.gain.cancelScheduledValues(t); q.g.gain.setValueAtTime(v, t); } d.el.currentTime = d.a; } return; }   /* a reserva não carregou a tempo: volta do jeito antigo */
+      if (t > T - 0.2 || t - ult < 0.17) return;   /* sem mexer na velocidade (faz soluço): acerta com no máximo dois pulinhos, ainda mudo */
+      if (!pulos) atrasoT = Math.max(0, Math.min(0.35, atrasoT - dif * 0.7));   /* aprende quanto o tocador demora para começar neste aparelho */
+      else if (pulos === 1) saltoT = Math.max(0, Math.min(0.25, saltoT - dif * 0.7));
+      if (Math.abs(dif) > 0.022 && pulos < 2) { pulos++; ult = t; try { n.el.currentTime = Math.max(0, n.el.currentTime - dif + saltoT); } catch (e) { } }
+    }, 40);
   }
   function playFile(name, sobe = 1.6, desce = 1.6, em = null) {
     if (!fileBus) {
@@ -346,7 +350,7 @@ const Audio8 = (() => {
     if (old && old.prox) { old.prox.el.pause(); old.prox = null; old.virando = false; }
     const d = livre(name) || decks.find(q => q !== old); carrega(d, name, volta); cur = d; const vez = d.vez;
     /* a de antes só vai embora quando a nova já está soando: internet lenta não deixa buraco */
-    let foi = false; const entra = () => { if (foi) return; foi = true; d.el.removeEventListener('playing', entra); if (old && old !== cur) solta(old, desce); if (cur === d && d.vez === vez) rampa(d, 1, sobe); };
+    let foi = false; const entra = () => { if (foi) return; foi = true; d.el.removeEventListener('playing', entra); if (old && old !== cur) solta(old, desce); if (cur === d && d.vez === vez) rampa(d, forca(name), sobe); };
     if (calado()) return entra();
     d.el.addEventListener('playing', entra); setTimeout(entra, 7000); d.el.play().catch(() => { });
   }

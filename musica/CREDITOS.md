@@ -44,7 +44,26 @@ que falta): valsa em Solmira, marcha na Cidadela, canção de ninar no Refúgio 
 | b_bandeiras.mp4 | Duas Bandeiras | Guerra e Arena das Facções |
 | b_arena.mp4 | Sangue na Areia | Arena de Solmira |
 | b_vitoria.mp4 | O Chão se Cala | Vinheta de vitória (toca uma vez) |
-## As trilhas de antes (continuam nos mapas de caça)
+## As regravadas do Quadros do Cisma (24/12)
+
+As composições do RPG do Kravenox tocadas de novo, com orquestra e mais sombrias, pela sessão do **jogo casual**
+(`The3dig/kravenox-jogo-casual`, `godot/ferramentas/musica/`: FluidSynth com o banco MuseScore General, licença MIT).
+Trazidas por `scripts/som/trazer_casual.py`.
+
+| Arquivo | Música | Onde toca |
+|---|---|---|
+| q_alem.mp4 | Além das Areias | Areias Rubras |
+| q_origem.mp4 | A Origem | Cratera do Cisma |
+| q_floresta.mp4 | Folhas que não Caem | Floresta Morta |
+| q_vale.mp4 | O Vale Lembra | Vale dos Mortos |
+| q_guerra.mp4 | A Estrada em Chamas | Estrada de Valdora |
+| q_valdora.mp4 | Valdora Ainda Queima | Ruínas de Valdora |
+| q_entre.mp4 | O Entre | Rio das Memórias |
+| q_aster.mp4 | A Canção de Aster | Galerias |
+| q_espinhos.mp4 | Três Espinhos, uma Porta | Porta dos Três Espinhos |
+| q_reiVazio.mp4 | O que Dorme no Fundo | Ninho do Verme Colossal |
+
+## As trilhas de antes (ficam para a opção "Clássica" do painel de som)
 
 As músicas do jogo são as **trilhas do RPG Kravenox** (`kravenox-jogar/rpg/music`),
 do próprio Rone, com os pontos de laço de `index.json` de lá.
