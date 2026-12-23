@@ -33,6 +33,11 @@ Ler junto com `CLAUDE.md` (regras) e `ESTADO.md` (versões e pendentes).
 - Torre: 90 andares; dos 31 aos 90 usa `curva(i)` lisa (antes saltava 11x).
 - Várias conversas usam o mesmo ramo: `git fetch` + `merge` antes de começar.
 
+- Prompt de personagem: conferir no livro E no modelo do jogo antes de passar (22/12: três retratos saíram diferentes porque descrevi de cabeça).
+- Teste rápido: `scripts/teste/vivo.js` deixa um jogo aberto e `fala.js` roda código e fotografa nele (segundos em vez de minutos).
+- Luz nova no mapa é `LuzP`, nunca `THREE.PointLight` (mudar o número de luzes refaz todos os materiais).
+- Material dos monstros é um só (`Pintura3D.LITM`): nunca mudar a cor dele nem dar dispose; cor diferente = modelo registrado.
+
 ## Livro (só leitura, repositório kravenox)
 - Texto: ramo `origin/livros-originais` (`livro/livro-1-...md`, `livro-2-...md`).
 - Fichas de lugares: ramo `origin/livros-reino-quebrado` (`universo/lugares/`).

@@ -125,3 +125,22 @@ Recortes: `3d/arte/cidades/<id>.webp` (solmira, kharum, cidadela, acampamento, c
 - O Rone diz ao Gemini: "Abra o documento PEDIDO ATUAL na minha pasta kravenox/arte-pedidos do Drive e faça o pedido". O app do Gemini lê o Drive, mas não grava imagem lá.
 - O Rone salva a imagem pronta em `arte-pedidos/prontas` (id 146opkz0zR5wRAeRzyl4HvSxrCiREse2n). O Claude busca sozinho pelo conector do Drive, guarda o original em `originais/` e recorta.
 - A API do Gemini também está ligada (chave no ambiente, `scripts/gemini.py`), mas imagem pela API só funciona com o faturamento ligado (no plano grátis o limite é 0).
+
+## 22/12 · Retratos dos chefes para as cartas · folha 1 CHEGOU
+
+Original: `originais/cartas_chefes_gemini_2212.webp` (6 retratos). Recortes em `arte/cartas/`:
+- caranguejo de coroa de coral → `reiCaranguejo` · cavaleiro branco de viseira azul → `guardiaoBranco`
+- espírito de água negra → `sombraFonte` · verme de placas → `vermeColosso` (ganhou carta, não tinha)
+- golem de runas → `cap_cespinhos_chefe` (Guardião do Livro Vazio) · rei de gelo → `cap_csemnome_chefe` (O Que Não Foi Escrito)
+O prompt tinha descrito o Primeiro Guardião e o Guardião Branco do Rio errado (não batiam com o livro); por isso o golem e o
+rei de gelo foram para dois chefes criados para o jogo, que ganharam modelo 3D igual à pintura (`chefes3d.js`).
+
+Os outros 88 monstros têm retrato feito no próprio jogo (`scripts/retratos/`): quando chegar um pintado, salvar com nome novo e apontar em `RETRATO_ARQ` (icones.js), porque o celular guarda a imagem antiga pelo nome.
+
+### Folha 2 · PEDIDO (prompt já passado ao Rone em 22/12)
+
+> Folha 3x2 com 6 retratos de monstros-chefe para cartas de um RPG de fantasia sombria, no MESMO estilo, traço e acabamento da folha anterior (caranguejo, cavaleiro branco, golem de runas). Cada retrato vertical (2:3), do mesmo tamanho, separados por faixa branca, personagem do peito para cima ocupando quase todo o quadro, com o lugar dele pintado atrás. Sem moldura, sem borda, sem texto, sem marca d'água.
+> Linha 1: (1) O Primeiro Guardião: guerreiro de armadura branca luminosa com detalhes dourados, elmo branco fechado com penacho dourado e olhos dourados brilhando na viseira, segurando um cajado comprido com um sol dourado na ponta; atrás, uma ponte de pedra sobre um mar de névoa cheio de sombras. (2) O Guardião Branco sem máscara: homem muito velho, rosto humano marcado por cicatrizes, cabelo branco, olhar firme, armadura branca rachada com runas azul-claras, lança de luz azul; atrás, um rio à noite com pequenas luzes flutuando. (3) Sentinela sem Rosto: armadura negra gasta com runas violeta apagadas, máscara branca lisa sem rosto, só com uma fenda violeta brilhando, espada corroída, capa roxa rasgada; atrás, ruínas na névoa.
+> Linha 2: (4) Carrasco de Valdora: armadura vermelho-escura, elmo com dois chifres, máscara branca com um corte vermelho, machado enorme de lâmina larga, capa vermelha; atrás, cidade em chamas. (5) Sombra de Seis Asas: humanoide gigantesco feito de sombra azul-escura, quatro braços, seis asas negras abertas, rosto sem boca, coração negro brilhando no centro do peito; atrás, céu vazio cheio de correntes. (6) Escriba de Tinta: figura alta feita de tinta preta escorrendo, capa de páginas rasgadas, capuz vazio com dois olhos cor de âmbar, segurando uma pena gigante; atrás, estantes altíssimas sangrando tinta e livros voando.
+
+Vão para: `primeiroGuardiao`, `guardiaoBrancoRio`, `guardiao`, `carrasco`, `cap_cprisao_chefe`, `cap_cbiblio_chefe`.
