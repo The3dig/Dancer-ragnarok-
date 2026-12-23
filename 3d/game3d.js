@@ -78,8 +78,9 @@ setInterval(() => {
     c.traverse(o => { if (o.geometry && o.geometry.dispose) o.geometry.dispose(); });
   }
 }, 10e3);
-const SKY_GREEN = new THREE.Color(0xa8b6bf), SKY_DESERT = new THREE.Color(0xd9c4a2);
-const SKY_TOP_G = new THREE.Color(0x4b6684), SKY_TOP_D = new THREE.Color(0x7690ac);
+const SKY_GREEN = new THREE.Color(0xa8b6bf), SKY_DESERT = new THREE.Color(0xf2bd7c);
+const SERRA_DESERTO = new THREE.Color(0xc8703c), SOL_DESERTO = new THREE.Color(1, 0.84, 0.6), CEU_DESERTO = new THREE.Color(0xffd9a8);
+const SKY_TOP_G = new THREE.Color(0x4b6684), SKY_TOP_D = new THREE.Color(0x3f86c4);
 scene.fog = new THREE.Fog(SKY_GREEN.clone(), TOUCH ? 32 : 38, TOUCH ? 125 : 165);   /* celular: névoa mais perto, menos coisa desenhada (05/12) */
 // céu em gradiente com sol
 const skyMat = new THREE.ShaderMaterial({
@@ -670,6 +671,11 @@ function zoneOf(x, z) {
   if (x >= 48) return 'areias';
   return 'campos';
 }
+/* 23/12: dunas das Areias Rubras: cristas compridas, subida mansa do lado do vento e queda do outro. O vento sopra para (.86, .5) */
+function duna(x, z) {
+  const u = (x * 0.86 + z * 0.5 + Math.sin(z * 0.045) * 5.5 + Math.sin(x * 0.03 + z * 0.021) * 4) / 34, p = u - Math.floor(u), c = p < 0.7 ? 0.5 - 0.5 * Math.cos(p / 0.7 * Math.PI) : 0.5 + 0.5 * Math.cos((p - 0.7) / 0.3 * Math.PI);
+  return c * (3.1 + 2.3 * Math.sin(x * 0.041 - z * 0.067 + 1.3)) * (0.62 + 0.38 * Math.sin(z * 0.052 + x * 0.018)) - 0.5;
+}
 function height(x, z) {
   if (z < -300 && x >= 1400) return MEM_H ? MEM_H(x, z) : 0;
   if (z < -300 && x > 1000) return CID_H ? CID_H(x, z) : 0;
@@ -679,7 +685,7 @@ function height(x, z) {
   if (z < -300) return typeof Valdora !== 'undefined' ? Valdora.h(x, z) : 0;
   let h = Math.sin(x * 0.05) * Math.cos(z * 0.06) * 1.6 + Math.sin(x * 0.13 + z * 0.09) * 0.6;
   const des = smooth(42, 58, x);
-  h += des * (Math.sin(x * 0.07 + z * 0.035) * 1.6 + Math.cos(z * 0.11) * 0.7);
+  if (des > 0) h = h * (1 - des * 0.7) + des * (1 - smooth(144, 160, x)) * duna(x, z);
   let f = smooth(3, 10, dRoad(x, z));
   f *= smooth(2, 14, foraCapital(x, z));   // chão plano dentro da muralha da capital
   f *= smooth(20, 30, Math.hypot(x - FARM.x, z - FARM.z));
@@ -712,7 +718,7 @@ function groundColor(x, z, y, c) {
   const des = smooth(44, 56, x) * smooth(22, 30, Math.hypot(x - OAS.x, z - OAS.z));
   const patch = Math.sin(x * 0.045 + Math.cos(z * 0.06) * 2) * Math.cos(z * 0.05 - x * 0.02);
   c.setHSL(0.24 + n + patch * 0.025, 0.3 + patch * 0.05, 0.25 + n * 1.5 + patch * 0.03);
-  if (des > 0) { const s = new THREE.Color().setHSL(0.085 + n * 0.3, 0.36, 0.5 + n * 1.5); c.lerp(s, des); }
+  if (des > 0) { const s = new THREE.Color().setHSL(0.065 + n * 0.3, 0.52, 0.5 + n * 1.5 + duna(x, z) * 0.018); c.lerp(s, des); }
   for (const [wx, wz, ww, wd] of WHEAT) if (x > wx && x < wx + ww && z > wz && z < wz + wd) c.setHSL(0.11, 0.42, 0.38 + n);
   const rd = dRoad(x, z);
   if (rd < 3.4) c.setHSL(0.075, 0.22, 0.32 + n);
@@ -748,14 +754,15 @@ const RUAS_PEDRA = [[VIL.x + 14, VIL.x + 54, VIL.z - 3.2, VIL.z + 3.2], [VIL.x -
 function groundMix(x, z, y) {
   const n = Math.sin(x * 0.9) * Math.cos(z * 0.7) * 0.05 + Math.sin(x * 0.31 + z * 0.17) * 0.05;
   const t = [0.92 + n, 0.92 + n, 0.88 + n], w = [0, 0, 0, 0];   // tinta; pesos: estrada, areia, calçada, rocha
-  const des = smooth(44, 56, x) * smooth(22, 30, Math.hypot(x - OAS.x, z - OAS.z));
-  w[1] = des;
-  const od = Math.hypot(x - OAS.x, z - OAS.z);
-  if (od < 17 && od > 10.5) w[1] = 1;
+  const od = Math.hypot(x - OAS.x, z - OAS.z), borda = Math.sin(z * 0.19 + Math.sin(x * 0.3) * 1.3) * 3.4 + Math.sin(z * 0.07) * 4;   /* a areia entra na mata em línguas, sem linha reta */
+  const des = smooth(42, 53, x + borda) * smooth(9.6, 12.2, od + Math.sin(x * 0.8) * Math.cos(z * 0.7) * 1.1);   /* em Kharum só a beira da água tem verde */
+  w[1] = des; if (des > 0) { t[0] = lerp(t[0], 1.02 + n * 0.6, des); t[1] = lerp(t[1], 1 + n * 0.6, des); t[2] = lerp(t[2], 0.98 + n * 0.6, des); }
   for (const [wx, wz, ww, wd] of WHEAT) if (x > wx && x < wx + ww && z > wz && z < wz + wd) { w[0] = 0.7; t[0] = 1.1; t[1] = 0.95; t[2] = 0.6; }
   const rd = dRoad(x, z); w[0] = Math.max(w[0], 1 - smooth(2.2, 3.8, rd));
   if (y < -0.3 && !onBridge(x, z) && nearWater(x, z)) w[0] = 1;
+  if (des > 0.02) w[1] = des * (1 - 0.5 * (1 - smooth(1.3, 3.6, rd + n * 12)));   /* a estrada continua no deserto: trilha de areia batida */
   const vd = Math.hypot(x - VIL.x, z - VIL.z); w[2] = 1 - smooth(14, 17.5, vd);
+  if (od < 24) { const k = smooth(12.6, 13.8, od + n * 6) * (1 - smooth(19, 21.5, od + n * 9)); if (k > 0) { w[2] = Math.max(w[2], k); t[0] = lerp(t[0], 1.36, k); t[1] = lerp(t[1], 1.02, k); t[2] = lerp(t[2], 0.72, k); } }   /* praça de arenito em volta do oásis */
   // ruas de pedra de Solmira pintadas no próprio chão, com a beira se misturando na grama como a praça
   // (pedido do Rone 04/12: antes eram placas soltas com meio-fio em pedaços, "essa separação")
   for (const [xa, xb, za, zb] of RUAS_PEDRA) {
@@ -773,7 +780,6 @@ function groundMix(x, z, y) {
     const k = 1 - smooth(14, 20, lair); w[3] = Math.max(w[3], k); t[0] = lerp(t[0], 0.6, k); t[1] = lerp(t[1], 0.42, k); t[2] = lerp(t[2], 0.62, k);
     const crack = Math.abs(Math.sin(x * 0.9 + Math.sin(z * 0.4) * 2) + Math.cos(z * 0.8 + Math.sin(x * 0.3)));
   }
-  if (Math.hypot(x - RUIN.x, z - RUIN.z) < 13) { w[3] = Math.max(w[3], 0.6); }
   return { t, w };
 }
 (function buildTerrain() {
@@ -798,7 +804,13 @@ function groundMix(x, z, y) {
       float nb = texture2D(detailMap, vWXZ * 0.018).r;
       vec3 c = mix(texture2D(tGrama, uv).rgb, texture2D(tMusgo, uv * 0.7).rgb, smoothstep(0.42, 0.62, nb));
       c = mix(c, texture2D(tTerra, uv * 0.9).rgb, clamp(vW.x, 0.0, 1.0));
-      c = mix(c, texture2D(tAreia, uv * 0.6).rgb, clamp(vW.y, 0.0, 1.0));
+      if (vW.y > 0.003) {   /* areia rubra: duas cores em manchas, grão fino e marolas do vento (somem de longe para não chiar) */
+        float a1 = texture2D(detailMap, vWXZ * 0.0125).r, a2 = texture2D(detailMap, vWXZ * 0.105).r, a3 = texture2D(detailMap, vWXZ * 0.47).r, longe = length(vViewPosition);
+        float onda = sin(dot(vWXZ, vec2(0.86, 0.5)) * 13.0 + a1 * 30.0 + a2 * 7.0), marca = smoothstep(0.35, 0.65, a1 * 0.55 + a2 * 0.45);
+        vec3 areia = mix(vec3(0.35, 0.118, 0.040), vec3(0.52, 0.215, 0.083), marca) * (0.84 + 0.32 * a3);
+        areia *= 1.0 + onda * 0.11 * (1.0 - smoothstep(9.0, 36.0, longe)) * (0.45 + a2);
+        c = mix(c, areia, clamp(vW.y, 0.0, 1.0));
+      }
       c = mix(c, texture2D(tCalcada, vWXZ * 0.16).rgb * vec3(0.98, 0.92, 0.84), clamp(vW.z, 0.0, 1.0));   /* mesma cor das ruas de pedra (pedido do Rone: um piso diferente do outro) */
       c = mix(c, texture2D(tRocha, uv * 0.5).rgb * 0.85, clamp(vW.w, 0.0, 1.0));
       float dA = texture2D(detailMap, vWXZ * 0.031).r;
@@ -938,26 +950,26 @@ for (let i = 0; i < 3200 && trees.length < 470; i++) {
   if ((Math.hypot(x - VIL.x, z - VIL.z) < 52 && x < -55) || naCapital(x, z, 6)) continue;
   if (Math.hypot(x - FARM.x, z - FARM.z) < 24) continue;
   if (WHEAT.some(([wx, wz, ww, wd]) => x > wx - 2 && x < wx + ww + 2 && z > wz - 2 && z < wz + wd + 2)) continue;
-  if (!freeSpot(x, z, 6)) continue;
+  if (!freeSpot(x, z, 6) || (x > 24 && rr(0, 1) < smooth(24, 40, x) * 0.93)) continue;   /* a mata vai rareando antes do deserto */
   trees.push({ x, z, s: rr(0.8, 1.4) });
 }
 // nada de árvore na frente das passagens (a árvore nasce em lugar sorteado e às vezes travava o caminho da Praia)
 const longeDasPassagens = o => Math.hypot(o.x - RGATE_P.x, o.z - RGATE_P.z) > 16 && Math.hypot(o.x - VGATE_R.x, o.z - VGATE_R.z) > 16;
 for (let i = trees.length - 1; i >= 0; i--) if (!longeDasPassagens(trees[i])) trees.splice(i, 1);
 trees.forEach(t => addOb(t.x, t.z, 0.7));
-for (let i = 0; i < 1500 && cacti.length < 70; i++) {
+for (let i = 0; i < 1500 && cacti.length < 38; i++) {
   const x = rr(56, WX - 5), z = rr(-WZ + 5, WZ - 5);
   if (x > 150 || Math.hypot(x - OAS.x, z - OAS.z) < 36 || Math.hypot(x - RUIN.x, z - RUIN.z) < 18 || !freeSpot(x, z)) continue;
   cacti.push({ x, z, s: rr(0.8, 1.3), r: rr(0, TAU) });   // capim seco: dá para atravessar
 }
-for (let i = 0; i < 1500 && rocks.length < 90; i++) {
+for (let i = 0; i < 1500 && rocks.length < 62; i++) {
   const x = rr(-60, WX - 5), z = rr(-WZ + 5, WZ - 5);
-  if (Math.hypot(x - OAS.x, z - OAS.z) < 34 || Math.hypot(x - CIT.x, z - CIT.z) < 30 || !freeSpot(x, z)) continue;
+  if (x > 50 && x < 156 || Math.hypot(x - CIT.x, z - CIT.z) < 30 || !freeSpot(x, z)) continue;   /* no deserto as pedras são as de deserto.js */
   if (!longeDasPassagens({ x, z })) continue;
   const s = rr(0.5, x > 50 ? 1.8 : 1); rocks.push({ x, z, s }); addOb(x, z, s * 0.8);
 }
 for (let a = 0; a < TAU; a += TAU / 14) palms.push({ x: OAS.x + Math.cos(a) * 11.5, z: OAS.z + Math.sin(a) * 11.5, s: rr(0.9, 1.2), lean: rr(-0.2, 0.2) });
-for (let i = 0; i < 12; i++) { const x = rr(60, 140), z = rr(-80, 80); if (freeSpot(x, z) && Math.hypot(x - OAS.x, z - OAS.z) > 36) palms.push({ x, z, s: rr(0.9, 1.2), lean: rr(-0.25, 0.25) }); }
+for (const [x, z, k] of [[95.6, -17, 1], [102.4, -11.4, 1.15], [101, -17.6, 0.9]]) palms.push({ x, z, s: k, lean: 0.1 });   /* palmeiras só onde tem água: no poço do deserto */
 palms.forEach(p => addOb(p.x, p.z, 0.5));
 
 // árvores de cartões (como nos MMOs clássicos): tronco com casca real + galhos e folhas fotográficos
@@ -1200,13 +1212,7 @@ addOb(VIL.x, VIL.z, FR + 1.1); decor(fountain);
     .forEach(([x, z, c]) => oasisG.attach(house(x, z, Math.atan2(OAS.x - x, OAS.z - z), 6, 5, c, 'sand')));
   [[106, 32, '#7a3a2e'], [124, 31, '#3e4e5a'], [131, 34, '#5a4a3a']].forEach(([x, z, c]) => oasisG.attach(house(x, z, 0, 3.2, 2.4, c, 'tent')));
   fundir(oasisG); decor(oasisG, 30); }
-// ruínas do Guardião
-for (let i = 0; i < 9; i++) {
-  const a = i * TAU / 9, x = RUIN.x + Math.cos(a) * 12, z = RUIN.z + Math.sin(a) * 12, h = rr(2, 6);
-  mesh(new THREE.CylinderGeometry(0.7, 0.8, h, 10), PM('rocha_clara.jpg', [1, h / 2], 0xc8a888), x, height(x, z) + h / 2, z);
-  if (h > 4) mesh(new THREE.BoxGeometry(2, 0.5, 2), M(0x8a5a32), x, height(x, z) + h + 0.25, z);
-  addOb(x, z, 0.9);
-}
+// ruínas do Guardião: colunas, colosso sem rosto e obeliscos ficam em deserto.js
 // nuvens
 const clouds = [];
 for (let i = 0; i < 0; i++) {
@@ -2571,6 +2577,7 @@ function update(dt) {
   const des = inTower(P.z) ? 0 : smooth(40, 70, P.x);
   skyMat.uniforms.horizon.value.copy(SKY_GREEN).lerp(SKY_DESERT, des); skyMat.uniforms.top.value.copy(SKY_TOP_G).lerp(SKY_TOP_D, des); const dark = inTower(P.z) ? 1 : smooth(150, 166, P.x);
   skyMat.uniforms.horizon.value.lerp(DAY.horizon, DAY.mixH); skyMat.uniforms.top.value.lerp(DAY.top, DAY.mixT);
+  if (des > 0 && dark < 1) { const k = des * (1 - dark) * DAY.light; sun.intensity *= 1 + 0.12 * k; sun.color.lerp(SOL_DESERTO, 0.45 * k); hemi.color.lerp(CEU_DESERTO, 0.5 * k); }   /* sol forte e quente no deserto */
   if (dark > 0) { skyMat.uniforms.horizon.value.lerp(DARK_H, dark); skyMat.uniforms.top.value.lerp(DARK_T, dark); }
   if (inCidade(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(CID_H_, 0.95); skyMat.uniforms.top.value.lerp(CID_T, 0.95); }
   if (inMem(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(MEM_H_, 0.97); skyMat.uniforms.top.value.lerp(MEM_T, 0.97); }
@@ -2578,7 +2585,7 @@ function update(dt) {
   else if (inFlo(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(FLO_H, 0.9); skyMat.uniforms.top.value.lerp(FLO_T, 0.9); }
   else if (inVal(P.z) && !inPraia(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(ASH_H, 0.85); skyMat.uniforms.top.value.lerp(ASH_T, 0.85); }
   if (typeof Props !== 'undefined' && Props.setNight) Props.setNight(DAY.night);
-  mountains.material.color.copy(skyMat.uniforms.horizon.value).multiplyScalar(0.5).lerp(MOUNT_C, 0.25);
+  mountains.material.color.copy(skyMat.uniforms.horizon.value).multiplyScalar(0.5 + 0.44 * des * (1 - dark)).lerp(MOUNT_C, 0.25 * (1 - des)).lerp(SERRA_DESERTO, 0.16 * des * (1 - dark) * (1 - DAY.night)); mountains.scale.y = 1 - 0.6 * des * (1 - dark);   /* no deserto o fundo é serra avermelhada na poeira, não um paredão marrom */
   updateFireflies(dt, DAY.night * (1 - dark));
   scene.fog.color.copy(skyMat.uniforms.horizon.value);
   if (typeof SpriteKit !== 'undefined') SpriteKit.setLight((1 - 0.3 * dark) * (0.62 + 0.38 * DAY.light));
@@ -4486,7 +4493,7 @@ const naoVisto = () => document.hidden || performance.now() - ultimoDesenho > 50
 let mudo = 0;   // > 0: o que acontece agora é longe de você (luta do grupo a 2 km): sem som
 { const s0 = Audio8.sfx; Audio8.sfx = function () { if (running && (naoVisto() || mudo > 0)) return; return s0.apply(this, arguments); }; }
 function passoJogo(dt) {
-  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Ferraria !== 'undefined') Ferraria.update(dt); if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); if (typeof VFX !== 'undefined') VFX.update(dt); animateLyra(dt); updateCamera(dt); SpriteKit.tick(dt); updateQuestArrow(); watchFps(dt);
+  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Deserto !== 'undefined') Deserto.update(dt); if (typeof Ferraria !== 'undefined') Ferraria.update(dt); if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); if (typeof VFX !== 'undefined') VFX.update(dt); animateLyra(dt); updateCamera(dt); SpriteKit.tick(dt); updateQuestArrow(); watchFps(dt);
 }
 function passoFundo(dt) {
   update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); 
