@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 23/12
 
+- **🌑 O Templo da Primeira Raiz**: O túnel da Floresta Morta, perto do Guardião Branco, foi refeito como está no livro: a parede dos dois espinhos, o túnel de raízes petrificadas com cristais que guardam vozes, os mortos presos nas paredes e a estátua dos dois irmãos de rostos iguais. Antes de haver dois, houve um.
 - **🏜️ As Areias Rubras agora são deserto**: O deserto foi refeito: dunas de areia vermelha, um arco de pedra gigante na entrada, cactos, camelos, uma caravana acampada, a ossada de um bicho enorme e as ruínas do Guardião com um colosso sem rosto. De vez em quando passa um redemoinho.
 - **⚒️ A Ferraria do Doran abriu as portas**: O Ferreiro Doran agora tem oficina de verdade em Solmira: fornalha, fole, bigorna e armas na parede. Ele trabalha o dia todo, e o seu refino é filmado ali dentro. As outras lojas da praça também ganharam casa própria: padaria com forno, livraria, barco da peixaria, floricultura, alfaiate e quitanda.
 - **✨ Habilidades novas de ver**: Cada habilidade de cada herói ganhou o próprio efeito: espinhos que brotam do chão, espadas de luz caindo do céu, buracos negros, asas, correntes, gaiolas e muito mais. O Primeiro Silêncio, no topo da Torre, também está de cara nova. E o jogo ficou mais leve no celular.

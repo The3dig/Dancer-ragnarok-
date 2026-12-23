@@ -109,6 +109,9 @@ const Floresta = (() => {
     const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), wts = new Float32Array(pos.count * 4);
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), y = h(x, z); pos.setY(i, y); const m = mix(x, z, y); col.set(m.t, i * 3); wts.set(m.w, i * 4); }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aW', new THREE.BufferAttribute(wts, 4)); geo.computeVertexNormals();
+    /* 23/12: o morro não entra no túnel nem na sala (eram as "paredes esticadas"): ali o terreno tem um buraco e o templo traz o próprio chão */
+    const oco = i => { const x = pos.getX(i), z = pos.getZ(i); return (Math.abs(x - TUN.x) < (z > WALL.z - 2.2 ? 4.2 : 5.2) && z < WALL.z + 0.3 && z > HALL.z) || Math.hypot(x - HALL.x, z - HALL.z) < HR + 2.2; }, I0 = geo.index.array, I1 = [];
+    for (let i = 0; i < I0.length; i += 3) if (!(oco(I0[i]) || oco(I0[i + 1]) || oco(I0[i + 2]))) I1.push(I0[i], I0[i + 1], I0[i + 2]); geo.setIndex(I1);
     const t = new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })); t.receiveShadow = true; G.add(t);
   })();
 
@@ -175,7 +178,7 @@ const Floresta = (() => {
     for (let k = 0; k < 9; k++) {                                                // pedras de pé em roda
       const a = k / 9 * TAU, r = 12, x = CLAR.x + Math.sin(a) * r, z = CLAR.z + Math.cos(a) * r;
       if (Math.abs(Math.atan2(Math.sin(a - 1.57), Math.cos(a - 1.57))) < 0.4 || Math.abs(Math.atan2(Math.sin(a + 1.57), Math.cos(a + 1.57))) < 0.4) continue;   // deixa a trilha livre
-      const p = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), pedraE); p.scale.set(0.8, 2.2, 0.6); p.position.set(x, h(x, z) + 1.4, z); p.rotation.set(rand(-0.1, 0.1), a, rand(-0.1, 0.1)); ARQ.add(p); addOb(x, z, 0.9);
+      const p = TemploRaiz.peca('menir', k % 5, [3, 5, 3]); p.position.set(x, h(x, z) - 0.05, z); p.rotation.set(rand(-0.06, 0.06), a + Math.PI, rand(-0.06, 0.06)); G.add(p); addOb(x, z, 0.9);
     }
     // fogo-fátuo: chama fria azulada (Lira está morta; o fogo também)
     const fx = CLAR.x, fz = CLAR.z + 3;
@@ -194,67 +197,30 @@ const Floresta = (() => {
     const RUNA = ctex(256, 256, g => { g.translate(128, 128); g.strokeStyle = 'rgba(122,216,255,.9)'; g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 118, 0, TAU); g.stroke(); g.beginPath(); g.arc(0, 0, 92, 0, TAU); g.stroke();
       g.font = 'bold 22px serif'; g.fillStyle = 'rgba(122,216,255,.9)'; for (let k = 0; k < 16; k++) { g.save(); g.rotate(k / 16 * TAU); g.fillText('ᚱᛟᚾᛁᚨᛖᛞᛊᚦᛏᛒᛚᛗᛜᛟᛞ'[k], -7, -98); g.restore(); } });
     const rm = new THREE.Mesh(new THREE.CircleGeometry(12, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: RUNA, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); rm.position.set(GUARD.x, y + 0.08, GUARD.z); G.add(rm); runas.push(rm);
-    for (let k = 0; k < 8; k++) {
-      const a = k / 8 * TAU + 0.2, x = GUARD.x + Math.sin(a) * 14, z = GUARD.z + Math.cos(a) * 14, alt = [6, 2.5, 4.5, 1.8, 6, 3.2, 1.2, 5][k];
-      const col = new THREE.Mesh(new THREE.LatheGeometry([[0.9, 0], [0.9, 0.4], [0.62, 0.6], [0.55, alt - 0.3], [0.7, alt]].map(([r, yy]) => new THREE.Vector2(r, yy)), 12), brancoM); col.position.set(x, h(x, z) - 0.1, z); col.rotation.z = rand(-0.06, 0.06); ARQ.add(col); addOb(x, z, 0.9);
-      if (alt < 3) { const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 3, 12).rotateZ(Math.PI / 2), brancoM); c2.position.set(x + Math.cos(a) * 2, h(x, z) + 0.5, z - Math.sin(a) * 2); c2.rotation.y = a; ARQ.add(c2); }
-    }
+    /* 23/12: pilares novos (templo_raiz.js): inteiros com capitel, partidos e tocos, com runas acesas */
+    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + 0.2, x = GUARD.x + Math.sin(a) * 14, z = GUARD.z + Math.cos(a) * 14, v = [0, 1, 3, 2, 6, 4, 5, 9][k], p = TemploRaiz.peca('pilar', v, [5, 8, 5]); p.position.set(x, h(x, z) - 0.15, z); p.rotation.y = a + Math.PI; p.castShadow = !TOUCH; G.add(p); addOb(x, z, 1.2); if (v % 3) addOb(x + Math.sin(a + Math.PI / 2 + 0.2) * 2.2, z + Math.cos(a + Math.PI / 2 + 0.2) * 2.2, 0.7); }
   })();
 
   // ---------------------------------------------------------------- Templo da Primeira Raiz
-  const vozes = [];
+  const vozes = [], fogos = [];   /* fogos: [x, y, z, cor, largura, altura], chamas que ficam acesas no templo */
   (function templo() {
-    // a parede da encosta com os dois espinhos (um claro e um escuro) e a inscrição
-    const y0 = 0.3, WW = 26, WH = 14, PW = 2.7, PH = 6.2;                       // parede 26 x 14 m, passagem 5,4 x 6,2 m
-    const F = ctex(512, 276, g => {
-      g.fillStyle = '#5a5464'; g.fillRect(0, 0, 512, 276);
-      for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(${30 + Math.random() * 40},${28 + Math.random() * 30},${40 + Math.random() * 40},.25)`; g.fillRect(Math.random() * 512, Math.random() * 276, 3, 3); }
-      const esp = (x, cor, s) => { g.save(); g.translate(x, 160); g.scale(s, 1); g.fillStyle = cor; g.beginPath(); g.moveTo(-16, 100); g.quadraticCurveTo(-28, 0, 0, -105); g.quadraticCurveTo(24, 0, 16, 100); g.closePath(); g.fill(); g.restore(); };
-      g.shadowColor = '#ffd890'; g.shadowBlur = 18; esp(150, '#e8d8a8', 1); g.shadowColor = '#000'; esp(362, '#141018', -1);
-      g.shadowBlur = 0; g.fillStyle = '#e8dcc8'; g.font = 'italic 21px Georgia'; g.textAlign = 'center'; g.fillText('Somente os que carregam a ruptura podem entrar.', 256, 34);
-      // o vão da passagem fica transparente
-      const px = PW / WW * 512, py = PH / WH * 276; g.clearRect(256 - px, 276 - py, px * 2, py);
-    });
-    const blocoP = (w, hh, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, 2.4), pedraE); m.position.set(WALL.x + x, y0 + y, WALL.z - 2.4); ARQ.add(m); };
-    blocoP(WW / 2 - PW, WH, -(PW + (WW / 2 - PW) / 2), WH / 2); blocoP(WW / 2 - PW, WH, PW + (WW / 2 - PW) / 2, WH / 2); blocoP(PW * 2, WH - PH, 0, PH + (WH - PH) / 2);
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(WW, WH), new THREE.MeshLambertMaterial({ map: F, transparent: true, alphaTest: 0.5 })); face.position.set(WALL.x, y0 + WH / 2, WALL.z - 1.18); G.add(face);
-    for (let x = -WW / 2 + 0.8; x <= WW / 2 - 0.8; x += 1.6) if (Math.abs(x) > PW + 0.4) addOb(WALL.x + x, WALL.z - 1.6, 0.9);
-    // túnel: raízes petrificadas formando arcos, chão de raízes, cristais dourados, vermelhos e negros nas paredes
-    const L = TUN.z1 - TUN.z0;
-    const pedraT = PM('pedra.jpg', [8, 2], 0x6a6474); for (const o of [-1, 1]) { const w = new THREE.Mesh(new THREE.BoxGeometry(1.2, 6, L + 2), pedraT); w.position.set(TUN.x + o * (TUN.w + 0.6), y0 + 3, (TUN.z0 + TUN.z1) / 2); ARQ.add(w); }
-    const petra = new THREE.MeshLambertMaterial({ color: 0x6a5e50 });
-    for (let z = TUN.z1 - 1; z > TUN.z0; z -= 2.2) {
-      const pts = [new THREE.Vector3(-TUN.w, 0, 0), new THREE.Vector3(-TUN.w + 0.3, 3.5, 0.2), new THREE.Vector3(0, 5.2, -0.1), new THREE.Vector3(TUN.w - 0.3, 3.5, 0.2), new THREE.Vector3(TUN.w, 0, 0)];
-      const a = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 14, 0.22, 6), petra); a.position.set(TUN.x, y0, z); ARQ.add(a);
-    }
-    const CORES = [[0xffc860, 0x6a4a10], [0xff4a40, 0x5a1010], [0x2a1838, 0x1a0820]];
-    const cm = CORES.map(([c, e]) => new THREE.MeshLambertMaterial({ color: c, emissive: e, emissiveIntensity: 1.2, flatShading: true }));
+    /* 23/12: parede, túnel, gente presa nas paredes, sala e estátua refeitos (templo_raiz.js) */
+    const y0 = 0.3, sy = y0, PW = 2.7, poe = (nome, v, x, y, z, ry, lim, k = 1) => { const m = TemploRaiz.peca(nome, v, lim); m.position.set(x, y, z); m.rotation.y = ry; m.scale.setScalar(k); m.receiveShadow = true; m.castShadow = false; G.add(m); return m; }, letra = (txt, w, hh, px, x, y, z) => { const m = TemploRaiz.letreiro(txt, w, hh, px); m.position.set(x, y, z); G.add(m); return m; };
+    // a parede da encosta com os dois espinhos (um claro e um escuro) e, entre eles, a inscrição
+    poe('parede', 0, WALL.x, y0, WALL.z - 2.1, 0, [38, 20, 9]); letra('SOMENTE OS QUE CARREGAM\nA RUPTURA PODEM ENTRAR', 6.4, 1.2, 74, WALL.x, y0 + 8.9, WALL.z - 1.2);
+    for (let x = -12.2; x <= 12.2; x += 1.6) if (Math.abs(x) > PW + 0.4) addOb(WALL.x + x, WALL.z - 1.6, 0.9);
+    for (const o of [-1, 1]) { addOb(WALL.x + o * 4.4, WALL.z + 1.8, 0.55); fogos.push([WALL.x + o * 4.4, y0 + 1.72, WALL.z + 1.8, o < 0 ? 0xffb838 : 0x9a40ff, 1.1, 1.5]); }
+    // túnel de raízes petrificadas, com os cristais que guardam vozes e os mortos presos nas paredes
+    const L = TUN.z1 - TUN.z0; poe('tunel', L + 1.6, TUN.x, y0, TUN.z1 - 1.4, 0, [8, 6, L + 2]).geometry;
     const FRASES = ['— Não...', '— Não deixe que ele descubra.', '— A Fonte não pode ser aberta.', '— Ele voltou.', '— Antes de haver dois...'];
-    for (let k = 0; k < 26; k++) {
-      const o = k % 2 ? 1 : -1, z = TUN.z1 - 1 - k * (L - 2) / 26, yy = y0 + rand(0.8, 4.5), c = new THREE.Mesh(new THREE.OctahedronGeometry(rand(0.12, 0.26), 0), cm[k % 3]);
-      c.position.set(TUN.x + o * (TUN.w - 0.05), yy, z); c.scale.y = 1.6; ARQ.add(c);
-      if (k % 2 === 0) brilho(c.position.x - o * 0.2, yy, z, [0xffc860, 0xff4a40, 0x9a6aff][k % 3], 0.9, 0.5);
-      if (k % 5 === 0) vozes.push({ x: TUN.x, z, txt: FRASES[(k / 5) % FRASES.length], dita: false });
-    }
-    // a sala redonda: paredão de pedra, chão de lajes e a estátua dos dois irmãos com o mesmo rosto
-    const sala = new THREE.Mesh(new THREE.CylinderGeometry(HR + 0.8, HR + 1.4, 16, 32, 1, true), pedraE.clone()); sala.material.side = THREE.BackSide; sala.position.set(HALL.x, y0 + 7.5, HALL.z); G.add(sala);
-    const anel = new THREE.Mesh(new THREE.RingGeometry(HR - 0.5, HR + 1, 40).rotateX(-Math.PI / 2), pedraE); anel.position.set(HALL.x, y0 + 15.4, HALL.z); G.add(anel);
-    for (let k = 0; k < 10; k++) { const a = k / 10 * TAU, x = HALL.x + Math.sin(a) * (HR - 0.4), z = HALL.z + Math.cos(a) * (HR - 0.4);
-      if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.3) continue;      // a entrada do túnel (ao sul)
-      const r = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0, 0), new THREE.Vector3(-0.4, 5, 0.3), new THREE.Vector3(0.2, 10, -0.2), new THREE.Vector3(0, 15, 0.5)]), 12, 0.4, 6), petra); r.position.set(x, y0, z); ARQ.add(r);
-      const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.35, 0), cm[k % 3]); c.position.set(x - Math.sin(a) * 0.4, y0 + 3 + (k % 3), z - Math.cos(a) * 0.4); c.scale.y = 1.7; ARQ.add(c); brilho(c.position.x, c.position.y, c.position.z, [0xffc860, 0xff4a40, 0x9a6aff][k % 3], 1.4, 0.55);
-    }
-    const sy = y0; const base = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 3, 1.2, 16), pedraM); base.position.set(HALL.x, sy + 0.6, HALL.z); ARQ.add(base); addOb(HALL.x, HALL.z, 2.6);
-    const irmao = lado => {                                                       // os dois de costas um para o outro, iguais
-      const g = new THREE.Group(); g.position.set(HALL.x + lado * 0.5, sy + 1.2, HALL.z); g.rotation.y = lado > 0 ? Math.PI / 2 : -Math.PI / 2; ARQ.add(g);
-      const corpo = new THREE.Mesh(new THREE.LatheGeometry([[0.9, 0], [0.7, 1.2], [0.5, 2.4], [0.62, 3], [0.3, 3.3], [0, 3.35]].map(([r, y]) => new THREE.Vector2(r, y)), 14), brancoM); g.add(corpo);
-      const cab = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 10), brancoM); cab.position.y = 3.6; g.add(cab);
-      const br = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.11, 1.6, 8), brancoM); br.position.set(0.55, 2.4, 0.35); br.rotation.x = -0.9; g.add(br);
-      const esp = new THREE.Mesh(new THREE.ConeGeometry(0.12, 1.6, 6), lado > 0 ? new THREE.MeshLambertMaterial({ color: 0xe8d8a8, emissive: 0x3a2a08 }) : new THREE.MeshLambertMaterial({ color: 0x1a1220, emissive: 0x200828 })); esp.position.set(0.55, 3.2, 1.1); esp.rotation.x = -0.9 + Math.PI / 2; g.add(esp);
-    };
-    irmao(1); irmao(-1);
-    const ins = ctex(512, 96, g => { g.fillStyle = 'rgba(24,20,32,.0)'; g.fillRect(0, 0, 512, 96); g.fillStyle = '#e8dcc8'; g.font = 'bold 34px Georgia'; g.textAlign = 'center'; g.shadowColor = '#ffd890'; g.shadowBlur = 10; g.fillText('ANTES DE HAVER DOIS,', 256, 40); g.fillText('HOUVE UM.', 256, 82); });
-    const ip = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 0.86), new THREE.MeshBasicMaterial({ map: ins, transparent: true, toneMapped: false })); ip.position.set(HALL.x, sy + 0.62, HALL.z + 3.02); G.add(ip);
+    for (let k = 0; k < 6; k++) vozes.push({ x: TUN.x, z: TUN.z1 - 1 - k * 5 * (L - 2) / 26, txt: FRASES[k % FRASES.length], dita: false });
+    [[1, 1], [-1, 0], [1, 2], [-1, 3], [1, 0], [-1, 1], [1, 3], [-1, 2]].forEach(([o, v], k) => { const z = TUN.z1 - 3.4 - k * 2.75; poe('preso', v, TUN.x + o * 2.95, y0 + (v === 2 ? 0.55 : 0.35) + (k % 3) * 0.12, z, -o * Math.PI / 2, [2, 3, 2], 1.02); brilho(TUN.x + o * 2.1, y0 + 1.6, z, [0xffc860, 0xff5a40, 0x9a6aff, 0xffc860][v], 1.7, 0.34); });
+    for (let k = 0; k < 12; k++) { const o = k % 2 ? 1 : -1, z = TUN.z1 - 2 - k * (L - 3) / 12; brilho(TUN.x + o * 2.5, y0 + 2.6 + (k % 4) * 0.5, z, [0xffc860, 0xff4a40, 0x9a6aff][k % 3], 1.0, 0.5); }
+    // a sala redonda: colunas de raiz que se juntam no alto, chão em espiral de luz e sombra e, no meio, os dois irmãos de rostos iguais
+    poe('sala', 0, HALL.x, y0, HALL.z, 0, [32, 16, 32]); poe('chao', 0, HALL.x, y0 + 0.0, HALL.z, 0, [32, 1, 32]); poe('irmaos', 0, HALL.x, y0, HALL.z, 0, [7, 10, 7], 1.12); addOb(HALL.x, HALL.z, 3.6);
+    letra('ANTES DE HAVER DOIS, HOUVE UM.', 5.6, 0.62, 62, HALL.x, sy + 1.12, HALL.z + 3.32);
+    [[0.55, 0], [1.33, 1], [2.12, 3], [2.9, 0], [3.68, 1], [4.47, 2], [5.25, 3]].forEach(([a, v]) => { const x = HALL.x + Math.sin(a) * 14.4, z = HALL.z + Math.cos(a) * 14.4; poe('preso', v, x, y0 + 0.3, z, a + Math.PI, [3, 4, 3], 1.45); brilho(HALL.x + Math.sin(a) * 12.9, y0 + 2.6, HALL.z + Math.cos(a) * 12.9, [0xffc860, 0xff5a40, 0x9a6aff, 0xffc860][v], 2.6, 0.32); });
+    brilho(HALL.x, sy + 13.6, HALL.z, 0xffe8c0, 9, 0.5); fogos.push([HALL.x - 5.4, y0 + 0.1, HALL.z + 4.4, 0xffb838, 1.0, 1.3], [HALL.x + 5.4, y0 + 0.1, HALL.z + 4.4, 0x9a40ff, 1.0, 1.3]);
     const luz = new LuzP(0xffd8a0, 1.4, 34); luz.position.set(HALL.x, sy + 9, HALL.z); G.add(luz);
     const lt = new LuzP(0xff8a50, 0.9, 20); lt.position.set(TUN.x, sy + 4, (TUN.z0 + TUN.z1) / 2); G.add(lt);
   })();
@@ -323,6 +289,9 @@ const Floresta = (() => {
       if (v && dF < 3.4) { if (!portalTravado()) { cool = 1.5; armada = false; go('valdora'); return; } }
     }
     if (!v) return;
+    /* chamas do templo: acesas na primeira visita, só aparecem de perto */
+    if (fogos.length && typeof Golpes !== 'undefined') { for (const [x, y, z, cor, w, hh] of fogos.splice(0)) Golpes.luz('fogo', { x, y, z, w, h: hh, cor, life: 1e9, p: [cor === 0x9a40ff ? 1 : 0, 1, 1], frente: 0.1, upd: (k, d2, f) => { f.m.visible = inFlo(P.x, P.z) && Math.hypot(P.x - x, P.z - z) < 48; f.u.uK.value = 0.4; } });
+      Golpes.luz('coluna', { x: HALL.x, y: 1.8, z: HALL.z, w: 9, h: 14, cor: 0xffdc9a, life: 1e9, forca: 0.42, cobre: 0.2, upd: (k, d2, f) => { f.m.visible = inFlo(P.x, P.z) && Math.hypot(P.x - HALL.x, P.z - HALL.z) < 40; f.u.uK.value = 0.24; } }); }
     for (const f of fogo) f.material.opacity = 0.7 + Math.sin(time * 5 + f.position.x) * 0.15;
     for (const r of runas) r.material.opacity = 0.4 + Math.sin(time * 1.5) * 0.15;
     // as vozes dos cristais do túnel
