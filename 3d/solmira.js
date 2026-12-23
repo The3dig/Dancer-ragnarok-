@@ -155,7 +155,7 @@ const Solmira = (() => {
     const L = Math.hypot(xb - xa, zb - za), n = Math.max(1, Math.round(L / TR)), ry = Math.atan2(-(zb - za), xb - xa);
     for (let i = 0; i < n; i += 4) {   /* de quatro em quatro numa malha só (30 m): um desenho por quadro */
       const g = new THREE.Group(), pd = []; for (let j = i; j < Math.min(n, i + 4); j++) { const t = (j + 0.5) / n, m = pedacoMuro(xa + (xb - xa) * t, za + (zb - za) * t, ry, g); m.updateMatrix(); pd.push([m, m.matrix]); }
-      const c = pd[Math.floor(pd.length / 2)][0].position.clone(), desl = new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z), mu = new THREE.Mesh(Pintura3D.soldar(pd.map(([m, mt]) => [m, desl.clone().multiply(mt)])), Pintura3D.LITM); mu.position.copy(c); mu.castShadow = mu.receiveShadow = true; scene.add(mu); }
+      const c = pd[Math.floor(pd.length / 2)][0].position.clone(), desl = new THREE.Matrix4().makeTranslation(-c.x, -c.y, -c.z), mu = new THREE.Mesh(Pintura3D.soldar(pd.map(([m, mt]) => [m, desl.clone().multiply(mt)])), Pintura3D.LITM); mu.position.copy(c); mu.castShadow = mu.receiveShadow = true; scene.add(mu); Pintura3D.CENARIO.push(mu); }
     for (let d = 0; d <= L; d += 1.5) addOb(xa + (xb - xa) * d / L, za + (zb - za) * d / L, 1.0);
   }
   function torreGrande(x, z, r = 2.8, h = 9) { pecaEm('torre' + r, o => K3.torreRedonda(o, r, h, { telha: r > 3 ? K3.mat.ARDOSIA : K3.mat.TERRACOTA, band: K3.mat.ESTAND[r > 3 ? 1 : 0] }), x, gy(x, z) - 0.4, z, 0, scene); addOb(x, z, r + 0.4); }

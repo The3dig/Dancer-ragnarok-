@@ -187,7 +187,14 @@ let drawN = 0;
 const draw = () => { if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsUpdate = true;   /* 22/12: sombra a cada 3 quadros no celular (era 2) */ return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
 /* 05/12 (Solmira travando no celular): o que está inteiro além do fim da névoa não aparece, mas era desenhado (uns 300 objetos).
    A cada meio segundo esses objetos são escondidos; céu, horizonte e brilhos sem névoa (fog: false) ficam como estão. */
-const _ncS = new THREE.Sphere();
+const _ncS = new THREE.Sphere(), _vpA = new THREE.Vector3(), _vpB = new THREE.Vector3(); let vpT = 0;
+/* 23/12: casa, muro ou barraca entre a câmera e o herói: troca para o material que se desmancha em volta dele. Seis vezes por
+   segundo, só contas; poucas peças trocam. Folhagem já nasce com isso (upNormals) */
+function verPorTras(dt) {
+  camera.updateMatrixWorld(); const H = Pintura3D.HEROI.value; _vpA.set(P.x, P.y + 1.1, P.z); _vpB.copy(_vpA).applyMatrix4(camera.matrixWorldInverse); H.set(_vpB.x, _vpB.y, _vpB.z, running && !P.dead ? 1 : 0);
+  if ((vpT -= dt) > 0) return; vpT = 0.16; const c = camera.position, dx = _vpA.x - c.x, dy = _vpA.y - c.y, dz = _vpA.z - c.z, L = dx * dx + dy * dy + dz * dz || 1, { LITM, LITC, CENARIO } = Pintura3D;
+  for (const o of CENARIO) { const g = o.geometry; if (!g.boundingSphere) continue; _ncS.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); const q = _ncS.center, t = Math.max(0, Math.min(1, ((q.x - c.x) * dx + (q.y - c.y) * dy + (q.z - c.z) * dz) / L)), d = Math.hypot(q.x - c.x - dx * t, q.y - c.y - dy * t, q.z - c.z - dz * t), m = d < _ncS.radius + 1.5 ? LITC : LITM; if (o.material !== m) o.material = m; }
+}
 function nevoaCull() {
   if (!scene.fog || !running) return;
   const lim = scene.fog.far + 6, cp = camera.position, px1 = 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight; Pintura3D.vagas.n = 4;
@@ -197,7 +204,7 @@ function nevoaCull() {
     /* 22/12: no celular só projeta sombra o que está perto (a sombra desenhava 400 peças a mais por quadro) */
     if (TOUCH && o.isMesh) { if (ud._cs === undefined) ud._cs = o.castShadow; if (ud._cs) { if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); _ncS.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); o.castShadow = _ncS.center.distanceTo(P) - _ncS.radius < 42; } }
     /* monstro, casa e móvel do ateliê: de longe, sem as peças miúdas (pintura3d.js) */
-    if (o.material === Pintura3D.LITM || o.material === Pintura3D.LITF) { _ncS.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); Pintura3D.detalhe(o, _ncS.center.distanceTo(cp) - _ncS.radius * 0.6, px1, o.matrixWorld.getMaxScaleOnAxis()); }
+    if (o.material === Pintura3D.LITM || o.material === Pintura3D.LITF || o.material === Pintura3D.LITC) { _ncS.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld); Pintura3D.detalhe(o, _ncS.center.distanceTo(cp) - _ncS.radius * 0.6, px1, o.matrixWorld.getMaxScaleOnAxis()); }
     if (ud._nc === undefined) { const ms = Array.isArray(o.material) ? o.material : [o.material]; ud._nc = ms.every(m => m && m.fog !== false); }
     if (!ud._nc) return;
     if (!o.visible && !ud._nh) return;
@@ -907,7 +914,17 @@ function instanced(geo, mat, list, setup) {
   im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;   // as cópias se espalham pelo mapa: a esfera da malha não serve para cortar
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
   list.forEach((o, i) => { setup(o, p, q, s, c); m4.compose(p, q, s); im.setMatrixAt(i, m4); im.setColorAt(i, c); });
-  scene.add(im); return im;
+  scene.add(im); if (list !== trees) cortavel(im, list); return im;
+}
+/* 23/12: cópias espalhadas pelo mapa (pedra, capim, trigo, flor): eram desenhadas as do mapa INTEIRO a cada quadro. Agora só as
+   que estão dentro da névoa; refaz a lista a cada 5 m andados, junto com as árvores (refreshTrees) */
+const CORTA = [];
+function cortavel(im, list) { const xz = new Float32Array(list.length * 2); list.forEach((o, i) => { xz[i * 2] = o.x; xz[i * 2 + 1] = o.z; }); CORTA.push({ im, xz, n: list.length, mt: im.instanceMatrix.array.slice(), cor: im.instanceColor ? im.instanceColor.array.slice() : null }); }
+function cortaLonge() {
+  const R = scene.fog.far + 9, R2 = R * R;
+  for (const c of CORTA) { const M = c.im.instanceMatrix.array, C = c.cor && c.im.instanceColor.array; let k = 0;
+    for (let i = 0; i < c.n; i++) { const dx = c.xz[i * 2] - P.x, dz = c.xz[i * 2 + 1] - P.z; if (dx * dx + dz * dz > R2) continue; M.set(c.mt.subarray(i * 16, i * 16 + 16), k * 16); if (C) C.set(c.cor.subarray(i * 3, i * 3 + 3), k * 3); k++; }
+    if (!k && !c.im.count) continue; c.im.count = k; c.im.instanceMatrix.needsUpdate = true; if (C) c.im.instanceColor.needsUpdate = true; }
 }
 const trees = [], rocks = [], cacti = [], palms = [];
 // anel de árvores da vila
@@ -980,7 +997,7 @@ const leafQuads = [];
 for (let k = 0; k < 14; k++) { const yaw = k * 2.39, r = 0.6 + (k % 3) * 0.5, y = 3.6 + Math.sin(k * 1.7) * 1.0; leafQuads.push([Math.cos(yaw) * r, y, Math.sin(yaw) * r, yaw, (k % 2 ? 0.3 : -0.25), 2.8, 2.8, -1.4, k % 3 !== 0]); }
 const LEAF_G = cardGeo(leafQuads);
 // folhagem dos dois lados recebe a mesma luz (normal sempre para cima, sem inverter no verso)
-const upNormals = m => { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 geometryNormal = normal;'); }; return m; };
+const upNormals = m => { m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 geometryNormal = normal;'); Pintura3D.verHeroi(sh); }; return m; };
 const cardMat = (n) => upNormals(new THREE.MeshLambertMaterial({ map: photo(n), alphaTest: 0.45, side: THREE.DoubleSide, emissive: 0x0c120a }));
 const pineMat = cardMat('pinheiro.png'), leafMat = cardMat('folhas.png');
 instanced(new THREE.CylinderGeometry(0.16, 0.32, 1, 7), PM('casca.jpg', [1, 3]), trees, (o, p, q, s, c) => { const pine = isPine(o), h = pine ? 8.0 : 3.6; p.set(o.x, height(o.x, o.z) + h * o.s / 2, o.z); s.set(o.s, h * o.s, o.s); c.setHSL(0.08, 0.1, pine ? 0.55 : 0.7); });
@@ -997,12 +1014,12 @@ const TREE_R = TOUCH ? 75 : 120;
 let treeRef = { x: 1e9, z: 1e9 };
 function refreshTrees(force) {
   if (!force && Math.hypot(P.x - treeRef.x, P.z - treeRef.z) < 5) return;
-  treeRef = { x: P.x, z: P.z };
+  treeRef = { x: P.x, z: P.z }; cortaLonge(); const nev = scene.fog.far + 9;
   treeIM.forEach((im, n) => {
     const cut = im.material === pineMat; let k = 0;
     for (const i of treeUse[n]) {
       if (treeHidden.has(i)) continue;
-      if (cut) { const t = trees[i]; if (Math.hypot(t.x - P.x, t.z - P.z) > TREE_R) continue; }
+      if (cut) { const t = trees[i]; if (Math.hypot(t.x - P.x, t.z - P.z) > TREE_R) continue; } else { const t = trees[i], dx = t.x - P.x, dz = t.z - P.z; if (dx * dx + dz * dz > nev * nev) continue; }
       im.setMatrixAt(k, treeOrig[n][i]); im.setColorAt(k, treeCol[n][i]); k++;
     }
     im.count = k; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
@@ -1064,7 +1081,7 @@ const windU = { value: 0 };
   const wm = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.35, side: THREE.DoubleSide });
   wm.onBeforeCompile = sh => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 geometryNormal = normal;');
-    sh.uniforms.uTime = windU;
+    sh.uniforms.uTime = windU; Pintura3D.verHeroi(sh);
     sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>',
       'vec3 transformed = position; float wx = instanceMatrix[3].x, wz = instanceMatrix[3].z; float gust = sin(uTime * 1.3 - wx * 0.22 - wz * 0.12) * 0.5 + 0.5; float h = max(position.y, 0.0); float sw = (0.12 + 0.35 * gust) * h * h + sin(uTime * 3.1 + wx * 1.7 + wz * 1.3) * 0.04 * h; transformed.x += sw; transformed.z += sw * 0.4; transformed.y -= sw * sw * 0.3;');
   };
@@ -1080,11 +1097,11 @@ const windU = { value: 0 };
   const gm = new THREE.MeshLambertMaterial({ map: photo('capim.png'), alphaTest: 0.4, side: THREE.DoubleSide });
   gm.onBeforeCompile = sh => {
     sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 geometryNormal = normal;');
-    sh.uniforms.uTime = windU;
+    sh.uniforms.uTime = windU; Pintura3D.verHeroi(sh);
     sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>',
       'vec3 transformed = position; float ph = instanceMatrix[3].x * 0.35 + instanceMatrix[3].z * 0.27; transformed.x += sin(uTime * 2.2 + ph) * position.y * 0.25; transformed.z += cos(uTime * 1.7 + ph) * position.y * 0.15;');
   };
-  const N = TOUCH ? 2200 : 9000, list = [];
+  const N = TOUCH ? 3800 : 9000, list = [];   /* 23/12: era 2200 no celular; como só o de perto é desenhado, cabe mais capim */
   for (let i = 0; i < N * 3 && list.length < N; i++) { const x = rr(-WX + 6, 44), z = rr(-WZ + 6, WZ - 6); if (grassOk(x, z)) list.push({ x, z, s: rr(0.45, 0.85), r: rr(0, TAU) }); }
   const grass = instanced(gg, gm, list, (o, p, q, s, c) => { p.set(o.x, height(o.x, o.z), o.z); s.set(o.s, o.s * rr(0.8, 1.3), o.s); q.setFromEuler(new THREE.Euler(0, o.r, 0)); c.setHSL(0.2 + rr(0, 0.05), 0.2, 0.85 + rr(-0.08, 0.08)); });
   grass.castShadow = false; window.grassIM = grass;
@@ -2924,6 +2941,7 @@ function updateCamera(dt) {
   cy = Math.max(cy, (inTower(cz) ? groundY(camS.x, camS.z) : height(cx, cz)) + 0.6);
   camera.position.set(cx, cy, cz);
   camera.lookAt(camS.x, camS.y, camS.z);
+  verPorTras(dt);
   if (TREMOR > 0) { TREMOR = Math.max(0, TREMOR - dt); const k = Math.min(1, TREMOR) * 0.5; camera.position.x += rand(-k, k); camera.position.y += rand(-k, k); camera.position.z += rand(-k, k); }   // tremor dos golpes grandes do Kravenox
   hideTreesBetween(cx, cz, camS.x, camS.z, cy, camS.y);
   sun.position.set(P.x + SUN_OFF.x, P.y + SUN_OFF.y, P.z + SUN_OFF.z); sun.target.position.set(P.x, P.y, P.z);
@@ -4510,4 +4528,6 @@ function loop(now) {
     sky.position.copy(camera.position); draw();
   }
 }
+/* o material que se desmancha é preparado já na abertura (uma peça invisível de tão pequena), para não travar na primeira parede */
+{ const m = new THREE.Mesh(Casas3D.peca('banco', o => Casas3D.banco(o)).geometry, Pintura3D.LITC); m.scale.setScalar(0.001); m.frustumCulled = false; scene.add(m); setTimeout(() => scene.remove(m), 90000); }
 requestAnimationFrame(loop);

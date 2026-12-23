@@ -348,7 +348,7 @@ const Casas3D = (() => {
 
   // ---------------- guarda as formas prontas: casa igual não é feita de novo
   const pronta = new Map();
-  function copia(chave, faz) { let m = pronta.get(chave); if (!m) pronta.set(chave, m = faz()); const c = new THREE.Mesh(m.geometry, LITM); c.castShadow = c.receiveShadow = true; c.userData.fumaca = m.userData.fumaca; return c; }
+  function copia(chave, faz) { let m = pronta.get(chave); if (!m) pronta.set(chave, m = faz()); const c = new THREE.Mesh(m.geometry, LITM); c.castShadow = c.receiveShadow = true; c.userData.fumaca = m.userData.fumaca; Pintura3D.CENARIO.push(c); return c; }
   const vila = (w, d, fam, op) => copia(['v', w, d, fam, op && op.sitio ? 's' : ''].join(), () => montaVila(w, d, fam, op));
 
   return { vila, deserto, barraca, placaNome, peca, palmeira, tenda, fogueira, poco, torreRedonda, trecho, passadico, estandarte, torreSino, canteiro, banco, forja, bigorna, quadro, telhaCone, prisma, seteira, telhado, enxaimel, arco, MERC, FAM, toldo, livro, espada, tiras, folhagem, janela, porta, lanterna, barril, caixote, chamine, floreira, viga, copia, mat: { PEDRA, BASE, CANTO, DEGRAU, FERRO, LATAO, VITRAL, ESCURO, CHAMA, TABUA, TABUAD, PAU, PAUC, LENHA, VIME, BARRO, VERDE, FLOR, MURO, ARDOSIA, TERRACOTA, ESTAND } };
