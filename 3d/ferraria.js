@@ -95,7 +95,7 @@ const Ferraria = (() => {
     for (let i = 0; i < (TOUCH ? 7 : 12) * forca; i++) { const a = Math.random() * 6.28, q = 1.2 + Math.random() * 3.4; VFX.particle(p, i % 3 ? 0xffb040 : 0xfff0b0, { map: VFX.T.spark, size: .13 + Math.random() * .1, v: V(Math.cos(a) * q, 1.4 + Math.random() * 3, Math.sin(a) * q), g: 9, drag: .6, life: .35 + Math.random() * .4 }); }
     Golpes.luz('estalo', { x: p.x, y: p.y, z: p.z, h: 1.1 * (.8 + forca * .35), cor: 0xffa030, life: .22, frente: .3 });
   }
-  const som = vol => { if (perto && !naoVisto() && Math.hypot(P.x - n.x, P.z - n.z) < 13 && !P.semForja) Audio8.sfx('anvil'); };
+  const som = vol => { if (perto && !naoVisto() && Math.hypot(P.x - n.x, P.z - n.z) < 26 && !P.semForja) Som.toca('bigorna', { x: n.x, z: n.z, vol: 0.75, alcance: 26, perto: 6 }); };
 
   function vai(dt, [x, z, a]) {   /* anda até o posto; devolve true quando chegou e virou */
     const dx = x - pos.x, dz = z - pos.z, d = Math.hypot(dx, dz); let quer = a; if (d > .06) { const v = Math.min(d, 1.5 * dt); pos.x += dx / d * v; pos.z += dz / d * v; quer = Math.atan2(dx, dz); andar = Math.min(1, andar + dt * 6); } else andar = Math.max(0, andar - dt * 6);

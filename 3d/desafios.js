@@ -286,7 +286,7 @@ const Desafios = (() => {
     if (d.da.cr) P.zeny += d.da.cr; for (const [id, n] of Object.entries(d.da.it || {})) P.inv[id] = (P.inv[id] || 0) + n;
     for (const [c, k] of d.da.v || []) if (typeof Cos !== 'undefined') Cos.ganhar(c, k);
     s.feito[d.id] = Date.now(); if (P.dsfFoco && P.dsfFoco.id === d.id) P.dsfFoco = null;
-    banner('🏆 DESAFIO CONCLUÍDO 🏆'); Audio8.sfx('level');
+    banner('🏆 DESAFIO CONCLUÍDO 🏆'); Audio8.sfx('trombeta');
     if (d.segredo && d.da.it && d.da.it.valtrion && typeof Montaria !== 'undefined') setTimeout(() => {   // a revelação do segredo do Balhulk
       banner('🐦 VALTRION, A AVE DE GUERRA'); Montaria.subir();
       dialog('🐦 O segredo do Balhulk', 'Do céu desce uma ave de guerra coberta de ouro, com plumas de luz na cauda e cristais na crista. O Balhulk sorri: <i>“Ela escolheu você. Agora ninguém chega antes de você em lugar nenhum.”</i><br><br><b>Valtrion, a Ave de Guerra</b> é sua: montado você corre <b>25% mais rápido</b>. Para lutar você desce sozinho. Ela fica na 🎒 mochila: toque em <b>Usar</b> ou ponha no atalho para montar e descer.', [{ label: 'Montar e partir!' }]);

@@ -1909,7 +1909,7 @@ function dmgMob(m, base, crit, magic, color) {
   if (m.d.facLado && typeof Faccoes !== 'undefined' && Faccoes.lado() === m.d.facLado) { floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, 'É o seu protetor!', 'miss'); return 0; }   /* ⚔️ ninguém bate no protetor do próprio lado */
   if (m.type === 'kravenox') dmg = Math.max(1, Math.round(dmg * Kvx.escudo()));
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') dmg = Math.max(1, Math.round(dmg * Verme.escudo()));   // o Verme tem o mesmo escudo   // Escudo do Cisma: com pouca gente na arena ele quase não sente
-  m.hp -= dmg; m.flash = 0.12; m.state = 'chase'; m.lastHit = time;
+  m.hp -= dmg; m.flash = 0.12; m.state = 'chase'; m.lastHit = time; Som.golpe(m, crit, magic);
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') Verme.addDmg(dmg);
   if (m.type === 'kravenox') { Kvx.addDmg(dmg); if (typeof Desafios !== 'undefined') Desafios.danoKvx(dmg); }
   if (m.d.facLado && typeof ArenaFac !== 'undefined') ArenaFac.addDmg(m, dmg);
@@ -1930,7 +1930,7 @@ function poison(m, dps, t) { if (!m.dead) m.dot = { dps, t, acc: 0 }; }
 function killMob(m, o = {}) {
   m.dead = true; mobs = mobs.filter(o => o !== m);
   burst(new THREE.Vector3(m.x, groundY(m.x, m.z) + 0.6, m.z), m.d.boss ? 0xffcf40 : 0xffe0f0, m.d.boss ? 70 : 18, m.d.boss ? 9 : 4, 0.9);
-  Audio8.sfx(m.d.boss ? 'boom' : 'die');
+  Som.bicho(m, 'morre'); if (m.d.boss) Audio8.sfx('boom');
   m.lab.remove();
   if (m.model.inst) { m.model.inst.play(m.model.def.die, { once: true, restart: true }); corpses.push({ g: m.model.g, inst: m.model.inst, t: 1.6 }); }
   else if (m.model.spr) corpses.push({ g: m.model.g, spr: m.model.spr, face: m.face, t: 1.1 });
@@ -2022,7 +2022,7 @@ function gainXp(n) {
     P.xp -= xpNeed(P.lv); P.lv++;
     P.statPts += ptsNivel(P.lv);
     P.hp = stats.maxHp(); P.sp = stats.maxSp();
-    Audio8.sfx('level');
+    Audio8.sfx('subiu');
     for (let i = 0; i < 4; i++) setTimeout(() => ring(P.x, P.z, 2 + i, 0xffcf40, 0.7), i * 120);
     burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0xffcf40, 40, 6, 1.1);
     floater(P.x, P.y + 2.6, P.z, 'LEVEL UP!', 'lvl');
@@ -2034,7 +2034,7 @@ function gainXp(n) {
 }
 function hurtPlayer(m, mult = 1) {
   if (P.dead || P.dashT > 0 || (P.protT && time < P.protT)) return;          // dash ou proteção de chegada (Torre)
-  if (Math.random() < (m.type === 'kravenox' || m.servoKvx || m.type === 'vermeColosso' || m.servoVerme ? Math.min(0.15, stats.flee()) : m.d.perfura ? Math.min(0.3, stats.flee()) : stats.flee())) {   /* contra o Kravenox a esquiva quase não salva: fuja dos círculos */ floater(P.x, P.y + 2, P.z, 'Miss', 'miss'); Audio8.sfx('miss'); return; }
+  if (Math.random() < (m.type === 'kravenox' || m.servoKvx || m.type === 'vermeColosso' || m.servoVerme ? Math.min(0.15, stats.flee()) : m.d.perfura ? Math.min(0.3, stats.flee()) : stats.flee())) {   /* contra o Kravenox a esquiva quase não salva: fuja dos círculos */ floater(P.x, P.y + 2, P.z, 'Miss', 'miss'); Som.toca('corte', { vol: 0.4, tom: 1.25 }); return; }
   // antes era só "ataque − defesa": com equipamento refinado a defesa passava do ataque dos bichos e cada golpe tirava 1
   // (o Ludi não morria nunca). Agora a defesa corta muito, mas o golpe sempre leva pelo menos 40% do ataque.
   const bruto = m.d.atk * mult * rand(0.85, 1.15), dmg = Math.max(1, Math.round(Math.max(bruto - stats.def(), bruto * (m.d.perfura || 0.4))));   // Abismo e Kravenox atravessam mais a defesa
@@ -2228,13 +2228,13 @@ function attack() {
   if (m) P.face = Math.atan2(m.x - P.x, m.z - P.z);
   if (c.ranged) {
     if (!m) return;
-    Audio8.sfx(c.magic ? 'pick' : 'whip');
+    Som.toca(c.magic ? 'tiro_magico' : 'arco', { vol: 0.85 });
     const base = c.magic ? stats.matk() * 0.9 : stats.atk();
     const hit = t => dmgMob(t, base * k, Math.random() < stats.crit(), c.magic, c.proj);
     if (typeof VFX !== 'undefined') VFX.basic(c, handPos(), m, hit); else shoot(handPos(), m, c.proj, false, hit);
   } else {
     slash(k > 1.3 ? 0xffcf40 : c.colors.accent);
-    Audio8.sfx('whip');
+    Som.toca(c.aspd > 0.82 || k > 1.3 ? 'corte_forte' : 'corte', { vol: 0.75 });
     if (m && Math.hypot(m.x - P.x, m.z - P.z) < c.range + (m.d.rad ?? (m.d.boss ? 1.6 : 0))) {
       dmgMob(m, stats.atk() * k, Math.random() < stats.crit());
       if (c.hitFx === 'garra') clawFx(m);
@@ -2305,7 +2305,7 @@ function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; s
   if (s.fury && typeof SpriteKit !== 'undefined' && SpriteKit.ready && !(typeof Cenas !== 'undefined' && Cenas.tem(s))) SpriteKit.fx('fx_explosao', { x: P.x, y: P.y + 1, z: P.z, h: 3, life: 0.5, grow: 2 });
   switch (s.type) {
     case 'strike':
-      VFX.strike(s, tgt); Audio8.sfx('whip'); hitOne(tgt, base);
+      VFX.strike(s, tgt); Som.toca('corte', { vol: 0.5 }); hitOne(tgt, base);
       if (s.heal) healP(stats.maxHp() * s.heal);
       if (s.plunder) tgt.plundered = time;
       if (s.steal) { const z = irand(5, 12) + tgt.d.lv * 2; P.zeny += z; Audio8.sfx('coin'); floater(P.x, P.y + 2, P.z, `+${z} cr`, 'zeny'); }
@@ -2319,7 +2319,7 @@ function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; s
       break;
     case 'blast': {
       const x = tgt.x, z = tgt.z, gy = groundY(x, z);
-      Audio8.sfx('boom'); VFX.blast(s, tgt);
+      VFX.blast(s, tgt); if (typeof Cenas === 'undefined' || !Cenas.tem(s)) Audio8.sfx('boom');
       nearAt(x, z, s.r).forEach(m => hitOne(m, base));
       break;
     }
@@ -2454,7 +2454,7 @@ function usePotion(id) {
   if (!P.inv[id]) { log(`Sem ${ITEMS[id].name}.`, 'bad'); return; }
   const I = ITEMS[id];
   if (I.lvMin && P.lv < I.lvMin) { log(`${I.ic} <b>${I.name}</b> só pode ser usada a partir do <b>nível ${I.lvMin}</b>.`, 'bad'); Audio8.sfx('miss'); return; }
-  P.inv[id]--; Audio8.sfx('heal');
+  P.inv[id]--; Audio8.sfx('pocao');
   if (I.rec === 'hp') { const v = Math.round(stats.maxHp() * I.pct); P.hp = Math.min(stats.maxHp(), P.hp + v); floater(P.x, P.y + 2.4, P.z, '+' + v, 'heal'); }
   else if (I.rec === 'sp') { const v = Math.round(stats.maxSp() * I.pct); P.sp = Math.min(stats.maxSp(), P.sp + v); floater(P.x, P.y + 2.4, P.z, '+' + v + ' SP', 'sp'); }
   else if (id === 'red') { P.hp = Math.min(stats.maxHp(), P.hp + 60); floater(P.x, P.y + 2.4, P.z, '+60', 'heal'); }
@@ -2505,7 +2505,7 @@ function tickPerigo(dt) {
   document.body.classList.toggle('perigo', perigo); document.body.classList.toggle('perigo2', perigo && f < 0.15);
   if (!perigo) { perigoAvisou = false; return; }
   if (!perigoAvisou) { perigoAvisou = true; banner('❤️ VIDA BAIXA!'); log('❤️ <b>Vida baixa!</b> Tome uma poção ou se afaste.', 'bad'); }
-  if ((perigoT -= dt) <= 0) { perigoT = f < 0.15 ? 0.55 : 0.9; Audio8.sfx('hit'); }
+  if ((perigoT -= dt) <= 0) { perigoT = f < 0.15 ? 0.6 : 0.95; Audio8.sfx('coracao'); }
 }
 // 🚪 botão de sair das masmorras (pedido do Rone: "botão de sair nas DG, principalmente Torre e Cratera")
 const btnSairDG = (() => { const b = document.createElement('button'); b.id = 'btn-sair-dg'; b.className = 'hidden'; b.innerHTML = '🚪 Sair'; document.body.appendChild(b);
@@ -2698,7 +2698,7 @@ function updatePlayer(dt) {
   for (const d of drops) if (d.t > DROP_ESPERA && Math.hypot(d.x - P.x, d.z - P.z) < 1.3) {
     d.taken = true; scene.remove(d.m);
     if (d.id === 'zeny') { P.zeny += d.n; Audio8.sfx('coin'); floater(d.x, P.y + 1.5, d.z, `+${d.n} cr`, 'zeny'); }
-    else { P.inv[d.id] = (P.inv[d.id] || 0) + d.n; Audio8.sfx('pick'); floater(P.x, P.y + 2.2 + (pegouN++ % 3) * 0.45, P.z, `+${ITEMS[d.id].ic || '📦'} ${ITEMS[d.id].name}`, 'item'); if (!(typeof Vida !== 'undefined' && Vida.pickMsg(d.id, d.n))) log(`Você pegou <b>${ITEMS[d.id].name}</b>.`, 'item'); buildHotbar(); }
+    else { P.inv[d.id] = (P.inv[d.id] || 0) + d.n; Audio8.sfx((ITEMS[d.id].rar || 0) >= 3 || /^carta_/.test(d.id) ? 'raro' : 'pick'); floater(P.x, P.y + 2.2 + (pegouN++ % 3) * 0.45, P.z, `+${ITEMS[d.id].ic || '📦'} ${ITEMS[d.id].name}`, 'item'); if (!(typeof Vida !== 'undefined' && Vida.pickMsg(d.id, d.n))) log(`Você pegou <b>${ITEMS[d.id].name}</b>.`, 'item'); buildHotbar(); }
   }
   drops = drops.filter(d => !d.taken);
   checkGrave();
@@ -2795,7 +2795,7 @@ function updateMob(m, dt) {
   else if (m.stun > 0) m.stun -= dt;
   else {
     const dP = Math.hypot(m.x - P.x, m.z - P.z);
-    if (m.state !== 'chase' && m.state !== 'return' && m.d.aggro && dP < m.d.aggro && !P.dead) m.state = 'chase';   /* voltando para casa não volta a perseguir: antes ia e voltava no mesmo quadro, ficava parado com 'Desviou' sem fim (Rone 08/12) */
+    if (m.state !== 'chase' && m.state !== 'return' && m.d.aggro && dP < m.d.aggro && !P.dead) { m.state = 'chase'; Som.bicho(m, 'ataca'); }   /* voltando para casa não volta a perseguir: antes ia e voltava no mesmo quadro, ficava parado com 'Desviou' sem fim (Rone 08/12) */
     const reach = m.d.boss ? 4.2 : 1.6;
     if (m.state === 'chase') {
       // longe demais de casa: volta (e se cura um pouco). Na Torre o salão é fechado: ninguém foge, ninguém se cura.
@@ -2808,7 +2808,7 @@ function updateMob(m, dt) {
       else {
         m.face = Math.atan2(P.x - m.x, P.z - m.z);
         if (m.atkCd <= 0) {
-          m.atkCd = m.d.boss ? 1.5 : 1.6; m.swing = 1;
+          m.atkCd = m.d.boss ? 1.5 : 1.6; m.swing = 1; Som.bicho(m, 'ataca');
           hurtPlayer(m);
           if (m.d.boss && Math.random() < 0.35) { ring(m.x, m.z, 7, 0xe0a050, 0.6); Audio8.sfx('boom'); if (dP < 7) hurtPlayer(m, 0.7); }
         }
@@ -4232,7 +4232,7 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 function doJump() { if (P.onGround && !P.dead && !dialogOpen) { P.vy = 7.5; P.sit = false; } }
-function doDash() { if (P.dashCd <= 0 && !P.dead && !dialogOpen) { P.dashT = 0.2; P.dashCd = 0.9; P.sit = false; Audio8.sfx('whip'); } }
+function doDash() { if (P.dashCd <= 0 && !P.dead && !dialogOpen) { P.dashT = 0.2; P.dashCd = 0.9; P.sit = false; Som.toca('corre', { vol: 0.9 }); } }
 
 // ---------------------------------------------------------------- controles por toque
 const joy = { x: 0, y: 0, id: null };
@@ -4368,7 +4368,7 @@ if (window.visualViewport) { visualViewport.addEventListener('resize', ajustarCh
 $('chat-in').addEventListener('focus', () => { ajustarChat(); setTimeout(ajustarChat, 350); setTimeout(ajustarChat, 800); });
 $('chat-in').addEventListener('blur', () => setTimeout(ajustarChat, 50));
 $('chat-in').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') sendChat(); if (e.key === 'Escape') fecharChat(); });
-$('btn-stat').onclick = toggleStats; $('btn-skill').onclick = toggleSkills; $('btn-music').onclick = toggleMusic; $('btn-help').onclick = showHelp;
+$('btn-stat').onclick = toggleStats; $('btn-skill').onclick = toggleSkills; $('btn-music').onclick = () => Som.painel(); $('btn-help').onclick = showHelp;
 $('btn-sit').onclick = () => { P.sit = !P.sit; };
 
 // ---------------------------------------------------------------- salvar

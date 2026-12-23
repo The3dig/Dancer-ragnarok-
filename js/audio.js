@@ -3,7 +3,7 @@
 // =====================================================================
 const Audio8 = (() => {
   let ctx = null, master, musicBus, sfxBus, noiseBuf;
-  let musicOn = true, current = null, timer = null, nextTime = 0, step = 0, startTime = 0;
+  let volM = 1, baixa = null, musicOn = true, current = null, timer = null, nextTime = 0, step = 0, startTime = 0;
 
   const SEMI = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
   function freq(n) {
@@ -162,6 +162,7 @@ const Audio8 = (() => {
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    if (typeof Som !== 'undefined') Som.liga();   /* o jogo 3D tem a mesa de som dele (3d/som.js) */
   }
 
   function tone(bus, wave, f, t, dur, gain, o = {}) {
@@ -297,7 +298,7 @@ const Audio8 = (() => {
   }
   const decks = [];
   function playFile(name) {
-    if (!fileBus) { fileBus = ctx.createGain(); fileBus.gain.value = musicOn ? 0.9 : 0; fileBus.connect(master); decks.push(deck(), deck());
+    if (!fileBus) { fileBus = ctx.createGain(); fileBus.gain.value = musicOn ? 0.9 * volM : 0; baixa = ctx.createGain(); fileBus.connect(baixa); baixa.connect(master); decks.push(deck(), deck());
       const u = decks[1].el; u.src = MUSIC_BASE + name + '.mp4'; u.play().then(() => { if (cur !== decks[1]) u.pause(); }).catch(() => { }); }   // iPhone: libera os dois tocadores no mesmo toque
     if (fileName === name) return;
     fileName = name;
@@ -321,11 +322,14 @@ const Audio8 = (() => {
   function stop() { current = null; }
   function toggleMusic() {
     musicOn = !musicOn;
-    if (musicBus) musicBus.gain.setTargetAtTime(musicOn ? 0.55 : 0, ctx.currentTime, 0.1);
-    if (fileBus) fileBus.gain.setTargetAtTime(musicOn ? 0.9 : 0, ctx.currentTime, 0.1);
+    if (musicBus) musicBus.gain.setTargetAtTime(musicOn ? 0.55 * volM : 0, ctx.currentTime, 0.1);
+    if (fileBus) fileBus.gain.setTargetAtTime(musicOn ? 0.9 * volM : 0, ctx.currentTime, 0.1);
     return musicOn;
   }
 
+  /* volume da música (painel de som) e a "respiração": num golpe grande a música abaixa um instante e volta */
+  function volume(v) { volM = v; if (!ctx) return; const t = ctx.currentTime; if (fileBus) fileBus.gain.setTargetAtTime(musicOn ? 0.9 * volM : 0, t, 0.05); if (musicBus) musicBus.gain.setTargetAtTime(musicOn ? 0.55 * volM : 0, t, 0.05); }
+  function abaixa(k, atraso = 0) { if (!baixa) return; const t = ctx.currentTime + atraso, g = baixa.gain; try { g.cancelScheduledValues(t); g.setTargetAtTime(1 - k, t, 0.02); g.setTargetAtTime(1, t + 0.22, 0.35); } catch (e) { } }
   // ---------- efeitos sonoros ----------
   function sfx(name) {
     if (!ctx) return;
@@ -390,5 +394,5 @@ const Audio8 = (() => {
   }
   function footstep(sand) { if (!ctx || !ambOn) return; noise(sfxBus, ctx.currentTime, 0.06, sand ? 0.08 : 0.05, 'bandpass', sand ? 900 : 500); }
 
-  return { init, play, stop, toggleMusic, sfx, beat, ambient, step: footstep, get musicOn() { return musicOn; }, get tocando() { return !!ctx && ctx.state === 'running'; } };
+  return { init, play, stop, toggleMusic, volume, abaixa, sfx, beat, ambient, step: footstep, get ctx() { return ctx; }, get master() { return master; }, get musicOn() { return musicOn; }, get tocando() { return !!ctx && ctx.state === 'running'; } };
 })();

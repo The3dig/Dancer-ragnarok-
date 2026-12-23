@@ -1143,7 +1143,7 @@ const Vida = (() => {
     if (a === 'tab') { tab = v; sel = null; }
     if (a === 'eq') sel = 'eq:' + v;
     if (a === 'equip' && !podeUsar(v, true)) { renderInv(); return; }
-    if (a === 'equip') { let sl = ITEMS[v].slot; P.equip = P.equip || {}; if (sl === 'anel') sl = !P.equip.anel1 ? 'anel1' : !P.equip.anel2 ? 'anel2' : (score(P.equip.anel1) <= score(P.equip.anel2) ? 'anel1' : 'anel2');   /* troca o anel mais fraco, o mesmo da comparação (pedido do Balhuk) */ if (P.equip[sl]) add(P.equip[sl], 1); add(v, -1); P.equip[sl] = v; Audio8.sfx('buff'); log(`Equipou <b>${it(v).name}</b>.`, 'item'); sel = 'eq:' + sl; }
+    if (a === 'equip') { let sl = ITEMS[v].slot; P.equip = P.equip || {}; if (sl === 'anel') sl = !P.equip.anel1 ? 'anel1' : !P.equip.anel2 ? 'anel2' : (score(P.equip.anel1) <= score(P.equip.anel2) ? 'anel1' : 'anel2');   /* troca o anel mais fraco, o mesmo da comparação (pedido do Balhuk) */ if (P.equip[sl]) add(P.equip[sl], 1); add(v, -1); P.equip[sl] = v; Audio8.sfx('equipa'); log(`Equipou <b>${it(v).name}</b>.`, 'item'); sel = 'eq:' + sl; }
     if (a === 'unequip') { const id = P.equip[v]; if (id) { add(id, 1); P.equip[v] = null; log(`Tirou <b>${it(id).name}</b>.`, 'sys'); } }
     if (a === 'use') { use(v); if (!P.inv[v]) sel = null; }
     if (a === 'card' && sel && ITEMS[sel] && ITEMS[sel].kind === 'carta') {
