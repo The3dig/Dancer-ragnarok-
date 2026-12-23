@@ -79,7 +79,7 @@ const Praia = (() => {
     for (const [dx, dz, r, cor] of casas) { const g = house(VILA.x + dx, VILA.z + dz, r, 5.5, 4.6, cor, 'wood'); scene.remove(g); casasG.add(g); }
     fundir(casasG);
     // poço da pracinha e redes secando
-    const po = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.2, 0.9, 16, 1, true), pedra); po.position.set(VILA.x, h(VILA.x, VILA.z) + 0.45, VILA.z); ARQ.add(po); addOb(VILA.x, VILA.z, 1.3);
+    const po = Casas3D.peca('poco', o => Casas3D.poco(o)); po.position.set(VILA.x, h(VILA.x, VILA.z), VILA.z); G.add(po); addOb(VILA.x, VILA.z, 1.3);
     const REDE = ctex(128, 64, g => { g.strokeStyle = 'rgba(70,60,40,.9)'; g.lineWidth = 1.5; for (let i = 0; i <= 128; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i - 20, 64); g.stroke(); g.beginPath(); g.moveTo(i - 20, 0); g.lineTo(i, 64); g.stroke(); } });
     const rm = new THREE.MeshLambertMaterial({ map: REDE, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
     for (const [x, z, r] of [[VILA.x - 30, VILA.z - 14, 0.3], [VILA.x - 33, VILA.z + 10, -0.2], [VILA.x - 46, VILA.z - 30, 0.9]]) {
@@ -89,11 +89,7 @@ const Praia = (() => {
     }
     // barracas de peixe na pracinha
     for (const [dx, dz, r] of [[-8, 9, 0.6], [9, -6, -2.4]]) {
-      const x = VILA.x + dx, z = VILA.z + dz, y = h(x, z), g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = r; ARQ.add(g);
-      const bal = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 1.1), madeira); bal.position.y = 0.45; g.add(bal);
-      for (const o of [-1.2, 1.2]) for (const q of [-0.5, 0.5]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 6), madeiraE); p.position.set(o, 1.2, q); g.add(p); }
-      const toldo = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.5), new THREE.MeshLambertMaterial({ color: 0x3a8ab0, side: THREE.DoubleSide })); toldo.position.set(0, 2.4, 0); toldo.rotation.x = -Math.PI / 2 + 0.2; g.add(toldo);
-      for (let k = 0; k < 5; k++) { const pe = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshLambertMaterial({ color: [0x9ab0c0, 0xc06a4a, 0xb0b8c0][k % 3] })); pe.scale.set(2.2, 0.6, 0.8); pe.position.set(-0.9 + k * 0.45, 0.98, 0.1); g.add(pe); }
+      const x = VILA.x + dx, z = VILA.z + dz, g = Casas3D.barraca(3, 2.2, 'peixe', '#3a8ab0'); g.position.set(x, h(x, z), z); g.rotation.y = r; G.add(g);
       addOb(x, z, 1.5);
     }
   })();

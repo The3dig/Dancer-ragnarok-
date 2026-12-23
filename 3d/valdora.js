@@ -231,21 +231,13 @@ const Valdora = (() => {
   const BARRIL = new THREE.LatheGeometry([[0, 0], [0.42, 0], [0.5, 0.3], [0.54, 0.55], [0.5, 0.8], [0.42, 1.1], [0, 1.1]].map(([r, y]) => new THREE.Vector2(r, y)), 14);
   const ARO = new THREE.TorusGeometry(0.5, 0.03, 4, 18).rotateX(Math.PI / 2);
   (function camp() {
-    const tentM = [0x8a7a5a, 0x6a5a48, 0x7a4a3a, 0x5a6a5a].map(c => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }));
     [[-12, -8, 0.4], [14, -6.5, -0.6], [-14, 8, 2.6], [14, 10, 3.6]].forEach(([dx, dz, r], i) => {   /* a do nordeste encostava na estrada */
       const x = CAMP.x + dx, z = CAMP.z + dz, y = h(x, z);
-      const tg = new THREE.Group(); tg.position.set(x, y, z); tg.rotation.y = r; ARQ.add(tg);
-      // tenda de pano caído: perfil curvo, barra ondulada e uma aba aberta na frente
-      const lona = new THREE.LatheGeometry([[3.1, 0], [2.9, 0.5], [2.3, 1.4], [1.3, 2.5], [0.35, 3.3], [0.08, 3.5]].map(([rr, yy]) => new THREE.Vector2(rr, yy)), 14, 0.5, TAU - 1.0), ps = lona.attributes.position;
-      for (let k = 0; k < ps.count; k++) { const px = ps.getX(k), pz = ps.getZ(k), a2 = Math.atan2(px, pz), yy = ps.getY(k); ps.setY(k, yy + Math.sin(a2 * 7) * 0.12 * (1 - yy / 3.5)); }
-      lona.computeVertexNormals(); const t = new THREE.Mesh(lona, tentM[i]); t.castShadow = true; tg.add(t);
-      const aba = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 2.6, 2, 4), tentM[i]); aba.position.set(Math.sin(0.25) * 2.2, 1.2, Math.cos(0.25) * 2.4); aba.rotation.set(-0.4, 0.9, 0.15); tg.add(aba);
-      const mastro = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.2, 6), woodM); mastro.position.y = 2.1; tg.add(mastro);
-      for (let k = 0; k < 5; k++) { const a2 = 0.9 + k / 5 * (TAU - 1.6), e2 = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.6, 5), woodM); e2.position.set(Math.sin(a2) * 3.4, 0.2, Math.cos(a2) * 3.4); e2.rotation.set(Math.cos(a2) * 0.4, 0, -Math.sin(a2) * 0.4); tg.add(e2); }
+      const tg = Casas3D.peca('tendaV' + i, o => Casas3D.tenda(o, [0x9a8660, 0x7a6248, 0x8a4e3a, 0x5f7560][i], i + 1, 2.9, 3.5)); tg.position.set(x, y, z); tg.rotation.y = r; G.add(tg);
       addOb(x, z, 2.4);
     });
     const fx = CAMP.x, fz = CAMP.z + 2;
-    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU, s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3, 0), stoneD); s.position.set(fx + Math.cos(a) * 0.9, h(fx, fz) + 0.15, fz + Math.sin(a) * 0.9); ARQ.add(s); }
+    { const f = Casas3D.peca('fogueira', o => Casas3D.fogueira(o)); f.position.set(fx, h(fx, fz), fz); G.add(f); }
     fire(fx, h(fx, fz) - 0.2, fz, 0.9); addOb(fx, fz, 1.0);
     [[-5, 12], [-7, -12.5], [-9, -12]].forEach(([dx, dz]) => {   /* dois barris ficavam em cima da estrada */ const x = CAMP.x + dx, z = CAMP.z + dz; const b = new THREE.Mesh(BARRIL, woodM); b.position.set(x, h(x, z), z); b.rotation.y = rand(0, 3); ARQ.add(b); for (const yy of [0.2, 0.9]) { const a2 = new THREE.Mesh(ARO, charM2); a2.position.set(x, h(x, z) + yy, z); ARQ.add(a2); } addOb(x, z, 0.8); });
   })();

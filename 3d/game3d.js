@@ -1095,39 +1095,16 @@ const windU = { value: 0 };
   fm.castShadow = false;
 }
 
-// palmeiras: tronco com casca e folhas em cartões (horizontais, caídas)
-const PALM_G = cardGeo(Array.from({ length: 9 }, (_, i) => [0, 0, 0, i * TAU / 9 + (i % 2) * 0.2, 0.25 + (i % 3) * 0.12, 3.4, 1.0, 0.0]));
-const palmMat = cardMat('palmeira.png'); palmMat.emissive.setHex(0x2a3a18); palmMat.color.setHex(0xd8f0b0);   // folhas não ficam pretas contra o céu
-for (const p of palms) {
-  const g = new THREE.Group(); g.position.set(p.x, height(p.x, p.z), p.z); g.scale.setScalar(p.s); scene.add(g);
-  const trunk = mesh(new THREE.CylinderGeometry(0.14, 0.26, 4.6, 8), PM('casca.jpg', [1, 3], 0xb0a088), 0, 2.25, 0, g); trunk.rotation.z = p.lean;
-  const top = new THREE.Mesh(PALM_G, palmMat); top.position.set(-Math.sin(p.lean) * 4.5, 4.45, 0); top.castShadow = true; g.add(top);
-}
+// palmeiras do oásis (casas3d.js): quatro desenhos que se repetem
+palms.forEach((p, i) => { const k = i % 4, m = Casas3D.peca('palmeira' + k, o => Casas3D.palmeira(o, k + 1, 4.4 + k * 0.35, [0.7, 1.2, 0.35, 1.0][k])); m.position.set(p.x, height(p.x, p.z), p.z); m.scale.setScalar(p.s); m.rotation.y = i * 2.4; scene.add(m); });
 
 // ---------------------------------------------------------------- construções
 const smokes = [];
 function house(x, z, rot, w, d, roofC, style) {
   const g = new THREE.Group(); g.position.set(x, groundY(x, z), z); g.rotation.y = rot; scene.add(g);
   if (style === 'sand') {
-    // casa de adobe do deserto: paredes de barro de cantos arredondados, mureta no telhado, cúpula de cebola,
-    // porta em arco com toldo listrado, janelas com treliça acesa e vigas saindo da parede
-    const k = Math.abs(Math.round(x * 3 + z)) % 3, H = 3.4;
-    const barro = PMc('reboco.jpg', [w / 3, 1.2], 0xe2c49a), barro2 = PMc('reboco.jpg', [1, 0.4], 0xd0ae80), madeira = PMc('madeira.jpg', [0.2, 1], 0x6a5040);
-    const caixaRed = (W, Hh, D, mt, px, py, pz, bev = 0.25) => { const sh = new THREE.Shape(); const r = bev; sh.moveTo(-W / 2 + r, -D / 2); sh.lineTo(W / 2 - r, -D / 2); sh.quadraticCurveTo(W / 2, -D / 2, W / 2, -D / 2 + r); sh.lineTo(W / 2, D / 2 - r); sh.quadraticCurveTo(W / 2, D / 2, W / 2 - r, D / 2); sh.lineTo(-W / 2 + r, D / 2); sh.quadraticCurveTo(-W / 2, D / 2, -W / 2, D / 2 - r); sh.lineTo(-W / 2, -D / 2 + r); sh.quadraticCurveTo(-W / 2, -D / 2, -W / 2 + r, -D / 2);
-      const geo = new THREE.ExtrudeGeometry(sh, { depth: Hh, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 2, curveSegments: 6 }); geo.rotateX(-Math.PI / 2); const m = new THREE.Mesh(geo, mt); m.position.set(px, py, pz); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
-    caixaRed(w, H, d, barro, 0, 0, 0, 0.5);
-    caixaRed(w + 0.3, 0.35, d + 0.3, barro2, 0, H, 0, 0.55);                                      // cornija
-    for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) caixaRed(a ? 0.35 : w + 0.2, 0.55, b ? 0.35 : d + 0.2, barro2, a * (w / 2 + 0.05), H + 0.35, b * (d / 2 + 0.05), 0.12);   // mureta do terraço
-    for (let q = -2; q <= 2; q++) { const v = mesh(new THREE.CylinderGeometry(0.09, 0.1, d + 0.9, 7), madeira, q * w / 5.5, H - 0.45, 0, g); v.rotation.x = Math.PI / 2; }   // vigas salientes
-    if (roofC) { const cup = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [1.25, 0], [1.35, 0.35], [1.25, 0.9], [0.85, 1.45], [0.35, 1.85], [0.12, 2.15], [0.05, 2.5], [0, 2.6]].map(([a, b]) => new THREE.Vector2(a, b)), 24), PMc('reboco.jpg', [2, 1], [0xf0e0c8, 0x9ac0c8, 0xd8b890][k])); cup.position.set(0, H + 0.35, 0); cup.castShadow = true; g.add(cup); }
-    // porta em arco com toldo listrado
-    const arco = (W2, H2) => { const sh = new THREE.Shape(); sh.moveTo(-W2 / 2, 0); sh.lineTo(-W2 / 2, H2 - W2 / 2); sh.absarc(0, H2 - W2 / 2, W2 / 2, Math.PI, 0, true); sh.lineTo(W2 / 2, 0); sh.closePath(); return sh; };
-    const porta = new THREE.Mesh(new THREE.ShapeGeometry(arco(1.2, 2.3), 12), PMc('madeira.jpg', [0.6, 1], 0x6a3a24)); porta.position.set(0, 0.02, d / 2 + 0.13); g.add(porta);
-    const LISTRA = MATC['listra' + k] || (MATC['listra' + k] = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 16; const x2 = c.getContext('2d'); for (let q = 0; q < 8; q++) { x2.fillStyle = q % 2 ? '#f2e6d0' : ['#b8402a', '#2a6a9a', '#3a8a5a'][k]; x2.fillRect(q * 8, 0, 8, 16); } return new THREE.CanvasTexture(c); })() }));
-    const toldo = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.0), LISTRA); toldo.position.set(0, 2.55, d / 2 + 0.55); toldo.rotation.x = -0.9; g.add(toldo);
-    // janelas em arco com treliça de madeira acesa
-    const TREL = MATC.trelica || (MATC.trelica = new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, alphaTest: 0.2, map: (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 48; const x2 = c.getContext('2d'); x2.fillStyle = '#ffcf80'; x2.beginPath(); x2.moveTo(2, 47); x2.lineTo(2, 16); x2.arc(16, 16, 14, Math.PI, 0); x2.lineTo(30, 47); x2.fill(); x2.strokeStyle = '#5a3a20'; x2.lineWidth = 2; for (let q = -48; q < 48; q += 6) { x2.beginPath(); x2.moveTo(q, 0); x2.lineTo(q + 48, 48); x2.stroke(); x2.beginPath(); x2.moveTo(q + 48, 0); x2.lineTo(q, 48); x2.stroke(); } x2.globalCompositeOperation = 'destination-in'; x2.beginPath(); x2.moveTo(2, 47); x2.lineTo(2, 16); x2.arc(16, 16, 14, Math.PI, 0); x2.lineTo(30, 47); x2.fill(); return new THREE.CanvasTexture(c); })() }));
-    for (const [px, pz, ry] of [[-w / 2 + 1, d / 2 + 0.14, 0], [w / 2 - 1, d / 2 + 0.14, 0], [w / 2 + 0.14, 0, Math.PI / 2], [-w / 2 - 0.14, 0, -Math.PI / 2], [0, -d / 2 - 0.14, Math.PI]]) { const jn = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.05), TREL); jn.position.set(px, 2.0, pz); jn.rotation.y = ry; g.add(jn); }
+    // casa de adobe (casas3d.js): cúpula azulejada, torre de vento ou quarto alto com varanda
+    g.add(Casas3D.deserto(w, d, Math.abs(Math.round(x * 3 + z)) % 3));
   } else if (style === 'tent') {
     // barraca de feira (casas3d.js): cada tipo com a sua mercadoria; por dentro, o fundo pintado (cenas do Gemini, pedido do Rone)
     const k = Math.abs(Math.round(x + z * 3)) % 3, tipo = roofC && roofC.fundo || ['frutas', 'pocoes', 'tecidos'][k], cor = typeof roofC === 'string' ? roofC : roofC && roofC.cor || ['#a83a2e', '#2e5a8a', '#8a6a2a'][k];
