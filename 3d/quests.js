@@ -432,12 +432,7 @@ const Quests = (() => {
     for (const [city, b] of Object.entries(BOARDS)) {
       const g = new THREE.Group(); g.position.set(b.x, groundY(b.x, b.z), b.z); g.rotation.y = Math.atan2(P.x - b.x, P.z - b.z) * 0; scene.add(g);
       // quadro de caça: postes roliços, telhadinho de duas águas, moldura e papéis tortos presos com tachinhas
-      const wood = PM('madeira.jpg', [0.3, 1], 0x8a6a50), tabua = PM('madeira.jpg', [1, 0.6], 0xc8a478), escuro = PM('madeira.jpg', [0.3, 1], 0x5a4030);
-      [-1.05, 1.05].forEach(x => { mesh(new THREE.CylinderGeometry(0.09, 0.11, 2.9, 8), wood, x, 1.45, 0, g); mesh(new THREE.SphereGeometry(0.13, 8, 6), escuro, x, 2.92, 0, g); });
-      mesh(new THREE.BoxGeometry(2.0, 1.25, 0.08), tabua, 0, 1.65, 0, g);
-      for (const [w, h, x, y] of [[2.2, 0.1, 0, 2.3], [2.2, 0.1, 0, 1.0], [0.1, 1.4, -1.05, 1.65], [0.1, 1.4, 1.05, 1.65]]) mesh(new THREE.BoxGeometry(w, h, 0.14), escuro, x, y, 0.02, g, false);
-      const tel = new THREE.Shape(); tel.moveTo(-1.35, 0); tel.lineTo(1.35, 0); tel.lineTo(0, 0.55); tel.closePath();
-      const tj = new THREE.Mesh(new THREE.ExtrudeGeometry(tel, { depth: 0.5, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 }), PM('telha.jpg', [2, 1], 0x9a5a48)); tj.position.set(0, 2.42, -0.25); tj.castShadow = true; g.add(tj);
+      g.add(Casas3D.peca('quadro', o => Casas3D.quadro(o)));
       // avisos dos dois lados (pedido do Rone: "coloca uns avisos aleatórios; de um lado tem, do outro não"): cada quadro sorteia
       // 5 papéis na frente e 4 atrás, de tamanhos, cores e inclinações diferentes, com tachinhas coloridas
       const sorte = (() => { let h = 0; for (const ch of city) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return () => ((h = (h * 1103515245 + 12345) >>> 0) / 4294967296); })();

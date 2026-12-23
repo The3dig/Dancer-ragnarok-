@@ -882,16 +882,10 @@ const Vida = (() => {
   // forja e bigorna ao lado do Ferreiro
   {
     const fx = VIL.x - 14.6, fz = VIL.z - 9.6, fy = groundY(fx, fz), g = new THREE.Group(); g.position.set(fx, fy, fz); scene.add(g);
-    const stone = PM('pedra.jpg', [1, 1], new THREE.Color(1.1, 1.05, 1)), metal = new THREE.MeshPhongMaterial({ color: 0x2a2a2e, shininess: 50, specular: 0x555560 });
-    const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; g.add(b); return b; };
-    box(2.2, 1.1, 1.6, stone, 0, 0.55, 0);                                   // fornalha
-    box(0.9, 2.6, 0.9, stone, -0.5, 2.4, -0.25);                             // chaminé
-    const ember = box(1.2, 0.35, 0.05, new THREE.MeshBasicMaterial({ color: 0xff6a20, toneMapped: false }), 0, 0.75, 0.81);   // boca acesa
+    g.add(Casas3D.peca('forja', o => Casas3D.forja(o)));
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,170,80,.9)'); gr.addColorStop(1, 'rgba(255,90,20,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    glow.position.set(0, 0.8, 1.0); glow.scale.setScalar(2.4); g.add(glow);
-    glow.onBeforeRender = () => { const k = 0.75 + 0.25 * Math.sin(time * 7) * Math.sin(time * 3.1); glow.material.opacity = k; ember.material.color.setRGB(1, 0.35 + 0.15 * k, 0.1); };
-    box(0.5, 0.6, 0.5, PM('madeira.jpg', [0.4, 0.4], 0x8a6a50), 2.2, 0.3, 1.2);   // cepo
-    box(0.9, 0.22, 0.35, metal, 2.2, 0.71, 1.2); box(0.35, 0.14, 0.22, metal, 2.75, 0.75, 1.2);   // bigorna
+    glow.position.set(0.25, 1.2, 0.5); glow.scale.setScalar(2.6); g.add(glow);
+    glow.onBeforeRender = () => { const k = 0.75 + 0.25 * Math.sin(time * 7) * Math.sin(time * 3.1); glow.material.opacity = k; };
     addOb(fx, fz, 1.6); addOb(fx + 2.2, fz + 1.2, 0.6);
   }
   // ---------------- refino: o Doran martela a peça na bigorna (animação) e o resultado aparece no fim

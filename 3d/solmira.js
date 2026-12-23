@@ -27,56 +27,33 @@ const Solmira = (() => {
   // ---------------- torre do sino (ao norte)
   { const [x, z] = P2(37, -68), y0 = gy(x, z), ry = Math.atan2(VIL.x - x, VIL.z - z);
     const t = new THREE.Group(); t.position.set(x, y0, z); t.rotation.y = ry; cid.add(t);
-    const peca = (geo, mat, px, py, pz) => { const m = new THREE.Mesh(geo, mat); m.position.set(px, py, pz); m.castShadow = m.receiveShadow = true; t.add(m); return m; };
-    peca(new THREE.BoxGeometry(4.4, 0.6, 4.4), pedraE, 0, 0.3, 0);
-    peca(new THREE.BoxGeometry(3.6, 9, 3.6), PMc('pedra.jpg', [1.5, 4], 0xc8bca8), 0, 4.8, 0);
-    peca(new THREE.BoxGeometry(4, 0.35, 4), pedraE, 0, 9.4, 0);
-    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) peca(new THREE.BoxGeometry(0.55, 2.6, 0.55), pedra, a * 1.6, 10.9, b * 1.6);   // os quatro pilares do campanário
-    peca(new THREE.BoxGeometry(4, 0.35, 4), pedraE, 0, 12.35, 0);
-    const telhado = peca(new THREE.ConeGeometry(3.1, 3.6, 4), telha, 0, 14.3, 0); telhado.rotation.y = Math.PI / 4;
-    peca(new THREE.CylinderGeometry(0.05, 0.05, 1.4), ferro, 0, 16.6, 0);
-    peca(new THREE.LatheGeometry([[0, 0.9], [0.25, 0.88], [0.4, 0.6], [0.48, 0.2], [0.62, 0], [0.55, -0.05]].map(([a, b]) => new THREE.Vector2(a, b)), 16), new THREE.MeshPhongMaterial({ color: 0xc8962a, shininess: 80, side: THREE.DoubleSide }), 0, 10.4, 0);
-    // relógio na frente (virado para a praça) e porta em arco
+    t.add(Casas3D.peca('torreSino', o => Casas3D.torreSino(o)));
+    // relógio na frente (virado para a praça)
     const rel = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
       g.fillStyle = '#f2e6c8'; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.lineWidth = 6; g.strokeStyle = '#4a3a2a'; g.stroke();
       g.fillStyle = '#4a3a2a'; for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; g.fillRect(64 + Math.sin(a) * 48 - 3, 64 - Math.cos(a) * 48 - 3, 6, 6); }
       g.lineWidth = 5; g.beginPath(); g.moveTo(64, 64); g.lineTo(64, 30); g.moveTo(64, 64); g.lineTo(88, 72); g.stroke(); return new THREE.CanvasTexture(c); })();
-    const rm = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshLambertMaterial({ map: rel })); rm.position.set(0, 7.6, 1.82); t.add(rm);
-    const porta = new THREE.Mesh(new THREE.ShapeGeometry((() => { const s = new THREE.Shape(); s.moveTo(-0.7, 0); s.lineTo(-0.7, 1.6); s.absarc(0, 1.6, 0.7, Math.PI, 0, true); s.lineTo(0.7, 0); s.closePath(); return s; })(), 12), PMc('madeira.jpg', [0.6, 1], 0x6a4a30));
-    porta.position.set(0, 0.6, 1.82); t.add(porta);
+    const rm = new THREE.Mesh(new THREE.CircleGeometry(1.1, 24), new THREE.MeshLambertMaterial({ map: rel })); rm.position.set(0, 7.6, 1.84); t.add(rm);
     addOb(x, z, 2.6); }
 
   // ---------------- portões leste e oeste, com torrinhas, muro curto e a placa
   const placaTex = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
     g.fillStyle = '#5a3a22'; g.fillRect(0, 0, 256, 64); g.strokeStyle = '#c8962a'; g.lineWidth = 5; g.strokeRect(4, 4, 248, 56);
     g.fillStyle = '#f2d890'; g.font = 'bold 34px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SOLMIRA', 128, 34); return new THREE.CanvasTexture(c); })();
-  const panos = [0x8a2a2a, 0x2a4a7a].map(c => new THREE.MeshLambertMaterial({ color: c, side: THREE.DoubleSide }));
-  function torrinha(x, z) {
-    const y = gy(x, z) - 0.6;
-    add(new THREE.CylinderGeometry(1.45, 1.6, 7.6, 12), PMc('pedra.jpg', [3, 3], 0xc8bca8), x, y + 3.8, z);
-    add(new THREE.CylinderGeometry(1.75, 1.75, 0.5, 12), pedraE, x, y + 7.8, z);
-    for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; add(new THREE.BoxGeometry(0.5, 0.7, 0.5), pedraE, x + Math.cos(a) * 1.5, y + 8.4, z + Math.sin(a) * 1.5, -a); }
-    add(new THREE.ConeGeometry(1.9, 2.8, 12), telha, x, y + 9.9, z);
-    addOb(x, z, 1.7);
-  }
+  const K3 = Casas3D, pecaEm = (chave, faz, x, y, z, ry, pai) => { const m = K3.peca(chave, faz); m.position.set(x, y, z); m.rotation.y = ry; (pai || cid).add(m); return m; };
+  /* muralha em pedaços de 7,6 m (quatro desenhos que se repetem); cada pedaço só é desenhado quando está na tela e perto */
+  const TR = 7.62; let nTr = 0;
+  function pedacoMuro(x, z, ry, pai) { const a = [-1, 0, 1].map(k => gy(x + Math.cos(ry) * k * TR / 2, z - Math.sin(ry) * k * TR / 2)); const v = nTr++ % 4; return pecaEm('muro' + v, o => K3.trecho(o, TR, 4.4, v * 7 + 3), x, Math.min(...a) - 0.15, z, ry, pai); }
   function portao(lado) {
-    const x = VIL.x + lado * 38, zs = [VIL.z - 6.5, VIL.z + 6.5];
-    zs.forEach(z => torrinha(x, z));
-    const yb = Math.max(gy(x, zs[0]), gy(x, zs[1]));
-    add(new THREE.BoxGeometry(1.1, 0.8, 13), madeira, x, yb + 5.6, VIL.z);                       // viga do portão
-    add(new THREE.BoxGeometry(0.9, 0.5, 11.5), pedraE, x, yb + 6.2, VIL.z);
+    const x = VIL.x + lado * 38, zs = [VIL.z - 6.5, VIL.z + 6.5], yb = Math.max(gy(x, zs[0]), gy(x, zs[1]));
+    for (const z of zs) { pecaEm('torrinha', o => K3.torreRedonda(o, 1.5, 7.4, { telha: K3.mat.TERRACOTA }), x, gy(x, z) - 0.3, z, 0); addOb(x, z, 1.7); }
+    pecaEm('passadico', o => K3.passadico(o, 10.6), x, yb, VIL.z, Math.PI / 2);
     for (const f of [1, -1]) {                                                                   // uma placa para cada lado (de um lado só, por dentro lia "ARIMLOS")
-      const placa = new THREE.Mesh(new THREE.PlaneGeometry(4, 1), new THREE.MeshLambertMaterial({ map: placaTex }));
-      placa.position.set(x + f * 0.58, yb + 4.85, VIL.z); placa.rotation.y = f > 0 ? Math.PI / 2 : -Math.PI / 2; cid.add(placa); }
-    add(new THREE.BoxGeometry(1.05, 1.1, 4.2), madeira, x, yb + 4.85, VIL.z, 0, false);
-    for (const [i, z] of zs.entries()) {                                                         // estandartes pendurados nas torrinhas
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 2.6), panos[i]); p.position.set(x - lado * 1.62, gy(x, z) + 4.4, z); p.rotation.y = lado > 0 ? Math.PI / 2 : -Math.PI / 2; cid.add(p);
-      // muro curto saindo de cada torrinha para longe da estrada
-      const s = Math.sign(z - VIL.z);
-      for (let k = 0; k < 4; k++) { const zz = z + s * (2.4 + k * 2), yy = gy(x, zz);
-        add(new THREE.BoxGeometry(1.1, 3.4, 2.05), PMc('pedra.jpg', [1, 1.6], 0xbcb09c), x, yy + 1.2, zz);
-        add(new THREE.BoxGeometry(1.2, 0.6, 0.8), pedraE, x, yy + 3.2, zz - 0.5); addOb(x, zz, 1.1); }
-    }
+      const placa = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 0.8), new THREE.MeshLambertMaterial({ map: placaTex, emissive: 0x3a3020 }));
+      placa.position.set(x + f * 1.3, yb + 4.72, VIL.z); placa.rotation.y = f > 0 ? Math.PI / 2 : -Math.PI / 2; cid.add(placa); }
+    add(new THREE.BoxGeometry(2.56, 0.9, 3.3), madeira, x, yb + 4.72, VIL.z, 0, false);
+    zs.forEach((z, i) => { pecaEm('estandarte' + i, o => K3.estandarte(o, K3.mat.ESTAND[i]), x - lado * 1.55, gy(x, z) + 5.6, z, lado > 0 ? -Math.PI / 2 : Math.PI / 2);
+      const s = Math.sign(z - VIL.z); pedacoMuro(x, z + s * 5.1, Math.PI / 2); for (let k = 0; k < 4; k++) addOb(x, z + s * (2.4 + k * 2), 1.1); });   /* muro saindo de cada torrinha */
   }
   portao(1); portao(-1);
 
@@ -113,20 +90,11 @@ const Solmira = (() => {
   fundir(feira); decor(feira, 30);
 
   // ---------------- canteiros de flores na frente das casas novas e bancos na rua
-  const flor = [0xe85a6a, 0xf2c040, 0xb070e0, 0xf0f0f0].map(c => new THREE.MeshLambertMaterial({ color: c })), folha = new THREE.MeshLambertMaterial({ color: 0x4a7a3a });
-  [[-150], [-115], [-28], [28], [65], [115], [150]].forEach(([g], i) => {
-    const [x, z] = P2(31.2, g + (i % 2 ? 7 : -7)), y = gy(x, z), a = Math.atan2(VIL.x - x, VIL.z - z);
-    add(new THREE.BoxGeometry(1.8, 0.45, 0.7), pedraE, x, y + 0.22, z, a, false);
-    add(new THREE.BoxGeometry(1.6, 0.12, 0.55), new THREE.MeshLambertMaterial({ color: 0x4a3426 }), x, y + 0.46, z, a, false);
-    for (let k = 0; k < 6; k++) { const ox = (k - 2.5) * 0.27, b = add(new THREE.SphereGeometry(0.14, 6, 4), k % 2 ? folha : flor[(k + i) % 4], x + Math.cos(-a) * ox, y + 0.62, z + Math.sin(-a) * ox, 0, false); }
-    addOb(x, z, 1);
+  [-150, -115, -28, 28, 65, 115, 150].forEach((g, i) => {
+    const [x, z] = P2(31.2, g + (i % 2 ? 7 : -7));
+    pecaEm('canteiro' + i % 3, o => K3.canteiro(o, 1.8, 0.7, i % 3 * 11 + 4), x, gy(x, z), z, Math.atan2(VIL.x - x, VIL.z - z)); addOb(x, z, 1);
   });
-  for (const lado of [1, -1]) for (const zz of [-4.3, 4.3]) {
-    const x = VIL.x + lado * 30.5, z = VIL.z + zz, y = gy(x, z);
-    add(new THREE.BoxGeometry(1.8, 0.1, 0.5), madeira, x, y + 0.48, z, 0, false);
-    add(new THREE.BoxGeometry(1.8, 0.45, 0.08), madeira, x, y + 0.75, z + Math.sign(zz) * 0.24, 0, false);
-    for (const dx of [-0.75, 0.75]) add(new THREE.BoxGeometry(0.1, 0.45, 0.45), ferro, x + dx, y + 0.22, z, 0, false);
-  }
+  for (const lado of [1, -1]) for (const zz of [-4.3, 4.3]) { const x = VIL.x + lado * 30.5, z = VIL.z + zz; pecaEm('banco', o => K3.banco(o), x, gy(x, z), z, zz > 0 ? Math.PI : 0); }
 
   fundir(cid); decor(cid, 40);
 
@@ -184,20 +152,11 @@ const Solmira = (() => {
   const X0 = CAPITAL.x0, X1 = CAPITAL.x1, Z0 = CAPITAL.z0, Z1 = CAPITAL.z1;
   // ---- muralha (com ameias) e torres
   function trechoMuro(xa, za, xb, zb) {
-    const L = Math.hypot(xb - xa, zb - za), n = Math.max(1, Math.ceil(L / 3)), ry = Math.atan2(xb - xa, zb - za);
-    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, x = xa + (xb - xa) * t, z = za + (zb - za) * t, y = gy(x, z);
-      addC(new THREE.BoxGeometry(1.5, 4.8, L / n + 0.05), muroM, x, y + 1.9, z, ry);
-      addC(new THREE.BoxGeometry(1.7, 0.75, 0.9), pedraE, x, y + 4.6, z, ry, false); }
+    const L = Math.hypot(xb - xa, zb - za), n = Math.max(1, Math.round(L / TR)), ry = Math.atan2(-(zb - za), xb - xa);
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; pedacoMuro(xa + (xb - xa) * t, za + (zb - za) * t, ry, scene); }
     for (let d = 0; d <= L; d += 1.5) addOb(xa + (xb - xa) * d / L, za + (zb - za) * d / L, 1.0);
   }
-  function torreGrande(x, z, r = 2.8, h = 9) {
-    const y = gy(x, z) - 0.4;
-    addC(new THREE.CylinderGeometry(r, r + 0.3, h, 14), PMc('pedra.jpg', [4, 3], 0xc8bca8), x, y + h / 2, z);
-    addC(new THREE.CylinderGeometry(r + 0.35, r + 0.35, 0.5, 14), pedraE, x, y + h + 0.2, z);
-    for (let k = 0; k < 10; k++) { const a = k / 10 * TAU; addC(new THREE.BoxGeometry(0.6, 0.8, 0.6), pedraE, x + Math.cos(a) * (r + 0.1), y + h + 0.8, z + Math.sin(a) * (r + 0.1), -a, false); }
-    addC(new THREE.ConeGeometry(r + 0.6, r * 1.3, 14), telha, x, y + h + 1.2 + r * 0.65, z);
-    addOb(x, z, r + 0.4);
-  }
+  function torreGrande(x, z, r = 2.8, h = 9) { pecaEm('torre' + r, o => K3.torreRedonda(o, r, h, { telha: r > 3 ? K3.mat.ARDOSIA : K3.mat.TERRACOTA, band: K3.mat.ESTAND[r > 3 ? 1 : 0] }), x, gy(x, z) - 0.4, z, 0, scene); addOb(x, z, r + 0.4); }
   trechoMuro(X0, Z0, X1, Z0); trechoMuro(X0, Z1, X1, Z1);
   for (const x of [X0, X1]) { trechoMuro(x, Z0, x, VIL.z - 15.5); trechoMuro(x, VIL.z + 15.5, x, Z1); }
   for (const [x, z] of [[X0, Z0], [X1, Z0], [X0, Z1], [X1, Z1]]) torreGrande(x, z, 3.2, 11);
@@ -220,8 +179,8 @@ const Solmira = (() => {
     if (typeof FOLIAGE !== 'undefined') FOLIAGE.push(f);
   }
   function arvoreCanteiro(x, z) { const y = gy(x, z);
-    addC(new THREE.BoxGeometry(1.3, 0.4, 1.3), pedraE, x, y + 0.2, z, 0, false);
-    arvore3D(x, y + 0.35, z, 0.95 + (Math.abs(Math.round(x * 3 + z * 7)) % 3) * 0.08); addOb(x, z, 0.8); }   /* árvore igual às do mapa (as pintadas pareciam artificiais, Rone 04/12) */
+    pecaEm('canteiroArv', o => K3.canteiro(o, 1.7, 1.7, 21), x, y, z, 0, capG);
+    arvore3D(x, y + 0.1, z, 0.95 + (Math.abs(Math.round(x * 3 + z * 7)) % 3) * 0.08); addOb(x, z, 0.8); }   /* árvore igual às do mapa (as pintadas pareciam artificiais, Rone 04/12) */
   const lampXYZ = [];   /* 05/12: os postes eram 12 peças cada (centenas de desenhos por quadro, Solmira travava no celular); agora são instâncias, ver montarPostes() */
   function lampiao(x, z, lado) { const y = gy(x, z); lampXYZ.push([x, y, z]); addOb(x, z, 0.3); }   /* poste 3D (o desenho em pé parecia "jogado ali", Rone 04/12) */
   const ferroL = new THREE.MeshLambertMaterial({ color: 0x2a2624 }), vidroL = new THREE.MeshBasicMaterial({ color: 0xffd890 }), pedraL = new THREE.MeshLambertMaterial({ color: 0x8a8070, flatShading: true });

@@ -213,10 +213,85 @@ const Casas3D = (() => {
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; const pl = new THREE.Mesh(new THREE.PlaneGeometry(W - .08, (W - .08) / 4), new THREE.MeshBasicMaterial({ map: t, transparent: true })); pl.position.z = .055; g.add(pl); return g;
   }
 
+  // ---------------- muralha, torres e portão
+  const MURO = M(0xa39783, { tx: 'bloco' }), ARDOSIA = TL(0x4a5c78), TERRACOTA = TL(0xa8492c), ESTAND = [T(0x9a2426), T(0x27508a)];
+  /* torre de n lados (n faces planas: os blocos de pedra acompanham cada face) */
+  const prisma = (r0, r1, h, n) => { const g = new THREE.CylinderGeometry(r1, r0, h, n, 1, true).toNonIndexed(); g.computeVertexNormals(); return g; };
+  /* telhado em ponta com fileiras de telha de verdade, n lados */
+  function telhaCone(R, H, n, fil = 6, esp = .07, abre = .16) {
+    const pos = [], aV = [], ind = [], c0 = curva(H, abre * H * .5);
+    for (let k = 0; k < n; k++) { const a0 = k / n * PI * 2, a1 = (k + 1) / n * PI * 2; for (let i = 0; i < fil; i++) { const t0 = i / fil, t1 = (i + 1.14) / fil, f = i % 8, b = pos.length / 3; for (const a of [a0, a1]) { const s = Math.sin(a), c = Math.cos(a); pos.push(s * t0 * R, c0(t0), c * t0 * R, s * t1 * R, c0(t1) + esp, c * t1 * R, s * t1 * R, c0(t1) + esp, c * t1 * R, s * (t1 - .015) * R, c0(t1) - .03, c * (t1 - .015) * R); aV.push((f + .97) / 8, (f + .03) / 8, (f + .03) / 8, (f + .01) / 8); }
+      for (const q of [0, 2]) ind.push(b + q, b + q + 1, b + q + 4, b + q + 1, b + q + 5, b + q + 4); } }
+    return geoDe(pos, ind, aV);
+  }
+  const seteira = (o, x, y, z, ry) => o.em(x, y, z, ry, 1, () => { o.p(caixa, ESCURO, 0, 0, 0, .12, .8, .04); for (const s of [-1, 1]) o.p(caixa, CANTO, s * .13, 0, .02, .13, 1, .08); o.p(caixa, CANTO, 0, .5, .02, .42, .15, .1); o.p(caixa, CANTO, 0, -.5, .02, .42, .12, .12); });
+  function torreRedonda(o, r, h, op = {}) {
+    const n = op.n || 12, ap = Math.cos(PI / n);
+    o.p(prisma(r + .32, r + .18, 1.1, n), BASE, 0, .3, 0); o.p(prisma(r + .06, r - .06, h, n), MURO, 0, h / 2, 0); o.p(prisma(r + .08, r + .08, .2, n), CANTO, 0, h * .56, 0);
+    for (let k = 0; k < n; k++) { const a = (k + .5) / n * PI * 2; o.em(Math.sin(a) * (r - .1) * ap, h - .1, Math.cos(a) * (r - .1) * ap, a, 1, () => o.p(placa([[0, 0], [.42, 0], [.42, -.16], [.2, -.3, 0, -.55]], .24, 0, 3), CANTO, 0, 0, 0, 1, 1, 1, 0, -PI / 2)); }
+    o.p(prisma(r + .32, r + .32, .75, n), MURO, 0, h + .3, 0); o.p(new THREE.CylinderGeometry(r + .34, r + .34, .08, n), CANTO, 0, h + .02, 0); o.p(prisma(r + .38, r + .38, .14, n), CANTO, 0, h + .66, 0);
+    if (op.telha) { for (let k = 0; k < n; k += 2) { const a = (k + .5) / n * PI * 2; o.p(caixa, PAU, Math.sin(a) * (r + .1), h + 1.1, Math.cos(a) * (r + .1), .13, .95, .13, 0, a); } const R = r + .95, H = R * 1.45; o.p(telhaCone(R, H, n, 7), op.telha, 0, h + 1.5, 0); o.p(torno([[.1, -.2], [.12, .05], [.05, .2], [.09, .32], [0, .5]], 7), LATAO, 0, h + 1.5 + H, 0); if (op.band) { o.p(cil6, FERRO, 0, h + 2.4 + H, 0, .025, 1.5, .025); o.p(molda(placa([[0, 0], [1.25, -.22], [.95, -.38], [1.2, -.62], [0, -.7]], .015, 0), v => { v.z += Math.sin(v.x * 4) * .1 * v.x; }), op.band, .03, h + 3.1 + H, 0); } }
+    else for (let k = 0; k < n; k++) if (k % 5 !== 3) { const a = (k + .5) / n * PI * 2; o.p(caixa, MURO, Math.sin(a) * (r + .2) * ap, h + 1.0, Math.cos(a) * (r + .2) * ap, r * .3, .62, .3, 0, a); o.p(caixa, CANTO, Math.sin(a) * (r + .2) * ap, h + 1.34, Math.cos(a) * (r + .2) * ap, r * .34, .09, .36, 0, a); }
+    for (let k = 0; k < 4; k++) { const a = (k * 3 + .5) / 12 * PI * 2, rr = r * ap - .01; seteira(o, Math.sin(a) * rr, h * (k % 2 ? .74 : .38), Math.cos(a) * rr, a); }
+    for (let k = 0; k < 6; k++) { const a = k * 1.1 + .3; o.p(pedra[k % 4], BASE, Math.sin(a) * (r + .35), .05, Math.cos(a) * (r + .35), .3, .22, .26, 0, a); }
+  }
+  /* pedaço de muralha: comprimento L no x, frente dos dois lados, ameias em cima e contraforte */
+  function trecho(o, L, h, sem) {
+    const rd = sorteio(sem); o.p(caixa, BASE, 0, .1, 0, L, 1.3, 1.72); o.p(caixa, MURO, 0, h / 2, 0, L, h, 1.36); for (const s of [-1, 1]) { o.p(caixa, CANTO, 0, h, s * .72, L, .2, .34); o.p(caixa, MURO, 0, h + .3, s * .74, L, .42, .26); const n = Math.round(L / 1.25); for (let i = 0; i < n; i++) { if (rd() < .06) continue; const x = ((i + .5) / n - .5) * L; o.p(caixa, MURO, x, h + .8, s * .74, L / n * .58, .62 + rd() * .06, .28); o.p(caixa, CANTO, x, h + 1.14, s * .74, L / n * .64, .08, .34); }
+      o.p(molda(new THREE.BoxGeometry(.7, h * .82, .6, 1, 3, 1), v => { if (v.z * s > 0) v.z -= s * .5 * (v.y / (h * .82) + .5); }), MURO, (rd() - .5) * L * .5, h * .41, s * .92); seteira(o, L * .33 * (rd() < .5 ? -1 : 1), h * .58, s * .69, s > 0 ? 0 : PI);
+      for (let i = 0; i < 3; i++) o.p(pedra[i], BASE, (rd() - .5) * L * .9, 0, s * (.98 + rd() * .15), .26 + rd() * .14, .2, .22, 0, rd() * 6);
+      if (rd() < .5) { const cx = (rd() - .5) * L * .6, onde = rd2 => { const u = rd2() - .5; return [cx + u * 2.4, Math.pow(rd2(), .7) * h * (1 - Math.abs(u) * 1.2), s * .72, 0, .1, s]; }; o.p(folhagem(60, .15, sem + 3 + s, onde), VERDE[0]); o.p(folhagem(40, .15, sem + 9 + s, onde), VERDE[1]); } }
+  }
+  /* o portão: passadiço de madeira coberto entre as duas torres (vão no x), com arcos de madeira por baixo */
+  function passadico(o, L) {
+    const q = FAM[0], y = 4.75, h = 1.55, D = 2.1; o.p(caixa, q.viga, 0, y - .16, 0, L, .32, D + .2); o.p(caixa, q.parede, 0, y + h / 2, 0, L, h, D);
+    for (const s of [1, -1]) o.em(0, y, s * D / 2, s > 0 ? 0 : PI, 1, () => { const n = 4, w = L / n, xs = []; for (let i = 1; i < n; i++) xs.push((i / n - .5) * L); enxaimel(o, L, h, q, xs, [[-L / 2 + .1, -L / 2 + w - .1, 1], [L / 2 - w + .1, L / 2 - .1, -1]]); for (let i = 1; i < n - 1; i++) for (const k of [-1, 1]) o.em((i + .5 - n / 2) * w + k * w * .24, h * .54, .02, 0, 1, () => janela(o, .56, .72, q, { venez: false })); });
+    o.em(0, 0, 0, PI / 2, 1, () => telhado(o, q, D + 1.1, L + .3, 1.35, y + h - .02, { fil: 5, sem: 5, cede: .1, abre: .1, nz: 8 }));
+    for (const s of [-1, 1]) for (const z of [-.8, .8]) o.p(placa([[0, 0], [0, -2.1], [.22, -2.1], [.5, -.55, 2.6, -.26], [2.6, 0]], .2, 0, 6), q.viga, s * L / 2, y - .3, z, -s, 1, 1);
+    for (let i = 0; i < 15; i++) { const x = (i / 14 - .5) * (L - 1.4); o.p(cil6, FERRO, x, y - .5, 0, .035, .5, .035); o.p(GEO.cone, FERRO, x, y - .84, 0, .06, .2, .06, PI); } o.p(caixa, FERRO, 0, y - .5, 0, L - 1.2, .07, .06);
+  }
+  function estandarte(o, m, w = 1, h = 2.5) { o.p(cil6, PAU, 0, .04, .06, .04, w + .3, .04, 0, 0, PI / 2); for (const s of [-1, 1]) o.p(frutaG, LATAO, s * (w / 2 + .17), .04, .06, .07, .07, .07); o.p(molda(placa([[-w / 2, 0], [w / 2, 0], [w / 2, -h], [0, -h + .42], [-w / 2, -h]], .02, 0), v => { v.z += Math.sin(v.x * 7) * .035 + .06; }), m); o.p(caixa, LATAO, 0, -.14, .085, w - .08, .07, .02); o.p(placa([[-.2, -.02], [-.24, .18], [-.1, .08], [0, .24], [.1, .08], [.24, .18], [.2, -.02]], .02, 0), LATAO, 0, -h * .42, .1); }
+  function torreSino(o) {   /* quadrada, com campanário aberto */
+    const w = 3.6; o.p(caixa, BASE, 0, .2, 0, 4.3, 1, 4.3); o.p(caixa, DEGRAU, 0, .2, 2.35, 2, .4, .9); o.p(caixa, MURO, 0, 4.7, 0, w, 9.2, w); for (const y of [3.4, 6.1]) o.p(caixa, CANTO, 0, y, 0, w + .16, .16, w + .16); o.p(caixa, CANTO, 0, 9.35, 0, w + .5, .34, w + .5);
+    for (const a of [-1, 1]) for (const b of [-1, 1]) { for (let i = 0; i < 17; i++) o.p(caixa, CANTO, a * (w / 2 - (i % 2 ? .06 : .16)), .95 + i * .5, b * (w / 2 - (i % 2 ? .16 : .06)), i % 2 ? .24 : .46, .46, i % 2 ? .46 : .24); o.p(caixa, MURO, a * 1.55, 10.85, b * 1.55, .62, 2.7, .62); o.p(caixa, CANTO, a * 1.55, 9.66, b * 1.55, .78, .26, .78); o.p(caixa, CANTO, a * 1.55, 11.9, b * 1.55, .78, .2, .78); }
+    for (let k = 0; k < 4; k++) o.em(0, 0, 0, k * PI / 2, 1, () => { const f = []; for (let i = 0; i <= 8; i++) { const a = i / 8 * PI; f.push([Math.cos(a) * 1.25, 11.4 + Math.sin(a) * .85]); } o.p(placa([[-1.3, 12.5], [-1.3, 11.4], ...f.slice().reverse(), [1.3, 11.4], [1.3, 12.5]], .4, 0), MURO, 0, 0, 1.55); o.p(caixa, CANTO, 0, 9.95, 1.62, 2.6, .12, .14); for (let i = 0; i < 6; i++) o.p(torno([[.06, 0], [.09, .12], [.05, .3], [.07, .42]], 6), CANTO, (i / 5 - .5) * 2.1, 9.52, 1.62); seteira(o, 0, 5, 1.81, 0); if (k) seteira(o, 0, 7.6, 1.81, 0); });
+    o.p(caixa, CANTO, 0, 12.55, 0, 4.2, .3, 4.2); o.em(0, 12.7, 0, PI / 4, 1, () => o.p(telhaCone(3.35, 4.2, 4, 9), ARDOSIA)); o.p(torno([[.12, -.3], [.14, .05], [.06, .25], [.1, .4], [0, .7]], 8), LATAO, 0, 16.9, 0); o.p(cil6, FERRO, 0, 17.6, 0, .03, .8, .03); o.p(new THREE.TorusGeometry(.26, .04, 4, 14), LATAO, 0, 18.25, 0); for (let i = 0; i < 8; i++) { const a = i / 8 * PI * 2; o.p(GEO.cone, LATAO, Math.cos(a) * .38, 18.25 + Math.sin(a) * .38, 0, .045, .2, .045, 0, 0, a - PI / 2); }   /* sol de latão */
+    o.p(cil6, PAU, 0, 11.9, 0, .1, 3.2, .1, 0, 0, PI / 2); o.p(torno([[0, .95], [.24, .93], [.38, .66], [.46, .24], [.64, 0], [.58, -.05], [.4, .24], [.32, .62], [0, .85]], 16), LATAO, 0, 10.75, 0); o.p(frutaG, FERRO, 0, 10.72, 0, .1, .12, .1);
+    o.em(0, .4, 1.81, 0, 1, () => porta(o, FAM[4], { w: 1.3, h: 2.5 })); o.p(new THREE.TorusGeometry(1.14, .1, 6, 24), CANTO, 0, 7.6, 1.84);
+  }
+  function canteiro(o, w, d, sem) {
+    const rd = sorteio(sem), n = Math.round(w / .3), m = Math.round(d / .3); for (const s of [-1, 1]) { for (let i = 0; i < n; i++) o.p(pedra[i % 4], CANTO, ((i + .5) / n - .5) * w, .14, s * d / 2, .2, .2 + rd() * .05, .15, rd(), rd() * 6); for (let i = 0; i < m; i++) o.p(pedra[i % 4], CANTO, s * w / 2, .14, ((i + .5) / m - .5) * d, .15, .2 + rd() * .05, .2, rd(), rd() * 6); }
+    o.p(caixa, M(0x4a3222, { tx: 'pedra' }), 0, .12, 0, w - .1, .22, d - .1); for (let k = 0; k < 3; k++) o.p(folhagem(Math.round(w * d * 22), .15, sem + k, r => [(r() - .5) * (w - .15), .24 + r() * .26, (r() - .5) * (d - .1), 0, 1, .2]), VERDE[k]); for (let k = 0; k < 3; k++) o.p(folhagem(Math.round(w * d * 9), .085, sem + 20 + k, r => [(r() - .5) * (w - .2), .44 + r() * .22, (r() - .5) * (d - .15), 0, 1, .4]), FLOR[(sem + k) % 5]);
+  }
+  function banco(o) { for (const s of [-1, 1]) { o.p(placa([[-.24, 0], [-.18, .4], [.2, .42], [.26, 0], [.18, 0], [.12, .3], [-.1, .3], [-.16, 0]], .09, .01), FERRO, s * .72, 0, 0, 1, 1, 1, 0, PI / 2); o.p(caixa, FERRO, s * .72, .7, -.22, .06, .6, .05, -.16); } for (let i = 0; i < 3; i++) o.p(caixa, PAUC, 0, .45, -.13 + i * .16, 1.75, .05, .14); for (let i = 0; i < 2; i++) o.p(caixa, PAUC, 0, .7 + i * .19, -.24 - i * .03, 1.75, .14, .05, -.16); }
+  // ---------------- a forja do Doran e o quadro de caça
+  function bigorna(o) { o.p(torno([[0, 0], [.33, 0], [.3, .12], [.27, .3], [.3, .5], [0, .5]], 9), PAU); for (const y of [.1, .4]) o.p(faixa(.31, .05, 0, PI * 2, 10), FERRO, 0, y, 0); o.p(placa([[-.2, 0], [.2, 0], [.17, .07], [.09, .1], [.08, .19], [.2, .26], [.3, .27], [.3, .38], [-.26, .38], [-.52, .35, -.6, .37], [-.5, .28, -.24, .24], [-.08, .19], [-.09, .1], [-.17, .07]], .19, .015), M(0x4a4d56, { tx: 'metal' }), 0, .5, 0); }
+  function martelo(o, k = 1) { o.p(cil6, PAUC, 0, .22 * k, 0, .022 * k, .46 * k, .022 * k); o.p(caixa, ACO, 0, .46 * k, 0, .22 * k, .1 * k, .1 * k); }
+  function forja(o) {
+    const BRASA = M(0x7a1e08, { tx: 'rachado', emissive: 0xff5a14, emissiveIntensity: 1.5 }), TIJ = M(0x8a4a36, { tx: 'bloco' }), COURO = M(0x6a4428, { tx: 'pele' }), rd = sorteio(5);
+    for (let i = 0; i < 11; i++) o.p(pedra[i % 4], DEGRAU, -.2 + (rd() - .4) * 4, -.02, .6 + (rd() - .3) * 1.8, .42 + rd() * .2, .07, .36 + rd() * .15, 0, rd() * 6);
+    o.p(caixa, BASE, 0, .05, 0, 2.5, .3, 1.8); o.p(caixa, PEDRA, 0, .5, 0, 2.3, .85, 1.6); o.p(caixa, CANTO, 0, .97, 0, 2.5, .14, 1.8);
+    o.p(placa(arco(.95, .72, 8), .1, 0), ESCURO, 0, .12, .78); o.p(caixa, BRASA, 0, .24, .8, .74, .16, .08); for (let i = 0; i < 7; i++) { const a = (i + .5) / 7 * PI; o.p(caixa, TIJ, Math.cos(a) * .56, .36 + Math.sin(a) * .56, .83, .2, .2, .16, 0, 0, a - PI / 2); }
+    o.p(caixa, ESCURO, .25, 1.05, .1, 1.5, .06, 1.15); for (let i = 0; i < 16; i++) o.p(pedra[i % 4], i % 3 ? BRASA : ESCURO, .25 + (rd() - .5) * 1.25, 1.1 + rd() * .05, .1 + (rd() - .5) * .9, .13, .1, .12, rd() * 3, rd() * 6); for (let i = 0; i < 5; i++) { const x = .25 + (rd() - .5) * .8; o.p(GEO.cone, CHAMA, x, 1.26 + rd() * .06, .1 + (rd() - .5) * .5, .06, .26 + rd() * .16, .06); }
+    for (const s of [-1, 1]) { o.p(caixa, TIJ, .25 + s * .92, 1.5, -.28, .24, 1, 1); } o.p(caixa, TIJ, .25, 1.5, -.72, 1.9, 1, .2); o.p(caixa, CANTO, .25, 2.05, -.2, 2.2, .16, 1.3);
+    o.em(.25, 2.12, -.2, PI / 4, 1, () => o.p(prisma(1.42, .52, 1.1, 4), TIJ, 0, .55, 0)); o.em(.25, 2.6, -.25, 0, 1, () => chamine(o, null, 2.1, .74));
+    o.em(-1.55, .55, .1, -.12, 1, () => { o.p(molda(new THREE.BoxGeometry(1, .5, .62, 3, 1, 2), v => { const t = v.x + .5; v.y *= 1 - t * .75; v.z *= 1 - t * .7; if (Math.abs(v.x) < .2) v.y *= .92; }), COURO, 0, .32, 0); o.p(molda(new THREE.BoxGeometry(1.1, .05, .7, 1, 1, 1), v => { if (v.x > 0) v.z *= .4; }), PAUC, 0, .6, 0, 1, 1, 1, 0, 0, -.2); o.p(cil6, LATAO, .62, .34, 0, .045, .3, .045, 0, 0, PI / 2); for (const s of [-1, 1]) o.p(cil6, PAU, s * .3, .02, .1 * s, .045, .62, .045); });
+    o.em(2.2, 0, 1.2, 0, 1, () => { bigorna(o); o.em(-.1, .92, 0, .5, 1, () => { o.p(caixa, BRASA, 0, 0, 0, .46, .035, .07); }); });
+    o.em(1.95, 0, -.95, 0, 1, () => { for (const s of [-1, 1]) o.p(cil6, PAU, s * .85, 1, 0, .06, 2, .06); o.p(caixa, TABUAD, 0, 1.45, 0, 1.8, .62, .06); o.p(caixa, PAU, 0, 1.8, .02, 1.95, .1, .12); o.em(-.55, 1.2, .07, 0, 1, () => martelo(o)); o.em(-.2, 1.2, .07, 0, .8, () => martelo(o)); espada(o, .2, 1.72, .08, PI, 0, 0, .8); espada(o, .45, 1.72, .08, PI, 0, 0, .7); o.p(new THREE.TorusGeometry(.1, .028, 5, 10, 4.6), FERRO, .72, 1.5, .07, 1, 1.15, 1, 0, 0, -.7); });
+    o.em(-1.5, 0, 1.15, 0, .85, () => { barril(o); o.p(cil, M(0x2f5f78, { tx: 'liquido' }), 0, .755, 0, .24, .02, .24); }); o.em(.9, 0, 1.35, .4, 1, () => { for (let i = 0; i < 3; i++) o.p(caixa, ACO, 0, .05 + i * .09, (i % 2) * .06, .55, .08, .12, 0, i * .3); });
+  }
+  function quadro(o) {
+    const q = FAM[5]; for (const s of [-1, 1]) { o.p(cil6, q.viga, s * 1.05, 1.3, 0, .1, 2.7, .1); o.p(pedra[s + 1], BASE, s * 1.05, .06, 0, .24, .18, .24); viga(o, s * 1.05, 1.98, s * .7, 2.38, 0, .09, q.viga, .09); }
+    o.p(caixa, TABUA, 0, 1.65, 0, 2.02, 1.3, .07); for (const y of [2.32, .98]) o.p(caixa, q.viga, 0, y, 0, 2.3, .11, .14); for (const s of [-1, 1]) o.p(caixa, q.viga, s * .98, 1.65, 0, .09, 1.32, .13);
+    o.em(0, 0, 0, PI / 2, 1, () => telhado(o, { telha: q.telha, viga: q.viga, cume: q.cume }, 1.15, 2.75, .5, 2.42, { fil: 3, esp: .05, cede: .05, abre: .02, nz: 4 })); o.em(1.18, 2.2, .12, 0, .8, () => lanterna(o));
+  }
+  /* monta qualquer peça de cenário uma vez e devolve cópias dela: peca('banco', o => banco(o)) */
+  const peca = (chave, faz, op) => copia('x' + chave, () => { const o = obra(); faz(o); return o.fim(.4, { luz: .16, fiel: true, ...op }); });
+
   // ---------------- guarda as formas prontas: casa igual não é feita de novo
   const pronta = new Map();
   function copia(chave, faz) { let m = pronta.get(chave); if (!m) pronta.set(chave, m = faz()); const c = new THREE.Mesh(m.geometry, LITM); c.castShadow = c.receiveShadow = true; c.userData.fumaca = m.userData.fumaca; return c; }
   const vila = (w, d, fam, op) => copia(['v', w, d, fam, op && op.sitio ? 's' : ''].join(), () => montaVila(w, d, fam, op));
 
-  return { vila, barraca, placaNome, MERC, FAM, toldo, livro, espada, tiras, folhagem, janela, porta, lanterna, barril, caixote, chamine, floreira, viga, copia, mat: { PEDRA, BASE, CANTO, DEGRAU, FERRO, LATAO, VITRAL, ESCURO, CHAMA, TABUA, TABUAD, PAU, PAUC, LENHA, VIME, BARRO, VERDE, FLOR } };
+  return { vila, barraca, placaNome, peca, torreRedonda, trecho, passadico, estandarte, torreSino, canteiro, banco, forja, bigorna, quadro, telhaCone, prisma, seteira, telhado, enxaimel, arco, MERC, FAM, toldo, livro, espada, tiras, folhagem, janela, porta, lanterna, barril, caixote, chamine, floreira, viga, copia, mat: { PEDRA, BASE, CANTO, DEGRAU, FERRO, LATAO, VITRAL, ESCURO, CHAMA, TABUA, TABUAD, PAU, PAUC, LENHA, VIME, BARRO, VERDE, FLOR, MURO, ARDOSIA, TERRACOTA, ESTAND } };
 })();
