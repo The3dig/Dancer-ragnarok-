@@ -807,7 +807,8 @@ function groundMix(x, z, y) {
       if (vW.y > 0.003) {   /* areia rubra: duas cores em manchas, grão fino e marolas do vento (somem de longe para não chiar) */
         float a1 = texture2D(detailMap, vWXZ * 0.0125).r, a2 = texture2D(detailMap, vWXZ * 0.105).r, a3 = texture2D(detailMap, vWXZ * 0.47).r, longe = length(vViewPosition);
         float onda = sin(dot(vWXZ, vec2(0.86, 0.5)) * 13.0 + a1 * 30.0 + a2 * 7.0), marca = smoothstep(0.35, 0.65, a1 * 0.55 + a2 * 0.45);
-        vec3 areia = mix(vec3(0.35, 0.118, 0.040), vec3(0.52, 0.215, 0.083), marca) * (0.84 + 0.32 * a3);
+        float rubra = step(20.0, vWXZ.x) * step(-300.0, vWXZ.y);   /* só nas Areias Rubras; na praia a areia é clara */
+        vec3 areia = mix(mix(vec3(0.60, 0.44, 0.25), vec3(0.72, 0.57, 0.36), marca), mix(vec3(0.35, 0.118, 0.040), vec3(0.52, 0.215, 0.083), marca), rubra) * (0.84 + 0.32 * a3);
         areia *= 1.0 + onda * 0.11 * (1.0 - smoothstep(9.0, 36.0, longe)) * (0.45 + a2);
         c = mix(c, areia, clamp(vW.y, 0.0, 1.0));
       }
