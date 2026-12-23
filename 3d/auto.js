@@ -99,11 +99,11 @@ const AutoCaca = (() => {
   function alvo(lider) {
     const C = cfg();
     // quem está me atacando vem primeiro (mesmo que não seja da lista)
-    let best = null, bd = 1e9;
+    let best = null, bd = 1e9; const cam = typeof Caminho !== 'undefined', lista = [];   /* cam: a distância que vale é a de ANDAR (rio, muro e vazio no meio contam) */
     for (const m of mobs) {
       if (typeof naCidadeXZ === 'function' && naCidadeXZ(m.x, m.z) && !m.invasor) continue;
-      if (m.state !== 'chase' && m.z > -300 && P.z > -300 && typeof riverX === 'function' && !inTower(m.z) && Math.sign(m.x - riverX(m.z)) !== Math.sign(P.x - riverX(P.z))) continue;   // do outro lado do rio: não escolhe (ia até a margem e ficava parado)   // dentro da cidade não dá para bater: ficava parado do lado da Raiz na Vila de Solmira
-      if (m.state !== 'chase' && typeof CAPITAL !== 'undefined' && !inTower(m.z) && !inTower(P.z)) { const den = (x, z) => x > CAPITAL.x0 && x < CAPITAL.x1 && z > CAPITAL.z0 && z < CAPITAL.z1; if (den(m.x, m.z) !== den(P.x, P.z)) continue; }   // do outro lado do muro de Solmira: não escolhe (ficava empurrando o muro)
+      if (!cam && m.state !== 'chase' && m.z > -300 && P.z > -300 && typeof riverX === 'function' && !inTower(m.z) && Math.sign(m.x - riverX(m.z)) !== Math.sign(P.x - riverX(P.z))) continue;   // do outro lado do rio: não escolhe (ia até a margem e ficava parado)   // dentro da cidade não dá para bater: ficava parado do lado da Raiz na Vila de Solmira
+      if (!cam && m.state !== 'chase' && typeof CAPITAL !== 'undefined' && !inTower(m.z) && !inTower(P.z)) { const den = (x, z) => x > CAPITAL.x0 && x < CAPITAL.x1 && z > CAPITAL.z0 && z < CAPITAL.z1; if (den(m.x, m.z) !== den(P.x, P.z)) continue; }   // do outro lado do muro de Solmira: não escolhe (ficava empurrando o muro)
       if ((m.desvT && time - m.desvT < 6) || (m.semDano && time - m.semDano < 30)) continue;   /* desviando ou sem tomar dano: outro bicho */
       const chefe = C.chefes && ehChefe(m);
       if (chefe && (m.invul || meuProtetor(m))) continue;                    // Verme debaixo da terra ou protetor do seu lado: espera
@@ -111,9 +111,10 @@ const AutoCaca = (() => {
       const dP = Math.hypot(m.x - P.x, m.z - P.z), dC = Math.hypot(m.x - centro.x, m.z - centro.z);
       const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && (chefe || !ehChefe(m)) : (C.bichos.includes(m.type) || chefe) && dC < C.raio;   /* seguindo: qualquer bicho perto de você e de quem você segue */
       if (!ameaca && !quero) continue;
-      const sc = dP - (ameaca ? 100 : 0) - (chefe ? 50 : 0); if (sc < bd) { bd = sc; best = m; }
+      const sc = dP - (ameaca ? 100 : 0) - (chefe ? 50 : 0); if (sc < bd) { bd = sc; best = m; } if (cam && !ameaca && !chefe) lista.push(m);
     }
-    return best;
+    if (!cam || !best || bd < 0 || linhaLivre(P.x, P.z, best.x, best.z)) return best;
+    const p = Caminho.maisPerto(P.x, P.z, lista, (lider ? 12 : C.raio) * 1.6 + 25); if (p) return p.o; best.inalcancavel = time; return null;
   }
   function tick() {
     if (!on || !running) return;

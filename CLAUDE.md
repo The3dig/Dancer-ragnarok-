@@ -61,6 +61,10 @@ node scripts/teste/exemplo.js         # cria conta + personagem, entra e fotogra
 - `scripts/teste/base.js` tem `abrir()` e `foto()`; veja as dicas no topo dele
   (`#kravenox`, `#faccoes`, Central, herói imortal).
 - Os servidores caem entre as conversas: rodar o `sobe.sh` de novo.
+- **Mapa novo ou mexido: `node scripts/teste/caminhos.js <mapa>`** (regra do Rone, 24/12: muita
+  gente joga no automático e no offline, então o AUTO tem que chegar em tudo). Confere se todo NPC,
+  bicho e passagem é alcançável, sorteia trajetos e liga a caça automática de verdade. Só publicar
+  com "todos chegaram" e `parado 0s`. O caminho do AUTO é o `3d/caminho.js` (mapa inteiro, usa `blocked()`).
 - Teste demorado: rodar em segundo plano. Se falhar calado, ficam fotos velhas:
   conferir que saiu `RES`.
 - Fotos de tela grande: reduzir antes de olhar (ex.: 844 px de largura).

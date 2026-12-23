@@ -271,6 +271,7 @@ function capitalWp(T) {
 }
 // próximo ponto do caminho: se o rio estiver no meio, passa pela ponte mais perto
 function autoWaypoint(T) {
+  if (typeof Caminho !== 'undefined' && Caminho.cobre(P, T)) return { x: T.x, z: T.z, end: true };   /* 24/12: o caminho agora é do mapa inteiro (caminho.js): portão, ponte e túnel saem dele; o resto é para quando não der */
   { const cw = capitalWp(T); if (cw) return cw; }
   // Templo da Primeira Raiz: para sair ou entrar, passa pela boca do túnel (a sala redonda só tem saída ao sul;
   // antes o AUTO ia reto até a Lira e ficava dando cabeçada na parede da sala)
@@ -289,6 +290,7 @@ function portaPerto(T) { if (!T) return null; for (const g of PORTAS()) if (Math
 // ---- caminho em volta dos obstáculos (A* numa grade de 1 m, no máximo ~70 m de lado)
 function linhaLivre(ax, az, bx, bz) { const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 0.5); for (let k = 1; k <= n; k++) { const t = k / n; if (blocked(ax + (bx - ax) * t, az + (bz - az) * t, 0.5)) return false; } return true; }
 function acharCaminho(sx, sz, tx, tz) {
+  if (typeof Caminho !== 'undefined') return Caminho.acha(sx, sz, tx, tz);
   let gx = tx, gz = tz; const D = Math.hypot(tx - sx, tz - sz); if (D > 45) { gx = sx + (tx - sx) / D * 45; gz = sz + (tz - sz) / D * 45; }   // longe: um pedaço de cada vez (era 30 m: não dava a volta no lago do Oásis)
   const S = 1, M = 20, x0 = Math.floor(Math.min(sx, gx) - M), z0 = Math.floor(Math.min(sz, gz) - M), W = Math.ceil(Math.max(sx, gx) + M) - x0, H = Math.ceil(Math.max(sz, gz) + M) - z0;
   const N = W * H, livre = new Int8Array(N).fill(-1), g = new Float32Array(N).fill(1e9), de = new Int32Array(N).fill(-1), fech = new Uint8Array(N);
@@ -312,7 +314,7 @@ function acharCaminho(sx, sz, tx, tz) {
   return pts.reverse();
 }
 function segueDir(a, dt, dx, dz) {
-  if ((AUTO.chk += dt) > 2) { const moved = Math.hypot(P.x - AUTO.cx, P.z - AUTO.cz); if (moved < 0.8) { AUTO.stuck = (AUTO.stuck || 0) + 1; AUTO.refaz = 1; if (AUTO.stuck > 12) { AUTO.stuck = 0; autoStop('🚶 Caminho bloqueado. Ande um pouco e toque na missão de novo.'); return null; } } else AUTO.stuck = 0; AUTO.chk = 0; AUTO.cx = P.x; AUTO.cz = P.z; }
+  if ((AUTO.chk += dt) > 2) { const moved = Math.hypot(P.x - AUTO.cx, P.z - AUTO.cz); if (moved < 0.8) { AUTO.stuck = (AUTO.stuck || 0) + 1; AUTO.refaz = 1; if (AUTO.stuck > 1 && AUTO.rota && AUTO.rota.pts[0] && typeof Caminho !== 'undefined') Caminho.entupiu(AUTO.rota.pts[0]); if (AUTO.stuck > 12) { AUTO.stuck = 0; autoStop('🚶 Caminho bloqueado. Ande um pouco e toque na missão de novo.'); return null; } } else AUTO.stuck = 0; AUTO.chk = 0; AUTO.cx = P.x; AUTO.cz = P.z; }
   return { x: Math.sin(a), z: Math.cos(a) };
 }
 function autoDir(dt) {
@@ -328,13 +330,13 @@ function autoDir(dt) {
   // 🧭 caminho de verdade (pedido do Rone: o AUTO travava em carroça, barraca, cerca "em qualquer lugar"):
   // se a linha reta até o alvo está bloqueada, calcula uma rota pela grade em volta (A*) e segue ponto a ponto
   {
-    const reto = Math.min(d, 18) < 1.5 || linhaLivre(P.x, P.z, P.x + dx / d * Math.min(d, 18), P.z + dz / d * Math.min(d, 18));
+    const reto = d < 1.5 || (d < 70 && linhaLivre(P.x, P.z, W.x, W.z));   /* só vai reto quando a reta inteira está livre (antes olhava 18 m: em ilha ia até a beira e voltava) */
     const R = AUTO.rota;
-    if (reto) AUTO.rota = null;
-    else if (!R || time - R.t > 4 || Math.hypot(R.ax - W.x, R.az - W.z) > 3 || AUTO.refaz) { AUTO.refaz = 0; const pts = acharCaminho(P.x, P.z, W.x, W.z); AUTO.rota = pts ? { pts, t: time, ax: W.x, az: W.z } : null; }
-    const Rt = AUTO.rota;
-    if (Rt) { while (Rt.pts.length > 1 && (Math.hypot(Rt.pts[0].x - P.x, Rt.pts[0].z - P.z) < 0.9 || linhaLivre(P.x, P.z, Rt.pts[1].x, Rt.pts[1].z))) Rt.pts.shift();
-      const q = Rt.pts[0]; if (q) { a = Math.atan2(q.x - P.x, q.z - P.z); if (free(a) || Math.hypot(q.x - P.x, q.z - P.z) < 1.2) { AUTO.fuga = null; return segueDir(a, dt, dx, dz); } } }
+    if (!reto && (!R || time - R.t > 4 || Math.hypot(R.ax - W.x, R.az - W.z) > 3 || AUTO.refaz || (time - R.t > 0.6 && R.pts[0] && !linhaLivre(P.x, P.z, R.pts[0].x, R.pts[0].z)))) { AUTO.refaz = 0; const pts = acharCaminho(P.x, P.z, W.x, W.z); AUTO.rota = pts ? { pts, t: time, ax: W.x, az: W.z } : null; }
+    const Rt = reto ? null : AUTO.rota;
+    /* 24/12: só larga um ponto quando pisou nele ou já enxerga o próximo (antes largava a 0,9 m e, na quina da ponte, mirava num ponto tapado) */
+    if (Rt) { const pisa = Math.max(0.4, stats.speed() * dt * 0.8); while (Rt.pts.length > 1 && (Math.hypot(Rt.pts[0].x - P.x, Rt.pts[0].z - P.z) < pisa || linhaLivre(P.x, P.z, Rt.pts[1].x, Rt.pts[1].z))) Rt.pts.shift();
+      const q = Rt.pts[0]; if (q) { a = Math.atan2(q.x - P.x, q.z - P.z); if (free(a) || Math.hypot(q.x - P.x, q.z - P.z) < 1.2 || linhaLivre(P.x, P.z, q.x, q.z)) { AUTO.fuga = null; return segueDir(a, dt, dx, dz); } } }
   }
   // desvia de árvores, casas e pedras: testa o caminho à frente e gira até achar passagem
   // obstáculo grande (tenda, casa): contorna pelo mesmo lado até ver o alvo livre de novo (antes desviava pouco e ficava
@@ -904,6 +906,7 @@ function addOb(x, z, r) {
     for (let j = Math.floor((z - r) / CELL); j <= Math.floor((z + r) / CELL); j++) {
       const k = i + ',' + j; if (!OB.has(k)) OB.set(k, []); OB.get(k).push(o);
     }
+  if (typeof Caminho !== 'undefined') Caminho.sujo(x, z, r);
 }
 // o ponto livre mais perto de (x, z), em espiral até 6 m: quem sai de uma masmorra nunca nasce preso num NPC ou numa parede.
 // (eram duas funções com este mesmo nome, e a segunda anulava a primeira: sem lugar livre, sair da Arena dava erro)
@@ -2649,15 +2652,15 @@ function updatePlayer(dt) {
     else { P.face = Math.atan2(m.x - P.x, m.z - P.z); const alc = CLS().range - (CLS().ranged ? 0.3 : 0.6) + (m.d.rad ?? (m.d.boss ? 1.6 : 0));   // chega um pouco DENTRO do alcance (antes parava 20 cm fora e batia no vento para sempre)
       if (d > alc) {
         // contorna árvore, carroça e cerca até o bicho (antes ia em linha reta e ficava empurrando o obstáculo para sempre)
-        let tx = m.x, tz = m.z; const cw = capitalWp(m); if (cw) { tx = cw.x; tz = cw.z; }   // do outro lado do muro de Solmira: vai pelo portão
+        let tx = m.x, tz = m.z; const cw = typeof Caminho !== 'undefined' ? null : capitalWp(m); if (cw) { tx = cw.x; tz = cw.z; }   // do outro lado do muro de Solmira: vai pelo portão
         if (!linhaLivre(P.x, P.z, tx, tz)) {
-          const R = P.cacaRota; if (!R || R.m !== m || time - R.t > 1.5) P.cacaRota = { m, t: time, pts: acharCaminho(P.x, P.z, tx, tz) || [] };
-          const pts = P.cacaRota.pts; while (pts.length > 1 && (Math.hypot(pts[0].x - P.x, pts[0].z - P.z) < 0.9 || linhaLivre(P.x, P.z, pts[1].x, pts[1].z))) pts.shift();
+          const R = P.cacaRota; if (!R || R.m !== m || time - R.t > 1.5) { const q = acharCaminho(P.x, P.z, tx, tz); P.cacaRota = { m, t: time, pts: q || [], custo: q && q.chegou ? q.custo : null }; }
+          const pts = P.cacaRota.pts, pisa = Math.max(0.4, stats.speed() * dt * 0.8); while (pts.length > 1 && (Math.hypot(pts[0].x - P.x, pts[0].z - P.z) < pisa || linhaLivre(P.x, P.z, pts[1].x, pts[1].z))) pts.shift();
           if (pts[0]) { tx = pts[0].x; tz = pts[0].z; }
         }
         const dd = Math.hypot(tx - P.x, tz - P.z) || 1, sp = stats.speed(); vx = (tx - P.x) / dd * sp; vz = (tz - P.z) / dd * sp; P.face = Math.atan2(vx, vz); P.moving = true; P.sit = false;
         // não chega de jeito nenhum (outro lado do rio, cercado): larga esse e a caça automática escolhe outro
-        const C = P.cacaChk, dz2 = cw ? Math.hypot(tx - P.x, tz - P.z) : d; if (!C || C.m !== m) P.cacaChk = { m, t: time, d: dz2 };
+        const C = P.cacaChk, dz2 = cw ? Math.hypot(tx - P.x, tz - P.z) : P.cacaRota && P.cacaRota.m === m && time - P.cacaRota.t < 1.6 && P.cacaRota.custo ? Math.max(d, P.cacaRota.custo) : d;   /* dando a volta, o que tem que diminuir é o caminho que falta, não a reta */ if (!C || C.m !== m) P.cacaChk = { m, t: time, d: dz2 };
         else if (time - C.t > 3) { if (dz2 > C.d - 0.8) { m.inalcancavel = time; P.caca = null; P.cacaRota = null; } else P.cacaChk = { m, t: time, d: dz2 }; }
       } else { P.cacaChk = null; attack(); } }
   }
@@ -4505,7 +4508,7 @@ const naoVisto = () => document.hidden || performance.now() - ultimoDesenho > 50
 let mudo = 0;   // > 0: o que acontece agora é longe de você (luta do grupo a 2 km): sem som
 { const s0 = Audio8.sfx; Audio8.sfx = function () { if (running && (naoVisto() || mudo > 0)) return; return s0.apply(this, arguments); }; }
 function passoJogo(dt) {
-  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Deserto !== 'undefined') Deserto.update(dt); if (typeof Ferraria !== 'undefined') Ferraria.update(dt); if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); if (typeof VFX !== 'undefined') VFX.update(dt); animateLyra(dt); updateCamera(dt); SpriteKit.tick(dt); updateQuestArrow(); watchFps(dt);
+  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Caminho !== 'undefined') Caminho.tick(); if (typeof Deserto !== 'undefined') Deserto.update(dt); if (typeof Ferraria !== 'undefined') Ferraria.update(dt); if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); if (typeof VFX !== 'undefined') VFX.update(dt); animateLyra(dt); updateCamera(dt); SpriteKit.tick(dt); updateQuestArrow(); watchFps(dt);
 }
 function passoFundo(dt) {
   update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); 
