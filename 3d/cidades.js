@@ -22,6 +22,7 @@ const Cidades = (() => {
   const caminhoLivre = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.6); for (let i = 1; i <= n; i++) if (!livre(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) return false; return true; };
   const flagT = cores => { const c = document.createElement('canvas'); c.width = 96; c.height = 32; const x = c.getContext('2d'); for (let i = 0; i < 6; i++) { x.fillStyle = cores[i % cores.length]; x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16 + 16, 0); x.lineTo(i * 16 + 8, 26); x.fill(); } const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; return t; };
   let pronto = false;
+  const VENTO = { value: 0 };
   function montar() {
     for (const C of LISTA) {
       const g = new THREE.Group(); scene.add(g); C.g = g; C.lamps = [];
@@ -29,15 +30,19 @@ const Cidades = (() => {
       for (let k = 0; k < 10 && C.lamps.length < 6; k++) {
         const a = k / 10 * TAU + 0.3, x = C.c.x + Math.cos(a) * (C.R + 1), z = C.c.z + Math.sin(a) * (C.R + 1);
         if (!livre(x, z, 0.8) || !longeNPC(x, z, 3)) continue;
-        const y = groundY(x, z), p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 3.2, 7), ferro); p.position.set(x, y + 1.6, z); g.add(p);
-        const l = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.28), luz); l.position.set(x, y + 3.25, z); g.add(l);
+        const y = groundY(x, z);
+        if (C.z === 'cidadela' && typeof Cisma3D !== 'undefined') { const l3 = Cisma3D.peca('lampiao', 0, [1.8, 3.8, 0.9]); l3.position.set(x, y, z); l3.rotation.y = Math.PI - a; g.add(l3); }   /* 24/12: na Cidadela, o lampião de cristal */
+        else { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 3.2, 7), ferro); p.position.set(x, y + 1.6, z); g.add(p);
+          const l = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.36, 0.28), luz); l.position.set(x, y + 3.25, z); g.add(l); }
         addOb(x, z, 0.3); C.lamps.push({ x, z, y: y + 3.1 });
       }
       // varal de bandeirinhas entre lampiões vizinhos
-      const fm = new THREE.MeshLambertMaterial({ map: flagT(C.cores), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
+      const fm = new THREE.MeshLambertMaterial({ map: flagT(C.cores), alphaTest: 0.3, side: THREE.DoubleSide }), BD = [];   /* 24/12: as bandeirinhas são cópias (um desenho por cidade; eram uns 40) e balançam na placa de vídeo */
+      fm.onBeforeCompile = sh => { sh.uniforms.uV = VENTO; sh.vertexShader = 'uniform float uV;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n { float a = sin(uV * 2.0 + instanceMatrix[3].x * 3.1 + instanceMatrix[3].z * 2.3) * 0.25, c = cos(a), s = sin(a); transformed.yz = vec2(transformed.y * c, transformed.y * s); }'); };
       for (let i = 0; i < C.lamps.length; i++) { const a = C.lamps[i], b = C.lamps[(i + 1) % C.lamps.length], d = Math.hypot(b.x - a.x, b.z - a.z); if (d > 16 || d < 3) continue;
         const n = Math.floor(d / 1.1);
-        for (let k = 1; k < n; k++) { const t = k / n, f = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.45), fm); f.position.set(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * 0.7, a.z + (b.z - a.z) * t); f.rotation.y = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2; f.material = fm; f.userData.ph = k; g.add(f); } }
+        for (let k = 1; k < n; k++) { const t = k / n, ry = Math.atan2(b.x - a.x, b.z - a.z) + Math.PI / 2; BD.push(new THREE.Matrix4().makeRotationY(ry).setPosition(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t - Math.sin(t * Math.PI) * 0.7, a.z + (b.z - a.z) * t)); } }
+      if (BD.length) { const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.5, 0.45), fm, BD.length); BD.forEach((m, i) => im.setMatrixAt(i, m)); im.frustumCulled = false; g.add(im); }
       // barracas de feira com vendedor (cidades de comércio)
       // cada cidade com a cor de listra dela (pedido do Rone: "não quero uma cidade igual a outra")
       const LISTRA = { kharum: '#c8862a', cidadela: '#3e4e7a', praia: '#2a8aa0', acampamento: '#4a6a3a' };
@@ -92,7 +97,7 @@ const Cidades = (() => {
   function update(dt) {
     if (typeof running === 'undefined' || !running) return;
     if (!pronto) { if (typeof SpriteKit === 'undefined' || !SpriteKit.ready) return; montar(); }
-    const t = performance.now() / 1000;
+    VENTO.value = performance.now() / 1000 % 3600;
     for (const C of LISTA) {
       const perto = !inTower(P.z) && Math.hypot(P.x - C.c.x, P.z - C.c.z) < C.R + 60;
       if (C.gb) C.gb.visible = perto; for (const m of C.mor) m.g.visible = perto; for (const v of C.vend) if (v.g) v.g.visible = perto;
@@ -116,7 +121,6 @@ const Cidades = (() => {
       }
       for (const v of C.vend) if (v.act) { const pd = Math.hypot(P.x - v.x, P.z - v.z); v.act.update(dt, { face: pd < 5 ? Math.atan2(P.x - v.x, P.z - v.z) : v.ry, moving: false });
         if ((v.cd -= dt) <= 0) { v.cd = 10 + Math.random() * 12; if (pd < 25) falar(v, v.fala[Math.floor(Math.random() * v.fala.length)]); } }
-      C.g.children.forEach(f => { if (f.userData.ph) f.rotation.x = Math.sin(t * 2 + f.userData.ph) * 0.25; });   // bandeirinhas ao vento
     }
     for (let i = baloes.length - 1; i >= 0; i--) { const b = baloes[i]; b.t -= dt; if (b.t <= 0 || !b.o.g.visible) { b.el.remove(); baloes.splice(i, 1); continue; }
       const sp = toScreen(b.o.x, groundY(b.o.x, b.o.z) + 2.5, b.o.z); b.el.style.display = sp.vis && !(typeof dialogOpen !== 'undefined' && dialogOpen) ? '' : 'none'; b.el.style.opacity = Math.min(1, b.t * 2); b.el.style.transform = `translate(${sp.x | 0}px,${sp.y | 0}px) translate(-50%,-100%)`; }

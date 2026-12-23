@@ -288,7 +288,7 @@ function autoWaypoint(T) {
 const PORTAS = () => [PGATE, RGATE_P, VGATE_R, VGATE_V, VGATE_VF, FGATE, FGATE_V, VALE_GATE, VGATE_C, CGATE, MGATE_C, MGATE];
 function portaPerto(T) { if (!T) return null; for (const g of PORTAS()) if (Math.hypot(T.x - g.x, T.z - g.z) < 6) return g; return null; }
 // ---- caminho em volta dos obstáculos (A* numa grade de 1 m, no máximo ~70 m de lado)
-function linhaLivre(ax, az, bx, bz) { const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 0.5); for (let k = 1; k <= n; k++) { const t = k / n; if (blocked(ax + (bx - ax) * t, az + (bz - az) * t, 0.5)) return false; } return true; }
+function linhaLivre(ax, az, bx, bz) { const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / 0.5); for (let k = 1; k <= n; k++) { const t = k / n; if (blocked(ax + (bx - ax) * t, az + (bz - az) * t, 0.5)) return false; } return typeof Caminho === 'undefined' || !Caminho.cruza(ax, az, bx, bz); }
 function acharCaminho(sx, sz, tx, tz) {
   if (typeof Caminho !== 'undefined') return Caminho.acha(sx, sz, tx, tz);
   let gx = tx, gz = tz; const D = Math.hypot(tx - sx, tz - sz); if (D > 45) { gx = sx + (tx - sx) / D * 45; gz = sz + (tz - sz) / D * 45; }   // longe: um pedaço de cada vez (era 30 m: não dava a volta no lago do Oásis)
@@ -707,12 +707,16 @@ function height(x, z) {
   /* praça plana nos portais da beira norte (Praia em -36,-80 e Passagem do Norte em 84,-84): antes ficavam enterrados na rampa da borda do mundo (Rone 05/12) */
   const dPort = Math.min(Math.hypot(x + 36, z + 80), Math.hypot(x - 84, z + 84)), praca = smooth(8, 15, dPort);
   f *= praca;
+  const naFenda = x > 140 && x < 176, dFe = naFenda ? Cisma3D.fendaD(x, z) : 99; if (naFenda) f *= smooth(2.5, 9, dFe);   /* 24/12: chão plano na beira da fenda da Cidadela */
   h *= f;
   const rd = Math.abs(x - riverX(z));
   if (rd < 10) { h = lerp(Math.max(h, 0.3), h, smooth(6, 10, rd)); h -= 2.4 * (1 - smooth(2.6, 4.6, rd)); }
   const od = Math.hypot(x - OAS.x, z - OAS.z);
   if (od < 12) h -= 2.2 * (1 - smooth(6, 9, od));
   if (Math.abs(x) > WX - 6 || Math.abs(z) > WZ - 6) h += (Math.max(Math.abs(x) - WX + 6, Math.abs(z) - WZ + 6, 0)) * 1.2 * smooth(10, 18, dPort);
+  if (naFenda && Cisma3D.naPonte(x, z)) return 0.12 * (1 - smooth(4.4, 5.6, Math.abs(x - Cisma3D.fendaX(0)))) * (Math.abs(z) < 4 ? 1 : 0.4);
+  if (dFe < 0) return -9;
+  if (Cisma3D.naCratera(x, z, 4)) h += Cisma3D.crateraY(x, z);   /* a Cratera do Cisma: a espiral que desce até o Abismo */
   return h;
 }
 const BRIDGES = [-58, 0, 56];   // pontes sobre o rio (z)
@@ -783,13 +787,11 @@ function groundMix(x, z, y) {
   const rq = smooth(150, 164, x);
   if (rq > 0) {
     w[3] = Math.max(w[3], rq); t[0] = lerp(t[0], 0.86, rq); t[1] = lerp(t[1], 0.78, rq); t[2] = lerp(t[2], 0.98, rq);
-    const vein = Math.abs(Math.sin(x * 0.55 + Math.sin(z * 0.3) * 2.2) + Math.cos(z * 0.5 + Math.sin(x * 0.2)));
-    if (Math.hypot(x - CIT.x, z - CIT.z) < 22 && rd > 3.4) { w[2] = Math.max(w[2], rq); }
+    w[0] *= 1 - rq; w[1] *= 1 - rq; w[2] *= 1 - rq;   /* 24/12: a rocha do Cisma e o calçamento da cidade são desenhados no próprio material (buildTerrain) */
   }
   const lair = Math.hypot(x - LAIR.x, z - LAIR.z);
-  if (lair < 20) {
-    const k = 1 - smooth(14, 20, lair); w[3] = Math.max(w[3], k); t[0] = lerp(t[0], 0.6, k); t[1] = lerp(t[1], 0.42, k); t[2] = lerp(t[2], 0.62, k);
-    const crack = Math.abs(Math.sin(x * 0.9 + Math.sin(z * 0.4) * 2) + Math.cos(z * 0.8 + Math.sin(x * 0.3)));
+  if (lair < 34) {   /* a terra em volta da cratera morreu: a mancha entra na grama em línguas */
+    const an = Math.atan2(x - LAIR.x, z - LAIR.z), k = 1 - smooth(20.5, 27.5, lair + Math.sin(an * 5 + 1) * 2.2 + Math.sin(an * 11) * 1.3 + n * 14); w[3] = Math.max(w[3], k); w[0] *= 1 - k; t[0] = lerp(t[0], 0.9, k); t[1] = lerp(t[1], 0.84, k); t[2] = lerp(t[2], 1, k);
   }
   return { t, w };
 }
@@ -797,8 +799,12 @@ function groundMix(x, z, y) {
   const geo = new THREE.PlaneGeometry(WX * 2, WZ * 2, TOUCH ? 230 : 352, TOUCH ? 94 : 144);
   geo.rotateX(-Math.PI / 2);
   const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), wts = new Float32Array(pos.count * 4);
+  /* 24/12: a fenda da Cidadela. Em cada fileira, dois pontos vão exatamente para as beiradas e os do meio afundam; as paredes e o fundo são de cisma.js */
+  const NX = geo.parameters.widthSegments + 1, DX = WX * 2 / (NX - 1), fundo = new Set();
+  for (let r = 0; r < pos.count / NX; r++) { const z = pos.getZ(r * NX), xf = Cisma3D.fendaX(z), w = Cisma3D.fendaW(z); let a = Math.round((xf - w + WX) / DX), b = Math.round((xf + w + WX) / DX); if (b - a < 2) { a = Math.floor((xf + WX) / DX); b = a + 2; } for (let i = a; i <= b; i++) { pos.setX(r * NX + i, xf - w + 2 * w * (i - a) / (b - a)); if (i > a && i < b) fundo.add(r * NX + i); } }
   for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i), z = pos.getZ(i), y = height(x, z);
+    const x = pos.getX(i), z = pos.getZ(i); let y = fundo.has(i) ? -40 : Cisma3D.fendaD(x, z) < 0.02 && Math.abs(x) > 140 ? 0 : height(x, z);
+    if (Cisma3D.naCratera(x, z, -0.2)) y = -11; else if (Cisma3D.naCratera(x, z, 3.2)) y = -0.05;   /* aqui aparece a malha própria da cratera */
     pos.setY(i, y);
     const g = groundMix(x, z, y); col.set(g.t, i * 3); wts.set(g.w, i * 4);
   }
@@ -806,11 +812,11 @@ function groundMix(x, z, y) {
   geo.setAttribute('aW', new THREE.BufferAttribute(wts, 4));
   geo.computeVertexNormals();
   const tm = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const U = { tGrama: photo('grama.jpg'), tMusgo: photo('musgo.jpg'), tTerra: photo('terra.jpg'), tAreia: photo('areia.jpg'), tCalcada: photo('calcada.jpg'), tRocha: photo('rocha_clara.jpg'), detailMap: DETAIL };
+  const U = { tGrama: photo('grama.jpg'), tMusgo: photo('musgo.jpg'), tTerra: photo('terra.jpg'), tAreia: photo('areia.jpg'), tCalcada: photo('calcada.jpg'), tRocha: photo('rocha_clara.jpg'), detailMap: DETAIL, tFenda: Cisma3D.texFenda() };
   tm.onBeforeCompile = sh => {
-    for (const k in U) sh.uniforms[k] = { value: U[k] };
+    for (const k in U) sh.uniforms[k] = { value: U[k] }; sh.uniforms.uT = Cisma3D.TEMPO;
     sh.vertexShader = 'attribute vec4 aW; varying vec4 vW; varying vec2 vWXZ;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vWXZ = (modelMatrix * vec4(transformed, 1.0)).xz; vW = aW;');
-    sh.fragmentShader = 'uniform sampler2D tGrama, tMusgo, tTerra, tAreia, tCalcada, tRocha, detailMap; varying vec4 vW; varying vec2 vWXZ;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    sh.fragmentShader = 'uniform sampler2D tGrama, tMusgo, tTerra, tAreia, tCalcada, tRocha, detailMap, tFenda; uniform float uT; varying vec4 vW; varying vec2 vWXZ;\n' + sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       vec2 uv = vWXZ * 0.22;
       float nb = texture2D(detailMap, vWXZ * 0.018).r;
       vec3 c = mix(texture2D(tGrama, uv).rgb, texture2D(tMusgo, uv * 0.7).rgb, smoothstep(0.42, 0.62, nb));
@@ -824,9 +830,23 @@ function groundMix(x, z, y) {
         c = mix(c, areia, clamp(vW.y, 0.0, 1.0));
       }
       c = mix(c, texture2D(tCalcada, vWXZ * 0.16).rgb * vec3(0.98, 0.92, 0.84), clamp(vW.z, 0.0, 1.0));   /* mesma cor das ruas de pedra (pedido do Rone: um piso diferente do outro) */
-      c = mix(c, texture2D(tRocha, uv * 0.5).rgb * 0.85, clamp(vW.w, 0.0, 1.0));
+      vec3 rk = texture2D(tRocha, uv * 0.5).rgb * 0.85, emC = vec3(0.0);
+      if (vW.w > 0.003 && vWXZ.y > -300.0) {   /* 24/12: a terra do Cisma (Cidadela e volta da Cratera): basalto roxo, rachaduras acesas e o calçamento da cidade */
+        float dCr = distance(vWXZ, vec2(-20.0, -64.0)), g1 = dot(texture2D(tRocha, vWXZ * 0.21).rgb, vec3(0.34)), g2 = dot(texture2D(tRocha, vWXZ.yx * 0.063).rgb, vec3(0.34)), g3 = texture2D(detailMap, vWXZ * 0.047).r, longe = length(vViewPosition), mk = 0.0, pt = 0.0;
+        rk = mix(vec3(0.050, 0.040, 0.078), vec3(0.225, 0.190, 0.298), smoothstep(0.10, 0.60, g1 * 0.65 + g2 * 0.35)) * (0.72 + 0.56 * g3);
+        if (vWXZ.x > 140.0) {
+          vec2 q = vWXZ - vec2(188.0, 4.0); float r = length(q), j = 9.0, h = 0.0, on = (texture2D(detailMap, vWXZ * 0.11).r - 0.5) * 2.4;
+          if (r < 15.0) { float a0 = r / 1.2, ia = floor(a0), n = floor(5.0 + ia * 5.2), aa = (atan(q.x, q.y) / 6.28318 + 0.5) * n + ia * 0.37; j = min(min(fract(a0), 1.0 - fract(a0)) * 1.2, min(fract(aa), 1.0 - fract(aa)) * 6.28318 * r / n); h = fract(sin(dot(vec2(ia, floor(aa)), vec2(12.9898, 78.233))) * 43758.5); mk = 1.0 - smoothstep(13.0, 14.6, r + on); }
+          else { vec2 al = vWXZ.x < 178.0 ? vec2(vWXZ.x, vWXZ.y) : vec2(dot(q, vec2(0.339, -0.941)), dot(q, vec2(0.941, 0.339))); float dentro = vWXZ.x < 178.0 ? step(163.0, vWXZ.x) : step(0.0, al.x) * step(al.x, 23.0); vec2 g = vec2(al.x / 1.5 + 0.5 * mod(floor(al.y / 0.95), 2.0), al.y / 0.95), f = fract(g); j = min(min(f.x, 1.0 - f.x) * 1.5, min(f.y, 1.0 - f.y) * 0.95); h = fract(sin(dot(floor(g), vec2(12.9898, 78.233))) * 43758.5); mk = dentro * (1.0 - smoothstep(2.5, 3.3, abs(al.y) + on * 0.4)); }
+          if (mk > 0.0) { vec3 s = mix(vec3(0.100, 0.088, 0.135), vec3(0.300, 0.265, 0.370), clamp(h * 0.62 + g1 * 0.55, 0.0, 1.0)) * (0.62 + 0.75 * g3); float li = (1.0 - smoothstep(0.025, 0.090, j)) * (1.0 - 0.85 * smoothstep(14.0, 38.0, longe)); s = mix(s, vec3(0.022, 0.016, 0.036), li); rk = mix(rk, s, mk); emC += vec3(0.40, 0.13, 0.95) * li * mk * (1.0 - smoothstep(3.0, 9.0, r)) * (0.6 + 0.4 * sin(uT * 1.1 - r * 1.4)); }
+          float xf = 157.6 + 1.7 * sin(vWXZ.y * 0.075) + 0.8 * sin(vWXZ.y * 0.21 + 1.3), wf = 1.9 + 0.7 * sin(vWXZ.y * 0.13 + 0.7) + 0.35 * sin(vWXZ.y * 0.41); pt = exp(-max(0.0, abs(vWXZ.x - xf) - wf) * 0.20) * (1.0 - mk) + 0.20 * (1.0 - mk);
+        } else pt = 0.75 * (1.0 - smoothstep(18.0, 29.0, dCr));
+        vec2 fd = texture2D(tFenda, vWXZ * 0.052).rg; rk *= 1.0 - 0.62 * fd.r * (1.0 - mk);
+        emC += (vec3(0.26, 0.06, 0.80) * fd.g * 0.45 + vec3(0.72, 0.48, 1.0) * fd.r) * pt * (0.7 + 0.3 * sin(uT * 1.4 + g3 * 9.0)); emC *= clamp(vW.w, 0.0, 1.0);
+      }
+      c = mix(c, rk, clamp(vW.w, 0.0, 1.0));
       float dA = texture2D(detailMap, vWXZ * 0.031).r;
-      diffuseColor.rgb *= c * mix(0.8 + 0.4 * dA, 1.0, clamp(vW.z, 0.0, 1.0));`);
+      diffuseColor.rgb *= c * mix(0.8 + 0.4 * dA, 1.0, clamp(vW.z, 0.0, 1.0));`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += emC;');
   };
   const t = new THREE.Mesh(geo, tm);
   t.receiveShadow = true; scene.add(t); window.TERRAIN_MAT = tm;
@@ -923,7 +943,7 @@ function blocked(x, z, r = 0.45) {
   else if (z < -300 && x > 250) { if (typeof Floresta === 'undefined' || Floresta.out(x, z, r)) return true; }
   else if (z < -300 && x < -250) { if (!PRAIA_OUT || PRAIA_OUT(x, z, r)) return true; }
   else if (z < -300) { if (typeof Valdora === 'undefined' || Valdora.out(x, z, r)) return true; }
-  else if (Math.abs(x) > WX - 4 || Math.abs(z) > WZ - 4) return true;
+  else if (Math.abs(x) > WX - 4 || Math.abs(z) > WZ - 4 || Cisma3D.cai(x, z, r)) return true;
   if (isWater(x, z)) return true;
   const l = OB.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL));
   if (l) for (const o of l) if (Math.hypot(x - o.x, z - o.z) < o.r + r) return true;
@@ -2547,7 +2567,7 @@ function update(dt) {
   if (typeof Quests !== 'undefined') Quests.update(dt);
   if ((ambAcc += dt) > 0.25) { ambAcc = 0; const zz = zoneOf(P.x, P.z); Audio8.ambient(zz === 'areias' || zz === 'kharum' ? 'deserto' : zz === 'torre' || zz === 'topo' || zz === 'cidadela' || zz === 'lair' ? 'torre' : zz === 'solmira' || zz === 'sitio' ? 'vila' : 'campo', (LASTDAY ? LASTDAY.night : 0) > 0.5); }
   if (P.moving && P.onGround && !P.dead && (stepAcc += dt * stats.speed() / 6.2) > 0.34) { stepAcc = 0; Audio8.step(P.x > 48); }
-  updateFx(dt); updateProjs(dt); updateMinions(dt); Tower.update(dt); if (typeof Valdora !== 'undefined') Valdora.update(dt); if (typeof Floresta !== 'undefined') Floresta.update(dt); if (typeof Praia !== 'undefined') Praia.update(dt); if (typeof Vale !== 'undefined') Vale.update(dt); if (typeof Cidade !== 'undefined') Cidade.update(dt); if (typeof Memorias !== 'undefined') Memorias.update(dt); if (typeof Solmira !== 'undefined' && Solmira.update) Solmira.update(dt); if (typeof Cidades !== 'undefined') Cidades.update(dt); if (typeof Festas !== 'undefined') Festas.update(dt); if (typeof Conversas !== 'undefined') Conversas.update(dt); Kvx.update(dt); decorTick(dt); Net.update(dt); if (typeof Partilha !== 'undefined') Partilha.update(dt); if (typeof Guilda !== 'undefined') Guilda.update(dt); if (typeof Grupo !== 'undefined') Grupo.update(dt); if (typeof Verme !== 'undefined') Verme.update(dt); if (typeof Mascotes !== 'undefined') Mascotes.update(dt); if (typeof Presenca !== 'undefined') Presenca.update(dt); if (typeof Jornada !== 'undefined') Jornada.update(dt); Net.tickMyBubble(dt);
+  updateFx(dt); updateProjs(dt); updateMinions(dt); Tower.update(dt); Cisma.update(dt); if (typeof Valdora !== 'undefined') Valdora.update(dt); if (typeof Floresta !== 'undefined') Floresta.update(dt); if (typeof Praia !== 'undefined') Praia.update(dt); if (typeof Vale !== 'undefined') Vale.update(dt); if (typeof Cidade !== 'undefined') Cidade.update(dt); if (typeof Memorias !== 'undefined') Memorias.update(dt); if (typeof Solmira !== 'undefined' && Solmira.update) Solmira.update(dt); if (typeof Cidades !== 'undefined') Cidades.update(dt); if (typeof Festas !== 'undefined') Festas.update(dt); if (typeof Conversas !== 'undefined') Conversas.update(dt); Kvx.update(dt); decorTick(dt); Net.update(dt); if (typeof Partilha !== 'undefined') Partilha.update(dt); if (typeof Guilda !== 'undefined') Guilda.update(dt); if (typeof Grupo !== 'undefined') Grupo.update(dt); if (typeof Verme !== 'undefined') Verme.update(dt); if (typeof Mascotes !== 'undefined') Mascotes.update(dt); if (typeof Presenca !== 'undefined') Presenca.update(dt); if (typeof Jornada !== 'undefined') Jornada.update(dt); Net.tickMyBubble(dt);
   for (const c of corpses) { c.t -= dt; if (c.inst) c.inst.update(dt); else if (c.spr) c.spr.update(dt, { dead: true, face: c.face, fade: Math.min(1, c.t * 1.5) }); else if (c.m3) { c.m3.rotation.z = Math.min(Math.PI / 2, c.m3.rotation.z + dt * 6); } if (c.t < 0.5) c.g.position.y -= dt * 2; if (c.t <= 0) scene.remove(c.g); }
   corpses = corpses.filter(c => c.t > 0);
   for (const n of NPCS) if (n.inst) n.inst.update(dt); else if (n.spr) n.spr.update(dt, { face: Math.hypot(P.x - n.x, P.z - n.z) < 7 ? Math.atan2(P.x - n.x, P.z - n.z) : n.face0 });
@@ -2589,7 +2609,7 @@ function update(dt) {
   /* 23/12: luar também no mapa do Reino (Solmira, campos, deserto), mais leve: no celular a noite ficava preta */
   else if (!inTower(P.z) && DAY.night > 0) { hemi.intensity = Math.max(hemi.intensity, 0.42 + 0.5 * DAY.night); hemi.color.lerp(LUAR, 0.45 * DAY.night); sun.intensity = Math.max(sun.intensity, 0.45 * DAY.night); sun.color.lerp(LUAR, 0.9 * DAY.night); }
   const des = inTower(P.z) ? 0 : smooth(40, 70, P.x);
-  skyMat.uniforms.horizon.value.copy(SKY_GREEN).lerp(SKY_DESERT, des); skyMat.uniforms.top.value.copy(SKY_TOP_G).lerp(SKY_TOP_D, des); const dark = inTower(P.z) ? 1 : smooth(150, 166, P.x);
+  skyMat.uniforms.horizon.value.copy(SKY_GREEN).lerp(SKY_DESERT, des); skyMat.uniforms.top.value.copy(SKY_TOP_G).lerp(SKY_TOP_D, des); const dark = inTower(P.z) ? 1 : inVal(P.z) ? 0 : Math.max(smooth(150, 166, P.x), typeof Cisma !== 'undefined' ? 0.86 * Cisma.perto() : 0);
   skyMat.uniforms.horizon.value.lerp(DAY.horizon, DAY.mixH); skyMat.uniforms.top.value.lerp(DAY.top, DAY.mixT);
   if (des > 0 && dark < 1) { const k = des * (1 - dark) * DAY.light; sun.intensity *= 1 + 0.12 * k; sun.color.lerp(SOL_DESERTO, 0.45 * k); hemi.color.lerp(CEU_DESERTO, 0.5 * k); }   /* sol forte e quente no deserto */
   if (dark > 0) { skyMat.uniforms.horizon.value.lerp(DARK_H, dark); skyMat.uniforms.top.value.lerp(DARK_T, dark); }
@@ -2598,7 +2618,7 @@ function update(dt) {
   else if (inVale(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(VALE_H_, 0.9); skyMat.uniforms.top.value.lerp(VALE_T, 0.9); }
   else if (inFlo(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(FLO_H, 0.9); skyMat.uniforms.top.value.lerp(FLO_T, 0.9); }
   else if (inVal(P.z) && !inPraia(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(ASH_H, 0.85); skyMat.uniforms.top.value.lerp(ASH_T, 0.85); }
-  skyMat.uniforms.cisma.value = inVale(P.x, P.z) ? 1 : inFlo(P.x, P.z) ? 0.6 : 0; skyMat.uniforms.tempo.value = time;   /* a cicatriz no céu, vista também da Floresta Morta */
+  skyMat.uniforms.cisma.value = inVale(P.x, P.z) ? 1 : inFlo(P.x, P.z) ? 0.6 : inTower(P.z) || inVal(P.z) ? 0 : 0.8 * dark; skyMat.uniforms.tempo.value = time;   /* a cicatriz no céu, vista também da Floresta Morta */
   if (typeof Props !== 'undefined' && Props.setNight) Props.setNight(DAY.night);
   mountains.material.color.copy(skyMat.uniforms.horizon.value).multiplyScalar(0.5 + 0.44 * des * (1 - dark)).lerp(MOUNT_C, 0.25 * (1 - des)).lerp(SERRA_DESERTO, 0.16 * des * (1 - dark) * (1 - DAY.night)); mountains.scale.y = 1 - 0.6 * des * (1 - dark);   /* no deserto o fundo é serra avermelhada na poeira, não um paredão marrom */
   updateFireflies(dt, DAY.night * (1 - dark));

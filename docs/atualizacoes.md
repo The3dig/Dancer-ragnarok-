@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 23/12
 
+- **🟣 A Cratera e a Cidadela do Cisma refeitas**: A **Cratera do Cisma** agora desce em espiral até um olho de luz roxa, com arcos e colunas em ruína e cristais flutuando no céu. A **Cidadela** virou uma cidade-fortaleza na beira da rachadura: ponte, portão com coroa de espinhos, muralha, praça de pedra e o monumento dos dois irmãos. O AUTO também aprendeu a dar a volta nos portais.
 - **🎼 33 músicas novas**: Cada cidade e cada masmorra agora tem a **sua própria música**, e os chefes ganharam **temas de batalha**: feras gigantes, cavaleiros, sombras, MVPs, Capítulos, guerra das facções e um só para o Kravenox. A música entra quando a luta começa, toca a vitória quando ele cai e a do lugar volta de onde parou. No botão 🎵 você vê o nome da música e pode voltar para a trilha clássica.
 - **🔊 O jogo inteiro com som novo**: Todos os efeitos foram refeitos: cada golpe soa pelo material do que você acertou, cada bicho tem voz, cada habilidade tem o som dela e o passo muda na grama, na pedra, na areia, na água e nos ossos. Cada mapa ganhou o seu ambiente: gaivotas na praia, tambores em Valdora, sussurros no Vale, gotas na caverna. No botão 🎵 agora dá para acertar **Música, Efeitos e Ambiente** separados. Jogue de fone!
 - **🔥 Valdora em chamas**: Valdora foi refeita como está no livro: a estrada destruída, as casas queimadas, o portão arrombado, a torre com o símbolo dos três irmãos e a estátua do pai na praça. E olhe para o norte: aquela montanha está se mexendo.

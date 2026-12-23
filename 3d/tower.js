@@ -46,17 +46,7 @@ const Tower = (() => {
     const tg = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.25, 0.35, 10, 1, true), brasFerro); tg.material.side = THREE.DoubleSide; tg.position.y = 1.45 * esc; tg.scale.setScalar(esc); g.add(tg);
     for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.16 + (k === 0) * 0.08, 0.6 + (k === 0) * 0.3, 5), k ? fogoM : fogoM2); f.position.set(k ? Math.cos(k * 2.1) * 0.2 : 0, 1.75 * esc + (k === 0) * 0.1, k ? Math.sin(k * 2.1) * 0.2 : 0); f.userData.fogo = k; g.add(f); }
   }
-  const cristaisG = new THREE.Group(); scene.add(cristaisG);
-  for (let i = 0; i < 14; i++) {
-    const a = i / 14 * TAU, r = 25 + (i % 3) * 3, x = CIT.x + Math.cos(a) * r, z = CIT.z + Math.sin(a) * r;
-    if (Math.hypot(x - TOWER.x, z - TOWER.z) < 14 || Math.abs(z) < 4) continue;
-    const g = new THREE.Group(); g.position.set(x, groundY(x, z), z); cristaisG.add(g);
-    if (i % 3 === 0) { braseiro3D(g, 1);
-      const gl = new THREE.Sprite(brasBrilho); gl.position.y = 2.4; gl.scale.setScalar(4.5); g.add(gl); }
-    else cacho3D(g, i % 3 === 1 ? cAmM : cFuM, 1 + (i % 4) * 0.15, i);   // ametista e quartzo fumê em 3D (os desenhos em pé pareciam "jogados ali no meio", Rone 04/12)
-    addOb(x, z, 0.8);
-  }
-  decor(cristaisG, 30);
+  /* 24/12: o anel de cristais e braseiros que ficava aqui deu lugar à fenda, ao portão, às piras e aos lampiões (cisma.js) */
 
   // ---------------- Torre do Cisma (exterior): peça única lisa e afinando (perfil torneado), cornijas arredondadas,
   // contrafortes, janelas em ogiva acesas e coroa de espinhos curvos — nada de caixas
@@ -176,21 +166,17 @@ const Tower = (() => {
   const pl = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 0.98), new THREE.MeshLambertMaterial({ map: placa })); pl.position.set(0, 12.0, dz - 0.4); ext.add(pl);
   addOb(TOWER.x, TOWER.z, 10.4); for (const sx of [-1, 1]) addOb(TOWER.x + sx * 3.4, TOWER.z + dz + 0.4, 1.0);
   const DOOR = { x: TOWER.x, z: TOWER.z + dz + 1.2 };
+  { const vivos = [beacon, doorGlow, selo]; vivos.forEach(o => ext.remove(o)); fundir(ext); vivos.forEach(o => ext.add(o)); }   /* 24/12: a torre parada vira uma malha por material (eram 60 desenhos a mais por quadro) */
   decor(ext, 120);                                              // a torre alta aparece de mais longe
   // ---------------- a boca do Abismo, no fundo da Cratera do Cisma (o contrário da Torre: desce)
   const BOCA = (() => {
     const g = new THREE.Group(), y = groundY(LAIR.x, LAIR.z); g.position.set(LAIR.x, y + 0.08, LAIR.z); scene.add(g);
-    const sw = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.translate(64, 64); const r = x.createRadialGradient(0, 0, 0, 0, 0, 64); r.addColorStop(0, 'rgba(0,0,0,1)'); r.addColorStop(0.55, 'rgba(40,0,0,.95)'); r.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = r; x.fillRect(-64, -64, 128, 128);
-      for (let k = 0; k < 5; k++) { x.rotate(TAU / 5); x.beginPath(); for (let t = 0.15; t < 1; t += 0.02) x.lineTo(Math.cos(t * 5) * t * 60, Math.sin(t * 5) * t * 60); x.strokeStyle = 'rgba(255,70,20,.75)'; x.lineWidth = 4; x.stroke(); }
-      const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
-    const disco = new THREE.Mesh(new THREE.CircleGeometry(3.4, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: sw, transparent: true, depthWrite: false, toneMapped: false })); g.add(disco);
-    const borda = new THREE.Mesh(new THREE.TorusGeometry(3.5, 0.45, 8, 28).rotateX(Math.PI / 2), lam(0x2a1612)); g.add(borda);
-    for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, d = mesh(new THREE.ConeGeometry(0.5, 2.2 + (k % 3) * 0.7, 5), lam(0x1a0e0c), Math.sin(a) * 3.9, 0.8, Math.cos(a) * 3.9, g); d.rotation.x = Math.cos(a) * 0.35; d.rotation.z = -Math.sin(a) * 0.35; }
-    const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILHO_E, color: 0xff3a10, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.55, toneMapped: false })); brilho.position.y = 1.2; brilho.scale.setScalar(9); g.add(brilho);
-    const pc = document.createElement('canvas'); pc.width = 512; pc.height = 128; const x2 = pc.getContext('2d'); x2.fillStyle = 'rgba(20,6,4,.9)'; x2.fillRect(0, 0, 512, 128); x2.strokeStyle = '#ff7a40'; x2.lineWidth = 6; x2.strokeRect(3, 3, 506, 122);
-    x2.fillStyle = '#ffd0a0'; x2.font = 'bold 46px Georgia'; x2.textAlign = 'center'; x2.fillText('ABISMO DO CISMA ↓', 256, 58); x2.font = 'bold 30px Georgia'; x2.fillStyle = '#ff9a60'; x2.fillText('30 andares · Nv 60–100', 256, 102);
-    const pt = new THREE.CanvasTexture(pc); pt.encoding = THREE.sRGBEncoding; const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, transparent: true, depthWrite: false })); pl.position.y = 5.2; pl.scale.set(5.6, 1.4, 1); g.add(pl);
-    return { g, disco, brilho };
+    /* o olho, a coluna de luz e a espiral são de cisma.js (24/12, em cima do desenho do Rone); aqui ficam a placa e o brilho */
+    const brilho = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILHO_E, color: 0x8a3cff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.5, toneMapped: false })); brilho.position.y = 1.4; brilho.scale.setScalar(11); g.add(brilho);
+    const pc = document.createElement('canvas'); pc.width = 512; pc.height = 128; const x2 = pc.getContext('2d'); x2.fillStyle = 'rgba(12,6,24,.88)'; x2.fillRect(0, 0, 512, 128); x2.strokeStyle = '#9a62ff'; x2.lineWidth = 6; x2.strokeRect(3, 3, 506, 122);
+    x2.fillStyle = '#e8dcff'; x2.font = 'bold 46px Georgia'; x2.textAlign = 'center'; x2.fillText('ABISMO DO CISMA ↓', 256, 58); x2.font = 'bold 30px Georgia'; x2.fillStyle = '#b48cff'; x2.fillText('30 andares · Nv 60–100', 256, 102);
+    const pt = new THREE.CanvasTexture(pc); pt.encoding = THREE.sRGBEncoding; const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, transparent: true, depthWrite: false })); pl.position.y = 9.4; pl.scale.set(5.6, 1.4, 1); g.add(pl);
+    return { g, brilho };
   })();
 
   // ---------------- andares (fora do mapa, em z ≈ 420)
@@ -636,7 +622,7 @@ const Tower = (() => {
   function corridor() { return false; }
 
   function update(dt) {
-    BOCA.disco.rotation.y -= dt * 0.8; BOCA.brilho.material.opacity = 0.45 + Math.sin(time * 2.2) * 0.15;
+    BOCA.brilho.material.opacity = 0.45 + Math.sin(time * 2.2) * 0.15;
     beacon.rotation.y += dt; beacon.position.y = ty + 4 + Math.sin(time * 2) * 0.4;
     NEVOA.offset.set(time * 0.03, time * 0.08); doorGlow.material.opacity = 0.4 + Math.sin(time * 2) * 0.1; selo.rotation.z = time * 0.25; selo.material.opacity = 0.85 + Math.sin(time * 3) * 0.15;     // névoa da passagem se mexendo devagar
     for (const f of fires) f.scale.set(1.1 + Math.sin(time * 11 + f.position.x) * 0.08, 1.9 + Math.sin(time * 8 + f.position.x) * 0.2, 1);

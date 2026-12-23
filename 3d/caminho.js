@@ -11,6 +11,19 @@
 'use strict';
 const Caminho = (() => {
   const FOLGA = 0.5, regs = new Map();
+  /* portais e bocas que abrem conversa ou levam para outro mapa só de passar perto: o caminho dá a volta neles, a não ser que
+     o destino seja lá (24/12: o AUTO cruzava a Cratera pelo meio e abria a conversa do Abismo) */
+  let EV = null; function evita() {
+    if (!EV) { EV = []; const p = (f, r) => { try { const q = f(); if (q) EV.push({ x: q.x, z: q.z, r }); } catch (e) { } };
+      p(() => LAIR, 3.9); p(() => ({ x: TOWER.x, z: TOWER.z + 11.8 }), 4.2); for (const f of [() => VGATE_R, () => RGATE_P, () => VGATE_V, () => PGATE, () => VGATE_VF, () => FGATE, () => FGATE_V, () => VALE_GATE, () => VGATE_C, () => CGATE, () => MGATE_C, () => MGATE]) p(f, 4.2); }
+    return EV;
+  }
+  function cruza(ax, az, bx, bz) {
+    for (const e of evita()) {
+      if (Math.hypot(bx - e.x, bz - e.z) < e.r + 0.6 || Math.hypot(ax - e.x, az - e.z) < e.r) continue;
+      const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((e.x - ax) * dx + (e.z - az) * dz) / l)); if (Math.hypot(ax + dx * t - e.x, az + dz * t - e.z) < e.r - 0.3) return true;
+    } return false;
+  }
   let cap = 0, G, DE, VER, FE, gen = 0, HK, HF, hn = 0;
   const mapaXZ = x => (x >= 1400 ? typeof Memorias !== 'undefined' && Memorias : x > 1000 ? typeof Cidade !== 'undefined' && Cidade : x > 650 ? typeof Vale !== 'undefined' && Vale : x > 250 ? typeof Floresta !== 'undefined' && Floresta : x < -250 ? typeof Praia !== 'undefined' && Praia : typeof Valdora !== 'undefined' && Valdora) || null;
   /* a região (mapa ou andar) de um ponto: [nome, x0, z0, largura, altura] */
@@ -25,8 +38,8 @@ const Caminho = (() => {
     R.uso = performance.now(); const n = R.W * R.H; if (n > cap) { cap = n; G = new Float32Array(n); DE = new Int32Array(n); VER = new Uint32Array(n); FE = new Uint32Array(n); HK = new Int32Array(n * 3); HF = new Float32Array(n * 3); gen = 0; }
     return R;
   }
-  /* 0 fechado, 1 livre com sobra, 2 livre mas apertado (aí confere também o meio do passo: um poste fino pode caber entre dois quadrados) */
-  const mede = (R, k) => { const x = R.x0 + k % R.W + 0.5, z = R.z0 + Math.floor(k / R.W) + 0.5; return R.L[k] = blocked(x, z, FOLGA) ? 0 : blocked(x, z, FOLGA + 0.15) ? 2 : 1; };
+  /* 3 = boca ou portal (dá para passar, mas custa caro). 0 fechado, 1 livre com sobra, 2 livre mas apertado (aí confere também o meio do passo: um poste fino pode caber entre dois quadrados) */
+  const mede = (R, k) => { const x = R.x0 + k % R.W + 0.5, z = R.z0 + Math.floor(k / R.W) + 0.5; return R.L[k] = blocked(x, z, FOLGA) ? 0 : evita().some(e => Math.hypot(x - e.x, z - e.z) < e.r) ? 3 : blocked(x, z, FOLGA + 0.15) ? 2 : 1; };
   const livre = (R, i, j) => { if (i < 0 || j < 0 || i >= R.W || j >= R.H) return false; const k = j * R.W + i, v = R.L[k]; return (v < 0 ? mede(R, k) : v) > 0; };
   const passa = (R, k, i, j, a, b) => (R.L[k] === 1 && R.L[b * R.W + a] === 1) || !blocked(R.x0 + (i + a) / 2 + 0.5, R.z0 + (j + b) / 2 + 0.5, 0.46);
   /* fila de prioridade */
@@ -34,7 +47,7 @@ const Caminho = (() => {
   function sai() { const k = HK[0], f = HF[--hn], q = HK[hn]; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= hn) break; if (c + 1 < hn && HF[c + 1] < HF[c]) c++; if (HF[c] >= f) break; HF[i] = HF[c]; HK[i] = HK[c]; i = c; } HF[i] = f; HK[i] = q; return k; }
   const VIZ = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]];
   /* perto de quina custa um pouco mais: o herói passa pelo meio, não raspando */
-  const quina = (R, i, j) => livre(R, i + 1, j) && livre(R, i - 1, j) && livre(R, i, j + 1) && livre(R, i, j - 1) ? 0 : 0.7;
+  const quina = (R, i, j) => (R.L[j * R.W + i] === 3 ? 14 : 0) + (livre(R, i + 1, j) && livre(R, i - 1, j) && livre(R, i, j + 1) && livre(R, i, j - 1) ? 0 : 0.7);
   function pertoLivre(R, i, j, n, si, sj) { if (livre(R, i, j)) return [i, j]; for (let r = 1; r <= n; r++) { let b = null, bd = 1e9; for (let a = -r; a <= r; a++) for (const [x, y] of [[i + a, j - r], [i + a, j + r], [i - r, j + a], [i + r, j + a]]) if (livre(R, x, y)) { const d = Math.hypot(x - i, y - j) + 0.01 * Math.hypot(x - si, y - sj); if (d < bd) { bd = d; b = [x, y]; } } if (b) return b; } return null; }
   function acha(sx, sz, tx, tz, lim = 1e9) {
     const R = regiao(sx, sz); if (!R) return null; const W = R.W, si = Math.floor(sx - R.x0), sj = Math.floor(sz - R.z0); if (si < 0 || sj < 0 || si >= W || sj >= R.H) return null;
@@ -64,5 +77,5 @@ const Caminho = (() => {
   /* o herói empacou indo para lá: esse quadrado fica fechado até a próxima conferência e o caminho dá a volta */
   function entupiu(q) { const R = regiao(q.x, q.z); if (!R) return; const i = Math.floor(q.x - R.x0), j = Math.floor(q.z - R.z0); if (i >= 0 && j >= 0 && i < R.W && j < R.H) R.L[j * R.W + i] = 0; }
   const cobre = (a, b) => { const p = caixa(a.x, a.z), q = p && caixa(b.x, b.z); return !!q && p[0] === q[0]; };
-  return { acha, maisPerto, sujo, tick, cobre, entupiu, limpa(x, z) { const R = regiao(x, z); if (R) { R.L.fill(-1); R.feito = false; R.p = 0; R.nao = null; } }, regs };
+  return { acha, maisPerto, cruza, evita, sujo, tick, cobre, entupiu, limpa(x, z) { const R = regiao(x, z); if (R) { R.L.fill(-1); R.feito = false; R.p = 0; R.nao = null; } }, regs };
 })();

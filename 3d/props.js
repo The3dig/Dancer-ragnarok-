@@ -118,8 +118,6 @@ const Props = (() => {
     // Oásis de Kharum
     [[106, 35], [124, 34], [131, 37]].forEach(([x, z], i) => { place('wooden_crate_01', x + 2, z + 1, 0.7, i, 0.6); place('wine_barrel_01', x - 2.2, z + 1.2, 0.95, 0, 0.6); });
     place('stone_fire_pit', OAS.x + 4, OAS.z - 14, 0.6, 0, 1.2);
-    // Cidadela do Cisma: lanternas e rochas
-    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + 0.5; lantern(CIT.x + Math.cos(a) * 18, CIT.z + Math.sin(a) * 18, 0xb060ff); }
   }
   // poste de ferro torneado (base, anéis e braço curvo) com a lanterna pendurada e luz
   let posteG = null, bracoG = null, ferroM = null;
