@@ -74,7 +74,7 @@ const Memorias = (() => {
   // ---------------------------------------------------------------- a Margem das Memórias (acampamento): barracas, fogueira, lanternas
   const M0 = ILHAS[0], lanternas = [];
   { const mad = PM('madeira.jpg', [1, 1], 0x8a6a4a);
-    for (const [dx, dz, ry] of [[-7, -6, 0.4], [7, -6, -0.4], [-8, 6, 2.6]]) { const b = Casas3D.peca('tendaM', o => Casas3D.tenda(o, 0x4a7488, 21)); b.position.set(M0.x + dx, 0.3, M0.z + dz); b.rotation.y = ry; G.add(b); addOb(M0.x + dx, M0.z + dz, 2.4); }
+    for (const [dx, dz, ry] of [[-7, -6, 0.4], [7, -6, -0.4], [-8, 6, 2.6]]) { const b = Casas3D.peca('tendaM', o => Casas3D.tenda(o, 0x4a7488, 21), {}, [7, 4, 7]); b.position.set(M0.x + dx, 0.3, M0.z + dz); b.rotation.y = ry; G.add(b); addOb(M0.x + dx, M0.z + dz, 2.4); }
     const fog = Casas3D.peca('fogueira', o => Casas3D.fogueira(o)); fog.position.set(M0.x + 6, 0.32, M0.z + 2); G.add(fog); addOb(M0.x + 6, M0.z + 2, 1.1); brilho(M0.x + 6, 1.2, M0.z + 2, 0xffa050, 4, 0.8);   // fogueira fora do centro: antes quem chegava caía em cima dela e ficava preso
     for (let k = 0; k < 6; k++) { const a = k / 6 * TAU, x = M0.x + Math.sin(a) * 12, z = M0.z + Math.cos(a) * 12; const pau = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 2.4, 6), mad); pau.position.set(x, 1.5, z); ARQ.add(pau); lanternas.push(brilho(x, 2.8, z, 0x9af0ff, 1.4, 0.8)); }
     const l = new LuzP(0xffb070, 1.3, 26); l.position.set(M0.x + 3, 4, M0.z + 1); G.add(l); }

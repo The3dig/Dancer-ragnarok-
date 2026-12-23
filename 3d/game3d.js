@@ -1113,7 +1113,7 @@ const windU = { value: 0 };
 }
 
 // palmeiras do oásis (casas3d.js): quatro desenhos que se repetem
-palms.forEach((p, i) => { const k = i % 4, m = Casas3D.peca('palmeira' + k, o => Casas3D.palmeira(o, k + 1, 4.4 + k * 0.35, [0.7, 1.2, 0.35, 1.0][k])); m.position.set(p.x, height(p.x, p.z), p.z); m.scale.setScalar(p.s); m.rotation.y = i * 2.4; scene.add(m); });
+palms.forEach((p, i) => { const k = i % 4, m = Casas3D.peca('palmeira' + k, o => Casas3D.palmeira(o, k + 1, 4.4 + k * 0.35, [0.7, 1.2, 0.35, 1.0][k]), {}, [5, 6, 5]); m.position.set(p.x, height(p.x, p.z), p.z); m.scale.setScalar(p.s); m.rotation.y = i * 2.4; scene.add(m); });
 
 // ---------------------------------------------------------------- construções
 const smokes = [];
@@ -4499,6 +4499,8 @@ function loop(now) {
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;   /* 23/12: nunca negativo. Num quadro lento, tickFundo põe 'last' à frente e o tempo andava para trás: a câmera fugia do herói */
   if (typeof Controle !== 'undefined') try { Controle.update(dt); } catch (e) { console.warn(e); }   // controle: também na tela de entrar
   LUZES.update(dt);
+  /* casas e barracas nascem quando se chega perto; na abertura, primeiro as de onde o herói está e depois as do sobrevoo */
+  if (running) Casas3D.tick(P.x, P.z, scene.fog.far + 25, 5); else { Casas3D.tick(P.x, P.z, 120, 12); if (window.INTRO) Casas3D.tick(camera.position.x, camera.position.z, 120, 8); }
   if (running && typeof Net !== 'undefined' && Net.pausa) {      // sem conexão: o mundo para (o jogo é todo on-line)
     Net.update(dt); sky.position.copy(camera.position); draw();
   } else if (running) {

@@ -266,5 +266,6 @@ const Moveis3D = (() => {
     for (const z of [-H * .5, 0, H * .5]) { o.p(caixa, VG, 0, alt - .2, z, L, .38, .36); o.p(caixa, VC, 0, alt - .42, z, L, .05, .28); } for (const x of [-H * .5, H * .5]) o.p(caixa, VG, x, alt - .12, 0, .22, .22, L);
   }
   const peca = (tipo, c, ...r) => K.peca('mv' + tipo + (c || '') + r.join(), o => FEITIO[tipo](o, c, ...r), { luz: .2, fiel: 1.3 });
-  return { FEITIO, peca, sala, cortina, castical, vela, fofo, cadeira, painel };
+  const pecaL = (tipo, c, ...r) => K.peca('mv' + tipo + (c || '') + r.join(), o => FEITIO[tipo](o, c, ...r), { luz: .2, fiel: 1.3 }, [4, 5, 4]);   /* feita só quando chegar perto (castelo) */
+  return { FEITIO, peca, pecaL, sala, cortina, castical, vela, fofo, cadeira, painel };
 })();

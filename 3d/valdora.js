@@ -233,7 +233,7 @@ const Valdora = (() => {
   (function camp() {
     [[-12, -8, 0.4], [14, -6.5, -0.6], [-14, 8, 2.6], [14, 10, 3.6]].forEach(([dx, dz, r], i) => {   /* a do nordeste encostava na estrada */
       const x = CAMP.x + dx, z = CAMP.z + dz, y = h(x, z);
-      const tg = Casas3D.peca('tendaV' + i, o => Casas3D.tenda(o, [0x9a8660, 0x7a6248, 0x8a4e3a, 0x5f7560][i], i + 1, 2.9, 3.5)); tg.position.set(x, y, z); tg.rotation.y = r; G.add(tg);
+      const tg = Casas3D.peca('tendaV' + i, o => Casas3D.tenda(o, [0x9a8660, 0x7a6248, 0x8a4e3a, 0x5f7560][i], i + 1, 2.9, 3.5), {}, [7, 4, 7]); tg.position.set(x, y, z); tg.rotation.y = r; G.add(tg);
       addOb(x, z, 2.4);
     });
     const fx = CAMP.x, fz = CAMP.z + 2;

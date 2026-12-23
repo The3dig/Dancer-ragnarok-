@@ -50,8 +50,8 @@ const Castelo = (() => {
   const nat = (x, z, ry = 0, esc = ESC) => { const o = new THREE.Group(); o.position.set(x, 0, z); o.rotation.y = ry; o.scale.setScalar(esc / K); g.add(o); return o; };
   const obN = (x, z, r) => addOb(C.x + K * x, C.z + K * z, r);
   /* peças do ateliê (moveis3d.js) no espaço do castelo; esc: tamanho dentro dele (1 = ampliada junto com o castelo) */
-  const p3 = (tipo, x, y, z, ry = 0, ...r) => { const m = Moveis3D.peca(tipo, ...r); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
-  const p3n = (tipo, x, z, ry = 0, esc = ESC, ...r) => { const o = nat(x, z, ry, esc), m = Moveis3D.peca(tipo, ...r); o.add(m); return m; };
+  const p3 = (tipo, x, y, z, ry = 0, ...r) => { const m = Moveis3D.pecaL(tipo, ...r); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
+  const p3n = (tipo, x, z, ry = 0, esc = ESC, ...r) => { const o = nat(x, z, ry, esc), m = Moveis3D.pecaL(tipo, ...r); o.add(m); return m; };
   let mapaMundoMat = null;   // o mapa do mundo desenhado na mesa do banquete (feito na 1ª entrada, para não atrasar o começo do jogo)
   const tapete = (w, d, x, z, cor) => d > w ? p3('tapete', x, 0.03, z, Math.PI / 2, cor, d, w) : p3('tapete', x, 0.03, z, 0, cor, w, d);
   // paredes: blocos de pedra com rodapé de madeira e cornija; deixam vão nas portas e ficam transparentes se taparem a câmera
@@ -95,7 +95,7 @@ const Castelo = (() => {
   for (const x of [-7.5, 7.5]) for (const z of [-5, 0, 5]) { const c = p3('colunas', x, 0, z, 0, 0xd8ccb8, 1); c.scale.set(1.15, 0.94, 1.15); paredes.push(c); ob(x, z, 0.8); }
   tapete(3.2, 17.6, 0, 0, 0x8a1424);   // termina na porta (antes invadia o tapete do vestíbulo e os dois piscavam)
   p3('trono', 0, 0, -7.35, 0, 0xd9a63a); ob(0, -7.6, 1.4);
-  { const mesa = nat(0, 1); mesa.add(Moveis3D.peca('mesaRedonda'));
+  { const mesa = nat(0, 1); mesa.add(Moveis3D.pecaL('mesaRedonda'));
     const mapaT = tex(256, 256, (x, w) => { x.fillStyle = '#d8c8a0'; x.beginPath(); x.arc(128, 128, 126, 0, 7); x.fill(); x.strokeStyle = '#6a4a2a'; x.lineWidth = 3; for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(40 + k * 30, 60); x.quadraticCurveTo(128, 30 + k * 30, 210, 90 + k * 18); x.stroke(); } x.fillStyle = '#a8182a'; for (let k = 0; k < 7; k++) { x.beginPath(); x.arc(60 + Math.random() * 140, 60 + Math.random() * 140, 6, 0, 7); x.fill(); } });
     const mp = new THREE.Mesh(new THREE.CircleGeometry(1.5, 28).rotateX(-Math.PI / 2), L(0xffffff, { map: mapaT })); mp.position.y = 1.055; mesa.add(mp);
     obN(0, 1, 3.4); }
@@ -122,7 +122,7 @@ const Castelo = (() => {
   // tochas nas paredes (fogo de sprite)
   const fogoT = tex(64, 64, (x) => { const r = x.createRadialGradient(32, 40, 2, 32, 36, 30); r.addColorStop(0, 'rgba(255,250,200,1)'); r.addColorStop(0.35, 'rgba(255,170,60,.9)'); r.addColorStop(1, 'rgba(255,60,0,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); });
   g.userData.fogos = [];
-  function tocha(x, z, ry) { const t = new THREE.Group(); t.position.set(x, 2.6, z); t.rotation.y = ry; g.add(t); t.add(Moveis3D.peca('tochaParede')); const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(0, 0.65, 0.2); f.scale.set(0.6, 0.9, 1); t.add(f); g.userData.fogos.push(f); }
+  function tocha(x, z, ry) { const t = new THREE.Group(); t.position.set(x, 2.6, z); t.rotation.y = ry; g.add(t); t.add(Moveis3D.pecaL('tochaParede')); const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(0, 0.65, 0.2); f.scale.set(0.6, 0.9, 1); t.add(f); g.userData.fogos.push(f); }
   for (const z of [-7, 7]) { tocha(-10.6, z, Math.PI / 2); tocha(10.6, z, -Math.PI / 2); }
   for (const [x, z, ry] of [[-24.6, -4, Math.PI / 2], [-24.6, 4, Math.PI / 2], [24.6, -4, -Math.PI / 2], [24.6, 4, -Math.PI / 2], [-5.6, 14, Math.PI / 2], [5.6, 14, -Math.PI / 2], [-7.6, -16, Math.PI / 2], [7.6, -16, -Math.PI / 2]]) tocha(x, z, ry);
   // ----- ARSENAL (oeste): armaduras, suportes de lanças e espadas, escudos na parede, barris
@@ -132,7 +132,7 @@ const Castelo = (() => {
   for (const [x, z] of [[-13, -5.6], [-13.6, -5.1]]) { nat(x, z).add(Casas3D.peca('barril', o => Casas3D.barril(o, 1.15))); obN(x, z, 0.6); }
   tapete(8, 4, -18, 0, 0x24408e);
   // ----- BANQUETE (leste): mesa comprida com toalha, cadeiras, pratos e velas, lareira, barris
-  { const m2 = nat(18, 0); m2.add(Moveis3D.peca('mesaCastelo')); const mp = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.63).rotateX(-Math.PI / 2), L(0xd8c8a0)); mp.position.set(0, 1.1, 0); m2.add(mp); g.userData.mapaMesa = mp; box(3.02, 0.03, 1.75, madeira(0x7a5234), 0, 1.078, 0, m2);   /* 🗺️ mapa do mundo, com moldura, no meio da mesa */
+  { const m2 = nat(18, 0); m2.add(Moveis3D.pecaL('mesaCastelo')); const mp = new THREE.Mesh(new THREE.PlaneGeometry(2.9, 1.63).rotateX(-Math.PI / 2), L(0xd8c8a0)); mp.position.set(0, 1.1, 0); m2.add(mp); g.userData.mapaMesa = mp; box(3.02, 0.03, 1.75, madeira(0x7a5234), 0, 1.078, 0, m2);   /* 🗺️ mapa do mundo, com moldura, no meio da mesa */
     for (let t = -2; t <= 2; t += 0.5) obN(18 + t, 0, 1.7); }
   { const lr = p3('lareira', 24.05, 0, 0, -Math.PI / 2), f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(0, 0.95, 0.5); f.scale.set(1.3, 1.4, 1); lr.add(f); g.userData.fogos.push(f); ob(24.2, 0, 1.2); }
   p3n('barris', 13.4, -6.2, 0, 1.25, 0x7a4a26); obN(13.1, -6.2, 0.95); obN(13.8, -6.2, 0.95);
@@ -201,6 +201,7 @@ const Castelo = (() => {
 
   // ---------------- entrar e sair
   function entrar() {
+    g.visible = true; Casas3D.agora(g);   /* as peças do castelo são feitas na primeira visita */
     if (typeof Guilda === 'undefined' || !Guilda.minha()) { log('🏰 Só quem é de uma guilda entra no castelo.', 'bad'); Audio8.sfx('miss'); return; }
     if (inTower(P.z) && !dentro()) { log('🏰 Saia da masmorra (ou da Torre, ou da casa) antes de ir para o castelo.', 'bad'); Audio8.sfx('miss'); return; }
     if (P.dead) return;

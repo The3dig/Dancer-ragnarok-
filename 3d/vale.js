@@ -149,7 +149,7 @@ const Vale = (() => {
       const p = new THREE.Mesh(new THREE.ConeGeometry(0.21, 0.45, 6), madeiraC); p.position.set(x, h(x, z) + 2.7 + (k % 3) * 0.15, z); ARQ.add(p); addOb(x, z, 0.5); }
     const lona = [0x6a6258, 0x58544e, 0x7a6a5a];
     [[-7, -8, 0.3], [8, -9, -0.5], [-9, 6, 2.4]].forEach(([dx, dz, r], i) => {
-      const x = CAMP.x + dx, z = CAMP.z + dz, tg = Casas3D.peca('tendaC' + i, o => Casas3D.tenda(o, lona[i], i + 11)); tg.position.set(x, h(x, z), z); tg.rotation.y = r; G.add(tg); addOb(x, z, 2.2); });
+      const x = CAMP.x + dx, z = CAMP.z + dz, tg = Casas3D.peca('tendaC' + i, o => Casas3D.tenda(o, lona[i], i + 11), {}, [7, 4, 7]); tg.position.set(x, h(x, z), z); tg.rotation.y = r; G.add(tg); addOb(x, z, 2.2); });
     for (const [dx, dz] of [[-12, 0], [12, 0], [0, -12], [0, 11], [-8, 10], [9, 9]]) { const x = CAMP.x + dx, z = CAMP.z + dz;
       const p = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 2.4, 6), madeira); p.position.set(x, h(x, z) + 1.2, z); ARQ.add(p);
       lanternas.push(brilho(x, h(x, z) + 2.5, z, 0xffc070, 1.8, 0.8)); }

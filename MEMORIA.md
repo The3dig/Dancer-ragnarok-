@@ -36,6 +36,7 @@ Ler junto com `CLAUDE.md` (regras) e `ESTADO.md` (versões e pendentes).
 - Prompt de personagem: conferir no livro E no modelo do jogo antes de passar (22/12: três retratos saíram diferentes porque descrevi de cabeça).
 - Teste rápido: `scripts/teste/vivo.js` deixa um jogo aberto e `fala.js` roda código e fotografa nele (segundos em vez de minutos).
 - Luz nova no mapa é `LuzP`, nunca `THREE.PointLight` (mudar o número de luzes refaz todos os materiais).
+- Texto de janela que se refaz sozinha (guilda, ranking) tem que sair sempre IGUAL enquanto nada mudou: um número que cresce no meio do HTML apaga o que a pessoa está digitando.
 - Cenário novo: `Casas3D.peca('chave', o => { o.p(forma, material, x, y, z, ...) })`. Cor do ateliê em casa e cenário vai com `fiel` (1,5 no sol; 1,25 dentro de casa), senão desbota ou satura.
 - Função repetida com o mesmo nome no mesmo arquivo: a de baixo vence calada. Conferir com `grep -o '^function [A-Za-z0-9_]*' | sort | uniq -d`.
 - Material dos monstros é um só (`Pintura3D.LITM`): nunca mudar a cor dele nem dar dispose; cor diferente = modelo registrado.

@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 23/12
+
+- **🏰 Cidades, castelo da guilda e brasões novos**: **Kharum** ganhou casas de adobe com cúpula e palmeiras, a **Cidadela do Cisma** casas escuras e os acampamentos tendas com fogueira. O **castelo da guilda** foi todo refeito por dentro: trono, vitrais, banquete, biblioteca e arsenal. As guildas agora têm **brasões desenhados** (16 para escolher). E o seu herói **não some mais** atrás de árvore, trigo, casa ou muro: o que está na frente se desmancha em volta dele. O mapa também ficou mais leve.
+
 ## 22/12
 
 - **🏠 Solmira e a sua casa de cara nova**: **Solmira virou uma cidade de verdade**: casas de vila com telhado, janela e floreira, barracas cheias de mercadoria, muralha, torres, portões e a forja do Doran. A **sua casa do Sítio** foi refeita por fora e por dentro: a sala, os **8 cômodos** e os **48 móveis** (veja no **Livro dos Móveis**). Os vitrais das casas acendem à noite. Também ficou mais leve: o que está longe usa menos detalhe. Consertos: a câmera não foge mais do herói quando o celular engasga, e quem passa na frente da câmera não tapa mais a tela.

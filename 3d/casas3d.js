@@ -127,7 +127,7 @@ const Casas3D = (() => {
       for (const k of [-1, 1]) o.em(k * w * fr, jy, .02, 0, 1, () => janela(o, jw, jh, q, { flor: q.floreira && s > 0 ? fam * 3 + k + 2 : 0, venez: w > 5.4 || k })); });
     for (const s of [1, -1]) o.em(s * W2 / 2, y2, 0, s * PI / 2, 1, () => { enxaimel(o, D2, H2, q, [-.68, .68], [[-D2 / 2 + .1, -.68, 1], [.68, D2 / 2 - .1, -1]]); o.em(0, jy, .02, 0, 1, () => janela(o, jw, jh, q)); });
     // telhado
-    const LG = q.eixo === 'x' ? d : w, PF = q.eixo === 'x' ? w : d, L = LG + J * 2 + 1.02, A = (LG * .5 + .42) * (q.cisma ? 1.36 : 1), tw = (LG + J * 2) / L, c = curva(A, q.palha ? .22 : .2), yT = y3 - c(tw) + .1, LQ = LG + J * 2, PQ = PF + J * 2;
+    const LG = q.eixo === 'x' ? d : w, PF = q.eixo === 'x' ? w : d, { L, A, yT } = medidas(w, d, fam), LQ = LG + J * 2, PQ = PF + J * 2;
     o.em(0, 0, 0, giro, 1, () => { empena(o, q, LQ, PQ, L, A, yT, q.palha ? .22 : .2); telhado(o, q, L, PQ + .78, A, yT, { sem: fam + 3 });
       for (const s of [1, -1]) o.em(0, y3, s * PQ / 2, s > 0 ? 0 : PI, 1, () => { const hg = yT + A - y3; viga(o, 0, 0, 0, hg - .25, .02, .14, q.viga); viga(o, -LQ * .27, hg * .36, LQ * .27, hg * .36, .02, .12, q.viga); for (const k of [-1, 1]) viga(o, k * LQ * .36, .06, k * .06, hg * .36, .012, .1, q.viga, .1); o.p(placa(arco(.36, .5, 6), .04, 0), VITRAL, 0, hg * .42, .06); o.p(new THREE.TorusGeometry(.24, .04, 4, 12), q.viga, 0, hg * .42 + .3, .07, 1, 1.2, 1); }); });
     // porta e janela do térreo
@@ -150,7 +150,7 @@ const Casas3D = (() => {
     if (q.caixotes || op.sitio) o.em(op.sitio ? w * .43 : w / 4 + .3, 0, d / 2 + .5, .15, 1, () => { if (!op.sitio) { caixote(o, .5); o.em(.1, .5, -.03, .5, 1, () => caixote(o, .36)); } o.em(op.sitio ? 0 : .58, 0, .02, 0, 1, () => barril(o, op.sitio ? .95 : .85)); });
     if (q.lenha) o.em(w / 4 + .75, 0, d / 2 + .42, 0, 1, () => barril(o, .9));
     if (q.hera) { const onde = (x0, x1, h, z, ry) => rd2 => { const u = rd2(), x = x0 + (x1 - x0) * u, y = Math.pow(rd2(), .8) * h * (.45 + .55 * Math.abs(Math.sin(u * 5 + fam))), s = Math.sin(ry), cs = Math.cos(ry), zz = z + (y > H1 ? J : 0) + .03; return [x * cs + zz * s, y, -x * s + zz * cs, s, .15, cs]; }; for (let k = 0; k < 3; k++) { o.p(folhagem(60, .12, 40 + k + fam, onde(-d / 2 + .05, d * .12, 3.3, w / 2, PI / 2)), VERDE[k]); o.p(folhagem(34, .12, 60 + k + fam, onde(w * .28, w / 2 + .02, 3.0, d / 2, 0)), VERDE[k]); } o.p(afila([[w / 2 + .04, 0, d * .3], [w / 2 + .06, .8, d * .22], [w / 2 + .05, 1.7, d * .3], [w / 2 + .22, 2.6, d * .2]], .05, .02, 6, 5), PAU); }
-    const m = o.fim(.4, { luz: .16, fiel: true, corte: CORTE }); m.frustumCulled = true; m.userData.fumaca = q.chafora ? V(w / 2 + .3, topo + .5, -d * .12) : V(cx, topo + .5, cz); return m;
+    const m = o.fim(.4, { luz: .16, fiel: true, corte: CORTE }); return m;
   }
   const enxaimelMini = (o, q, W, H) => { for (const s of [-1, 1]) viga(o, s * (W / 2 - .05), 0, s * (W / 2 - .05), H, .16, .11, q.viga, .1); viga(o, -W / 2, H, W / 2, H, .16, .11, q.viga, .1); viga(o, -W / 2, .02, W / 2, .02, .16, .11, q.viga, .1); };
 
@@ -205,7 +205,7 @@ const Casas3D = (() => {
     for (const s of [-1, 1]) o.p(jarroG, s > 0 ? BARRO : M(0x8a6a4a, { tx: 'pedra' }), s * (w / 2 + .3), 0, d / 2 - .05, 1.25, 1.2 + s * .15, 1.25);
     return o.fim(.8, { luz: .2, fiel: true, corte: CORTE });
   }
-  const barraca = (w, d, tipo, cor, semFundo) => copia(['b', w, d, tipo, cor, semFundo ? 1 : 0].join(), () => montaBarraca(w, d, tipo, cor, semFundo));
+  const barraca = (w, d, tipo, cor, semFundo) => copia(['b', w, d, tipo, cor, semFundo ? 1 : 0].join(), () => montaBarraca(w, d, tipo, cor, semFundo), [w + .6, 3, d + .8]);
 
   // ---------------- placa de loja: tábua com moldura de latão, o nome pintado na frente e o produto em cima (nada de texto espelhado atrás)
   const SIMB = {
@@ -299,7 +299,7 @@ const Casas3D = (() => {
     for (const [x, z, s, m] of [[w * .42, d / 2 + .75, 1.35, BARRO], [w * .34, d / 2 + 1.02, .95, P2], [-w * .4, d / 2 + .8, 1.15, M(0x3a7f8a, { tx: 'pedra' })]]) o.p(jarroG, m, x, 0, z, s, s, s, 0, rd() * 6);
     return o.fim(.4, { luz: .16, fiel: true, corte: CORTE });
   }
-  const deserto = (w, d, k) => copia(['d', w, d, k].join(), () => montaDeserto(w, d, k));
+  const deserto = (w, d, k) => copia(['d', w, d, k].join(), () => montaDeserto(w, d, k), [w + 1, 7, d + 2]);
   /* palmeira: tronco curvo com anéis, folhas arqueadas de palha e cachos de tâmara. lean = quanto deita */
   function palmeira(o, sem = 1, alt = 4.8, lean = .8) {
     const rd = sorteio(sem * 13), tr = M(0x9a7a54, { tx: 'pano' }), top = [lean, alt, lean * .3]; o.p(afila([[0, -.2, 0], [lean * .12, alt * .35, 0], [lean * .5, alt * .72, lean * .15], top], .27, .15, 20, 8, t => 1 + .1 * (1 - (t * 20) % 1)), tr); o.p(bola, tr, top[0], top[1] + .05, top[2], .24, .3, .24);
@@ -344,12 +344,30 @@ const Casas3D = (() => {
     o.em(0, 0, 0, PI / 2, 1, () => telhado(o, { telha: q.telha, viga: q.viga, cume: q.cume }, 1.15, 2.75, .5, 2.42, { fil: 3, esp: .05, cede: .05, abre: .02, nz: 4 })); o.em(1.18, 2.2, .12, 0, .8, () => lanterna(o));
   }
   /* monta qualquer peça de cenário uma vez e devolve cópias dela: peca('banco', o => banco(o)) */
-  const peca = (chave, faz, op) => copia('x' + chave, () => { const o = obra(); faz(o); return o.fim(.4, { luz: .16, fiel: true, corte: CORTE, ...op }); });
+  const peca = (chave, faz, op, lim) => copia('x' + chave, () => { const o = obra(); faz(o); return o.fim(.4, { luz: .16, fiel: true, corte: CORTE, ...op }); }, lim);   /* lim: feita só quando chegar perto */
 
   // ---------------- guarda as formas prontas: casa igual não é feita de novo
-  const pronta = new Map();
-  function copia(chave, faz) { let m = pronta.get(chave); if (!m) pronta.set(chave, m = faz()); const c = new THREE.Mesh(m.geometry, LITM); c.castShadow = c.receiveShadow = true; c.userData.fumaca = m.userData.fumaca; Pintura3D.CENARIO.push(c); return c; }
-  const vila = (w, d, fam, op) => copia(['v', w, d, fam, op && op.sitio ? 's' : ''].join(), () => montaVila(w, d, fam, op));
+  const pronta = new Map(), GASTO = [], FILA = new Map();   /* GASTO: quanto cada forma levou (ms), para achar o que pesa */
+  /* 23/12: com 'lim' ([largura, altura, fundo]) a forma só é feita quando o jogador chega perto (tick, chamado no laço do jogo):
+     a abertura montava as cidades do mapa inteiro. Até lá a malha é vazia (dois pontos, para as contas de tamanho darem certo) */
+  const vazia = ([w, h, d]) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-w / 2, 0, -d / 2, w / 2, h, d / 2], 3)); g.computeBoundingSphere(); return g; };
+  function faz1(chave, faz) { const t0 = performance.now(), g = faz().geometry; pronta.set(chave, g); GASTO.push([chave.slice(0, 24), Math.round((performance.now() - t0) * 10) / 10]); const f = FILA.get(chave); if (f) { FILA.delete(chave); for (const c of f.cs) { c.geometry = c.userData.g0 = g; } } return g; }
+  function copia(chave, faz, lim) {
+    let g = pronta.get(chave); const c = new THREE.Mesh(undefined, LITM); c.castShadow = c.receiveShadow = true;
+    if (!g && lim) { let f = FILA.get(chave); if (!f) FILA.set(chave, f = { faz, cs: [] }); f.cs.push(c); g = vazia(lim); } else if (!g) g = faz1(chave, faz);
+    c.geometry = g; Pintura3D.CENARIO.push(c); return c;
+  }
+  const aVista = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+  /* faz as formas que faltam até R metros de (x, z), da mais perto para a mais longe, sem passar de 'ms' por quadro */
+  function tick(x, z, R, ms) {
+    if (!FILA.size) return; const t0 = performance.now();
+    do { let qual = null, dm = R; for (const [k, f] of FILA) for (const c of f.cs) { const e = c.matrixWorld.elements, d = Math.hypot(e[12] - x, e[14] - z); if (d < dm && c.parent && aVista(c)) { dm = d; qual = k; } } if (!qual) return; faz1(qual, FILA.get(qual).faz); } while (performance.now() - t0 < ms);
+  }
+  /* faz já tudo o que falta dentro de um grupo (entrar no castelo) */
+  function agora(g) { const falta = new Set(); g.traverse(o => { if (o.isMesh) for (const [k, f] of FILA) if (f.cs.includes(o)) falta.add(k); }); for (const k of falta) if (FILA.has(k)) faz1(k, FILA.get(k).faz); }
+  /* altura do telhado e lugar da chaminé, sem montar a casa (a fumaça precisa disso já) */
+  function medidas(w, d, fam) { const q = FAM[fam], J = .17, LG = q.eixo === 'x' ? d : w, L = LG + J * 2 + 1.02, A = (LG * .5 + .42) * (q.cisma ? 1.36 : 1), yT = 2.07 + 1.62 - curva(A, q.palha ? .22 : .2)((LG + J * 2) / L) + .1, topo = yT + A + .55; return { L, A, yT, topo, fumaca: q.chafora ? V(w / 2 + .3, topo + .5, -d * .12) : V(w * .26, topo + .5, -d * .2) }; }
+  const vila = (w, d, fam, op) => { const c = copia(['v', w, d, fam, op && op.sitio ? 's' : ''].join(), () => montaVila(w, d, fam, op), [w + 1.4, 8, d + 1.4]); c.userData.fumaca = medidas(w, d, fam).fumaca; return c; };
 
-  return { vila, deserto, barraca, placaNome, peca, palmeira, tenda, fogueira, poco, torreRedonda, trecho, passadico, estandarte, torreSino, canteiro, banco, forja, bigorna, quadro, telhaCone, prisma, seteira, telhado, enxaimel, arco, MERC, FAM, toldo, livro, espada, tiras, folhagem, janela, porta, lanterna, barril, caixote, chamine, floreira, viga, copia, mat: { PEDRA, BASE, CANTO, DEGRAU, FERRO, LATAO, VITRAL, ESCURO, CHAMA, TABUA, TABUAD, PAU, PAUC, LENHA, VIME, BARRO, VERDE, FLOR, MURO, ARDOSIA, TERRACOTA, ESTAND } };
+  return { GASTO, FILA, tick, agora, vila, deserto, barraca, placaNome, peca, palmeira, tenda, fogueira, poco, torreRedonda, trecho, passadico, estandarte, torreSino, canteiro, banco, forja, bigorna, quadro, telhaCone, prisma, seteira, telhado, enxaimel, arco, MERC, FAM, toldo, livro, espada, tiras, folhagem, janela, porta, lanterna, barril, caixote, chamine, floreira, viga, copia, mat: { PEDRA, BASE, CANTO, DEGRAU, FERRO, LATAO, VITRAL, ESCURO, CHAMA, TABUA, TABUAD, PAU, PAUC, LENHA, VIME, BARRO, VERDE, FLOR, MURO, ARDOSIA, TERRACOTA, ESTAND } };
 })();
