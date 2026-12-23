@@ -56,12 +56,16 @@ const MVP = (() => {
   }
   // 📸 foto de cada chefe e alfa (pedido da Lady Ingrid): o próprio modelo do jogo, fotografado de frente e guardado
   const FOTO = { kravenox: (window.GAME_BASE || '') + 'arte/ui/silencio_retrato.webp' }   /* o chefe do topo agora é o Primeiro Silêncio: retrato pintado no Gemini (Rone 07/12) */, fila = new Set(); let rt = null;
+  const FOTO3D = {};
+  /* o bicho como ele é no jogo (sem o retrato pintado), em tamanho maior: palco do Bestiário */
+  function foto3d(tipo) { if (tipo in FOTO3D) return FOTO3D[tipo]; const g = FOTO[tipo], tinha = tipo in FOTO; delete FOTO[tipo]; soModelo = true; let u = ''; try { u = fotoMob(tipo); } finally { soModelo = false; if (tinha) FOTO[tipo] = g; else delete FOTO[tipo]; } return (FOTO3D[tipo] = u); }
+  let soModelo = false;
   function fotoMob(tipo) {
     if (tipo in FOTO) return FOTO[tipo];
-    { const pt = typeof Icones !== 'undefined' && Icones.retrato && Icones.retrato(tipo); if (pt) return (FOTO[tipo] = pt); }   /* 22/12: retrato pintado */
+    { const pt = !soModelo && typeof Icones !== 'undefined' && Icones.retrato && Icones.retrato(tipo); if (pt) return (FOTO[tipo] = pt); }   /* 22/12: retrato pintado */
     let url = '';
     try {
-      const N = 128; if (!rt) { rt = new THREE.WebGLRenderTarget(N, N); rt.texture.encoding = THREE.sRGBEncoding; }
+      const N = soModelo ? 320 : 128; if (!rt || rt.width !== N) { if (rt) rt.dispose(); rt = new THREE.WebGLRenderTarget(N, N, { samples: renderer.capabilities.isWebGL2 ? 4 : 0 }); rt.texture.encoding = THREE.sRGBEncoding; }
       const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight(0xffffff, 0x8a7a6a, 1.0)); const sol = new THREE.DirectionalLight(0xffffff, 0.8); sol.position.set(3, 5, 6); cena.add(sol);
       const r = mobModel(tipo); cena.add(r.g);
       const fake = { moving: false, swing: 0, flash: 0, face: 0, seed: 1 }; try { if (r.anim) r.anim(fake, 1); if (r.spr && r.spr.update) r.spr.update(0.016, { face: 0, moving: false }); } catch (e) { }
@@ -220,5 +224,5 @@ const MVP = (() => {
     const ls2 = w.querySelector('.mv-lista'), ms2 = w.querySelector('.mv-meio'); if (ls2) ls2.scrollTop = r1; if (ms2) ms2.scrollTop = r2;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 500)); else setTimeout(init, 500);
-  return { abrir, lista, lugar: nomeLugar, foto: fotoMob };
+  return { abrir, lista, lugar: nomeLugar, foto: fotoMob, foto3d };
 })();

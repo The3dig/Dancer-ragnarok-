@@ -1773,7 +1773,7 @@ body.touch #portal-aviso b { font-size: 16px; }
 #facbar em { font: 700 10px Nunito, sans-serif; color: #fff; text-shadow: 0 0 3px #000; font-style: normal; }
 
 /* 22/12: painel aberto: tutorial e avisos grandes não tampam o título */
-body.com-janela #anuncio, body.com-janela #tutorial, body.com-janela #evocard { opacity: 0 !important; pointer-events: none !important; }
+body.com-janela #anuncio, body.com-janela #tutorial, body.com-janela #evocard, body.com-janela #btn-sair-dg { opacity: 0 !important; pointer-events: none !important; }
 /* 22/12: nome do chefe não corta mais ("Raiz Petri..."): quebra em duas linhas; o "último a derrotar" ocupa menos */
 .mv-lt { flex-wrap: wrap; row-gap: 0; } .mv-lt b { white-space: normal; line-height: 1.1; }
 .mv-l .mv-k { flex: 0.9; }
@@ -1805,3 +1805,7 @@ body.com-janela-cheia #touch, body.com-janela-cheia #t-auto, body.com-janela-che
 .mvp-ic img[src*="arte/cartas/"] { object-fit: cover; object-position: 50% 18%; }
 .mv-palco img[src*="arte/cartas/"] { width: auto; aspect-ratio: 2 / 3; border-radius: 8px; border: 2px solid rgba(242,200,106,.6); object-fit: cover; }
 .mvp-foto[src*="arte/cartas/"] { width: auto; aspect-ratio: 2 / 3; height: 150px; object-fit: cover; }
+/* 22/12: Bestiário: a carta pintada e, ao lado, o bicho como ele aparece no jogo */
+.bs-palco.duplo { gap: 18px; justify-content: center; } .bs-palco.duplo img.bs-vivo { width: auto; max-width: 48%; aspect-ratio: 1; height: 94%; object-fit: contain; }
+.bs-palco img.bs-pt { height: 94%; }
+@media (max-height: 460px) { .bs-palco.duplo { height: 142px; } }

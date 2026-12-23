@@ -175,7 +175,7 @@ const Chefes3D = (() => {
     for (const s of [-1, 1]) { [[1.28, .72, 1.75, .19], [1.62, .55, 1.15, .15], [.86, .98, 2.05, .13]].forEach(([x, y, z, r]) => { p('cab', GEO.sph, c2, s * x, Y + y, z, r * 1.55, r * 1.4, r * 1.3); p('cab', GEO.sph, B(0xffb030), s * x * 1.05, Y + y + .02, z + r * .75, r, r * .82, r * .8); p('cab', GEO.sph, B(0x1a0804), s * x * 1.09, Y + y + .02, z + r * 1.42, r * .2, r * .62, r * .2); }); p('cab', afila([[s * 1.75, Y - .1, .7], [s * 2.5, Y - .2, 1.7], [s * 2.1, Y - .5, 2.9], [s * 1.25, Y - .6, 3.35]], .36, .03, 12, 8), esp); p('mand', afila([[s * 1.4, Y - 1.2, .8], [s * 1.9, Y - 1.7, 1.5], [s * 1.6, Y - 1.9, 2.3]], .24, .02, 9, 7), esp); }
   }
   /* devolve { malha, ossos } para o verme.js animar */
-  function verme() { const K = Pintura3D.assar('verme', ossosVerme, montaVerme, { det: 9 }), E = Pintura3D.esqueleto(K, true); return { sk: E.sk, O: E.O, N: N_VERME, Y: N_VERME * 1.25 + .6 }; }
+  function verme() { const K = Pintura3D.assar('verme', ossosVerme, montaVerme, { det: 9, ref: 8 }), E = Pintura3D.esqueleto(K, true); return { sk: E.sk, O: E.O, N: N_VERME, Y: N_VERME * 1.25 + .6 }; }
 
   // =====================================================================  🕳️ Fendas do Vazio: cada um com cara própria (antes repetiam os da cidade)
   registra('fd_sentinela', { cav: { c1: 0x322a48, c2: 0x181226, friso: 0x7a5ab8, eye: 0xc080ff, trim: 0xa060ff, arma: 'machado', capa: 0x2a1250, crista: 0x7a3ad8, rachada: true } });

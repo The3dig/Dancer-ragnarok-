@@ -143,6 +143,7 @@ const Capitulos = (() => {
     S.saidaIn = { x: S.M.x, z: S.M.z + zl + 0.5 };
   }
   // ---------------- monstros: aparecem quando você entra, renascem enquanto você está lá
+  const NEVOA0 = [scene.fog.near, scene.fog.far];   /* a névoa normal do jogo, para devolver na saída */
   const QUANTOS = 34, RENASCE = 10, CHEFE_VOLTA = 480;
   const meus = S => mobs.filter(m => !m.dead && m.capS === S);
   function poe(S, tipo, x, z) {
@@ -172,9 +173,9 @@ const Capitulos = (() => {
     let estava = false;
     function update(dt) {
       const dentro = S.dentro(); S.mostra(dentro);
-      if (!dentro) { if (estava) { estava = false; limpar(S); scene.fog.near = S.nv[0]; scene.fog.far = S.nv[1]; } return; }
+      if (!dentro) { if (estava) { estava = false; limpar(S); scene.fog.near = NEVOA0[0]; scene.fog.far = NEVOA0[1]; } return; }
       if (!S.feito) montar(S);
-      if (!estava) { estava = true; S.nv = [scene.fog.near, scene.fog.far]; povoar(S); }
+      if (!estava) { estava = true; povoar(S); }
       scene.fog.color.setHex(C.nevoa); scene.fog.near = 34; scene.fog.far = TOUCH ? 150 : 190;   /* cada capítulo tem a névoa dele (a da Central, vermelha, tingia o fundo) */
       if (S.anima) S.anima(time);
       /* quem morreu volta depois de um tempo, num lugar longe de você */

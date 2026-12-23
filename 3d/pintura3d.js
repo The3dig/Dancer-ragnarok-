@@ -108,9 +108,12 @@ const Pintura3D = (() => {
 
   // ---------------- juntar: peças → uma forma só (cor, brilho + superfície, osso). lista: [{ g, mat, m (matriz), b (osso) }]
   const liso = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  /* esfera pequena (olho, cravo, gota) usa poucas faces: ninguém vê a diferença e o monstro pesa um terço menos */
+  const MINI = new THREE.SphereGeometry(1, 7, 5), MEDIA = new THREE.SphereGeometry(1, 10, 7);
   function juntar(lista, op = {}) {
     let n = 0, ni = 0; const bx = new THREE.Box3(), pecas = [];
     for (const q of lista) {
+      if (q.g === GEO.sph) { const s = q.m.getMaxScaleOnAxis() / (op.ref || 1); if (s < .05) q.g = MINI; else if (s < .11) q.g = MEDIA; }
       if (!q.g.attributes.normal) q.g.computeVertexNormals();
       q.g.computeBoundingBox(); const cen = q.g.boundingBox.getCenter(V(0, 0, 0)), mei = q.g.boundingBox.getSize(V(0, 0, 0)).multiplyScalar(.5), inv = q.m.clone().invert();
       const g = q.g.clone(); g.applyMatrix4(q.m); g.computeBoundingBox(); g.computeBoundingSphere(); bx.union(g.boundingBox); const c = g.attributes.position.count;

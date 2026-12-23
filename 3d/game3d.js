@@ -2566,6 +2566,7 @@ function update(dt) {
     d.t += dt; d.m.rotation.y += dt * (d.m.userData.flat ? 0.6 : 3);
     // pega sozinho: o item fica 2,5 s no chão para dar tempo de ver (pedido do Rone: "ficou tão bonito, deixa lá uns 2 segundos") e depois voa para você (até 60 m)
     const dd = Math.hypot(P.x - d.x, P.z - d.z);
+    if (d.t > 300 && dd > 60) { d.taken = true; scene.remove(d.m); continue; }   /* 22/12: item esquecido longe some em 5 min (antes ficava para sempre na memória) */
     if (d.t > DROP_ESPERA && !P.dead && dd < 60) { const k = Math.min(1, dt * (6 + d.t * 6)); d.x += (P.x - d.x) * k; d.z += (P.z - d.z) * k; d.m.position.set(d.x, P.y + 0.8 + Math.min(1.5, dd * 0.15), d.z); }
     else d.m.position.y = (typeof pisoY === 'function' ? pisoY(d.x, d.z) : groundY(d.x, d.z)) + 0.4 + (d.m.userData.flat ? 0 : Math.sin(d.t * 4) * 0.1) + (d.t < 0.5 ? Math.sin(d.t / 0.5 * Math.PI) * 0.9 : 0);   // pulinho ao sair do bicho
   }
