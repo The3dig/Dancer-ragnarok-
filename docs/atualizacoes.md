@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 23/12
 
+- **🔥 Valdora em chamas**: Valdora foi refeita como está no livro: a estrada destruída, as casas queimadas, o portão arrombado, a torre com o símbolo dos três irmãos e a estátua do pai na praça. E olhe para o norte: aquela montanha está se mexendo.
 - **🤖 O AUTO agora acha o caminho em qualquer mapa**: O andar sozinho e a **caça automática** agora calculam o caminho pelo **mapa inteiro**: portão, ponte, túnel e ilha. Dá para sair de Solmira e chegar sozinho até a **Porta dos Três Espinhos**, no último mapa, sem travar. A caça escolhe o bicho mais perto **andando**, não em linha reta. E o **Rio das Memórias** foi refeito como está no livro: olhe para dentro da água.
 - **🌌 A Cidade Submersa**: A Cidade Submersa foi refeita como está no livro: uma cidade suspensa no vazio, de torres quebradas, pontes que atravessam o nada e cristais enormes presos por raízes. Olhe para baixo de vez em quando: alguma coisa passa por lá.
 - **🌫️ O Vale dos Mortos**: O Vale dos Mortos foi refeito como está no livro: a cicatriz do Cisma no céu, os sete sinos nas montanhas, milhares de túmulos na névoa, mãos que saem da terra e apontam o norte, e a Ponte dos Mortos, feita de ossos de verdade. Não responda às vozes.

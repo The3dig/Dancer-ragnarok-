@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n366', data: '23/12', t: '🔥 Valdora em chamas', d: 'Valdora foi refeita como está no livro: a estrada destruída, as casas queimadas, o portão arrombado, a torre com o símbolo dos três irmãos e a estátua do pai na praça. E olhe para o norte: aquela montanha está se mexendo.' },
     { id: 'n365', data: '23/12', t: '🤖 O AUTO agora acha o caminho em qualquer mapa', d: 'O andar sozinho e a <b>caça automática</b> agora calculam o caminho pelo <b>mapa inteiro</b>: portão, ponte, túnel e ilha. Dá para sair de Solmira e chegar sozinho até a <b>Porta dos Três Espinhos</b>, no último mapa, sem travar. A caça escolhe o bicho mais perto <b>andando</b>, não em linha reta. E o <b>Rio das Memórias</b> foi refeito como está no livro: olhe para dentro da água.' },
     { id: 'n364', data: '23/12', t: '🌌 A Cidade Submersa', d: 'A Cidade Submersa foi refeita como está no livro: uma cidade suspensa no vazio, de torres quebradas, pontes que atravessam o nada e cristais enormes presos por raízes. Olhe para baixo de vez em quando: alguma coisa passa por lá.' },
     { id: 'n363', data: '23/12', t: '🌫️ O Vale dos Mortos', d: 'O Vale dos Mortos foi refeito como está no livro: a cicatriz do Cisma no céu, os sete sinos nas montanhas, milhares de túmulos na névoa, mãos que saem da terra e apontam o norte, e a Ponte dos Mortos, feita de ossos de verdade. Não responda às vozes.' },

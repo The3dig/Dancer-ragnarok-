@@ -32,28 +32,23 @@ const Valdora = (() => {
 
   // cor e mistura de texturas do chão: cinza queimado, terra na estrada, calçada na cidade, rocha na colina
   function mix(x, z, y) {
-    const n = Math.sin(x * 0.9) * Math.cos(z * 0.7) * 0.03 + Math.sin(x * 0.31 + z * 0.17) * 0.04;
-    const t = [0.56 + n, 0.5 + n, 0.5 + n], w = [0.55, 0, 0, 0];
-    const rd = dRoad(x, z), dc = Math.hypot(x - CITY.x, z - CITY.z), dh = Math.hypot(x - HILL.x, z - HILL.z);
-    if (rd < 3.6) { w[0] = 1; t[0] = 0.62; t[1] = 0.54; t[2] = 0.48; }
-    if (dc < CR - 1) { w[2] = 1; const k = ((Math.floor(x * 0.8) + Math.floor(z * 0.8)) & 1) * 0.04; t[0] = t[1] = t[2] = 0.55 + k + n; }
-    if (dh < 18) w[3] = Math.max(w[3], 0.6 * (1 - dh / 18));
-    const root = Math.abs(Math.sin(x * 0.33 + Math.sin(z * 0.21) * 2.4) + Math.cos(z * 0.29 + Math.sin(x * 0.17)));
-    if (root < 0.06 && dc > CR && Math.sin(x * 0.05) * Math.cos(z * 0.06) > 0.2) { t[0] = 0.25; t[1] = 0.18; t[2] = 0.22; }                          // veios de raiz negra no chão
-    const dk = Math.hypot(x - CAMP.x, z - CAMP.z); if (dk < 14) { w[0] = Math.max(w[0], 0.5); t[0] = 0.7; t[1] = 0.62; t[2] = 0.52; }
+    /* 24/12: chão de cinza e terra queimada (a foto da terra é laranja: os números altos puxam para o cinza) */
+    const n = 1 + Math.sin(x * 0.9) * Math.cos(z * 0.7) * 0.06 + Math.sin(x * 0.31 + z * 0.17) * 0.09, pl = smooth(0.35, 0.9, Math.sin(x * 0.083 + Math.sin(z * 0.05) * 1.7) * Math.cos(z * 0.071 - x * 0.02) + Math.sin(x * 0.21) * 0.25);
+    const t = [lerp(0.6, 1.02, pl) * n, lerp(0.92, 1.66, pl) * n, lerp(1.26, 2.38, pl) * n], w = [1, 0, 0, 0];   /* pl: poças de cinza clara */
+    const rd = dRoad(x, z) + Math.sin(x * 1.1 + z * 0.7) * 0.5, dc = Math.hypot(x - CITY.x, z - CITY.z), dh = Math.hypot(x - HILL.x, z - HILL.z);
+    { const k = 1 - smooth(2.6, 5, rd); t[0] = lerp(t[0], 0.98, k); t[1] = lerp(t[1], 1.22, k); t[2] = lerp(t[2], 1.4, k); }
+    if (dc < CR + 3) { const k = 1 - smooth(CR - 3, CR + 3, dc + Math.sin(x * 1.3) * Math.cos(z * 1.1) * 1.5), q = 0.44 + 0.1 * (n - 1) * 5 + 0.1 * Math.sin(x * 0.37) * Math.cos(z * 0.41); w[2] = k; t[0] = lerp(t[0], q * 0.84, k); t[1] = lerp(t[1], q * 0.86, k); t[2] = lerp(t[2], q * 0.98, k); }
+    if (dh < 16) { const k = 0.75 * smooth(16, 6, dh + Math.sin(x * 0.8 + z) * 1.5); w[3] = k; for (let i = 0; i < 3; i++) t[i] = lerp(t[i], [0.62, 0.58, 0.62][i], k); }
+    const dk = Math.hypot(x - CAMP.x, z - CAMP.z) + Math.sin(x * 0.9) * Math.cos(z * 0.8); { const k = 1 - smooth(11, 17, dk); t[0] = lerp(t[0], 1.3, k); t[1] = lerp(t[1], 1.6, k); t[2] = lerp(t[2], 1.85, k); }
     return { t, w };
   }
 
   // ---------------------------------------------------------------- tudo do mapa vai num grupo (some quando você está no Reino)
   const G = new THREE.Group(); G.visible = false; scene.add(G);
   const ctex = (w, hh, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; draw(c.getContext('2d'), w, hh); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
-  const FIRE = ctex(64, 128, g => { const r = g.createRadialGradient(32, 92, 2, 32, 80, 50); r.addColorStop(0, 'rgba(255,250,210,1)'); r.addColorStop(0.25, 'rgba(255,180,60,.95)'); r.addColorStop(0.6, 'rgba(255,70,20,.5)'); r.addColorStop(1, 'rgba(120,0,0,0)'); g.fillStyle = r; g.beginPath(); g.moveTo(32, 4); g.quadraticCurveTo(62, 70, 32, 124); g.quadraticCurveTo(2, 70, 32, 4); g.fill(); });
-  const SMOKE = ctex(64, 64, g => { for (let i = 0; i < 10; i++) { const x = 16 + Math.random() * 32, y = 16 + Math.random() * 32, r = g.createRadialGradient(x, y, 0, x, y, 22); r.addColorStop(0, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); } });
   const GLOW = ctex(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
   const add = (o, x, y, z) => { o.position.set(x, y, z); G.add(o); return o; };
-  // tudo que é parado (pedra, madeira, raízes) vai para ARQ e vira poucas peças no fim (fundir)
-  const ARQ = new THREE.Group(); G.add(ARQ);
-  // bloco de pedra/madeira com as quinas chanfradas (nada de caixa reta)
+  // bloco de pedra/madeira com as quinas chanfradas (base dos arcos de passagem)
   const UVK = 1 / 3, uvEscala = geo => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * UVK, uv.getY(i) * UVK); return geo; };
   const blocoC = {};
   function blocoGeo(w, hh, d, bv) {
@@ -62,23 +57,6 @@ const Valdora = (() => {
     const g = new THREE.ExtrudeGeometry(sh, { depth: d - bv * 2, bevelEnabled: true, bevelSize: bv, bevelThickness: bv, bevelSegments: 2 }); g.translate(0, 0, -(d - bv * 2) / 2);
     return (blocoC[k] = uvEscala(g));
   }
-  const box = (w, hh, d, m, x, y, z, ry = 0, par = ARQ) => { const o = new THREE.Mesh(blocoGeo(w, hh, d), m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; par.add(o); return o; };
-  // parede quebrada: topo irregular, às vezes com uma janela em arco (a casca que o fogo deixou)
-  function paredeGeo(w, hh, d, janela) {
-    const sh = new THREE.Shape(), n = 6; sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0);
-    for (let i = n; i >= 0; i--) sh.lineTo(-w / 2 + w * i / n + (i % n ? rand(-0.2, 0.2) : 0), hh * (i % n ? rand(0.55, 1) : rand(0.75, 1)));
-    if (janela && w > 2.4) { const jw = 0.45, jy = hh * 0.35; const f = new THREE.Path(); f.moveTo(-jw, jy); f.lineTo(jw, jy); f.lineTo(jw, jy + 0.7); f.quadraticCurveTo(jw, jy + 1.15, 0, jy + 1.2); f.quadraticCurveTo(-jw, jy + 1.15, -jw, jy + 0.7); f.lineTo(-jw, jy); sh.holes.push(f); }
-    const g = new THREE.ExtrudeGeometry(sh, { depth: d - 0.12, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 1 }); g.translate(0, 0, -(d - 0.12) / 2);
-    return uvEscala(g);
-  }
-  const fires = [], smokes = [];
-  function fire(x, y, z, s = 1, col = 0xffffff) {
-    const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: FIRE, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: col })); f.scale.set(1.2 * s, 2.2 * s, 1); add(f, x, y + 1.0 * s, z);
-    const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.4, color: 0xff6a20 })); gl.scale.setScalar(5 * s); add(gl, x, y + 0.8 * s, z);
-    fires.push({ f, gl, s, ph: Math.random() * 9 });
-  }
-  // coluna de fumaça: alguns sprites que sobem, crescem e somem (perto e no horizonte)
-  function smoke(x, y, z, s = 1, n = 5) { for (let i = 0; i < n; i++) { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: SMOKE, transparent: true, depthWrite: false, color: 0x2a2224, opacity: 0, fog: s < 3 })); add(m, x, y, z); smokes.push({ m, x, y, z, s, k: i / n }); } }
 
   // ---------------------------------------------------------------- chão
   (function terrain() {
@@ -89,63 +67,26 @@ const Valdora = (() => {
     const t = new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })); t.receiveShadow = true; G.add(t);
   })();
 
-  // ---------------------------------------------------------------- materiais
-  const charM = PM('reboco.jpg', [1.5, 1.2], 0x4a3a34), charM2 = PM('madeira.jpg', [1, 1], 0x2a1e1a), roofM = PM('telha.jpg', [2, 1.5], 0x5a3a34);
-  const stoneM = PM('pedra.jpg', [2, 1.6], 0x8a8090), stoneD = PM('pedra.jpg', [1, 2], 0x6a6070), woodM = PM('madeira.jpg', [1, 1], 0x6a5038);
-  const rootM = new THREE.MeshLambertMaterial({ color: 0x140c10, emissive: 0x2a0408, emissiveIntensity: 0.6 });
-  const clothM = new THREE.MeshLambertMaterial({ color: 0xb8ae9a });
-  const emberM = new THREE.MeshBasicMaterial({ color: 0xff6a20, toneMapped: false });
-
-  // casa queimada: paredes escuras, telhado afundado, brasas na janela
-  function burned(x, z, ry, s = 1) {
-    const g = new THREE.Group(); g.position.set(x, h(x, z), z); g.rotation.y = ry; ARQ.add(g);
-    const W = 5.5 * s, D = 4.6 * s, H = 3.4 * s;
-    const wall = (w, hh, px, pz, r, jan) => { const o = new THREE.Mesh(paredeGeo(w, hh, 0.4, jan), charM); o.position.set(px, -0.1, pz); o.rotation.y = r; o.castShadow = o.receiveShadow = true; g.add(o); };
-    wall(W, H, 0, -D / 2, 0, true); wall(D, H * 0.8, -W / 2, 0, Math.PI / 2, false); wall(D, H, W / 2, 0, Math.PI / 2, true); wall(W * 0.45, H * 0.6, -W * 0.27, D / 2, 0, false);
-    for (const [cx, cz] of [[-W / 2, -D / 2], [W / 2, -D / 2], [W / 2, D / 2]]) { const c = new THREE.Mesh(blocoGeo(0.6, H * 0.9, 0.6, 0.08), stoneD); c.position.set(cx, H * 0.45 - 0.1, cz); g.add(c); }   // cunhais de pedra
-    for (let k = 0; k < 4; k++) { const e = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.25, 0.5), 0), charM); e.position.set(rand(-W / 2, W / 2), 0.15, D / 2 + rand(0.3, 1.4)); e.rotation.set(rand(0, 3), rand(0, 3), 0); g.add(e); }   // entulho
-    const r = new THREE.Mesh(blocoGeo(W * 1.05, 0.3, D * 0.7, 0.06), roofM); r.position.set(0.3, H * 0.75, -0.4); r.rotation.z = 0.35; r.rotation.x = -0.2; r.castShadow = true; g.add(r);
-    for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, D * 1.1, 6), charM2); b.rotation.x = Math.PI / 2 + rand(-0.3, 0.3); b.rotation.z = rand(-0.5, 0.5); b.position.set(-W / 3 + k * W / 3, H * rand(0.5, 1), 0); g.add(b); }
-    const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xff5a18, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.7, toneMapped: false })); e.scale.setScalar(1.6); e.position.set(0, H * 0.35 + 0.8, -D / 2); g.add(e);   // brasa acesa atrás da janela
-    g.updateMatrixWorld();
-    if (Math.random() < 0.6) { const p = new THREE.Vector3(rand(-1, 1), H * 0.6, rand(-1, 1)).applyMatrix4(g.matrixWorld); fire(p.x, p.y, p.z, 0.8 * s); }
-    addOb(x, z, 2.9 * s);
+  /* 24/12: peças novas em valdora_cinzas.js; aqui só o lugar, a colisão e as chamas */
+  const chamasG = [], fumosG = [], poeV = (nome, v, x, z, ry, lim, k = 1, dy = 0) => { const m = ValCinzas.peca(nome, v, lim); m.position.set(x, h(x, z) + dy, z); m.rotation.y = ry; m.scale.setScalar(k); G.add(m); return m; };
+  let nQ = 0; function burned(x, z, ry, s = 1) {   // casa queimada
+    const v = nQ++; poeV('queimada', v % 4, x, z, ry, [7, 6, 6], s, -0.08); addOb(x, z, 2.9 * s);
+    if (v % 3 !== 2) { const a = ry + 0.6; chamasG.push([x + Math.sin(a) * 0.9, h(x, z) + 0.3, z + Math.cos(a) * 0.9, 1.5 + (v % 2) * 0.5, 2.0 + (v % 2) * 0.7]); } if (v % 2 === 0) fumosG.push([x, h(x, z) + 1.2, z, 5.5, 17, 0, 0.5]);
   }
-  // carroça abandonada (tombada) com rodas
-  function cart(x, z, ry) {
-    const g = new THREE.Group(); g.position.set(x, h(x, z), z); g.rotation.set(0, ry, rand(-0.25, 0.25)); ARQ.add(g);
-    for (let k = 0; k < 5; k++) { const t = new THREE.Mesh(blocoGeo(2.7, 0.1, 0.28, 0.03), woodM); t.position.set(0, 0.75, -0.6 + k * 0.3); t.rotation.z = rand(-0.03, 0.03); g.add(t); }   // tábuas do fundo
-    for (const sx of [-1, 1]) for (const yy of [1.0, 1.32]) { if (sx < 0 && yy > 1.2) continue; const sd = new THREE.Mesh(blocoGeo(2.6, 0.24, 0.1, 0.03), woodM); sd.position.set(0, yy, sx * 0.72); sd.rotation.x = sx * 0.08; g.add(sd); }
-    for (const sx of [-1.2, 0, 1.2]) for (const sz of [-1, 1]) { const f = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.75, 6), woodM); f.position.set(sx, 1.05, sz * 0.74); g.add(f); }   // fueiros
-    const roda = (wx, wy, wz, deit) => {
-      const rg = new THREE.Group(); rg.position.set(wx, wy, wz); if (deit) rg.rotation.x = Math.PI / 2; g.add(rg);
-      rg.add(new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.07, 6, 18), charM2)); const cubo = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.22, 8).rotateX(Math.PI / 2), charM2); rg.add(cubo);
-      for (let k = 0; k < 6; k++) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.9, 5), charM2); r.rotation.z = k / 6 * Math.PI; rg.add(r); }
-    };
-    for (const [wx, wz] of [[-0.8, 0.85], [0.8, 0.85], [-0.8, -0.85]]) roda(wx, 0.5, wz);
-    roda(0.9, 0.08, -1.4, true);   // roda solta
-    for (const sz of [-0.4, 0.4]) { const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 2.4, 6), woodM); sh.rotation.set(0, sz * 0.25, Math.PI / 2 - 0.35); sh.position.set(2.2, 0.35, sz); g.add(sh); }
-    addOb(x, z, 1.6);
-  }
-  // os mortos da estrada, cobertos por panos
-  function covered(x, z, ry) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 1.2, 4, 8), clothM); m.rotation.set(Math.PI / 2, 0, ry); m.scale.set(1, 1, 0.55); m.position.set(x, h(x, z) + 0.18, z); m.castShadow = true; ARQ.add(m); }
-  // raízes negras: tubos retorcidos rente ao chão, alguns atravessando a estrada
-  function roots(x, z, n = 4, len = 9) {
-    for (let k = 0; k < n; k++) {
-      const a = rand(0, TAU), pts = [];
-      for (let i = 0; i <= 6; i++) { const t = i / 6, px = x + Math.cos(a) * t * len + Math.sin(t * 7 + k) * 0.9, pz = z + Math.sin(a) * t * len + Math.cos(t * 6 + k) * 0.9; pts.push(new THREE.Vector3(px, h(px, pz) + 0.15 + Math.sin(t * 9) * 0.25, pz)); }
-      const tb = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, rand(0.18, 0.35), 6), rootM); tb.castShadow = true; ARQ.add(tb);
-    }
-    const knot = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 0), rootM); knot.scale.y = 0.6; knot.position.set(x, h(x, z) + 0.3, z); ARQ.add(knot); addOb(x, z, 1.0);
-  }
+  let nC = 0; function cart(x, z, ry) { poeV('carroca', nC++ % 2, x, z, ry, [4, 2, 5]); addOb(x, z, 1.6); }
+  let nM = 0; function covered(x, z, ry) { poeV('cobertos', nM++ % 3, x, z, ry, [3, 2, 3]); }   // os mortos da estrada, cobertos por panos
+  let nR = 0; function roots(x, z) { poeV('raizes', nR++ % 3, x, z, nR * 1.9, [9, 5, 9], 0.85 + (nR % 3) * 0.16); addOb(x, z, 1.0); }
 
   // ---------------------------------------------------------------- estrada destruída
   [[-96, -684, 0.6], [-70, -712, -0.3], [-30, -716, 1.2], [5, -756, 0.2], [30, -738, -0.8], [-62, -682, 2.1]].forEach(([x, z, r]) => burned(x, z, r));
   [[-92, -697, 0.8], [-52, -711, 2.4], [28, -758, 1.1]].forEach(([x, z, r]) => cart(x, z, r));
-  [[-86, -690, 0.4], [-84, -692, 0.7], [-40, -722, 2.0], [16, -749, 1.0]].forEach(([x, z, r]) => covered(x, z, r));
+  [[-86.5, -688.5, 0.9], [-40, -724, 2.0], [16, -745.5, 1.0], [48, -776.5, 0.4]].forEach(([x, z, r]) => covered(x, z, r));
+  poeV('placaV', 0, -97, -681.5, 0.9, [3, 3, 1]); addOb(-97, -681.5, 0.35); poeV('placaV', 0, 26, -748.6, 0.7, [3, 3, 1]); addOb(26, -748.6, 0.35);
+  poeV('treino', 0, HILL.x + 5.5, HILL.z + 4.5, 0.6, [2, 2, 1]); poeV('treino', 0, HILL.x + 7.6, HILL.z + 1.8, 1.4, [2, 2, 1]); poeV('treino', 1, HILL.x + 4.2, HILL.z + 7.2, 0.2, [2, 1.5, 1]); addOb(HILL.x + 5.5, HILL.z + 4.5, 0.5); addOb(HILL.x + 7.6, HILL.z + 1.8, 0.5); addOb(HILL.x + 4.2, HILL.z + 7.2, 0.6);   /* onde os irmãos costumavam treinar */
   [[-100, -676], [-74, -700], [-58, -716], [-34, -724], [10, -744], [40, -764], [-120, -720], [-20, -690], [60, -700], [100, -720], [-90, -780], [-40, -800], [120, -680]].forEach(([x, z]) => roots(x, z, 4, rand(7, 12)));
 
   // ---------------------------------------------------------------- árvores mortas que voltaram a crescer com folhas escuras
+  const QUADRAS = [];
   (function trees() {
     const list = [];
     for (let i = 0; i < 2000 && list.length < (TOUCH ? 90 : 140); i++) {
@@ -153,13 +94,12 @@ const Valdora = (() => {
       if (dRoad(x, z) < 6 || Math.hypot(x - CITY.x, z - CITY.z) < CR + 8 || Math.hypot(x - CAMP.x, z - CAMP.z) < 22 || Math.hypot(x - HILL.x, z - HILL.z) < 9 || Math.hypot(x - VGATE_VF.x, z - VGATE_VF.z) < 12) continue;
       list.push({ x, z, s: rand(0.8, 1.4), r: rand(0, TAU) });
     }
-    const trunkG = new THREE.CylinderGeometry(0.12, 0.38, 5, 6); trunkG.translate(0, 2.5, 0);
-    const crownG = new THREE.IcosahedronGeometry(1.5, 2); { const ps = crownG.attributes.position, v = new THREE.Vector3(); for (let i = 0; i < ps.count; i++) { v.fromBufferAttribute(ps, i); const n = 1 + Math.sin(v.x * 3.1) * Math.cos(v.z * 2.7) * 0.18 + Math.sin(v.y * 4.3 + v.x) * 0.1; v.multiplyScalar(n); ps.setXYZ(i, v.x, v.y, v.z); } crownG.computeVertexNormals(); }   // copa irregular, sem facetas
-    crownG.scale(1, 0.8, 1); crownG.translate(0, 5, 0);
-    const mk = (geo, m) => { const im = new THREE.InstancedMesh(geo, m, list.length); im.castShadow = !TOUCH; im.frustumCulled = false; const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
-      list.forEach((o, i) => { p.set(o.x, h(o.x, o.z) - 0.2, o.z); q.setFromEuler(new THREE.Euler(rand(-0.15, 0.15), o.r, rand(-0.15, 0.15))); s.setScalar(o.s); m4.compose(p, q, s); im.setMatrixAt(i, m4); }); G.add(im); };
-    mk(trunkG, new THREE.MeshLambertMaterial({ color: 0x1e1614 }));
-    mk(crownG, new THREE.MeshLambertMaterial({ color: 0x241a2a, flatShading: true }));
+    /* juntas por quadra de 50 m: o celular só desenha as de perto */
+    const cel = new Map(), o3 = new THREE.Object3D(); list.forEach((o, i) => { const kx = Math.floor(o.x / 50), kz = Math.floor(o.z / 50), k = kx + ',' + kz + ',' + (((kx * 3 + kz * 5) % 4 + 4 + (i & 1)) % 4); if (!cel.has(k)) cel.set(k, []); cel.get(k).push(o); }); const F = [0, 1, 2, 3].map(v => ValCinzas.forma('arvore', v)), CP = [0, 1, 2, 3].map(v => ValCinzas.copa(v));   /* tronco e copa */
+    for (const [k, L] of cel) { const im = new THREE.InstancedMesh(F[+k.split(',')[2]], Pintura3D.LITM, L.length); im.castShadow = !TOUCH; im.receiveShadow = true; im.frustumCulled = false; let sx = 0, sz = 0; L.forEach((o, i) => { sx += o.x; sz += o.z; o3.position.set(o.x, h(o.x, o.z) - 0.05, o.z); o3.rotation.set(rand(-0.08, 0.08), o.r, rand(-0.08, 0.08)); o3.scale.setScalar(o.s * 1.12); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); }); G.add(im); QUADRAS.push({ m: im, x: sx / L.length, z: sz / L.length, r: 36 });
+      const fo = new THREE.InstancedMesh(CP[+k.split(',')[2]], ValCinzas.matCopa(), L.length); fo.instanceMatrix.copy(im.instanceMatrix); fo.frustumCulled = false; fo.castShadow = !TOUCH; fo.receiveShadow = false; G.add(fo); QUADRAS.push({ m: fo, x: sx / L.length, z: sz / L.length, r: 36 }); }
+    const nCap = TOUCH ? 190 : 420, LC = [[], [], []]; for (let i = 0; i < 4000 && LC[0].length + LC[1].length + LC[2].length < nCap; i++) { const x = rand(B.x0 + 8, B.x0 + B.w - 8), z = rand(B.z0 + 8, B.z0 + B.h - 8); if (dRoad(x, z) < 3.4 || Math.hypot(x - CITY.x, z - CITY.z) < CR + 3 || Math.hypot(x - CAMP.x, z - CAMP.z) < 13) continue; LC[i % 3].push([x, z]); }
+    LC.forEach((L, v) => { const im = new THREE.InstancedMesh(ValCinzas.forma('capim', v), Pintura3D.LITM, L.length); im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; L.forEach(([x, z], i) => { o3.position.set(x, h(x, z), z); o3.rotation.set(0, rand(0, 6), 0); o3.scale.setScalar(rand(0.8, 1.7)); o3.updateMatrix(); im.setMatrixAt(i, o3.matrix); }); G.add(im); });
     list.forEach(o => addOb(o.x, o.z, 0.6 * o.s));
   })();
 
@@ -170,27 +110,13 @@ const Valdora = (() => {
       const a = k / N * TAU, da = d => Math.abs(Math.atan2(Math.sin(a - d), Math.cos(a - d)));
       if (da(GATE_A) < 0.2) continue;                                              // portão aberto
       const x = CITY.x + Math.sin(a) * CR, z = CITY.z + Math.cos(a) * CR;
-      if (breaches.some(b => da(b) < 0.16)) {                                     // brechas: só escombros
-        for (let j = 0; j < 5; j++) { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.5, 1.2), 0), stoneD); r.position.set(x + rand(-2.5, 2.5), h(x, z) + 0.3, z + rand(-2.5, 2.5)); r.rotation.set(rand(0, 3), rand(0, 3), 0); r.castShadow = true; ARQ.add(r); }
-        continue;
-      }
-      const hh = rand(3.5, 7.5), seg = box(6.6, hh, 2, stoneM, x, h(x, z) + hh / 2 - 0.4, z, a);
-      box(6.9, 0.9, 2.5, stoneD, x, h(x, z) + 0.2, z, a);                                   // rodapé
-      const topo = h(x, z) + hh - 0.4, ca2 = Math.cos(a), sa2 = Math.sin(a);
-      if (hh > 5.2) for (const o of [-2.4, 0, 2.4]) box(1.4, 1.1, 2.1, stoneM, x + ca2 * o, topo + 0.5, z - sa2 * o, a);   // ameias
-      else for (let j = 0; j < 3; j++) { const o = rand(-2.5, 2.5), r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.4, 0.8), 0), stoneD); r.position.set(x + ca2 * o + Math.sin(a) * rand(1.5, 2.5), h(x, z) + 0.2, z - sa2 * o + Math.cos(a) * rand(1.5, 2.5)); r.rotation.set(rand(0, 3), rand(0, 3), 0); ARQ.add(r); }
-      for (const o of [-1, 1]) addOb(x + Math.cos(a) * o * 1.7, z - Math.sin(a) * o * 1.7, 1.6);
-      if (k % 9 === 4) {                                                           // torre da muralha, queimando
-        const tx = CITY.x + Math.sin(a) * (CR + 1), tz = CITY.z + Math.cos(a) * (CR + 1), th = rand(9, 13);
-        const t = new THREE.Mesh(new THREE.LatheGeometry([[3.5, 0], [3.3, 0.8], [3.1, 1], [2.7, th * 0.9], [3.1, th * 0.92], [3.1, th], [0, th]].map(([r, y]) => new THREE.Vector2(r, y)), 14), stoneD); t.position.set(tx, h(tx, tz) - 0.3, tz); t.castShadow = true; ARQ.add(t);
-        for (let j = 0; j < 7; j++) { const aa = j / 7 * TAU; box(1.1, 1.2, 0.8, stoneD, tx + Math.sin(aa) * 2.7, h(tx, tz) + th + 0.3, tz + Math.cos(aa) * 2.7, aa); }
-        fire(tx, h(tx, tz) + th, tz, 2.2); smoke(tx, h(tx, tz) + th + 2, tz, 1.6, 6); addOb(tx, tz, 3.2);
-      }
+      if (breaches.some(b => da(b) < 0.16)) { for (let j = 0; j < 3; j++) { const r = ValCinzas.peca('entulho', (k + j) % 3, [3, 1.5, 3]), px = x + rand(-2.5, 2.5), pz = z + rand(-2.5, 2.5); r.position.set(px, h(px, pz), pz); r.rotation.y = rand(0, 6); G.add(r); } continue; }   // brechas: só escombros
+      poeV('muralha', k % 9 === 4 ? 2 : [0, 3, 1, 4, 2, 0, 5, 3, 1][(k * 5) % 9], x, z, a, [7, 9, 4], 1, -0.35); for (const o of [-1, 1]) addOb(x + Math.cos(a) * o * 1.7, z - Math.sin(a) * o * 1.7, 1.6);
+      if (k % 9 === 4) { const tx = CITY.x + Math.sin(a) * (CR + 1), tz = CITY.z + Math.cos(a) * (CR + 1); poeV('torre', (k / 9 | 0) % 2, tx, tz, a, [8, 15, 8], 1, -0.3); addOb(tx, tz, 3.4); chamasG.push([tx, h(tx, tz) + 9.4, tz, 4.2, 5.4]); fumosG.push([tx, h(tx, tz) + 10.5, tz, 9, 30, 0, 0.7]); }   // torre da muralha, queimando
     }
-    // portão: dois pilares e a verga caída
-    const gx = CITY.x + Math.sin(GATE_A) * CR, gz = CITY.z + Math.cos(GATE_A) * CR, ca = Math.cos(GATE_A), sa = Math.sin(GATE_A);
-    for (const o of [-1, 1]) { const px = gx + ca * o * 4, pz = gz - sa * o * 4; box(2.6, 1.2, 2.6, stoneD, px, h(px, pz) + 0.3, pz, GATE_A); box(2, 9, 2, stoneD, px, h(px, pz) + 4.2, pz, GATE_A); box(2.5, 0.8, 2.5, stoneD, px, h(px, pz) + 8.9, pz, GATE_A); addOb(px, pz, 1.3); }
-    const lint = box(9, 1.2, 1.6, stoneD, gx + ca * 2, h(gx, gz) + 0.6, gz - sa * 2 + 1, GATE_A + 0.3); lint.rotation.z = 0.25;
+    // o portão: aberto, arrombado, com as folhas caídas para dentro
+    const gx = CITY.x + Math.sin(GATE_A) * CR, gz = CITY.z + Math.cos(GATE_A) * CR, ca = Math.cos(GATE_A), sa = Math.sin(GATE_A), noP = (lx, lz) => [gx + ca * lx + sa * lz, gz - sa * lx + ca * lz];
+    poeV('portao', 0, gx, gz, GATE_A, [12, 13, 7], 1, -0.2); for (const s of [-1, 1]) for (const [lx, lz, r] of [[4.3, 0.9, 1.6], [4.3, -0.9, 1.6], [2.75, -1.9, 0.35], [2.45, -2.8, 0.35], [2.25, -3.5, 0.3]]) { const [px, pz] = noP(s * lx, lz); addOb(px, pz, r); } for (const s of [-1, 1]) { const [px, pz] = noP(s * 4.3, 0); chamasG.push([px, h(gx, gz) + 11.4, pz, 1.7, 2.2]); }
     // casas queimadas dentro da cidade (deixa livres a rua do portão e a praça)
     for (let k = 0; k < 14; k++) {
       const a = k / 14 * TAU + 0.1, r = k % 2 ? 22 : 28, x = CITY.x + Math.sin(a) * r, z = CITY.z + Math.cos(a) * r;
@@ -199,37 +125,24 @@ const Valdora = (() => {
     }
     // torre central com o símbolo dos três irmãos (círculo dividido em três)
     const tx = CITY.x, tz = CITY.z - 15;
-    const ct = new THREE.Mesh(new THREE.LatheGeometry([[5, 0], [4.8, 1.2], [4.2, 1.5], [3.9, 9], [4.4, 9.3], [4.4, 9.9], [3.7, 10.2], [3.4, 19.4], [4.2, 19.7], [4.2, 20.4], [0, 20.4]].map(([r, y]) => new THREE.Vector2(r, y)), 16), stoneM); ct.position.set(tx, h(tx, tz), tz); ct.castShadow = true; ARQ.add(ct); addOb(tx, tz, 4.4);
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(4.4, 5, 14), roofM); cap.position.set(tx, h(tx, tz) + 22.5, tz); cap.rotation.z = 0.2; ARQ.add(cap);
-    fire(tx + 2, h(tx, tz) + 20, tz + 2, 2.6); smoke(tx, h(tx, tz) + 24, tz, 2, 7);
-    const emb = ctex(256, 256, g => { g.translate(128, 128); g.shadowColor = '#ff3030'; g.shadowBlur = 24; g.strokeStyle = '#ff5050'; g.lineWidth = 12; g.beginPath(); g.arc(0, 0, 96, 0, TAU); g.stroke(); for (let i = 0; i < 3; i++) { const a = i / 3 * TAU - Math.PI / 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * 96, Math.sin(a) * 96); g.stroke(); } });
-    const es = new THREE.Sprite(new THREE.SpriteMaterial({ map: emb, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); es.scale.setScalar(7); add(es, tx, h(tx, tz) + 16, tz + 4.5);
+    poeV('central', 0, tx, tz, 0, [12, 31, 14]); addOb(tx, tz, 5.2); addOb(tx, tz + 5.4, 1.9); chamasG.push([tx - 1.2, h(tx, tz) + 22.2, tz + 1.4, 3.6, 5.2]); fumosG.push([tx, h(tx, tz) + 25, tz, 12, 38, 0, 0.6]);
+    const es = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xff3018, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.5 })); es.scale.setScalar(9); add(es, tx, h(tx, tz) + 16.3, tz + 4.2); G.userData.simbolo = es;
     // os três espinhos desenhados com sangue no meio da praça
-    const blood = ctex(512, 512, g => {
-      g.translate(256, 256); g.fillStyle = 'rgba(120,8,12,.9)';
-      for (let i = 0; i < 3; i++) { g.save(); g.rotate(i / 3 * TAU); g.beginPath(); g.moveTo(-34, 30); g.quadraticCurveTo(-60, -120, 0, -240); g.quadraticCurveTo(40, -110, 34, 30); g.closePath(); g.fill(); g.restore(); }
-      g.beginPath(); g.arc(0, 0, 60, 0, TAU); g.fill();
-      for (let i = 0; i < 70; i++) { g.globalAlpha = rand(0.3, 0.9); g.beginPath(); g.arc(rand(-230, 230), rand(-230, 230), rand(2, 9), 0, TAU); g.fill(); }
+    const blood = ctex(TOUCH ? 512 : 1024, TOUCH ? 512 : 1024, (g, w) => { const q = w / 512, rs = Pintura3D.sorteio(66), r2 = (a, b) => a + rs() * (b - a); g.scale(q, q); g.translate(256, 256);
+      /* pinceladas grossas, feitas com pressa: várias passadas falhadas em cada espinho */
+      for (let i = 0; i < 3; i++) { g.save(); g.rotate(i / 3 * TAU); for (let k = 0; k < 26; k++) { const o = (k / 25 - 0.5) * 62, a0 = r2(18, 44), b0 = 236 - Math.abs(o) * r2(1.4, 2.4) - r2(0, 26); g.strokeStyle = `rgba(${r2(84, 138) | 0},${r2(3, 12) | 0},${r2(6, 16) | 0},${r2(0.35, 0.8)})`; g.lineWidth = r2(2.5, 6.5); g.lineCap = 'round'; g.beginPath(); g.moveTo(o * 0.9, a0); g.quadraticCurveTo(o * 1.45 - 16, -b0 * 0.5, r2(-3, 3) + 6, -b0); g.stroke(); } g.restore(); }
+      for (let k = 0; k < 22; k++) { g.strokeStyle = `rgba(${r2(84, 138) | 0},6,12,${r2(0.3, 0.7)})`; g.lineWidth = r2(2, 6); const a = r2(0, TAU); g.beginPath(); g.arc(0, 0, r2(34, 66), a, a + r2(1, 4)); g.stroke(); }
+      for (let i = 0; i < 120; i++) { const a = r2(0, TAU), d = r2(30, 250), r = r2(0.8, 4.6) * (rs() < 0.12 ? 2.4 : 1); g.fillStyle = `rgba(${r2(80, 130) | 0},6,12,${r2(0.35, 0.85)})`; g.beginPath(); g.ellipse(Math.cos(a) * d, Math.sin(a) * d, r * r2(1, 2.4), r, a, 0, TAU); g.fill(); }
     });
     const bm = new THREE.Mesh(new THREE.PlaneGeometry(22, 22).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: blood, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
     bm.position.set(CITY.x, h(CITY.x, CITY.z) + 0.06, CITY.z); G.add(bm);
     // a estátua do pai, com a espada erguida (posta há pouco tempo, diz Lyra)
-    const sx = CITY.x, sz = CITY.z, sy = h(sx, sz), stM = PM('pedra.jpg', [1, 1], 0xb0a8b8);
-    box(3.8, 0.5, 3.8, stoneD, sx, sy + 0.2, sz); box(3.2, 1.3, 3.2, stoneD, sx, sy + 1.05, sz); box(2.6, 0.45, 2.6, stM, sx, sy + 1.88, sz);
-    const st = new THREE.Group(); st.position.set(sx, sy + 2.1, sz); st.rotation.y = GATE_A; ARQ.add(st);
-    const part = (geo, x, y, z, rx = 0, rz = 0) => { const m = new THREE.Mesh(geo, stM); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); m.castShadow = true; st.add(m); return m; };
-    part(new THREE.CylinderGeometry(0.55, 0.75, 2.6, 10), 0, 1.3, 0); part(new THREE.SphereGeometry(0.45, 12, 10), 0, 3.0, 0);
-    part(new THREE.CylinderGeometry(0.18, 0.16, 1.6, 8), 0.7, 3.0, 0, 0, 0.35); part(new THREE.CylinderGeometry(0.18, 0.16, 1.3, 8), -0.7, 2.0, 0, 0, -0.3);
-    const lam = new THREE.Shape(); lam.moveTo(-0.2, 0); lam.lineTo(0.2, 0); lam.lineTo(0.17, 2.7); lam.lineTo(0, 3.2); lam.lineTo(-0.17, 2.7); lam.lineTo(-0.2, 0);   // lâmina com ponta
-    const lg = new THREE.ExtrudeGeometry(lam, { depth: 0.06, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 1 }); lg.translate(0, -1.6, -0.03); lg.rotateY(Math.PI / 2); uvEscala(lg);
-    part(lg, 1.1, 5.0, 0, 0, 0.2);
-    part(blocoGeo(0.26, 0.16, 1.0, 0.05), 0.95, 3.45, 0, 0, 0.2); part(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 8), 0.86, 3.12, 0, 0, 0.2); part(new THREE.SphereGeometry(0.12, 8, 6), 0.8, 2.85, 0);
-    addOb(sx, sz, 2.2);
+    poeV('pai', 0, CITY.x, CITY.z, GATE_A, [9, 6, 9]); addOb(CITY.x, CITY.z, 3.3);
+    /* o cerco dos Sentinelas do Vazio em volta da praça */
+    [[0, 0.95, 15.5], [1, 0.55, 14.5], [3, 1.45, 13], [2, 1.9, 16], [3, 2.45, 13.5], [0, -1.05, 15.5], [1, -0.6, 14.8], [3, -1.5, 13], [2, -2.0, 16.2], [3, -2.5, 13.5], [1, 2.75, 17.5]].forEach(([v, da, r], i) => { const a = GATE_A + da, x = CITY.x + Math.sin(a) * r, z = CITY.z + Math.cos(a) * r; if (Math.hypot(x - tx, z - tz) < 8.5) return; poeV('cerco', v, x, z, a + (v === 2 ? 0 : Math.PI) + (v === 0 ? 0.5 : 0), [5, 6, 6]); addOb(x, z, [1.9, 1.3, 1.7, 0.6][v]); if (v === 0) for (const s of [-1.4, 1.4]) addOb(x + Math.sin(a + 0.5) * s, z + Math.cos(a + 0.5) * s, 1.3); if (v === 3) chamasG.push([x, h(x, z) + 1.35, z, 1.3, 1.7]); });
   })();
 
   // ---------------------------------------------------------------- acampamento dos refugiados
-  const BARRIL = new THREE.LatheGeometry([[0, 0], [0.42, 0], [0.5, 0.3], [0.54, 0.55], [0.5, 0.8], [0.42, 1.1], [0, 1.1]].map(([r, y]) => new THREE.Vector2(r, y)), 14);
-  const ARO = new THREE.TorusGeometry(0.5, 0.03, 4, 18).rotateX(Math.PI / 2);
   (function camp() {
     [[-12, -8, 0.4], [14, -6.5, -0.6], [-14, 8, 2.6], [14, 10, 3.6]].forEach(([dx, dz, r], i) => {   /* a do nordeste encostava na estrada */
       const x = CAMP.x + dx, z = CAMP.z + dz, y = h(x, z);
@@ -238,8 +151,8 @@ const Valdora = (() => {
     });
     const fx = CAMP.x, fz = CAMP.z + 2;
     { const f = Casas3D.peca('fogueira', o => Casas3D.fogueira(o)); f.position.set(fx, h(fx, fz), fz); G.add(f); }
-    fire(fx, h(fx, fz) - 0.2, fz, 0.9); addOb(fx, fz, 1.0);
-    [[-5, 12], [-7, -12.5], [-9, -12]].forEach(([dx, dz]) => {   /* dois barris ficavam em cima da estrada */ const x = CAMP.x + dx, z = CAMP.z + dz; const b = new THREE.Mesh(BARRIL, woodM); b.position.set(x, h(x, z), z); b.rotation.y = rand(0, 3); ARQ.add(b); for (const yy of [0.2, 0.9]) { const a2 = new THREE.Mesh(ARO, charM2); a2.position.set(x, h(x, z) + yy, z); ARQ.add(a2); } addOb(x, z, 0.8); });
+    chamasG.push([fx, h(fx, fz) + 0.15, fz, 1.5, 1.6]); addOb(fx, fz, 1.0);
+    [[-5, 12], [-7, -12.5], [-9, -12]].forEach(([dx, dz]) => {   /* dois barris ficavam em cima da estrada */ const x = CAMP.x + dx, z = CAMP.z + dz; const b = Casas3D.peca('barrilV', o => Casas3D.barril(o, 1.25), {}, [1.2, 1.2, 1.2]); b.position.set(x, h(x, z), z); b.rotation.y = rand(0, 3); G.add(b); addOb(x, z, 0.8); });
   })();
 
   // ---------------------------------------------------------------- Passagem do Norte (nos dois mapas): arco de pedra com névoa negra
@@ -346,25 +259,26 @@ const Valdora = (() => {
   arch(G, VGATE_VF.x + 1, VGATE_VF.z, Math.PI / 2, 'Floresta Morta →', h(VGATE_VF.x + 1, VGATE_VF.z));          // a leste: a Floresta Morta (floresta.js)
 
   // ---------------------------------------------------------------- horizonte: montanhas, fumaça ao longe e o Gigante do Vazio
+  const SERRAS = [];
   (function horizon() {
-    const P2 = [], C = [], I = [], cx = 0, cz = B.z0 + B.h / 2;
-    const ring = (rx, rz, n, hb, hv, seed) => { const b = P2.length / 3; for (let i = 0; i <= n; i++) { const a = i / n * TAU, x = cx + Math.cos(a) * rx, z = cz + Math.sin(a) * rz, hh = hb + hv * (0.5 + 0.5 * Math.sin(a * 7 + seed) * Math.cos(a * 3.3 + seed * 2)) + hv * 0.45 * Math.abs(Math.sin(a * 17 + seed)); P2.push(x, -20, z, x, hh, z); C.push(0.55, 0.55, 0.6, 1, 1, 1); if (i < n) { const k = b + i * 2; I.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } } };
-    ring(B.w / 2 + 60, B.h / 2 + 60, 140, 22, 40, 2.1);
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(P2, 3)); geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); geo.setIndex(I);
-    const m = new THREE.Mesh(geo, mountains.material); m.frustumCulled = false; G.add(m);
-    for (let i = 0; i < 9; i++) { const a = rand(-0.4, Math.PI + 0.4) + Math.PI, r = rand(170, 230); smoke(cx + Math.cos(a) * r, 10, cz + Math.sin(a) * r * 0.8, 9, 5); }
-    // "seu corpo ocupava metade do horizonte": uma silhueta enorme ao norte, nas nuvens
-    const gm = new THREE.MeshBasicMaterial({ color: 0x2a2026, fog: false, transparent: true, opacity: 0.8, depthWrite: false });
-    const giant = new THREE.Group(); giant.position.set(30, -40, B.z0 - 210); G.add(giant);
-    const gp = (geo, x, y, z, sx = 1, sy = 1) => { const o = new THREE.Mesh(geo, gm); o.position.set(x, y, z); o.scale.set(sx, sy, 1); o.renderOrder = -1; giant.add(o); };
-    gp(new THREE.CylinderGeometry(38, 60, 170, 12), 0, 85, 0); gp(new THREE.SphereGeometry(42, 16, 12), 0, 180, 0, 1.2, 0.8);
-    gp(new THREE.SphereGeometry(28, 14, 10), 0, 230, 0); gp(new THREE.CylinderGeometry(12, 16, 150, 8), -70, 120, 10); gp(new THREE.CylinderGeometry(12, 16, 150, 8), 72, 130, 10);
-    const eyeM = new THREE.SpriteMaterial({ map: GLOW, color: 0xff2a2a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false });
-    for (const ex of [-9, 9]) { const e = new THREE.Sprite(eyeM); e.scale.setScalar(12); e.position.set(ex, 232, 26); giant.add(e); }
-    giant.userData.eye = eyeM; G.userData.giant = giant;
+    const cx = 0, cz = B.z0 + B.h / 2; for (const [fora, hb, hv, n, sem, tom] of [[132, 28, 46, 150, 5, 0.82], [92, 14, 34, 170, 9, 0.62], [62, 6, 20, 190, 13, 0.44]]) { const m = new THREE.Mesh(Neblina.serra(cx, cz, B.w / 2 + fora, B.h / 2 + fora, hb, hv, n, sem, tom, 0.45), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, fog: false })); m.frustumCulled = false; m.renderOrder = -0.5 + tom * -0.1; G.add(m); SERRAS.push(m); }
+    /* "no horizonte, dezenas de colunas de fumaça subiam ao céu" */
+    for (let i = 0; i < 15; i++) { const a = -Math.PI / 2 + (i / 14 - 0.5) * 5.4 + rand(-0.12, 0.12), r = rand(205, 250); fumosG.push([cx + Math.cos(a) * r, 4, cz + Math.sin(a) * r * 0.86, rand(16, 34), rand(70, 130), 1, 0.55]); }
+    /* o Gigante do Vazio: "uma montanha inteira começou a se mover" */
+    const giant = new THREE.Mesh(ValCinzas.gigante(), new THREE.MeshBasicMaterial({ vertexColors: true, fog: false })); giant.position.set(30, -46, B.z0 - 214); giant.frustumCulled = false; giant.renderOrder = -0.62; giant.scale.setScalar(0.66); G.add(giant); G.userData.giant = giant;
+    /* "No céu havia uma abertura, e dentro dela, um olho imenso e dourado." Abre de vez em quando */
+    const olho = new THREE.Mesh(new THREE.PlaneGeometry(210, 120), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { tD: { value: DETAIL }, t: Neblina.TEMPO, k: { value: 0 } }, vertexShader: 'varying vec2 v; void main(){ v = (uv - .5) * vec2(3.5, 2.); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `uniform sampler2D tD; uniform float t, k; varying vec2 v; void main(){ float n = texture2D(tD, v * .35 + .3).r - .5, m = texture2D(tD, v * 1.3 + t * .004).r - .5, a = (.62 * k) * pow(max(0., 1. - v.x * v.x / 2.3), .8), d = abs(v.y + n * .22) - a + m * .12; if (k < .01) discard;
+        float dentro = smoothstep(.03, -.03, d), borda = exp(-abs(d) * 17.), halo = exp(-max(d, 0.) * 4.2); vec2 q = v - vec2(sin(t * .23) * .16, sin(t * .31) * .04); float r = length(q), iris = smoothstep(.56, .53, r), fio = texture2D(tD, vec2(atan(q.y, q.x) * .8, r * .7)).r, pup = smoothstep(.02, -.02, length(q * vec2(3.4, 1.05)) - .43);
+        vec3 c = mix(vec3(.006, .002, .012), vec3(1., .62, .12) * (.35 + 1.1 * fio) * (1.25 - r), iris); c = mix(c, vec3(.004, .001, .004), pup); c += vec3(1., .75, .3) * exp(-abs(r - .53) * 40.) * .7; vec3 o = mix(vec3(1., .42, .12) * (borda * 1.1 + halo * .16), c, dentro) + vec3(1., .5, .16) * borda * .8;
+        gl_FragColor = vec4(o, max(dentro, clamp(borda + halo * .34, 0., 1.)) * smoothstep(1.75, 1.2, abs(v.x)) * smoothstep(0., .12, k)); #include <tonemapping_fragment>
+        #include <encodings_fragment>
+      }`.replace('); #include <tonemapping_fragment>', ');\n#include <tonemapping_fragment>') })); olho.position.set(-60, 178, B.z0 - 300); olho.lookAt(20, 20, B.z0 + 80); olho.renderOrder = -0.7; olho.visible = false; G.add(olho); G.userData.olho = olho;
   })();
 
-  fundir(ARQ);
+  Neblina.fumaca(G, fumosG);
+  /* "uma névoa negra cobria as colinas": fica nas baixadas, some na cidade e no acampamento */
+  const nevoaNegra = Neblina.lencol(G, { altura: h, dens: (x, z) => smooth(3.2, 0.2, h(x, z)) * smooth(15, 32, Math.hypot(x - CAMP.x, z - CAMP.z)) * smooth(CR + 2, CR + 14, Math.hypot(x - CITY.x, z - CITY.z)), Y: TOUCH ? [0.4, 0.95] : [0.32, 0.7, 1.1], cor: 'mix(hor * .20, hor * .55, b)', forca: 0.72 });
 
   // ---------------------------------------------------------------- cinzas caindo em volta do jogador
   const ash = (() => {
@@ -398,6 +312,7 @@ const Valdora = (() => {
   function ensureMaps() { if (painted) return; painted = true; map.mm = paint(180, 132); map.base = paint(B.w, B.h); }
 
   // ---------------------------------------------------------------- atravessar a passagem
+  let quadT = 0, passoT = 25, giDito = false, olhoT = 30;
   const fade = () => document.getElementById('tfade');
   function blackout() { const f = fade(); if (!f) return; f.style.transition = 'none'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity .7s'; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.opacity = 0; })); }
   function go(to) {
@@ -435,9 +350,14 @@ const Valdora = (() => {
       if (v && dV < 3.4) { if (!portalTravado()) { cool = 1.5; armada = false; go('reino'); return; } }
     }
     if (!v) return;
-    for (const f of fires) { const k = time * 9 + f.ph; f.f.scale.set(1.2 * f.s * (1 + Math.sin(k) * 0.08), 2.2 * f.s * (1 + Math.sin(k * 1.3) * 0.12), 1); f.gl.material.opacity = 0.32 + Math.sin(k * 0.7) * 0.08; }
-    for (const s of smokes) { s.k = (s.k + dt * (s.s > 3 ? 0.03 : 0.12)) % 1; const k = s.k; s.m.position.set(s.x + Math.sin(k * 5 + s.x) * s.s, s.y + k * 14 * s.s, s.z); s.m.scale.setScalar((1.5 + k * 4) * s.s); s.m.material.opacity = Math.sin(k * Math.PI) * (s.s > 3 ? 0.35 : 0.55); }
-    const gi = G.userData.giant; if (gi) { gi.position.x = 30 + Math.sin(time * 0.05) * 12; gi.userData.eye.opacity = 0.7 + Math.sin(time * 0.8) * 0.3; }
+    Neblina.TEMPO.value = time; nevoaNegra.poe();
+    if (chamasG.length && typeof Golpes !== 'undefined') for (const [x, y, z, w, hh] of chamasG.splice(0)) Golpes.luz('fogo', { x, y, z, w, h: hh, cor: 0xff7a1c, life: 1e9, p: [0, 1, 1], frente: 0.1, upd: (k, d2, f) => { f.m.visible = inside && Math.hypot(P.x - x, P.z - z) < (hh > 3 ? 100 : 55); f.u.uK.value = 0.4; } });
+    if ((quadT -= dt) <= 0) { quadT = 0.4; const lim = TOUCH ? 62 : 110; for (const q of QUADRAS) q.m.visible = Math.hypot(q.x - P.x, q.z - P.z) - q.r < lim; }
+    const H1 = skyMat.uniforms.horizon.value; for (const m of SERRAS) m.material.color.copy(H1);
+    { const gi = G.userData.giant, k = time * 0.11; gi.material.color.copy(H1).multiplyScalar(0.62); gi.position.x = 30 + Math.sin(k) * 16; gi.position.y = -46 + Math.abs(Math.sin(k * 2)) * 5; gi.rotation.set(0, Math.sin(k * 0.7) * 0.12, Math.sin(k) * 0.03);
+      if ((passoT -= dt) <= 0) { passoT = rand(45, 85); if (!P.dead) { TREMOR = Math.max(TREMOR, 0.35); Audio8.sfx('boom'); if (!giDito) { giDito = true; log('🌋 <i>No horizonte, uma montanha inteira começou a se mover. Não era uma montanha.</i>', 'sys'); } } }
+      const ol = G.userData.olho, U = ol.material.uniforms.k; if ((olhoT -= dt) <= -13) olhoT = rand(50, 95); const alvo = olhoT < 0 ? smooth(0, -2.6, olhoT) * smooth(-13, -10.6, olhoT) * (Math.abs(olhoT + 6.2) < 0.13 ? 0.15 : 1) : 0; U.value += (alvo - U.value) * Math.min(1, dt * 7); ol.visible = U.value > 0.01; }
+    if (G.userData.simbolo) G.userData.simbolo.material.opacity = 0.4 + Math.sin(time * 1.4) * 0.16;
     const A = ash; for (let i = 0; i < A.N; i++) { const s = A.sd[i]; s[1] -= dt * s[3]; if (s[1] < 0) s[1] = 14; A.pos[i * 3] = P.x + s[0] + Math.sin(time * 0.5 + i) * 0.6; A.pos[i * 3 + 1] = P.y + s[1]; A.pos[i * 3 + 2] = P.z + s[2]; }
     A.pts.geometry.attributes.position.needsUpdate = true;
   }
