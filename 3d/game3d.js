@@ -488,8 +488,6 @@ function pedraVelha(cor, base = 0, tocha = 0, liso = 0) {
   };
   return (PEDRAV[k] = m);
 }
-const FLORES = [0xff6a8a, 0xffd040, 0xc070ff, 0xff8a40].map(c => new THREE.MeshLambertMaterial({ color: c }));
-const VIDRO = new THREE.MeshBasicMaterial({ color: 0xffd890, toneMapped: false });
 function fundir(grupo) {
   grupo.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(grupo.matrixWorld).invert(), porMat = new Map(), tirar = [];
@@ -876,14 +874,13 @@ function addOb(x, z, r) {
       const k = i + ',' + j; if (!OB.has(k)) OB.set(k, []); OB.get(k).push(o);
     }
 }
-// procura um lugar livre perto de (x, z), em espiral: quem sai de uma masmorra nunca nasce preso num NPC ou numa parede
+// o ponto livre mais perto de (x, z), em espiral até 6 m: quem sai de uma masmorra nunca nasce preso num NPC ou numa parede.
+// (eram duas funções com este mesmo nome, e a segunda anulava a primeira: sem lugar livre, sair da Arena dava erro)
 function pontoLivre(x, z) {
   if (!blocked(x, z)) return { x, z };
-  for (let d = 0.8; d <= 6; d += 0.8) for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, nx = x + Math.sin(a) * d, nz = z + Math.cos(a) * d; if (!blocked(nx, nz)) return { x: nx, z: nz }; }
+  for (let r = 0.5; r <= 6; r += 0.5) for (let k = 0; k < 16; k++) { const a = k / 16 * TAU, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r; if (!blocked(px, pz)) return { x: px, z: pz }; }
   return { x, z };
 }
-// o ponto livre mais perto (até 6 m): para tirar quem ficou preso dentro de um lugar bloqueado
-function pontoLivre(x, z) { for (let r = 0.5; r <= 6; r += 0.5) for (let k = 0; k < 16; k++) { const a = k / 16 * TAU, px = x + Math.sin(a) * r, pz = z + Math.cos(a) * r; if (!blocked(px, pz)) return { x: px, z: pz }; } return null; }
 function blocked(x, z, r = 0.45) {
   if (inTower(z)) { const f = floorAt(x, z); if (f && f.templo && typeof Templo !== 'undefined') return Templo.bloqueia(f, x, z, r); if (f && f.cata) return Catacumba.bloqueia(f, x, z, r); if (!f || Math.hypot(x - f.x, z - f.z) > f.r - (f.casa ? 1 : 0.5) - r || (typeof Tower !== 'undefined' && Tower.selada(f, x, z))) return true; const l = OB.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL)); if (l) for (const o of l) if (Math.hypot(x - o.x, z - o.z) < o.r + r) return true; return false; }
   if (z < -300 && x >= 1400) { if (!MEM_OUT || MEM_OUT(x, z, r)) return true; }
@@ -1130,66 +1127,16 @@ function house(x, z, rot, w, d, roofC, style) {
     const TREL = MATC.trelica || (MATC.trelica = new THREE.MeshBasicMaterial({ toneMapped: false, transparent: true, alphaTest: 0.2, map: (() => { const c = document.createElement('canvas'); c.width = 32; c.height = 48; const x2 = c.getContext('2d'); x2.fillStyle = '#ffcf80'; x2.beginPath(); x2.moveTo(2, 47); x2.lineTo(2, 16); x2.arc(16, 16, 14, Math.PI, 0); x2.lineTo(30, 47); x2.fill(); x2.strokeStyle = '#5a3a20'; x2.lineWidth = 2; for (let q = -48; q < 48; q += 6) { x2.beginPath(); x2.moveTo(q, 0); x2.lineTo(q + 48, 48); x2.stroke(); x2.beginPath(); x2.moveTo(q + 48, 0); x2.lineTo(q, 48); x2.stroke(); } x2.globalCompositeOperation = 'destination-in'; x2.beginPath(); x2.moveTo(2, 47); x2.lineTo(2, 16); x2.arc(16, 16, 14, Math.PI, 0); x2.lineTo(30, 47); x2.fill(); return new THREE.CanvasTexture(c); })() }));
     for (const [px, pz, ry] of [[-w / 2 + 1, d / 2 + 0.14, 0], [w / 2 - 1, d / 2 + 0.14, 0], [w / 2 + 0.14, 0, Math.PI / 2], [-w / 2 - 0.14, 0, -Math.PI / 2], [0, -d / 2 - 0.14, Math.PI]]) { const jn = new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.05), TREL); jn.position.set(px, 2.0, pz); jn.rotation.y = ry; g.add(jn); }
   } else if (style === 'tent') {
-    // barraca do mercado: tecido listrado caído entre os postes, balcão e mercadorias (cestos, jarros, frutas)
-    const k = Math.abs(Math.round(x + z * 3)) % 3, madeira = PMc('madeira.jpg', [0.2, 1], 0x6b4a2a);
-    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => mesh(new THREE.CylinderGeometry(0.06, 0.07, 2.6, 7), madeira, a * w / 2, 1.3, b * d / 2, g));
-    const tec = new THREE.PlaneGeometry(w + 0.6, d + 0.6, 10, 8); tec.rotateX(-Math.PI / 2); { const ps = tec.attributes.position; for (let q = 0; q < ps.count; q++) { const px = ps.getX(q) / ((w + 0.6) / 2), pz = ps.getZ(q) / ((d + 0.6) / 2); ps.setY(q, 0.55 - 0.45 * (px * px) * 0.5 - 0.25 * Math.max(0, Math.abs(pz) - 0.6) + 0.15 * Math.cos(px * 1.6)); } tec.computeVertexNormals(); }
-    const corL = typeof roofC === 'string' ? roofC : roofC && roofC.cor ? roofC.cor : ['#a83a2e', '#2e5a8a', '#8a6a2a'][k], LIST = MATC['listraT' + corL] || (MATC['listraT' + corL] = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, map: (() => { const c = document.createElement('canvas'); c.width = 64; c.height = 16; const x2 = c.getContext('2d'); for (let q = 0; q < 8; q++) { x2.fillStyle = q % 2 ? '#f2e6d0' : corL; x2.fillRect(q * 8, 0, 8, 16); } const t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.repeat.set(2, 1); return t; })() }));
-    const pano = new THREE.Mesh(tec, LIST); pano.position.y = 2.45; pano.castShadow = true; g.add(pano);
-    // fundo pintado atrás do vendedor: frutas, poções ou tecidos e armas (cenas do Gemini, pedido do Rone)
-    const BANCA = roofC && roofC.fundo ? 'fundo_' + roofC.fundo : 'banca_' + ['frutas', 'pocoes', 'tecidos'][k], bm = MATC[BANCA] || (MATC[BANCA] = new THREE.MeshLambertMaterial({ color: 0xd8d0c4, emissive: 0x3a3430, map: (() => { const t = TLOAD.load((window.GAME_BASE || '') + 'arte/cenario/' + BANCA + '.webp'); t.encoding = THREE.sRGBEncoding; return t; })() }));
+    // barraca de feira (casas3d.js): cada tipo com a sua mercadoria; por dentro, o fundo pintado (cenas do Gemini, pedido do Rone)
+    const k = Math.abs(Math.round(x + z * 3)) % 3, tipo = roofC && roofC.fundo || ['frutas', 'pocoes', 'tecidos'][k], cor = typeof roofC === 'string' ? roofC : roofC && roofC.cor || ['#a83a2e', '#2e5a8a', '#8a6a2a'][k];
+    g.add(Casas3D.barraca(w, d, tipo, cor));
+    const BANCA = (roofC && roofC.fundo ? 'fundo_' : 'banca_') + tipo, bm = MATC[BANCA] || (MATC[BANCA] = new THREE.MeshLambertMaterial({ color: 0xd8d0c4, emissive: 0x3a3430, map: (() => { const t = TLOAD.load((window.GAME_BASE || '') + 'arte/cenario/' + BANCA + '.webp'); t.encoding = THREE.sRGBEncoding; return t; })() }));
     if (!bm.emissiveMap) { bm.emissiveMap = bm.map; bm.needsUpdate = true; }   /* acende um pouco, mas escurece à noite como o resto (antes ficava sempre aceso e parecia quadro) */
-    // fundo pintado = parede de trás DENTRO da barraca, entre os postes, com tábuas atrás (antes ficava solto atrás, maior que a barraca)
-    { const fw = w - 0.16, fh = Math.min(2.2, fw / (roofC && roofC.fundo ? 1.73 : 1.45) * 1.25), fb = new THREE.Mesh(new THREE.PlaneGeometry(fw, fh), bm); fb.position.set(0, 0.2 + fh / 2, -d / 2 + 0.06); g.add(fb);
-      mesh(new THREE.BoxGeometry(w + 0.1, 2.45, 0.06), PMc('madeira.jpg', [1.2, 1], 0xb08a60), 0, 1.22, -d / 2 - 0.0, g);
-      mesh(new THREE.BoxGeometry(w + 0.1, 0.12, 0.14), madeira, 0, 0.2 + fh + 0.06, -d / 2 + 0.06, g); mesh(new THREE.BoxGeometry(w + 0.1, 0.12, 0.14), madeira, 0, 0.16, -d / 2 + 0.06, g); }
-    mesh(new THREE.BoxGeometry(w - 0.3, 0.12, 1.0), PMc('madeira.jpg', [1, 0.3], 0x9a7a54), 0, 0.85, d / 2 - 0.6, g);
-    mesh(new THREE.BoxGeometry(w - 0.4, 0.8, 0.9), PMc('madeira.jpg', [1, 0.5], 0x9a7650), 0, 0.4, d / 2 - 0.6, g);
-    const cesto = new THREE.LatheGeometry([[0, 0], [0.2, 0], [0.28, 0.15], [0.3, 0.25], [0.27, 0.27]].map(([a, b]) => new THREE.Vector2(a, b)), 12), jarro = new THREE.LatheGeometry([[0, 0], [0.12, 0], [0.2, 0.15], [0.18, 0.35], [0.08, 0.45], [0.1, 0.52], [0, 0.52]].map(([a, b]) => new THREE.Vector2(a, b)), 12);
-    const vime = PMc('palha.jpg', [1, 0.5], 0xc8a060), barroJ = PMc('reboco.jpg', [0.5, 0.5], 0xb86a3a);
-    for (let q = 0; q < 3; q++) { const c = new THREE.Mesh(cesto, vime); c.position.set(-w / 2 + 0.6 + q * (w - 1.2) / 2, 0.91, d / 2 - 0.6); g.add(c);
-      for (let f = 0; f < 3; f++) { const fr = new THREE.Mesh(new THREE.SphereGeometry(0.09, 7, 5), FLORES[(q + f + k) % 4]); fr.position.set(c.position.x + (f - 1) * 0.12, 1.12, c.position.z + (f % 2) * 0.06); g.add(fr); } }
-    for (const sx of [-1, 1]) { const j = new THREE.Mesh(jarro, barroJ); j.position.set(sx * (w / 2 + 0.25), 0, d / 2 + 0.1); j.scale.setScalar(1.6); g.add(j); }
+    const fb = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.2, 1.98), bm); fb.position.set(0, 1.2, -d / 2 + 0.075); g.add(fb);
   } else {
-    // casa de vila medieval: térreo de pedra, andar de reboco com vigas (enxaimel), telhado de duas águas com beiral,
-    // janelas com vidro aceso e venezianas, porta em arco, floreira e chaminé — sem caixa lisa nem telhado de pirâmide
-    const k = Math.abs(Math.round(x * 7 + z)) % 4, thatch = (k & 1) === 0;
-    const pedra = PMc('pedra.jpg', [w / 2, 0.8], 0xc8bca8), reb = PMc('reboco.jpg', [1.2, 0.8], 0xeadcc0), beam = PMc('madeira.jpg', [0.25, 1], 0x5a4030);
-    const H1 = 1.7, H2 = 1.7, RH = 2.4;
-    mesh(new THREE.BoxGeometry(w, H1, d), pedra, 0, H1 / 2, 0, g);
-    mesh(new THREE.BoxGeometry(w + 0.2, 0.22, d + 0.2), PMc('pedra.jpg', [2, 0.2], 0x9a907e), 0, 0.11, 0, g, false);
-    mesh(new THREE.BoxGeometry(w + 0.3, H2, d + 0.3), reb, 0, H1 + H2 / 2, 0, g);
-    mesh(new THREE.BoxGeometry(w + 0.45, 0.22, d + 0.45), beam, 0, H1 + 0.02, 0, g, false); mesh(new THREE.BoxGeometry(w + 0.45, 0.2, d + 0.45), beam, 0, H1 + H2, 0, g, false);
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) mesh(new THREE.BoxGeometry(0.2, H2, 0.2), beam, sx * (w / 2 + 0.17), H1 + H2 / 2, sz * (d / 2 + 0.17), g, false);
-    for (const f of [1, -1]) for (const dx of [-1, 1]) { const b = mesh(new THREE.BoxGeometry(0.14, H2 * 1.12, 0.1), beam, dx * w * 0.3, H1 + H2 / 2, f * (d / 2 + 0.18), g, false); b.rotation.z = dx * 0.55; }
-    // telhado de duas águas (prisma) com beiral e as empenas de reboco
-    const tri = (W, Hh) => { const sh = new THREE.Shape(); sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(0, Hh); sh.closePath(); return sh; };
-    const tg = new THREE.ExtrudeGeometry(tri(w + 1.3, RH + 0.3), { depth: d + 1.1, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 2 }); tg.translate(0, 0, -(d + 1.1) / 2);
-    const roof = new THREE.Mesh(tg, PMc(thatch ? 'palha.jpg' : 'telha.jpg', thatch ? [1.4, 1.4] : [1.6, 1.6], thatch ? 0xc8b088 : 0xa85a44)); roof.position.y = H1 + H2 - 0.05; roof.castShadow = true; g.add(roof);
-    for (const f of [1, -1]) { const em = new THREE.Mesh(new THREE.ShapeGeometry(tri(w + 0.3, RH * 0.92)), reb); em.position.set(0, H1 + H2 + 0.05, f * (d / 2 + 0.16)); if (f < 0) em.rotation.y = Math.PI; g.add(em); }
-    // chaminé de pedra
-    mesh(new THREE.BoxGeometry(0.7, RH + 1.4, 0.7), PMc('pedra.jpg', [0.4, 1], 0x9a9284), w / 4, H1 + H2 + RH / 2 + 0.3, -d / 5, g);
-    mesh(new THREE.BoxGeometry(0.85, 0.18, 0.85), PMc('pedra.jpg', [0.4, 1], 0x9a9284), w / 4, H1 + H2 + RH + 1.05, -d / 5, g, false);
-    smokes.push(new THREE.Vector3(x, 0, z).add(new THREE.Vector3(w / 4, H1 + H2 + RH + 1.2, -d / 5).applyAxisAngle(new THREE.Vector3(0, 1, 0), rot)).setY(groundY(x, z) + H1 + H2 + RH + 1.3));
-    // porta em arco com moldura de pedra e degrau
-    const ap = (() => { const sh = new THREE.Shape(); sh.moveTo(-0.55, 0); sh.lineTo(-0.55, 1.45); sh.absarc(0, 1.45, 0.55, Math.PI, 0, true); sh.lineTo(0.55, 0); sh.closePath(); return sh; })();
-    const porta = new THREE.Mesh(new THREE.ShapeGeometry(ap, 12), PMc('madeira.jpg', [0.6, 1], 0x6a4a30)); porta.position.set(-w / 5, 0.05, d / 2 + 0.02); g.add(porta);
-    const mold = new THREE.Mesh(new THREE.ExtrudeGeometry((() => { const sh = new THREE.Shape(); sh.moveTo(-0.8, 0); sh.lineTo(-0.8, 1.45); sh.absarc(0, 1.45, 0.8, Math.PI, 0, true); sh.lineTo(0.8, 0); sh.closePath(); sh.holes.push(new THREE.Path(ap.getPoints(12))); return sh; })(), { depth: 0.12, bevelEnabled: true, bevelThickness: 0.04, bevelSize: 0.04, bevelSegments: 2, curveSegments: 12 }), PMc('pedra.jpg', [0.5, 0.5], 0xb0a690));
-    mold.position.set(-w / 5, 0.05, d / 2 - 0.02); g.add(mold);
-    mesh(new THREE.CylinderGeometry(0.9, 0.95, 0.16, 16, 1, false, -Math.PI / 2, Math.PI), PMc('pedra.jpg', [2, 0.2], 0x9a907e), -w / 5, 0.08, d / 2 + 0.05, g, false);
-    // janelas: vidro aceso, moldura, venezianas abertas e floreira
-    const vidro = VIDRO, venM = PMc('madeira.jpg', [0.3, 0.6], [0x4a6a5a, 0x6a4a3a, 0x3a4a6a, 0x5a5a3a][k]);
-    const janela = (px, py, pz, ry) => {
-      const jg = new THREE.Group(); jg.position.set(px, py, pz); jg.rotation.y = ry; g.add(jg);
-      const v = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.78), vidro); jg.add(v);
-      for (const [sw, sh2, ox, oy] of [[0.78, 0.08, 0, 0.43], [0.78, 0.08, 0, -0.43], [0.08, 0.86, 0.35, 0], [0.08, 0.86, -0.35, 0], [0.04, 0.78, 0, 0], [0.62, 0.04, 0, 0.05]]) { const fr = new THREE.Mesh(new THREE.BoxGeometry(sw, sh2, 0.06), beam); fr.position.set(ox, oy, 0.03); jg.add(fr); }
-      for (const sx of [-1, 1]) { const vn = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.8, 0.04), venM); vn.position.set(sx * 0.58, 0, 0.12); vn.rotation.y = sx * -0.5; jg.add(vn); }
-      const fl = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.14, 0.2), beam); fl.position.set(0, -0.5, 0.12); jg.add(fl);
-      for (let i = 0; i < 4; i++) { const fo = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), FLORES[(i + k) % 4]); fo.position.set(-0.27 + i * 0.18, -0.38, 0.14); jg.add(fo); }
-    };
-    janela(w / 5 + 0.1, 1.0, d / 2 + 0.03, 0);
-    for (const f of [1, -1]) janela(f * w * 0.25, H1 + H2 / 2, f > 0 ? d / 2 + 0.19 : -(d / 2 + 0.19), f > 0 ? 0 : Math.PI);
-    for (const f of [1, -1]) janela(f * (w / 2 + 0.19), H1 + H2 / 2, 0, f * Math.PI / 2);
+    // casa de vila (casas3d.js): seis famílias, espelhadas ou não. A do Sítio tem varanda e a porta no meio (é por ela que se entra)
+    const h = Math.abs(Math.round(x * 7 + z * 13)), sitio = style === 'sitio', c = Casas3D.vila(w, d, sitio ? 0 : h % 6, sitio ? { sitio: true, px: 0 } : undefined); g.add(c); if (!sitio && h % 4 > 1) c.scale.x = -1;
+    const f = c.userData.fumaca.clone(); f.x *= c.scale.x; smokes.push(f.applyAxisAngle(new THREE.Vector3(0, 1, 0), rot).add(g.position));
   }
   addOb(x, z, Math.max(w, d) / 2 + 0.3);
   return g;
@@ -2608,6 +2555,7 @@ function update(dt) {
   if (P.combo && (P.comboT -= dt) <= 0) { if (P.combo >= 3) log(`Combo final: ${P.combo}`, 'sys'); P.combo = 0; }
   // ciclo de dia e noite (30 min por dia; dia mais longo que a noite)
   const DAY = LASTDAY = dayCycle();
+  Pintura3D.NOITE.value = inTower(P.z) ? 1 : DAY.night;   /* vitrais das casas acendem de noite (e dentro das salas) */
   sky.material.uniforms.sunDir.value.copy(DAY.sunDir); sky.material.uniforms.night.value = DAY.night;
   sun.intensity = DAY.sunI; sun.color.copy(DAY.sunC); hemi.intensity = DAY.hemiI; hemi.color.copy(DAY.hemiC);
   // nos mapas de fora (Valdora, Floresta, Praia) a noite tem luar: antes o chão ficava preto e só sobravam vultos

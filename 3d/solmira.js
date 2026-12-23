@@ -134,45 +134,25 @@ const Solmira = (() => {
   // como no começo de um desenho clássico: cada um no seu ofício, gente comprando e se cumprimentando).
   // Ficam na frente das casas novas; o jogador não compra nelas. Criadas para o jogo.
   const LOJAS = [
-    { g: -150, nome: 'Padaria', em: '🥖', cor: ['#c8863a', '#f2e0b8'], vend: 's_mascate', fala: ['Pão quentinho, saindo do forno!', 'Broa de milho fresquinha!', 'Bolo de fubá, só hoje!'] },
-    { g: -115, nome: 'Livraria', em: '📚', cor: ['#5a6a8a', '#e8e0c8'], vend: 's_ancia', fala: ['Chegou um livro novo de Auren!', 'Histórias do Reino, quem quer?', 'Ler faz bem, viu?'] },
-    { g: -28, nome: 'Peixaria', em: '🐟', cor: ['#3a7a9a', '#e8f0f2'], vend: 's_aldeao', fala: ['Peixe fresco do rio!', 'Olha a sardinha!', 'Pescado hoje cedinho!'] },
-    { g: 28, nome: 'Floricultura', em: '💐', cor: ['#c05a7a', '#f6e4ea'], vend: 's_ancia', fala: ['Flores para a moça bonita!', 'Rosas do Sítio, cheirosas!', 'Um buquê alegra a casa!'] },
-    { g: 65, nome: 'Alfaiate', em: '🧵', cor: ['#7a4a8a', '#ece0f0'], vend: 's_senhora', fala: ['Costuro capa sob medida!', 'Tecido bom, preço justo!', 'Remendo na hora!'] },
-    { g: 115, nome: 'Quitanda', em: '🍎', cor: ['#5a8a3a', '#eef2d8'], vend: 's_aldea', fala: ['Maçã docinha, freguesa!', 'Abóbora, cenoura e couve!', 'Fruta madura é aqui!'] },
+    { g: -150, nome: 'Padaria', tipo: 'pao', cor: '#c8863a', vend: 's_mascate', fala: ['Pão quentinho, saindo do forno!', 'Broa de milho fresquinha!', 'Bolo de fubá, só hoje!'] },
+    { g: -115, nome: 'Livraria', tipo: 'livros', cor: '#4a5f8a', vend: 's_ancia', fala: ['Chegou um livro novo de Auren!', 'Histórias do Reino, quem quer?', 'Ler faz bem, viu?'] },
+    { g: -28, nome: 'Peixaria', tipo: 'peixe', cor: '#3a7a9a', vend: 's_aldeao', fala: ['Peixe fresco do rio!', 'Olha a sardinha!', 'Pescado hoje cedinho!'] },
+    { g: 28, nome: 'Floricultura', tipo: 'flores', cor: '#c05a7a', vend: 's_ancia', fala: ['Flores para a moça bonita!', 'Rosas do Sítio, cheirosas!', 'Um buquê alegra a casa!'] },
+    { g: 65, nome: 'Alfaiate', tipo: 'tecidos', cor: '#7a4a8a', vend: 's_senhora', fala: ['Costuro capa sob medida!', 'Tecido bom, preço justo!', 'Remendo na hora!'] },
+    { g: 115, nome: 'Quitanda', tipo: 'quitanda', cor: '#5a8a3a', vend: 's_aldea', fala: ['Maçã docinha, freguesa!', 'Abóbora, cenoura e couve!', 'Fruta madura é aqui!'] },
   ];
-  const listra = (a, b) => { const c = document.createElement('canvas'); c.width = 64; c.height = 8; const x = c.getContext('2d'); for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? b : a; x.fillRect(i * 8, 0, 8, 8); } const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; return t; };
-  const placaLoja = (L) => { const c = document.createElement('canvas'); c.width = 160; c.height = 48; const x = c.getContext('2d');
-    x.fillStyle = '#5a3a22'; x.fillRect(0, 0, 160, 48); x.strokeStyle = '#c8962a'; x.lineWidth = 4; x.strokeRect(3, 3, 154, 42);
-    x.font = '26px sans-serif'; x.textBaseline = 'middle'; x.fillText(L.em, 10, 25); x.fillStyle = '#f2d890'; x.font = 'bold 19px Georgia, serif'; x.fillText(L.nome, 44, 26); return new THREE.CanvasTexture(c); };
   const mercG = new THREE.Group(); scene.add(mercG);
-  const bolinha = (cor, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), new THREE.MeshLambertMaterial({ color: cor })); m.position.set(x, y, z); m.scale.set(sx, sy, sz); mercG.add(m); return m; };
-  const caixa = (cor, x, y, z, w, h, d, ry = 0) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: cor })); m.position.set(x, y, z); m.rotation.y = ry; mercG.add(m); return m; };
   for (const L of LOJAS) {
     const a = L.g * Math.PI / 180, ux = Math.cos(a), uz = Math.sin(a), tx = -uz, tz = ux;        // u: da fonte para a loja; t: ao longo do balcão
     const em = (r, t) => [VIL.x + ux * r + tx * t, VIL.z + uz * r + tz * t];
-    const ry = Math.atan2(-ux, -uz);                                                              // virado para a praça
-    const [bx, bz] = em(31.6, 0), y0 = gy(bx, bz);
-    // balcão, toldo listrado em dois postes e a placa
-    add(new THREE.BoxGeometry(2.8, 0.95, 0.75), PMc('madeira.jpg', [1, 0.5], 0x8a6040), bx, y0 + 0.48, bz, ry);
-    add(new THREE.BoxGeometry(3, 0.1, 0.9), PMc('madeira.jpg', [1, 0.3], 0xa07850), bx, y0 + 1.0, bz, ry, false);
-    for (const t of [-1.5, 1.5]) { const [px, pz] = em(31.1, t); add(new THREE.CylinderGeometry(0.06, 0.07, 2.7, 6), madeira, px, y0 + 1.35, pz, 0, false); }
-    const toldo = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.2), new THREE.MeshLambertMaterial({ map: listra(L.cor[0], L.cor[1]), side: THREE.DoubleSide }));
-    const [ax, az] = em(32.1, 0); toldo.position.set(ax, y0 + 2.75, az); toldo.rotation.order = 'YXZ'; toldo.rotation.y = ry; toldo.rotation.x = -Math.PI / 2 + 0.35; cid.add(toldo);
-    const placa = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.48), new THREE.MeshLambertMaterial({ map: placaLoja(L), side: THREE.DoubleSide }));
-    const [sx, sz] = em(30.95, 0); placa.position.set(sx, y0 + 3.25, sz); placa.rotation.y = ry; cid.add(placa);
+    const ry = Math.atan2(-ux, -uz), [bx, bz] = em(31.6, 0), [cx, cz] = em(32.1, 0), y0 = gy(bx, bz);   // virada para a praça
+    const loja = new THREE.Group(); loja.position.set(cx, y0, cz); loja.rotation.y = ry; mercG.add(loja);
+    loja.add(Casas3D.barraca(3.2, 2.2, L.tipo, L.cor, true));
+    const pl = Casas3D.placaNome(L.nome, L.tipo); pl.position.set(0, 3.12, 1.12); loja.add(pl);
     addOb(bx, bz, 1.3);
-    // a mercadoria em cima do balcão
-    const yb = y0 + 1.08, P3 = (t, dr = 0) => em(31.6 + dr, t);
-    if (L.nome === 'Padaria') { for (let k = 0; k < 5; k++) { const [x, z] = P3(-1 + k * 0.5); bolinha(k % 2 ? 0xc8863a : 0xb06a28, x, yb + 0.1, z, 0.22, 0.12, 0.14); } { const [x, z] = P3(0, 0.2); const bg = caixa(0xd8a050, x, yb + 0.05, z, 1.6, 0.08, 0.1, ry); bg.rotation.z = 0.25; } }
-    if (L.nome === 'Livraria') for (let k = 0; k < 4; k++) for (let h = 0; h < 3 - (k % 2); h++) { const [x, z] = P3(-1.05 + k * 0.7); caixa([0x8a2a2a, 0x2a4a7a, 0x3a6a3a, 0x7a5a2a][(k + h) % 4], x, yb + 0.06 + h * 0.13, z, 0.5, 0.12, 0.36, ry + (h - 1) * 0.15); }
-    if (L.nome === 'Peixaria') { const [x, z] = P3(0); caixa(0xeef4f6, x, yb + 0.06, z, 2.4, 0.1, 0.6, ry); for (let k = 0; k < 6; k++) { const [x2, z2] = P3(-1 + k * 0.4); const f = bolinha(0x8aa8b8, x2, yb + 0.16, z2, 0.07, 0.07, 0.22); f.rotation.y = ry + 0.4; } }
-    if (L.nome === 'Floricultura') for (let k = 0; k < 5; k++) { const [x, z] = P3(-1 + k * 0.5); const v = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.22, 8), new THREE.MeshLambertMaterial({ color: 0xb8643a })); v.position.set(x, yb + 0.11, z); mercG.add(v); for (let f = 0; f < 3; f++) bolinha([0xe85a6a, 0xf2c040, 0xb070e0, 0xf6f6f6, 0xff8a40][(k + f) % 5], x + (f - 1) * 0.07, yb + 0.33 + (f % 2) * 0.06, z, 0.08, 0.08, 0.08); }
-    if (L.nome === 'Alfaiate') for (let k = 0; k < 4; k++) { const [x, z] = P3(-0.9 + k * 0.6); const r = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.55, 10), new THREE.MeshLambertMaterial({ color: [0x9a3a5a, 0x3a5a9a, 0xd8c070, 0x4a8a6a][k] })); r.position.set(x, yb + 0.11, z); r.rotation.z = Math.PI / 2; r.rotation.y = ry; mercG.add(r); }
-    if (L.nome === 'Quitanda') for (let k = 0; k < 3; k++) { const [x, z] = P3(-0.9 + k * 0.9); caixa(0x9a7048, x, yb + 0.1, z, 0.7, 0.2, 0.45, ry); for (let f = 0; f < 6; f++) bolinha([0xc83a2a, 0xf09a30, 0x6aa83a][k], x + ((f % 3) - 1) * 0.16 * Math.cos(-ry), yb + 0.26, z + ((f % 3) - 1) * 0.16 * Math.sin(-ry) + (f > 2 ? 0.1 : -0.06), 0.08, 0.08, 0.08); }
     L.vendedor = em(32.7, 0); L.fregues = em(29.8, 0); L.ry = ry;
   }
-  fundir(mercG); decor(mercG, 30);
+  decor(mercG, 30);
 
   // ---------------- balões de fala (vendedores anunciando e moradores se cumprimentando)
   const baloes = [];

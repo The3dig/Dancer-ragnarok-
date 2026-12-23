@@ -12,18 +12,10 @@
 // =====================================================================
 'use strict';
 const CenasCapitulos = (() => {
-  const { M, B, GEO, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, liso, sorteio, juntar, LITM, assar, esqueleto } = Pintura3D;
+  const { M, B, GEO, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, liso, sorteio, obra, assar, esqueleto } = Pintura3D;
   const { corrente, tracos, livro, pagina, RUNA } = Chefes3D;
   const PI = Math.PI, DUPLO = THREE.DoubleSide, V = (x, y, z) => new THREE.Vector3(x, y, z);
 
-  // ---------------- canteiro de obras: junta tudo numa peça; em(x, y, z, giro, tamanho, fn) monta um conjunto no lugar
-  function obra() {
-    const lista = [], pilha = [new THREE.Matrix4()], e = new THREE.Euler(), q = new THREE.Quaternion();
-    const mt = (x, y, z, sx, sy, sz, rx, ry, rz) => new THREE.Matrix4().compose(V(x, y, z), q.setFromEuler(e.set(rx, ry, rz)).clone(), V(sx, sy, sz));
-    const p = (g, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) => { const o = { g, mat, m: pilha[pilha.length - 1].clone().multiply(mt(x, y, z, sx, sy, sz, rx, ry, rz)) }; lista.push(o); return o; };
-    return { p, po: (osso, g, mat, ...r) => p(g, mat, ...r), em(x, y, z, ry, k, fn, rx = 0, rz = 0) { pilha.push(pilha[pilha.length - 1].clone().multiply(mt(x, y, z, k, k, k, rx, ry, rz))); fn(); pilha.pop(); },
-      fim(tile = .4) { const m = new THREE.Mesh(juntar(lista, { tile, chapado: true, semSombra: true }), LITM); m.castShadow = !TOUCH; m.receiveShadow = true; m.frustumCulled = false; return m; } };
-  }
   const caixa = GEO.box, cil = GEO.cyl, bola = GEO.sph, cone4 = new THREE.ConeGeometry(1, 1, 4, 1).rotateY(PI / 4), cone8 = new THREE.CylinderGeometry(0, 1, 1, 8), lasca = new THREE.CylinderGeometry(0, 1, 1, 6);
   const pilar = (() => { const g = {}; return (alt, r, quebrado) => g[alt + '_' + r + '_' + quebrado] || (g[alt + '_' + r + '_' + quebrado] = molda(torno([[0, 0], [r * 1.5, 0], [r * 1.5, .22], [r * 1.18, .34], [r, .55], [r * .92, alt * .5], [r * .86, alt - .5], [r * 1.12, alt - .3], [r * 1.4, alt - .18], [r * 1.4, alt], [0, alt]], 18), v => { const a = Math.atan2(v.x, v.z), m = Math.hypot(v.x, v.z); if (v.y > .6 && v.y < alt - .55 && m > .01) { const k = 1 - .05 * Math.abs(Math.sin(a * 8)); v.x *= k; v.z *= k; } if (quebrado && v.y > alt * quebrado) { v.y = alt * quebrado + Math.sin(a * 3) * .35 + Math.sin(a * 7) * .15 + (m < .01 ? 0 : 0); } })); })();
 

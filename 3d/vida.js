@@ -494,7 +494,7 @@ const Vida = (() => {
     }
   };
   fenceLine(PEN.x0, PEN.z0, PEN.x1, PEN.z0, true); fenceLine(PEN.x1, PEN.z0, PEN.x1, PEN.z1); fenceLine(PEN.x1, PEN.z1, PEN.x0, PEN.z1); fenceLine(PEN.x0, PEN.z1, PEN.x0, PEN.z0);
-  house(F.x - 17, F.z - 1, Math.PI / 2, 6, 5, '#a0402a', 'wood');
+  house(F.x - 17, F.z - 1, Math.PI / 2, 6, 5, null, 'sitio');
   // fardos de feno, bebedouro, espantalho e caminho de terra
   {
     const hay = PM('palha.jpg', [2, 1], new THREE.Color(1.7, 1.5, 1.1)), hayEnd = PM('palha.jpg', [1, 1], new THREE.Color(1.5, 1.3, 0.95));
