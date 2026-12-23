@@ -2066,6 +2066,7 @@ function evoCard(dt) {
 // ---------------- barra de vida do chefe perto de você (no topo da tela): nome, nível e quanto falta
 let bossT = 0;
 function bossBar(dt) {
+  Musica.tick(dt);
   if ((bossT -= dt) > 0) return; bossT = 0.12;
   let bar = $('bossbar');
   if (!bar) { bar = document.createElement('div'); bar.id = 'bossbar'; bar.className = 'hidden'; bar.innerHTML = '<div class="kn"></div><div class="kt"><b></b><em></em></div><div class="kesc"></div>'; $('hud').appendChild(bar); }
@@ -2464,36 +2465,36 @@ function usePotion(id) {
 
 // ---------------------------------------------------------------- atualização
 const ZONES = {
-  solmira: { name: 'Vila de Solmira', music: 'vila', town: true },
+  solmira: { name: 'Vila de Solmira', music: 'c_solmira', town: true },
   sitio: { name: 'Sítio de Solmira', music: 'escolha' },
   campos: { name: 'Campos Dourados', music: 'reino' },
   areias: { name: 'Areias Rubras', music: 'alem' },
   lair: { name: 'Cratera do Cisma', music: 'origem' },
-  abismo: { name: 'Abismo do Cisma', music: 'abismo' },
+  abismo: { name: 'Abismo do Cisma', music: 'm_abismo' },
   abfundo: { name: 'Ninho do Verme Colossal', music: 'reiVazio' },
-  cidadela: { name: 'Cidadela do Cisma', music: 'fortaleza', town: true },
-  torre: { name: 'Torre do Cisma', music: 'torre_epica' },         // épica sombria (scripts/compor_novas.py): o Rone não gostou do doom (torre_doom.mp4, guardado) nem da metal ópera (torre_opera.mp4)
-  topo: { name: 'Topo da Torre do Cisma', music: 'chefe' },
+  cidadela: { name: 'Cidadela do Cisma', music: 'c_cidadela', town: true },
+  torre: { name: 'Torre do Cisma', music: 'm_torre' },         // épica sombria (scripts/compor_novas.py): o Rone não gostou do doom (torre_doom.mp4, guardado) nem da metal ópera (torre_opera.mp4)
+  topo: { name: 'Topo da Torre do Cisma', music: 'm_torre' },
   casa: { name: 'Sua Casa', music: 'semNome' },
-  minas: { name: 'Mina da Forja', music: 'mina' },
-  cripta: { name: 'Cripta das Cartas', music: 'cripta' },
-  eco: { name: 'Templo do Eco Selado', music: 'silencio' },
-  cata: { name: 'Catacumbas do Ossário', music: 'cripta' },
-  arena: { name: 'Arena de Solmira', music: 'arena' },
-  forte: { name: 'Fortaleza das Bandeiras', music: 'batalha' },
-  kharum: { name: 'Oásis de Kharum', music: 'cidade', town: true },
-  acampamento: { name: 'Acampamento de Valdora', music: 'despedida', town: true },
+  minas: { name: 'Mina da Forja', music: 'm_mina' },
+  cripta: { name: 'Cripta das Cartas', music: 'm_cripta' },
+  eco: { name: 'Templo do Eco Selado', music: 'm_eco' },
+  cata: { name: 'Catacumbas do Ossário', music: 'm_catacumbas' },
+  arena: { name: 'Arena de Solmira', music: 'b_arena' },
+  forte: { name: 'Fortaleza das Bandeiras', music: 'b_bandeiras' },
+  kharum: { name: 'Oásis de Kharum', music: 'c_kharum', town: true },
+  acampamento: { name: 'Acampamento de Valdora', music: 'c_acampamento', town: true },
   estrada: { name: 'Estrada de Valdora', music: 'guerra' },
-  clareira: { name: 'Clareira de Lira', music: 'aveline', town: true },
+  clareira: { name: 'Clareira de Lira', music: 'c_clareira', town: true },
   floresta: { name: 'Floresta Morta', music: 'floresta' },
-  templo: { name: 'Templo da Primeira Raiz', music: 'primeiro' },
-  praia: { name: 'Praia de Cômodo', music: 'mar', town: true },
-  vigilia: { name: 'Vigília do Vale', music: 'antigo', town: true },
+  templo: { name: 'Templo da Primeira Raiz', music: 'm_raiz' },
+  praia: { name: 'Praia de Cômodo', music: 'c_praia', town: true },
+  vigilia: { name: 'Vigília do Vale', music: 'c_vigilia', town: true },
   vale: { name: 'Vale dos Mortos', music: 'vale' },
   ponte: { name: 'Ponte dos Mortos', music: 'ceus' },
-  refugio: { name: 'Refúgio Suspenso', music: 'estrelas', town: true },
+  refugio: { name: 'Refúgio Suspenso', music: 'c_refugio', town: true },
   cidade: { name: 'Cidade Submersa', music: 'submersa' },
-  margem: { name: 'Margem das Memórias', music: 'memoria', town: true }, rio: { name: 'Rio das Memórias', music: 'entre' }, galerias: { name: 'Galerias Afogadas', music: 'aster' }, porta: { name: 'Porta dos Três Espinhos', music: 'espinhos' },
+  margem: { name: 'Margem das Memórias', music: 'c_margem', town: true }, rio: { name: 'Rio das Memórias', music: 'entre' }, galerias: { name: 'Galerias Afogadas', music: 'aster' }, porta: { name: 'Porta dos Três Espinhos', music: 'espinhos' },
   fundo: { name: 'O Fundo da Cidade', music: 'devorador' },
   valdora: { name: 'Ruínas de Valdora', music: 'valdora' },
 };
@@ -2573,7 +2574,7 @@ function update(dt) {
     npcMark(n); }
   const z = zoneOf(P.x, P.z);
   if (z !== zone) {
-    zone = z; Audio8.play(ZONES[z].music); if (ARTE_CIDADE[z]) cartazCidade(z); else banner(ZONES[z].name); $('zonename').textContent = ZONES[z].name;
+    zone = z; Audio8.play(Musica.de(z)); if (ARTE_CIDADE[z]) cartazCidade(z); else banner(ZONES[z].name); $('zonename').textContent = ZONES[z].name;
     log(`Você entrou em <b>${ZONES[z].name}</b>.`, 'sys');
     if (ZONES[z].town) P.home = z;
   }

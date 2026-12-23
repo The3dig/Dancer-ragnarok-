@@ -1,5 +1,51 @@
 # Trilha sonora do Reino Quebrado Online
 
+## As músicas novas (24/12): uma para cada cidade, uma para cada masmorra e batalhas especiais
+
+Pedido do Rone: "Cada música sua cidade, cada masmorra sua cidade, batalhas especiais novas músicas".
+Compostas para o jogo e tocadas por uma orquestra feita no código (`scripts/som/orquestra.py`: arcos, coro, metais,
+harpa, alaúde, oud, piano, sinos, tambores...). Nada foi baixado. As partituras estão em `scripts/som/musicas.py`
+(cidades), `musicas2.py` e `musicas4.py` (masmorras) e `musicas3.py` (batalhas). Para refazer uma:
+`python3 scripts/som/musicas.py c_solmira`. O fio em comum é o **tema dos irmãos** (três notas que sobem juntas e uma
+que falta): valsa em Solmira, marcha na Cidadela, canção de ninar no Refúgio e fúria contra o Kravenox.
+
+| Arquivo | Música | Onde toca |
+|---|---|---|
+| c_solmira.mp4 | Manhã em Solmira | Vila de Solmira |
+| c_kharum.mp4 | As Tendas de Kharum | Oásis de Kharum |
+| c_cidadela.mp4 | A Marcha da Cidadela | Cidadela do Cisma |
+| c_acampamento.mp4 | Os que Ficaram | Acampamento de Valdora |
+| c_clareira.mp4 | A Fita na Árvore | Clareira de Lira |
+| c_praia.mp4 | Rede na Areia | Praia de Cômodo |
+| c_vigilia.mp4 | Enquanto o Sino Tocar | Vigília do Vale |
+| c_refugio.mp4 | Canção de Ninar da Lyra | Refúgio Suspenso |
+| c_margem.mp4 | O que a Água Guarda | Margem das Memórias |
+| m_catacumbas.mp4 | Ossuário | Catacumbas do Ossário |
+| m_prisao.mp4 | Entre um Mundo e Outro | A Prisão entre Mundos |
+| m_espinhos.mp4 | A Coroa que Fere | A Cidade dos Espinhos |
+| m_biblioteca.mp4 | O Último Leitor | A Biblioteca do Fim |
+| m_estrada.mp4 | Passos no Céu | A Estrada entre as Estrelas |
+| m_semnome.mp4 | Antes da Primeira Palavra | Um Mundo sem Nome |
+| m_sinos.mp4 | Os Sete Toques | Campanário do Vazio |
+| m_cinzas.mp4 | O que Sobrou da Cidade | Cidade das Cinzas |
+| m_trono.mp4 | O Rei que Restou | Trono do Rei do Vazio |
+| m_mina.mp4 | Martelo e Pedra | Mina da Forja |
+| m_cripta.mp4 | Cartas no Escuro | Cripta das Cartas |
+| m_torre.mp4 | Cada Andar, um Juramento | Torre do Cisma |
+| m_abismo.mp4 | Queda sem Fundo | Abismo do Cisma |
+| m_raiz.mp4 | A Primeira Raiz | Templo da Primeira Raiz |
+| m_eco.mp4 | Eco Selado | Templo do Eco Selado |
+| b_kravenox.mp4 | Sangue do Meu Sangue | Kravenox, no topo da Torre |
+| b_guardioes.mp4 | Juramento de Ferro | Guardiões e cavaleiros |
+| b_feras.mp4 | A Terra Treme | Feras gigantes |
+| b_sombra.mp4 | Sem Rosto | Sombras e reis do vazio |
+| b_alfa.mp4 | A Caçada | MVPs de campo e alfas |
+| b_capitulo.mp4 | Página Arrancada | Chefes dos Capítulos |
+| b_bandeiras.mp4 | Duas Bandeiras | Guerra e Arena das Facções |
+| b_arena.mp4 | Sangue na Areia | Arena de Solmira |
+| b_vitoria.mp4 | O Chão se Cala | Vinheta de vitória (toca uma vez) |
+## As trilhas de antes (continuam nos mapas de caça)
+
 As músicas do jogo são as **trilhas do RPG Kravenox** (`kravenox-jogar/rpg/music`),
 do próprio Rone, com os pontos de laço de `index.json` de lá.
 

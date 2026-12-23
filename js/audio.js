@@ -284,51 +284,101 @@ const Audio8 = (() => {
   const LOOPS = {"title": {"loop": 1, "a": 0.5, "b": 42.2391304}, "vila": {"loop": 1, "a": 0.5, "b": 34.7857143}, "floresta": {"loop": 1, "a": 0.5, "b": 49.7307692}, "vale": {"loop": 1, "a": 0.5, "b": 64.5}, "abismo": {"loop": 1, "a": 0.5, "b": 60.5}, "cidade": {"loop": 1, "a": 0.5, "b": 53.8333333}, "fortaleza": {"loop": 1, "a": 0.5, "b": 46.2142857}, "masmorra": {"loop": 1, "a": 0.5, "b": 46.2142857}, "chefe": {"loop": 1, "a": 0.5, "b": 26.1}, "torre_doom": {"loop": 1, "a": 0.02, "b": 69.42}, "reino": {"loop": 1, "a": 0.5, "b": 38.9}, "escolha": {"loop": 1, "a": 0.5, "b": 44.1363636}, "semNome": {"loop": 1, "a": 0.5, "b": 40.5}, "alem": {"loop": 1, "a": 0.5, "b": 44.1363636}, "guerra": {"loop": 1, "a": 0.5, "b": 42.2391304}, "valdora": {"loop": 1, "a": 0.5, "b": 34.7857143}, "despedida": {"loop": 1, "a": 0.5, "b": 53.8333333}, "aveline": {"loop": 1, "a": 0.5, "b": 34.7857143}, "mar": {"loop": 1, "a": 0.5, "b": 69.0714286}, "antigo": {"loop": 1, "a": 0.5, "b": 64.5}, "ceus": {"loop": 1, "a": 0.5, "b": 40.5}, "estrelas": {"loop": 1, "a": 0.5, "b": 48.5}, "submersa": {"loop": 1, "a": 0.5, "b": 58.6818182}, "devorador": {"loop": 1, "a": 0.5, "b": 29.5909091}, "origem": {"loop": 1, "a": 0.5, "b": 58.6818182}, "reiVazio": {"loop": 1, "a": 0.5, "b": 53.8333333}, "torre_epica": {"loop": 1, "a": 0.02, "b": 68.5714286}, "mina": {"loop": 1, "a": 0.02, "b": 67.2}, "cripta": {"loop": 1, "a": 0.02, "b": 63.1578947}, "arena": {"loop": 1, "a": 0.02, "b": 41.1428571}, "batalha": {"loop": 1, "a": 0.5, "b": 23.3571429}, "auren": {"loop": 1, "a": 0.5, "b": 28.1923077}, "primeiro": {"loop": 1, "a": 0.5, "b": 58.6818182}, "silencio": {"loop": 1, "a": 0.5, "b": 32.5}, "memoria": {"loop": 1, "a": 0.5, "b": 20.5}, "entre": {"loop": 1, "a": 0.5, "b": 66.7068966}, "aster": {"loop": 1, "a": 0.5, "b": 52.3918919}, "espinhos": {"loop": 1, "a": 0.5, "b": 51.0263158}};   // as 4 últimas: scripts/compor_novas.py
   const FILES = Object.keys(LOOPS);
   const MUSIC_BASE = (() => { try { return new URL('../musica/', document.currentScript.src).href; } catch (e) { return 'musica/'; } })();
-  // tocada em streaming por <audio> (não decodifica a trilha inteira na memória: sem travar ao trocar de região)
-  let fileBus = null, fileName = null, cur = null;
+  // tocada em streaming por <audio> (não decodifica a trilha inteira na memória: sem travar ao trocar de região).
+  // 24/12: três tocadores. O laço não pula mais: perto do fim o tocador de reserva entra mudo no mesmo ponto da música,
+  // acerta o passo pela velocidade e os dois se trocam; a música do lugar volta de onde parou; e a batalha entra por cima.
+  let fileBus = null, fileName = null, cur = null, base = null, luta = null;
+  const onde = {}, decks = [];
+  const laco = n => LOOPS[n] || (typeof MUSICAS_NOVAS !== 'undefined' && MUSICAS_NOVAS[n]) || null;
+  const calado = () => !musicOn || volM <= 0;
   function deck() {
     const el = new window.Audio(); el.preload = 'auto'; el.crossOrigin = 'anonymous'; el.setAttribute('playsinline', '');
     const g = ctx.createGain(); g.gain.value = 0;
     try { ctx.createMediaElementSource(el).connect(g); } catch (e) { }
     g.connect(fileBus);
-    const d = { el, g, a: 0.5, b: 0 };
-    el.addEventListener('timeupdate', () => { if (d.b && el.currentTime > d.b - 0.15) el.currentTime = d.a; });
-    el.addEventListener('ended', () => { el.currentTime = d.a; el.play().catch(() => { }); });
+    const d = { el, g, a: 0.5, b: 0, nome: null, vez: 0, prox: null, virando: false, usoEm: 0 };
+    el.addEventListener('timeupdate', () => { if (d === cur) vigia(d); });
+    el.addEventListener('ended', () => { if (d !== cur) return; el.currentTime = d.a; el.play().catch(() => { }); });
     return d;
   }
-  const decks = [];
-  function playFile(name) {
-    if (!fileBus) { fileBus = ctx.createGain(); fileBus.gain.value = musicOn ? 0.9 * volM : 0; baixa = ctx.createGain(); fileBus.connect(baixa); baixa.connect(master); decks.push(deck(), deck());
-      const u = decks[1].el; u.src = MUSIC_BASE + name + '.mp4'; u.play().then(() => { if (cur !== decks[1]) u.pause(); }).catch(() => { }); }   // iPhone: libera os dois tocadores no mesmo toque
+  const livre = nome => { const L = decks.filter(d => d !== cur && !(cur && cur.prox === d)); return (nome && L.find(d => d.nome === nome)) || L.sort((x, y) => (y.el.paused - x.el.paused) || x.usoEm - y.usoEm)[0]; };   /* de preferência o que já tem essa música carregada; senão, o parado há mais tempo */
+  function rampa(d, v, seg) { const t = ctx.currentTime, g = d.g.gain; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + seg); }
+  function carrega(d, nome, em) {
+    const L = laco(nome) || {}; d.a = L.a || 0.05; d.b = L.b || 0; d.prox = null; d.virando = false; d.vez++; d.usoEm = performance.now(); d.el.playbackRate = 1;
+    d.g.gain.cancelScheduledValues(ctx.currentTime); d.g.gain.setValueAtTime(0, ctx.currentTime);
+    if (d.nome !== nome) { d.nome = nome; d.el.src = MUSIC_BASE + nome + '.mp4'; }
+    try { d.el.currentTime = em; } catch (e) { }
+  }
+  function solta(d, seg) { rampa(d, 0, seg); const vez = ++d.vez; if (d.prox) { d.prox.el.pause(); d.prox = null; } d.virando = false; setTimeout(() => { if (d !== cur && d.vez === vez) d.el.pause(); }, seg * 1000 + 250); }
+  function vigia(d) {
+    if (!d.b || d.virando || (laco(d.nome) || {}).loop === 0) return;
+    const falta = d.b - 0.42 - d.el.currentTime;
+    if (falta < -1.7) { d.el.currentTime = d.a; return; }                     /* a aba dormiu e passou do ponto: volta direto */
+    if (falta < 8 && !d.prox) { const n = livre(d.nome); if (n) { carrega(n, d.nome, 0.06); d.prox = n; } }
+    if (falta < 0.6) { d.virando = true; setTimeout(() => vira(d), Math.max(0, falta * 1000)); }
+  }
+  function vira(d) {
+    const n = d.prox; if (d !== cur || d.el.paused) { d.virando = false; return; }
+    if (!n) { d.virando = false; return; }
+    const volta = d.b - d.a; let k = 0;
+    try { n.el.currentTime = Math.max(0, d.el.currentTime - volta + 0.03); } catch (e) { }
+    n.el.play().catch(() => { });
+    const rel = setInterval(() => {
+      if (cur !== d || d.prox !== n) { clearInterval(rel); return; }
+      const dif = n.el.currentTime - (d.el.currentTime - volta), resta = (d.el.duration || d.b + 0.5) - d.el.currentTime; k++;
+      if (n.el.paused || n.el.readyState < 3) { if (resta < 0.12) { clearInterval(rel); d.prox = null; d.virando = false; d.el.currentTime = d.a; } return; }   /* a reserva não carregou a tempo: volta do jeito antigo */
+      n.el.playbackRate = Math.abs(dif) > 0.01 ? Math.max(0.75, Math.min(1.3, 1 - dif * 3)) : 1;
+      if (!((Math.abs(dif) <= 0.012 && k > 2) || resta < 0.32)) return;
+      clearInterval(rel); n.el.playbackRate = 1; const seg = Math.max(0.06, Math.min(0.24, resta - 0.05));
+      rampa(d, 0, seg); rampa(n, 1, seg); cur = n; d.prox = null; d.virando = false; const vez = ++d.vez; setTimeout(() => { if (d !== cur && d.vez === vez) d.el.pause(); }, seg * 1000 + 120);
+      api.voltas = (api.voltas || 0) + 1; api.desvio = dif;
+    }, 50);
+  }
+  function playFile(name, sobe = 1.6, desce = 1.6, em = null) {
+    if (!fileBus) {
+      fileBus = ctx.createGain(); fileBus.gain.value = musicOn ? 0.9 * volM : 0; baixa = ctx.createGain(); fileBus.connect(baixa); baixa.connect(master); decks.push(deck(), deck(), deck());
+      for (const r of decks.slice(1)) { r.nome = name; r.el.src = MUSIC_BASE + name + '.mp4'; r.el.play().then(() => { if (cur !== r && !(cur && cur.prox === r)) r.el.pause(); }).catch(() => { }); }   // iPhone: libera os três tocadores no mesmo toque
+    }
     if (fileName === name) return;
-    fileName = name;
-    const old = cur;
-    if (old) { old.g.gain.setTargetAtTime(0, ctx.currentTime, 0.6); setTimeout(() => { if (cur !== old) old.el.pause(); }, 3000); }
-    const d = decks[0] === old ? decks[1] : decks[0];
-    const L = LOOPS[name] || {}; d.a = L.a || 0.05; d.b = L.b || 0;
-    d.el.src = MUSIC_BASE + name + '.mp4'; d.el.currentTime = 0;
-    d.g.gain.cancelScheduledValues(ctx.currentTime); d.g.gain.setValueAtTime(0, ctx.currentTime); d.g.gain.setTargetAtTime(1, ctx.currentTime + 0.1, 0.8);
-    d.el.play().catch(() => { });
-    cur = d;
+    fileName = name; const old = cur, agora = Date.now();
+    if (old) onde[old.nome] = { s: old.el.currentTime, t: agora };
+    const v = onde[name], L = laco(name) || {}, volta = em != null ? em : v && agora - v.t < 240e3 && v.s < (L.b || 0) - 4 ? v.s : 0;
+    if (old && old.prox) { old.prox.el.pause(); old.prox = null; old.virando = false; }
+    const d = livre(name) || decks.find(q => q !== old); carrega(d, name, volta); cur = d; const vez = d.vez;
+    /* a de antes só vai embora quando a nova já está soando: internet lenta não deixa buraco */
+    let foi = false; const entra = () => { if (foi) return; foi = true; d.el.removeEventListener('playing', entra); if (old && old !== cur) solta(old, desce); if (cur === d && d.vez === vez) rampa(d, 1, sobe); };
+    if (calado()) return entra();
+    d.el.addEventListener('playing', entra); setTimeout(entra, 7000); d.el.play().catch(() => { });
   }
 
   function play(name) {
     if (!ctx) return;
-    if (FILES.includes(name)) { current = null; return playFile(name); }
+    if (laco(name)) { current = null; base = name; return luta ? undefined : playFile(name); }
     if (current === name) return;
     current = name; step = 0; nextTime = ctx.currentTime + 0.1; startTime = nextTime;
     if (!timer) timer = setInterval(scheduler, 25);
+  }
+  /* deixa uma música carregada de reserva (o tema do chefe que está perto, a vinheta quando ele está caindo) */
+  function prepara(name) { if (!fileBus || calado() || !laco(name) || decks.some(d => d.nome === name)) return; const d = livre(); if (d && d.el.paused) carrega(d, name, 0.44); }
+  /* tema de luta por cima da música do lugar; null = acabou, e a do lugar volta de onde parou */
+  function batalha(name, vitoria) {
+    if (!ctx || !base || luta === (name || null)) return;
+    luta = name || null; if (luta) return playFile(luta, 0.12, 0.35, 0.44);
+    if (!vitoria) return playFile(base, 2.6, 1.4);
+    const b0 = base; playFile('b_vitoria', 0.03, 0.12, 0.47);   /* o chefe caiu: a vinheta toca uma vez e a música do lugar entra embaixo dela */
+    setTimeout(() => { if (!luta && fileName === 'b_vitoria') playFile(base || b0, 2.6, 3.4); }, 5800);
   }
   function stop() { current = null; }
   function toggleMusic() {
     musicOn = !musicOn;
     if (musicBus) musicBus.gain.setTargetAtTime(musicOn ? 0.55 * volM : 0, ctx.currentTime, 0.1);
     if (fileBus) fileBus.gain.setTargetAtTime(musicOn ? 0.9 * volM : 0, ctx.currentTime, 0.1);
-    return musicOn;
+    acorda(); return musicOn;
   }
 
   /* volume da música (painel de som) e a "respiração": num golpe grande a música abaixa um instante e volta */
-  function volume(v) { volM = v; if (!ctx) return; const t = ctx.currentTime; if (fileBus) fileBus.gain.setTargetAtTime(musicOn ? 0.9 * volM : 0, t, 0.05); if (musicBus) musicBus.gain.setTargetAtTime(musicOn ? 0.55 * volM : 0, t, 0.05); }
+  function acorda() { if (!cur) return; if (calado()) setTimeout(() => { if (calado() && cur) cur.el.pause(); }, 700); else if (cur.el.paused) cur.el.play().catch(() => { }); }   /* música em zero: para de baixar e de gastar bateria */
+  function volume(v) { volM = v; if (!ctx) return; acorda(); const t = ctx.currentTime; if (fileBus) fileBus.gain.setTargetAtTime(musicOn ? 0.9 * volM : 0, t, 0.05); if (musicBus) musicBus.gain.setTargetAtTime(musicOn ? 0.55 * volM : 0, t, 0.05); }
   function abaixa(k, atraso = 0) { if (!baixa) return; const t = ctx.currentTime + atraso, g = baixa.gain; try { g.cancelScheduledValues(t); g.setTargetAtTime(1 - k, t, 0.02); g.setTargetAtTime(1, t + 0.22, 0.35); } catch (e) { } }
   // ---------- efeitos sonoros ----------
   function sfx(name) {
@@ -394,5 +444,7 @@ const Audio8 = (() => {
   }
   function footstep(sand) { if (!ctx || !ambOn) return; noise(sfxBus, ctx.currentTime, 0.06, sand ? 0.08 : 0.05, 'bandpass', sand ? 900 : 500); }
 
-  return { init, play, stop, toggleMusic, volume, abaixa, sfx, beat, ambient, step: footstep, get ctx() { return ctx; }, get master() { return master; }, get musicOn() { return musicOn; }, get tocando() { return !!ctx && ctx.state === 'running'; } };
+  const api = { init, play, batalha, prepara, stop, toggleMusic, volume, abaixa, sfx, beat, ambient, step: footstep, get ctx() { return ctx; }, get master() { return master; }, get musicOn() { return musicOn; }, get tocando() { return !!ctx && ctx.state === 'running'; },
+    get musica() { return fileName; }, get luta() { return luta; }, get decks() { return decks; }, get cur() { return cur; } };
+  return api;
 })();

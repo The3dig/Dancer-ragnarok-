@@ -155,7 +155,7 @@ const Eventos = (() => {
   function musicaInvasao(e) {
     const zn = zoneOf(P.x, P.z), quer = e.ativo && e.tipo === 'invasao' && zn === e.cid.z && !inTower(P.z), k = (quer ? 'guerra' : 'zona') + zn;
     if (k === musInv) return; const antes = musInv; musInv = k;
-    if (quer) Audio8.play('guerra'); else if (antes.startsWith('guerra') && ZONES[zn]) Audio8.play(ZONES[zn].music);
+    Musica.invasao = quer;   /* o tema de guerra entra por cima e a música da cidade volta de onde parou */
   }
   function update(dt) {
     if (!running) return;

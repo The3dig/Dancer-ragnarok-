@@ -63,19 +63,19 @@ const Fendas = (() => {
 
   // ---------------- as três fendas
   const FENDAS = [
-    { zona: 'fsinos', x: 1800, nome: 'Campanário do Vazio', curto: 'Campanário', icone: '🔔', lv: 140, topo: 199, xpCorrida: 6, mob: 145, vida: 5.5e6, dano: 13000, def: 420, cor: 0x9a7aff, css: '#b89aff', musica: 'silencio',
+    { zona: 'fsinos', x: 1800, nome: 'Campanário do Vazio', curto: 'Campanário', icone: '🔔', lv: 140, topo: 199, xpCorrida: 6, mob: 145, vida: 5.5e6, dano: 13000, def: 420, cor: 0x9a7aff, css: '#b89aff', musica: 'm_sinos',
       portal: { x: -46, z: 94 }, tipos: ['fd_sentinela', 'fd_eco_sino', 'fd_sineiro'], chefe: 'fd_guardiao_sino', chefeVida: 20, ajudante: 'fd_eco_sino',
       fases: [{ o: 8 }, { o: 10 }, { o: 12 }, { c: 1 }], escudos: [0.6, 0.3], mec: 'sinos', bau: { frag: 3, dourado: 1, zeny: 60000, pecas: [['anel_setimo_sino', 0.06], ['badalo_silencio', 0.06], ['grevas_sentinela_vazio', 0.06]] },
       troca: { custo: 30, pecas: ['anel_setimo_sino', 'badalo_silencio', 'grevas_sentinela_vazio'] },
       livro: 'Os sinos de Auren tocaram sozinhos no dia em que o céu rachou. O sétimo nunca parou de tocar: quem ouve a badalada fora do silêncio cai.',
       dicaChefe: 'Quando o <b>Sétimo Sino</b> for tocar, corra para um dos <b>círculos de silêncio</b> (claros no chão). Fora deles, a badalada tira mais da metade da vida. Aos 60% e aos 30% ele chama os Ecos: enquanto um Eco estiver vivo, ele fica <b>imune</b>.' },
-    { zona: 'fcinzas', x: 1900, nome: 'Cidade das Cinzas', curto: 'Cidade das Cinzas', icone: '🔥', lv: 200, topo: 299, xpCorrida: 4, mob: 205, vida: 9e6, dano: 20000, def: 550, cor: 0xff7a3a, css: '#ff9a5a', musica: 'origem',
+    { zona: 'fcinzas', x: 1900, nome: 'Cidade das Cinzas', curto: 'Cidade das Cinzas', icone: '🔥', lv: 200, topo: 299, xpCorrida: 4, mob: 205, vida: 9e6, dano: 20000, def: 550, cor: 0xff7a3a, css: '#ff9a5a', musica: 'm_cinzas',
       portal: { x: -46, z: -86 }, tipos: ['fd_brasa', 'fd_eco_cinza', 'fd_queimado'], chefe: 'fd_gigante', chefeVida: 17.8, ajudante: 'fd_brasa',
       fases: [{ o: 9 }, { o: 11 }, { o: 13 }, { c: 1 }], escudos: [0.66, 0.33], mec: 'cinzas', bau: { frag: 5, dourado: 2, zeny: 100000, pecas: [['elmo_gigante_cinzas', 0.06], ['couraca_brasas', 0.06], ['manoplas_cinzas_vivas', 0.06]] },
       troca: { custo: 45, pecas: ['elmo_gigante_cinzas', 'couraca_brasas', 'manoplas_cinzas_vivas'] },
       livro: 'A cidade que o Vazio queimou ainda arde. A cinza dela gruda na pele e sufoca: só os braseiros que ainda resistem limpam quem chega perto.',
       dicaChefe: 'A <b>cinza</b> gruda em você aos poucos (veja o contador no painel): fique perto de um <b>braseiro aceso</b> para limpar. Os braseiros acesos mudam a cada 25 s. O Gigante marca o chão debaixo de você antes de pisar: <b>saia do círculo</b>. Aos 66% e aos 33% ele chama as Brasas e fica imune até todas caírem.' },
-    { zona: 'ftrono', x: 2000, nome: 'Trono do Rei do Vazio', curto: 'Trono do Vazio', icone: '👑', lv: 300, topo: 399, xpCorrida: 3, mob: 305, vida: 14e6, dano: 30000, def: 700, cor: 0x7a3aff, css: '#a070ff', musica: 'reiVazio',
+    { zona: 'ftrono', x: 2000, nome: 'Trono do Rei do Vazio', curto: 'Trono do Vazio', icone: '👑', lv: 300, topo: 399, xpCorrida: 3, mob: 305, vida: 14e6, dano: 30000, def: 700, cor: 0x7a3aff, css: '#a070ff', musica: 'm_trono',
       portal: { x: 46, z: -86 }, tipos: ['fd_sombra', 'fd_espinho', 'fd_sombra'], chefe: 'fd_rei', chefeVida: 13.6, tenente: 'fd_tenente', tenVida: 4.3, ajudante: 'fd_sombra',
       fases: [{ o: 9 }, { o: 11 }, { t: 1 }, { o: 13 }, { c: 1 }], escudos: [0.66, 0.33], mec: 'trono', bau: { frag: 8, dourado: 3, zeny: 160000, pecas: [['lamina_rei_vazio', 0.05], ['anel_setimo_sino', 0.02], ['badalo_silencio', 0.02], ['grevas_sentinela_vazio', 0.02], ['elmo_gigante_cinzas', 0.02], ['couraca_brasas', 0.02], ['manoplas_cinzas_vivas', 0.02]] },
       troca: { custo: 60, pecas: ['lamina_rei_vazio'] },

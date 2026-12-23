@@ -58,6 +58,8 @@ find . -type f ! -path './arte/originais/*' ! -path './arte/para3d/*' ! -path '*
 done
 # som e ajudantes de fora da pasta 3d (só os que o site já tem)
 for f in "$RAIZ"/js/*.js; do d="$JOGAR/mmo/js/$(basename "$f")"; if [ -f "$d" ] && ! cmp -s "$f" "$d"; then cp "$f" "$d"; echo "  copiado: js/$(basename "$f")"; fi; done
+# músicas novas ou refeitas
+for f in "$RAIZ"/musica/*; do d="$JOGAR/mmo/musica/$(basename "$f")"; if [ ! -f "$d" ] || ! cmp -s "$f" "$d"; then cp "$f" "$d"; echo "  copiado: musica/$(basename "$f")"; fi; done
 cp "$RAIZ/artifact.html" "$JOGAR/mmo/index.html"
 cd "$JOGAR"
 M=$(grep -o 'kravenox-mmo-v[0-9]*' mmo/sw.js | head -1 | tr -dc 0-9); sed -i "s/kravenox-mmo-v$M/kravenox-mmo-v$((M+1))/" mmo/sw.js
