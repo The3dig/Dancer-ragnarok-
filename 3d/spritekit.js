@@ -219,6 +219,7 @@ const SpriteKit = (() => {
   // opt: { h (altura em metros, para 'one'), px (escala), shadow, float, faceRight }
   const _OURO = new THREE.Color(), _FURIA = new THREE.Color();
   function actor(set, opt = {}) {
+    if (set.kind === 'dir' && typeof Povo3D !== 'undefined' && Povo3D.TIPO[set.base]) return Povo3D.ator(set.base, set.nome);   /* moradores: gente de corpo inteiro (povo3d.js) */
     const root = new THREE.Group();
     const mat = new THREE.SpriteMaterial({ map: null, alphaTest: 0.5, transparent: false, fog: true, toneMapped: false });
     // 💎 skins (loja.js): recolore o desenho inteiro no próprio desenho (matiz, saturação, brilho e uma cor por cima)

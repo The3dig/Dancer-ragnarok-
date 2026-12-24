@@ -439,7 +439,7 @@ const Castelo = (() => {
     if (g.userData.globo) g.userData.globo.rotation.y += dt * 0.3;
     // gente andando pelo castelo (param um pouco em cada ponto e olham para você quando passa perto)
     for (const n of NPCS_C) {
-      if (!n.act && typeof SpriteKit !== 'undefined' && SpriteKit.ready) { n.act = SpriteKit.actor({ kind: 'dir', base: n.base }); n.g.add(n.act.root); }
+      if (!n.act && typeof SpriteKit !== 'undefined' && SpriteKit.ready) { n.act = SpriteKit.actor({ kind: 'dir', base: n.base, nome: n.nome }); n.g.add(n.act.root); }
       if (!n.act) continue;
       const perto = Math.hypot(P.x - (C.x + K * n.x), P.z - (C.z + K * n.z)) < 2.4;
       let anda = false;
@@ -450,7 +450,7 @@ const Castelo = (() => {
     }
     for (const f of g.userData.fogos) f.scale.set(1.1 + Math.sin(time * 11 + f.position.x) * 0.1, 1.5 + Math.sin(time * 8 + f.position.z) * 0.15, 1);
     brilhoArco(portal, 0.4, 2.5);
-    if (!bobo.act && typeof SpriteKit !== 'undefined' && SpriteKit.ready) { bobo.act = SpriteKit.actor({ kind: 'dir', base: 's_menino' }); bobo.g.add(bobo.act.root); const ch = typeof iconeSprite === 'function' ? iconeSprite('🃏') : null; if (ch) { ch.position.y = 2.4; bobo.g.add(ch); } }
+    if (!bobo.act && typeof SpriteKit !== 'undefined' && SpriteKit.ready) { bobo.act = SpriteKit.actor({ kind: 'dir', base: 's_menino', nome: 'Bobo da Corte' }); bobo.g.add(bobo.act.root); const ch = typeof iconeSprite === 'function' ? iconeSprite('🃏') : null; if (ch) { ch.position.y = 2.4; bobo.g.add(ch); } }
     if (bobo.act) bobo.act.update(dt, { face: Math.atan2(P.x - bobo.x, P.z - bobo.z), moving: false });
     if (a.ativo && a.tipo === 'monstros') caçada(dt);
     if (a.ativo && a.tipo === 'chefe') chefeTick();

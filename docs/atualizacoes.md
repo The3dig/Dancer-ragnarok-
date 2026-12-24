@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 24/12
 
+- **Todo mundo do Reino em 3D**: Os **NPCs** de todas as cidades, o pessoal do castelo e os **moradores que andam pela rua** ganharam corpo de verdade: cada um com o seu rosto, a sua roupa, o que carrega na mão e o seu jeito. O **Guia de Viagem** é sempre o de casaco azul e placa de setas; a **Curandeira** usa a gota de ouro.
 - **Escolha o seu herói no palco**: A tela de escolha é uma arena partida entre a **Luz** e a **Escuridão**. O herói mostra como começa, como fica até o nível 300 e usa as habilidades para você ver. E chegaram em 3D, nas dez evoluções, a **Seraphyne**, a **Erya** e a **Mãe**: agora os seis heróis têm corpo inteiro.
 - **Som novo nas habilidades e uma música para cada lugar**: Cada habilidade agora tem **um som só dela**, limpo e curto, com a cara do herói. A **montaria** anda macio. O **Limiar**, os Campos, o Sítio, a sua casa, a Ponte, a Cidade Submersa, o castelo da guilda e os jogos ganharam **música própria**. E as **portas da Torre e do Abismo** foram refeitas.
 - **As Fendas do Vazio por dentro**: As três masmorras do fim do jogo ganharam cenário de verdade: o **Campanário** aberto para o Vazio, com o **Sétimo Sino** balançando; a **Cidade das Cinzas** com as casas em brasa e gigantes de pé na fumaça; e o salão do **Trono do Rei do Vazio**, debaixo do eclipse.

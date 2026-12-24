@@ -108,7 +108,7 @@ const Eventos = (() => {
     achar: for (const r of [7, 9, 5, 11, 13]) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + 0.4, px = e.cid.c.x + Math.sin(a) * r, pz = e.cid.c.z + Math.cos(a) * r;
       if (blocked(px, pz, 2) || NPCS.some(n => !n.hidden && Math.hypot(n.x - px, n.z - pz) < 3.5)) continue; x = px; z = pz; break achar; }
     const g = new THREE.Group(); g.position.set(x, groundY(x, z), z); scene.add(g);
-    if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) { const a = SpriteKit.actor({ kind: 'dir', base: 's_mascate' }); g.add(a.root); }
+    if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) { const a = SpriteKit.actor({ kind: 'dir', base: 's_mascate', nome: 'Mercador Orlo' }); g.add(a.root); g.userData.act = a; }
     tendaCaravana(g);
     const ic = iconeSprite('🧳'); ic.position.y = 3.9; g.add(ic);
     orlo = { h: e.h, g, x, z }; comprou = {};
@@ -157,7 +157,7 @@ const Eventos = (() => {
     if (k === musInv) return; const antes = musInv; musInv = k;
     Musica.invasao = quer;   /* o tema de guerra entra por cima e a música da cidade volta de onde parou */
   }
-  function update(dt) {
+  function update(dt) { if (orlo && orlo.g.userData.act) orlo.g.userData.act.update(dt, { face: Math.hypot(P.x - orlo.x, P.z - orlo.z) < 7 ? Math.atan2(P.x - orlo.x, P.z - orlo.z) : 0, moving: false });
     if (!running) return;
     const e = agora();
     try { musicaInvasao(e); } catch (er) { }

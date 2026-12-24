@@ -296,7 +296,7 @@ const Solmira = (() => {
       const g = new THREE.Group(); scene.add(g);
       const act = SpriteKit.actor({ kind: 'dir', base }); g.add(act.root);
       return { g, act, x: no.x, z: no.z, no, alvo: null, para: Math.random() * 4, face: Math.random() * TAU, vel: crianca ? 2.3 : 1.2 + Math.random() * 0.5 };
-    });    for (const G of GUARDAS) { G.g = new THREE.Group(); scene.add(G.g); G.act = SpriteKit.actor({ kind: 'dir', base: 's_aldeao' }); G.g.add(G.act.root); G.g.position.set(G.x, groundY(G.x, G.z), G.z); }
+    });    for (const G of GUARDAS) { G.g = new THREE.Group(); scene.add(G.g); G.act = SpriteKit.actor({ kind: 'dir', base: 's_aldeao', nome: 'Guarda da Cidade' }); G.g.add(G.act.root); G.g.position.set(G.x, groundY(G.x, G.z), G.z); }
     for (const L of LOJAS) { const g = new THREE.Group(); scene.add(g); const act = SpriteKit.actor({ kind: 'dir', base: L.vend }); g.add(act.root);
       L.v = { g, act, x: L.vendedor[0], z: L.vendedor[1], cd: 3 + Math.random() * 10 }; g.position.set(L.v.x, groundY(L.v.x, L.v.z), L.v.z); }
     BANCAS.forEach((B, i) => { const F = FEIRANTE[B.tipo] || FEIRANTE.frutas, [lx, lz] = F.v[0], c = Math.cos(B.ry), n = Math.sin(B.ry), g = new THREE.Group(); scene.add(g); const act = SpriteKit.actor({ kind: 'dir', base: F.rostos[i % F.rostos.length] }); g.add(act.root);

@@ -178,8 +178,8 @@ const Comodos = (() => {
   let pronto = false;
   function prepararSprites() {
     if (pronto || typeof SpriteKit === 'undefined' || !SpriteKit.ready) return; pronto = true;
-    gov.act = SpriteKit.actor({ kind: 'dir', base: 's_senhora' }); gov.g.add(gov.act.root);
-    obra.act = SpriteKit.actor({ kind: 'dir', base: 's_aldeao' }); obra.g.add(obra.act.root);
+    gov.act = SpriteKit.actor({ kind: 'dir', base: 's_senhora', nome: 'Governanta Clara' }); gov.g.add(gov.act.root);
+    obra.act = SpriteKit.actor({ kind: 'dir', base: 's_aldeao', nome: 'Mestre de Obras Tibério' }); obra.g.add(obra.act.root);
     const vass = new THREE.Group(); const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), new THREE.MeshLambertMaterial({ color: 0x8a5a3a })); cabo.position.y = 0.7; vass.add(cabo); const cerda = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.4, 8), new THREE.MeshLambertMaterial({ color: 0xd8b860 })); cerda.position.y = 0.1; vass.add(cerda); vass.position.set(0.45, 0, 0.2); gov.g.add(vass); gov.vass = vass;
   }
 
