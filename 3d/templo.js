@@ -16,7 +16,7 @@ const Templo = (() => {
   const HW = 6, HL = 15, ENTRA = 12.5, PORTA = -13.4, LIMITE = 3;
   const SAIDA = { x: VIL.x + 8, z: VIL.z - 8 };                              // em Solmira, na frente da Ilka (canto nordeste da praça)
   const NOMES = ['O Piso que Lembra', 'O Corredor das Lâminas', 'As Quatro Alavancas', 'A Luz dos Espelhos', 'A Ponte que Desaba', 'O Guardião do Eco'];
-  let run = null, salas = [];
+  let run = null, salas = [], semCeu = false;
   // sorteio com semente (no grupo todos têm o mesmo templo)
   const sorteador = seed => { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; };
   const hashStr = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; };
@@ -56,14 +56,12 @@ const Templo = (() => {
     parede(HL * 2, -HW, 0, Math.PI / 2); parede(HL * 2, HW, 0, -Math.PI / 2); parede(HW * 2, 0, HL, Math.PI); parede(HW * 2, 0, -HL, 0);
     const teto = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2 + 1, HL * 2 + 1).rotateX(Math.PI / 2), PM('teto_templo.jpg', [1.3, 3.1], new THREE.Color(0.75, 0.73, 0.7), { emissive: new THREE.Color(0.22, 0.21, 0.2), emissiveMap: photo('teto_templo.jpg', [1.3, 3.1]) })); teto.position.y = 6;   /* teto em caixotões pintado pelo Gemini (06/12); brilho próprio para não sumir no escuro */ g.add(teto);
     // porta ao norte (sobe quando a sala é vencida) com o portal de luz atrás
-    box(0.8, 4.4, 0.8, ouroM, -2.2, 2.2, PORTA); box(0.8, 4.4, 0.8, ouroM, 2.2, 2.2, PORTA); box(5.2, 0.8, 0.8, ouroM, 0, 4.6, PORTA);
     const portaM = PM('porta_templo.jpg', [1, 1], new THREE.Color(0.9, 0.88, 0.86), { emissive: new THREE.Color(0.1, 0.1, 0.1), emissiveMap: photo('porta_templo.jpg') });   /* porta do olho, pintada pelo Gemini (06/12) */
     const porta = box(3.6, 4, 0.4, [pedraP, pedraP, pedraP, pedraP, portaM, portaM], 0, 2, PORTA - 0.1);
-    const portal = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.8), new THREE.MeshBasicMaterial({ color: 0xa0e0ff, transparent: true, opacity: 0, toneMapped: false, side: THREE.DoubleSide })); portal.position.set(0, 1.9, PORTA - 0.6); g.add(portal);
+    const portal = TemploEco3D.portal(); portal.position.set(0, 2.1, PORTA - 0.6); g.add(portal);
     // nome da sala na parede da entrada
-    const placa = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), texto([NOMES[S.sala]], 512, 128)); placa.position.set(0, 5.45, -HL + 0.05); placa.scale.set(0.85, 0.8, 1); g.add(placa);   // acima da porta, de frente para quem entra
-    const luz = new LuzP(0xffe0b0, 1.2, 40); luz.position.set(0, 5, 0); g.add(luz);
-    return { S, g, box, porta, portal, aberta: false, obs: [] };
+    const placa = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), texto([NOMES[S.sala]], 512, 128)); placa.position.set(0, 5.55, PORTA + 0.62); placa.scale.set(0.80, 0.72, 1); g.add(placa);   // acima da porta, de frente para quem entra
+    return { S, g, box, chao, porta, portal, aberta: false, obs: [] };
   }
   function abrir(sala, msg) {
     if (sala.aberta) return; sala.aberta = true;
@@ -88,7 +86,8 @@ const Templo = (() => {
   const P1 = { cols: [-4.4, -2.2, 0, 2.2, 4.4], rows: [8.8, 6.6, 4.4, 2.2, 0, -2.2] };
   function montar1(sala) {
     sala.placas = [];
-    for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.12, 2.0), new THREE.MeshLambertMaterial({ color: 0x8a8070, emissive: 0x000000 })); m.position.set(P1.cols[c], -0.05, P1.rows[r]); sala.g.add(m);   /* rente ao chão: em cima da placa o personagem afundava e tremia (pedido da Lady Ingrid) */ sala.placas.push({ r, c, m }); }
+    const lj = new THREE.InstancedMesh(TemploEco3D.forma('laje'), Pintura3D.LITM, 30), M4 = new THREE.Matrix4(); lj.receiveShadow = true; lj.frustumCulled = false; sala.g.add(lj); sala.rn = TemploEco3D.runas(30); sala.g.add(sala.rn.m);
+    for (let r = 0; r < 6; r++) for (let c = 0; c < 5; c++) { const i = r * 5 + c; lj.setMatrixAt(i, M4.makeRotationY((i * 7 % 4) * Math.PI / 2).setPosition(P1.cols[c], 0.015, P1.rows[r])); sala.rn.lugar(i, P1.cols[c], 0.04, P1.rows[r], 1.96, 1.96); sala.placas.push({ r, c, i }); }   /* rente ao chão: em cima da placa o personagem afundava e tremia (pedido da Lady Ingrid) */
     const dica = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.2), texto(['Volte aqui para ver de novo'], 512, 128)); dica.position.set(HW - 0.05, 2.6, 7); dica.rotation.y = -Math.PI / 2; sala.g.add(dica);
   }
   function preparar1(sala, rnd) {
@@ -99,7 +98,7 @@ const Templo = (() => {
   function tick1(sala, lx, lz) {
     if (lz > 10.3 && time - sala.viuT > 6) { sala.viuT = time; sala.mostrarAte = time + 4.5; log('✨ As placas seguras brilham... decore o caminho!', 'sys'); Audio8.sfx('buff'); }
     const mostra = time < sala.mostrarAte;
-    for (const p of sala.placas) p.m.material.emissive.setHex(mostra && sala.seguro.has(p.r + ',' + p.c) ? 0x40c0ff : 0x000000);
+    for (const p of sala.placas) sala.rn.cor(p.i, mostra && sala.seguro.has(p.r + ',' + p.c) ? 0x40c0ff : 0);
     if (lz < 9.9 && lz > -3.3) {
       const c = Math.round((lx + 4.4) / 2.2), r = Math.round((8.8 - lz) / 2.2);
       if (r >= 0 && r < 6 && c >= 0 && c < 5 && Math.abs(lx - P1.cols[c]) < 0.85 && Math.abs(lz - P1.rows[r]) < 0.85 && !sala.seguro.has(r + ',' + c)) { espinhos(sala.S, P1.cols[c], P1.rows[r]); cair('Placa errada! Espinhos saíram do chão.'); }
@@ -111,8 +110,7 @@ const Templo = (() => {
   function montar2(sala) {
     sala.laminas = [7, 2.5, -2, -6.5].map((z, k) => {
       const piv = new THREE.Group(); piv.position.set(0, 5.8, z); sala.g.add(piv);
-      const haste = new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.6, 0.12), ouroM); haste.position.y = -2.3; piv.add(haste);
-      const lam = new THREE.Mesh(new THREE.BoxGeometry(2.7, 1.0, 0.14), new THREE.MeshPhongMaterial({ color: 0xc8ccd8, shininess: 80 })); lam.position.y = -5.1; piv.add(lam);   /* maior: varre o corredor de parede a parede */
+      piv.add(TemploEco3D.peca('lamina'));   /* 2,7 m de corte: varre o corredor de parede a parede */
       return { z, piv, w: 1.5 + k * 0.25, ph: k * 1.7 };
     });
     const dica = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.2), texto(['A esquiva atravessa a lâmina'], 512, 128)); dica.position.set(HW - 0.05, 2.6, 7); dica.rotation.y = -Math.PI / 2; sala.g.add(dica);
@@ -135,27 +133,13 @@ const Templo = (() => {
   ];
   // símbolos de verdade em 3D (eram emojis desenhados: pedido do Rone de trocar o pixel art por objetos)
   function simbolo3D(k) {
-    const g = new THREE.Group(), brilho = (c, e) => new THREE.MeshPhongMaterial({ color: c, emissive: e, shininess: 90, specular: 0xffffff });
-    if (k === 0) {                // Sol: esfera dourada com raios
-      const m = brilho(0xffc840, 0x8a5000); g.add(new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 14), m));
-      for (let i = 0; i < 10; i++) { const r = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.3, 6), m); const a = i / 10 * Math.PI * 2; r.position.set(Math.cos(a) * 0.48, Math.sin(a) * 0.48, 0); r.rotation.z = a - Math.PI / 2; g.add(r); }
-    } else if (k === 1) {         // Lua: crescente prateada
-      const m = brilho(0xd8e4ff, 0x2a3a6a); const t = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.13, 10, 24, Math.PI * 1.25), m); t.rotation.z = Math.PI * 0.375; g.add(t);
-    } else if (k === 2) {         // Estrela de 5 pontas
-      const sh = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.22 : 0.52; i ? sh.lineTo(Math.cos(a) * r, Math.sin(a) * r) : sh.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
-      const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.04, bevelSegments: 2 }); geo.center();
-      g.add(new THREE.Mesh(geo, brilho(0xfff0a0, 0x7a6010)));
-    } else {                      // Sombra: esfera escura com anel roxo
-      g.add(new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 14), new THREE.MeshPhongMaterial({ color: 0x1a1024, emissive: 0x0a0010, shininess: 120, specular: 0x8a60c0 })));
-      const an = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.035, 8, 32), brilho(0x9a60ff, 0x4a20a0)); an.rotation.x = 1.2; g.add(an);
-    }
-    g.traverse(o => { if (o.isMesh) o.castShadow = true; });
-    return g;
+    const g = new THREE.Group(); g.add(TemploEco3D.peca(['sol', 'lua', 'estrela', 'sombra'][k])); return g;
   }
   function montar3(sala) {
+    sala.rn = TemploEco3D.runas(4); sala.g.add(sala.rn.m);
     sala.pads = PADS3.map(([x, z], k) => {
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.15, 20), new THREE.MeshLambertMaterial({ color: 0x6a6050, emissive: 0x000000 })); base.position.set(x, 0.08, z); sala.g.add(base);
-      const al = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.2, 0.14), ouroM); al.position.set(x + (x > 0 ? 0.9 : -0.9), 0.6, z); al.rotation.z = 0.5; sala.g.add(al);
+      const base = TemploEco3D.peca('altar', k); base.position.set(x, 0, z); sala.g.add(base); sala.rn.lugar(k, x, 0.17, z, 1.8, 1.8);
+      const al = new THREE.Group(); al.add(TemploEco3D.peca('alavanca')); al.position.set(x + (x > 0 ? 1.35 : -1.35), 0.02, z); al.rotation.z = 0.5; sala.g.add(al);
       const sp = simbolo3D(k); sp.position.set(x, 2.2, z); sala.g.add(sp); (sala.simbs || (sala.simbs = [])).push(sp);
       return { x, z, k, base, al, t: 0 };
     });
@@ -179,7 +163,7 @@ const Templo = (() => {
     if (sala.quadro) sala.g.remove(sala.quadro);
     sala.quadro = new THREE.Mesh(new THREE.PlaneGeometry(7, 2.2), texto(['O que a parede lembra', ch[0], ch[1]], 1024, 320)); sala.quadro.position.set(-HW + 0.05, 3.2, 0); sala.quadro.rotation.y = Math.PI / 2; sala.g.add(sala.quadro);   // na parede da esquerda (a da frente tem a porta)
   }
-  function reiniciar3(sala) { sala.prox = 0; sala.feitos = new Set(); for (const p of sala.pads) { p.base.material.emissive.setHex(0); p.al.rotation.z = p.x > 0 ? -0.5 : 0.5; p.t = 0; } }
+  function reiniciar3(sala) { sala.prox = 0; sala.feitos = new Set(); for (const p of sala.pads) { sala.rn.cor(p.k, 0); p.al.rotation.z = p.x > 0 ? -0.5 : 0.5; p.t = 0; } }
   function tick3(sala, lx, lz, dt) {
     if (sala.simbs) sala.simbs.forEach((s, i) => { s.rotation.y += dt * 0.8; s.position.y = 2.2 + Math.sin(time * 1.6 + i) * 0.12; });   // os símbolos giram e flutuam
     const S = sala.S, grupo = !!(run.grupo), outros = membrosNaSala(S.sala).map(r => loc(S, r.x, r.z));
@@ -191,7 +175,7 @@ const Templo = (() => {
         if (ocupado(p)) p.t += dt; else p.t = 0;
         if (p.t > 0.5) {
           p.t = 0;
-          if (sala.ordem[sala.prox] === p.k) { sala.feitos.add(p.k); sala.prox++; p.base.material.emissive.setHex(0xffb040); p.al.rotation.z *= -1; Audio8.sfx('coin'); log(`🔓 ${SIMB[p.k]} certo! (${sala.prox} de 4)`, 'sys'); }
+          if (sala.ordem[sala.prox] === p.k) { sala.feitos.add(p.k); sala.prox++; sala.rn.cor(p.k, 0xffb040); p.al.rotation.z *= -1; Audio8.sfx('coin'); log(`🔓 ${SIMB[p.k]} certo! (${sala.prox} de 4)`, 'sys'); }
           else { Audio8.sfx('miss'); errar3(sala); return; }
         }
       }
@@ -199,7 +183,7 @@ const Templo = (() => {
     } else {                                                              // em grupo: os símbolos saem em PARES, duas pessoas ao mesmo tempo
       const par = [sala.ordem[sala.prox], sala.ordem[sala.prox + 1]], ps = par.map(k => sala.pads[k]);
       for (const p of sala.pads) if (!sala.feitos.has(p.k) && !par.includes(p.k) && ocupado(p)) { if ((p.t += dt) > 0.8) { p.t = 0; errar3(sala); return; } } else if (!par.includes(p.k)) p.t = 0;
-      if (ps.every(ocupado)) { sala.parT = (sala.parT || 0) + dt; if (sala.parT > 0.6) { sala.parT = 0; ps.forEach(p => { sala.feitos.add(p.k); p.base.material.emissive.setHex(0xffb040); p.al.rotation.z *= -1; }); sala.prox += 2; Audio8.sfx('coin'); log(`🔓 ${SIMB[par[0]]} e ${SIMB[par[1]]} juntos! (${sala.prox} de 4)`, 'sys'); } }
+      if (ps.every(ocupado)) { sala.parT = (sala.parT || 0) + dt; if (sala.parT > 0.6) { sala.parT = 0; ps.forEach(p => { sala.feitos.add(p.k); sala.rn.cor(p.k, 0xffb040); p.al.rotation.z *= -1; }); sala.prox += 2; Audio8.sfx('coin'); log(`🔓 ${SIMB[par[0]]} e ${SIMB[par[1]]} juntos! (${sala.prox} de 4)`, 'sys'); } }
       else { sala.parT = 0; if (ps.some(ocupado) && !sala.avisoPar) { sala.avisoPar = true; log('👥 Em grupo, os símbolos vão em <b>pares</b>: duas pessoas, cada uma numa placa, <b>ao mesmo tempo</b> (na ordem da charada).', 'sys'); } }
       if (sala.prox >= 4) abrir(sala, '🚪 Juntos vocês resolveram as <b>Quatro Alavancas</b>!');
     }
@@ -218,16 +202,15 @@ const Templo = (() => {
   function montar4(sala) {
     sala.esp = ESP.map((e, k) => {
       const g = new THREE.Group(); g.position.set(e.x, 0, e.z); sala.g.add(g);
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 0.6, 12), ouroM); base.position.y = 0.3; g.add(base);
-      const vidro = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.4, 0.08), new THREE.MeshPhongMaterial({ color: 0xd0f0ff, shininess: 120, emissive: 0x204050 })); vidro.position.y = 1.3; g.add(vidro);
-      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.1, 16), new THREE.MeshLambertMaterial({ color: 0x4a6a8a, emissive: 0x102030 })); pad.position.set(e.x, 0.05, e.z + 1.6); sala.g.add(pad);
+      g.add(TemploEco3D.peca('espelho')); const pad = TemploEco3D.peca('placaAzul'); pad.position.set(e.x, 0.05, e.z + 1.6); sala.g.add(pad);
       const ob = { x: e.x, z: e.z, r: 0.6 }; sala.obs.push(ob);
-      return { ...e, k, g, vidro, pad, ob, est: 0, dentro: false };
+      return { ...e, k, g, pad, ob, est: 0, dentro: false };
     });
-    const fonte = new THREE.Mesh(new THREE.SphereGeometry(0.4, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe080, toneMapped: false })); fonte.position.set(FONTE.x, 1.3, FONTE.z); sala.g.add(fonte); sala.fonte = fonte;
-    sala.cristal = new THREE.Mesh(new THREE.OctahedronGeometry(0.6), new THREE.MeshLambertMaterial({ color: 0x4080ff, emissive: 0x102040 })); sala.cristal.position.set(ALVO.x, 1.3, ALVO.z); sala.cristal.scale.y = 1.6; sala.g.add(sala.cristal);
+    const fonte = new THREE.Group(); fonte.add(TemploEco3D.peca('lente')); fonte.position.set(FONTE.x, 0, FONTE.z); sala.g.add(fonte); sala.fonte = fonte;
+    sala.ped = TemploEco3D.peca('pedestal'); sala.ped.position.set(ALVO.x, 0, ALVO.z); sala.g.add(sala.ped);
+    sala.cristal = new THREE.Mesh(new THREE.OctahedronGeometry(0.42), new THREE.MeshLambertMaterial({ color: 0x4080ff, emissive: 0x102040, transparent: true, opacity: 0.92 })); sala.cristal.position.set(ALVO.x, 1.45, ALVO.z); sala.cristal.scale.y = 1.75; sala.g.add(sala.cristal);
     sala.obAlvo = { x: ALVO.x, z: ALVO.z, r: 0.6 }; sala.obs.push(sala.obAlvo);
-    sala.raioM = new THREE.MeshBasicMaterial({ color: 0xffe060, toneMapped: false, transparent: true, opacity: 0.85 }); sala.raios = [];
+    sala.raioM = new THREE.MeshBasicMaterial({ color: 0xfff0b0, toneMapped: false, transparent: true, opacity: 0.95 }); sala.haloM = new THREE.MeshBasicMaterial({ color: 0xffb030, transparent: true, opacity: 0.10, blending: THREE.AdditiveBlending, depthWrite: false }); sala.raios = [];
     const dica = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.2), texto(['Pise na placa azul para girar o espelho'], 640, 128)); dica.position.set(HW - 0.05, 2.6, 7); dica.rotation.y = -Math.PI / 2; sala.g.add(dica);
   }
   // a cada entrada: o salão pode vir ESPELHADO (luz da direita para a esquerda) e o espelho falso muda de lugar,
@@ -241,7 +224,7 @@ const Templo = (() => {
       const certo = e.certo === null ? null : (f < 0 ? 1 - e.certo : e.certo);
       e.est = certo === null ? Math.floor(rnd() * 2) : 1 - certo; if (rnd() < 0.3 && e.k === 0) e.est = certo;
     }
-    sala.fonte.position.x = FONTE.x * f; sala.cristal.position.x = ALVO.x * f; sala.obAlvo.x = ALVO.x * f; sala.raioK = '';
+    sala.fonte.position.x = FONTE.x * f; sala.fonte.rotation.y = f < 0 ? Math.PI : 0; sala.ped.position.x = sala.cristal.position.x = ALVO.x * f; sala.obAlvo.x = ALVO.x * f; sala.raioK = '';
     desenharEsp(sala);
   }
   function desenharEsp(sala) { for (const e of sala.esp) e.g.rotation.y = (e.est ^ ((sala.f || 1) < 0 ? 1 : 0)) ? -Math.PI / 4 : Math.PI / 4; }
@@ -264,7 +247,7 @@ const Templo = (() => {
     const k = pts.map(p => p.join()).join('|');
     if (k !== sala.raioK) {
       sala.raioK = k; for (const r of sala.raios) sala.g.remove(r); sala.raios = [];
-      for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0); const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, L), sala.raioM); m.position.set((x0 + x1) / 2, 1.3, (z0 + z1) / 2); m.rotation.y = Math.atan2(x1 - x0, z1 - z0); sala.g.add(m); sala.raios.push(m); }
+      for (let i = 0; i < pts.length - 1; i++) { const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], L = Math.hypot(x1 - x0, z1 - z0); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, L, 7).rotateX(Math.PI / 2), sala.raioM); for (const q of [0.09, 0.17]) m.add(new THREE.Mesh(new THREE.CylinderGeometry(q, q, L, 9, 1, true).rotateX(Math.PI / 2), sala.haloM)); m.position.set((x0 + x1) / 2, 1.3, (z0 + z1) / 2); m.rotation.y = Math.atan2(x1 - x0, z1 - z0); sala.g.add(m); sala.raios.push(m); }
     }
     sala.cristal.material.emissive.setHex(ok ? 0x60c0ff : 0x102040); sala.cristal.rotation.y += 0.02;
     if (ok) abrir(sala, '🚪 A luz chegou ao cristal: <b>A Luz dos Espelhos</b> abriu a porta!');
@@ -273,9 +256,11 @@ const Templo = (() => {
   // ================= SALA 5: A Ponte que Desaba =================
   const P5 = { cols: [-3, 0, 3], rows: [8, 5.9, 3.8, 1.7, -0.4, -2.5, -4.6, -6.7] };
   function montar5(sala) {
-    const fosso = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2, 18.4).rotateX(-Math.PI / 2), escuro); fosso.position.set(0, 0.02, 0.6); sala.g.add(fosso);
+    /* 24/12: o abismo é de verdade (era um tapete preto): o chão só existe nas duas pontas */
+    sala.chao.visible = false; for (const [z0, z1] of [[9.05, HL], [-HL, -7.75]]) { const gp = new THREE.PlaneGeometry(HW * 2, z1 - z0).rotateX(-Math.PI / 2), u = gp.attributes.uv; for (let k = 0; k < u.count; k++) u.setY(k, u.getY(k) * (z1 - z0) / (HL * 2)); const c = new THREE.Mesh(gp, pedra); c.position.set(0, 0, (z0 + z1) / 2); c.receiveShadow = true; sala.g.add(c); } sala.g.add(TemploEco3D.abismo());
     sala.pedras = [];
-    for (let r = 0; r < 8; r++) for (let c = 0; c < 3; c++) { const m = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.3, 2.0), new THREE.MeshLambertMaterial({ color: 0x7a7266, emissive: 0x000000 })); m.position.set(P5.cols[c], 0.15, P5.rows[r]); sala.g.add(m); sala.pedras.push({ r, c, m, caiu: false, pisouT: 0 }); }
+    const im = sala.im = new THREE.InstancedMesh(TemploEco3D.forma('pedraPonte'), Pintura3D.LITM, 24); im.castShadow = false; im.receiveShadow = true; im.frustumCulled = false; sala.g.add(im); sala.rn = TemploEco3D.runas(24); sala.g.add(sala.rn.m);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 3; c++) sala.pedras.push({ r, c, i: r * 3 + c, m: { position: { y: 0.15 }, visible: true }, caiu: false, pisouT: 0 });
     const dica = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.2), texto(['As runas mostram as pedras firmes'], 640, 128)); dica.position.set(HW - 0.05, 2.6, 7); dica.rotation.y = -Math.PI / 2; sala.g.add(dica);
   }
   function preparar5(sala, rnd) {
@@ -288,19 +273,23 @@ const Templo = (() => {
     for (const r of sala.vaos) { const c = [0, 1, 2].find(c => sala.firmes.has((r - 1) + ',' + c)); if (c !== undefined) sala.firmes.add((r + 1) + ',' + c); }
     sala.mostrarAte = 0; sala.viuT = -99; resetar5(sala);
   }
-  function resetar5(sala) { for (const p of sala.pedras) { const vao = sala.vaos && sala.vaos.has(p.r); p.caiu = vao; p.pisouT = 0; p.ultT = 0; p.m.position.y = 0.15; p.m.visible = !vao; } }
+  /* leva cada pedra para o lugar dela (o topo fica rente ao chão das pontas); só escreve o que mudou */
+  const _m5 = new THREE.Matrix4();
+  function poe5(sala) { let mudou = false; for (const p of sala.pedras) { const y = p.m.visible ? p.m.position.y : -99; if (y === p.yv) continue; p.yv = y; mudou = true; sala.im.setMatrixAt(p.i, _m5.makeRotationY(p.i % 2 ? Math.PI : 0).setPosition(P5.cols[p.c], y - 0.31, P5.rows[p.r])); sala.rn.lugar(p.i, P5.cols[p.c], y - 0.10, P5.rows[p.r], 2.6, 1.86); } if (mudou) sala.im.instanceMatrix.needsUpdate = true; }
+  function resetar5(sala) { for (const p of sala.pedras) { const vao = sala.vaos && sala.vaos.has(p.r); p.caiu = vao; p.pisouT = 0; p.ultT = 0; p.m.position.y = 0.15; p.m.visible = !vao; } poe5(sala); }
   function tick5(sala, lx, lz, dt) {
     if (lz > 9.6 && time - sala.viuT > 6) { sala.viuT = time; sala.mostrarAte = time + 4; resetar5(sala); log(`✨ As runas brilham nas pedras firmes... decore!${sala.avisoVao ? '' : ' E onde não há pedra, <b>pule</b> (⤴)!'}`, 'sys'); sala.avisoVao = true; Audio8.sfx('buff'); }
     const mostra = time < sala.mostrarAte;
     for (const p of sala.pedras) {
-      p.m.material.emissive.setHex(mostra && sala.firmes.has(p.r + ',' + p.c) ? 0x9060ff : 0x000000);
+      sala.rn.cor(p.i, mostra && sala.firmes.has(p.r + ',' + p.c) ? 0x9060ff : 0);
       if (sala.vaos && sala.vaos.has(p.r)) continue;
-      if (p.caiu && p.m.visible) { p.m.position.y -= dt * 6; if (p.m.position.y < -6) p.m.visible = false; }
+      if (p.caiu && p.m.visible) { p.m.position.y -= dt * (4 - p.m.position.y * 2); if (p.m.position.y < -12) p.m.visible = false; }
       // a pedra firme desaba ATRÁS de você (pouco depois de sair dela) ou se ficar parado nela tempo demais.
       // Antes desabava 1,6 s depois de pisar, ainda com o jogador em cima (na diagonal não dava tempo e ninguém passava).
       if (p.pisouT && !p.caiu && (time - p.ultT > 1.0 || time - p.pisouT > 6)) { p.caiu = true; Audio8.sfx('hit'); }
       if (p.pisouT && !p.caiu && time - p.pisouT > 4.5) p.m.position.y = 0.15 + Math.sin(time * 40) * 0.04;   // tremendo: vai cair
     }
+    poe5(sala);
     // as pedras ficam encostadas (sem vão entre elas nem entre a borda e a 1ª fileira: antes, andando, sempre se caía no vão)
     if (lz < 9.05 && lz > -7.75 && P.y < 0.25) {                       // no ar (pulando) não cai
       // de pé numa pedra firme (mesmo passando pela quina de outra): tudo bem; a falsa só derruba quem pisa de verdade nela (no meio)
@@ -318,24 +307,22 @@ const Templo = (() => {
   // ================= SALA 6: O Guardião do Eco =================
   const PIL = [[-4.6, 6], [4.6, 6], [-4.6, -8], [4.6, -8]];
   function montar6(sala) {
+    sala.rn = TemploEco3D.runas(4); sala.g.add(sala.rn.m); sala.acesos = '';
     sala.pil = PIL.map(([x, z]) => {
-      const col = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 4, 10), pedraP); col.position.set(x, 2, z); sala.g.add(col);
-      const chama = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), new THREE.MeshBasicMaterial({ color: 0x404040, toneMapped: false })); chama.position.set(x, 4.3, z); sala.g.add(chama);
-      const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.9, 0.1, 16), new THREE.MeshLambertMaterial({ color: 0x4a4030, emissive: 0x000000 })); pad.position.set(x + (x > 0 ? -1.4 : 1.4), 0.05, z); sala.g.add(pad);
+      const pad = TemploEco3D.peca('altar'); pad.scale.set(0.82, 1, 0.82); pad.position.set(x + (x > 0 ? -1.4 : 1.4), 0, z); sala.g.add(pad); const i = sala.rnN = (sala.rnN || 0) + 1; sala.rn.lugar(i - 1, pad.position.x, 0.17, z, 1.5, 1.5);
       sala.obs.push({ x, z, r: 0.6 });
-      return { x: x + (x > 0 ? -1.4 : 1.4), z, chama, pad, aceso: 0, t: 0 };
+      return { x: x + (x > 0 ? -1.4 : 1.4), z, xp: x, i: i - 1, pad, aceso: 0, t: 0 };
     });
     sala.avisos = [];
     sala.bau = new THREE.Group(); sala.bau.position.set(0, 0, -10); sala.bau.visible = false; sala.g.add(sala.bau);
-    const cx = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.9, 1.0), PM('madeira.jpg', [1, 1], new THREE.Color(0.8, 0.6, 0.4))); cx.position.y = 0.45; sala.bau.add(cx);
-    const tampa = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.3, 1.1), ouroM); tampa.position.y = 1.05; sala.bau.add(tampa); sala.tampa = tampa;
+    const bx = (n, v) => Casas3D.peca(n + v, o => Props.PECA[n](o, v)), tampa = bx('bauTampa', 2), ouroB = bx('bauOuro', 0); sala.bau.scale.setScalar(1.5); ouroB.position.y = 0.56; tampa.position.set(0, 0.58, -0.37); sala.bau.add(bx('bau', 2), ouroB, tampa); sala.tampa = tampa;
   }
   function preparar6(sala) { for (const p of sala.pil) { p.aceso = 0; p.t = 0; } sala.guardiao = null; sala.vulnAte = 0; sala.bauAberto = false; sala.bau.visible = false; sala.armT = 3; }
   const nivel = () => run && run.dif && typeof DIFS !== 'undefined' ? DIFS[run.dif - 1].mob : Math.max(10, Math.min(100, P.lv));   // nível de dificuldade escolhido (1 a 5)
   function escalarGuardiao(m, L, n) {
     const d0 = m.d, kf = L / d0.lv;
     m.d = { ...d0, name: 'Guardião do Eco', lv: L, hp: Math.round(d0.hp * Math.pow(kf, 1.6) * 30 * (n > 1 ? (1 + 0.8 * (n - 1)) * 1.3 : 1)), atk: Math.round(d0.atk * kf * 1.5), def: Math.round(d0.def * kf), xp: Math.round((typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : d0.xp) * 20), zeny: [Math.round(d0.zeny[0] * kf * 5), Math.round(d0.zeny[1] * kf * 5)], aggro: 40, respawn: 1e9, mini: true, drops: [['red', 1], ['blue', 1]] };
-    m.hp = m.maxHp = m.d.hp; m.noRespawn = true; m.towerFloor = 'templo'; m.templo = true; m.guardiaoEco = true; m.invul = true; m.model.g.scale.multiplyScalar(1.8);
+    m.hp = m.maxHp = m.d.hp; m.noRespawn = true; m.towerFloor = 'templo'; m.templo = true; m.guardiaoEco = true; m.invul = true; if (typeof Criaturas3D !== 'undefined') Criaturas3D.vestir(m, 'soldado', 2.5, { sat: .55, tom: [1.75, 1.48, 1.08], bri: [.25, 1.9, 2.0], borda: [.15, .75, .80] });   /* quatro braços, quatro pilares */ m.model.g.scale.multiplyScalar(1.8);
     const sp = m.lab.querySelector('span'); if (sp) sp.innerHTML = `Guardião do Eco <small>Nv ${L}</small>`;
   }
   function tipoGuardiao(L) { return Object.keys(MOBDEF).filter(t => { const d = MOBDEF[t]; return !d.boss && !d.mini && !d.alfa && !d.field && !d.world && d.drops; }).sort((a, b) => Math.abs(MOBDEF[a].lv - L) - Math.abs(MOBDEF[b].lv - L))[0]; }
@@ -370,8 +357,9 @@ const Templo = (() => {
     for (const p of sala.pil) {
       const no = [[lx, lz], ...outros].some(([x, z]) => Math.hypot(x - p.x, z - p.z) < 1.1);
       if (no && time > p.aceso) { p.t += dt; if (p.t > 1) { p.t = 0; p.aceso = time + (run.grupo ? 12 : 20); Audio8.sfx('buff'); } } else if (!no) p.t = 0;   // sozinho o pilar fica aceso 20 s (12 s era pouco para correr entre os 4)
-      const on = time < p.aceso; p.chama.material.color.setHex(on ? 0xffa030 : 0x404040); p.pad.material.emissive.setHex(no ? 0x403010 : 0);
+      const on = time < p.aceso; sala.rn.cor(p.i, on ? 0xffa030 : no ? 0x7a5a20 : 0);
     }
+    { const q = sala.pil.map(p => time < p.aceso ? 1 : 0).join(''); if (q !== sala.acesos) { sala.acesos = q; sala.fogo.poe([...sala.LF, ...sala.pil.filter(p => time < p.aceso).flatMap(p => [[p.xp, 4.0, p.z, 1.3, 1.8, 0xff9a30, 0], [p.xp, 4.6, p.z, 2.6, 2.6, 0xff8a20, 3]])]); } }   /* fogo no alto dos pilares acesos */
     if (g && !g.dead) {
       if (sala.pil.every(p => time < p.aceso) && time > sala.vulnAte) { sala.vulnAte = time + 12; for (const p of sala.pil) p.aceso = 0; banner('🔥 O ESCUDO CAIU!'); Audio8.sfx('boom'); log('🔥 Os 4 pilares estão acesos: o Guardião está <b>vulnerável por 12 segundos</b>!', 'gold'); }
       g.invul = time > sala.vulnAte;
@@ -389,7 +377,7 @@ const Templo = (() => {
     }
     for (const a of sala.avisos) { a.t -= dt; a.fill.material.opacity = 0.25 + (1.3 - a.t) * 0.4; if (a.t <= 0) { scene.remove(a.fill); a.fim = true; espinhos(S, a.x, a.z); if (Math.hypot(lx - a.x, lz - a.z) < 2.2 && !P.dead) { const d = Math.round(stats.maxHp() * 0.2); P.hp -= d; floater(P.x, P.y + 2, P.z, d, 'hurt'); hurtFlash(0.2); run.quedas++; if (P.hp <= 0) { P.hp = 0; P.dead = true; P.deadT = 3; onDeath(); } } } }
     sala.avisos = sala.avisos.filter(a => !a.fim);
-    if (sala.bau.visible && !sala.bauAberto && Math.hypot(lx, lz + 10) < 2.2) { sala.bauAberto = true; sala.tampa.rotation.x = -1.1; sala.tampa.position.z = -0.4; premiar(); abrir(sala, ''); }
+    if (sala.bau.visible && !sala.bauAberto && Math.hypot(lx, lz + 10) < 2.2) { sala.bauAberto = true; sala.tampa.rotation.x = -1.95; premiar(); abrir(sala, ''); }
   }
   function premiar() {
     const T = (Date.now() - run.t0) / 1000, Q = run.quedas, n = run.grupo ? run.grupo.n : 1;
@@ -416,8 +404,10 @@ const Templo = (() => {
   }
   function prepararTudo(seed) {
     garantir(); const rnd = sorteador(seed);
-    for (const s of salas) { s.aberta = false; s.porta.position.y = 2; s.portal.material.opacity = 0; PREP[s.S.sala](s, rnd); }
+    for (const s of salas) { s.aberta = false; s.porta.position.y = 2; s.portal.abre(0); PREP[s.S.sala](s, rnd); }
   }
+  /* o cenário de cada sala é montado na primeira vez que alguém entra nela */
+  function vestir(i) { const s = salas[i]; if (s && !s.vestida) { s.vestida = true; TemploEco3D.veste(s, i); } }
 
   // ---------------- semana, entrar, sair
   const semana = () => Math.floor((Date.now() / 864e5 + 3) / 7);
@@ -462,7 +452,7 @@ const Templo = (() => {
     try { save(); } catch (e) { }
   }
   function irPara(passo) {
-    const i = run.ordem ? run.ordem[passo] : passo, S = TEMPLO[i]; run.sala = i; run.passo = passo;
+    const i = run.ordem ? run.ordem[passo] : passo, S = TEMPLO[i]; run.sala = i; run.passo = passo; vestir(i);
     P.x = S.x; P.z = S.z + ENTRA; P.y = 0; P.face = Math.PI; camS.yaw = 0; camS.x = P.x; camS.z = P.z; camS.y = 0; camS.dist = Math.min(camS.dist || 9, 11); P.protT = time + 1.5;
     log(`🏛️ Sala ${passo + 1} de 6: <b>${NOMES[i]}</b>.`, 'sys');
   }
@@ -485,10 +475,11 @@ const Templo = (() => {
   function update(dt) {
     const sl = salaDe(P.x, P.z);
     for (const s of salas) s.g.visible = s.S.sala === sl;                // só a sala onde você está é desenhada
-    if (sl === null) { if (run) sair(); return; }
+    if (sl === null) { if (semCeu) { sky.visible = true; semCeu = false; } if (run) sair(); return; } if (sky.visible) { sky.visible = false; semCeu = true; }
     if (!run) { sair(); return; }                                         // voltou de outro jeito (sem corrida): sai
+    vestir(sl); Cata3D.U.uT.value = time % 1000; sun.intensity = 0.34; hemi.intensity = 0.98; hemi.color.setHex(0xe2e4dc); hemi.groundColor.setHex(0x4a4030); scene.fog.color.setHex(0x0e1a1c); scene.fog.near = 26; scene.fog.far = 84; renderer.setClearColor(scene.fog.color, 1);   /* o ar do Templo */
     const s = salas[sl], [lx, lz] = loc(s.S, P.x, P.z);
-    if (s.aberta) { s.porta.position.y = Math.min(6.5, s.porta.position.y + dt * 3); s.portal.material.opacity = 0.35 + Math.sin(time * 3) * 0.15; }
+    if (s.aberta) { s.porta.position.y = Math.min(6.5, s.porta.position.y + dt * 3); s.portal.abre(Math.min(1, (s.porta.position.y - 2) / 3)); }
     if (!P.dead) TICK[sl](s, lx, lz, dt);
     // atravessou o portal: próxima sala (ou, na última, volta para Solmira)
     if (s.aberta && lz < PORTA + 0.2 && !P.dead) {

@@ -27,7 +27,7 @@ const Cartas = (() => {
     zona: 'cripta', lugar: CRIPTA, nome: 'Cripta das Cartas', icone: '🃏', tempo: 8 * 60, ondas: [10, 12, 14], minLv: 20, limite: 2,   // 2 por semana
     saida: { x: VIL.x - 9.3, z: VIL.z + 8 },                            // na frente da tenda da Cartomante, em Solmira
     chefeNome: 'Guardião das Cartas', chefeCurto: 'Guardião', txtOnda: 'saíram das cartas espalhadas',
-    corSaida: 0xd8b8ff, corMapa: '#160e22', corTitulo: '#c89aff', sala: R => Masmorra3D.cripta(R),
+    corSaida: 0xd8b8ff, corMapa: '#160e22', corTitulo: '#c89aff', sala: R => Masmorra3D.cripta(R), corpo: ['semrosto', 3.0, { tom: [1.25, 1.0, 1.35], bri: [1.7, 1.2, .5], borda: [.75, .5, .95] }],   /* o Guardião das Cartas: capuz com chifres e brilho de ouro */
     drops: chefe => {
       const arc = ARCANAS.map(a => [a[0], chefe ? 0.006 : 0.0003]);           // a carta pronta: muito rara (o chefe, ~5% no total)
       return chefe ? [...Array.from({ length: 10 }, () => ['frag_carta', 1]), ['frag_carta', 0.6], ['frag_carta', 0.6], ['frag_carta', 0.6], ...arc, ['red', 1], ['blue', 1]]

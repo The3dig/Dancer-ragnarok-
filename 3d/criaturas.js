@@ -164,5 +164,7 @@ const Criaturas3D = (() => {
   for (const [t, [n, h]] of Object.entries(NOVOS)) if (typeof Modelos3D !== 'undefined') Modelos3D.registra(t, { float: !!F[n].voa, h, faz: (type, r) => pendura(n, type, r, h * (type.startsWith('alfa_') ? 1.6 : 1), null) });
   /* baixa com calma depois que o jogo abriu, para o chefe já aparecer pronto */
   setTimeout(function calma() { if (typeof running === 'undefined' || !running) return void setTimeout(calma, 4000); setTimeout(() => ['semrosto', 'larvamae'].forEach((n, i) => setTimeout(() => carrega(n).catch(() => { }), i * 3000)), 12000); }, 4000);
-  return { F, DE, NOVOS, escultura, punho, carrega, pendura, material, novoU, troca, BASE };
+  /* troca o corpo de um bicho que já nasceu (chefes de masmorra: o tipo dele, a vida e a rede continuam iguais) */
+  function vestir(m, nome, H, V) { const r = { g: new THREE.Group(), mats: [] }; pendura(nome, 'chefe', r, H, null, V); r.g.position.copy(m.model.g.position); r.g.rotation.copy(m.model.g.rotation); scene.remove(m.model.g); scene.add(r.g); m.model = r; return r; }
+  return { F, DE, NOVOS, escultura, vestir, punho, carrega, pendura, material, novoU, troca, BASE };
 })();

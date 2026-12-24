@@ -30,7 +30,7 @@ function criarMasmorra(C) {
   // ---------------- a caverna (paredes, chão, teto e o arco de luz da saída); o resto vem do tema
   const g = new THREE.Group(); g.position.set(M.x, M.y, M.z); scene.add(g);
   /* 24/12: a sala é do ateliê (masmorras_pecas.js) e só é montada na primeira visita; a saída é um portal como os dos mapas */
-  let S = null;
+  let S = null, semCeu = false;
   function montaSala() {
     if (S) return; S = C.sala(R); g.add(S.G); for (const [x, z, r] of S.obs) addOb(M.x + x, M.z + z, r);
     const a = new THREE.Group(); a.position.set(0, 0, R - 0.9); a.rotation.y = Math.PI; a.scale.setScalar(0.52); g.add(a); a.add(Casas3D.peca('portal_reino', o => Portais.PECA.arco(o, 'reino'), {}, [12, 11, 5])); const v = Portais.veu(C.corSaida || 0xfff0c0, 'reino'); v.material.uniforms.tJ.value = Portais.janela('reino'); a.add(v, Portais.ares(C.corSaida || 0xfff0c0, false)); Casas3D.agora(a);
@@ -52,7 +52,7 @@ function criarMasmorra(C) {
     const d0 = m.d, kf = L / d0.lv, xp = typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : d0.xp;
     m.d = { ...d0, lv: L, hp: Math.round(d0.hp * Math.pow(kf, 1.6) * (chefe ? 14 : 1) * fatorVida(n) * (chefe && n > 1 ? 1.5 : 1)), atk: Math.round(d0.atk * kf * (chefe ? 1.4 : 1) * (n > 1 ? 1.35 : 1)), def: Math.round(d0.def * kf), xp: Math.round(xp * (chefe ? 6 : 0.7) * (n > 1 ? 1.3 * n : 1)),
       zeny: [Math.round(d0.zeny[0] * kf), Math.round(d0.zeny[1] * kf)], aggro: 30, respawn: 1e9, drops: multNivel(multDrops(C.drops(chefe), n)) };
-    if (chefe) { m.d.name = C.chefeNome; m.d.mini = true; m.model.g.scale.multiplyScalar(1.6); }
+    if (chefe) { m.d.name = C.chefeNome; m.d.mini = true; if (C.corpo && typeof Criaturas3D !== 'undefined') Criaturas3D.vestir(m, ...C.corpo); m.model.g.scale.multiplyScalar(1.6); }
     m.hp = m.maxHp = m.d.hp; m.towerFloor = C.zona; m.noRespawn = true; m.masm = C.zona;
     const sp = m.lab.querySelector('span'); if (sp) sp.innerHTML = `${m.d.name} <small>Nv ${L}</small>`;
   }
@@ -149,7 +149,7 @@ function criarMasmorra(C) {
   function update(dt) {
     leaveT -= dt;
     const dentro = inTower(P.z) && zoneOf(P.x, P.z) === C.zona;
-    if (dentro) { montaSala(); Cata3D.U.uT.value = time % 1000; if (S.update) S.update(dt); const A = S.ar; sun.intensity = A.sol; hemi.intensity = A.ceu; hemi.color.setHex(A.corCeu); hemi.groundColor.setHex(A.corChao); scene.fog.color.setHex(A.nevoa); scene.fog.near = A.perto; scene.fog.far = A.longe; renderer.setClearColor(scene.fog.color, 1); }   /* o ar de cada sala */
+    if (dentro) { montaSala(); Cata3D.U.uT.value = time % 1000; if (S.update) S.update(dt); const A = S.ar; sun.intensity = A.sol; hemi.intensity = A.ceu; hemi.color.setHex(A.corCeu); hemi.groundColor.setHex(A.corChao); scene.fog.color.setHex(A.nevoa); scene.fog.near = A.perto; scene.fog.far = A.longe; renderer.setClearColor(scene.fog.color, 1); if (sky.visible) { sky.visible = false; semCeu = true; } } else if (semCeu) { sky.visible = true; semCeu = false; }   /* o ar de cada sala */
     g.visible = dentro;                                                 // fora dela a caverna some: as luzes dela pesavam no mapa todo (o jogo travava)
     if (!dentro) { if (run) { fimGrupo(); limpar(); run = null; hud(false); } return; }
     if (!run) run = { onda: ONDAS.length, fim: time + 1, espera: 0, chefe: true, acabou: true };   // voltou de outro jeito (asa, morte): só a saída
@@ -204,5 +204,5 @@ const Minas = criarMasmorra({
   msgChefe: '☠ O <b>Capataz da Mina</b> acordou! Ele carrega muito minério e, às vezes, o 🔰 <b>Selo da Forja Eterna</b>.',
   msgLimpa: '✨ <b>Mina limpa!</b> Pegue o que caiu e saia pelo arco de luz. Para descer de novo, fale com o Doran.',
   msgDesabou: '💥 <b>A mina desabou!</b> Você escapou a tempo, com o que já tinha pegado. Fale com o Doran para descer de novo.',
-  corSaida: 0xffc070, sala: R => Masmorra3D.mina(R),
+  corSaida: 0xffc070, sala: R => Masmorra3D.mina(R), corpo: ['soldado', 2.5, { sat: .8, tom: [1.15, .92, .78], bri: [1.8, 1.0, .5], borda: [.95, .38, .08] }],   /* o Capataz: pedra e brasa, quatro braços */
 });
