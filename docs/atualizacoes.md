@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 24/12
+
+- **🐉 Ícone novo: Evoluções**: No menu de cima, toque no **herói com asas**: ali estão as dez formas, o nível, a missão e o poder de cada uma, com um **Como funciona** explicando tudo. E em 🏆 **Recordes** agora tem os **Maiores níveis do Reino**, com a evolução de cada jogador.
+
 ## 23/12
 
 - **☀️ O Thornox chegou em 3D**: O irmão da luz também ganhou **corpo de verdade nas dez evoluções**: juba de espinhos, cajado, coroa de luz, auréola, pedras que flutuam em volta e asas de cristal, até virar o **Sol da Primeira Cidade** no nível 300. Mesmas missões e mesma força do Kravenox. Lyra, Seraphyne, Erya e a Mãe são as próximas.

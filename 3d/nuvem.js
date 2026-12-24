@@ -6,8 +6,11 @@
 // =====================================================================
 'use strict';
 const Nuvem = (() => {
-  const m = /[?&]servidor=(wss?:\/\/[^&#]+)/.exec(location.search);
-  const WS = m ? decodeURIComponent(m[1]).replace(/\/mundo.*$/, '') : 'wss://kravenox-mmo.kravenox.workers.dev';
+  /* 24/12: o endereço de teste vinha "codificado" (ws%3A%2F%2F...) e não era reconhecido: os testes automáticos entravam no servidor de verdade, com contas
+     "Pr" + números. Agora lê dos dois jeitos, e a cópia que roda no computador (localhost) nunca vai para o servidor de verdade sem pedir (?servidor=real) */
+  const REAL = 'wss://kravenox-mmo.kravenox.workers.dev', LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const pedido = (() => { try { return new URLSearchParams(location.search).get('servidor') || ''; } catch (e) { return ''; } })();
+  const WS = /^wss?:\/\//.test(pedido) ? pedido.replace(/\/mundo.*$/, '').replace(/\/+$/, '') : LOCAL && pedido !== 'real' ? 'ws://localhost:8790' : REAL;
   const BASE = WS.replace(/^ws/, 'http');
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };

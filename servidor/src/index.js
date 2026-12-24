@@ -142,7 +142,9 @@ export class Contas {
   /* lê o personagem salvo e atualiza a ficha dele. Grava só quando muda algo que importa ou a cada 5 minutos (o plano grátis conta as gravações) */
   ficha(usuario, vaga, jogo, quando = Date.now(), forca = false) {
     let j; try { j = JSON.parse(jogo); } catch (e) { return false; } if (!j || typeof j !== "object" || !j.name) return false;
-    const nome = String(j.name).slice(0, 16), cls = String(j.cls || "").slice(0, 20), lv = Math.max(1, inteiro(j.lv, 300)), tier = inteiro(j.tier, 3), fase = evolucaoDe(j), tempo = inteiro(j.tempo);
+    const res = this.um("SELECT nome FROM nomes WHERE usuario = ? AND vaga = ?", usuario, vaga), escrito = String(j.name).trim().replace(/\s+/g, " ").slice(0, 16);
+    /* vale o nome reservado no servidor (único); o do salvamento só serve para as maiúsculas */
+    const nome = !res || res.nome === escrito.toLowerCase() ? escrito : res.nome, cls = String(j.cls || "").slice(0, 20), lv = Math.max(1, inteiro(j.lv, 300)), tier = inteiro(j.tier, 3), fase = evolucaoDe(j), tempo = inteiro(j.tempo);
     const ch = usuario + "|" + vaga, marca = [nome, cls, lv, tier, fase].join("|"), ant = this.fichas.get(ch); if (!forca && ant && ant.marca === marca && quando - ant.t < 5 * 60e3) return true;
     this.fichas.set(ch, { marca, t: quando }); if (this.fichas.size > 2000) this.fichas.clear();
     const c = this.um("SELECT criado FROM contas WHERE usuario = ?", usuario);
@@ -165,19 +167,22 @@ export class Contas {
     const n = this.um("SELECT usuario FROM nomes WHERE nome = ?", alvo); if (!n) return false;
     this.sql.exec("INSERT OR REPLACE INTO config (chave, valor) VALUES (?, ?)", "dono:" + alvo, n.usuario); return n.usuario === usuario;
   }
+  /* contas dos testes automáticos (teste + 6 números): não são gente, ficam fora das listas */
+  get gente() { return "j.usuario NOT GLOB 'teste[0-9][0-9][0-9][0-9][0-9][0-9]'"; }
+  get gentePr() { return this.gente + " AND j.nome NOT GLOB 'Pr[0-9][0-9][0-9][0-9][0-9][0-9]'"; }
   /* 📈 maiores níveis: só o que qualquer um já vê no jogo (nome, classe, nível, evolução e guilda). Guardado por 1 minuto */
   niveis() {
     const agora = Date.now(); if (this.cacheNiveis && agora - this.cacheNiveis.t < 60e3) return this.cacheNiveis.r;
-    this.completa(); const lista = this.sql.exec("SELECT j.nome, j.cls, j.gender, j.lv, j.fase, j.tier, j.renasceu, g.sigla FROM jogadores j LEFT JOIN membros m ON m.nome = LOWER(j.nome) LEFT JOIN guildas g ON g.id = m.guilda ORDER BY j.lv DESC, j.xp DESC LIMIT 100").toArray();
-    const r = { lista, total: this.um("SELECT COUNT(*) AS n FROM jogadores").n, agora }; this.cacheNiveis = { t: agora, r }; return r;
+    this.completa(); const lista = this.sql.exec("SELECT j.nome, j.cls, j.gender, j.lv, j.fase, j.tier, j.renasceu, g.sigla FROM jogadores j LEFT JOIN membros m ON m.nome = LOWER(j.nome) LEFT JOIN guildas g ON g.id = m.guilda WHERE " + this.gentePr + " ORDER BY j.lv DESC, j.xp DESC LIMIT 100").toArray();
+    const r = { lista, total: this.um("SELECT COUNT(*) AS n FROM jogadores j WHERE " + this.gentePr).n, agora }; this.cacheNiveis = { t: agora, r }; return r;
   }
   /* 📇 tudo de todos, só para o dono: quando entrou, quanto jogou, quanto subiu na semana */
   todos(agora = Date.now()) {
     const faltam = this.completa(300), DIA = 86400e3, sem = diaBR(agora - 6 * DIA);
     const lista = this.sql.exec("SELECT j.usuario, j.vaga, j.nome, j.cls, j.gender, j.lv, j.xp, j.fase, j.tier, j.renasceu, j.titulo, j.coroas, j.diam, j.abates, j.tempo, j.criado, j.visto, g.sigla, h.lv0, h.t0, h.dias FROM jogadores j LEFT JOIN membros m ON m.nome = LOWER(j.nome) LEFT JOIN guildas g ON g.id = m.guilda " +
-      "LEFT JOIN (SELECT usuario, vaga, MIN(lv0) AS lv0, MIN(tempo0) AS t0, COUNT(*) AS dias FROM historico WHERE dia >= ? GROUP BY usuario, vaga) h ON h.usuario = j.usuario AND h.vaga = j.vaga ORDER BY j.lv DESC, j.xp DESC LIMIT 500", sem).toArray();
-    const n = (q, ...a) => this.um(q, ...a).n, hoje = diaBR(agora);
-    return { agora, faltam, lista, resumo: { contas: n("SELECT COUNT(*) AS n FROM contas"), personagens: n("SELECT COUNT(*) AS n FROM jogadores"), hoje: n("SELECT COUNT(DISTINCT usuario) AS n FROM historico WHERE dia = ?", hoje), semana: n("SELECT COUNT(DISTINCT usuario) AS n FROM jogadores WHERE visto > ?", agora - 7 * DIA), mes: n("SELECT COUNT(DISTINCT usuario) AS n FROM jogadores WHERE visto > ?", agora - 30 * DIA), novos: n("SELECT COUNT(*) AS n FROM contas WHERE criado > ?", agora - 7 * DIA) } };
+      "LEFT JOIN (SELECT usuario, vaga, MIN(lv0) AS lv0, MIN(tempo0) AS t0, COUNT(*) AS dias FROM historico WHERE dia >= ? GROUP BY usuario, vaga) h ON h.usuario = j.usuario AND h.vaga = j.vaga WHERE " + this.gentePr + " ORDER BY j.lv DESC, j.xp DESC LIMIT 500", sem).toArray();
+    const g = this.gente, n = (q, ...a) => this.um(q, ...a).n, hoje = diaBR(agora);
+    return { agora, faltam, lista, resumo: { contas: n("SELECT COUNT(*) AS n FROM contas j WHERE " + g), personagens: n("SELECT COUNT(*) AS n FROM jogadores j WHERE " + this.gentePr), hoje: n("SELECT COUNT(DISTINCT usuario) AS n FROM historico j WHERE dia = ? AND " + g, hoje), semana: n("SELECT COUNT(DISTINCT usuario) AS n FROM jogadores j WHERE visto > ? AND " + g, agora - 7 * DIA), mes: n("SELECT COUNT(DISTINCT usuario) AS n FROM jogadores j WHERE visto > ? AND " + g, agora - 30 * DIA), novos: n("SELECT COUNT(*) AS n FROM contas j WHERE criado > ? AND " + g, agora - 7 * DIA), testes: n("SELECT COUNT(*) AS n FROM contas j WHERE NOT (" + g + ")") } };
   }
   novaSessao(usuario) {
     const t = hex(crypto.getRandomValues(new Uint8Array(24)));

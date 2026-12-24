@@ -31,6 +31,8 @@ async function abrir({ hash = '', celular = true, classe = null } = {}) {
   passo('entrando');
   await p.$eval('.in-go', e => e.click());
   await p.waitForSelector('.lg-form', { timeout: 20000 });
+  /* trava (24/12): os testes já entraram sem querer no servidor de verdade e encheram ele de contas "Pr123456". Só segue se for o local */
+  { const ws = await p.evaluate(() => typeof Nuvem !== 'undefined' ? Nuvem.WS : ''); if (!/^ws:\/\/(localhost|127\.0\.0\.1):/.test(ws)) throw new Error('PARADO: o teste ia entrar no servidor de verdade (' + ws + ')'); }
   await p.fill('.lg-form input[name=u]', 'teste' + suf); await p.fill('.lg-form input[name=s]', 'senha123');
   passo('criando conta');
   await p.$eval('.lg-novo', e => e.click());
