@@ -61,7 +61,7 @@ const Cidades = (() => {
         tapetes: '#8a2040', joias: '#2a3460', livros: '#2e5a3a', ceramica: '#b8643a', armas: '#4a4a4a', cartomante: '#3a1a3a' };
       const BARR = { kharum: ['tapetes', 'especiarias', 'ceramica', 'mista'], cidadela: ['armas', 'ferreiro', 'pao'], praia: ['peixe', 'flores', 'pao'], acampamento: ['ferreiro', 'pao', 'ceramica'],
         clareira: ['flores', 'pocoes', 'livros'], vigilia: ['armas', 'livros', 'cartomante'], refugio: ['joias', 'pocoes', 'cartomante'], margem: ['livros', 'flores', 'joias'] }[C.z];
-      const MODELO3D = { pao: 'barraca_pao' };
+      const MODELO3D = {};   /* 24/12: a barraca de pães do TRELLIS vinha com a textura quase preta e, à noite, virava um vulto (print do Rone). Agora é a padaria do ateliê; o arquivo models/barraca_pao.js ficou guardado */
       if (BARR) {
         C.gb = new THREE.Group(); scene.add(C.gb);   /* grupo próprio, ligado/desligado pela distância (no grupo da cidade, nas cidades do norte ficava sempre escondido) */
         const giro = (C.c.x * 0.37 + C.c.z * 0.11) % TAU, feitasXZ = [], quadros = typeof Quests !== 'undefined' && Quests._boards ? Object.values(Quests._boards) : [];

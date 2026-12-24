@@ -193,6 +193,7 @@ const Quests = (() => {
     praia: ['#2f78b8', '#123a64', 'onda'], vigilia: ['#8a2a2a', '#3a0c0c', 'chama'], refugio: ['#4a9ab0', '#1a4a5a', 'ilha'], margem: ['#4a4aa0', '#1a1a4a', 'lua'] };
   const BRASAO_CACHE = {};
   function brasaoCidade(c) {
+    if (typeof ARTE_CIDADE !== 'undefined' && ARTE_CIDADE[c]) return seloCidade(c);   /* o cartão-postal da cidade */
     if (BRASAO_PINT.includes(c)) return (window.GAME_BASE || '') + 'arte/cidades/' + c + '.webp';
     if (BRASAO_CACHE[c]) return BRASAO_CACHE[c];
     const [cor, escuro, simb] = BRASAO[c] || ['#666', '#222', 'sol'], W = 120, H = 140, cv = document.createElement('canvas'); cv.width = W; cv.height = H;

@@ -3939,13 +3939,15 @@ function toggleSkills() {
 
 // ---------------------------------------------------------------- diálogos
 // desenhos do Gemini nos painéis (lá eles ficam bonitos; em pé no mundo 3D pareciam figurinha colada, Rone 04/12)
-const ARTE_CIDADE = { solmira: 'praca_fonte', kharum: 'praca_carroca_mercador', cidadela: 'barraca_armas', acampamento: 'praca_poco', clareira: 'barraca_flores', praia: 'praca_varal', vigilia: 'praca_carroca_feno', refugio: 'barraca_joias', margem: 'barraca_livros' };
+/* 24/12: cartão-postal redondo de cada cidade, a foto do lugar de verdade (scripts/selos_cidades.js). Antes era uma barraca solta no meio da tela e não dava para saber que cidade era (print do Rone) */
+const ARTE_CIDADE = { solmira: 'a capital do Reino', kharum: 'o oásis das Areias Rubras', cidadela: 'na beira da fenda', acampamento: 'a caminho de Valdora', clareira: 'o coração da Floresta Morta', praia: 'a vila dos pescadores', vigilia: 'antes do Vale dos Mortos', refugio: 'acima da Cidade Submersa', margem: 'no Rio das Memórias' };
+const seloCidade = z => (window.GAME_BASE || '') + 'arte/ui/selo_' + z + '.webp';
 const ARTE_LOJA = { solmira: 'mista', kharum: 'tapetes', cidadela: 'ferreiro', acampamento: 'pao', clareira: 'pocoes', praia: 'peixe', vigilia: 'cartomante', refugio: 'joias', margem: 'ceramica' };
 function arteSrc(n) { return (window.GAME_BASE || '') + 'arte/cenario/' + n + '.webp'; }
 function cartazCidade(z) {
   const n = ARTE_CIDADE[z]; if (!n) return;
   let c = document.getElementById('cartaz'); if (!c) { c = document.createElement('div'); c.id = 'cartaz'; document.body.appendChild(c); }
-  c.innerHTML = `<img src="${arteSrc(n)}" alt=""><div>${ZONES[z].name}</div>`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show');
+  c.innerHTML = `<img src="${seloCidade(z)}" alt=""><div><b>${ZONES[z].name}</b><small>${n}</small></div>`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show');
 }
 function dialog(title, text, opts) {
   const d = $('dialog'); delete d.dataset.ped;
