@@ -1,0 +1,135 @@
+// =====================================================================
+//  🐉 As formas dos heróis em 3D (24/12). Pedido do Rone: o Kravenox do Quadros do Cisma "ficou absurdo" e tem que evoluir
+//  assim aqui, de corpo inteiro, até o nível 300; depois os outros cinco heróis no mesmo molde.
+//   - arte/formas/<heroi>/: corpo.glb (corpo, esqueleto e animações: um só para as dez formas), NN_cor / NN_brilho (pintura e
+//     o que acende), NN_asas.glb (asas e lâminas da forma). Quem prepara é o scripts/formas_heroi.py, a partir do kit que o
+//     outro Claude deixa em kravenox-jogar/kit-kravenox.
+//   - Formas.ator(cls, fase, eu) devolve um boneco com a mesma interface do SpriteKit.actor (root, h, update(dt, st)), então
+//     o resto do jogo não precisa saber que ele é 3D. O seu herói é o modelo de verdade; os outros jogadores usam fotos do
+//     modelo em 8 direções (uma folha por forma), para a cidade cheia não pesar no celular.
+//   - Formas.cena(cls, para) é a cena da evolução. Quem decide a fase (missões e poderes) é o degraus.js.
+// =====================================================================
+'use strict';
+const Formas = (() => {
+  const URL0 = (window.GAME_BASE || '') + 'arte/formas/', PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), lerp1 = (a, b, k) => a + (b - a) * Math.min(1, Math.max(0, k)), liso = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  /* fase 0 = antes da primeira missão (a forma 1, menor e com os olhos quase apagados). luz: rachaduras; asa: ponta das lâminas; tam: altura */
+  const F = (luz, asa, tam, br) => ({ luz, asa, tam, br });
+  const FORMAS = {
+    kravenox: [F(0x5a1a12, 0x5a1a12, 0.84, 0.28), F(0xff3018, 0xff3018, 0.90, 1), F(0xff3c1e, 0xff3c1e, 0.95, 1), F(0xff541c, 0xff5a18, 1.0, 1), F(0xff3c22, 0xff6a1c, 1.05, 1), F(0xff2c4a, 0xff3c58, 1.10, 1), F(0xfa3296, 0xff38a8, 1.15, 1), F(0xbe46ff, 0xb048ff, 1.20, 1), F(0x786eff, 0x6a7cff, 1.26, 1), F(0xff7022, 0xff8a20, 1.33, 1), F(0xffb03c, 0xffb030, 1.40, 1)],
+  };
+  const tem = cls => !!FORMAS[cls], info = (cls, f) => FORMAS[cls][Math.max(0, Math.min(10, f | 0))], n2 = f => String(Math.max(1, f)).padStart(2, '0');
+
+  // ---------------- carregar (cada coisa uma vez; o que não está em uso sai da memória)
+  const corpos = {}, pecas = new Map();
+  const gltf = url => new Promise((ok, no) => new THREE.GLTFLoader().load(url, ok, undefined, no));
+  function corpo(cls) { return corpos[cls] || (corpos[cls] = gltf(`${URL0}${cls}/corpo.glb`).then(g => { let m = null; g.scene.traverse(o => { if (o.isSkinnedMesh) m = o; }); return { cena: g.scene, malha: m, clipes: g.animations }; }).catch(e => { delete corpos[cls]; throw e; })); }
+  function textura(url, max) { return new Promise((ok, no) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const k = Math.min(1, max / im.width), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); const t = new THREE.CanvasTexture(c); t.flipY = false; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; t.onUpdate = () => { c.width = c.height = 1; }; ok(t); }; im.onerror = no; im.src = url; }); }
+  /* tudo de uma forma: { cor, brilho, asas (malhas) }. usos conta quem está usando */
+  function peca(cls, f, grande) {
+    const k = cls + n2(f) + (grande ? 'G' : 'P'); let p = pecas.get(k); if (p) { p.usos++; return p; }
+    const u = `${URL0}${cls}/${n2(f)}_`, mx = grande && !TOUCH ? 1024 : 512; p = { k, usos: 1, x: null }; pecas.set(k, p);
+    p.pronto = Promise.all([textura(u + 'cor.webp', mx), textura(u + 'brilho.webp', mx), f >= 3 ? gltf(u + 'asas.glb') : null]).then(([cor, brilho, g]) => { const asas = []; if (g) g.scene.traverse(o => { if (o.isSkinnedMesh) asas.push(o); }); return p.x = { cor, brilho, asas }; }).catch(e => { pecas.delete(k); throw e; });
+    return p;
+  }
+  function solta(p) { if (!p || --p.usos > 0) return; pecas.delete(p.k); p.pronto.then(x => { x.cor.dispose(); x.brilho.dispose(); for (const a of x.asas) { a.geometry.dispose(); for (const q of ['map', 'emissiveMap']) if (a.material[q]) a.material[q].dispose(); a.material.dispose(); } }).catch(() => { }); }
+
+  // ---------------- o material: casca escura com brilho de vinil, borda acesa na cor da forma e as rachaduras respirando
+  const novoU = () => ({ uBorda: { value: new THREE.Color(1, .2, .1) }, uPulso: { value: 1 }, uBranco: { value: 0 }, uDor: { value: 0 }, uTom: { value: new THREE.Vector4(0, 1, 1, 0) }, uMix: { value: new THREE.Vector4(1, 1, 1, 0) } });
+  function pinta(map, emissiveMap, u, asa) {
+    const m = new THREE.MeshLambertMaterial({ map, emissiveMap, emissive: 0xffffff, side: asa ? THREE.DoubleSide : THREE.FrontSide });
+    m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
+      sh.fragmentShader = 'uniform vec3 uBorda; uniform float uPulso, uBranco, uDor; uniform vec4 uTom, uMix;\nvec3 giraCor(vec3 c, float h){ const vec3 k = vec3(.57735); float a = cos(h); return c * a + cross(k, c) * sin(h) + k * dot(k, c) * (1. - a); }\nvec3 pele(vec3 c){ c = mix(c, vec3(1.) - c * .85, uTom.w); c = giraCor(c, uTom.x); float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, uTom.y) * uTom.z; return mix(c, uMix.rgb * (.12 + l * 1.3), uMix.w); }\n' + sh.fragmentShader
+        .replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = pele(diffuseColor.rgb * 1.55 + .006);')
+        .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance = giraCor(totalEmissiveRadiance, uTom.x) * uPulso;')
+        .replace('#include <output_fragment>', `{ vec3 vF = normalize(vViewPosition), nF = normalize(normal); float fr = 1. - saturate(dot(nF, vF)), b1 = pow(fr, 2.4); vec3 luzA = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(.01));
+          vec3 rf = reflect(-vF, nF); float ve = pow(saturate(dot(rf, normalize(vec3(.35, .85, .55)))), 26.) * .16 + pow(saturate(dot(rf, normalize(vec3(-.7, .4, .3)))), 12.) * .05;
+          outgoingLight += (vec3(.9, .95, 1.1) * (ve + b1 * .10)) * (luzA + .10) + uBorda * b1 * ${asa ? '.35' : '.62'}; outgoingLight += vec3(.75, .06, .03) * uDor * (.35 + fr); outgoingLight = mix(outgoingLight, vec3(1.25, 1.05, .82), uBranco); }
+        #include <output_fragment>`); };
+    m.customProgramCacheKey = () => 'forma' + (asa ? 'A' : 'C'); return m;
+  }
+
+  // ---------------- brilho atrás do corpo e brasas subindo (só placa de vídeo)
+  let TB = null; const texB = () => { if (TB) return TB; const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'), q = g.createRadialGradient(48, 48, 2, 48, 48, 47); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(.35, 'rgba(255,255,255,.42)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 96, 96); return TB = new THREE.CanvasTexture(c); };
+  const TEMPO = { value: 0 };
+  function brasas(n, cor, alt) {
+    const g = new THREE.BufferGeometry(), p = new Float32Array(n * 3), s = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, r = .35 + Math.random() * .75; p.set([Math.sin(a) * r, Math.random() * .4, Math.cos(a) * r], i * 3); s.set([Math.random(), .5 + Math.random() * .8, .6 + Math.random()], i * 3); } g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('s', new THREE.BufferAttribute(s, 3));
+    const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { t: TEMPO, c: { value: new THREE.Color(cor) }, h: { value: alt }, k: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute vec3 s; uniform float t, h; varying float a; void main(){ float f = fract(s.x + t * .22 * s.y); vec3 p = position; float w = f * 3. + s.x * 20.; p.x += sin(w) * .22; p.z += cos(w * 1.2) * .22; p.y += f * h; a = smoothstep(0., .15, f) * smoothstep(1., .5, f) * (.6 + .4 * sin(t * 9. + s.x * 50.)); vec4 v = modelViewMatrix * vec4(p, 1.); gl_PointSize = s.z * 46. / max(.6, -v.z); gl_Position = projectionMatrix * v; }', fragmentShader: 'uniform vec3 c; uniform float k; varying float a; void main(){ float r = length(gl_PointCoord - .5) * 2.; float b = smoothstep(1., 0., r); gl_FragColor = vec4(mix(c, vec3(1.), b * b * .6) * b * a * k, 1.); }' }));
+    m.frustumCulled = false; m.renderOrder = 5; m.userData._nc = false; return m;
+  }
+  const sombraG = new THREE.CircleGeometry(.52, 20).rotateX(-PI / 2), sombraM = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .34, depthWrite: false });
+
+  // ---------------- montar o boneco: esqueleto próprio, corpo e asas presos nele
+  function monta(C, X, u) {
+    const cena = THREE.SkeletonUtils.clone(C.cena), ossos = {}; let corpoM = null; cena.traverse(o => { if (o.isBone) ossos[o.name] = o; if (o.isSkinnedMesh) corpoM = o; }); const malhas = [];
+    corpoM.material = pinta(X.cor, X.brilho, u, false); malhas.push(corpoM);
+    for (const a of X.asas) { const m = new THREE.SkinnedMesh(a.geometry, pinta(a.material.map, a.material.emissiveMap, u, true)); m.bind(new THREE.Skeleton(a.skeleton.bones.map(b => ossos[b.name]), a.skeleton.boneInverses), a.bindMatrix); corpoM.parent.add(m); malhas.push(m); }
+    for (const m of malhas) { m.frustumCulled = false; m.castShadow = true; m.receiveShadow = false; m.userData._nc = false; }
+    const mx = new THREE.AnimationMixer(cena), A = {}; for (const c of C.clipes) { const a = mx.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'parado' ? 1 : 0); A[c.name] = a; } A.atacando.paused = true;
+    return { cena, ossos, malhas, mx, A };
+  }
+
+  // ---------------- o seu herói (modelo de verdade)
+  const _q = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = V(0, 0, 0), _m4 = new THREE.Matrix4(), EX = V(1, 0, 0), EY = V(0, 1, 0), EZ = V(0, 0, 1);
+  function ator(cls, fase, eu) {
+    if (!tem(cls)) return null; if (!eu) return foto(cls, fase);
+    const root = new THREE.Group(), giro = new THREE.Group(), I = info(cls, fase), u = novoU(), a = { root, fase, h: 1.8 * I.tam, t: Math.random() * 9, w: 0, wa: 0, wd: 0, ws: 0, wn: 0, abre: 1, morto: false, forma3d: true };
+    root.add(giro); const sb = new THREE.Mesh(sombraG, sombraM); sb.position.y = .03; sb.renderOrder = -1; sb.scale.setScalar(I.tam); root.add(sb);
+    const luz = new THREE.Sprite(new THREE.SpriteMaterial({ map: texB(), color: I.luz, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0 })); luz.position.y = 1.0 * I.tam; luz.scale.setScalar((2.1 + fase * .22) * I.tam); luz.renderOrder = -.4; root.add(luz);
+    const br = fase >= 4 ? brasas(6 + (fase - 4) * 3, I.asa, 2.3 * I.tam) : null; if (br) root.add(br);
+    /* enquanto o modelo não chega (primeira vez, internet lenta) aparece o desenho antigo */
+    let prov = null; const S0 = CLASSES[cls].sprite; const p = peca(cls, fase, true); let B = null;
+    const tarde = setTimeout(() => { if (!B && !a.morto && typeof SpriteKit !== 'undefined') { prov = SpriteKit.actor(S0, { shadow: false }); root.add(prov.root); } }, 350);
+    Promise.all([corpo(cls), p.pronto]).then(([C, X]) => { clearTimeout(tarde); if (a.morto) return; B = monta(C, X, u); a.B = B; giro.add(B.cena); if (prov) { root.remove(prov.root); prov.dispose(); prov = null; } }).catch(e => { console.warn('Forma 3D não carregou, fica o desenho', e); });
+    const vira = (osso, eixo, ang) => { if (!osso || Math.abs(ang) < .001) return; giro.getWorldQuaternion(_q1); osso.parent.getWorldQuaternion(_q2); _q.setFromAxisAngle(eixo, ang); _q.premultiply(_q1).multiply(_q1.invert()); osso.quaternion.premultiply(_q.premultiply(_q2.clone().invert()).multiply(_q2)); };
+    a.update = (dt, st = {}) => {
+      a.t += dt; TEMPO.value = a.t % 1000; if (prov) prov.update(dt, st); const noite = Pintura3D.NOITE.value, k = I.br;
+      const cor = st.dourado ? 0xffb428 : st.traje || I.luz; u.uBorda.value.setHex(cor).multiplyScalar((fase ? .55 : .16) + .25 * noite); if (st.fury) u.uBorda.value.setRGB(1.5, .1, .05);
+      a.raiva = lerp1(a.raiva || 0, st.fury ? 1 : 0, dt * 6); const resp = .5 + .5 * Math.sin(a.t * 2.1); u.uPulso.value = k * (.92 + .28 * resp + .75 * a.wa + .9 * a.raiva) * (st.dead ? .25 : 1) * (1 + .15 * noite); u.uDor.value = st.flash ? 1 : Math.max(0, u.uDor.value - dt * 5); u.uBranco.value = a.branco || 0;
+      { const q = st.skin, T = u.uTom.value, M = u.uMix.value; T.set(q ? q.h || 0 : 0, q ? q.s ?? 1 : 1, q ? q.b ?? 1 : 1, q ? q.n || 0 : 0); if (q && q.anim) T.x = (a.t * .6) % 6.283; if (q && q.c !== undefined) { _c.setHex(q.c); M.set(_c.r, _c.g, _c.b, q.m || 0); } else M.w = 0; }
+      const op = (.10 + .035 * fase) * (.75 + .25 * resp) * (.55 + .45 * noite) * (fase ? 1 : .3) * (1 + a.wa) * (st.dead ? .2 : 1); luz.material.opacity = Math.min(.75, op); luz.material.color.setHex(cor); if (br) br.material.uniforms.k.value = st.dead ? 0 : .8 + .4 * noite; sb.visible = !st.dead && st.nada === undefined && !(st.jump > 1);
+      if (!B) return;
+      /* misturar parado, andando e atacando */
+      const mv = st.moving && !st.dead && !st.sit, atk = st.atk || 0; a.w = lerp1(a.w, mv ? 1 : 0, dt * 9); a.wa = lerp1(a.wa, atk > .02 && !st.dead ? 1 : 0, dt * (atk > .02 ? 22 : 8)); a.wd = lerp1(a.wd, st.dead ? 1 : 0, dt * 5); a.ws = lerp1(a.ws, st.sit && !st.dead ? 1 : 0, dt * 8); a.wn = lerp1(a.wn, st.nada !== undefined ? 1 : 0, dt * 7);
+      const A = B.A; A.parado.setEffectiveWeight(1 - a.w); A.andando.setEffectiveWeight(a.w); A.andando.timeScale = st.nada !== undefined ? 1.2 : 1.15 * Math.max(.7, Math.min(2.1, (st.vel || 6) / 5.2)) / I.tam; A.parado.timeScale = st.dead ? 0 : 1;
+      if (atk > .02) a.ta = .16 + (1 - Math.min(1, atk)) * .62; A.atacando.time = a.ta || 0; A.atacando.setEffectiveWeight(a.wa * 2.2); B.mx.update(dt);
+      /* o corpo inteiro: pulo, tombo, sentar, nadar */
+      giro.position.set(0, (st.jump || 0), 0); giro.quaternion.identity(); giro.scale.setScalar(I.tam * (a.cresce || 1)); const O = B.ossos;
+      if (a.wd > .01) { giro.quaternion.setFromAxisAngle(EX, -PI / 2 * .96 * a.wd); giro.position.y += .34 * I.tam * a.wd; }
+      if (a.ws > .01) giro.position.y -= .26 * I.tam * a.ws;
+      if (st.nada !== undefined && typeof Nado !== 'undefined' && Nado.S) { const N = Nado.S, f = st.face || 0; /* a cabeça aponta para onde ele nada; parado, fica em pé batendo as pernas */ _v.set(N.dx || 0, N.sob ? N.vy : 0, N.dz || 0); const l = _v.length(); if (l > .9) _v.divideScalar(l); else _v.set(0, 1, 0); if (l > .9 && !N.sob) _v.set(_v.x * .8, .6, _v.z * .8).normalize(); _v.applyAxisAngle(EY, -f); const fr = _w.set(0, -1, 0).addScaledVector(EZ, _v.y > .85 ? 3 : .6); fr.addScaledVector(_v, -fr.dot(_v)).normalize(); const la = _x.crossVectors(_v, fr).normalize(); _m4.makeBasis(la, _v, fr); _q.setFromRotationMatrix(_m4); a.qn = (a.qn || new THREE.Quaternion()).slerp(_q, Math.min(1, dt * 5)); giro.quaternion.copy(a.qn); giro.position.y += .9 * I.tam; giro.translateY(-.9 * I.tam); } else if (a.qn) a.qn.identity();
+      const pose = a.ws > .02 || a.wn > .02 || (st.jump === undefined && false) || a.pulo; if (pose) { giro.updateWorldMatrix(true, true);
+        if (a.ws > .02) { const mt = st.jump > 0; for (const [n, s] of [['perna_e', -1], ['perna_d', 1]]) { vira(O[n], EX, -(mt ? .7 : 1.35) * a.ws); vira(O[n], EZ, s * (mt ? .75 : .18) * a.ws); } vira(O.braco_e, EX, -.35 * a.ws); vira(O.braco_d, EX, -.35 * a.ws); vira(O.tronco, EX, .10 * a.ws); }
+        if (a.wn > .02) { const b = Math.sin(a.t * 9), q = Nado.S && Nado.S.mexe ? 1 : .45, r = a.t * (q > .5 ? 5.2 : 2.6); vira(O.perna_e, EX, (.15 + .55 * b * q) * a.wn); vira(O.perna_d, EX, (.15 - .55 * b * q) * a.wn); if (q > .5) { vira(O.braco_e, EX, (-1.5 + 1.25 * Math.sin(r)) * a.wn); vira(O.braco_d, EX, (-1.5 + 1.25 * Math.sin(r + PI)) * a.wn); } else for (const [n, s] of [['braco_e', -1], ['braco_d', 1]]) vira(O[n], EZ, s * (.5 + .3 * Math.sin(r)) * a.wn); vira(O.cabeca, EX, -.35 * a.wn * (q > .5 ? 1 : 0)); } }
+      /* asas: abrem na cena da evolução, tremem no golpe e batem na esquiva */
+      if (O.asa_e) { const e = a.abre, bt = 1 + .10 * a.wa * Math.sin(a.t * 24) + (st.plana ? .22 * Math.sin(a.t * 17) : 0); for (const n of ['asa_e', 'asa_d', 'saia']) if (O[n]) O[n].scale.setScalar(Math.max(.001, e) * (n === 'saia' ? 1 : bt)); }
+    };
+    a.dispose = () => { a.morto = true; clearTimeout(tarde); if (prov) prov.dispose(); solta(p); if (B) for (const m of B.malhas) m.material.dispose(); luz.material.dispose(); if (br) { br.geometry.dispose(); br.material.dispose(); } };
+    a.mat = luz.material; a.spr = luz; a.shadow = sb; a.set = S0; return a;
+  }
+  const _c = new THREE.Color(), _w = V(0, 0, 0), _x = V(0, 0, 0);
+
+  // ---------------- os outros jogadores: fotos do modelo em 8 direções (parado 1, andando 4, atacando 2)
+  const DIR = 8, QUA = 7, folhas = new Map(); let filaF = [], fazendo = false;
+  function folha(cls, fase) { const k = cls + fase; let f = folhas.get(k); if (!f) { f = { k, cls, fase, tex: null, uso: 0 }; folhas.set(k, f); filaF.push(f); proximaF(); } f.uso = performance.now(); return f; }
+  async function proximaF() {
+    if (fazendo || !filaF.length) return; fazendo = true; const f = filaF.shift(), I = info(f.cls, f.fase); let p = null;
+    try { p = peca(f.cls, f.fase, false); const [C, X] = await Promise.all([corpo(f.cls), p.pronto]); await new Promise(r => setTimeout(r, 60)); const u = novoU(), B = monta(C, X, u), cena = new THREE.Scene(), giro = new THREE.Group(); giro.add(B.cena); cena.add(giro, new THREE.HemisphereLight(0xdfe6f4, 0x4a4038, 1.05)); const sol = new THREE.DirectionalLight(0xfff2dc, 1.5); sol.position.set(3, 6, 5); cena.add(sol);
+      u.uBorda.value.setHex(I.luz).multiplyScalar(f.fase ? .6 : .18); u.uPulso.value = I.br * 1.1; const L = f.fase >= 8 ? 1.75 : f.fase >= 5 ? 1.45 : f.fase >= 3 ? 1.25 : 1.12, alt = f.fase >= 8 ? 2.95 : f.fase >= 5 ? 2.45 : 2.2, cam = new THREE.OrthographicCamera(-L, L, alt - .06, -.06, .1, 40); f.L = L; f.alt = alt; const CEL = TOUCH ? 112 : 160, rt = new THREE.WebGLRenderTarget(CEL * DIR, CEL * QUA, { samples: 0, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); rt.texture.encoding = THREE.sRGBEncoding;
+      const A = B.A, r0 = renderer.getRenderTarget(), c0 = renderer.getClearColor(new THREE.Color()), a0 = renderer.getClearAlpha(), au = renderer.autoClear, sh = renderer.shadowMap.enabled, tm = renderer.toneMapping; const vai = () => { renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.autoClear = false; renderer.shadowMap.autoUpdate = renderer.shadowMap.autoUpdate; }, volta = () => { rt.scissorTest = false; renderer.setRenderTarget(r0); renderer.setClearColor(c0, a0); renderer.autoClear = au; }; vai(); rt.viewport.set(0, 0, CEL * DIR, CEL * QUA); renderer.clear(); volta();
+      for (let q = 0; q < QUA; q++) { A.parado.setEffectiveWeight(q ? 0 : 1); A.andando.setEffectiveWeight(q > 0 && q < 5 ? 1 : 0); A.atacando.setEffectiveWeight(q > 4 ? 1 : 0); A.parado.time = .3; A.andando.time = (q - 1) * .25; A.atacando.time = q === 5 ? .26 : .5; A.andando.paused = A.parado.paused = true; B.mx.update(0); vai(); for (let d = 0; d < DIR; d++) { const an = d / DIR * PI * 2; cam.position.set(Math.sin(an) * 8, 2.2, Math.cos(an) * 8); cam.lookAt(0, 2.2 - 8 * .16, 0); cam.position.y = 1.35; cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); rt.viewport.set(d * CEL, q * CEL, CEL, CEL); rt.scissor.set(d * CEL, q * CEL, CEL, CEL); rt.scissorTest = true; renderer.setRenderTarget(rt); renderer.render(cena, cam); } volta(); await new Promise(r => setTimeout(r, 30)); }
+      f.rt = rt; f.tex = rt.texture; for (const m of B.malhas) m.material.dispose(); } catch (e) { console.warn('folha da forma', e); f.erro = true; } if (p) solta(p); fazendo = false; if (filaF.length) setTimeout(proximaF, 120);
+  }
+  function foto(cls, fase) {
+    const root = new THREE.Group(), I = info(cls, fase), S0 = CLASSES[cls].sprite, f = folha(cls, fase), prov = SpriteKit.actor(S0); let spr = null, mat = null; root.add(prov.root); const a = { root, fase, h: 1.8 * I.tam, t: Math.random() * 9, spr: prov.spr, mat: prov.mat, shadow: prov.shadow, set: S0 };
+    a.update = (dt, st = {}) => { a.t += dt; f.uso = performance.now(); if (!f.tex) { prov.update(dt, st); return; }
+      if (!spr) { mat = new THREE.SpriteMaterial({ map: f.tex.clone(), alphaTest: .35, transparent: false, toneMapped: false }); mat.map.repeat.set(1 / DIR, 1 / QUA); mat.map.needsUpdate = false; spr = new THREE.Sprite(mat); const l = f.L * 2 * I.tam; spr.scale.set(l, f.alt * I.tam, 1); spr.center.set(.5, .06 / f.alt); root.remove(prov.root); const sb = new THREE.Mesh(sombraG, sombraM); sb.position.y = .03; sb.renderOrder = -1; sb.scale.setScalar(I.tam); root.add(spr, sb); a.spr = spr; a.mat = mat; a.sb = sb; }
+      root.getWorldPosition(_v); const rel = Math.atan2(camera.position.x - _v.x, camera.position.z - _v.z) - (st.face || 0), d = ((Math.round(rel / (PI * 2) * DIR) % DIR) + DIR) % DIR, atk = st.atk || 0, q = atk > .05 && !st.dead ? (atk > .55 ? 5 : 6) : st.moving && !st.sit ? 1 + Math.floor(a.t * 6.2) % 4 : 0;
+      mat.map.offset.set(d / DIR, q / QUA); spr.position.y = (st.jump || 0) - (st.sit ? .22 : 0); mat.rotation = lerp1(mat.rotation, st.dead ? PI / 2 : 0, dt * 8); a.sb.visible = !st.dead && !(st.jump > 1); _c.copy(SpriteKit.light); if (st.flash) _c.setRGB(1, .35, .35); mat.color.copy(_c);
+      /* quem passa colado na câmera some (igual aos desenhos) */ const cx = camera.position.x - _v.x, cz = camera.position.z - _v.z, dc = Math.hypot(cx, cz); let op = st.fade ?? 1; if (dc < 4 && Math.abs(_v.x - P.x) + Math.abs(_v.z - P.z) > .4 && cx * (P.x - camera.position.x) + cz * (P.z - camera.position.z) < 0) op *= Math.max(0, Math.min(1, (dc - 2) / 2)); mat.transparent = op < 1; mat.opacity = op; };
+    a.dispose = () => { prov.dispose(); if (mat) { mat.map.dispose(); mat.dispose(); } }; return a;
+  }
+  /* folhas que ninguém usa há 2 minutos saem da memória */
+  setInterval(() => { const t = performance.now(); for (const [k, f] of folhas) if (f.rt && t - f.uso > 120000) { f.rt.dispose(); folhas.delete(k); } }, 30000);
+
+  return { FORMAS, tem, info, ator, corpo, peca, folhas, URL0, n2, get texB() { return texB(); } };
+})();

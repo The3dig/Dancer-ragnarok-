@@ -400,28 +400,30 @@ def _(v): d = 1.7; f = 58 + 7 * v; return sala(soma((satura(voz(d, pontos(d, (0,
 
 
 # ===================================================================== passos, por tipo de chão
-def passo(baque, corpo): return soma((pancada(*baque), .8), (corpo, 1))
+# 24/12: o Rone não gostou do "ploc ploc". O culpado era a nota (modos) da pedra e as gotas da água: no celular, que não toca
+# grave, só elas apareciam. Agora nenhum passo tem nota: é o peso do calcanhar (grave e curto) e o roçar macio da sola, que
+# chega em dois tempos (calcanhar e ponta). Ataque de 3 ms ou mais: sem estalo.
+def sola(d, grave, agudo, meia, ataque=.003): return filtro(branco(d), 'bp', (grave, agudo)) * cai(d, ataque, meia)
+def roca(d, grave, agudo, meio, larg): T = tempo(d); return filtro(branco(d), 'bp', (grave, agudo)) * np.exp(-((T - meio) / larg) ** 2) * (.55 + .6 * lento(d, 70))
+def pisa(peso, calc, ponta, q=.075): return soma((pancada(*peso), .5), (calc, .8), (ponta, .42, q + ale(0, .022)))
 
 
-@som('p_grama', 5, .5)
-def _(v): return soma((pancada(105, 62, .014, 1.5), .5), (graos(.17, 30, (1300, 4800), (.0012, .005), (.1, .7), [(0, .5), (.18, 1), (.42, .25), (.6, .7), (1, 0)]), .9), (pinta(.16, lambda T, F: faixa(F, 2100, .8) * (np.exp(-((T - .03) / .018) ** 2) + .5 * np.exp(-((T - .1) / .022) ** 2))), .5))
-@som('p_terra', 5, .55)
-def _(v): return soma((pancada(120, 58, .02, 1.7), .9), (graos(.13, 18, (500, 2200), (.002, .008), (.1, .7), [(0, 1), (.5, .5), (1, 0)]), .7), (filtro(branco(.1), 'bp', (250, 1300)) * cai(.1, .003, .016), .5))
-@som('p_pedra', 5, .5)
-def _(v): return soma((modos(.07, 760 + 70 * v, [1, 1.9, 3.1], .007), .7), (pancada(150, 82, .012, 1.4), .7), (filtro(branco(.03), 'bp', (1300, 4300)) * cai(.03, .0006, .004), .6), (graos(.1, 6, (1500, 4000), (.001, .004), (.05, .35), [(0, 0), (.6, 1), (1, .3)]), .5))
-@som('p_areia', 5, .5)
-def _(v): return soma((pinta(.22, lambda T, F: faixa(F, 3000, .9) * (np.exp(-((T - .045) / .03) ** 2) + .45 * np.exp(-((T - .13) / .04) ** 2))) * (.4 + .8 * lento(.22, 150)), 1), (pancada(85, 52, .018, 1.4), .4))
-@som('p_madeira', 5, .55)
-def _(v): return soma((modos(.2, 148 + 13 * v, [1, 2.3, 3.7, 6.2], .03), 1), (modos(.05, 900, [1, 2.1], .005), .35), (filtro(branco(.02), 'bp', (700, 2600)) * cai(.02, .0005, .003), .4))
-@som('p_agua', 5, .55)
-def _(v):
-    y = pinta(.28, lambda T, F: faixa(F, 1900 * np.exp(-T * 6) + 420, .8) * np.exp(-((T - .045) / .05) ** 2)) * .9
-    for i in range(4): L = ale(.018, .04); a = ale(500, 1300); g = onda(L, np.linspace(a, a * 1.8, n(L))) * np.hanning(n(L)) * ale(.15, .45); k = n(ale(.04, .2)); y[k:k + len(g)] += g[:len(y) - k]
-    return y
-@som('p_cinza', 5, .5)
-def _(v): return soma((graos(.19, 46, (900, 3600), (.001, .004), (.1, .6), [(0, .3), (.3, 1), (.7, .5), (1, 0)]), .8), (pinta(.18, lambda T, F: faixa(F, 1100, .8) * np.exp(-((T - .06) / .04) ** 2)), .6), (pancada(90, 55, .018, 1.4), .5))
-@som('p_osso', 5, .5)
-def _(v): return soma((graos(.14, 7, (900, 2600), (.002, .008), (.3, .9), [(0, 1), (1, .15)], (1, 2.57, 4.95)), .9), (pancada(140, 78, .014, 1.4), .6))
+@som('p_grama', 6, .4)
+def _(v): return pisa((88, 52, .016, 1.1), roca(.15, 700, 3200, .035, .024), roca(.16, 900, 3800, .05, .030), .07)
+@som('p_terra', 6, .4)
+def _(v): return pisa((92, 52, .020, 1.2), sola(.08, 220, 1100, .015), roca(.12, 380, 1700, .035, .022))
+@som('p_pedra', 6, .38)
+def _(v): return pisa((90, 54, .015, 1.1), sola(.07, 260, 1350, .011), roca(.11, 480, 2100, .032, .020))
+@som('p_areia', 6, .42)
+def _(v): return pisa((80, 50, .018, 1.1), roca(.2, 1100, 4200, .045, .032), roca(.2, 1300, 4600, .06, .038), .085)
+@som('p_madeira', 6, .4)
+def _(v): return soma((pisa((112, 74, .022, 1.2), sola(.08, 200, 900, .016), roca(.11, 420, 1700, .032, .020)), 1), (filtro(modos(.12, 126 + 6 * v, [1, 2.3], .018), 'lp', 420), .22))
+@som('p_agua', 6, .42)
+def _(v): return soma((roca(.26, 320, 1500, .05, .040), .9), (roca(.3, 900, 3600, .10, .060), .32), (pancada(80, 50, .018, 1.1), .3))
+@som('p_cinza', 6, .4)
+def _(v): return pisa((84, 50, .017, 1.1), roca(.18, 600, 2400, .05, .034), roca(.18, 700, 2600, .06, .036), .08)
+@som('p_osso', 6, .4)
+def _(v): return soma((pisa((92, 54, .015, 1.1), sola(.07, 320, 1700, .010), roca(.11, 700, 2800, .030, .018)), 1), (graos(.1, 4, (900, 2400), (.0015, .004), (.1, .35), [(0, .4), (.3, 1), (1, 0)]), .3))
 
 
 # ===================================================================== coisas do lugar, de vez em quando

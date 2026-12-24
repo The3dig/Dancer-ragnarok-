@@ -133,7 +133,7 @@ const Som = (() => {
     if (typeof isWater === 'function' && !inTower(z) && (isWater(x + 1.1, z) || isWater(x - 1.1, z) || isWater(x, z + 1.1) || isWater(x, z - 1.1))) return 'agua'; const Z = L[zoneOf(x, z)]; if (z > 1500 && typeof Catacumba !== 'undefined' && Catacumba.atual === 4) return 'molhado';   /* Ossário Alagado */ if (inTower(z) || z < -300) return (Z && Z.chao) || (z < -300 && z > -900 && x < 250 && x > -250 ? 'pedra' : inTower(z) ? 'pedra' : 'grama');
     if (typeof groundMix === 'function') { const w = groundMix(x, z, 0).w; if (w[2] > 0.45 || w[3] > 0.5) return 'pedra'; if (w[1] > 0.45) return 'areia'; if (w[0] > 0.5) return 'terra'; } return 'grama';
   }
-  let pe = 0; function passo() { if (!ctx || !dados) return; let c = chao(P.x, P.z); if (c === 'molhado') c = Math.random() < 0.28 ? 'agua' : 'pedra'; pe ^= 1; toca('p_' + c, { vol: (P.montado ? 0.95 : 0.72) * (P.dashT > 0 ? 1.3 : 1), tom: P.montado ? 0.78 : 1, treme: 0.14, pan: pe ? 0.07 : -0.07, folga: 0.08, eco: 0.8 }); }
+  let pe = 0; function passo() { if (!ctx || !dados) return; let c = chao(P.x, P.z); if (c === 'molhado') c = Math.random() < 0.4 ? 'agua' : 'pedra'; pe ^= 1; toca('p_' + c, { vol: (P.montado ? 0.44 : 0.30) * (P.dashT > 0 ? 1.25 : 1) * (0.8 + Math.random() * 0.3), tom: P.montado ? 0.78 : 0.94, treme: 0.10, pan: pe ? 0.06 : -0.06, folga: 0.08, eco: 0.55 }); }   /* 24/12: bem mais baixo e sem nota (era o "ploc ploc") */
   Audio8.ambient = (m, noite) => ambiente(zoneOf(P.x, P.z), noite); Audio8.step = passo;
 
   // ---------------- janelas: abrem e fecham com um som macio
