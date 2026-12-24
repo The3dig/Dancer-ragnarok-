@@ -40,12 +40,6 @@ const Tower = (() => {
       c.scale.set((k === 0 ? 0.28 : 0.17) * esc, h, (k === 0 ? 0.28 : 0.17) * esc); c.position.set(Math.cos(ang) * d, 0.3 * esc, Math.sin(ang) * d);
       c.rotation.set(k === 0 ? 0 : Math.sin(ang) * 0.45, ang, k === 0 ? 0 : -Math.cos(ang) * 0.45); c.castShadow = true; g.add(c); }
   }
-  const brasPe = new THREE.MeshLambertMaterial({ color: 0x8a7e70, flatShading: true }), brasFerro = new THREE.MeshLambertMaterial({ color: 0x3a3430 }), fogoM = new THREE.MeshBasicMaterial({ color: 0xffa040 }), fogoM2 = new THREE.MeshBasicMaterial({ color: 0xffe080 });
-  function braseiro3D(g, esc) {
-    const pe = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 1.3, 8), brasPe); pe.position.y = 0.65 * esc; pe.scale.setScalar(esc); g.add(pe);
-    const tg = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.25, 0.35, 10, 1, true), brasFerro); tg.material.side = THREE.DoubleSide; tg.position.y = 1.45 * esc; tg.scale.setScalar(esc); g.add(tg);
-    for (let k = 0; k < 4; k++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.16 + (k === 0) * 0.08, 0.6 + (k === 0) * 0.3, 5), k ? fogoM : fogoM2); f.position.set(k ? Math.cos(k * 2.1) * 0.2 : 0, 1.75 * esc + (k === 0) * 0.1, k ? Math.sin(k * 2.1) * 0.2 : 0); f.userData.fogo = k; g.add(f); }
-  }
   /* 24/12: o anel de cristais e braseiros que ficava aqui deu lugar à fenda, ao portão, às piras e aos lampiões (cisma.js) */
 
   // ---------------- Torre do Cisma (exterior): peça única lisa e afinando (perfil torneado), cornijas arredondadas,
@@ -195,25 +189,32 @@ const Tower = (() => {
   const add_ = (map, color, o = {}) => new THREE.MeshBasicMaterial({ map, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, ...o });
   const FX = [];                                          // peças animadas do andar atual (runas, fogo, barreira, brasas)
   // três "alas" com cor própria: 1–10 roxa (Essência), 11–20 brasa (Cisma), 21–30 gelo do Vazio; o topo é vermelho
+  /* 24/12: doze alas (nomes e cenário em torre_pecas.js); aqui a cor da pedra das paredes e do piso, das runas e das escadas */
   const THEMES = [
-    { wall: [1.45, 1.38, 1.6], rune: PURPLE, rune2: 0xc890ff, fire: [0xffffff, 0xc080ff], glow: [0x9a4dff, 0xff7a30], crys: [0x8a40ff, 0x4a10a0], ember: [0xb070ff, 0xff5a3a] },
-    { wall: [1.5, 1.15, 1.05], rune: 0xff5a20, rune2: 0xffb060, fire: [0xffffff, 0xffa040], glow: [0xff5a20, 0xffa040], crys: [0xff4020, 0x801000], ember: [0xff7a30, 0xffd060] },
-    { wall: [1.1, 1.3, 1.6], rune: 0x40c0ff, rune2: 0xa0e8ff, fire: [0xa0e0ff, 0xffffff], glow: [0x40a0ff, 0x80e0ff], crys: [0x60d0ff, 0x104080], ember: [0x80e0ff, 0xd0f0ff] },
+    { wall: [1.30, 1.22, 1.50], rune: PURPLE, rune2: 0xc890ff, fire: [0xffb070, 0xc080ff], glow: [0x9a4dff, 0xff7a30], crys: [0x8a40ff, 0x4a10a0], ember: [0xb070ff, 0xff5a3a] },
+    { wall: [1.45, 1.05, 0.92], rune: 0xff5a20, rune2: 0xffb060, fire: [0xffffff, 0xffa040], glow: [0xff5a20, 0xffa040], crys: [0xff4020, 0x801000], ember: [0xff7a30, 0xffd060] },
+    { wall: [1.05, 1.28, 1.60], rune: 0x40c0ff, rune2: 0xa0e8ff, fire: [0xa0e0ff, 0xffffff], glow: [0x40a0ff, 0x80e0ff], crys: [0x60d0ff, 0x104080], ember: [0x80e0ff, 0xd0f0ff] },
+    { wall: [1.02, 1.30, 1.22], rune: 0x40d8b8, rune2: 0xc0fff0, fire: [0x90f0dc, 0xffe0a0], glow: [0x30b898, 0xffc060], crys: [0x40d8b8, 0x0c5040], ember: [0x80f0d8, 0xffe0a0] },
+    { wall: [1.28, 1.22, 1.16], rune: 0xe0b890, rune2: 0xffe0c0, fire: [0xffd8a8, 0xffb070], glow: [0xd08850, 0xffc080], crys: [0xe0b080, 0x503018], ember: [0xe0d8d0, 0xffb070] },
+    { wall: [0.96, 0.84, 1.14], rune: 0xc850ff, rune2: 0xff70c0, fire: [0xe0b0ff, 0xff90c8], glow: [0xa040e0, 0xff50a0], crys: [0xc050ff, 0x401060], ember: [0xd080ff, 0xff80c0] },
+    { wall: [0.95, 1.02, 1.42], rune: 0x4a80ff, rune2: 0xffd870, fire: [0xa0c0ff, 0xffe8a0], glow: [0x3060e0, 0xffc040], crys: [0x5080ff, 0x102060], ember: [0x90b0ff, 0xffe080] },
+    { wall: [1.42, 1.28, 1.05], rune: 0xffd070, rune2: 0xfff0d0, fire: [0xffe0a8, 0xffffff], glow: [0xffb050, 0xffe0a0], crys: [0xffd070, 0x604010], ember: [0xffe0a0, 0xffffff] },
+    { wall: [0.62, 0.56, 0.80], rune: 0xc8a0ff, rune2: 0xffffff, fire: [0xe0c0ff, 0xffffff], glow: [0x9060e0, 0xd0c0ff], crys: [0xc0a0ff, 0x301860], ember: [0xd0b0ff, 0xffffff] },
     // Abismo do Cisma (descendo): 1–10 rocha em brasa, 11–20 veneno da terra, 21–30 e o Fundo: o vazio negro
-    { wall: [0.95, 0.62, 0.5], rune: 0xff3a10, rune2: 0xff9040, fire: [0xffffff, 0xff7020], glow: [0xff4010, 0xff9040], crys: [0xff3010, 0x600800], ember: [0xff5020, 0xffb050] },
-    { wall: [0.62, 0.8, 0.5], rune: 0x60ff40, rune2: 0xc0ff80, fire: [0xe0ffc0, 0x80ff40], glow: [0x50e030, 0xa0ff60], crys: [0x50e030, 0x104008], ember: [0x80ff50, 0xd0ffa0] },
-    { wall: [0.5, 0.42, 0.62], rune: 0xc040ff, rune2: 0xff40a0, fire: [0xffffff, 0xd060ff], glow: [0x9030ff, 0xff3080], crys: [0x9030ff, 0x200040], ember: [0xb050ff, 0xff60c0] },
+    { wall: [1.02, 0.66, 0.54], rune: 0xff3a10, rune2: 0xff9040, fire: [0xffffff, 0xff7020], glow: [0xff4010, 0xff9040], crys: [0xff3010, 0x600800], ember: [0xff5020, 0xffb050] },
+    { wall: [0.70, 0.88, 0.56], rune: 0x60ff40, rune2: 0xc0ff80, fire: [0xe0ffc0, 0x80ff40], glow: [0x50e030, 0xa0ff60], crys: [0x50e030, 0x104008], ember: [0x80ff50, 0xd0ffa0] },
+    { wall: [0.60, 0.50, 0.72], rune: 0xc040ff, rune2: 0xff40a0, fire: [0xffffff, 0xd060ff], glow: [0x9030ff, 0xff3080], crys: [0x9030ff, 0x200040], ember: [0xb050ff, 0xff60c0] },
   ];
   const TH = {};
   function theme(f) {
-    const t = f.ab ? 3 + (f.fundo ? 2 : Math.min(2, Math.floor(f.k / 10))) : f.i === TOP || f.i >= 80 ? 5 : Math.floor(f.i / 10) % 3;
+    const t = Torre3D.tema(f);
     if (TH[t]) return TH[t];
     const d = THEMES[t], C3 = (a, k = 1) => new THREE.Color(a[0] * k, a[1] * k, a[2] * k);
     return (TH[t] = { ...d,
       floorM: PM('torre_piso.jpg', [9, 9], C3(d.wall, 0.95)), wallM: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.95)), wallM2: PM('torre_parede.jpg', [1.5, 6], C3(d.wall, 0.82)),
       colM: PM('torre_parede.jpg', [1, 3], C3(d.wall, 1.0)), trimM: PM('pedra.jpg', [3, 0.3], C3(d.wall, 0.7)), stepM: PM('torre_piso.jpg', [1, 1], C3(d.wall, 0.85)), sideStepM: PM('torre_parede.jpg', [1, 1], C3(d.wall, 0.72)), tetoM: PM('torre_parede.jpg', [9, 9], C3(d.wall, 0.85), { emissive: C3(d.wall, 0.45), emissiveMap: photo('torre_parede.jpg', [9, 9]) }),   /* laje de pedra (era madeira; Rone 05/12: "não tem sentido ser de madeira") */ vigaM: PM('madeira.jpg', [1, 4], 0x5a3e2a, { emissive: 0x6a4a34, emissiveMap: photo('madeira.jpg', [1, 4]) }), corrM: PM('torre_parede.jpg', [5, 4], C3(d.wall, 0.8)),
       sideM: PM('pedra.jpg', [8, 0.4], 0x4a4458), topM: PM('torre_piso.jpg', [11, 11], 0x8a7a80),
-      winM: new THREE.MeshBasicMaterial({ map: arteT('vitral_vidro'), toneMapped: false, color: t === 1 || t === 3 ? 0xffd0a0 : t === 2 ? 0xa0d0ff : t === 4 ? 0xb0ff90 : t === 5 ? 0xd090ff : 0xffffff }),
+      winM: new THREE.MeshBasicMaterial({ map: arteT('vitral_vidro'), toneMapped: false, color: d.rune2 }),
       banM: new THREE.MeshLambertMaterial({ map: arteT('estandarte'), transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, emissive: 0x200808 }),
       gateM: new THREE.MeshLambertMaterial({ map: arteT('portao'), transparent: true, alphaTest: 0.4, emissive: 0x1a120a }),
       crM: new THREE.MeshPhongMaterial({ color: d.crys[0], emissive: d.crys[1], shininess: 90 }), darkM: new THREE.MeshBasicMaterial({ color: 0x000000 }), spikeM: lam(0x120e16) });
@@ -224,6 +225,7 @@ const Tower = (() => {
     if (!built) return;
     scene.remove(built.g);
     built.g.traverse(o => { if (o.geometry && o.geometry !== CAIXA && o.geometry !== BALAUSTRE && o.geometry !== TETO && !o.userData.guardada) o.geometry.dispose(); if (o.isSprite && o.material && !o.material.userData.fixo) o.material.dispose(); });
+    { const a = FX[0] && FX[0].ala, i = a ? Pintura3D.CENARIO.indexOf(a) : -1; if (i >= 0) Pintura3D.CENARIO.splice(i, 1); }
     built.own.forEach(m => m.dispose()); FX.length = 0; built = null;
   }
   // várias cópias da mesma peça num desenho só (degraus, paredes, colunas, corrimão): o celular agradece
@@ -339,20 +341,10 @@ const Tower = (() => {
     const rn = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), am(top ? RED : T.rune, 0.75)); rn.scale.setScalar(rin * 1.6); rn.position.y = 0.03; g.add(rn); fx.runes.push(rn);
     const rn2 = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), am(top ? 0xff8a40 : T.rune2, 0.35)); rn2.scale.setScalar(rin * 0.7); rn2.position.y = 0.04; g.add(rn2); fx.runes.push(rn2);
     // paredes altas (descem até o fundo do vão), colunas, janelas acesas, estandartes e tochas
-    const n = top ? 40 : 36, R = f.r + 0.6, hT = top ? 2.4 : 12, yB = top ? -0.5 : -STAIR_H - 2, paredes = [[], []], cols = [], capit = [];
+    const n = top ? 40 : 36, R = f.r + 0.6, hT = top ? 2.4 : 12, yB = top ? -0.5 : -STAIR_H - 2, paredes = [[], []], cols = [];
     for (let k = 0; k < n; k++) {
       const a = k / n * TAU, sa = Math.sin(a), ca = Math.cos(a);
       paredes[k % 2].push({ x: sa * R, y: (hT + yB) / 2, z: ca * R, ry: a, sx: TAU * R / n + 0.15, sy: hT - yB, sz: 1.2 });
-      if (top) continue;
-      const a2 = a + Math.PI / n, cx = Math.sin(a2) * (R - 0.45), cz = Math.cos(a2) * (R - 0.45);
-      if (k % 2 === 0) { cols.push({ x: cx, y: (hT + 0.6 + yB) / 2, z: cz, sx: 1, sy: hT + 0.6 - yB, sz: 1 }); capit.push({ x: cx, y: hT + 0.4, z: cz, sx: 1.5, sy: 0.45, sz: 1.5 }); }
-      if (k % 3 === 0) { const w = janela3D(T.winM, 1.2, 2.4); w.position.set(sa * (R - 0.6), 9, ca * (R - 0.6)); w.rotation.y = a + Math.PI; g.add(w); }
-      else if (k % 6 === 1) { const bn = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 3.05), T.banM); bn.position.set(sa * (R - 0.64), 9.2, ca * (R - 0.64)); bn.rotation.y = a + Math.PI; g.add(bn); }
-      if (k % 4 === 0) {
-        const tx = Math.sin(a2) * (R - 1.05), tz = Math.cos(a2) * (R - 1.05), ty = 4.2 + stairRise(f, f.x + tx, f.z + tz);
-        const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: FIRE, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: T.fire[k % 2] })); fl.position.set(tx, ty, tz); fl.scale.set(0.8, 1.4, 1); g.add(fl); fx.fires.push(fl);
-        const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILHO, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.3, color: T.glow[k % 2] })); gl.position.set(tx, ty - 0.1, tz); gl.scale.setScalar(2.2); g.add(gl); fx.fires.push(gl);
-      }
     }
     inst(CAIXA, T.wallM, paredes[0], g); inst(CAIXA, T.wallM2, paredes[1], g);
     // teto: laje reta de pedra, do mesmo material das paredes, com cornija na borda (antes era madeira com vigas; o topo continua aberto, é onde dorme o Kravenox)
@@ -360,24 +352,17 @@ const Tower = (() => {
       const tt = new THREE.Mesh(TETO, T.tetoM); tt.scale.setScalar(R + 0.7); tt.position.y = hT; g.add(tt);
       const corn = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.7, R + 0.2, 0.7, 64, 1, true), T.cornM || (T.cornM = Object.assign(T.trimM.clone(), { side: THREE.DoubleSide }))); corn.position.y = hT - 0.35; g.add(corn);
     }
-    inst(new THREE.CylinderGeometry(0.55, 0.65, 1, 10), T.colM, cols, g); inst(CAIXA, T.trimM, capit, g, false);
     if (top) for (let k = 0; k < 8; k++) {
       const a = k / 8 * TAU + 0.2, sp = mesh(new THREE.ConeGeometry(1.2, 9, 6), T.spikeM, Math.sin(a) * (f.r + 1), 4, Math.cos(a) * (f.r + 1), g);
       sp.rotation.x = Math.cos(a) * 0.25; sp.rotation.z = -Math.sin(a) * 0.25;
     }
-    // pilares do salão com cristais da ala
+    /* 24/12: o cenário da ala (torre_pecas.js) é uma malha só, a mesma nos dez andares dela; e um desenho para todos os fogos */
     if (!top) {
-      const pil = [], bases = [], cris = [];
-      for (let k = 0; k < 6; k++) {
-        const a = k / 6 * TAU + Math.PI / 6, x = Math.sin(a) * rin * 0.62, z = Math.cos(a) * rin * 0.62;
-        pil.push({ x, y: 4, z, sx: 1, sy: 8, sz: 1 }); bases.push({ x, y: 0.3, z, sx: 2.3, sy: 0.6, sz: 2.3 }, { x, y: 8.1, z, sx: 2.1, sy: 0.5, sz: 2.1 });
-        for (let j = 0; j < 0; j++) { const ang = a + j * 2.1; cris.push({ x: x + Math.sin(ang) * 1.2, y: 0.5 + j * 0.15, z: z + Math.cos(ang) * 1.2, ry: ang, sx: 0.4 + j * 0.12, sy: 0.9 + j * 0.25, sz: 0.4 + j * 0.12 }); }
-        if (!f.obs) addOb(f.x + x, f.z + z, 1.15);
-      }
-      inst(new THREE.CylinderGeometry(0.85, 1.0, 1, 12), T.colM, pil, g); inst(CAIXA, T.trimM, bases, g, false);
-      for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + Math.PI / 6, rr = rin * 0.62 - 1.9, b = new THREE.Group(); b.position.set(Math.sin(a) * rr, 0, Math.cos(a) * rr); braseiro3D(b, 0.75); g.add(b); }   // braseiros pintados no lugar dos cristais
+      const X = Torre3D.ala(Torre3D.tema(f)), m = new THREE.Mesh(X.geo, Pintura3D.LITM); m.receiveShadow = true; m.castShadow = !TOUCH; m.userData.guardada = X.geo.userData.guardada = true; g.add(m); Pintura3D.CENARIO.push(m); fx.ala = m;
+      const fg = Cata3D.fogos(X.fogos.length); fg.poe(X.fogos); g.add(fg.m); for (const [x, y, z, i, c, d] of X.luzes) { const l = new LuzP(c, i, d); l.position.set(x, y, z); g.add(l); }
+      if (!f.obs) { for (let k = 0; k < 6; k++) { const a = k / 6 * TAU + Math.PI / 6; addOb(f.x + Math.sin(a) * rin * 0.62, f.z + Math.cos(a) * rin * 0.62, 1.25); } for (const [x, z, r] of X.obs) addOb(f.x + x, f.z + z, r); if (typeof Caminho !== 'undefined' && Caminho.limpa) Caminho.limpa(f.x, f.z); }
     }
-    for (let k = 0; k < (top ? 22 : 14); k++) { const e = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILHO, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, color: T.ember[k % 3 ? 0 : 1] })); e.scale.setScalar(rand(0.15, 0.3)); e.userData = { a: rand(0, TAU), r: rand(2, rin - 1), y: rand(0, 8), v: rand(0.4, 1) }; g.add(e); fx.embers.push(e); }
+    { const b = Torre3D.brasas(T.ember, top ? 60 : TOUCH ? 40 : 70, top ? f.r : 26); own.push(b.material); g.add(b); }
     // escadarias laterais: a que sobe fica selada (barreira vermelha) até o andar ficar limpo
     // escadaria que AVANÇA (Torre: a que sobe; Abismo: a que desce) fica selada até o andar ficar limpo
     const av = avanca(f);
@@ -400,7 +385,7 @@ const Tower = (() => {
     try { renderer.compile(scene, camera); } catch (e) { }                   // prepara tudo agora, com a tela ainda escura (sem travão depois)
   }
   function animFloor(dt) {
-    const fx = FX[0]; if (!fx) return;
+    const fx = FX[0]; if (!fx) return; Cata3D.U.uT.value = time % 1000;
     fx.runes.forEach((r, k) => { r.rotation.y += dt * (k % 2 ? -0.6 : 0.35); });
     fx.fires.forEach((s2, k) => { if (k % 2 === 0) s2.scale.set(0.75 + Math.sin(time * 13 + k) * 0.08, 1.35 + Math.sin(time * 9 + k * 2) * 0.18, 1); else s2.material.opacity = 0.24 + Math.sin(time * 7 + k) * 0.05; });
     for (const e of fx.embers) { const u = e.userData; u.y += u.v * dt; u.a += dt * 0.2; if (u.y > 9) u.y = 0; e.position.set(Math.sin(u.a) * u.r, u.y, Math.cos(u.a) * u.r); e.material.opacity = Math.min(1, u.y) * (1 - u.y / 9); }
@@ -495,6 +480,7 @@ const Tower = (() => {
     const vezes = (id, n) => Array.from({ length: n }, () => [id, 1]);
     m.d.drops = [...m.d.drops, ...vezes('frag_cisma', f.ab ? (big ? 10 : 6) : (big ? 6 : 3)), ...(f.ab ? vezes('nucleo_abismo', big ? 4 : 2) : []), ...vezes('minerio', big ? 4 : 2), ...vezes('tempera', big ? 4 : 2), ['selo_forja', f.ab ? (big ? 0.5 : 0.3) : (big ? 0.25 : 0.1)]];
     const sp = m.lab.querySelector('span'); if (sp) sp.innerHTML = `${GN} <small>Nv ${m.d.lv}</small>`;
+    if (Torre3D.GUARDA[i] && typeof Criaturas3D !== 'undefined') Criaturas3D.vestir(m, ...Torre3D.GUARDA[i]);   /* 24/12: cada guardião com o corpo dele */
     m.model.g.scale.multiplyScalar(big ? 1.5 : 1.2);
     return m;
   }
@@ -596,20 +582,20 @@ const Tower = (() => {
       const k = i - 100;
       if ((k === 10 || k === 20) && (P.abismoCp || 0) < k) { P.abismoCp = k; log(`📍 <b>Ponto de retorno</b> liberado: a Cratera agora deixa começar no <b>${k + 1}º andar do Abismo</b>.`, 'gold'); }
       if (k > (P.abismoBest || 0)) P.abismoBest = k;
-      banner(f.fundo ? 'O FUNDO DO ABISMO' : `${k + 1}º ANDAR DO ABISMO`);
+      banner(f.fundo ? 'O FUNDO DO ABISMO' : k % 10 === 0 ? `${k + 1}º DO ABISMO · ${Torre3D.NOME[Torre3D.tema(f)].toUpperCase()}` : `${k + 1}º ANDAR DO ABISMO`);
       if (k === 0 && !fromAbove) log('⚔️ <b>O Abismo, como a Torre, é zona de guerra:</b> PvP livre (menos com a sua guilda).', 'bad');
       spawnFloor(i);
       if (f.fundo) log(typeof Verme !== 'undefined' ? Verme.msgFundo() : '🐛 O ninho do Verme Colossal.', 'gold');
-      else log(`🕳️ Abismo do Cisma — <b>${k + 1}º andar</b> (monstros nível ${lvOf(i)}).${guardOf(i) ? ` ☠ <b>${guardOf(i)}</b> guarda a escadaria!` : ''} Derrote todos para abrir a escadaria que desce.`, guardOf(i) ? 'bad' : 'sys');
+      else log(`🕳️ Abismo do Cisma — <b>${k + 1}º andar</b>, ala <b>${Torre3D.NOME[Torre3D.tema(f)]}</b> (monstros nível ${lvOf(i)}).${guardOf(i) ? ` ☠ <b>${guardOf(i)}</b> guarda a escadaria!` : ''} Derrote todos para abrir a escadaria que desce.`, guardOf(i) ? 'bad' : 'sys');
       lastCount = -1; return;
     }
     if (i % 10 === 0 && i > 0 && i < TOP) if ((P.towerCp || 0) < i) { P.towerCp = i; log(`📍 <b>Ponto de retorno</b> liberado: a entrada da Torre agora deixa começar no <b>${i + 1}º andar</b>.`, 'gold'); }
     if (i > (P.towerBest || 0)) P.towerBest = i;
-    banner(i === TOP ? 'TOPO DA TORRE' : `${i + 1}º ANDAR`);
+    banner(i === TOP ? 'TOPO DA TORRE' : i % 10 === 0 ? `${i + 1}º ANDAR · ${Torre3D.NOME[Torre3D.tema(f)].toUpperCase()}` : `${i + 1}º ANDAR`);
     if (i === 0 && !fromAbove) log('⚔️ <b>A Torre é zona de guerra:</b> aqui o PvP é livre e qualquer jogador pode atacar você, menos quem é da sua guilda. Matar aqui não deixa o nome vermelho.', 'bad');
     spawnFloor(i);
     if (i === TOP) log(Kvx.active ? '🤫 <b>O Primeiro Silêncio está aqui!</b> Quebre o Silêncio!' : '🤫 O <b>Primeiro Silêncio</b> paira aqui em cima, imóvel... Ele desce todo <b>sábado às 20h</b> e fica <b>6 horas</b> (até as 2h de domingo).', Kvx.active ? 'bad' : 'gold');
-    else log(`🗼 Torre do Cisma — <b>${i + 1}º andar</b> (monstros nível ${lvOf(i)}).${GUARD[i] ? ` ☠ <b>${GUARD[i]}</b> guarda a escadaria!` : ''} Derrote todos para abrir a escadaria que sobe pela paredee.`, GUARD[i] ? 'bad' : 'sys');
+    else log(`🗼 Torre do Cisma — <b>${i + 1}º andar</b>, ala <b>${Torre3D.NOME[Torre3D.tema(f)]}</b> (monstros nível ${lvOf(i)}).${GUARD[i] ? ` ☠ <b>${GUARD[i]}</b> guarda a escadaria!` : ''} Derrote todos para abrir a escadaria que sobe pela parede.`, GUARD[i] ? 'bad' : 'sys');
     lastCount = -1;
   }
   // andar ainda com monstros: as DUAS escadas ficam trancadas (antes dava para fugir para o andar de trás e voltar, e ficava fácil)
