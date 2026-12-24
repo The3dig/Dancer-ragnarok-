@@ -93,9 +93,24 @@ function kvxAgora(t = Date.now()) {
   return { agora: t, acordado: t < fim, inicio, fim, proximo: inicio + 7 * 86400e3, semana: `${s.getUTCFullYear()}-${s.getUTCMonth() + 1}-${s.getUTCDate()}` };
 }
 
+// ---------------- 📇 banco de jogadores (pedido do Rone, 24/12: "a gente tinha que saber que level o jogador está")
+/* a evolução (0 a 10) que está no personagem salvo: a mesma conta do Degraus.fase() do jogo (3d/degraus.js) */
+const inteiro = (v, max = 9e15) => Math.max(0, Math.min(max, Math.round(Number(v) || 0)));
+function evolucaoDe(j) {
+  const t = Number(j.tier) || 0, b = t >= 3 ? 4 + Math.min(6, Number(j.degrau) || 0) : j.renasceu ? 3 : Math.min(2, t);
+  return Math.max(0, Math.min(10, Math.max(b, Number(j.formaMin) || 0)));
+}
+const diaBR = (t = Date.now()) => new Date(t - BR).toISOString().slice(0, 10);   // o dia vira à meia-noite de Brasília
+
 export class Contas {
-  constructor(state) {
-    this.sql = state.storage.sql;
+  constructor(state, env) {
+    this.sql = state.storage.sql; this.env = env || {};
+    /* jogadores: uma linha por personagem, atualizada quando ele salva. historico: uma linha por dia em que ele entrou */
+    this.fichas = new Map(); this.cacheNiveis = null;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS jogadores (usuario TEXT, vaga INTEGER, nome TEXT, cls TEXT, gender TEXT, lv INTEGER, xp REAL, tier INTEGER, fase INTEGER, renasceu INTEGER, titulo TEXT, coroas INTEGER, diam INTEGER, abates INTEGER, tempo INTEGER, criado INTEGER, visto INTEGER, PRIMARY KEY (usuario, vaga));
+      CREATE INDEX IF NOT EXISTS jog_lv ON jogadores (lv, xp);
+      CREATE TABLE IF NOT EXISTS historico (dia TEXT, usuario TEXT, vaga INTEGER, lv0 INTEGER, lv INTEGER, tempo0 INTEGER, tempo INTEGER, PRIMARY KEY (dia, usuario, vaga));
+      CREATE TABLE IF NOT EXISTS config (chave TEXT PRIMARY KEY, valor TEXT);`);
     this.sql.exec(`CREATE TABLE IF NOT EXISTS contas (usuario TEXT PRIMARY KEY, sal TEXT, hash TEXT, criado INTEGER);
       CREATE TABLE IF NOT EXISTS sessoes (token TEXT PRIMARY KEY, usuario TEXT, criado INTEGER);
       CREATE TABLE IF NOT EXISTS vagas (usuario TEXT, vaga INTEGER, jogo TEXT, vida TEXT, atualizado INTEGER, PRIMARY KEY (usuario, vaga));
@@ -122,6 +137,47 @@ export class Contas {
     if (!/^[a-f0-9]{48}$/.test(t)) return null;
     const s = this.um("SELECT usuario FROM sessoes WHERE token = ?", t);
     return s ? s.usuario : null;
+  }
+  // ---------------- 📇 banco de jogadores
+  /* lê o personagem salvo e atualiza a ficha dele. Grava só quando muda algo que importa ou a cada 5 minutos (o plano grátis conta as gravações) */
+  ficha(usuario, vaga, jogo, quando = Date.now(), forca = false) {
+    let j; try { j = JSON.parse(jogo); } catch (e) { return false; } if (!j || typeof j !== "object" || !j.name) return false;
+    const nome = String(j.name).slice(0, 16), cls = String(j.cls || "").slice(0, 20), lv = Math.max(1, inteiro(j.lv, 300)), tier = inteiro(j.tier, 3), fase = evolucaoDe(j), tempo = inteiro(j.tempo);
+    const ch = usuario + "|" + vaga, marca = [nome, cls, lv, tier, fase].join("|"), ant = this.fichas.get(ch); if (!forca && ant && ant.marca === marca && quando - ant.t < 5 * 60e3) return true;
+    this.fichas.set(ch, { marca, t: quando }); if (this.fichas.size > 2000) this.fichas.clear();
+    const c = this.um("SELECT criado FROM contas WHERE usuario = ?", usuario);
+    this.sql.exec("INSERT INTO jogadores (usuario, vaga, nome, cls, gender, lv, xp, tier, fase, renasceu, titulo, coroas, diam, abates, tempo, criado, visto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (usuario, vaga) DO UPDATE SET " +
+      "nome = excluded.nome, cls = excluded.cls, gender = excluded.gender, lv = excluded.lv, xp = excluded.xp, tier = excluded.tier, fase = excluded.fase, renasceu = excluded.renasceu, titulo = excluded.titulo, coroas = excluded.coroas, diam = excluded.diam, abates = excluded.abates, tempo = excluded.tempo, visto = excluded.visto",
+      usuario, vaga, nome, cls, String(j.gender || "").slice(0, 2), lv, Math.max(0, Number(j.xp) || 0), tier, fase, inteiro(j.renasceu, 99), String(j.title || "").slice(0, 40), inteiro(j.zeny), inteiro(j.loja && j.loja.diam), inteiro(j.kills), tempo, c ? c.criado : quando, quando);
+    this.sql.exec("INSERT INTO historico (dia, usuario, vaga, lv0, lv, tempo0, tempo) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (dia, usuario, vaga) DO UPDATE SET lv = excluded.lv, tempo = excluded.tempo", diaBR(quando), usuario, vaga, lv, lv, tempo, tempo);
+    return true;
+  }
+  /* personagens salvos antes desta tabela existir: entram aos poucos, com a data em que foram vistos de verdade */
+  completa(max = 60) {
+    if (this.completo) return 0; const l = this.sql.exec("SELECT v.usuario, v.vaga, v.atualizado FROM vagas v LEFT JOIN jogadores j ON j.usuario = v.usuario AND j.vaga = v.vaga WHERE j.usuario IS NULL AND v.jogo IS NOT NULL LIMIT ?", max).toArray(); let ok = 0;
+    for (const r of l) { const v = this.um("SELECT jogo FROM vagas WHERE usuario = ? AND vaga = ?", r.usuario, r.vaga); if (v && this.ficha(r.usuario, r.vaga, v.jogo, r.atualizado || Date.now(), true)) ok++; }
+    if (l.length < max) this.completo = true; return ok;
+  }
+  /* a conta do dono do jogo é a que tem o personagem escrito em DONO_PERSONAGEM (wrangler.toml); fica guardada na 1ª vez, para ninguém herdar o nome */
+  dono(usuario) {
+    const alvo = String(this.env.DONO_PERSONAGEM || "").trim().toLowerCase(); if (!alvo) return false;
+    const c = this.um("SELECT valor FROM config WHERE chave = ?", "dono:" + alvo); if (c) return c.valor === usuario;
+    const n = this.um("SELECT usuario FROM nomes WHERE nome = ?", alvo); if (!n) return false;
+    this.sql.exec("INSERT OR REPLACE INTO config (chave, valor) VALUES (?, ?)", "dono:" + alvo, n.usuario); return n.usuario === usuario;
+  }
+  /* 📈 maiores níveis: só o que qualquer um já vê no jogo (nome, classe, nível, evolução e guilda). Guardado por 1 minuto */
+  niveis() {
+    const agora = Date.now(); if (this.cacheNiveis && agora - this.cacheNiveis.t < 60e3) return this.cacheNiveis.r;
+    this.completa(); const lista = this.sql.exec("SELECT j.nome, j.cls, j.gender, j.lv, j.fase, j.tier, j.renasceu, g.sigla FROM jogadores j LEFT JOIN membros m ON m.nome = LOWER(j.nome) LEFT JOIN guildas g ON g.id = m.guilda ORDER BY j.lv DESC, j.xp DESC LIMIT 100").toArray();
+    const r = { lista, total: this.um("SELECT COUNT(*) AS n FROM jogadores").n, agora }; this.cacheNiveis = { t: agora, r }; return r;
+  }
+  /* 📇 tudo de todos, só para o dono: quando entrou, quanto jogou, quanto subiu na semana */
+  todos(agora = Date.now()) {
+    const faltam = this.completa(300), DIA = 86400e3, sem = diaBR(agora - 6 * DIA);
+    const lista = this.sql.exec("SELECT j.usuario, j.vaga, j.nome, j.cls, j.gender, j.lv, j.xp, j.fase, j.tier, j.renasceu, j.titulo, j.coroas, j.diam, j.abates, j.tempo, j.criado, j.visto, g.sigla, h.lv0, h.t0, h.dias FROM jogadores j LEFT JOIN membros m ON m.nome = LOWER(j.nome) LEFT JOIN guildas g ON g.id = m.guilda " +
+      "LEFT JOIN (SELECT usuario, vaga, MIN(lv0) AS lv0, MIN(tempo0) AS t0, COUNT(*) AS dias FROM historico WHERE dia >= ? GROUP BY usuario, vaga) h ON h.usuario = j.usuario AND h.vaga = j.vaga ORDER BY j.lv DESC, j.xp DESC LIMIT 500", sem).toArray();
+    const n = (q, ...a) => this.um(q, ...a).n, hoje = diaBR(agora);
+    return { agora, faltam, lista, resumo: { contas: n("SELECT COUNT(*) AS n FROM contas"), personagens: n("SELECT COUNT(*) AS n FROM jogadores"), hoje: n("SELECT COUNT(DISTINCT usuario) AS n FROM historico WHERE dia = ?", hoje), semana: n("SELECT COUNT(DISTINCT usuario) AS n FROM jogadores WHERE visto > ?", agora - 7 * DIA), mes: n("SELECT COUNT(DISTINCT usuario) AS n FROM jogadores WHERE visto > ?", agora - 30 * DIA), novos: n("SELECT COUNT(*) AS n FROM contas WHERE criado > ?", agora - 7 * DIA) } };
   }
   novaSessao(usuario) {
     const t = hex(crypto.getRandomValues(new Uint8Array(24)));
@@ -246,8 +302,11 @@ export class Contas {
         if (!c || (await hashSenha(senha, c.sal)) !== c.hash) return json({ erro: "Usuário ou senha errados." }, 401);
         return json({ usuario, token: this.novaSessao(usuario) });
       }
+      if (p[0] === "niveis" && req.method === "GET") return json(this.niveis());   // 📈 público: maiores níveis
       const usuario = this.quem(req);
       if (!usuario) return json({ erro: "Faça login de novo." }, 401);
+      if (p[0] === "jogadores" && req.method === "GET") return this.dono(usuario) ? json(this.todos()) : json({ erro: "só o dono do jogo" }, 403);
+      if (p[0] === "souodono" && req.method === "GET") return json({ dono: this.dono(usuario) });
       if (p[0] === "valida") return json({ usuario });
       if (p[0] === "sair" && req.method === "POST") { this.sql.exec("DELETE FROM sessoes WHERE token = ?", (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "")); return json({ ok: true }); }
       if (p[0] === "eu" && req.method === "GET") {
@@ -261,11 +320,13 @@ export class Contas {
           const b = await corpo(), jogo = typeof b.jogo === "string" ? b.jogo : null, vida = typeof b.vida === "string" ? b.vida : null;
           if (!jogo || jogo.length > 400000 || (vida && vida.length > 400000)) return json({ erro: "dados grandes demais" }, 413);
           this.sql.exec("INSERT INTO vagas (usuario, vaga, jogo, vida, atualizado) VALUES (?, ?, ?, ?, ?) ON CONFLICT (usuario, vaga) DO UPDATE SET jogo = excluded.jogo, vida = COALESCE(excluded.vida, vagas.vida), atualizado = excluded.atualizado", usuario, i, jogo, vida, Date.now());
+          try { this.ficha(usuario, i, jogo); } catch (e) { }                 // 📇 a ficha nunca pode atrapalhar o salvamento
           return json({ ok: true });
         }
         if (req.method === "DELETE") {
           this.sql.exec("DELETE FROM vagas WHERE usuario = ? AND vaga = ?", usuario, i);
           this.sql.exec("DELETE FROM nomes WHERE usuario = ? AND vaga = ?", usuario, i);
+          this.sql.exec("DELETE FROM jogadores WHERE usuario = ? AND vaga = ?", usuario, i); this.fichas.delete(usuario + "|" + i); this.cacheNiveis = null;
           return json({ ok: true });
         }
       }

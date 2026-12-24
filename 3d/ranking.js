@@ -57,11 +57,13 @@ const Ranking = (() => {
     const med = i => ['🥇', '🥈', '🥉'][i] || `<b>${i + 1}º</b>`;
     const top = (l, f, cat) => l && l.length ? l.slice(0, 5).map((o, i) => `${med(i)} ${o.nome}${selo(cat, o)} <b>${f(o)}</b>`).join('<br>') : '<small>ninguém ainda</small>';
     dialog('🏆 Recordes', '<small>Buscando os recordes…</small>', [{ label: 'Fechar' }]);
+    const nv = typeof Niveis !== 'undefined' ? Nuvem.api('GET', '/conta/niveis').catch(() => null) : null, soDono = typeof Niveis !== 'undefined' ? Niveis.dono() : false;   /* 📈 24/12: maiores níveis em primeiro lugar */
     const rs = (await Promise.all(ORDEM.map(c => Nuvem.api('GET', '/conta/ranking/' + c).catch(() => null)))).map((r, k) => typeof Bots !== 'undefined' ? Bots.ranking(ORDEM[k], r) : r);
-    if (!dialogOpen) return;                                             // fechou enquanto buscava
+    const nvs = await nv, ehDono = await soDono; if (!dialogOpen) return;                                             // fechou enquanto buscava
+    const blNv = nvs && nvs.lista && nvs.lista.length ? `<div class="rk-bloco"><b class="rk-t">📈 Maiores níveis</b><div class="rk"><div>${nvs.lista.slice(0, 5).map((o, i) => `${med(i)} ${String(o.nome).replace(/[<>&]/g, '')} <b>Nv ${o.lv}</b>${o.fase ? ` <small>${Niveis.forma(o).split(': ')[1] || ''}</small>` : ''}`).join('<br>')}</div></div></div>` : '';
     const blocos = ORDEM.map((c, k) => { const r = rs[k]; return `<div class="rk-bloco"><b class="rk-t">${NOMES[c]}</b>${r ? `<div class="rk"><div><small>⏱️ Mais rápidos</small><br>${top(r.tempo, o => fmt(o.tempo), c)}</div><div><small>💥 Mais dano</small><br>${top(r.dano, o => num(o.dano), c)}</div></div>` : '<small>sem conexão</small>'}</div>`; }).join('');
-    dialog('🏆 Recordes', `<small>Os 5 primeiros de cada lugar. Nas masmorras, o selo <b>N1 a N5</b> é o nível de dificuldade: quem fez num nível mais alto fica na frente. Toque num lugar para ver os 10.</small>${blocos}`, [
-      ...ORDEM.map(c => ({ label: NOMES[c], fn: () => { mostrar(c, recordes); return true; } })), { label: '⚔️ Arena (vitórias da temporada)', fn: () => { if (typeof Arena !== 'undefined') Arena.ranking(recordes); return true; } }, { label: 'Fechar' }]);
+    dialog('🏆 Recordes', `<small>Os 5 primeiros de cada lugar. Nas masmorras, o selo <b>N1 a N5</b> é o nível de dificuldade: quem fez num nível mais alto fica na frente. Toque num lugar para ver os 10.</small>${blNv}${blocos}`, [
+      ...(nvs && nvs.lista ? [{ label: '📈 Maiores níveis (os 100 primeiros)', fn: () => { Niveis.abrir('niveis'); } }] : []), ...(ehDono ? [{ label: '📇 Jogadores (só você vê)', fn: () => { Niveis.abrir('jogadores'); } }] : []), ...ORDEM.map(c => ({ label: NOMES[c], fn: () => { mostrar(c, recordes); return true; } })), { label: '⚔️ Arena (vitórias da temporada)', fn: () => { if (typeof Arena !== 'undefined') Arena.ranking(recordes); return true; } }, { label: 'Fechar' }]);
   }
   const npcPos = id => { const n = NPCS.find(o => o.id === id); return n ? { x: n.x, z: n.z + 2.5 } : null; };
   const MASM = () => {

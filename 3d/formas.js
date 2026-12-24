@@ -16,6 +16,13 @@ const Formas = (() => {
   const F = (luz, asa, tam, br) => ({ luz, asa, tam, br });
   const FORMAS = {
     kravenox: [F(0x5a1a12, 0x5a1a12, 0.84, 0.28), F(0xff3018, 0xff3018, 0.90, 1), F(0xff3c1e, 0xff3c1e, 0.95, 1), F(0xff541c, 0xff5a18, 1.0, 1), F(0xff3c22, 0xff6a1c, 1.05, 1), F(0xff2c4a, 0xff3c58, 1.10, 1), F(0xfa3296, 0xff38a8, 1.15, 1), F(0xbe46ff, 0xb048ff, 1.20, 1), F(0x786eff, 0x6a7cff, 1.26, 1), F(0xff7022, 0xff8a20, 1.33, 1), F(0xffb03c, 0xffb030, 1.40, 1)],
+    /* Thornox: o mesmo corpo do irmão, em azul, com luz lisa e dourada (aprovado pelo Rone em 23/12: "com luz é melhor, pode fazer tudo") */
+    thornox: [F(0x2a4a8a, 0x2a4a8a, 0.84, 0.30), F(0x5c8cf0, 0xffb040, 0.90, 1), F(0xd89a40, 0xffb040, 0.95, 1), F(0xffa428, 0xffb040, 1.0, 1), F(0xffac30, 0xffbc48, 1.05, 1), F(0xffb434, 0xffc450, 1.10, 1), F(0xffbc3c, 0xffcc58, 1.14, 1), F(0xffc246, 0xffd264, 1.18, 1), F(0xffca50, 0xffd870, 1.23, 1), F(0xffd25c, 0xffe080, 1.29, 1), F(0xffe48c, 0xfff0b8, 1.36, 1)],
+  };
+  /* jeito de cada um. pecas: forma em que começam as peças além do corpo; sat, ganho, tom: pele; borda: luz de contorno; ac e ad: quanto as peças acendem (brilho da textura e a própria cor) */
+  const JEITO = {
+    kravenox: { pecas: 3, sat: .42, ganho: 1.22, tom: [1.0, 1.04, 1.26], borda: .6, ac: 1.45, ad: 1 },
+    thornox: { pecas: 1, sat: 1.08, ganho: 1.12, tom: [1, 1, 1], borda: .34, ac: 1.12, ad: 0 },
   };
   const tem = cls => !!FORMAS[cls], info = (cls, f) => FORMAS[cls][Math.max(0, Math.min(10, f | 0))], n2 = f => String(Math.max(1, f)).padStart(2, '0');
 
@@ -28,24 +35,31 @@ const Formas = (() => {
   function peca(cls, f, grande) {
     const k = cls + n2(f) + (grande ? 'G' : 'P'); let p = pecas.get(k); if (p) { p.usos++; return p; }
     const u = `${URL0}${cls}/${n2(f)}_`, mx = grande && !TOUCH ? 1024 : 512; p = { k, usos: 1, x: null }; pecas.set(k, p);
-    p.pronto = Promise.all([textura(u + 'cor.webp', mx), textura(u + 'brilho.webp', mx), f >= 3 ? gltf(u + 'asas.glb') : null]).then(([cor, brilho, g]) => { const asas = []; if (g) g.scene.traverse(o => { if (o.isSkinnedMesh) asas.push(o); }); return p.x = { cor, brilho, asas }; }).catch(e => { pecas.delete(k); throw e; });
+    p.pronto = Promise.all([textura(u + 'cor.webp', mx), textura(u + 'brilho.webp', mx), f >= JEITO[cls].pecas ? gltf(u + 'asas.glb') : null]).then(([cor, brilho, g]) => { const asas = []; if (g) g.scene.traverse(o => { if (o.isSkinnedMesh) asas.push(o); }); if (asas.length > 1) asas.splice(0, asas.length, junta(asas)); return p.x = { cor, brilho, asas }; }).catch(e => { pecas.delete(k); throw e; });
     return p;
+  }
+  /* asas, adornos e cajado viram uma malha só (mesmo material, mesmo esqueleto) */
+  function junta(l) {
+    const g = new THREE.BufferGeometry(), A = ['position', 'normal', 'uv', 'skinIndex', 'skinWeight'], ix = []; let n = 0;
+    for (const k of A) { const a0 = l[0].geometry.attributes[k], tot = l.reduce((t, m) => t + m.geometry.attributes[k].count, 0), arr = new a0.array.constructor(tot * a0.itemSize); let o = 0; for (const m of l) { const a = m.geometry.attributes[k]; for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) arr[o++] = a.isInterleavedBufferAttribute ? a.data.array[i * a.data.stride + a.offset + c] : a.array[i * a.itemSize + c]; } g.setAttribute(k, new THREE.BufferAttribute(arr, a0.itemSize, a0.normalized)); }
+    for (const m of l) { for (const i of m.geometry.index.array) ix.push(i + n); n += m.geometry.attributes.position.count; m.geometry.dispose(); } g.setIndex(ix); l[0].geometry = g; return l[0];
   }
   function solta(p) { if (!p || --p.usos > 0) return; pecas.delete(p.k); p.pronto.then(x => { x.cor.dispose(); x.brilho.dispose(); for (const a of x.asas) { a.geometry.dispose(); for (const q of ['map', 'emissiveMap']) if (a.material[q]) a.material[q].dispose(); a.material.dispose(); } }).catch(() => { }); }
 
   // ---------------- o material: casca escura com brilho de vinil, borda acesa na cor da forma e as rachaduras respirando
   const novoU = () => ({ uBorda: { value: new THREE.Color(1, .2, .1) }, uPulso: { value: 1 }, uBranco: { value: 0 }, uDor: { value: 0 }, uTom: { value: new THREE.Vector4(0, 1, 1, 0) }, uMix: { value: new THREE.Vector4(1, 1, 1, 0) } });
-  function pinta(map, emissiveMap, u, asa) {
+  const nf = v => Number(v).toFixed(3);
+  function pinta(cls, map, emissiveMap, u, asa) { const J = JEITO[cls];
     const m = new THREE.MeshLambertMaterial({ map, emissiveMap, emissive: 0xffffff, side: asa ? THREE.DoubleSide : THREE.FrontSide });
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
       sh.fragmentShader = 'uniform vec3 uBorda; uniform float uPulso, uBranco, uDor; uniform vec4 uTom, uMix;\nvec3 giraCor(vec3 c, float h){ const vec3 k = vec3(.57735); float a = cos(h); return c * a + cross(k, c) * sin(h) + k * dot(k, c) * (1. - a); }\nvec3 pele(vec3 c){ c = mix(c, vec3(1.) - c * .85, uTom.w); c = giraCor(c, uTom.x); float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, uTom.y) * uTom.z; return mix(c, uMix.rgb * (.12 + l * 1.3), uMix.w); }\n' + sh.fragmentShader
-        .replace('#include <map_fragment>', `#include <map_fragment>\n ${asa ? 'diffuseColor.rgb = pele(diffuseColor.rgb * 1.7 + .004);' : '{ vec3 d0 = diffuseColor.rgb; d0 = mix(vec3(dot(d0, vec3(.3, .59, .11))), d0, .42) * vec3(1.0, 1.04, 1.26) * 1.22; diffuseColor.rgb = pele(d0 + .003); }'}`)
-        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance = giraCor(totalEmissiveRadiance, uTom.x) * uPulso${asa ? ' * 1.45 + diffuseColor.rgb * (1. + .8 * uPulso)' : ' * .95'};`)
+        .replace('#include <map_fragment>', `#include <map_fragment>\n ${asa ? 'diffuseColor.rgb = pele(diffuseColor.rgb * ' + nf(J.ad ? 1.7 : 1.15) + ' + .004);' : '{ vec3 d0 = diffuseColor.rgb; d0 = mix(vec3(dot(d0, vec3(.3, .59, .11))), d0, ' + nf(J.sat) + ') * vec3(' + J.tom.map(nf).join(',') + ') * ' + nf(J.ganho) + '; diffuseColor.rgb = pele(d0 + .003); }'}`)
+        .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance = giraCor(totalEmissiveRadiance, uTom.x) * uPulso${asa ? ' * ' + nf(J.ac) + (J.ad ? ' + diffuseColor.rgb * (1. + .8 * uPulso) * ' + nf(J.ad) : '') : ' * .95'};`)
         .replace('#include <output_fragment>', `{ vec3 vF = normalize(vViewPosition), nF = normalize(normal); float fr = 1. - saturate(dot(nF, vF)), b1 = pow(fr, 3.1); vec3 luzA = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(.01));
           vec3 rf = reflect(-vF, nF); float ve = pow(saturate(dot(rf, normalize(vec3(.35, .85, .55)))), 26.) * .16 + pow(saturate(dot(rf, normalize(vec3(-.7, .4, .3)))), 12.) * .05;
-          outgoingLight += (vec3(.9, .95, 1.1) * (ve + b1 * .10)) * (luzA + .10) + uBorda * b1 * ${asa ? '.35' : '.6'}; outgoingLight += vec3(.75, .06, .03) * uDor * (.35 + fr); if (uBranco > .001) { float q = smoothstep(0., .55, uBranco * 1.75 - (1. - fr) * .72 - .06); vec3 hot = mix(uBorda * 3.2 + vec3(.10), vec3(1.5, 1.38, 1.2), smoothstep(.30, .95, uBranco * .75 + fr * .35)); outgoingLight = mix(outgoingLight + totalEmissiveRadiance * uBranco * 3., hot, q); } }
+          outgoingLight += (vec3(.9, .95, 1.1) * (ve + b1 * .10)) * (luzA + .10) + uBorda * b1 * ${asa ? nf(J.borda * .58) : nf(J.borda)}; outgoingLight += vec3(.75, .06, .03) * uDor * (.35 + fr); if (uBranco > .001) { float q = smoothstep(0., .55, uBranco * 1.75 - (1. - fr) * .72 - .06); vec3 hot = mix(uBorda * 3.2 + vec3(.10), vec3(1.5, 1.38, 1.2), smoothstep(.30, .95, uBranco * .75 + fr * .35)); outgoingLight = mix(outgoingLight + totalEmissiveRadiance * uBranco * 3., hot, q); } }
         #include <output_fragment>`); };
-    m.customProgramCacheKey = () => 'forma' + (asa ? 'A' : 'C'); return m;
+    m.customProgramCacheKey = () => 'forma' + cls + (asa ? 'A' : 'C'); return m;
   }
 
   // ---------------- brilho atrás do corpo e brasas subindo (só placa de vídeo)
@@ -61,10 +75,10 @@ const Formas = (() => {
   const sombraG = new THREE.CircleGeometry(.52, 20).rotateX(-PI / 2), sombraM = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .34, depthWrite: false });
 
   // ---------------- montar o boneco: esqueleto próprio, corpo e asas presos nele
-  function monta(C, X, u) {
+  function monta(cls, C, X, u) {
     const cena = THREE.SkeletonUtils.clone(C.cena), ossos = {}; let corpoM = null; cena.traverse(o => { if (o.isBone) ossos[o.name] = o; if (o.isSkinnedMesh) corpoM = o; }); const malhas = [];
-    corpoM.material = pinta(X.cor, X.brilho, u, false); malhas.push(corpoM);
-    for (const a of X.asas) { const m = new THREE.SkinnedMesh(a.geometry, pinta(a.material.map, a.material.emissiveMap, u, true)); m.bind(new THREE.Skeleton(a.skeleton.bones.map(b => ossos[b.name]), a.skeleton.boneInverses), a.bindMatrix); corpoM.parent.add(m); malhas.push(m); }
+    corpoM.material = pinta(cls, X.cor, X.brilho, u, false); malhas.push(corpoM);
+    for (const a of X.asas) { const m = new THREE.SkinnedMesh(a.geometry, pinta(cls, a.material.map, a.material.emissiveMap, u, true)); m.bind(new THREE.Skeleton(a.skeleton.bones.map(b => ossos[b.name]), a.skeleton.boneInverses), a.bindMatrix); corpoM.parent.add(m); malhas.push(m); }
     for (const m of malhas) { m.frustumCulled = false; m.castShadow = true; m.receiveShadow = false; m.userData._nc = false; }
     const mx = new THREE.AnimationMixer(cena), A = {}; for (const c of C.clipes) { const a = mx.clipAction(c); a.play(); a.setEffectiveWeight(c.name === 'parado' ? 1 : 0); A[c.name] = a; } A.atacando.paused = true;
     return { cena, ossos, malhas, mx, A };
@@ -81,7 +95,7 @@ const Formas = (() => {
     /* enquanto o modelo não chega (primeira vez, internet lenta) aparece o desenho antigo */
     let prov = null; const S0 = CLASSES[cls].sprite; const p = peca(cls, fase, true); let B = null;
     const tarde = setTimeout(() => { if (!B && !a.morto && typeof SpriteKit !== 'undefined') { prov = SpriteKit.actor(S0, { shadow: false }); root.add(prov.root); } }, 350);
-    Promise.all([corpo(cls), p.pronto]).then(([C, X]) => { clearTimeout(tarde); if (a.morto) return; B = monta(C, X, u); a.B = B; giro.add(B.cena); if (prov) { root.remove(prov.root); prov.dispose(); prov = null; } }).catch(e => { console.warn('Forma 3D não carregou, fica o desenho', e); });
+    Promise.all([corpo(cls), p.pronto]).then(([C, X]) => { clearTimeout(tarde); if (a.morto) return; B = monta(cls, C, X, u); a.B = B; giro.add(B.cena); if (prov) { root.remove(prov.root); prov.dispose(); prov = null; } }).catch(e => { console.warn('Forma 3D não carregou, fica o desenho', e); });
     const vira = (osso, eixo, ang) => { if (!osso || Math.abs(ang) < .001) return; giro.getWorldQuaternion(_q1); osso.parent.getWorldQuaternion(_q2); _q.setFromAxisAngle(eixo, ang); _q.premultiply(_q1).multiply(_q1.invert()); osso.quaternion.premultiply(_q.premultiply(_q2.clone().invert()).multiply(_q2)); };
     a.update = (dt, st = {}) => {
       a.t += dt; TEMPO.value = a.t % 1000; if (prov) prov.update(dt, st); const noite = Pintura3D.NOITE.value, k = I.br;
@@ -115,7 +129,7 @@ const Formas = (() => {
   function folha(cls, fase) { const k = cls + fase; let f = folhas.get(k); if (!f) { f = { k, cls, fase, tex: null, uso: 0 }; folhas.set(k, f); filaF.push(f); proximaF(); } f.uso = performance.now(); return f; }
   async function proximaF() {
     if (fazendo || !filaF.length) return; fazendo = true; const f = filaF.shift(), I = info(f.cls, f.fase); let p = null;
-    try { p = peca(f.cls, f.fase, false); const [C, X] = await Promise.all([corpo(f.cls), p.pronto]); await new Promise(r => setTimeout(r, 60)); const u = novoU(), B = monta(C, X, u), cena = new THREE.Scene(), giro = new THREE.Group(); giro.add(B.cena); cena.add(giro, new THREE.HemisphereLight(0xdfe6f4, 0x4a4038, 1.05)); const sol = new THREE.DirectionalLight(0xfff2dc, 1.5); sol.position.set(3, 6, 5); cena.add(sol);
+    try { p = peca(f.cls, f.fase, false); const [C, X] = await Promise.all([corpo(f.cls), p.pronto]); await new Promise(r => setTimeout(r, 60)); const u = novoU(), B = monta(f.cls, C, X, u), cena = new THREE.Scene(), giro = new THREE.Group(); giro.add(B.cena); cena.add(giro, new THREE.HemisphereLight(0xdfe6f4, 0x4a4038, 1.05)); const sol = new THREE.DirectionalLight(0xfff2dc, 1.5); sol.position.set(3, 6, 5); cena.add(sol);
       u.uBorda.value.setHex(I.luz).multiplyScalar(f.fase ? .6 : .18); u.uPulso.value = I.br * 1.1; const L = f.fase >= 8 ? 1.75 : f.fase >= 5 ? 1.45 : f.fase >= 3 ? 1.25 : 1.12, alt = f.fase >= 8 ? 2.95 : f.fase >= 5 ? 2.45 : 2.2, cam = new THREE.OrthographicCamera(-L, L, alt - .06, -.06, .1, 40); f.L = L; f.alt = alt; const CEL = TOUCH ? 112 : 160, rt = new THREE.WebGLRenderTarget(CEL * DIR, CEL * QUA, { samples: 0, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }); rt.texture.encoding = THREE.sRGBEncoding;
       const A = B.A, r0 = renderer.getRenderTarget(), c0 = renderer.getClearColor(new THREE.Color()), a0 = renderer.getClearAlpha(), au = renderer.autoClear, sh = renderer.shadowMap.enabled, tm = renderer.toneMapping; const vai = () => { renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.autoClear = false; renderer.shadowMap.autoUpdate = renderer.shadowMap.autoUpdate; }, volta = () => { rt.scissorTest = false; renderer.setRenderTarget(r0); renderer.setClearColor(c0, a0); renderer.autoClear = au; }; vai(); rt.viewport.set(0, 0, CEL * DIR, CEL * QUA); renderer.clear(); volta();
       for (let q = 0; q < QUA; q++) { A.parado.setEffectiveWeight(q ? 0 : 1); A.andando.setEffectiveWeight(q > 0 && q < 5 ? 1 : 0); A.atacando.setEffectiveWeight(q > 4 ? 1 : 0); A.parado.time = .3; A.andando.time = (q - 1) * .25; A.atacando.time = q === 5 ? .26 : .5; A.andando.paused = A.parado.paused = true; B.mx.update(0); vai(); for (let d = 0; d < DIR; d++) { const an = d / DIR * PI * 2; cam.position.set(Math.sin(an) * 8, 2.2, Math.cos(an) * 8); cam.lookAt(0, 2.2 - 8 * .16, 0); cam.position.y = 1.35; cam.lookAt(0, 0, 0); cam.updateMatrixWorld(); rt.viewport.set(d * CEL, q * CEL, CEL, CEL); rt.scissor.set(d * CEL, q * CEL, CEL, CEL); rt.scissorTest = true; renderer.setRenderTarget(rt); renderer.render(cena, cam); } volta(); await new Promise(r => setTimeout(r, 30)); }

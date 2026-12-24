@@ -5,6 +5,10 @@ name = "kravenox-mmo"
 main = "src/index.js"
 compatibility_date = "2025-06-01"
 
+# 📇 a conta que tem este personagem é a do dono do jogo: só ela vê a tela "Jogadores" (Recordes)
+[vars]
+DONO_PERSONAGEM = "Lady Ingrid"
+
 [[durable_objects.bindings]]
 name = "MUNDOS"
 class_name = "Mundo"
