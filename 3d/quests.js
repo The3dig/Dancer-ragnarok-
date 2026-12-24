@@ -355,33 +355,11 @@ const Quests = (() => {
   }
   // 🧰 baú 3D de verdade (pedido do Rone, 04/12: o de duas caixas com a luzinha em cima era horrível):
   // madeira em tábuas, tampa curva com dobradiça atrás, cintas e cantoneiras de ferro, fechadura dourada; aberto fica com a tampa erguida
-  const BAU_M = {};
-  function bauMats() {
-    if (BAU_M.mad) return BAU_M;
-    BAU_M.mad = PM('madeira.jpg', [1, 0.5], 0xb88a5a); BAU_M.tampa = PM('madeira.jpg', [1.2, 0.6], 0xa07448);
-    BAU_M.ferro = new THREE.MeshLambertMaterial({ color: 0x2c2824 }); BAU_M.ouro = new THREE.MeshLambertMaterial({ color: 0xc8963a, emissive: 0x2a1a04 });
-    BAU_M.dentro = new THREE.MeshLambertMaterial({ color: 0x2a1a10 }); BAU_M.moeda = new THREE.MeshLambertMaterial({ color: 0xe8b84a, emissive: 0x4a3008 });
-    return BAU_M;
-  }
+  /* 24/12: no ateliê (peças 'bau', 'bauTampa' e 'bauOuro' do props.js). Do mar na praia e na cidade afundada; nobre nos de nível alto */
   function montarBau(s) {
-    const M = bauMats(), W = 1.1, H = 0.58, D = 0.74, R = D / 2;
-    const g = new THREE.Group(); g.position.set(s.x, groundY(s.x, s.z), s.z); g.rotation.y = ((s.x * 7.13 + s.z * 3.7) % 6.28); scene.add(g); s.g = g;
-    mesh(new THREE.BoxGeometry(W, H, D), M.mad, 0, H / 2, 0, g);
-    mesh(new THREE.BoxGeometry(W - 0.08, 0.02, D - 0.08), M.dentro, 0, H + 0.002, 0, g);
-    for (const x of [-0.38, 0.38]) mesh(new THREE.BoxGeometry(0.07, H + 0.02, D + 0.03), M.ferro, x, H / 2, 0, g);          // cintas de ferro
-    for (const x of [-W / 2, W / 2]) for (const z of [-D / 2, D / 2]) mesh(new THREE.BoxGeometry(0.1, 0.12, 0.1), M.ferro, x * 0.97, 0.06, z * 0.97, g);   // pés de ferro
-    mesh(new THREE.BoxGeometry(W + 0.03, 0.06, D + 0.03), M.ferro, 0, 0.03, 0, g);
-    // moedas lá dentro (só aparecem com a tampa aberta)
-    const ouro = new THREE.Group(); ouro.position.y = H + 0.012; g.add(ouro);
-    mesh(new THREE.SphereGeometry(0.3, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.5, 0.28, 0.9), M.moeda, 0, 0, 0, ouro);   // montinho de moedas
-    for (let i = 0; i < 14; i++) { const c = mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.018, 10), M.moeda, Math.sin(i * 2.3) * 0.4, 0.03 + (i % 3) * 0.025, Math.cos(i * 1.7) * 0.22, ouro); c.rotation.x = Math.sin(i * 3) * 0.4; }
-    // tampa: meio cilindro deitado, presa atrás
-    const tampa = new THREE.Group(); tampa.position.set(0, H, -R); g.add(tampa); s.tampa = tampa;
-    const meia = (r, len, mat, x) => { const geo = new THREE.CylinderGeometry(r, r, len, 14, 1, false, 0, Math.PI); geo.rotateZ(Math.PI / 2); return mesh(geo, mat, x, 0, R, tampa); };
-    const tp = meia(R, W, M.tampa, 0); tp.scale.set(1, 0.62, 1);
-    for (const x of [-0.38, 0.38]) meia(R + 0.018, 0.075, M.ferro, x).scale.set(1, 0.65, 1.03);
-    mesh(new THREE.BoxGeometry(0.2, 0.24, 0.04), M.ouro, 0, -0.06, D + 0.01, tampa);                                       // fechadura
-    mesh(new THREE.BoxGeometry(0.035, 0.08, 0.02), M.ferro, 0, -0.08, D + 0.035, tampa);
+    const H = 0.58, v = /praia|Náufrago/.test(s.id + s.name) || (typeof zoneOf === 'function' && /praia|comodo|submersa|cidade_sub/.test(zoneOf(s.x, s.z) || '')) ? 1 : (s.lv || 0) >= 20 ? 2 : 0, pc = (n, k, lim) => Casas3D.peca(n + k, o => Props.PECA[n](o, k), {}, lim);
+    const g = new THREE.Group(); g.position.set(s.x, groundY(s.x, s.z), s.z); g.rotation.y = ((s.x * 7.13 + s.z * 3.7) % 6.28); scene.add(g); s.g = g; g.add(pc('bau', v, [1.2, 0.7, 0.9]));
+    const ouro = pc('bauOuro', 0, [1, 0.3, 0.7]); ouro.position.y = H - 0.02; g.add(ouro); const tampa = pc('bauTampa', v, [1.2, 0.4, 0.8]); tampa.position.set(0, H, -0.37); g.add(tampa); s.tampa = tampa;
     const abrir = a => { tampa.rotation.x = -a; ouro.visible = a > 0.3; };
     s.abrir = () => { const t0 = performance.now(); (function anda() { const k = Math.min(1, (performance.now() - t0) / 700); abrir(1.95 * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(anda); })(); };
     abrir(opened()[s.id] ? 1.95 : 0);
@@ -405,10 +383,14 @@ const Quests = (() => {
     ['ACHADO', 'Uma bota, pé esquerdo', 'procurar a guarda', '#eceadc', '#4a4a3a', 'bota'],
     ['CARAVANA', 'Sai ao nascer do sol', 'para a Cidadela', '#f2e4c0', '#5a3a1a', 'roda'],
   ];
-  const AVTEX = {};
-  function avisoTex(i) {
-    if (AVTEX[i]) return AVTEX[i];
-    const [tit, l1, l2, fundo, tinta, des] = AVISOS[i], c = document.createElement('canvas'); c.width = 128; c.height = 160; const x = c.getContext('2d');
+  /* 24/12: os papéis de um quadro são um desenho só: todos os avisos numa folha (5 por linha) */
+  let AVMAT = null; const AV_L = 5, AV_A = Math.ceil(AVISOS.length / AV_L);
+  function avisoMat() {
+    if (AVMAT) return AVMAT; const c = document.createElement('canvas'); c.width = 128 * AV_L; c.height = 160 * AV_A; const x = c.getContext('2d'); AVISOS.forEach((_, i) => { x.save(); x.translate(i % AV_L * 128, Math.floor(i / AV_L) * 160); x.beginPath(); x.rect(0, 0, 128, 160); x.clip(); aviso2D(x, i); x.restore(); });
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; AVMAT = new THREE.MeshLambertMaterial({ map: t }); AVMAT.onBeforeCompile = sh => Pintura3D.verHeroi(sh); return AVMAT;   /* some junto com a tábua quando fica na frente do herói */
+  }
+  function aviso2D(x, i) {
+    const [tit, l1, l2, fundo, tinta, des] = AVISOS[i];
     x.fillStyle = fundo; x.fillRect(0, 0, 128, 160); x.fillStyle = 'rgba(120,90,50,.12)'; for (let k = 0; k < 40; k++) x.fillRect(Math.random() * 128, Math.random() * 160, 2 + Math.random() * 6, 1);
     x.strokeStyle = 'rgba(90,60,30,.5)'; x.lineWidth = 3; x.strokeRect(4, 4, 120, 152);
     x.fillStyle = tinta; x.textAlign = 'center'; x.font = 'bold 19px Georgia, serif'; x.fillText(tit, 64, 30);
@@ -426,8 +408,7 @@ const Quests = (() => {
       roda: () => { x.beginPath(); x.arc(0, 0, 20, 0, 7); x.stroke(); for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI; x.beginPath(); x.moveTo(Math.cos(a) * 20, Math.sin(a) * 20); x.lineTo(-Math.cos(a) * 20, -Math.sin(a) * 20); x.stroke(); } } };
     (D[des] || D.estrela)(); x.restore();
     x.fillStyle = 'rgba(40,30,20,.85)'; x.font = 'bold 12px Georgia, serif'; x.fillText(l1, 64, 124); x.font = '11px Georgia, serif'; x.fillText(l2, 64, 141);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
-    return (AVTEX[i] = new THREE.MeshLambertMaterial({ map: t }));
+    /* tachinha pintada, com sombra */ x.fillStyle = 'rgba(40,20,10,.35)'; x.beginPath(); x.arc(66, 12, 6, 0, 7); x.fill(); x.fillStyle = ['#c03030', '#3060c0', '#d0a020', '#30a050'][i % 4]; x.beginPath(); x.arc(64, 9, 6, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(62, 7, 2, 0, 7); x.fill();
   }
   function build() {
     for (const [city, b] of Object.entries(BOARDS)) {
@@ -437,23 +418,23 @@ const Quests = (() => {
       // avisos dos dois lados (pedido do Rone: "coloca uns avisos aleatórios; de um lado tem, do outro não"): cada quadro sorteia
       // 5 papéis na frente e 4 atrás, de tamanhos, cores e inclinações diferentes, com tachinhas coloridas
       const sorte = (() => { let h = 0; for (const ch of city) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return () => ((h = (h * 1103515245 + 12345) >>> 0) / 4294967296); })();
-      const tachs = [0xc03030, 0x3060c0, 0xd0a020, 0x30a050].map(c => new THREE.MeshLambertMaterial({ color: c }));
-      const ordem = AVISOS.map((_, i) => i).sort(() => sorte() - 0.5); let prox = 0;   // sem repetir aviso no mesmo quadro
+      const ordem = AVISOS.map((_, i) => i).sort(() => sorte() - 0.5), pos = [], uvs = [], ind = []; let prox = 0;   // sem repetir aviso no mesmo quadro
       for (const lado of [1, -1]) {
         const vagas = lado > 0 ? [[-0.6, 1.95], [0.05, 1.98], [0.65, 1.9], [-0.42, 1.35], [0.45, 1.38]] : [[-0.55, 1.9], [0.35, 1.95], [-0.2, 1.38], [0.6, 1.4]];
         for (const [x0, y0] of vagas) {
-          const tx = avisoTex(ordem[prox++ % ordem.length]), w = 0.42 + sorte() * 0.14, x = x0 + (sorte() - 0.5) * 0.12, y = y0 + (sorte() - 0.5) * 0.08;
-          const pp = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 1.25), tx); pp.position.set(x, y, lado * 0.05); pp.rotation.set(0, lado > 0 ? 0 : Math.PI, (sorte() - 0.5) * 0.3); g.add(pp);
-          mesh(new THREE.SphereGeometry(0.03, 6, 4), tachs[Math.floor(sorte() * 4)], x, y + w * 0.55, lado * 0.07, g, false);
+          const q = ordem[prox++ % ordem.length], w = 0.42 + sorte() * 0.14, x = x0 + (sorte() - 0.5) * 0.12, y = y0 + (sorte() - 0.5) * 0.08, a = (sorte() - 0.5) * 0.3, b = pos.length / 3, cu = q % AV_L, cv = Math.floor(q / AV_L), dobra = 0.02 + sorte() * 0.05;
+          for (let j = 0; j <= 3; j++) for (let i = 0; i <= 2; i++) { const u = i / 2, t = j / 3, px = (u - 0.5) * w, py = (0.5 - t) * w * 1.25; pos.push(x + (px * Math.cos(a) - py * Math.sin(a)) * lado, y + px * Math.sin(a) + py * Math.cos(a), lado * (0.05 + (i === 1 ? 0 : dobra) * t * t)); uvs.push((cu + u) / AV_L, 1 - (cv + t) / AV_A); }   /* os cantos de baixo descolam da tábua */
+          for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) { const k = b + j * 3 + i; ind.push(k, k + 3, k + 1, k + 1, k + 3, k + 4); }
         }
       }
+      { const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); pg.setIndex(ind); pg.computeVertexNormals(); const pp = new THREE.Mesh(pg, avisoMat()); pp.receiveShadow = true; g.add(pp); }
       const tag = bangSprite(); tag.material = tag.material.clone(); tag.material.map = markTex('!:#7dff9a'); tag.material.fog = false; tag.material.toneMapped = false; tag.position.y = 3.1; tag.scale.setScalar(1.1); g.add(tag);
       addOb(b.x, b.z, 1.1);
     }
     for (const s of SECRETS) {
       if (s.kind === 'bau') {
         montarBau(s); const g = s.g;
-        if (s.id === 'b2') { const sw = mesh(new THREE.BoxGeometry(0.08, 1.4, 0.18), new THREE.MeshLambertMaterial({ color: 0x9aa0a8 }), 0.9, 0.7, 0, g); sw.rotation.z = 0.15; }
+        if (s.id === 'b2') g.add(Casas3D.peca('tumulo', o => Props.PECA.tumulo(o), {}, [2.4, 1.3, 1.6]));
       } else {
         const n = { id: 'h_' + s.id, name: s.name, x: s.x, z: s.z, hidden: true };
         const g = new THREE.Group(); g.position.set(n.x, groundY(n.x, n.z), n.z); scene.add(g);

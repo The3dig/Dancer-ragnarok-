@@ -214,6 +214,20 @@ const Pintura3D = (() => {
     const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(ind, 1)); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('aCor', new THREE.BufferAttribute(cor, 4, true)); g.setAttribute('aEm', new THREE.BufferAttribute(em, 4, true)); g.computeBoundingBox(); g.computeBoundingSphere(); if (faixas.length) { g.userData.faixas = faixas; g.userData.corte = lista[0][0].geometry.userData.corte; } return g;
   }
 
+  /* 24/12: peças paradas espalhadas pelo mapa viram blocos de 'cel' metros, um desenho cada. pecas: [nome, variação, x, z, matriz];
+     forma(nome, v) faz a geometria. O bloco só é montado quando alguém chega a R metros, uma peça por quadro (obras, no laço do jogo) */
+  const CANTEIRO = []; let obraAtual = null, contaObra = 0;
+  function emBlocos(pecas, forma, { cel = 42, R = 135, folga = 28, pai = null, pronto = null } = {}) {
+    const F = new Map(), Bl = new Map(); for (const p of pecas) { const k = Math.floor(p[2] / cel) + ',' + Math.floor(p[3] / cel); if (!Bl.has(k)) Bl.set(k, []); Bl.get(k).push(p); }
+    for (const b of Bl.values()) { let x = 0, z = 0; for (const p of b) { x += p[2] / b.length; z += p[3] / b.length; }
+      CANTEIRO.push({ x, z, R, pai, *faz() { for (const p of b) { const c = p[0] + '|' + p[1]; if (!F.has(c)) { F.set(c, forma(p[0], p[1])); yield; } }
+        const d = new THREE.Matrix4().makeTranslation(-x, 0, -z), m = new THREE.Mesh(soldar(b.map(p => [{ geometry: F.get(p[0] + '|' + p[1]) }, d.clone().multiply(p[4])])), LITM); m.position.set(x, 0, z); m.castShadow = !TOUCH; m.receiveShadow = true; (pai || scene).add(m); decor(m, folga); if (pronto) pronto(m); } }); }
+  }
+  function obras(px, pz) {
+    if (obraAtual) { if (obraAtual.next().done) obraAtual = null; return; } if (!CANTEIRO.length || ++contaObra % 5) return;
+    let k = -1, dm = 1e9; CANTEIRO.forEach((c, i) => { const d = Math.hypot(c.x - px, c.z - pz); if (d < c.R && d < dm && (!c.pai || c.pai.visible)) { dm = d; k = i; } }); if (k >= 0) obraAtual = CANTEIRO.splice(k, 1)[0].faz();
+  }
+
   /* de longe, menos faces: some a peça menor que c e, nas grandes, os pontos que caem na mesma casinha de tamanho c viram um só.
      Usa os MESMOS pontos na placa de vídeo (só a lista de faces é nova): quase não gasta memória */
   function reduz(geo, c) {
@@ -253,5 +267,5 @@ const Pintura3D = (() => {
     return { sk, O };
   }
   const pisca = (malha, m) => { const mt = m.flash > 0 ? LITF : LITM; if (malha.material !== mt) malha.material = mt; };
-  return { TX, NOITE, HEROI, CIMA, verHeroi, M, B, GEO, DET, LITM, LITF, LITC, CENARIO: [], txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, assar, esqueleto, pisca, detalhe, reduz, vagas, liso, sorteio, forma, get pendentes() { return fila.length; } };
+  return { TX, NOITE, HEROI, CIMA, verHeroi, M, B, GEO, DET, LITM, LITF, LITC, CENARIO: [], txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, emBlocos, obras, assar, esqueleto, pisca, detalhe, reduz, vagas, liso, sorteio, forma, get pendentes() { return fila.length; } };
 })();

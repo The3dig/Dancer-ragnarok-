@@ -766,7 +766,9 @@ function groundColor(x, z, y, c) {
 
 // [xa, xb, za, zb] dos trechos de rua de pedra de Solmira (portões, avenidas, praças do castelo e da catedral)
 const RUAS_PEDRA = [[VIL.x + 14, VIL.x + 54, VIL.z - 3.2, VIL.z + 3.2], [VIL.x - 54, VIL.x - 14, VIL.z - 3.2, VIL.z + 3.2],
-  [VIL.x - 4, VIL.x + 4, 14, 62], [VIL.x - 4, VIL.x + 4, -62, -14], [VIL.x - 15, VIL.x + 15, -64, -57], [VIL.x - 13, VIL.x + 13, 56, 62], [-139, -117, 63, 82]];
+  [VIL.x - 4, VIL.x + 4, 14, 62], [VIL.x - 4, VIL.x + 4, -62, -14], [VIL.x - 15, VIL.x + 15, -64, -57], [VIL.x - 13, VIL.x + 13, 56, 62], [-139, -117, 63, 82],
+  /* 24/12: ruelas dos bairros, na frente das casas (eram gramados vazios) */
+  ...[-129, -118.1, -91.9, -81.1].flatMap(x => [[x - 1.35, x + 1.35, -83, -43], [x - 1.35, x + 1.35, 43, x < VIL.x ? 63 : 66]]), ...[-52.6, 52.6].flatMap(z => [[-131, VIL.x - 4, z - 1.2, z + 1.2], [VIL.x + 4, -79, z - 1.2, z + 1.2]])];
 // terreno: grama/musgo de base, com terra (estrada), areia, calçamento e rocha misturados por região
 function groundMix(x, z, y) {
   const n = Math.sin(x * 0.9) * Math.cos(z * 0.7) * 0.05 + Math.sin(x * 0.31 + z * 0.17) * 0.05;
@@ -1034,7 +1036,7 @@ function refreshTrees() {
   Bosque.atualiza(P.x, P.z, scene.fog.far + 9, renderer, inTower(P.z) ? () => true : null);
   if (Math.hypot(P.x - treeRef.x, P.z - treeRef.z) < 5) return; treeRef = { x: P.x, z: P.z }; cortaLonge();
 }
-window.rockList = rocks; window.rockIM = instanced(new THREE.DodecahedronGeometry(0.8, 1), PM('rocha_clara.jpg', [1, 1]), rocks, (o, p, q, s, c) => { p.set(o.x, height(o.x, o.z) + o.s * 0.3, o.z); s.set(o.s * 1.2, o.s * 0.8, o.s); q.setFromEuler(new THREE.Euler(o.x, o.z, 0)); c.setHSL(0.08, 0.15, o.x > 50 ? 0.62 : 0.5); });
+window.rockList = rocks;   /* 24/12: as pedras são do ateliê (props.js) */
 // deserto: moitas de capim seco fotográfico (no lugar dos cactos)
 instanced(cardGeo([0, 1, 2].map(k => [0, 0.7, 0, k * Math.PI / 3, 0, 2.0, 1.5, -1.0, true])), cardMat('capim_seco.png'), cacti, (o, p, q, s, c) => { p.set(o.x, height(o.x, o.z), o.z); s.setScalar(o.s); q.setFromEuler(new THREE.Euler(0, o.r, 0)); c.setHSL(0.1, 0.25, 0.85); });
 // trigo
@@ -1130,50 +1132,7 @@ function house(x, z, rot, w, d, roofC, style) {
 /* o chafariz fica na altura do chão mais alto embaixo dele: antes ficava no 0 e o chão da praça (um pouco mais alto)
    atravessava a água, aparecendo em quadrados dentro da bacia ("água quadrada", Rone 04/12) */
 const FONTE_Y = (() => { let m = -9; for (let r = 0; r <= 7.4; r += 0.6) for (let a = 0; a < TAU; a += 0.3) m = Math.max(m, height(VIL.x + Math.cos(a) * r, VIL.z + Math.sin(a) * r)); return m; })();
-const fountain = new THREE.Group(); fountain.position.set(VIL.x, FONTE_Y, VIL.z); scene.add(fountain);
-/* chafariz grande refeito em 04/12 (Rone: "faz ele no 3D bem grande e bonito"): bacia octogonal de pedra velha com
-   degraus e pilaretes, coluna com duas taças, quatro bicas jorrando em arco e véus de água caindo das taças */
-const V2 = (a, b) => new THREE.Vector2(a, b), pedraF = pedraVelha(0xd8d0c2, FONTE_Y), pedraFE = pedraVelha(0xa89f90, FONTE_Y);
-const ouroF = new THREE.MeshPhongMaterial({ color: 0xc89a3a, specular: 0xffe0a0, shininess: 60 });
-const FR = 6.0;   /* raio da bacia */
-{ const oct = (geo) => { geo.rotateY(Math.PI / 8); return geo; };
-  for (const [r, h, yy] of [[FR + 1.3, 1.22, -0.39], [FR + 0.8, 0.22, 0.33]]) mesh(oct(new THREE.CylinderGeometry(r, r + 0.05, h, 8)), pedraFE, 0, yy, 0, fountain, false);
-  const bac = new THREE.Mesh(oct(new THREE.LatheGeometry([V2(0, -1.0), V2(FR, -1.0), V2(FR, 0.95), V2(FR + 0.22, 1.05), V2(FR + 0.25, 1.28), V2(FR - 0.05, 1.36), V2(FR - 0.55, 1.36), V2(FR - 0.6, 1.25), V2(FR - 0.6, 0.45), V2(0, 0.45)], 8)), pedraF);
-  bac.castShadow = bac.receiveShadow = true; fountain.add(bac);
-  /* painéis em relevo nas 8 faces e pilaretes nos cantos */
-  const apot = FR * Math.cos(Math.PI / 8);
-  for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, ac = a + Math.PI / 8;
-    const p = mesh(new THREE.BoxGeometry(FR * 0.62, 0.55, 0.08), pedraFE, Math.sin(a) * (apot + 0.03), 0.62, Math.cos(a) * (apot + 0.03), fountain, false); p.rotation.y = a;
-    mesh(new THREE.CylinderGeometry(0.26, 0.3, 1.75, 8), pedraF, Math.sin(ac) * (FR + 0.05), 0.9, Math.cos(ac) * (FR + 0.05), fountain);
-    mesh(new THREE.SphereGeometry(0.27, 10, 8), pedraF, Math.sin(ac) * (FR + 0.05), 1.92, Math.cos(ac) * (FR + 0.05), fountain); }
-  mesh(new THREE.CircleGeometry(FR - 0.58, 8).rotateX(-Math.PI / 2).rotateY(Math.PI / 8), waterMat, 0, 1.08, 0, fountain, false);
-  /* coluna, taça de baixo, coluna fina, taça de cima e a pinha dourada */
-  const tor = (pts, n = 28) => { const o = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([a, b]) => V2(a, b)), n), pedraF); o.castShadow = true; fountain.add(o); return o; };
-  tor([[0, 0.45], [1.5, 0.45], [1.5, 0.8], [1.1, 0.95], [0.8, 1.3], [0.62, 1.9], [0.58, 2.7], [0.75, 2.95], [0.6, 3.1], [0, 3.1]]);
-  tor([[0, 3.0], [0.5, 3.05], [1.6, 3.25], [2.5, 3.55], [2.75, 3.85], [2.68, 3.98], [2.45, 3.88], [0, 3.7]], 40);
-  mesh(new THREE.CylinderGeometry(2.5, 2.5, 0.04, 40), waterMat, 0, 3.86, 0, fountain, false);
-  tor([[0, 3.8], [0.42, 3.8], [0.32, 4.3], [0.28, 5.0], [0.45, 5.2], [0.3, 5.3], [0, 5.3]]);
-  tor([[0, 5.2], [0.35, 5.25], [1.1, 5.45], [1.45, 5.7], [1.4, 5.82], [1.25, 5.75], [0, 5.6]], 32);
-  mesh(new THREE.CylinderGeometry(1.27, 1.27, 0.04, 32), waterMat, 0, 5.72, 0, fountain, false);
-  const pinha = new THREE.Mesh(new THREE.LatheGeometry([[0, 5.6], [0.25, 5.65], [0.3, 5.9], [0.22, 6.2], [0.1, 6.45], [0, 6.55]].map(([a, b]) => V2(a, b)), 14), ouroF); fountain.add(pinha);
-}
-/* água: textura macia de fios (sem listras duras), escorrendo */
-const AGUA_T = (() => { const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d');
-  for (let i = 0; i < 70; i++) { const x = (i * 53) % 128 + (i % 3) * 0.5, w = 2 + (i % 4), a = 0.06 + ((i * 17) % 10) / 70; const gr = g.createLinearGradient(x - w, 0, x + w, 0); gr.addColorStop(0, 'rgba(230,245,255,0)'); gr.addColorStop(0.5, `rgba(230,245,255,${a})`); gr.addColorStop(1, 'rgba(230,245,255,0)'); g.fillStyle = gr; g.fillRect(x - w, 0, w * 2, 128); }
-  for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect((i * 29) % 128, (i * 71) % 128, 1, 6 + i % 8); }
-  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
-const aguaM = (rep, op) => { const t = AGUA_T.clone(); t.needsUpdate = true; t.repeat.set(rep[0], rep[1]); return new THREE.MeshBasicMaterial({ map: t, vertexColors: true, color: 0xcfeaff, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }); };
-const AGUAS = [];
-{ const veu = (r1, r2, h, yTop, rep) => { const m = aguaM(rep, 0.4); const geo = new THREE.CylinderGeometry(r1, r2, h, 48, 6, true), pp = geo.attributes.position, cc = new Float32Array(pp.count * 4);
-    for (let k = 0; k < pp.count; k++) { const v = pp.getY(k) / h + 0.5; cc.set([1, 1, 1, Math.min(1, v * 2.2) * (0.35 + 0.65 * v)], k * 4); }   /* o véu nasce forte na taça e some suave embaixo (antes tinha borda dura e parecia caixa) */
-    geo.setAttribute('color', new THREE.BufferAttribute(cc, 4)); const o = new THREE.Mesh(geo, m); o.position.y = yTop - h / 2; fountain.add(o); AGUAS.push([m.map, 1.6]); };
-  veu(2.74, 3.0, 2.8, 3.92, [10, 1]); veu(1.42, 1.65, 1.85, 5.78, [6, 1]);
-  /* espuma onde o véu da taça de baixo bate na água */
-  const esp = new THREE.Mesh(new THREE.RingGeometry(2.7, 3.35, 48).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false, toneMapped: false }));
-  esp.position.y = 1.1; fountain.add(esp); AGUAS.push([null, 0, esp]);
-  fountain.children[0].onBeforeRender = () => { for (const [t, v, e] of AGUAS) { if (t) t.offset.y = time * v; else e.material.opacity = 0.3 + Math.sin(time * 6 + e.position.x) * 0.12; } };
-}
-addOb(VIL.x, VIL.z, FR + 1.1); decor(fountain);
+addOb(VIL.x, VIL.z, 7.1);   /* 24/12: a fonte nova (formas e água) fica em solmira_pecas.js e é posta pelo solmira.js */
 // Oásis de Kharum
 { const oasisG = new THREE.Group(); scene.add(oasisG);
   [[100, 48, '#6a7a80'], [118, 77, '#8a5a44'], [141, 64, '#6a7058'], [142, 42, '#9a7a4a'], [100, 68, null]]
@@ -2511,11 +2470,6 @@ function update(dt) {
   corpses = corpses.filter(c => c.t > 0);
   for (const n of NPCS) if (n.inst) n.inst.update(dt); else if (n.spr) n.spr.update(dt, { face: Math.hypot(P.x - n.x, P.z - n.z) < 7 ? Math.atan2(P.x - n.x, P.z - n.z) : n.face0 });
   for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > WX + 20) c.position.x = -WX - 20; }
-  if (Math.random() < dt * 30) { // água do chafariz
-    const m = new THREE.Mesh(fxGeo.dot, new THREE.MeshBasicMaterial({ color: 0xbfe6ff, transparent: true }));
-    m.position.set(VIL.x, FONTE_Y + 6.4, VIL.z); scene.add(m);
-    fx.push({ m, v: new THREE.Vector3(rand(-1.2, 1.2), rand(1.5, 2.8), rand(-1.2, 1.2)), life: 0.75, max: 0.75, kind: 'dot' });
-  }
   if (Math.random() < dt * 2 && smokes.length) {
     const s = smokes[irand(0, smokes.length - 1)];
     if (Math.hypot(s.x - P.x, s.z - P.z) < 60) {
@@ -4505,6 +4459,7 @@ function loop(now) {
   if (typeof Controle !== 'undefined') try { Controle.update(dt); } catch (e) { console.warn(e); }   // controle: também na tela de entrar
   LUZES.update(dt);
   /* casas e barracas nascem quando se chega perto; na abertura, primeiro as de onde o herói está e depois as de Solmira (o cenário da abertura) */
+  if (running) Pintura3D.obras(P.x, P.z); else if (window.INTRO) Pintura3D.obras(VIL.x, VIL.z);
   if (running) Casas3D.tick(P.x, P.z, scene.fog.far + 25, 5); else { Casas3D.tick(P.x, P.z, 120, 12); if (window.INTRO) Casas3D.tick(VIL.x, VIL.z, 95, 8); }
   if (running && typeof Net !== 'undefined' && Net.pausa) {      // sem conexão: o mundo para (o jogo é todo on-line)
     Net.update(dt); sky.position.copy(camera.position); draw();

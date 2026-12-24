@@ -1,151 +1,90 @@
 // =====================================================================
-//  Props — objetos 3D realistas do cenário (Poly Haven, CC0; ver props/CREDITOS.md):
-//  rochas, tocos, troncos caídos, barris, caixotes, lanternas, fogueira.
+//  🪵 Miudezas do mapa (24/12): pedras com musgo, tocos, troncos caídos, barris, caixas, pipas, baldes, fogueiras e postes de
+//  lampião com cesto de flores. Feitas no ateliê (pintura3d.js) e soldadas em blocos: um desenho por pedaço de mapa.
+//  Antes eram onze objetos escaneados de fora (4,5 MB para baixar e dezenas de desenhos por quadro). Criado para o jogo.
+//  Nas peças a frente é o +z e o chão é y = 0.
 // =====================================================================
 'use strict';
 const Props = (() => {
-  const NAMES = ['rock_07', 'rock_09', 'rock_moss_set_01', 'wooden_barrels_01', 'wooden_crate_01', 'wine_barrel_01', 'wooden_lantern_01', 'stone_fire_pit', 'wooden_bucket_01', 'dead_tree_trunk_02', 'tree_stump_01'];
-  const lib = {}, SIMPLES = new Map();
-  let ready = false;
-  const b64 = s => { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; };
-  const script = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+  const { M, GEO, afila, rocha, torno, molda, placa, faixa, aro, sorteio } = Pintura3D, K = Casas3D, { FERRO, LATAO, TABUA, TABUAD, PAU, PAUC, ESCURO, CHAMA, CANTO, BASE, VIME } = K.mat, PI = Math.PI, T2 = PI * 2, { sin, cos, max, abs } = Math;
+  const cx = GEO.box, cl = GEO.cyl, bl = GEO.sph, pano = c => M(c, { tx: 'pano' });
+  const PED = [0x958d7e, 0xa89f8d, 0x7f7769].map(c => M(c, { tx: 'pedra', musgo: .32 })), AREIA = [0xc89e6c, 0xd8b684, 0xaa8054].map(c => M(c, { tx: 'pedra' })), MUSGO = [0x5d7a32, 0x789646, 0x4a662e].map(pano), RELVA = [0x5a8a34, 0x7aa444, 0x476f2a].map(pano), SECA = [0xc2a258, 0xa98843].map(pano);
+  const CASCA = pano(0x6e5038), CASCAE = pano(0x4d3828), CERNE = M(0xc99e66, { tx: 'pedra' }), CERNEE = M(0xa87a46), COG = M(0xc4503a), COGB = M(0xf2e8d2), MACA = [0xc83c30, 0xd8a838, 0x7a9c3a].map(c => M(c)), CORDA = pano(0xc8ac74), AGUA = M(0x3f6f80, { tx: 'liquido' }), FLOR = [0xe8506a, 0xf4c83c, 0xb070e8, 0xf6f0ea].map(pano), FOLHA = pano(0x4c7c30), SACO = pano(0xb99a66);
+  const bp = new THREE.SphereGeometry(1, 7, 5), ACO = M(0xa8b0b8, { tx: 'metal' }), OURO = M(0xe4a426, { tx: 'metal', emissive: 0x3a2404 }), RUBI = M(0xc8202c, { roughness: .2, emissive: 0x3a0408 }), SAFIRA = M(0x2c62d0, { roughness: .2, emissive: 0x06103a }), ESMER = M(0x28a860, { roughness: .2, emissive: 0x04301a }), PEROLA = M(0xf4efe6), CRACA = M(0xd8d0c0, { tx: 'pedra' }), ALGA = pano(0x3f6a3a), MOEDA = new THREE.CylinderGeometry(.055, .055, .014, 9);
+  const BAU = [[TABUAD, M(0x7a5434, { tx: 'tabuaD' }), FERRO], [M(0x7d7a68, { tx: 'tabuaD' }), M(0x68705f, { tx: 'tabuaD' }), M(0x5a4a3c, { tx: 'metal' })], [M(0x6a2430, { tx: 'tabuaD' }), M(0x581c28, { tx: 'tabuaD' }), LATAO]];
+  /* tufo de capim em volta de um ponto */
+  const lam = new THREE.ConeGeometry(1, 1, 3).translate(0, .5, 0), tufo = (o, r, x, z, n, k, C = RELVA) => { for (let i = 0; i < n; i++) { const a = r() * T2, d = r() * .13 * k; o.p(lam, C[i % C.length], x + cos(a) * d, -.03, z + sin(a) * d, .022 * k, (.26 + r() * .26) * k, .022 * k, sin(a) * (.2 + r() * .3), 0, -cos(a) * (.2 + r() * .3)); } };
+  const cogumelo = (o, x, y, z, k, m = COG, rz = 0) => o.em(x, y, z, 0, k, () => { o.p(cl, COGB, 0, .09, 0, .035, .18, .035, 0, 0, rz); o.p(new THREE.SphereGeometry(1, 9, 5, 0, T2, 0, PI / 2), m, 0, .16, 0, .12, .10, .12, 0, 0, rz); });
 
-  /* 23/12, só no celular: cada objeto escaneado traz três imagens (cor, relevo e brilho). Relevo e brilho são tirados do arquivo
-     ANTES de abrir, então nem são descompactados (37 MB a menos na memória de vídeo), e o material vira o simples do jogo */
-  const leve = buf => {
-    const n = new DataView(buf).getUint32(12, true), J = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n)));
-    for (const m of J.materials || []) { delete m.normalTexture; delete m.occlusionTexture; if (m.pbrMetallicRoughness) delete m.pbrMetallicRoughness.metallicRoughnessTexture; }
-    const t = new TextEncoder().encode(JSON.stringify(J)), tam = Math.ceil(t.length / 4) * 4, resto = new Uint8Array(buf, 20 + n), out = new Uint8Array(20 + tam + resto.length), d = new DataView(out.buffer);
-    d.setUint32(0, 0x46546C67, true); d.setUint32(4, 2, true); d.setUint32(8, out.length, true); d.setUint32(12, tam, true); d.setUint32(16, 0x4E4F534A, true); out.fill(32, 20, 20 + tam); out.set(t, 20); out.set(resto, 20 + tam); return out.buffer;
+  const PECA = {
+    /* 0 a 3: pedra do campo, com musgo; 4 a 7: arenito em camadas (areias) */
+    pedra(o, v = 0) { const r = sorteio(300 + v), ar = v > 3, Q = ar ? AREIA : PED, u = v % 4;
+      if (u === 0) { o.p(rocha(v + 3, 2, .10), Q[0], 0, .40, 0, .95, .74, .80, 0, .4, .08); o.p(rocha(v + 9, 1, .18), Q[1], .80, .14, .40, .36, .30, .32); o.p(rocha(v + 12, 1, .18), Q[2], -.74, .10, .52, .27, .22, .24); if (!ar) o.p(rocha(v + 15, 2, .14), MUSGO[0], -.10, .80, -.04, .62, .34, .52, 0, .4, .1); }
+      else if (u === 1) for (let i = 0; i < 4; i++) { o.p(rocha(v * 5 + i, 1, .13), Q[i % 3], -.54 + i * .36, .34 + (i % 2) * .14, (r() - .5) * .3, .32, .84 - i * .11, .70, 0, (r() - .5) * .4, -.34 - i * .05); if (!ar && i < 3) o.p(rocha(i + 40, 1, .2), MUSGO[i % 3], -.36 + i * .36, .98 - i * .06, 0, .24, .12, .42, 0, 0, -.4); }
+      else if (u === 2) { for (const s of [-1, 1]) o.p(rocha(v * 7 + s + 2, 2, .10), Q[(s + 1) / 2], s * .50, .42, 0, .50, .82 - (s > 0 ? .16 : 0), .74, 0, 0, -s * .20); if (ar) o.p(rocha(66, 1, .2), Q[2], .1, .06, .82, .3, .2, .26); else { cogumelo(o, .02, .08, .58, 1.2); cogumelo(o, .16, .04, .70, .8); o.p(rocha(55, 1, .2), MUSGO[1], -.62, 1.02, 0, .34, .16, .44); } }
+      else for (const [x, y, z, k, m] of [[-.46, .30, .1, .50, 0], [.42, .26, .24, .44, 1], [.06, .28, -.44, .46, 2], [-.02, .74, .0, .40, 1]]) { o.p(rocha(v * 3 + m + k * 10, 2, .08), Q[m], x, y, z, k, k * .78, k * .92, 0, k * 9, 0); if (!ar && y > .5) o.p(rocha(77, 1, .2), MUSGO[2], x, y + .22, z, k * .66, .12, k * .6); }
+      for (let i = 0; i < (ar ? 3 : 5); i++) { const a = r() * T2; tufo(o, r, cos(a) * .92, sin(a) * .82, 5, ar ? .8 : 1.1, ar ? SECA : RELVA); } },
+    toco(o, v = 0) { const r = sorteio(320 + v), R = .46; o.p(molda(new THREE.CylinderGeometry(R, R * 1.3, .66, 18, 4, true), p => { const a = Math.atan2(p.z, p.x), k = 1 + sin(a * 7 + v) * .06 + sin(a * 3) * .05; p.x *= k; p.z *= k; if (p.y > .3) p.y += sin(a * 2 + v) * .06; }), CASCA, 0, .31, 0); o.p(cl, CERNE, 0, .60, 0, R * .98, .05, R * .98, .02, 0, .05); for (const k of [.78, .54, .3]) o.p(aro(.05, 16), CERNEE, 0, .628, 0, R * k, .16, R * k, .02, 0, .05);
+      for (let i = 0; i < 6; i++) { const a = i / 6 * T2 + r() * .5, L = .75 + r() * .4; o.p(afila([[cos(a) * .3, .34, sin(a) * .3], [cos(a) * .6, .1, sin(a) * .6], [cos(a) * L, -.05, sin(a) * L]], .15, .04, 6, 6), i % 2 ? CASCA : CASCAE); } for (let i = 0; i < 4; i++) { const a = r() * T2; o.p(rocha(i + 80, 1, .2), MUSGO[i % 3], cos(a) * .52, .12 + r() * .2, sin(a) * .52, .2, .12, .16); tufo(o, r, cos(a + .5) * .74, sin(a + .5) * .74, 5, 1); }
+      if (v) { o.em(.08, .62, .02, .7, 1, () => { o.p(cl, PAUC, -.24, .36, 0, .026, .92, .026, 0, 0, .7); o.p(placa([[-.05, -.07], [.09, -.10], [.22, -.17], [.22, .15], [.09, .09], [-.05, .07]], .05, .01, 1), FERRO, .06, .07, 0, 1, 1, 1, 0, 0, -.85); }); for (let i = 0; i < 3; i++) o.p(cl, i % 2 ? CASCA : CERNE, .9 + i * .16, .11 + (i === 1 ? .15 : 0), .5 - i * .1, .11, .5, .11, PI / 2, .3); }
+      else { cogumelo(o, .5, .1, .28, 1.2); cogumelo(o, .62, .02, .16, .9); cogumelo(o, .4, .02, .46, .7); o.p(afila([[-.1, .6, -.1], [-.12, .9, -.08], [-.04, 1.15, -.1]], .025, .012, 5, 5), CASCA); o.p(K.folhagem(14, .10, 9, rd => [-.06 + (rd() - .5) * .34, .95 + rd() * .32, -.1 + (rd() - .5) * .34, 0, .7, .3]), RELVA[1]); } },
+    tronco(o, v = 0) { const r = sorteio(330 + v), R = .40, L = 3.1; o.p(molda(new THREE.CylinderGeometry(R * .84, R, L, 14, 8, true).rotateZ(PI / 2), p => { const a = Math.atan2(p.z, p.y); const k = 1 + sin(a * 6 + v) * .06 + sin(p.x * 3 + a) * .05; p.y *= k; p.z *= k; p.y += cos(p.x * .8 + v) * .05; }), CASCA, 0, R * .86, 0); o.p(cl, ESCURO, L / 2 - .10, R * .86, 0, R * .74, .05, R * .74, 0, 0, PI / 2); o.p(aro(.16, 14).rotateZ(PI / 2), CERNE, L / 2, R * .86, 0, .4, R * .76, R * .76);
+      for (let i = 0; i < 9; i++) { const a = i / 9 * T2; o.p(GEO.cone, i % 2 ? CERNE : CERNEE, -L / 2 - .10 - r() * .12, R * .86 + sin(a) * R * .6, cos(a) * R * .6, .11, .36 + r() * .3, .11, 0, 0, PI / 2 + (r() - .5) * .4); } for (const [x, a, l] of [[-.7, .5, .55], [.5, -.7, .42], [.9, .25, .34]]) { o.p(cl, CASCAE, x, R * 1.5 + l * .3, sin(a) * .35, .09, l, .09, a, 0, .2); o.p(cl, CERNE, x - l * .1, R * 1.5 + l * .78, sin(a) * .35 + sin(a) * l * .5, .07, .02, .07, a, 0, .2); }
+      for (let i = 0; i < 7; i++) o.p(rocha(i + 90, 1, .2), MUSGO[i % 3], -1.2 + i * .38, R * 1.66, (r() - .5) * .3, .28 + r() * .1, .10, .22); for (let i = 0; i < 4; i++) o.p(new THREE.SphereGeometry(1, 9, 4, 0, T2, 0, PI / 2), v ? COGB : FLOR[1], -.2 + i * .22, .24 + (i % 2) * .16, R * .98, .15, .05, .13, .2); for (let i = 0; i < 9; i++) tufo(o, r, -1.6 + i * .4, (i % 2 ? 1 : -1) * (.42 + r() * .2), 5, 1.1);
+      for (const s of [-1, 1]) for (let i = 0; i < 5; i++) o.p(placa([[-.07, 0], [.07, 0], [.05, .3], [0, .62], [-.05, .3]], .012, 0, 2), FOLHA, s * 1.05 + (v ? .2 : 0), .02, -.46, 1, 1, 1, -.7 + r() * .3, i * 1.25 - 2.5, 0); },
+    /* três barris: dois em pé e um deitado no calço, com corda e caneca */
+    barris(o) { o.em(-.42, 0, -.1, .3, 1.25, () => K.barril(o)); o.em(.40, 0, -.22, 1.2, 1.15, () => K.barril(o)); o.em(.05, .39, .92, 0, 1, () => { o.p(torno([[0, -.42], [.26, -.42], [.32, -.2], [.35, 0], [.32, .2], [.26, .42], [0, .42]], 12), TABUA, 0, 0, 0, 1, 1, 1, 0, 0, PI / 2); for (const [x, q] of [[-.28, .305], [.28, .305], [-.08, .352], [.08, .352]]) o.p(faixa(q, .05, 0, T2, 12), FERRO, x, 0, 0, 1, 1, 1, 0, 0, PI / 2); o.p(cl, PAU, .44, -.1, 0, .035, .08, .035, 0, 0, PI / 2); }); for (const s of [-1, 1]) for (const z of [-1, 1]) o.p(new THREE.CylinderGeometry(.001, .13, .2, 4), PAU, .05 + s * .3, .08, .92 + z * .28); for (const y of [0, 1, 2]) o.p(aro(.14, 14), CORDA, -.42, 1.05 + y * .06, -.1, .2 - y * .015, .22, .2 - y * .015); o.p(torno([[0, 0], [.08, 0], [.09, .2], [.07, .2], [.07, .02]], 9), LATAO, .42, .93, -.2); },
+    caixas(o, v = 0) { o.em(0, 0, 0, .12, 1, () => K.caixote(o, .82)); o.em(.88, 0, .12, -.35, 1, () => K.caixote(o, .62)); if (v) { o.em(.06, .82, -.04, .5, 1, () => K.caixote(o, .5)); o.p(rocha(4, 2, .07), SACO, -.72, .30, .30, .34, .40, .30); o.p(aro(.2, 9), CORDA, -.72, .64, .30, .09, .3, .09); } else { for (let i = 0; i < 9; i++) o.p(bl, MACA[i % 3], .88 + (i % 3 - 1) * .17, .66 + (i > 7 ? .09 : 0), .12 + (Math.floor(i / 3) - 1) * .17, .092, .088, .092); o.p(rocha(6, 2, .07), SACO, -.68, .27, .26, .32, .36, .28); o.p(aro(.2, 9), CORDA, -.68, .58, .26, .08, .3, .08); } },
+    /* pipa de vinho deitada no cavalete, com torneira e jarra */
+    pipa(o) { o.em(0, .74, 0, 0, 1, () => { o.p(torno([[0, -.58], [.40, -.58], [.49, -.28], [.53, 0], [.49, .28], [.40, .58], [0, .58]], 16), TABUA, 0, 0, 0, 1, 1, 1, PI / 2); for (const [z, q] of [[-.44, .455], [.44, .455], [-.16, .522], [.16, .522]]) o.p(faixa(q, .07, 0, T2, 16), FERRO, 0, 0, z, 1, 1, 1, PI / 2); for (let i = 0; i < 4; i++) o.p(cx, TABUAD, 0, -.27 + i * .18, .585, .72 - abs(i - 1.5) * .12, .16, .02); o.p(cl, LATAO, 0, -.24, .66, .03, .18, .03, PI / 2); o.p(cl, LATAO, 0, -.30, .73, .022, .12, .022); o.p(cx, LATAO, 0, -.17, .68, .12, .03, .03); o.p(cl, PAU, 0, .54, 0, .05, .07, .05); }); for (const z of [-.38, .38]) { for (const s of [-1, 1]) o.p(cx, PAU, s * .36, .2, z, .1, .56, .1, 0, 0, s * .5); o.p(cx, PAU, 0, .24, z, .92, .1, .11); } o.p(torno([[0, 0], [.11, 0], [.15, .14], [.09, .28], [.11, .34], [.08, .34], [.06, .28], [0, .26]], 11), M(0xa8623c, { tx: 'pedra' }), 0, 0, .76); },
+    balde(o, v = 0) { o.p(torno([[0, 0], [.17, 0], [.235, .36], [.205, .36], [.16, .06], [0, .06]], 13), TABUA); for (const [y, q] of [[.07, .186], [.29, .226]]) o.p(faixa(q, .04, 0, T2, 13), FERRO, 0, y, 0); o.p(new THREE.TorusGeometry(.215, .013, 5, 12, PI), FERRO, 0, .35, 0, 1, .9, 1, .5); if (v) for (let i = 0; i < 7; i++) o.p(bl, MACA[i % 3], i < 6 ? cos(i) * .12 : 0, i < 6 ? .34 : .42, i < 6 ? sin(i) * .12 : 0, .078, .074, .078); else o.p(cl, AGUA, 0, .31, 0, .195, .01, .195); },
+    fogueira(o) { K.fogueira(o); },
+    /* baú: 0 madeira e ferro, 1 trazido pelo mar, 2 nobre. A tampa gira na dobradiça de trás (origem dela); o ouro aparece aberto */
+    bau(o, v = 0) { const [MA, MB, AC] = BAU[v], W = 1.1, H = .58, D = .74; o.p(cx, AC, 0, .035, 0, W + .05, .07, D + .05); for (let i = 0; i < 3; i++) { const y = .15 + i * .165, m = i % 2 ? MB : MA; for (const s of [-1, 1]) { o.p(cx, m, 0, y, s * (D / 2 - .03), W - .02, .155, .06); o.p(cx, m, s * (W / 2 - .03), y, 0, .06, .155, D - .02); } } o.p(cx, ESCURO, 0, H - .10, 0, W - .1, .02, D - .1);
+      for (const x of [-.36, .36]) for (const s of [-1, 1]) { o.p(cx, AC, x, H / 2 + .02, s * (D / 2 + .008), .085, H - .02, .03); for (const y of [.14, .30, .46]) o.p(bp, v === 2 ? RUBI : AC, x, y, s * (D / 2 + .028), .022, .022, .016); } for (const x of [-1, 1]) for (const z of [-1, 1]) { o.p(cx, AC, x * W / 2, H / 2 + .02, z * D / 2, .075, H - .02, .075); o.p(bp, AC, x * W / 2, .03, z * D / 2, .075, .06, .075); }
+      for (const s of [-1, 1]) { o.p(cx, AC, s * (W / 2 + .02), .36, 0, .03, .07, .24); o.p(new THREE.TorusGeometry(.085, .016, 4, 10), AC, s * (W / 2 + .045), .28, 0, 1, 1, 1, 0, PI / 2 - s * .3); } o.p(placa([[-.12, -.13], [.12, -.13], [.12, .06], [0, .12], [-.12, .06]], .03, .008, 1), LATAO, 0, .43, D / 2 + .02); o.p(bp, ESCURO, 0, .42, D / 2 + .045, .025, .03, .01); o.p(cx, ESCURO, 0, .385, D / 2 + .045, .018, .05, .012);
+      if (v === 1) { for (const [x, y, z, k] of [[-.5, .1, .38, .07], [-.42, .08, .41, .05], [.52, .22, .30, .06], [.3, .07, .41, .06], [-.56, .3, -.1, .06]]) o.p(new THREE.ConeGeometry(1, 1, 6), CRACA, x, y, z, k, k * .9, k, z > .3 ? 1.3 : 0, 0, z > .3 ? 0 : x > 0 ? -1.3 : 1.3); for (let i = 0; i < 5; i++) o.p(afila([[.2 + i * .05, .56, .40], [.22 + i * .05, .3, .43], [.18 + i * .07, .02, .5 + i * .03]], .018, .008, 5, 4), ALGA); } },
+    bauTampa(o, v = 0) { const [MA, MB, AC] = BAU[v], W = 1.1, D = .74, r = D / 2, n = 6; for (let i = 0; i < n; i++) { const a = (i + .5) / n * PI, L = r * PI / n * .92; o.p(cx, i % 2 ? MA : MB, 0, sin(a) * r * .66, r - cos(a) * r, W, .055, L * (1 + .0 * i), Math.atan2(cos(a) * .66, sin(a)) * -1); } for (const s of [-1, 1]) o.p(new THREE.CylinderGeometry(r * .97, r * .97, .05, 12, 1, false, 0, PI).rotateZ(PI / 2), MB, s * (W / 2 - .03), 0, r, 1, .66, 1);
+      for (const x of [-.36, .36, -W / 2, W / 2]) for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * PI; o.p(cx, AC, x, sin(a) * (r + .025) * .67, r - cos(a) * (r + .02), .085, .03, r * PI / 8, Math.atan2(cos(a) * .66, sin(a)) * -1); if (i % 2 && abs(x) < .5) o.p(bp, v === 2 ? RUBI : AC, x, sin(a) * (r + .045) * .67, r - cos(a) * (r + .04), .022, .022, .022); } o.p(cx, AC, 0, .015, r, W + .05, .05, D + .05); o.p(placa([[-.07, 0], [.07, 0], [.055, -.20], [0, -.25], [-.055, -.20]], .035, .006, 1), LATAO, 0, .03, D + .035); o.p(bp, LATAO, 0, -.10, D + .06, .03, .03, .02); if (v === 2) { o.p(bp, RUBI, 0, r * .72, r, .10, .06, .10); o.p(aro(.2, 10), LATAO, 0, r * .69, r, .12, .16, .12); } },
+    bauOuro(o) { const r = sorteio(410); o.p(new THREE.SphereGeometry(1, 12, 5, 0, T2, 0, PI / 2), OURO, 0, -.10, 0, .46, .17, .29); for (let i = 0; i < 34; i++) { const a = r() * T2, d = Math.sqrt(r()); o.p(MOEDA, OURO, cos(a) * d * .43, -.09 + .165 * Math.sqrt(1 - d * d) + r() * .02, sin(a) * d * .27, 1, 1, 1, (r() - .5) * .9, 0, (r() - .5) * .9); } for (const [x, y, z, m, k] of [[-.22, .07, .08, RUBI, .055], [.12, .10, -.06, SAFIRA, .05], [.26, .04, .10, ESMER, .05], [-.06, .09, .14, SAFIRA, .035]]) o.p(new THREE.OctahedronGeometry(1, 0), m, x, y, z, k, k * 1.2, k, .3, x * 9); o.p(torno([[0, 0], [.07, 0], [.05, .02], [.018, .05], [.018, .12], [.07, .17], [.085, .26], [.07, .26], [0, .18]], 10), LATAO, .24, .03, -.10, 1, 1, 1, .3, 0, -.5); o.p(afila([[-.34, .05, .16], [-.18, .10, .20], [-.02, .05, .27], [.12, .03, .26]], .014, .014, 12, 4, t => .6 + .5 * abs(sin(t * 40))), PEROLA); },
+    /* túmulo do cavaleiro: a espada cravada, o elmo e as pedras em volta */
+    tumulo(o) { const r = sorteio(420); o.em(.95, 0, -.1, .3, 1, () => { o.p(placa([[-.055, 0], [.055, 0], [.05, .92], [-.05, .92]], .03, .01, 1), ACO, 0, .02, 0, 1, 1, 1, .06, 0, .08); o.p(cx, LATAO, -.075, .98, .06, .42, .06, .07, 0, 0, .08); o.p(cl, PAU, -.09, 1.11, .068, .028, .22, .028, 0, 0, .08); o.p(bp, LATAO, -.10, 1.25, .075, .05, .05, .05); }); for (let i = 0; i < 9; i++) o.p(rocha(i + 100, 1, .16), AREIA[i % 3], -.9 + i * .23, .06, -.62 - sin(i) * .1, .2 + r() * .08, .16, .18, 0, i); o.p(torno([[.20, 0], [.215, .12], [.19, .26], [.10, .36], [0, .38]], 12), ACO, -.82, .02, .34, 1, 1, 1, .25, 0, .5); o.p(cx, ESCURO, -.80, .17, .53, .24, .035, .06, .25, 0, .5); },
+    /* poste de ferro torcido: lampião pendurado na frente (+z) e cesto de flores atrás */
+    poste(o, v = 0) { o.p(torno([[0, 0], [.27, 0], [.28, .10], [.20, .16], [.19, .34], [.12, .44], [.075, .60], [0, .60]], 8), BASE); o.p(molda(new THREE.CylinderGeometry(.042, .062, 2.5, 6, 14), p => { const a = p.y * 3.2, c = cos(a), s = sin(a), x = p.x, z = p.z; p.x = x * c - z * s; p.z = x * s + z * c; }), FERRO, 0, 1.80, 0); for (const y of [.62, 1.9, 2.98]) o.p(torno([[0, -.05], [.075, -.04], [.095, 0], [.075, .04], [0, .05]], 9), LATAO, 0, y, 0);
+      o.p(afila([[0, 2.86, 0], [0, 3.16, .10], [0, 3.24, .40], [0, 3.12, .62]], .034, .026, 12, 6), FERRO); o.p(afila([[0, 2.62, 0], [0, 2.80, .18], [0, 3.02, .30], [0, 3.20, .30]], .02, .014, 9, 5), FERRO); o.p(afila([[0, 2.92, 0], [0, 3.08, -.14], [0, 3.10, -.36], [0, 3.0, -.50]], .026, .02, 10, 5), FERRO); o.p(new THREE.ConeGeometry(.06, .24, 6), LATAO, 0, 3.12, 0); o.em(0, 3.12, .62, 0, 1.75, () => K.lanterna(o));
+      o.em(0, 3.0, -.50, 0, 1, () => { for (const a of [0, 2.1, 4.2]) o.p(afila([[0, 0, 0], [cos(a) * .19, -.42, sin(a) * .19]], .008, .008, 1, 4), FERRO); o.p(torno([[0, -.62], [.11, -.60], [.19, -.50], [.21, -.42], [.18, -.42], [0, -.46]], 11), VIME); o.p(K.folhagem(26, .105, 12 + v, rd => { const a = rd() * T2, d = .10 + rd() * .16; return [cos(a) * d, -.44 - rd() * .22 + .10, sin(a) * d, cos(a) * .6, .6, sin(a) * .6]; }), FOLHA); for (let c = 0; c < 2; c++) o.p(K.folhagem(11, .068, 31 + c + v * 3, rd => { const a = rd() * T2, d = .12 + rd() * .16; return [cos(a) * d, -.36 - rd() * .2, sin(a) * d, cos(a) * .7, .6, sin(a) * .7]; }), FLOR[(v + c * 2) % 4]); }); },
   };
-  /* imagem maior que 'max' vira uma menor (o celular mostra o objeto com poucos centímetros) */
-  function encolhe(t, max) { const im = t && t.image; if (!im || Math.max(im.width, im.height) <= max) return; const k = max / Math.max(im.width, im.height), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); if (im.close) im.close(); t.image = c; t.needsUpdate = true; }
+  const guarda = new Map(), forma = (nome, v = 0) => { const k = nome + v; if (!guarda.has(k)) { const o = Pintura3D.obra(); PECA[nome](o, v); guarda.set(k, o.fim(.4, { luz: .16, fiel: true }).geometry); } return guarda.get(k); };
+  /* imagem maior que 'max' vira uma menor (usado pelos modelos que vêm de arquivo) */
+  function encolhe(t, max) { const im = t && t.image; if (!im || Math.max(im.width, im.height) <= max) return; const k = max / Math.max(im.width, im.height), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); t.image = c; t.needsUpdate = true; }
 
-  async function load() {
-    const loader = new THREE.GLTFLoader();
-    /* 22/12: baixa todos ao mesmo tempo (era um esperando o outro); a montagem continua na ordem */
-    const baixa = {}; for (const n of NAMES) if (!(window.GLB && window.GLB[n])) { baixa[n] = script(`${window.GAME_BASE || ''}props/${n}.js`); baixa[n].catch(() => { }); }
-    try {
-      for (const n of NAMES) {
-        if (baixa[n]) await baixa[n];
-        const g = await new Promise((ok, no) => loader.parse(TOUCH ? leve(b64(window.GLB[n])) : b64(window.GLB[n]), '', ok, no));
-        delete window.GLB[n];
-        g.scene.traverse(o => {
-          if (!o.isMesh) return;
-          o.castShadow = true; o.receiveShadow = true;
-          const m = o.material; m.metalness = 0; m.metalnessMap = null; m.roughness = 0.95; m.envMapIntensity = 0; m.needsUpdate = true;
-          if (TOUCH) { encolhe(m.map, 512); o.material = SIMPLES.get(m) || (SIMPLES.set(m, new THREE.MeshLambertMaterial({ map: m.map, color: m.color, side: m.side, alphaTest: m.alphaTest })), SIMPLES.get(m)); o.geometry.deleteAttribute('tangent'); }
-        });
-        const box = new THREE.Box3().setFromObject(g.scene), size = box.getSize(new THREE.Vector3());
-        lib[n] = { scene: g.scene, h: size.y || 1, w: Math.max(size.x, size.z) || 1, minY: box.min.y };
-      }
-      ready = true;
-    } catch (e) { console.warn('Objetos 3D indisponíveis', e); }
-    return ready;
-  }
-
-  // coloca um objeto com altura h (metros); ob = raio de colisão (0 = atravessável)
-  function place(n, x, z, h, rot = 0, ob = 0) {
-    const L = lib[n]; if (!L) return null;
-    const o = L.scene.clone(true), k = h / L.h;
-    o.scale.setScalar(k); o.rotation.y = rot;
-    o.position.set(x, groundY(x, z) - L.minY * k, z);
-    scene.add(o);
-    if (ob) addOb(x, z, ob);
-    return o;
-  }
-  // muitas cópias de um modelo de uma malha só (rochas): InstancedMesh
-  function instanced(n, list, setup) {
-    const L = lib[n]; if (!L) return null;
-    let mesh = null; L.scene.traverse(o => { if (o.isMesh && !mesh) mesh = o; });
-    if (!mesh) return null;
-    mesh.updateWorldMatrix(true, false);
-    const geo = mesh.geometry.clone().applyMatrix4(mesh.matrixWorld);
-    const im = new THREE.InstancedMesh(geo, mesh.material, list.length);
-    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3();
-    list.forEach((it, i) => { setup(it, p, q, s, L); m4.compose(p, q, s); im.setMatrixAt(i, m4); });
-    im.castShadow = !TOUCH; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); cortavel(im, list); treeRef.x = 1e9;   /* refaz a lista no próximo passo */
-    return im;
-  }
-
-  // ---------------- decoração do mundo
-  const rnd = (() => { let s = 1234567; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })();
-  const R = (a, b) => a + rnd() * (b - a);
+  // ---------------- onde fica cada coisa
+  const PECAS = [], LUZES = [], rnd = (() => { let s = 1234567; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; })(), R = (a, b) => a + rnd() * (b - a);
+  const poe = (nome, v, x, z, ry = 0, k = 1, ob = 0) => { PECAS.push([nome, v, x, z, new THREE.Matrix4().compose(new THREE.Vector3(x, groundY(x, z) - 0.02, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, 0)), new THREE.Vector3(k, k, k))]); if (ob) addOb(x, z, ob); };
+  /* poste: ry é para onde o lampião aponta. O brilho de todos é um desenho só (brilhos) */
+  const luz = (x, y, z, tam = 1.6) => LUZES.push([x, y, z, tam]), poste = (x, z, ry, v = 0, ob = 0.3) => { poe('poste', v % 4, x, z, ry, 1, ob); luz(x + sin(ry) * .62, groundY(x, z) + 2.52, z + cos(ry) * .62); };
   function decorate() {
-    if (!ready) return;
-    // rochas do mapa viram rochas escaneadas
-    if (window.rockIM && window.rockList) {
-      window.rockIM.visible = false;
-      const A = window.rockList.filter((_, i) => i % 2 === 0), B = window.rockList.filter((_, i) => i % 2 === 1);
-      const set = (o, p, q, s, L) => { const k = o.s * 1.6 / L.w; s.setScalar(k); q.setFromEuler(new THREE.Euler(0, o.x * 3.7, 0)); p.set(o.x, height(o.x, o.z) - L.minY * k - 0.1, o.z); };
-      instanced('rock_07', A, set); instanced('rock_09', B, set);
-    }
-    // tocos e troncos caídos pelos campos e florestas
-    let n = 0;
-    for (let i = 0; i < 400 && n < 34; i++) {
-      const x = R(-WX + 20, 40), z = R(-WZ + 10, WZ - 10);
-      if (!freeSpot(x, z, 6) || Math.hypot(x - VIL.x, z - VIL.z) < 30 || Math.hypot(x - FARM.x, z - FARM.z) < 26 || Math.hypot(x - LAIR.x, z - LAIR.z) < 24 || (typeof naCapital === 'function' && naCapital(x, z, 6))) continue;   /* nada de tronco caído na capital (Rone, 04/12) */
-      if (n % 2) place('tree_stump_01', x, z, R(0.5, 0.8), R(0, TAU), 0.5); else place('dead_tree_trunk_02', x, z, R(0.7, 1.0), R(0, TAU), 1.0);
-      n++;
-    }
-    // rochas com musgo nas bordas da floresta
-    for (let i = 0, k = 0; i < 300 && k < 14; i++) {
-      const x = R(-WX + 20, 30), z = R(-WZ + 10, WZ - 10);
-      if (!freeSpot(x, z, 7) || Math.hypot(x - VIL.x, z - VIL.z) < 34 || (typeof naCapital === 'function' && naCapital(x, z, 3))) continue;
-      place('rock_moss_set_01', x, z, R(0.9, 1.6), R(0, TAU), 1.4); k++;
-    }
-    // Vila de Solmira: barris, caixotes, lanternas e baldes junto às casas e à praça
-    const villageHouses = [[-125, -22], [-84, -24], [-127, 22], [-84, 22], [-135, -6]];   // (as do meio, norte e sul, saíram: ali passam as avenidas da capital)
-    villageHouses.forEach(([hx, hz], i) => {
-      const a = Math.atan2(VIL.x - hx, VIL.z - hz), sx = Math.cos(a) * 3.6, sz = -Math.sin(a) * 3.6;
-      const fx = hx + Math.sin(a) * 3.2, fz = hz + Math.cos(a) * 3.2;
-      if (i % 3 === 0) place('wooden_barrels_01', fx + sx, fz + sz, 1.1, a, 0.9);
-      if (i % 3 === 1) { place('wooden_crate_01', fx + sx, fz + sz, 0.7, a + 0.3, 0.6); place('wooden_crate_01', fx + sx * 1.25, fz + sz * 1.25, 0.6, a - 0.4, 0); }
-      if (i % 3 === 2) place('wine_barrel_01', fx - sx, fz - sz, 1.0, a, 0.6);
-      place('wooden_bucket_01', fx - sx * 0.8, fz - sz * 0.8, 0.45, R(0, TAU), 0);
-    });
-    for (let k = 0; k < 8; k++) {                       // lanternas em volta da praça
-      const a = k / 8 * TAU + 0.2, x = VIL.x + Math.cos(a) * 15.5, z = VIL.z + Math.sin(a) * 15.5;
-      if (Math.abs(Math.sin(a)) < 0.25) continue;       // não bloqueia a estrada
-      lantern(x, z);
-    }
-    place('stone_fire_pit', VIL.x + 30, VIL.z - 9, 0.6, 0, 1.2);
-    // Mercador e curandeira: caixotes e barris
-    place('wooden_crate_01', VIL.x + 8.5, VIL.z - 8.5, 0.7, 0.4, 0.6); place('wine_barrel_01', VIL.x + 9.5, VIL.z - 6.5, 1.0, 0, 0.6);
-    // Sítio
-    place('wooden_crate_01', FARM.x - 13.2, FARM.z - 7.6, 0.7, 0.2, 0.6);/* era em cima do Mestre de Obras: ele parecia preso numa caixa */ place('wooden_bucket_01', FARM.x - 3, FARM.z + 3.3, 0.45, 0, 0);
-    place('wooden_barrels_01', FARM.x - 14, FARM.z + 4, 1.1, 1.2, 0.9);
-    // Oásis de Kharum
-    [[106, 35], [124, 34], [131, 37]].forEach(([x, z], i) => { place('wooden_crate_01', x + 2, z + 1, 0.7, i, 0.6); place('wine_barrel_01', x - 2.2, z + 1.2, 0.95, 0, 0.6); });
-    place('stone_fire_pit', OAS.x + 4, OAS.z - 14, 0.6, 0, 1.2);
+    for (const [i, o] of (window.rockList || []).entries()) poe('pedra', (o.x > 50 ? 4 : 0) + i % 4, o.x, o.z, o.x * 3.7, o.s * 0.92);
+    const longe = (x, z, folga) => typeof naCapital === 'function' && naCapital(x, z, folga);
+    for (let i = 0, n = 0; i < 400 && n < 34; i++) { const x = R(-WX + 20, 40), z = R(-WZ + 10, WZ - 10); if (!freeSpot(x, z, 6) || Math.hypot(x - VIL.x, z - VIL.z) < 30 || Math.hypot(x - FARM.x, z - FARM.z) < 26 || Math.hypot(x - LAIR.x, z - LAIR.z) < 24 || longe(x, z, 6)) continue;   /* tocos e troncos caídos pelos campos */
+      if (n % 2) poe('toco', n % 4 === 1 ? 0 : 1, x, z, R(0, T2), R(0.85, 1.25), 0.55); else { const ry = R(0, T2), k = R(0.85, 1.15); poe('tronco', n % 4 ? 1 : 0, x, z, ry, k, 0); for (const d of [-1.1, 0, 1.1]) addOb(x + cos(ry) * d * k, z - sin(ry) * d * k, 0.5); } n++; }
+    for (let i = 0, k = 0; i < 300 && k < 14; i++) { const x = R(-WX + 20, 30), z = R(-WZ + 10, WZ - 10); if (!freeSpot(x, z, 7) || Math.hypot(x - VIL.x, z - VIL.z) < 34 || longe(x, z, 3)) continue; poe('pedra', k % 4, x, z, R(0, T2), R(1.2, 1.75), 1.4); k++; }   /* rochas grandes na beira da mata */
+    /* Solmira: junto às casas da praça */
+    [[-125, -22], [-84, -24], [-127, 22], [-84, 22], [-135, -6]].forEach(([hx, hz], i) => { const a = Math.atan2(VIL.x - hx, VIL.z - hz), sx = cos(a) * 3.6, sz = -sin(a) * 3.6, fx = hx + sin(a) * 3.2, fz = hz + cos(a) * 3.2;
+      if (i % 3 === 0) poe('barris', 0, fx + sx, fz + sz, a, 1, 0.95); if (i % 3 === 1) poe('caixas', i % 2, fx + sx * 1.05, fz + sz * 1.05, a + 0.3, 1, 0.8); if (i % 3 === 2) poe('pipa', 0, fx - sx, fz - sz, a, 1, 0.75); poe('balde', i % 2, fx - sx * 0.8, fz - sz * 0.8, R(0, T2), 1.05); });
+    for (let k = 0; k < 8; k++) { const a = k / 8 * T2 + 0.2, x = VIL.x + cos(a) * 15.5, z = VIL.z + sin(a) * 15.5; if (abs(sin(a)) < 0.25) continue; poste(x, z, Math.atan2(VIL.x - x, VIL.z - z), k); }   /* em volta da praça, virados para a fonte; não bloqueiam a estrada */
+    poe('fogueira', 0, VIL.x + 30, VIL.z - 9, 0, 1, 1.2); poe('caixas', 1, VIL.x + 8.5, VIL.z - 8.5, 0.4, 0.9, 0.7); poe('pipa', 0, VIL.x + 10.1, VIL.z - 6.5, -1.2, 0.9, 0.7);
+    /* Sítio e oásis de Kharum */
+    poe('caixas', 0, FARM.x - 13.2, FARM.z - 7.6, 0.2, 0.9, 0.7); poe('balde', 1, FARM.x - 3, FARM.z + 3.3, 0, 1.05); poe('barris', 0, FARM.x - 14, FARM.z + 4, 1.2, 1, 0.95);
+    [[106, 35], [124, 34], [131, 37]].forEach(([x, z], i) => { poe('caixas', i % 2, x + 2, z + 1, i, 0.85, 0.65); poe('pipa', 0, x - 2.2, z + 1.2, i * 0.4, 0.88, 0.65); }); poe('fogueira', 0, OAS.x + 4, OAS.z - 14, 0, 1, 1.2);
+    Pintura3D.emBlocos(PECAS, forma);
+    { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(LUZES.flatMap(l => l.slice(0, 3)), 3)); brilhos = new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex(), color: 0xffb868, size: 1.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0.4 })); scene.add(brilhos); }
   }
-  // poste de ferro torneado (base, anéis e braço curvo) com a lanterna pendurada e luz
-  let posteG = null, bracoG = null, ferroM = null;
-  function lantern(x, z, color = 0xffb060) {
-    if (!posteG) {
-      posteG = new THREE.LatheGeometry([[0, 0], [0.26, 0], [0.26, 0.12], [0.16, 0.22], [0.1, 0.45], [0.06, 0.6], [0.06, 1.9], [0.1, 1.95], [0.1, 2.05], [0.06, 2.1], [0.05, 2.7], [0.09, 2.78], [0, 2.95]].map(([a, b]) => new THREE.Vector2(a, b)), 12);
-      const cv = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, 2.55, 0), new THREE.Vector3(0.15, 2.85, 0), new THREE.Vector3(0.62, 2.62, 0));
-      bracoG = new THREE.TubeGeometry(cv, 12, 0.035, 6, false);
-      ferroM = new THREE.MeshLambertMaterial({ color: 0x2a262e });
-    }
-    const g = new THREE.Group(); g.position.set(x, groundY(x, z), z); scene.add(g);
-    const p = new THREE.Mesh(posteG, ferroM); p.castShadow = true; g.add(p);
-    g.add(new THREE.Mesh(bracoG, ferroM));
-    const l = place('wooden_lantern_01', x + 0.62, z, 0.42, 0, 0);
-    if (l) l.position.y = groundY(x, z) + 2.05;
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.7 }));
-    glow.position.set(x + 0.62, groundY(x, z) + 2.25, z); glow.scale.setScalar(1.6); scene.add(glow); glows.push(glow);
-    addOb(x, z, 0.3);
-  }
-  let _glow = null;
+  let brilhos = null, _glow = null;
   function glowTex() {
-    if (_glow) return _glow;
-    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,220,160,.5)'); gr.addColorStop(1, 'rgba(255,200,120,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return (_glow = new THREE.CanvasTexture(c));
+    if (_glow) return _glow; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,220,160,.5)'); gr.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return (_glow = new THREE.CanvasTexture(c));
   }
-  // lanternas mais fortes à noite
-  const glows = [];
-  function setNight(n) { const k = 0.35 + 0.65 * n; for (const g of glows) { g.material.opacity = 0.55 * k; g.scale.setScalar(1.2 + n * 0.6); } }
-  return { load, decorate, place, setNight, encolhe, get ready() { return ready; } };
+  /* lampiões mais fortes à noite */
+  function setNight(n) { if (!brilhos) return; brilhos.material.opacity = 0.18 + 0.52 * n; brilhos.material.size = 1.2 + n * 1.3; }
+  return { load: () => Promise.resolve(true), decorate, setNight, encolhe, forma, poe, poste, luz, glowTex, PECA };
 })();
