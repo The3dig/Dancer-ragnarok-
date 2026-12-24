@@ -507,8 +507,21 @@ def forte(x):
     y = signal.sosfilt(signal.butter(2, 90, 'high', fs=SR, output='sos'), x); y = y + .58 * signal.sosfilt(signal.butter(1, 1600, 'high', fs=SR, output='sos'), y); m = n(.1); c = np.cumsum(np.concatenate([[0], y ** 2])); return np.sqrt(max(c[-1] / m, np.max(c[m:] - c[:-m]) / m) if len(c) > m else c[-1] / m)
 
 
+def doma(y, teto=.20):
+    """grave demais não se ouve no celular e, somado, vira ronco: sobe o corte até o grave (< 110 Hz) ficar em 20% do som"""
+    def parte(x): P = np.abs(np.fft.rfft(x)) ** 2; F = np.fft.rfftfreq(len(x), 1 / SR); return P[F < 110].sum() / (P.sum() + 1e-12)
+    fc = 45
+    while parte(y) > teto and fc < 210: fc *= 1.18; y = signal.sosfilt(signal.butter(2, fc, 'high', fs=SR, output='sos'), y)
+    return y
+
+
+NAO_DOMA = ('coracao', 'caiu', 'subiu', 'raro', 'rugido', 'trombeta')
+
+
 def _um(q):
-    y = faz(*q); g = SONS[q[0]][2] * .30 / max(.05, forte(y)); x = signal.resample_poly(y, 1, 2); x = np.clip(x / max(1, np.max(np.abs(x))), -1, 1); return adpcm(x), len(x), min(2.2, g)
+    y = faz(*q)
+    if not q[0].startswith('a_') and q[0] not in NAO_DOMA: y = E.forca(doma(y))
+    g = SONS[q[0]][2] * .30 / max(.05, forte(y)); x = signal.resample_poly(y, 1, 2); x = np.clip(x / max(1, np.max(np.abs(x))), -1, 1); return adpcm(x), len(x), min(2.2, g)
 
 
 def fotos(nomes, saida, col=6):
@@ -520,6 +533,10 @@ def fotos(nomes, saida, col=6):
         for a in range(0, len(e) // m): h = e[a * m:(a + 1) * m].max() * 13; dr.line([(X + a, Y + 113 - h), (X + a, Y + 113 + h)], fill=(120, 220, 170))
         dr.text((X, Y + 1), f'{k}{v if len(nomes) < 5 else ""} {len(x) / SR:.2f}s', fill=(235, 235, 235))
     im.save(saida)
+
+
+import habilidades as _H   # as assinaturas das habilidades e a montaria
+SONS.update(_H.LISTA)
 
 
 if __name__ == '__main__':

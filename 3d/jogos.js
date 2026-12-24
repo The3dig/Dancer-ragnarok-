@@ -134,7 +134,7 @@ const Jogos = (() => {
   // =====================================================================
   //  🧱 COFRE DOS BLOCOS
   // =====================================================================
-  const BL = { zona: 'jblocos', x: 2100, r: 30, nome: 'Cofre dos Blocos', icone: '🧱', musica: 'vila', portal: { x: -96, z: 4 }, cor: 0xffc040, css: '#ffc040' };
+  const BL = { zona: 'jblocos', x: 2100, r: 30, nome: 'Cofre dos Blocos', icone: '🧱', musica: 'j_blocos', portal: { x: -96, z: 4 }, cor: 0xffc040, css: '#ffc040' };
   const CORES = [0xe03a3a, 0x3a7ae0, 0xf2c030, 0x3ab04a, 0xf2f2f2, 0xff8a2a, 0x9a5ae0];
   const STUD = new THREE.CylinderGeometry(0.13, 0.13, 0.1, 16);
   /* um bloco de montar: caixa + pinos em cima (tamanho em "pinos" de 0,4 m) */
@@ -331,7 +331,7 @@ const Jogos = (() => {
   // =====================================================================
   //  🏃 TRILHA DOS VENTOS (corrida sem fim em três pistas)
   // =====================================================================
-  const CO = { zona: 'jcorrida', x: 2200, r: 44, nome: 'Trilha dos Ventos', icone: '🏃', musica: 'estrelas', portal: { x: 96, z: 4 }, cor: 0x5ad8ff, css: '#5ad8ff' };
+  const CO = { zona: 'jcorrida', x: 2200, r: 44, nome: 'Trilha dos Ventos', icone: '🏃', musica: 'j_ventos', portal: { x: 96, z: 4 }, cor: 0x5ad8ff, css: '#5ad8ff' };
   const Corrida = (() => {
     const S = sala(CO), C = CO, g = S.g, PIS = 2.6, ZH = 22;   /* largura da pista; z local onde o herói corre */
     const PX = S.M.x, PZ = S.M.z + ZH;
@@ -462,7 +462,7 @@ const Jogos = (() => {
   // =====================================================================
   //  🕹️ FLIPERAMA DO LIMIAR (sala com três máquinas; cada uma abre um jogo de tela)
   // =====================================================================
-  const FL = { zona: 'jfliper', x: 2300, r: 26, nome: 'Fliperama do Limiar', icone: '🕹️', musica: 'cidade', portal: { x: -96, z: 64 }, cor: 0xff5ad8, css: '#ff7ae0' };
+  const FL = { zona: 'jfliper', x: 2300, r: 26, nome: 'Fliperama do Limiar', icone: '🕹️', musica: 'j_fliper', portal: { x: -96, z: 64 }, cor: 0xff5ad8, css: '#ff7ae0' };
   const GAMES = {
     selva: { nome: 'Selva dos Cipós', cor: '#3ab04a', fichas: p => Math.floor(p / 100), dica: 'Corra, pule os buracos, os troncos e as aranhas. Nos buracos grandes, pule no cipó e solte (▲) do outro lado. Pegue as barras de ouro. 2 minutos, 3 vidas.' },
     invasores: { nome: 'Invasores do Vazio', cor: '#9a7aff', fichas: p => Math.floor(p / 150), dica: 'Os olhos do Vazio descem em fileiras. Ande (◀ ▶) e atire (A). Não deixe chegarem embaixo. 3 vidas.' },

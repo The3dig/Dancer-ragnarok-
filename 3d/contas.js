@@ -45,7 +45,7 @@ const Contas = (() => {
   let aviso = '';
   // ---------------- login
   function showLogin(msg) {
-    Audio8.init(); Audio8.play('title');
+    Audio8.init(); Audio8.play('t_reino');
     intro.classList.add('hidden'); $('title').classList.add('hidden'); slots.classList.remove('hidden'); window.INTRO = true;
     slots.innerHTML = `<div class="sl-wrap lg"><h2>Entrar no Reino</h2>
       <p class="lg-sub">O Reino Quebrado é todo on-line: sua conta guarda os personagens, e você entra de qualquer aparelho.<br>📶 <b>Usa internet o tempo todo:</b> no 4G/5G gasta dados do seu plano.</p>
@@ -84,7 +84,7 @@ const Contas = (() => {
     }
   }
   function showSlots() {
-    Audio8.init(); Audio8.play('title');
+    Audio8.init(); Audio8.play('t_reino');
     intro.classList.add('hidden'); $('title').classList.add('hidden'); slots.classList.remove('hidden');
     window.INTRO = true; renderSlots();
   }

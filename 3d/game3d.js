@@ -2155,13 +2155,13 @@ function attack() {
   if (m) P.face = Math.atan2(m.x - P.x, m.z - P.z);
   if (c.ranged) {
     if (!m) return;
-    Som.toca(c.magic ? 'tiro_magico' : 'arco', { vol: 0.85 });
+    Som.ataque(c, k > 1.3);
     const base = c.magic ? stats.matk() * 0.9 : stats.atk();
     const hit = t => dmgMob(t, base * k, Math.random() < stats.crit(), c.magic, c.proj);
     if (typeof VFX !== 'undefined') VFX.basic(c, handPos(), m, hit); else shoot(handPos(), m, c.proj, false, hit);
   } else {
     slash(k > 1.3 ? 0xffcf40 : c.colors.accent);
-    Som.toca(c.aspd > 0.82 || k > 1.3 ? 'corte_forte' : 'corte', { vol: 0.75 });
+    Som.ataque(c, k > 1.3);
     if (m && Math.hypot(m.x - P.x, m.z - P.z) < c.range + (m.d.rad ?? (m.d.boss ? 1.6 : 0))) {
       dmgMob(m, stats.atk() * k, Math.random() < stats.crit());
       if (c.hitFx === 'garra') clawFx(m);
@@ -2213,7 +2213,7 @@ function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; s
   const range = s.type === 'strike' ? c.range + 0.8 : (s.type === 'step' || s.type === 'charge') ? 12 : Math.max(c.range, 10);
   const tgt = targeted ? nearestMob(range) : null;
   if (targeted && !tgt) { log('Nenhum alvo ao alcance.', 'bad'); return; }
-  P.sp -= s.sp; P.cds[s.id] = s.cd * stats.cdMul(); (P.cdMax || (P.cdMax = {}))[s.id] = P.cds[s.id]; P.sit = false;
+  P.sp -= s.sp; P.cds[s.id] = s.cd * stats.cdMul(); (P.cdMax || (P.cdMax = {}))[s.id] = P.cds[s.id]; P.sit = false; const temSom = Som.magia(s);   /* o som desta habilidade (uma assinatura só) */
   if ((s.lv >= 12 || s.tier) && !['passiva', 'bolt', 'drain'].includes(s.type) && typeof VFX !== 'undefined' && VFX.supremo) VFX.supremo(s);   /* projéteis (fantasminhas da Erya, lanças) já têm o efeito deles: o círculo e a coluna em volta atrapalhavam */   // ✨ as habilidades fortes ficaram mais bonitas
   if (s.hpCost) { const c2 = Math.round(stats.maxHp() * s.hpCost); P.hp -= c2; floater(P.x, P.y + 2, P.z, c2, 'hurt'); }
   if (tgt) P.face = Math.atan2(tgt.x - P.x, tgt.z - P.z);
@@ -2232,7 +2232,7 @@ function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; s
   if (s.fury && typeof SpriteKit !== 'undefined' && SpriteKit.ready && !(typeof Cenas !== 'undefined' && Cenas.tem(s))) SpriteKit.fx('fx_explosao', { x: P.x, y: P.y + 1, z: P.z, h: 3, life: 0.5, grow: 2 });
   switch (s.type) {
     case 'strike':
-      VFX.strike(s, tgt); Som.toca('corte', { vol: 0.5 }); hitOne(tgt, base);
+      VFX.strike(s, tgt); if (!temSom) Som.toca('corte', { vol: 0.5 }); hitOne(tgt, base);
       if (s.heal) healP(stats.maxHp() * s.heal);
       if (s.plunder) tgt.plundered = time;
       if (s.steal) { const z = irand(5, 12) + tgt.d.lv * 2; P.zeny += z; Audio8.sfx('coin'); floater(P.x, P.y + 2, P.z, `+${z} cr`, 'zeny'); }
@@ -2392,8 +2392,8 @@ function usePotion(id) {
 // ---------------------------------------------------------------- atualização
 const ZONES = {
   solmira: { name: 'Vila de Solmira', music: 'c_solmira', town: true },
-  sitio: { name: 'Sítio de Solmira', music: 'escolha' },
-  campos: { name: 'Campos Dourados', music: 'reino' },
+  sitio: { name: 'Sítio de Solmira', music: 'c_sitio' },
+  campos: { name: 'Campos Dourados', music: 'c_campos' },
   areias: { name: 'Areias Rubras', music: 'q_alem' },
   lair: { name: 'Cratera do Cisma', music: 'q_origem' },
   abismo: { name: 'Abismo do Cisma', music: 'm_abismo' },
@@ -2401,12 +2401,12 @@ const ZONES = {
   cidadela: { name: 'Cidadela do Cisma', music: 'c_cidadela', town: true },
   torre: { name: 'Torre do Cisma', music: 'm_torre' },         // épica sombria (scripts/compor_novas.py): o Rone não gostou do doom (torre_doom.mp4, guardado) nem da metal ópera (torre_opera.mp4)
   topo: { name: 'Topo da Torre do Cisma', music: 'm_torre' },
-  casa: { name: 'Sua Casa', music: 'semNome' },
+  casa: { name: 'Sua Casa', music: 'c_casa' },
   minas: { name: 'Mina da Forja', music: 'm_mina' },
   cripta: { name: 'Cripta das Cartas', music: 'm_cripta' },
   eco: { name: 'Templo do Eco Selado', music: 'm_eco' },
   cata: { name: 'Catacumbas do Ossário', music: 'm_catacumbas' },
-  limiar: { name: 'Limiar', music: 'm_catacumbas' },
+  limiar: { name: 'Limiar', music: 'm_limiar' },
   arena: { name: 'Arena de Duelos', music: 'b_arena' },
   forte: { name: 'Fortaleza das Bandeiras', music: 'b_bandeiras' },
   kharum: { name: 'Oásis de Kharum', music: 'c_kharum', town: true },
@@ -2418,11 +2418,11 @@ const ZONES = {
   praia: { name: 'Praia de Cômodo', music: 'c_praia', town: true },
   vigilia: { name: 'Vigília do Vale', music: 'c_vigilia', town: true },
   vale: { name: 'Vale dos Mortos', music: 'q_vale' },
-  ponte: { name: 'Ponte dos Mortos', music: 'ceus' },
+  ponte: { name: 'Ponte dos Mortos', music: 'm_ponte' },
   refugio: { name: 'Refúgio Suspenso', music: 'c_refugio', town: true },
-  cidade: { name: 'Cidade Submersa', music: 'submersa' },
+  cidade: { name: 'Cidade Submersa', music: 'm_submersa' },
   margem: { name: 'Margem das Memórias', music: 'c_margem', town: true }, rio: { name: 'Rio das Memórias', music: 'q_entre' }, galerias: { name: 'Galerias Afogadas', music: 'q_aster' }, porta: { name: 'Porta dos Três Espinhos', music: 'q_espinhos' },
-  fundo: { name: 'O Fundo da Cidade', music: 'devorador' },
+  fundo: { name: 'O Fundo da Cidade', music: 'm_fundo' },
   valdora: { name: 'Ruínas de Valdora', music: 'q_valdora' },
 };
 // ❤️ vida baixa (pedido do Rone: "fico concentrado no MVP e nem vejo que estou morrendo"): borda vermelha pulsando,
@@ -4375,7 +4375,7 @@ function renderCreate() {
     b.className = 'chip' + (k === CREATE.cls ? ' on' : '');
     const src = window.SPR && SPR[C.portrait] ? 'data:image/png;base64,' + SPR[C.portrait] : '';
     b.innerHTML = `<img src="${src}" alt=""><span>${C.name.f}</span>`;
-    b.onclick = () => { Audio8.init(); Audio8.play('title'); Audio8.sfx('click'); CREATE.cls = k; CREATE.gender = C.gender; renderCreate(); };
+    b.onclick = () => { Audio8.init(); Audio8.play('t_reino'); Audio8.sfx('click'); CREATE.cls = k; CREATE.gender = C.gender; renderCreate(); };
     el.appendChild(b);
   }
   const c = CLASSES[CREATE.cls];

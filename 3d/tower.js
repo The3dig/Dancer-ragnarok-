@@ -224,8 +224,8 @@ const Tower = (() => {
   function unbuild() {
     if (!built) return;
     scene.remove(built.g);
-    built.g.traverse(o => { if (o.geometry && o.geometry !== CAIXA && o.geometry !== BALAUSTRE && o.geometry !== TETO && !o.userData.guardada) o.geometry.dispose(); if (o.isSprite && o.material && !o.material.userData.fixo) o.material.dispose(); });
-    { const a = FX[0] && FX[0].ala, i = a ? Pintura3D.CENARIO.indexOf(a) : -1; if (i >= 0) Pintura3D.CENARIO.splice(i, 1); }
+    built.g.traverse(o => { if (o.geometry && o.geometry !== CAIXA && o.geometry !== TETO && !o.userData.guardada) o.geometry.dispose(); if (o.isSprite && o.material && !o.material.userData.fixo) o.material.dispose(); });
+    for (const a of FX[0] ? [FX[0].ala, ...FX[0].cen] : []) { const i = a ? Pintura3D.CENARIO.indexOf(a) : -1; if (i >= 0) Pintura3D.CENARIO.splice(i, 1); }
     built.own.forEach(m => m.dispose()); FX.length = 0; built = null;
   }
   // várias cópias da mesma peça num desenho só (degraus, paredes, colunas, corrimão): o celular agradece
@@ -236,7 +236,6 @@ const Tower = (() => {
     im.castShadow = sombra && !TOUCH; im.receiveShadow = true; im.frustumCulled = false; g.add(im); return im;
   }
   const CAIXA = new THREE.BoxGeometry(1, 1, 1);
-  const BALAUSTRE = new THREE.LatheGeometry([[0, 0], [0.17, 0], [0.17, 0.1], [0.1, 0.16], [0.07, 0.3], [0.13, 0.5], [0.07, 0.72], [0.09, 0.86], [0.15, 0.94], [0.15, 1.0], [0, 1.0]].map(([x, y]) => new THREE.Vector2(x, y)), 10);
   const TETO = new THREE.CircleGeometry(1, 48).rotateX(Math.PI / 2);          // virado para baixo: de cima a câmera enxerga através
   // degraus numa peça só, com a textura no tamanho de verdade (em metros): em cima a lajota do piso, nos lados a parede
   // de pedra (antes a caixa esticava a textura e a lateral da escada ficava feia; pedido do Rone)
@@ -265,15 +264,6 @@ const Tower = (() => {
   }
   // escadaria lateral, colada na parede: 'sobe' (até +7 m, porta do andar de cima) ou 'desce' (por um vão no chão, até -7 m)
   const PORTAS = new Map();
-  function portaGeo(w) {                     // moldura em arco ogival: largura da passagem w, 7,4 m de altura
-    const k = w.toFixed(2); if (PORTAS.has(k)) return PORTAS.get(k);
-    const L = w / 2 + 0.9, h0 = 4.6, sh = new THREE.Shape();
-    sh.moveTo(-L, 0); sh.lineTo(-w / 2, 0); sh.lineTo(-w / 2, h0); sh.quadraticCurveTo(-w / 2, h0 + 2.2, 0, h0 + 2.8); sh.quadraticCurveTo(w / 2, h0 + 2.2, w / 2, h0);
-    sh.lineTo(w / 2, 0); sh.lineTo(L, 0); sh.lineTo(L, h0 + 1.6); sh.quadraticCurveTo(L - 0.2, h0 + 3.6, 0, h0 + 4.2); sh.quadraticCurveTo(-L + 0.2, h0 + 3.6, -L, h0 + 1.6); sh.lineTo(-L, 0);
-    const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.9, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 2 }); geo.translate(0, 0, -0.45);
-    const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.25, uv.getY(i) * 0.25);
-    PORTAS.set(k, geo); return geo;
-  }
   function escadaria(f, g, T, fx, tipo, own) {
     const a0 = tipo === 'sobe' ? RAMPA.sobe : RAMPA.desce, N = 28, H = STAIR_H * (tipo === 'sobe' ? 1 : -1);
     const rin = f.r - RAMPA.larg - 0.3, rout = f.r + 0.3, W = rout - rin, rc = (rin + rout) / 2, tl = rc * RAMPA.volta / N + 0.06;
@@ -283,56 +273,39 @@ const Tower = (() => {
       deg.push({ x: Math.sin(th) * rc, y: (topo + base) / 2, z: Math.cos(th) * rc, ry: th, sx: tl, sy: topo - base, sz: W });
     }
     const dg = new THREE.Mesh(degrausGeo(deg), [T.stepM, T.sideStepM]); dg.receiveShadow = true; dg.castShadow = !TOUCH; g.add(dg);   // pisada de lajota e lateral de parede de pedra
-    // corrimão na beira de dentro (deixa a entrada livre) — os postes de colisão ficam mais juntos que os desenhados
-    const postes = [], arco = rin * RAMPA.volta;
-    for (let d = 0.12 * arco; d <= arco; d += 1.1) {
-      const p = d / arco, th = a0 + p * RAMPA.volta, x = Math.sin(th) * (rin - 0.15), z = Math.cos(th) * (rin - 0.15);
-      if (!f.obs) addOb(f.x + x, f.z + z, 0.55);
-      postes.push({ x, y: tipo === 'sobe' ? p * H : 0, z });
-    }
-    // balaustrada de pedra: balaústres torneados e o corrimão por cima, acompanhando a subida (pedido do Rone)
-    inst(BALAUSTRE, T.colM, postes, g, false);
-    if (postes.length > 1) {
-      const im = new THREE.InstancedMesh(CAIXA, T.trimM, postes.length - 1), o3 = new THREE.Object3D();
-      for (let k = 0; k < postes.length - 1; k++) {
-        const a = postes[k], b = postes[k + 1];
-        o3.position.set((a.x + b.x) / 2, (a.y + b.y) / 2 + 1.08, (a.z + b.z) / 2); o3.lookAt(b.x, b.y + 1.08, b.z);
-        o3.scale.set(0.3, 0.16, Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z) + 0.08); o3.updateMatrix(); im.setMatrixAt(k, o3.matrix);
-      }
-      im.frustumCulled = false; g.add(im);
-    }
-    if (tipo === 'desce') {                                                    // o vão no chão: parede curva de dentro e a parede do fim
-      const pw = new THREE.Mesh(new THREE.CylinderGeometry(rin, rin, STAIR_H + 2, 24, 1, true, a0, RAMPA.volta), T.corrM.clone()); pw.material.side = THREE.DoubleSide; own.push(pw.material);
-      pw.position.y = -(STAIR_H + 2) / 2; g.add(pw);
-      const thf = a0 + RAMPA.volta, fim = new THREE.Mesh(new THREE.PlaneGeometry(W + 0.6, STAIR_H + 2), pw.material); fim.position.set(Math.sin(thf) * rc, -(STAIR_H + 2) / 2, Math.cos(thf) * rc); fim.rotation.y = thf - Math.PI / 2; g.add(fim);
-    }
-    // porta no fim da escadaria, DE FRENTE para quem vem (antes ficava de lado, presa na parede de fora):
-    // moldura de pedra em arco ogival atravessando a escada, passagem escura e duas tochas
-    const the = a0 + RAMPA.volta, ye = H, tx = Math.cos(the), tz = -Math.sin(the);      // (tx, tz) = sentido de quem anda na escada
-    const rx = Math.sin(the), rz = Math.cos(the), cx = rx * rc, cz = rz * rc;
-    const Wp = W + 0.2, moldura = portaGeo(Wp);
-    const pm = new THREE.Mesh(moldura, T.colM); pm.position.set(cx + tx * 0.35, ye - 0.2, cz + tz * 0.35); pm.rotation.y = the + Math.PI / 2; pm.userData.guardada = true; g.add(pm);
-    const dk = new THREE.Mesh(new THREE.PlaneGeometry(Wp, 7), T.darkM); dk.position.set(cx + tx * 0.9, ye + 3.3, cz + tz * 0.9); dk.rotation.y = the - Math.PI / 2; g.add(dk);
-    const pt = new THREE.Mesh(new THREE.PlaneGeometry(Wp, Wp / 1.1), T.gateM); pt.position.set(cx + tx * 0.8, ye + Wp / 2.2, cz + tz * 0.8); pt.rotation.y = the - Math.PI / 2; g.add(pt);   // portão pintado (Gemini)
-    for (const o of [-1, 1]) {                                                 // tochas dos dois lados da porta, do lado de quem chega
-      const px = cx + rx * o * (Wp / 2 + 0.55) - tx * 0.3, pz = cz + rz * o * (Wp / 2 + 0.55) - tz * 0.3;
-      const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: FIRE, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, color: T.fire[0] }));
-      fl.position.set(px, ye + 4.4, pz); fl.scale.set(0.6, 1.1, 1); g.add(fl); fx.fires.push(fl);
-      const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: BRILHO, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.3, color: T.glow[0] })); gl.position.copy(fl.position); gl.scale.setScalar(1.8); g.add(gl); fx.fires.push(gl);
-    }
-    // placa: o que tem do outro lado
-    const c = document.createElement('canvas'); c.width = 256; c.height = 64; const x2 = c.getContext('2d'); x2.fillStyle = 'rgba(16,8,24,.85)'; x2.fillRect(0, 0, 256, 64); x2.strokeStyle = '#f2c86a'; x2.lineWidth = 3; x2.strokeRect(2, 2, 252, 60);
-    x2.fillStyle = '#f2e0ff'; x2.font = 'bold 32px Georgia'; x2.textAlign = 'center';
-    x2.fillText(f.ab ? (tipo === 'desce' ? (f.k + 1 === AB_N ? '↓ O FUNDO' : `↓ ${f.k + 2}º andar`) : (f.k === 0 ? '↑ Saída' : `↑ ${f.k}º andar`)) : tipo === 'sobe' ? (f.i + 1 === TOP ? '↑ TOPO' : `↑ ${f.i + 2}º andar`) : (f.i === 0 ? '↓ Saída' : `↓ ${f.i}º andar`), 128, 44);
-    const txp = new THREE.CanvasTexture(c); own.push(txp); const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: txp, transparent: true, depthWrite: false })); own.push(pl.material);
-    const pp = pontoRampa(f, tipo, 0.02); pl.position.set(pp.x - f.x, 3.2, pp.z - f.z); pl.scale.set(2.6, 0.65, 1); g.add(pl);
+    /* 24/12: corrimão, frisos, passadeira, portal do pé e a passagem do fim vêm do torre_pecas.js, uma malha por ala */
+    const arco = rin * RAMPA.volta, tm = Torre3D.tema(f), X = Torre3D.escada(tm, tipo, f.r), sobe = tipo === 'sobe', frente = tipo === avanca(f);
+    if (!f.obs) {   /* o corrimão é sólido até a última ponta, e a linha do fim também: por ali dava para entrar do chão direto no último degrau, mesmo com a porta selada */
+      const d0 = (Torre3D.PE + 0.004) * arco, n = Math.ceil((arco - d0) / 1.0); for (let k = 0; k <= n; k++) { const th = a0 + (d0 + (arco - d0) * k / n) / arco * RAMPA.volta; addOb(f.x + Math.sin(th) * (rin - 0.15), f.z + Math.cos(th) * (rin - 0.15), 0.55); }
+      const thf = a0 + RAMPA.volta + 0.022; for (let r = rin + 0.5; r <= f.r + 0.4; r += 0.9) addOb(f.x + Math.sin(thf) * r, f.z + Math.cos(thf) * r, 0.5); }
+    const em = new THREE.Mesh(X.geo, Pintura3D.LITM); em.receiveShadow = true; em.castShadow = !TOUCH; em.userData.guardada = true; g.add(em); Pintura3D.CENARIO.push(em); fx.cen.push(em); const fg = Cata3D.fogos(X.fogos.length); fg.poe(X.fogos); g.add(fg.m);
+    if (!sobe) {                                                    // o vão no chão: a parede curva de dentro (a do fim é o portal)
+      const pw = new THREE.Mesh(new THREE.CylinderGeometry(rin + 0.04, rin + 0.04, STAIR_H + 2, 24, 1, true, a0, RAMPA.volta), T.corrM.clone()); pw.material.side = THREE.DoubleSide; own.push(pw.material); pw.position.y = -(STAIR_H + 2) / 2; g.add(pw); }
+    /* as folhas pintadas do Rone, o selo aceso e o cadeado; abrem quando o andar fica limpo (animFloor) */
+    const cor = frente ? 0xffd070 : 0x90b0ff, livre = f.i === TOP || f.fundo || (!frente && (f.i === 0 || f.i === 100)), pg = new THREE.Group(); pg.position.set(X.pe.x, X.pe.y, X.pe.z); pg.rotation.y = X.pe.ry; g.add(pg);
+    const fa = Torre3D.folha(-1, T.gateM), fb = Torre3D.folha(1, T.gateM); fa.position.x = -Torre3D.VAO; fb.position.x = Torre3D.VAO; pg.add(fa, fb); const sm0 = new THREE.MeshBasicMaterial({ map: arteT('selo'), color: 0xff4630, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }); own.push(sm0); const sl = new THREE.Mesh(new THREE.CircleGeometry(1.85, 40), sm0); sl.position.set(0, 2.05, 0.62); pg.add(sl); const cad = Torre3D.cadeado(); pg.add(cad);
+    const st = Torre3D.setas(tipo, f.r, cor); own.push(st.material); g.add(st); const cm = Torre3D.claridade(!frente && (f.i === 0 || f.i === 100) ? 0xc8e4ff : cor); own.push(cm); const cl = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 5.4), cm), dl = 4.95, sr = Math.sin(X.fim.ry), cr = Math.cos(X.fim.ry); cl.position.set(X.fim.x - sr * dl, X.fim.y + 1.9 + (sobe ? 1 : -1), X.fim.z - cr * dl); cl.rotation.y = X.fim.ry; g.add(cl);
+    const lz = new LuzP(cor, 0.9, 13); lz.position.set(X.fim.x - sr * 1.6, X.fim.y + 2.6, X.fim.z - cr * 1.6); g.add(lz); const lp = new LuzP(X.cor, 0.9, 13); lp.position.set(X.pe.x + Math.sin(X.pe.ry) * 2, X.pe.y + 3.2, X.pe.z + Math.cos(X.pe.ry) * 2); g.add(lp);
+    fx.portas.push({ a: fa, b: fb, selo: sl, cad, setas: st, livre, pl: null, x: f.x + X.pe.x, z: f.z + X.pe.z, k: livre || opened[f.i] ? 1 : 0 });
+    /* a placa: na testa do portal e outra em cima, virada para quem olha de longe */
+    const destino = f.ab ? (sobe ? (f.k === 0 ? 'SAÍDA' : `${f.k}º ANDAR`) : f.k + 1 === AB_N ? 'O FUNDO' : `${f.k + 2}º ANDAR`) : sobe ? (f.i + 1 === TOP ? 'O TOPO' : `${f.i + 2}º ANDAR`) : f.i === 0 ? 'SAÍDA' : `${f.i}º ANDAR`;
+    const txp = placaEscada(destino, sobe, frente ? '#ffd070' : '#a8c4ff'); own.push(txp); const bm = new THREE.MeshBasicMaterial({ map: txp, toneMapped: false }), spm = new THREE.SpriteMaterial({ map: txp, transparent: true, depthWrite: false, toneMapped: false, fog: false }); own.push(bm, spm); const bd = new THREE.Mesh(new THREE.PlaneGeometry(3.62, 1.0), bm); bd.position.set(0, 6.10, 0.505); pg.add(bd); const pl = new THREE.Sprite(spm); pl.scale.set(3.5, 0.967, 1); pl.position.set(0, 9.0, 0); pg.add(pl); fx.portas[fx.portas.length - 1].pl = pl;
+    /* os estandartes pintados dele acompanham a subida */
+    if (sobe && !f.ab) for (const p of [0.37, 0.63, 0.88]) { const a = a0 + p * RAMPA.volta, b = new THREE.Mesh(new THREE.PlaneGeometry(1.45, 1.85), T.banM); b.position.set(Math.sin(a) * (f.r - 0.16), Math.min(10.9, p * H + 4.1), Math.cos(a) * (f.r - 0.16)); b.rotation.y = a + Math.PI; g.add(b); }
+  }
+  /* tábua escura com moldura de ouro, a seta e o nome do andar */
+  function placaEscada(txt, sobe, cor, sub) {
+    const c = document.createElement('canvas'), q = TOUCH ? 0.5 : 1; c.width = 724 * q; c.height = 200 * q; const x = c.getContext('2d'); x.scale(q, q); const f = x.createLinearGradient(0, 0, 0, 200); f.addColorStop(0, '#4a2f1b'); f.addColorStop(0.5, '#2a190e'); f.addColorStop(1, '#170d08'); x.fillStyle = f; x.fillRect(0, 0, 724, 200); for (let i = 0; i < 30; i++) { x.strokeStyle = `rgba(${i % 2 ? '0,0,0' : '255,190,120'},${0.05 + (i * 7 % 5) * 0.015})`; x.lineWidth = 1 + i % 3; x.beginPath(); const y = 6 + i * 6.6; x.moveTo(0, y); x.bezierCurveTo(240, y + Math.sin(i) * 7, 480, y - Math.cos(i * 2) * 7, 724, y + Math.sin(i * 3) * 4); x.stroke(); }
+    const o = x.createLinearGradient(0, 0, 0, 200); [[0, '#fff0b8'], [0.3, '#d9a441'], [0.55, '#8a5a1c'], [0.8, '#e8bc5a'], [1, '#7a4c14']].forEach(([k, v]) => o.addColorStop(k, v)); x.strokeStyle = o; x.lineWidth = 13; x.strokeRect(8, 8, 708, 184); x.lineWidth = 2; x.strokeStyle = 'rgba(255,226,160,.45)'; x.strokeRect(24, 24, 676, 152);
+    x.save(); x.translate(108, 100); if (!sobe) x.rotate(Math.PI); x.shadowColor = cor; x.shadowBlur = 18; x.fillStyle = cor; x.beginPath(); x.moveTo(0, -56); x.lineTo(50, 6); x.lineTo(20, 6); x.lineTo(20, 54); x.lineTo(-20, 54); x.lineTo(-20, 6); x.lineTo(-50, 6); x.closePath(); x.fill(); x.restore();
+    x.textAlign = 'left'; x.fillStyle = '#e6cf9a'; x.font = 'bold 30px Georgia, serif'; x.fillText(sub || (sobe ? 'SUBIR PARA' : 'DESCER PARA'), 188, 70); let s = 92; do { x.font = `bold ${s}px Georgia, serif`; s -= 4; } while (x.measureText(txt).width > 494 && s > 40); const l = x.createLinearGradient(0, 84, 0, 160); l.addColorStop(0, '#fffaf0'); l.addColorStop(1, '#f2d79a'); x.shadowColor = 'rgba(0,0,0,.9)'; x.shadowBlur = 8; x.shadowOffsetY = 3; x.fillStyle = l; x.fillText(txt, 186, 154); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
   }
   function buildFloor(f) {
     if (built && built.f === f) return;
     unbuild();
     const T = theme(f), own = [];
     const g = new THREE.Group(); g.position.set(f.x, f.y, f.z); scene.add(g);
-    const top = f.i === TOP || f.fundo, fx = { f, runes: [], fires: [], embers: [], own, barrier: null }; FX[0] = fx;
+    const top = f.i === TOP || f.fundo, fx = { f, runes: [], fires: [], embers: [], own, cen: [], portas: [] }; FX[0] = fx;
     // chão: miolo inteiro + faixa da beira com o vão da escadaria que desce
     const rin = f.r - RAMPA.larg - 0.3;
     const miolo = new THREE.Mesh(new THREE.CylinderGeometry(rin, rin, 1.2, 64), [T.sideM, top ? T.topM : T.floorM, T.floorM]); miolo.position.y = -0.6; miolo.receiveShadow = true; g.add(miolo);
@@ -365,16 +338,8 @@ const Tower = (() => {
     { const b = Torre3D.brasas(T.ember, top ? 60 : TOUCH ? 40 : 70, top ? f.r : 26); own.push(b.material); g.add(b); }
     // escadarias laterais: a que sobe fica selada (barreira vermelha) até o andar ficar limpo
     // escadaria que AVANÇA (Torre: a que sobe; Abismo: a que desce) fica selada até o andar ficar limpo
-    const av = avanca(f);
     if (f.ab || !top) escadaria(f, g, T, fx, 'sobe', own);
     if (!f.fundo) escadaria(f, g, T, fx, 'desce', own);
-    if (!top) {
-      const bm = add_(SWIRL, 0xff3a3a, { opacity: 0.6 }); own.push(bm);
-      const pb = pontoRampa(f, av, 0.1), bar = new THREE.Mesh(new THREE.PlaneGeometry(RAMPA.larg + 0.8, 5), bm);
-      bar.position.set(pb.x - f.x, 2.5 + 0.1 * (av === 'sobe' ? STAIR_H : -STAIR_H), pb.z - f.z); bar.rotation.y = pb.th + Math.PI / 2; g.add(bar); fx.barrier = bar;
-      if (!(f.i === 0 || f.i === 100)) { const vt = av === 'sobe' ? 'desce' : 'sobe', pv = pontoRampa(f, vt, 0.1), b2 = new THREE.Mesh(new THREE.PlaneGeometry(RAMPA.larg + 0.8, 5), bm);
-        b2.position.set(pv.x - f.x, 2.5 + 0.1 * (vt === 'sobe' ? STAIR_H : -STAIR_H), pv.z - f.z); b2.rotation.y = pv.th + Math.PI / 2; g.add(b2); fx.barrier2 = b2; }
-    }
     f.obs = true;
     // número do andar no alto da parede
     const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x2 = c.getContext('2d'); x2.fillStyle = 'rgba(16,8,24,.8)'; x2.fillRect(0, 0, 256, 96); x2.strokeStyle = '#' + new THREE.Color(T.rune).getHexString(); x2.lineWidth = 5; x2.strokeRect(3, 3, 250, 90);
@@ -389,8 +354,9 @@ const Tower = (() => {
     fx.runes.forEach((r, k) => { r.rotation.y += dt * (k % 2 ? -0.6 : 0.35); });
     fx.fires.forEach((s2, k) => { if (k % 2 === 0) s2.scale.set(0.75 + Math.sin(time * 13 + k) * 0.08, 1.35 + Math.sin(time * 9 + k * 2) * 0.18, 1); else s2.material.opacity = 0.24 + Math.sin(time * 7 + k) * 0.05; });
     for (const e of fx.embers) { const u = e.userData; u.y += u.v * dt; u.a += dt * 0.2; if (u.y > 9) u.y = 0; e.position.set(Math.sin(u.a) * u.r, u.y, Math.cos(u.a) * u.r); e.material.opacity = Math.min(1, u.y) * (1 - u.y / 9); }
-    if (fx.barrier2) fx.barrier2.visible = !opened[fx.f.i];
-    if (fx.barrier) { fx.barrier.visible = !opened[fx.f.i]; fx.barrier.material.rotation = time; fx.barrier.material.opacity = 0.45 + Math.sin(time * 4) * 0.15; }
+    /* as portas: seladas com o andar vivo; limpou, o selo cresce e some, o cadeado cai e as folhas abrem */
+    for (const p of fx.portas) { p.pl.visible = Math.hypot(camera.position.x - p.x, camera.position.z - p.z) > 21;   /* de perto basta a da testa */
+      const ab = p.livre || opened[fx.f.i] ? 1 : 0; if (ab && !p.k && !p.som) { p.som = true; Audio8.sfx('porta'); } p.k += (ab - p.k) * Math.min(1, dt * 1.7); if (Math.abs(ab - p.k) < 0.003) p.k = ab; const k = p.k, u = Math.max(0, Math.min(1, (k - 0.25) / 0.75)), e = u * u * (3 - 2 * u); p.a.rotation.y = e * 1.82; p.b.rotation.y = -e * 1.82; p.cad.visible = k < 0.06; p.selo.visible = k < 0.5; if (p.selo.visible) { p.selo.rotation.z += dt * (0.35 + k * 9); p.selo.scale.setScalar(1 + k * 1.5 + Math.sin(time * 3) * 0.02); p.selo.material.opacity = (0.85 + Math.sin(time * 4) * 0.15) * (1 - k * 2); } p.setas.visible = k > 0.02; p.setas.material.uniforms.uK.value = e; }
   }
 
   // Kravenox adormecido no topo (quando não é o horário do evento)
@@ -645,9 +611,7 @@ const Tower = (() => {
   }
   // 🚪 saída do 1º andar bem à mostra (o Balhulk ficou preso: "não tem saída"): placa em cima da escadaria que desce
   // e um botão "Sair da Torre" perto dela (pergunta antes de sair)
-  const placaSaida = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.fillStyle = 'rgba(20,60,30,.9)'; x.fillRect(0, 0, 256, 96); x.strokeStyle = '#8affb0'; x.lineWidth = 6; x.strokeRect(3, 3, 250, 90);
-    x.fillStyle = '#d8ffe0'; x.font = 'bold 50px Georgia'; x.textAlign = 'center'; x.fillText('⬇ SAÍDA', 128, 66);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false, toneMapped: false })); sp.scale.set(3.2, 1.2, 1); sp.visible = false; scene.add(sp); return sp; })();
+  const placaSaida = (() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: placaEscada('SAÍDA', false, '#8affb0', 'VOLTAR PARA FORA'), transparent: true, depthTest: false, toneMapped: false })); sp.scale.set(3.6, 0.994, 1); sp.visible = false; scene.add(sp); return sp; })();
   function marcarSaida() {
     const f = cur >= 0 ? FL(cur) : null, ok = f && (cur === 0 || cur === 100);
     placaSaida.visible = !!ok; if (!ok) return;

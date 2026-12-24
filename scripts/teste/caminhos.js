@@ -1,6 +1,6 @@
 // 🚶 Os mapas acertam o caminho do AUTO e da caça automática? (pedido do Rone, 24/12)
 //   node scripts/teste/caminhos.js [nome,nome]     (precisa do sobe.sh ligado; abre um jogo próprio). Nomes: reino, praia, valdora,
-//     floresta, vale, cidade, memorias, masmorras, viagem, limiar. Sem nome roda tudo (~3 min): em segundo plano.
+//     floresta, vale, cidade, memorias, masmorras, viagem, limiar, escadas. Sem nome roda tudo (~3 min): em segundo plano.
 //   PORTA=9333 node scripts/teste/caminhos.js vale   (usa o jogo já aberto pelo vivo.js)
 //   SO=catacumbas node scripts/teste/caminhos.js masmorras   (só as masmorras com esse nome: capítulo, catacumbas, torre, abismo, fenda, mina, cripta)
 //   TRAVA=1 ... mostra por onde o herói passou quando ele não chega
@@ -59,6 +59,14 @@ P.lv = 250; dialogOpen = false; const V = VI, out = [], g = mobs.splice(0);
 for (const [n, a, b, max] of V) { if (a) { P.x = a[0]; P.z = a[1]; P.y = groundY(P.x, P.z); P.vy = 0; } P.caca = null; P.qGo = { x: b[0], z: b[1], name: n }; autoStart(true); const t0 = time; let min = 1e9, zs = [], q = 0, ligou = 0; while (time - t0 < max) { P.hp = stats.maxHp(); P.dead = false; dialogOpen = false; for (let i = 0; i < 5; i++) passoJogo(0.05); mobs.length = 0; const z = zoneOf(P.x, P.z); if (zs[zs.length - 1] !== z) zs.push(z); min = Math.min(min, inTower(P.z) ? 1e9 : Math.hypot(P.x - b[0], P.z - b[1])); if (min < 4) break; if (!AUTO.on) { if (ligou++ > 6) break; if (!P.qGo) P.qGo = { x: b[0], z: b[1], name: n }; autoStart(true); } if (++q % 40 === 0) await espera(0); } autoStop(''); out.push([n, min < 4 ? 'chegou' : 'PAROU em ' + P.x.toFixed(0) + ',' + P.z.toFixed(0), Math.round(time - t0) + 's', 'religou ' + ligou, zs.join('>')].join(' | ')); }
 mobs.push(...g); return out.join('\n');
 };
+/* escadas (SO=0, 1, 2 ou 3 roda um quarto da lista): em um andar de cada ala, com o andar limpo, sai do meio e pega a escada de ida e a de volta; confere se trocou de andar; com o andar vivo, confere se a porta segura */
+const escadas = async () => {
+const espera = ms => new Promise(f => setTimeout(f, ms)); P.lv = 300; dialogOpen = false; if (!window.__semDesenho) { window.__semDesenho = renderer.render.bind(renderer); renderer.render = () => {}; } const out = []; let bons = 0, tot = 0;
+const LISTA = [1, 12, 25, 33, 46, 58, 64, 77, 88, 101, 113, 125]; for (const i of LISTA.filter((q, k) => window.__SO === undefined || k % 4 === +window.__SO)) for (const tipo of ['sobe', 'desce']) { tot++; Tower.enter(i); for (let w = 0; w < 30; w++) { await espera(150); passoJogo(.05); if (mobs.filter(m => m.towerFloor === i && !m.dead).length > 5) break; } const f = i >= 100 ? ABF[i - 100] : FLOORS[i], ida = i >= 100 ? 'desce' : 'sobe', quer = tipo === ida ? i + 1 : i - 1; const vai = () => { const p = pontoRampa(f, tipo, .993); P.qGo = { x: p.x, z: p.z, name: 'o ponto marcado', clique: true }; autoStart(true); };
+  const anda = lim => { const t0 = time; while (time - t0 < lim) { P.hp = stats.maxHp(); P.dead = false; dialogOpen = false; for (let k = 0; k < 4; k++) passoJogo(.05); if (Tower.floor !== i) return true; if (!AUTO.on) { const q = rampa(f, P.x, P.z); if (q && q.p > .94) { P.x += Math.cos(pontoRampa(f, tipo, 1).th) * .08; P.z -= Math.sin(pontoRampa(f, tipo, 1).th) * .08; } else vai(); } }   /* o AUTO para a um passo do ponto: o último passo é de quem joga */ return false; };
+  P.x = f.x; P.z = f.z; P.y = f.y; P.caca = null; vai(); const pe = pontoRampa(f, tipo, .1), furou = Tower.selada(f, pe.x, pe.z) && anda(14);   /* o andar que já foi limpo nesta página continua aberto: aí só confere a subida */ let txt = furou ? 'PASSOU COM O ANDAR SELADO' : ''; if (!furou) { for (const m of mobs) if (m.towerFloor === i) { m.dead = true; scene.remove(m.model.g); m.lab.remove(); } mobs = mobs.filter(m => m.towerFloor !== i); for (let k = 0; k < 20; k++) passoJogo(.05); P.x = f.x; P.z = f.z; P.y = f.y; vai(); const foi = anda(40); if (!foi) txt = 'NÃO CHEGOU, parou em ' + (P.x - f.x).toFixed(0) + ',' + (P.z - f.z).toFixed(0); else if (Tower.floor !== quer) txt = 'foi parar no ' + Tower.floor; } if (txt) out.push((i < 100 ? 'torre ' : 'abismo ') + (i % 100 + 1) + ' ' + tipo + ': ' + txt); else bons++; }
+return [bons + ' de ' + tot + ' escadas certas', ...out].join('\n');
+};
 /* limiar: do meio da praça até cada portal, cada pregoeiro, o placar, o Poço, a ponte e a Arena das Facções, um depois do outro */
 const limiar = async () => {
 const espera = ms => new Promise(f => setTimeout(f, ms)); P.lv = 300; dialogOpen = false; Central.ir(); await espera(3000); if (!window.__semDesenho) { window.__semDesenho = renderer.render.bind(renderer); renderer.render = () => {}; } const L = Catacumba.LIM, D = [], out = []; dialogOpen = false;
@@ -74,7 +82,7 @@ return [bons + ' de ' + ordem.length + ' chegaram', ...out].join('\n');
   else { const T = await require('./base').abrir({}); p = T.p; fim = () => T.fim(); }
   if (process.env.SO) await p.evaluate(s => { window.__SO = s; }, process.env.SO);
   if (process.env.TRAVA) await p.evaluate(() => { window.__TRAVA = 1; });
-  for (const [n, f] of [['masmorras', masmorras], ['viagem', viagem], ['limiar', limiar]]) if (!so || so.split(',').includes(n)) console.log('RES ' + n + '\n' + await p.evaluate(f).catch(e => 'FALHOU ' + String(e.message || e).slice(0, 300)));
+  for (const [n, f] of [['masmorras', masmorras], ['viagem', viagem], ['limiar', limiar], ['escadas', escadas]]) if (!so || so.split(',').includes(n)) console.log('RES ' + n + '\n' + await p.evaluate(f).catch(e => 'FALHOU ' + String(e.message || e).slice(0, 300)));
   for (const n of nomes) { const t = Date.now(), r = await p.evaluate(dentro, [n, MAPAS[n]]).catch(e => ({ nome: n, falha: String(e.message || e).slice(0, 400) })); console.log('RES', JSON.stringify(r, null, process.env.TRAVA ? 1 : 0), Math.round((Date.now() - t) / 1000) + 's'); }
   await fim(); process.exit(0);
 })().catch(e => { console.log('FALHOU', e.message.slice(0, 500)); process.exit(1); });

@@ -214,8 +214,15 @@ const Montaria = (() => {
       VFX.particle(P_TRAIL.clone(), Math.random() < 0.5 ? 0x9ae0ff : 0xffd060, { map: VFX.T.feather, size: 0.35, speed: 0.8, g: 1.5, life: 0.9, spin: true });
     }
     if (mov && typeof VFX !== 'undefined') {
-      const passo = Math.floor(f / Math.PI); if (passo !== o.passo) { o.passo = passo; const p = o.pernas[passo % 2]; p.pe.updateMatrixWorld(); p.pe.getWorldPosition(P_TRAIL); VFX.wave(P_TRAIL.x, P_TRAIL.z, 0.45, 0xffd060, 0.45); }
+      const passo = Math.floor(f / Math.PI); if (passo !== o.passo) { o.passo = passo; const p = o.pernas[passo % 2]; p.pe.updateMatrixWorld(); p.pe.getWorldPosition(P_TRAIL); VFX.wave(P_TRAIL.x, P_TRAIL.z, 0.45, 0xffd060, 0.45); patada(o, passo); }
     }
+  }
+
+  /* som da ave (24/12: o Ludi reclamou do passo dela): pata macia (só uma das duas se ouve), pena de leve e um pio raro */
+  let pioT = 12; function patada(o, passo) {
+    if (typeof Som === 'undefined') return; const eu = o === minha, x = o.raiz.position.x + (o.raiz.parent && o.raiz.parent !== scene ? o.raiz.parent.position.x : 0), z = o.raiz.position.z + (o.raiz.parent && o.raiz.parent !== scene ? o.raiz.parent.position.z : 0), q = eu ? {} : { x, z, alcance: 16, perto: 5 };
+    if (passo % 2 === 0) Som.toca('mt_passo', { ...q, vol: 0.24 * (eu ? 1 : 0.6), tom: passo % 4 ? 1.06 : 0.97, treme: 0.08, folga: 0.12, eco: 0.35 });   /* só uma das patas: as duas viravam um tremor */
+    if (eu && passo % 10 === 0) Som.toca('mt_pena', { vol: 0.13, folga: 0.5, eco: 0.3 }); if (eu && time > pioT) { pioT = time + 26 + Math.random() * 30; Som.toca('mt_pia', { vol: 0.34, treme: 0.1, eco: 0.9 }); }
   }
 
   // ---------------- o seu personagem
@@ -226,11 +233,11 @@ const Montaria = (() => {
   function subir() {
     if (!tem() || P.dead) return;
     if (!podeAqui()) { log('🐦 A Valtrion não entra aqui (masmorras, Arena e Guerra).', 'bad'); Audio8.sfx('miss'); return; }
-    P.montado = true; P.sit = false; Audio8.sfx('buff');
+    P.montado = true; P.sit = false; Som.toca('mt_sobe', { vol: 0.7, treme: 0.04 });
     if (typeof VFX !== 'undefined') { VFX.flash(new THREE.Vector3(P.x, P.y + 1.4, P.z), 0x9ae0ff, 4, 0.4); VFX.wave(P.x, P.z, 2.6, 0xffd060, 0.6); for (let i = 0; i < 16; i++) VFX.particle(new THREE.Vector3(P.x, P.y + 1.2, P.z), i % 2 ? 0x9ae0ff : 0xffd060, { map: VFX.T.feather, size: 0.4, speed: 4, g: 2, life: 1, spin: true }); }
     if (!P.montouVez) { P.montouVez = 1; log('🐦 Você montou na <b>Valtrion</b>! <b>+25% de velocidade</b>. Montado não dá para lutar: ao atacar, você desce sozinho.', 'gold'); }
   }
-  function descer(msg) { if (!P.montado) return; P.montado = false; Audio8.sfx('click'); if (msg) log(msg, 'sys'); }
+  function descer(msg) { if (!P.montado) return; P.montado = false; Som.toca('mt_pena', { vol: 0.8 }); if (msg) log(msg, 'sys'); }
   function alternar() { if (P.montado) descer(); else subir(); }
   function update(dt) {
     if (P.montado && (!tem() || P.dead || !podeAqui())) descer(P.dead ? null : '🐦 Você desceu da Valtrion (ela não entra aqui).');

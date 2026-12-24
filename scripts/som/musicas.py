@@ -218,7 +218,7 @@ def pontos_js(res):
 
 if __name__ == '__main__':
     import importlib
-    for q in ('musicas2', 'musicas3', 'musicas4'):
+    for q in ('musicas2', 'musicas3', 'musicas4', 'musicas5'):
         if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), q + '.py')): LISTA.update(importlib.import_module(q).LISTA)
     arg = sys.argv[1:]
     if arg and arg[0] == 'confere': confere(arg[1:] or list(LISTA)); sys.exit()
