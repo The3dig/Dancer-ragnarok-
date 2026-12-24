@@ -1,6 +1,6 @@
 // 🚶 Os mapas acertam o caminho do AUTO e da caça automática? (pedido do Rone, 24/12)
 //   node scripts/teste/caminhos.js [nome,nome]     (precisa do sobe.sh ligado; abre um jogo próprio). Nomes: reino, praia, valdora,
-//     floresta, vale, cidade, memorias, masmorras, viagem. Sem nome roda tudo (~3 min): em segundo plano.
+//     floresta, vale, cidade, memorias, masmorras, viagem, limiar. Sem nome roda tudo (~3 min): em segundo plano.
 //   PORTA=9333 node scripts/teste/caminhos.js vale   (usa o jogo já aberto pelo vivo.js)
 //   SO=catacumbas node scripts/teste/caminhos.js masmorras   (só as masmorras com esse nome: capítulo, catacumbas, torre, abismo, mina, cripta)
 //   TRAVA=1 ... mostra por onde o herói passou quando ele não chega
@@ -59,13 +59,22 @@ P.lv = 250; dialogOpen = false; const V = VI, out = [], g = mobs.splice(0);
 for (const [n, a, b, max] of V) { if (a) { P.x = a[0]; P.z = a[1]; P.y = groundY(P.x, P.z); P.vy = 0; } P.caca = null; P.qGo = { x: b[0], z: b[1], name: n }; autoStart(true); const t0 = time; let min = 1e9, zs = [], q = 0, ligou = 0; while (time - t0 < max) { P.hp = stats.maxHp(); P.dead = false; dialogOpen = false; for (let i = 0; i < 5; i++) passoJogo(0.05); mobs.length = 0; const z = zoneOf(P.x, P.z); if (zs[zs.length - 1] !== z) zs.push(z); min = Math.min(min, inTower(P.z) ? 1e9 : Math.hypot(P.x - b[0], P.z - b[1])); if (min < 4) break; if (!AUTO.on) { if (ligou++ > 6) break; if (!P.qGo) P.qGo = { x: b[0], z: b[1], name: n }; autoStart(true); } if (++q % 40 === 0) await espera(0); } autoStop(''); out.push([n, min < 4 ? 'chegou' : 'PAROU em ' + P.x.toFixed(0) + ',' + P.z.toFixed(0), Math.round(time - t0) + 's', 'religou ' + ligou, zs.join('>')].join(' | ')); }
 mobs.push(...g); return out.join('\n');
 };
+/* limiar: do meio da praça até cada portal, cada pregoeiro, o placar, o Poço, a ponte e a Arena das Facções, um depois do outro */
+const limiar = async () => {
+const espera = ms => new Promise(f => setTimeout(f, ms)); P.lv = 300; dialogOpen = false; Central.ir(); await espera(3000); if (!window.__semDesenho) { window.__semDesenho = renderer.render.bind(renderer); renderer.render = () => {}; } const L = Catacumba.LIM, D = [], out = []; dialogOpen = false;
+for (const d of Central.DG) { D.push(['portal ' + d.id, L.x + d.x + Math.sin(d.ry) * .6, L.z + d.z, 2.2]); const n = NPCS.find(q => q.id === 'preg_' + d.id); if (n) D.push([n.name, n.x, n.z, 3.4]); }
+const g = NPCS.find(q => q.id === 'cataLim'); D.push(['placar', L.x + 38, L.z - 26, 2], ['Guardião do Poço', g.x, g.z, 3.2], ['ponte', L.x - 36, L.z + 141, 2.5]); if (typeof ArenaFac !== 'undefined' && ArenaFac) { const [ax, az] = ArenaFac.doQuadro(ArenaFac.AC.x, 0); D.push(['Arena das Facções', L.x + ax, L.z + az, 3]); }
+let sm = 11; const rd = () => (sm = (sm * 16807) % 2147483647) / 2147483647, ordem = [...D]; for (let i = 0; i < 14; i++) ordem.push(D[Math.floor(rd() * D.length)]); P.x = L.x; P.z = L.z + 8; P.y = 0;
+let bons = 0; for (const [n, x, z, r] of ordem) { P.caca = null; P.qGo = { x, z, name: 'o ponto marcado', clique: true }; autoStart(true); const t0 = time, dist = Math.hypot(P.x - x, P.z - z), vel = (stats.speed ? stats.speed() : 5) || 5, lim = dist * 1.7 / vel * 1.6 + 12; let min = 1e9; const de = [P.x - L.x, P.z - L.z].map(v => v.toFixed(0)).join(','); while (time - t0 < lim) { P.hp = stats.maxHp(); P.dead = false; dialogOpen = false; for (let i = 0; i < 4; i++) passoJogo(0.05); min = Math.min(min, Math.hypot(P.x - x, P.z - z)); if (min < r) break; if (!AUTO.on) { P.qGo = { x, z, name: 'o ponto marcado', clique: true }; autoStart(true); } } if (min < r) bons++; else out.push('NÃO CHEGOU: ' + n + ' de ' + de + ' faltou ' + min.toFixed(1) + ' m, parou em ' + (P.x - L.x).toFixed(0) + ',' + (P.z - L.z).toFixed(0)); if (!Central.noLimiar() && Math.hypot(P.x - L.x, P.z - L.z) > 420) { Central.ir(); dialogOpen = false; } }
+return [bons + ' de ' + ordem.length + ' chegaram', ...out].join('\n');
+};
 (async () => {
   const so = process.argv[2], nomes = Object.keys(MAPAS).filter(n => !so || so.split(',').includes(n)); let p, fim;
   if (porta) { const b = await chromium.connectOverCDP('http://localhost:' + porta); p = b.contexts()[0].pages()[0]; fim = () => p.evaluate(() => { if (window.__semDesenho) { renderer.render = window.__semDesenho; window.__semDesenho = null; } }); }
   else { const T = await require('./base').abrir({}); p = T.p; fim = () => T.fim(); }
   if (process.env.SO) await p.evaluate(s => { window.__SO = s; }, process.env.SO);
   if (process.env.TRAVA) await p.evaluate(() => { window.__TRAVA = 1; });
-  for (const [n, f] of [['masmorras', masmorras], ['viagem', viagem]]) if (!so || so.split(',').includes(n)) console.log('RES ' + n + '\n' + await p.evaluate(f).catch(e => 'FALHOU ' + String(e.message || e).slice(0, 300)));
+  for (const [n, f] of [['masmorras', masmorras], ['viagem', viagem], ['limiar', limiar]]) if (!so || so.split(',').includes(n)) console.log('RES ' + n + '\n' + await p.evaluate(f).catch(e => 'FALHOU ' + String(e.message || e).slice(0, 300)));
   for (const n of nomes) { const t = Date.now(), r = await p.evaluate(dentro, [n, MAPAS[n]]).catch(e => ({ nome: n, falha: String(e.message || e).slice(0, 400) })); console.log('RES', JSON.stringify(r, null, process.env.TRAVA ? 1 : 0), Math.round((Date.now() - t) / 1000) + 's'); }
   await fim(); process.exit(0);
 })().catch(e => { console.log('FALHOU', e.message.slice(0, 500)); process.exit(1); });

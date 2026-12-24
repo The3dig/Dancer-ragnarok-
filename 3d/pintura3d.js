@@ -15,7 +15,7 @@ const Pintura3D = (() => {
   /* tipo de superfície de cada peça (vai no 4º número do atributo aEm) */
   const TX = { nada: 0, metal: 1, pele: 2, pano: 3, pedra: 4, rachado: 5, liquido: 6, gelo: 7,
     /* construção (23/12), desenhada em metros: reboco liso, tábua em pé, tábua deitada, telha em fileiras, parede de blocos */
-    reboco: 8, tabua: 9, tabuaD: 10, telha: 11, bloco: 12, vitral: 13 };   /* no máximo 15; vitral: vidro de losangos que acende à noite */
+    reboco: 8, tabua: 9, tabuaD: 10, telha: 11, bloco: 12, vitral: 13, lisa: 14 };   /* no máximo 15; vitral: vidro de losangos que acende à noite */
   const NOITE = { value: 0 };   /* 0 dia, 1 noite: o jogo atualiza a cada quadro */
   const M = (c, o = {}) => { const { tx, musgo, puro, ...r } = o; const m = new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: .75, metalness: 0 }, r)); if (tx) m.userData.tx = TX[tx]; if (musgo) m.userData.musgo = musgo; if (puro) m.userData.puro = true; return m; };   /* puro: não clareia a cor (tinta e sombra são pretas mesmo) */
   const B = c => new THREE.MeshBasicMaterial({ color: c });
@@ -52,7 +52,8 @@ const Pintura3D = (() => {
     float gM = idM < .5 ? 0. : idM < 1.5 ? .6 : idM < 2.5 ? .22 : idM < 3.5 ? .05 : idM < 4.5 ? .07 : idM < 5.5 ? .5 : idM < 6.5 ? 1.5 : 1.1;
     float tomM = max(.12, 1. + (dM - .5) * fM);
     float luzJ = 1.;
-    if (idM > 7.5) { gM = .04; luzJ = 1. - .55 * uNoite; float hN = max(.001, length(vNO.xz)); vec2 q = aNO.y > .92 ? vPO.xz : vec2((vPO.x * vNO.z - vPO.z * vNO.x) / hN, vPO.y / max(.3, hN));   /* anda junto com a parede, em qualquer giro */
+    if (idM > 13.5) { gM = .16; tomM = 1. + (dtM.b - .5) * .16; }   /* lisa: pele de gente, sem escama */
+    else if (idM > 7.5) { gM = .04; luzJ = 1. - .55 * uNoite; float hN = max(.001, length(vNO.xz)); vec2 q = aNO.y > .92 ? vPO.xz : vec2((vPO.x * vNO.z - vPO.z * vNO.x) / hN, vPO.y / max(.3, hN));   /* anda junto com a parede, em qualquer giro */
       if (idM < 8.5) tomM = 1. + (dtM.r - .5) * .42 + (dtM.a - .5) * .16;
       else if (idM > 12.5) { vec2 g = vec2(q.x + q.y, q.x - q.y) / .19, c = floor(g), f = abs(g - c - .5); float h = fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453); tomM = mix(.16, .72 + .5 * h, smoothstep(.47, .39, max(f.x, f.y))); luzJ = .34 + .62 * uNoite; gM = .9; }
       else { bool deita = idM > 9.5 && idM < 10.5, telh = idM > 10.5 && idM < 11.5; float l;
@@ -66,7 +67,7 @@ const Pintura3D = (() => {
     vec3 totalEmissiveRadiance = emissive + vEm.rgb * tomM * luzJ;`;
   const F_LUZ = `vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;
     if (idM > .5) { vec3 vM = normalize(vViewPosition); float bM = 1. - saturate(dot(normal, vM)); bM = bM * bM * bM;
-      if (idM < 7.5) outgoingLight += bM * (.05 + gM * .13) * (irradiance + .3) * vec3(.8, .92, 1.15);   /* o + .3 segura o contorno à noite */
+      if (idM < 7.5 || idM > 13.5) outgoingLight += bM * (.05 + gM * .13) * (irradiance + .3) * vec3(.8, .92, 1.15);   /* o + .3 segura o contorno à noite */
       #if NUM_DIR_LIGHTS > 0
       { vec3 hM = normalize(directionalLights[0].direction + vM); float sM = pow(saturate(dot(normal, hM)), idM > 5.5 ? 70. : 26.) * gM * (idM > 5.5 ? .5 : .5 * tomM); outgoingLight += sM * directionalLights[0].color * (idM > 5.5 ? vec3(1.) : diffuseColor.rgb * 1.1 + .035); }
       #endif
@@ -216,12 +217,12 @@ const Pintura3D = (() => {
 
   /* 24/12: peças paradas espalhadas pelo mapa viram blocos de 'cel' metros, um desenho cada. pecas: [nome, variação, x, z, matriz];
      forma(nome, v) faz a geometria. O bloco só é montado quando alguém chega a R metros, uma peça por quadro (obras, no laço do jogo) */
-  const CANTEIRO = []; let obraAtual = null, contaObra = 0;
+  const CEN = [], CANTEIRO = []; let obraAtual = null, contaObra = 0;
   function emBlocos(pecas, forma, { cel = 42, R = 135, folga = 28, pai = null, pronto = null } = {}) {
     const F = new Map(), Bl = new Map(); for (const p of pecas) { const k = Math.floor(p[2] / cel) + ',' + Math.floor(p[3] / cel); if (!Bl.has(k)) Bl.set(k, []); Bl.get(k).push(p); }
     for (const b of Bl.values()) { let x = 0, z = 0; for (const p of b) { x += p[2] / b.length; z += p[3] / b.length; }
       CANTEIRO.push({ x, z, R, pai, *faz() { for (const p of b) { const c = p[0] + '|' + p[1]; if (!F.has(c)) { F.set(c, forma(p[0], p[1])); yield; } }
-        const d = new THREE.Matrix4().makeTranslation(-x, 0, -z), m = new THREE.Mesh(soldar(b.map(p => [{ geometry: F.get(p[0] + '|' + p[1]) }, d.clone().multiply(p[4])])), LITM); m.position.set(x, 0, z); m.castShadow = !TOUCH; m.receiveShadow = true; (pai || scene).add(m); decor(m, folga); if (pronto) pronto(m); } }); }
+        const d = new THREE.Matrix4().makeTranslation(-x, 0, -z), m = new THREE.Mesh(soldar(b.map(p => [{ geometry: F.get(p[0] + '|' + p[1]) }, d.clone().multiply(p[4])])), LITM); m.position.set(x - (pai ? pai.position.x : 0), 0, z - (pai ? pai.position.z : 0)); m.castShadow = !TOUCH; m.receiveShadow = true; (pai || scene).add(m); if (pai) CEN.push(m); else decor(m, folga);   /* com pai (o Limiar, uma sala): some junto com ele */ if (pronto) pronto(m); } }); }
   }
   function obras(px, pz) {
     if (obraAtual) { if (obraAtual.next().done) obraAtual = null; return; } if (!CANTEIRO.length || ++contaObra % 5) return;
@@ -267,5 +268,5 @@ const Pintura3D = (() => {
     return { sk, O };
   }
   const pisca = (malha, m) => { const mt = m.flash > 0 ? LITF : LITM; if (malha.material !== mt) malha.material = mt; };
-  return { TX, NOITE, HEROI, CIMA, verHeroi, M, B, GEO, DET, LITM, LITF, LITC, CENARIO: [], txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, emBlocos, obras, assar, esqueleto, pisca, detalhe, reduz, vagas, liso, sorteio, forma, get pendentes() { return fila.length; } };
+  return { TX, NOITE, HEROI, CIMA, verHeroi, M, B, GEO, DET, LITM, LITF, LITC, CENARIO: CEN, txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, emBlocos, obras, assar, esqueleto, pisca, detalhe, reduz, vagas, liso, sorteio, forma, get pendentes() { return fila.length; } };
 })();

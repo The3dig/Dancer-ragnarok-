@@ -2406,7 +2406,8 @@ const ZONES = {
   cripta: { name: 'Cripta das Cartas', music: 'm_cripta' },
   eco: { name: 'Templo do Eco Selado', music: 'm_eco' },
   cata: { name: 'Catacumbas do Ossário', music: 'm_catacumbas' },
-  arena: { name: 'Arena de Solmira', music: 'b_arena' },
+  limiar: { name: 'Limiar', music: 'm_catacumbas' },
+  arena: { name: 'Arena de Duelos', music: 'b_arena' },
   forte: { name: 'Fortaleza das Bandeiras', music: 'b_bandeiras' },
   kharum: { name: 'Oásis de Kharum', music: 'c_kharum', town: true },
   acampamento: { name: 'Acampamento de Valdora', music: 'c_acampamento', town: true },
@@ -2493,7 +2494,7 @@ function update(dt) {
     if (n.spr) { npcAcima(n, n.bang, yb); if (n.papel) npcAcima(n, n.papel, yp); }
     else { n.bang.position.set(0, yb, 0); if (n.papel) n.papel.position.set(0, yp, 0); }
     npcMark(n); }
-  const z = zoneOf(P.x, P.z);
+  let z = zoneOf(P.x, P.z); if (z === 'cata' && typeof Catacumba !== 'undefined' && (Catacumba.andarEm(P.x, P.z) || {}).lim) z = 'limiar';   /* a ilha tem o nome e a música dela */
   if (z !== zone) {
     zone = z; Audio8.play(Musica.de(z)); if (ARTE_CIDADE[z]) cartazCidade(z); else banner(ZONES[z].name); $('zonename').textContent = ZONES[z].name;
     log(`Você entrou em <b>${ZONES[z].name}</b>.`, 'sys');
@@ -2629,7 +2630,7 @@ function updatePlayer(dt) {
   checkGrave();
 
   nearNpc = null;
-  for (const n of NPCS) if (Math.hypot(n.x - P.x, n.z - P.z) < 3) nearNpc = n;
+  for (const n of NPCS) if (Math.hypot(n.x - P.x, n.z - P.z) < (n.raio || 3)) nearNpc = n;
   // quadro de caça mais perto que o NPC: fica com o quadro (antes o NPC do lado "roubava" o toque)
   if (nearNpc && typeof Quests !== 'undefined' && Quests.quadroPerto && Quests.quadroPerto() < Math.hypot(nearNpc.x - P.x, nearNpc.z - P.z)) nearNpc = null;
   const pr = $('prompt');
@@ -4103,7 +4104,7 @@ function cliqueMundo(cx, cy) {
   { const pr = jogadorNoToque(cx, cy); if (pr && typeof Jogadores !== 'undefined') { Jogadores.menu(pr); return; } }   // clicou em outro jogador: menu dele
   const alvo = soMouse(cx, cy);
   if (alvo && alvo.tipo === 'mob') { if (AUTO.on) autoStop(''); P.alvo = alvo.o; P.caca = alvo.o; P.face = Math.atan2(alvo.o.x - P.x, alvo.o.z - P.z); return; }        // clicou no monstro: vai até ele e ataca até cair
-  if (alvo && alvo.tipo === 'npc') { const n = alvo.o; P.caca = null; if (Math.hypot(n.x - P.x, n.z - P.z) < 3.2) talk(n); else { P.qGo = { x: n.x, z: n.z, name: n.name }; P.falarCom = n; if (typeof autoStart === 'function') autoStart(); } return; }
+  if (alvo && alvo.tipo === 'npc') { const n = alvo.o; P.caca = null; const rn = n.raio || 3, dn = Math.hypot(n.x - P.x, n.z - P.z); if (dn < rn + .2) talk(n); else { const kn = n.raio ? (n.raio - .5) / dn : 0; P.qGo = { x: n.x + (P.x - n.x) * kn, z: n.z + (P.z - n.z) * kn, name: n.name, clique: inTower(n.z) || undefined }; P.falarCom = n; if (typeof autoStart === 'function') autoStart(); } return; }
   // clicou no chão: anda até lá
   const r = cvEl.getBoundingClientRect(); _ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   _ray.setFromCamera(_ndc, camera);

@@ -22,7 +22,7 @@
 const Capitulos = (() => {
   if (typeof MASMORRAS === 'undefined' || typeof ZONAS_EXTRA === 'undefined') return null;
   const LIM = typeof Catacumba !== 'undefined' && Catacumba && Catacumba.LIM ? Catacumba.LIM : { x: 2080, z: 1700 };
-  const PORTAL = { x: 100, z: -40 };   /* vaga livre na fileira de fora da Central */
+  const PORTAL = { x: 96, z: 64 };   /* vaga livre na fileira de fora da Central */
   const R = 62;                        /* raio de cada capítulo */
   const num = n => Math.round(n).toLocaleString('pt-BR');
   const lvMax = () => typeof LV_MAX !== 'undefined' ? LV_MAX : 300;

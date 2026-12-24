@@ -30,161 +30,44 @@ const ArenaFac = (() => {
     return Math.hypot(lx - AC.x, lz - AC.z) < R - 1 - r;
   });
 
-  // ---------------------------------------------------------------- materiais
-  const fogoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 40, 2, 32, 36, 30);
-    r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.75)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64);
-    const t = new THREE.CanvasTexture(c); return t; })();
-  /* estandarte provisório (desenhado): troca pela pintura do Gemini quando chegar */
-  function estandarte(cor1, cor2, simbolo) {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 512; const g = c.getContext('2d');
-    const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, cor1); gr.addColorStop(1, cor2); g.fillStyle = gr;
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.lineTo(256, 440); g.lineTo(128, 512); g.lineTo(0, 440); g.closePath(); g.fill();
-    g.strokeStyle = '#d8b060'; g.lineWidth = 10; g.stroke();
-    g.translate(128, 220); g.fillStyle = '#f4e0a8';
-    if (simbolo === 'espinho') { for (let k = 0; k < 10; k++) { g.rotate(Math.PI / 5); g.beginPath(); g.moveTo(-10, 30); g.lineTo(0, 92); g.lineTo(10, 30); g.fill(); } g.beginPath(); g.arc(0, 0, 32, 0, 7); g.fillStyle = '#1a0828'; g.fill(); g.fillStyle = '#ff3040'; g.fillRect(-18, -6, 12, 8); g.fillRect(6, -6, 12, 8); }
-    else { for (let k = 0; k < 12; k++) { g.rotate(Math.PI / 6); g.fillRect(-4, 36, 8, 56); } g.beginPath(); g.arc(0, 0, 36, 0, 7); g.fill(); }
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
-  }
-  /* emblema provisório do chão: metade roxa, metade dourada */
-  function emblema() {
-    const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d');
-    g.translate(512, 512);
-    g.fillStyle = '#2a1040'; g.beginPath(); g.arc(0, 0, 500, Math.PI / 2, Math.PI * 1.5); g.fill();
-    g.fillStyle = '#c89a38'; g.beginPath(); g.arc(0, 0, 500, -Math.PI / 2, Math.PI / 2); g.fill();
-    g.lineWidth = 26; g.strokeStyle = '#d8b060'; g.beginPath(); g.arc(0, 0, 488, 0, 7); g.stroke(); g.lineWidth = 10; g.beginPath(); g.arc(0, 0, 420, 0, 7); g.stroke();
-    g.fillStyle = '#0e0618'; g.beginPath(); g.arc(0, -150, 150, 0, 7); g.fill(); g.fillStyle = '#fff0c0'; g.beginPath(); g.arc(0, 150, 150, 0, 7); g.fill();
+  // ---------------------------------------------------------------- 24/12: tudo refeito no ateliê (arena_pecas.js): coliseu de gomos, plateia
+  // de almas, portal com duas torres, ponte de pedra e, nos pedestais, Kravenox e Thornox na décima forma. Eram uns 480 desenhos; são uns 30.
+  // A arena só é montada quando alguém anda para o sul da ilha, em etapas, uma por quadro.
+  function placa(txt, sub, W2 = 2048, H2 = 512) {
+    const c = document.createElement('canvas'), q = TOUCH ? 0.5 : 1; c.width = W2 * q; c.height = H2 * q; const g = c.getContext('2d'); g.scale(q, q); const f = g.createLinearGradient(0, 0, W2, 0); f.addColorStop(0, '#2a1248'); f.addColorStop(0.42, '#150c1c'); f.addColorStop(0.58, '#1c1208'); f.addColorStop(1, '#6a4412'); g.fillStyle = f; g.fillRect(0, 0, W2, H2);
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(${i % 2 ? '255,220,180' : '0,0,0'},${0.03 + (i % 5) * 0.012})`; g.beginPath(); g.ellipse((i * 397) % W2, (i * 211) % H2, 60 + (i * 37) % 120, 8 + (i * 13) % 22, i, 0, 7); g.fill(); } const o = g.createLinearGradient(0, 0, 0, H2); [[0, '#fff0b8'], [0.3, '#d9a441'], [0.55, '#8a5a1c'], [0.8, '#e8bc5a'], [1, '#7a4c14']].forEach(([k, v]) => o.addColorStop(k, v)); g.strokeStyle = o; g.lineWidth = 16; g.strokeRect(20, 20, W2 - 40, H2 - 40);
+    /* a lua de um lado e o sol do outro */ g.fillStyle = '#c8a0ff'; g.beginPath(); g.arc(210, H2 / 2, 110, 0.6, 5.68); g.arc(262, H2 / 2, 92, 5.4, 0.88, true); g.fill(); g.fillStyle = '#ffd468'; g.beginPath(); g.arc(W2 - 210, H2 / 2, 66, 0, 7); g.fill(); for (let k = 0; k < 12; k++) { g.save(); g.translate(W2 - 210, H2 / 2); g.rotate(k / 12 * Math.PI * 2); g.beginPath(); g.moveTo(-14, 80); g.lineTo(0, k % 2 ? 112 : 132); g.lineTo(14, 80); g.fill(); g.restore(); }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; let fs = 190; do { g.font = `900 ${fs}px Cinzel, Georgia, serif`; fs -= 6; } while (g.measureText(txt).width > W2 - 760 && fs > 60); g.shadowColor = 'rgba(0,0,0,.9)'; g.shadowBlur = 16; g.shadowOffsetY = 6; const l = g.createLinearGradient(0, H2 * 0.2, 0, H2 * 0.62); l.addColorStop(0, '#fffaf0'); l.addColorStop(1, '#f0c868'); g.fillStyle = l; g.fillText(txt, W2 / 2, H2 * 0.42); g.font = '700 74px Georgia, serif'; g.fillStyle = '#eadcc2'; g.fillText(sub, W2 / 2, H2 * 0.74);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t;
   }
-  function placa(txt, sub) {
-    const c = document.createElement('canvas'); c.width = 2048; c.height = 400; const g = c.getContext('2d');
-    g.fillStyle = '#120c08'; g.fillRect(0, 0, 2048, 400); g.strokeStyle = '#c8a050'; g.lineWidth = 20; g.strokeRect(12, 12, 2024, 376);
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 170px Cinzel, Georgia, serif'; g.fillStyle = '#ffe8b0'; g.fillText(txt, 1024, 160);
-    g.font = '800 80px Nunito, sans-serif'; g.fillStyle = '#c8b090'; g.fillText(sub, 1024, 310);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; return t;
-  }
-
-  let G = null; const fogos = [], cristais = [], feixes = [], estatuas = {};
+  let G = null, A = null, obra = null, plate = null, feixes = [], voa = null, anelM = null, pai0 = null; const estatuas = {};
+  const NG = 20, PORTA = Math.PI / 2, da = Math.PI * 2 / NG;
   function montar(pai) {
-    G = new THREE.Group(); G.rotation.y = TH; pai.add(G);
-    const em = (n, r, k = 0.35) => ({ emissive: new THREE.Color(k, k * 0.95, k * 1.05), emissiveMap: photo(n, r) });
-    const pedra = PMc('pedra_templo.jpg', [1, 1], 0xd8d0dc, em('pedra_templo.jpg', [1, 1]));
-    const add = (geo, m, x, y, z, p = G) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); p.add(o); return o; };
-
-    // ---------------- ilha, chão e emblema
-    const ilha = add(new THREE.CylinderGeometry(R + 32, (R + 32) * 0.35, 70, 64, 1, true), PMc('pedra_necropole.jpg', [30, 5], 0x8a8090, { side: THREE.DoubleSide }), AC.x, -35.05, AC.z);
-    const chao = add(new THREE.CircleGeometry(R + 1.5, 96).rotateX(-Math.PI / 2), PMc('piso_arena.jpg', [16, 16], 0xc0a888, em('piso_arena.jpg', [16, 16], 0.14)), AC.x, 0.02, AC.z); chao.receiveShadow = true;
-    /* emblema pintado pelo Gemini (Rone 06/12): Escuridão em cima (norte, lado do Kravenox), Luz embaixo; o desenhado fica até a imagem carregar */
-    const embM = new THREE.MeshBasicMaterial({ map: emblema(), toneMapped: false, transparent: true, opacity: 0.95, depthWrite: false });
-    new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/emblema_faccoes.webp', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; embM.map = t; embM.needsUpdate = true; });
-    const emb = add(new THREE.CircleGeometry(24, 64).rotateX(-Math.PI / 2), embM, AC.x, 0.06, AC.z);
-    G.userData.emb = emb;
-    /* anel de luz em volta do emblema */
-    const anel = add(new THREE.RingGeometry(24.2, 25.2, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: 0.6, toneMapped: false }), AC.x, 0.07, AC.z); G.userData.anel = anel;
-
-    // ---------------- muro e arquibancadas em degraus (com o vão do portão a leste, para a ponte)
-    const vaoA = (r, meia) => Math.asin(Math.min(0.9, meia / r));
-    const paredeM = PMc('parede_templo.jpg', [36, 1], 0xd8d0dc, { ...em('parede_templo.jpg', [36, 1], 0.3), side: THREE.BackSide });
-    { const a = vaoA(R + 0.6, 7); const m = add(new THREE.CylinderGeometry(R + 0.6, R + 0.6, MURO, 96, 1, true, Math.PI / 2 + a, Math.PI * 2 - 2 * a), paredeM, AC.x, MURO / 2, AC.z); }
-    /* friso dourado no topo do muro */
-    { const a = vaoA(R + 0.5, 7); add(new THREE.CylinderGeometry(R + 0.5, R + 0.5, 0.8, 96, 1, true, Math.PI / 2 + a, Math.PI * 2 - 2 * a), PMc('friso_templo.jpg', [40, 1], 0xffffff, { ...em('friso_templo.jpg', [40, 1], 0.5), side: THREE.BackSide }), AC.x, MURO - 0.4, AC.z); }
-    for (let i = 0; i < TIER; i++) {
-      const ri = R + 0.6 + i * TIER_D, hi = MURO + i * TIER_H, a = vaoA(ri, 8 + i * 1.5);
-      add(new THREE.RingGeometry(ri, ri + TIER_D, 96, 1, a, Math.PI * 2 - 2 * a).rotateX(-Math.PI / 2), PMc('piso_templo.jpg', [3, 30], 0xb8b0b8, { ...em('piso_templo.jpg', [3, 30], 0.2), side: THREE.DoubleSide }), AC.x, hi, AC.z);
-      if (i < TIER - 1) add(new THREE.CylinderGeometry(ri + TIER_D, ri + TIER_D, TIER_H, 96, 1, true, Math.PI / 2 + vaoA(ri + TIER_D, 9.5 + i * 1.5), Math.PI * 2 - 2 * vaoA(ri + TIER_D, 9.5 + i * 1.5)), paredeM, AC.x, hi + TIER_H / 2, AC.z);
-    }
-    const RT = R + 0.6 + TIER * TIER_D, HT = MURO + (TIER - 1) * TIER_H;   /* borda de fora e altura do último degrau */
-    { const a = vaoA(RT, 7.3), mur = PMc('parede_templo.jpg', [44, 2], 0xa8a0b0, em('parede_templo.jpg', [44, 2], 0.2));   /* com o vão do portão: antes o muro de fora tampava a ponte e o herói passava por dentro dele (Rone 07/12) */
-      add(new THREE.CylinderGeometry(RT, RT, HT + 0.1, 96, 1, true, Math.PI / 2 + a, Math.PI * 2 - 2 * a), mur, AC.x, HT / 2, AC.z);
-      /* paredes dos dois lados do corredor, do muro de dentro ao de fora (tampam o vão embaixo da arquibancada) */
-      const cx0 = AC.x + R + 0.3, cx1 = AC.x + RT + 0.3;
-      for (const sz of [-1, 1]) add(new THREE.BoxGeometry(cx1 - cx0, HT + 0.1, 0.6), PMc('parede_templo.jpg', [6, 1], 0xa8a0b0, em('parede_templo.jpg', [6, 1], 0.2)), (cx0 + cx1) / 2, HT / 2, sz * 7.6); }
-
-    // ---------------- colunas com braseiros na borda de cima (roxo ao norte, dourado ao sul)
-    const N = 24;
-    for (let k = 0; k < N; k++) {
-      const ang = k / N * Math.PI * 2 + Math.PI / N; if (Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))) < 0.12) continue;   /* deixa o portão livre */
-      const x = AC.x + Math.cos(ang) * (RT - 1.4), z = AC.z + Math.sin(ang) * (RT - 1.4), cor = z < AC.z ? ROXO : OURO;
-      add(new THREE.BoxGeometry(1.6, 9, 1.6), pedra, x, HT + 4.5, z).rotation.y = -ang;
-      add(new THREE.CylinderGeometry(1.4, 0.7, 1.2, 10), pedra, x, HT + 9.6, z);
-      const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoTex, color: cor, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
-      f.position.set(x, HT + 11.4, z); f.scale.set(3.2, 4.2, 1); G.add(f); fogos.push(f);
-    }
-
-    // ---------------- estandartes no muro (pintura em superfície plana)
-    const eM = new THREE.MeshLambertMaterial({ map: estandarte('#3a1060', '#12041e', 'espinho'), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, emissive: 0x2a0a40 });
-    const lM = new THREE.MeshLambertMaterial({ map: estandarte('#e8b840', '#8a5a10', 'sol'), transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, emissive: 0x4a3410 });
-    /* pinturas do Gemini (Rone 06/12) entram no lugar das desenhadas assim que carregam */
-    const pinta = (arq, m) => new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/' + arq, t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; m.map = t; m.emissive.setHex(0x40343c); m.emissiveMap = t; m.needsUpdate = true; });
-    pinta('estandarte_escuridao.webp', eM); pinta('estandarte_luz.webp', lM);
-    for (let k = 0; k < 28; k++) {
-      const ang = k / 28 * Math.PI * 2 + Math.PI / 28; if (Math.abs(Math.atan2(Math.sin(ang), Math.cos(ang))) < 0.25) continue;
-      const x = AC.x + Math.cos(ang) * (R + 0.35), z = AC.z + Math.sin(ang) * (R + 0.35);
-      const b = add(new THREE.PlaneGeometry(3.1, 6.2), z < AC.z ? eM : lM, x, 3.3, z); b.lookAt(AC.x, 3.3, AC.z);
-    }
-
-    // ---------------- as duas estátuas gigantes nos pedestais
-    for (const [P0, lado] of [[NORTE, 'escuridao'], [SUL, 'luz']]) {
-      add(new THREE.CylinderGeometry(9.5, 10.5, 3.6, 28), pedra, P0.x, 1.8, P0.z);
-      add(new THREE.CylinderGeometry(10.6, 10.6, 0.6, 28), PMc('friso_templo.jpg', [10, 1], 0xffffff, em('friso_templo.jpg', [10, 1], 0.5)), P0.x, 0.3, P0.z);
-      const sg = new THREE.Group(); estatuas[lado] = sg; sg.position.set(P0.x, 3.6, P0.z); sg.scale.setScalar(1.7);   /* ~25 m de altura */ sg.rotation.y = lado === 'escuridao' ? 0 : Math.PI; G.add(sg);
-      estatua(sg, lado);
-      /* feixe de luz do céu sobre a estátua */
-      if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.CylinderGeometry(4, 9, 110, 16, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: lado === 'luz' ? OURO : ROXO, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), P0.x, 95, P0.z); feixes.push(fx); }   /* começa acima da cabeça: o feixe aditivo por cima deixava o Thornox branco */
-      const luz = new LuzP(lado === 'luz' ? 0xffe0a0 : 0xb070ff, lado === 'luz' ? 1.3 : 2.4, 110, 1.4); luz.position.set(P0.x, 30, P0.z + (lado === 'luz' ? -18 : 18)); G.add(luz);
-    }
-
-    // ---------------- portão leste (torres, arco e a placa com o nome)
-    const gx = AC.x + R + 1;
-    for (const s of [-1, 1]) {
-      add(new THREE.BoxGeometry(6, 24, 6), pedra, gx + 2, 12, s * 10);
-      add(new THREE.ConeGeometry(4.6, 6, 4), pedra, gx + 2, 27, s * 10).rotation.y = Math.PI / 4;
-      const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoTex, color: s < 0 ? ROXO : OURO, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false }));
-      f.position.set(gx + 2, 31, s * 10); f.scale.set(2.6, 3.8, 1); G.add(f); fogos.push(f);
-    }
-    add(new THREE.BoxGeometry(5, 4, 26), pedra, gx + 2, 18, 0);
-    const pm = new THREE.MeshBasicMaterial({ map: placa('ARENA DAS FACÇÕES', 'domingo às 20h · a cada duas semanas'), toneMapped: false });
-    for (const s of [-1, 1]) { const p = add(new THREE.PlaneGeometry(19, 3.7), pm, gx + 2 + s * 2.55, 18, 0); p.rotation.y = s * Math.PI / 2; }
-
-    // ---------------- ponte (deque de pedra, mureta, postes com lanternas)
-    const comp = PONTE.x0 - PONTE.x1 + 8, mx = (PONTE.x0 + PONTE.x1) / 2;
-    add(new THREE.BoxGeometry(comp, 1.4, PONTE.w * 2 + 1.2), PMc('piso_templo.jpg', [comp / 6, 2], 0xc8c0c4, em('piso_templo.jpg', [comp / 6, 2], 0.25)), mx, -0.65, 0);
-    for (const s of [-1, 1]) {
-      add(new THREE.BoxGeometry(comp, 1.1, 0.6), pedra, mx, 0.55, s * (PONTE.w + 0.3));
-      for (let x = PONTE.x1 + 6; x < PONTE.x0; x += 12) {
-        add(new THREE.BoxGeometry(0.9, 4.6, 0.9), pedra, x, 2.3, s * (PONTE.w + 0.3));
-        const cor = (Math.round(x / 12) + (s > 0 ? 1 : 0)) % 2 ? ROXO : OURO;
-        add(new THREE.SphereGeometry(0.5, 12, 8), new THREE.MeshBasicMaterial({ color: cor, toneMapped: false }), x, 5, s * (PONTE.w + 0.3));
-        const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoTex, color: cor, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false })); f.position.set(x, 5.1, s * (PONTE.w + 0.3)); f.scale.set(2.2, 2.2, 1); G.add(f); fogos.push(f);
-      }
-    }
-    /* entrada da ponte no Limiar: dois obeliscos e a placa */
-    for (const s of [-1, 1]) add(new THREE.BoxGeometry(1.6, 9, 1.6), pedra, PONTE.x0 - 1, 4.5, s * (PONTE.w + 1.2));
-    { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: placa('ARENA DAS FACÇÕES', 'siga a ponte'), toneMapped: false, fog: false })); sp.position.set(PONTE.x0 - 1, 11.5, 0); sp.scale.set(13, 2.55, 1); G.add(sp); }
-
-    // ---------------- cristais roxos e dourados flutuando em volta
-    for (let k = 0; k < 28; k++) {
-      const a = k / 28 * Math.PI * 2, rr = RT + 14 + (k % 4) * 9, cor = Math.sin(a) < 0 ? ROXO : OURO;
-      const o = add(new THREE.OctahedronGeometry(1.2 + (k % 3), 0), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: 0.85, toneMapped: false }), AC.x + Math.cos(a) * rr, 6 + (k % 5) * 7, AC.z + Math.sin(a) * rr);
-      o.userData.f = k * 1.7; cristais.push(o);
-    }
+    pai0 = pai; G = new THREE.Group(); G.rotation.y = TH; pai.add(G); const A3 = Arena3D, H = A3.mats('escuridao'), D = A3.mats('luz');
+    /* o que se vê da ilha: a ponte e o pórtico da entrada */
+    const comp = PONTE.x0 - PONTE.x1 + 6, pt = A3.malha(o => A3.ponte(o, comp, PONTE.w, H, D), 2.0); pt.position.set((PONTE.x0 + PONTE.x1) / 2, 0, 0); G.add(pt);
+    const px = A3.malha(o => { for (const s of [-1, 1]) { const { S: [B, P, C, E], V, LZ } = s < 0 ? H : D; o.em(0, 0, s * (PONTE.w + 1.6), 0, 1, () => { const cx = Pintura3D.GEO.box; o.p(cx, E, 0, .5, 0, 3.4, 1.0, 3.4); o.p(cx, C, 0, 1.1, 0, 2.9, .4, 2.9); o.p(cx, B, 0, 5.2, 0, 2.1, 8.2, 2.1); o.p(cx, C, 0, 9.5, 0, 2.8, .6, 2.8); o.p(new THREE.OctahedronGeometry(1, 0), V, 0, 11.4, 0, .9, 1.7, .9); for (const x of [-1, 1]) { o.p(A3.arcoCego(.55, 3.4), Pintura3D.M(0x120a18), x * 1.06, 3.4, 0, 1, 1, 1, 0, x * Math.PI / 2); o.p(A3.arcoCego(.32, 2.6), LZ, x * 1.10, 3.7, 0, 1, 1, 1, 0, x * Math.PI / 2); } }); o.p(Pintura3D.GEO.box, C, 0, 8.6, s * PONTE.w / 2 + s * .4, 1.2, .8, PONTE.w + .8); for (const q of [.22, .7]) Limiar3D.corrente(o, [0, 8.2, s * PONTE.w * q], [0, 7.3, s * PONTE.w * q], 0, 4, Casas3D.mat.FERRO, .11); } }, 2.0); px.position.set(PONTE.x0 - 1, 0, 0); G.add(px);
+    const pl = new THREE.MeshBasicMaterial({ map: placa('ARENA DAS FACÇÕES', 'siga a ponte'), toneMapped: false, fog: false }); for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 2.4), pl); p.position.set(PONTE.x0 - 1 + s * .08, 6.1, 0); p.rotation.y = s * Math.PI / 2; G.add(p); }
+    A = new THREE.Group(); A.position.set(AC.x, 0, AC.z); G.add(A);
   }
-
-  // ---------------------------------------------------------------- estátuas (o mesmo corpo: Kravenox de pedra escura, Thornox azul-claro)
-  function estatua(g, lado) {
-    if (typeof kravenoxModel !== 'function') return;
-    const r = { g }, luz = lado === 'luz';
-    kravenoxModel(r, c => {
-      const col = new THREE.Color(c), hsl = {}; col.getHSL(hsl);
-      if (luz) col.setHSL(0.6, 0.8, Math.min(0.42, hsl.l + 0.16)); else col.setHSL(0.76, 0.25, Math.min(0.5, hsl.l + 0.08));
-      if (c === 0xf0eae0) col.setHex(0xf6f2ea);   /* dentes e garras continuam claros */
-      return new THREE.MeshLambertMaterial({ color: col });
-    });
-    g.traverse(o => { if (o.material && o.material.emissive) o.material.emissive.setHex(luz ? 0x1a2a48 : 0x1a0a24); });
-    if (r.eyeM) r.eyeM.color.setHex(luz ? 0x0a0a14 : 0xff1020);
-    if (r.luz) { r.luz.color.setHex(luz ? 0x80c0ff : 0xff3040); r.luz.intensity = 1.6; }
-    g.userData.r = r;
+  function* levanta() {
+    const A3 = Arena3D, H = A3.mats('escuridao'), D = A3.mats('luz'), base = { R, MURO, TD: TIER_D, TH: TIER_H, NT: TIER, N: NG, porta: PORTA, gal: 5.6, vao: 7.6, fora: true }, FZ = [], add = m => { A.add(m); return m; };
+    const il = add(A3.malha(o => A3.ilha(o, R + TIER * TIER_D + 6), 3)); il.position.y = -.1; add(A3.piso({ R, dentro: 25.2, metade: true })).position.y = .02; yield;
+    const embM = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0, depthWrite: false }); new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/emblema_faccoes.webp', t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 8; embM.map = embM.emissiveMap = t; embM.emissive.setHex(0x8a8090); embM.opacity = 1; embM.needsUpdate = true; }); add(new THREE.Mesh(new THREE.CircleGeometry(24.4, 64).rotateX(-Math.PI / 2), embM)).position.y = .06;   /* emblema pintado do Rone */
+    anelM = add(new THREE.Mesh(new THREE.RingGeometry(24.4, 25.3, 96).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .6, toneMapped: false, depthWrite: false }))); anelM.position.y = .08;
+    const r1 = add(A3.malha(o => A3.coliseu(o, { ...base, de: 1, ate: 10, S: H.S, V: H.V, lado: 'escuridao' }))); yield; add(A3.malha(o => A3.coliseu(o, { ...base, de: 11, ate: 20, S: D.S, V: D.V, lado: 'luz' }))); yield;
+    const RT = R + .6 + TIER * TIER_D, pr = add(A3.malha(o => A3.portal(o, H, D))); pr.position.set(RT + 3.4, 0, 0); pr.rotation.y = Math.PI / 2; pr.scale.x *= 1; const tx = placa('ARENA DAS FACÇÕES', 'domingo às 20h · a cada duas semanas'), pm = new THREE.MeshBasicMaterial({ map: tx, toneMapped: false }); for (const s of [-1, 1]) { const p = add(new THREE.Mesh(new THREE.PlaneGeometry(16.8, 4.1), pm)); p.position.set(RT + 3.4 + s * 2.32, 19.45, 0); p.rotation.y = s * Math.PI / 2; } yield;
+    for (const [P0, lado, L] of [[NORTE, 'escuridao', H], [SUL, 'luz', D]]) { const pd = add(A3.malha(o => A3.pedestal(o, L, lado))); pd.position.set(P0.x - AC.x, 0, P0.z - AC.z); pd.rotation.y = lado === 'luz' ? Math.PI : 0; for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + Math.PI / 4; FZ.push([P0.x - AC.x + Math.sin(a) * 8.6, 6.2, P0.z - AC.z + Math.cos(a) * 8.6, 2.2, 3.0, lado === 'luz' ? 0xffb040 : 0x9a4cff]); } yield;
+      const sg = new THREE.Group(); sg.position.set(P0.x - AC.x, 3.6, P0.z - AC.z); sg.rotation.y = lado === 'escuridao' ? 0 : Math.PI; estatuas[lado] = sg; A.add(sg); const at = Formas.ator(lado === 'luz' ? 'thornox' : 'kravenox', 10, true); at.root.scale.setScalar(23 / at.h); at.luz0 = at.spr; sg.add(at.root); sg.userData.at = at; if (bosses[lado]) sg.visible = false;
+      if (Valdora.FEIXE) { const fx = add(new THREE.Mesh(new THREE.CylinderGeometry(4, 9, 110, 16, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: lado === 'luz' ? OURO : ROXO, transparent: true, opacity: .26, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }))); fx.position.set(P0.x - AC.x, 58, P0.z - AC.z); feixes.push(fx); }
+      const luz = new LuzP(lado === 'luz' ? 0xffe0a0 : 0xb070ff, lado === 'luz' ? 1.3 : 2.2, 110, 1.4); luz.position.set(P0.x - AC.x, 26, P0.z - AC.z + (lado === 'luz' ? -20 : 20)); A.add(luz); yield; }
+    /* panos pintados do Rone no muro, fogos das divisas e a plateia */ const pinta = arq => { const m = new THREE.MeshLambertMaterial({ transparent: true, alphaTest: .3, side: THREE.DoubleSide, opacity: 0 }); new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/' + arq, t => { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; m.map = m.emissiveMap = t; m.emissive.setHex(0x706470); m.opacity = 1; m.needsUpdate = true; }); return m; }, pn = [[], []];
+    for (let k = 1; k < NG; k++) for (const e of [-1, 1]) { const a = PORTA + k * da + e * da * .24; pn[Math.cos(a) < 0 ? 0 : 1].push([a, R + .22, .55, 2.35, 4.7]); } add(A3.panos(pn[0], pinta('estandarte_escuridao.webp'))); add(A3.panos(pn[1], pinta('estandarte_luz.webp')));
+    for (let k = 1; k <= NG; k++) { const a = PORTA + k * da - da / 2, z = Math.cos(a), x = Math.sin(a); if (k === 1 || k === NG) { } FZ.push([x * (R + .8), MURO + 1.75, z * (R + .8), 1.9, 2.8, z < 0 ? 0x9a4cff : 0xffb040]); }
+    for (const s of [-1, 1]) for (let i = 0; i < 2; i++) FZ.push([R + 8 + i * 11, 5.0, s * 6.7, 1.2, 1.8, s < 0 ? 0x9a4cff : 0xffb040]); const F = Cata3D.fogos(FZ.length * 2); F.poe([...FZ.map(f => [...f, 0]), ...FZ.map(f => [f[0], f[1] + .2, f[2], f[3] * 2.6, f[3] * 2.6, f[5] === 0xffb040 ? 0x7a4408 : 0x4a1ca0, 3])]); F.m.frustumCulled = false; A.add(F.m); yield;
+    plate = A3.plateia({ R, MURO, TD: TIER_D, TH: TIER_H, NT: TIER, N: NG, porta: PORTA, passo: 2.0, cheio: .74, tam: 1.75, max: TOUCH ? 460 : 1000, cores: (x, z) => z < 0 ? [0xb47aff, 0x8a4cff, 0xd8a8ff, 0x6a7aff] : [0xffd068, 0xffb040, 0xfff0b8, 0xff9a50] }); A.add(plate.m); yield;
+    /* cristais e pedras em volta, um desenho */ voa = A3.malha(o => { for (let k = 0; k < 34; k++) { const a = k / 34 * Math.PI * 2, rr = RT + 16 + (k % 4) * 9, L = Math.cos(a) < 0 ? H : D; o.p(k % 3 ? new THREE.OctahedronGeometry(1, 0) : Pintura3D.rocha(k, 1, .22), k % 3 ? L.V : L.S[3], Math.sin(a) * rr, 5 + (k * 7 % 5) * 8, Math.cos(a) * rr, 1.2 + k % 3 * .7, 2.2 + k % 3 * 1.1, 1.2 + k % 3 * .7, k, k, k); } }); A.add(voa);
   }
-
 
   // ---------------------------------------------------------------- ⚔️ a batalha (a cada duas semanas, domingo 20h-22h)
   // As estátuas ganham vida. A Luz bate no Kravenox, a Escuridão bate no Thornox; ninguém bate no próprio
@@ -211,11 +94,10 @@ const ArenaFac = (() => {
   }
   /* quem fez mais pontos entra com o protetor mais forte (de 70% a 130% da vida) */
   function fator(lado) { const pl = typeof Faccoes !== 'undefined' && Faccoes.placar, p = pl && pl.pontos; if (!p || !(p.luz + p.escuridao)) return 1; return 0.7 + 0.6 * p[lado] / (p.luz + p.escuridao); }
-  function modelo(type, r, mt) {
-    const luz = type === 'protThx';
-    const out = kravenoxModel(r, luz ? (c => { const col = new THREE.Color(c), h = {}; col.getHSL(h); if (c !== 0xf0eae0) col.setHSL(0.6, 0.8, Math.min(0.42, h.l + 0.16)); return mt(col.getHex()); }) : mt);
-    if (luz) { if (r.eyeM) r.eyeM.color.setHex(0x0a0a14); if (r.luz) r.luz.color.setHex(0x80c8ff); r.g.traverse(o => { if (o.material && o.material.emissive && o.material.userData && o.material.userData.em) o.material.emissive.setHex(0x14284a); }); }
-    return out;
+  function modelo(type, r) {   /* 24/12: o protetor é o herói de verdade, na décima forma, com 15 m */
+    const at = Formas.ator(type === 'protThx' ? 'thornox' : 'kravenox', 10, true); at.root.scale.setScalar(15 / at.h); r.g.add(at.root); r.h = 15; r.mats = []; r.body = at.root; r.m3 = true; r.g.addEventListener('removed', () => at.dispose());
+    let ult = null; r.anim = (m, t) => { const dt = ult === null ? 0 : Math.min(.1, t - ult); ult = t; at.update(dt * .8, { moving: m.moving, vel: 5, atk: m.swing || 0, flash: m.flash > 0, dead: m.dead, fury: m.hp < m.maxHp * .3, face: m.face }); };
+    return r;
   }
   function meuDano(c, lado) { return P.facDmg && P.facDmg.c === c ? P.facDmg[lado] || 0 : 0; }
   function addDmg(m, d) { const c = m.facC; if (!P.facDmg || P.facDmg.c !== c) P.facDmg = { c, luz: 0, escuridao: 0 }; P.facDmg[m.d.facLado] += d; }
@@ -285,14 +167,11 @@ const ArenaFac = (() => {
   let avisado = false;
   function update(dt, wx, wz) {
     const [lx, lz] = paraQuadro(wx, wz);
-    if (!G) return;
-    const t = performance.now() / 1000;
-    for (const f of fogos) f.material.opacity = 0.75 + Math.sin(t * 11 + f.position.x * 0.7 + f.position.z) * 0.22;
-    for (const o of cristais) { o.position.y += Math.sin(t * 0.7 + o.userData.f) * dt * 0.6; o.rotation.y += dt * 0.4; }
-    for (const fx of feixes) fx.material.opacity = 0.24 + Math.sin(t * 1.6) * 0.08;
-    G.userData.anel.material.opacity = 0.45 + Math.sin(t * 2) * 0.2;
+    if (!G) return; const t = performance.now() / 1000, dA = Math.hypot(lx - AC.x, lz - AC.z), algum = bosses.escuridao || bosses.luz;
+    if (!obra && (dA < 292 || algum || janela().ativa)) obra = levanta(); if (obra && obra.vivo !== false) { if (obra.next().done) obra.vivo = false; }   /* uma etapa por quadro */
+    if (dA < 260) { if (voa) voa.position.y = Math.sin(t * .5) * 1.4; for (const fx of feixes) fx.material.opacity = 0.22 + Math.sin(t * 1.6) * 0.07; if (anelM) anelM.material.opacity = 0.45 + Math.sin(t * 2) * 0.2; if (plate) plate.anima(t, algum ? 1 : .34); for (const l of ['escuridao', 'luz']) { const g = estatuas[l]; if (g && g.visible) g.userData.at.update(dt * .45, { face: g.rotation.y }); } }
     batalha(dt);
-    const naArena = Math.hypot(lx - AC.x, lz - AC.z) < R;
+    const naArena = dA < R;
     if (naArena && !avisado) { avisado = true; log('⚔️ <b>Arena das Facções</b>: a cada duas semanas, no domingo às 20h, a <b>Luz</b> e a <b>Escuridão</b> se enfrentam aqui. O lado com mais pontos chega com o protetor mais forte.', 'gold'); }
   }
   function bloq(wx, wz, r) {

@@ -96,6 +96,7 @@ const Catacumba = (() => {
   function bloqueia(A, x, z, r = 0.45) {
     if (A.lim) { const d = Math.hypot(x - A.x, z - A.z); if (d > A.r - 1 - r && !ANEXOS.some(f => f(x - A.x, z - A.z, r))) return true; const lx0 = x - A.x, lz = z - A.z;
       const px = lx0 - ENT.x, pz = lz - ENT.z; if (px * px + pz * pz < 700) { if (typeof Nado !== 'undefined' && (Nado.ativo || P.y < -0.9) && Math.abs(x - P.x) + Math.abs(z - P.z) < 3) { if (POCO.bate(px, pz, P.y, r)) return true; } else if (POCO.muroSeco(px, pz, r)) return true; }
+      if (LimiarIlha.bloq(x - A.x, lz, r)) return true;
       for (const e of EXTRAS) if (e.bloq(x - A.x, lz, r)) return true;
       return false; }
     if (muroDe(A, x, z, r)) return true;
@@ -388,7 +389,13 @@ const Catacumba = (() => {
   // ---------------- minimapa: o andar visto de cima
   let mmCv = null, mmK = -1;
   function minimap(mg) {
-    const W = mg.canvas.width, H2 = mg.canvas.height, k = atual; if (k < 0) return;
+    const W = mg.canvas.width, H2 = mg.canvas.height, k = atual;
+    if (k < 0) {   /* 24/12: o Limiar visto de cima, com você no meio (antes ficava o mapa de fora) */
+      const m = LimiarIlha.mapa(); if (!m) return; const vis = 200, e = W / vis, lx = P.x - LIM.x, lz = P.z - LIM.z, meia = LimiarIlha.LADO / 2, cxm = Math.max(-meia + vis / 2, Math.min(meia - vis / 2, lx)), czm = Math.max(-meia + vis * H2 / W / 2, Math.min(430 - vis * H2 / W / 2, lz)), X = v => (v - cxm) * e + W / 2, Z = v => (v - czm) * e + H2 / 2;
+      mg.fillStyle = '#120a22'; mg.fillRect(0, 0, W, H2); mg.drawImage(m, X(-meia), Z(-meia), LimiarIlha.LADO * e, LimiarIlha.LADO * e);
+      if (typeof ArenaFac !== 'undefined' && ArenaFac && lz > 40) { const q = (a, b) => { const [x, z] = ArenaFac.doQuadro(a, b); return [X(x), Z(z)]; }, c = q(ArenaFac.AC.x, 0), an = Math.atan2(q(ArenaFac.AC.x + 9, 0)[1] - c[1], q(ArenaFac.AC.x + 9, 0)[0] - c[0]); mg.strokeStyle = '#8f7fb8'; mg.lineWidth = 11 * e; mg.beginPath(); mg.moveTo(...q(-142, 0)); mg.lineTo(...q(ArenaFac.AC.x + 80, 0)); mg.stroke(); for (const [r, a, b] of [[97, '#2c2246', '#6a5836'], [70, '#5a3c8c', '#b89a5c']]) { mg.fillStyle = a; mg.beginPath(); mg.arc(c[0], c[1], r * e, an + Math.PI, an + Math.PI * 2); mg.fill(); mg.fillStyle = b; mg.beginPath(); mg.arc(c[0], c[1], r * e, an, an + Math.PI); mg.fill(); } for (const [P0, k] of [[ArenaFac.NORTE, '#c090ff'], [ArenaFac.SUL, '#ffd860']]) { mg.fillStyle = k; mg.beginPath(); mg.arc(...q(P0.x, P0.z), 9 * e, 0, 7); mg.fill(); } } if (typeof Net !== 'undefined' && Net.peers) for (const r of Net.peers()) if (Math.hypot(r.x - LIM.x, r.z - LIM.z) < LIM.r + 40) { mg.fillStyle = '#7dffb0'; mg.fillRect(X(r.x - LIM.x) - 1.5, Z(r.z - LIM.z) - 1.5, 3, 3); }
+      mg.save(); mg.translate(X(lx), Z(lz)); mg.rotate(Math.PI - P.face); mg.fillStyle = '#fff'; mg.strokeStyle = '#000'; mg.lineWidth = 1.5; mg.beginPath(); mg.moveTo(0, -6); mg.lineTo(4.2, 5); mg.lineTo(0, 2.6); mg.lineTo(-4.2, 5); mg.closePath(); mg.stroke(); mg.fill(); mg.restore(); return;
+    }
     if (mmK !== k) { mmK = k; mmCv = document.createElement('canvas'); mmCv.width = mmCv.height = 220; const g = mmCv.getContext('2d'), s = 220 / (GN * CEL), L = LAB[k];
       g.fillStyle = '#0a0806'; g.fillRect(0, 0, 220, 220); g.fillStyle = '#4a4034';
       for (let i = 0; i < GN; i++) for (let j = 0; j < GN; j++) g.fillRect((i * CEL + T / 2) * s, (j * CEL + T / 2) * s, (CEL - T) * s, (CEL - T) * s);
@@ -517,17 +524,7 @@ const Catacumba = (() => {
   const EXTRAS = [];   /* outras masmorras montadas no Limiar (central.js): { montar(g), update(dt, lx, lz), bloq(lx, lz, r) } */
   function limiarMontar() {
     if (limG) return; limG = new THREE.Group(); limG.position.set(LIM.x, 0, LIM.z); scene.add(limG);
-    const chaoS = new THREE.Shape(); chaoS.absarc(0, 0, LIM.r, 0, Math.PI * 2); { const h = new THREE.Path(); h.absarc(ENT.x, -ENT.z, 17.7, 0, Math.PI * 2, true); chaoS.holes.push(h); }   /* o chão da ilha com o buraco do poço */
-    const chaoG = new THREE.ShapeGeometry(chaoS, 64); { const p = chaoG.attributes.position, u = chaoG.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, (p.getX(i) / LIM.r + 1) / 2, (p.getY(i) / LIM.r + 1) / 2); }
-    const topo = new THREE.Mesh(chaoG.rotateX(-Math.PI / 2), txMat('pedra_necropole.jpg', [30, 30])); topo.position.y = 0.01; topo.material.polygonOffset = true; topo.material.polygonOffsetFactor = 2; topo.material.polygonOffsetUnits = 2; limG.add(topo);   /* o chão fica atrás do que encosta nele (a ponte piscava, Rone 07/12) */
-    const beira = new THREE.Mesh(new THREE.CylinderGeometry(LIM.r, LIM.r * 0.76, 60, 80, 1, true)   /* antes afinava para 0,4 e a encosta cortava o fundo do poço */, txMat('pedra_necropole.jpg', [36, 6], { side: THREE.DoubleSide, color: 0x8a8090 })); beira.position.y = -30; limG.add(beira);
-    const cri = new THREE.MeshBasicMaterial({ color: 0x9a6aff, transparent: true, opacity: 0.85, toneMapped: false }), roc = txMat('pedra_necropole.jpg', [1, 1], { color: 0x6a6070 });
-    for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2 + Math.random() * 0.2, rr = LIM.r + 20 + Math.random() * 70, y = -10 + Math.random() * 45;
-      const o = new THREE.Mesh(i % 3 ? new THREE.DodecahedronGeometry(1.5 + Math.random() * 4, 0) : new THREE.OctahedronGeometry(1 + Math.random() * 2, 0), i % 3 ? roc : cri);
-      o.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr); o.userData.f = Math.random() * 6; limG.add(o); }
-    const pts = new Float32Array(900); for (let i = 0; i < 300; i++) { const a = Math.random() * Math.PI * 2, rr = 250 + Math.random() * 200; pts.set([Math.cos(a) * rr, -60 + Math.random() * 160, Math.sin(a) * rr], i * 3); }
-    const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pts, 3));
-    limG.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xc8b0ff, size: 1.4, fog: false })));
+    LimiarIlha.monta(limG, { ENT, anexos: ANEXOS, x: LIM.x, z: LIM.z, portais: typeof Central !== 'undefined' && Central ? Central.DG : [] });   /* 24/12: praça, ruas, canteiros, beirada, ilhotas e o céu do Vazio (limiar_ilha.js) */
     const pg3 = new THREE.Group(); pg3.position.set(ENT.x, 0, ENT.z); limG.add(pg3); obraP = POCO.monta(pg3); obrasPoco(90);   /* levanta aos poucos */
     /* o portal amarelo de volta (onde se nascia antes) saiu (Rone 08/12): para voltar à cidade, o botão Sair */
     const c = document.createElement('canvas'); c.width = 512; c.height = 128; const x = c.getContext('2d'); x.font = 'bold 54px Cinzel, Georgia, serif'; x.textAlign = 'center'; x.lineWidth = 8; x.strokeStyle = '#000'; x.strokeText('Limiar do Ossário', 256, 60); x.fillStyle = '#d8c8ff'; x.fillText('Limiar do Ossário', 256, 60);
@@ -557,14 +554,13 @@ const Catacumba = (() => {
   }
   function limiarUpdate(dt) {
     limiarMontar(); limG.visible = true;
-    sun.intensity = 0.25; hemi.intensity = 0.55; hemi.color.setHex(0x9a80ff); hemi.groundColor.setRGB(0.12, 0.08, 0.2); scene.fog.color.setHex(0x14082a); scene.fog.near = 60; scene.fog.far = 420;
-    const t = performance.now() / 1000; for (const o of limG.children) if (o.userData.f !== undefined) { o.position.y += Math.sin(t * 0.6 + o.userData.f) * dt * 0.4; o.rotation.y += dt * 0.15; }
+    LimiarIlha.update(dt);
     const lx = P.x - LIM.x, lz = P.z - LIM.z, px = lx - ENT.x, pz = lz - ENT.z, dP = Math.hypot(px, pz);
     if (obraP) obrasPoco(dP < 34 ? 14 : TOUCH ? 4 : 7); if (poco) poco.update(dt, px, pz);
-    const fundo = typeof Nado !== 'undefined' && Nado.camSob; Cata3D.U.uCau.value = fundo ? 1.1 : 0; Cata3D.U.uMol.value = 0; Cata3D.U.uHC.value.setRGB(0.55, 0.9, 1); Cata3D.U.uHL.value = fundo ? 0.5 : 0.12; if (sky.visible === fundo) sky.visible = !fundo;
+    const fundo = typeof Nado !== 'undefined' && Nado.camSob; Cata3D.U.uCau.value = fundo ? 1.1 : 0; Cata3D.U.uMol.value = 0; Cata3D.U.uHC.value.setRGB(0.55, 0.9, 1); Cata3D.U.uHL.value = fundo ? 0.5 : 0.12; sky.visible = false; LimiarIlha.luz(fundo);
     if (fundo) { const f = Math.max(0, Math.min(1, -camera.position.y / 40)); scene.fog.color.setRGB(0.010 - f * 0.006, 0.080 - f * 0.058, 0.105 - f * 0.078); scene.fog.near = 3; scene.fog.far = 40 - f * 6; renderer.setClearColor(scene.fog.color, 1); sun.intensity = 0.05; hemi.intensity = 0.5; hemi.color.setRGB(0.35, 0.8, 0.95); hemi.groundColor.setRGB(0.05, 0.16, 0.18); }
     if (P.y < -38.8 && pz < -7.2 && Math.abs(px) < 3.4 && !P.dead && !entrando) entrar();   /* passou pelo portão afundado */
-    guardiaoLim();
+    guardiaoLim(); if (gLim && dP < 90) { const dx = P.x - gLim.x, dz = P.z - gLim.z, a = gLim.g.rotation.y, c = Math.cos(a), s = Math.sin(a); gLim.q.update(dt, dx * c - dz * s, dx * s + dz * c, Math.hypot(camera.position.x - gLim.x, camera.position.z - gLim.z) + .1); }
     for (const e of EXTRAS) e.update(dt, lx, lz);
     const dv = 99; if (dv > 5) limVoltaArm = true; else if (limVoltaArm && dv < 2.4) {   /* portal amarelo removido (08/12) */ limVoltaArm = false; limG.visible = false; const vt = P.voltaLim; P.voltaLim = null; if (vt) { P.x = vt.x; P.z = vt.z; P.y = groundY(P.x, P.z); P.vy = 0; camS.x = P.x; camS.z = P.z; camS.y = P.y; Audio8.sfx('warp'); log('☀️ Você voltou para a cidade.', 'sys'); } else sair(); }   /* quem veio pela Central volta para onde estava */
   }
@@ -574,13 +570,13 @@ const Catacumba = (() => {
   function guardiaoLim() {
     if (gLim || typeof NPCS === 'undefined') return;
     gLim = { id: 'cataLim', name: 'Guardião do Limiar', x: LIM.x + ENT.x + 9.4, z: LIM.z + ENT.z + 21.4 };
-    let g; if (typeof npcModelo === 'function') { g = npcModelo(); g.scale.setScalar(1.35); } else g = new THREE.Group();
-    g.position.set(gLim.x, 0, gLim.z); g.rotation.y = Math.PI; limG.add(g); gLim.g = g;
-    if (typeof bangSprite === 'function') { const b = bangSprite(); b.position.y = 2.5; g.add(b); gLim.bang = b; } else gLim.bang = new THREE.Object3D();
+    const q = Gente3D.cria('cataLim'), g = q.g; g.scale.setScalar(1.3); gLim.q = q;   /* 24/12: o barqueiro do Poço (gente3d.js) */
+    g.position.set(ENT.x + 9.4, 0, ENT.z + 21.4); limG.add(g);   /* medida da ilha: antes somava a posição duas vezes e ele nunca aparecia */ gLim.g = g;
+    if (typeof bangSprite === 'function') { const b = bangSprite(); b.position.y = q.alt + 1.15; g.add(b); gLim.bang = b; gLim.bangY = q.alt + 1.15; } else gLim.bang = new THREE.Object3D();
     const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.textAlign = 'center'; x.lineWidth = 7; x.strokeStyle = '#000';
     x.font = 'bold 40px Nunito, sans-serif'; x.strokeText('Guardião do Limiar', 256, 44); x.fillStyle = '#bff4ff'; x.fillText('Guardião do Limiar', 256, 44);
     x.font = 'bold 28px Nunito, sans-serif'; x.strokeText('💀 descer às Catacumbas', 256, 84); x.fillStyle = '#e8d8a0'; x.fillText('💀 descer às Catacumbas', 256, 84);
-    const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); pl.scale.set(3.6, 0.68, 1); pl.position.y = 3.2; g.add(pl);
+    const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, toneMapped: false })); pl.scale.set(3.4, 0.64, 1); pl.position.y = q.alt + .6; g.add(pl);
     NPCS.push(gLim);
   }
   function perguntaLim() {

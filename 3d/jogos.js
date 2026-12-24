@@ -134,7 +134,7 @@ const Jogos = (() => {
   // =====================================================================
   //  🧱 COFRE DOS BLOCOS
   // =====================================================================
-  const BL = { zona: 'jblocos', x: 2100, r: 30, nome: 'Cofre dos Blocos', icone: '🧱', musica: 'vila', portal: { x: -100, z: 34 }, cor: 0xffc040, css: '#ffc040' };
+  const BL = { zona: 'jblocos', x: 2100, r: 30, nome: 'Cofre dos Blocos', icone: '🧱', musica: 'vila', portal: { x: -96, z: 4 }, cor: 0xffc040, css: '#ffc040' };
   const CORES = [0xe03a3a, 0x3a7ae0, 0xf2c030, 0x3ab04a, 0xf2f2f2, 0xff8a2a, 0x9a5ae0];
   const STUD = new THREE.CylinderGeometry(0.13, 0.13, 0.1, 16);
   /* um bloco de montar: caixa + pinos em cima (tamanho em "pinos" de 0,4 m) */
@@ -331,7 +331,7 @@ const Jogos = (() => {
   // =====================================================================
   //  🏃 TRILHA DOS VENTOS (corrida sem fim em três pistas)
   // =====================================================================
-  const CO = { zona: 'jcorrida', x: 2200, r: 44, nome: 'Trilha dos Ventos', icone: '🏃', musica: 'estrelas', portal: { x: 100, z: 34 }, cor: 0x5ad8ff, css: '#5ad8ff' };
+  const CO = { zona: 'jcorrida', x: 2200, r: 44, nome: 'Trilha dos Ventos', icone: '🏃', musica: 'estrelas', portal: { x: 96, z: 4 }, cor: 0x5ad8ff, css: '#5ad8ff' };
   const Corrida = (() => {
     const S = sala(CO), C = CO, g = S.g, PIS = 2.6, ZH = 22;   /* largura da pista; z local onde o herói corre */
     const PX = S.M.x, PZ = S.M.z + ZH;
@@ -462,7 +462,7 @@ const Jogos = (() => {
   // =====================================================================
   //  🕹️ FLIPERAMA DO LIMIAR (sala com três máquinas; cada uma abre um jogo de tela)
   // =====================================================================
-  const FL = { zona: 'jfliper', x: 2300, r: 26, nome: 'Fliperama do Limiar', icone: '🕹️', musica: 'cidade', portal: { x: -100, z: -40 }, cor: 0xff5ad8, css: '#ff7ae0' };
+  const FL = { zona: 'jfliper', x: 2300, r: 26, nome: 'Fliperama do Limiar', icone: '🕹️', musica: 'cidade', portal: { x: -96, z: 64 }, cor: 0xff5ad8, css: '#ff7ae0' };
   const GAMES = {
     selva: { nome: 'Selva dos Cipós', cor: '#3ab04a', fichas: p => Math.floor(p / 100), dica: 'Corra, pule os buracos, os troncos e as aranhas. Nos buracos grandes, pule no cipó e solte (▲) do outro lado. Pegue as barras de ouro. 2 minutos, 3 vidas.' },
     invasores: { nome: 'Invasores do Vazio', cor: '#9a7aff', fichas: p => Math.floor(p / 150), dica: 'Os olhos do Vazio descem em fileiras. Ande (◀ ▶) e atire (A). Não deixe chegarem embaixo. 3 vidas.' },
@@ -1054,35 +1054,11 @@ const Jogos = (() => {
   })();
 
   // ---------------- o que vai para a Central das Masmorras (portal, enfeite e pregoeiro)
-  const fogoMat = cor => new THREE.MeshBasicMaterial({ color: cor, toneMapped: false });
-  const ENFEITE = {
-    jblocos: (g) => {   /* uma pilha de blocos coloridos girando */
-      const gg = new THREE.Group(); gg.position.set(0, 13.6, 0.3); g.add(gg); const mats = [];
-      bloco(gg, mats, 4, 2, 1.0, 0xe03a3a, 0, 0, 0); bloco(gg, mats, 3, 2, 1.0, 0x3a7ae0, 0.2, 1.0, 0); bloco(gg, mats, 2, 2, 1.0, 0xf2c030, -0.2, 2.0, 0);
-      gg.scale.setScalar(1.6);
-      return t => { gg.rotation.y = t * 0.7; gg.position.y = 13.6 + Math.sin(t * 1.5) * 0.3; };
-    },
-    jcorrida: (g) => {   /* uma seta de vento atravessando um anel */
-      const gg = new THREE.Group(); gg.position.set(0, 15, 0.3); g.add(gg);
-      const anel = new THREE.Mesh(new THREE.TorusGeometry(1.8, 0.16, 8, 32), fogoMat(0xffcc33)); gg.add(anel);
-      const seta = new THREE.Group(); gg.add(seta);
-      const haste = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.35, 0.35), fogoMat(0x5ad8ff)); seta.add(haste);
-      const ponta = new THREE.Mesh(new THREE.ConeGeometry(0.6, 1.0, 4), fogoMat(0x5ad8ff)); ponta.rotation.z = -Math.PI / 2; ponta.position.x = 2.0; seta.add(ponta);
-      return t => { anel.rotation.y = t * 1.2; seta.position.x = ((t * 3) % 6) - 3; };
-    },
-    jfliper: (g) => {   /* uma maquininha de fliperama com a tela piscando */
-      const gg = new THREE.Group(); gg.position.set(0, 13.2, 0.3); g.add(gg);
-      const corpo = new THREE.Mesh(new THREE.BoxGeometry(1.6, 2.8, 1.2), new THREE.MeshLambertMaterial({ color: 0x8a2a7a })); corpo.position.y = 1.4; gg.add(corpo);
-      const tela = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.9), fogoMat(0x5ad8ff)); tela.position.set(0, 1.9, 0.61); gg.add(tela);
-      const bt = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), fogoMat(0xff3030)); bt.position.set(0.3, 1.1, 0.7); gg.add(bt);
-      return t => { gg.rotation.y = Math.sin(t * 0.8) * 0.4; tela.material.color.setHSL((t * 0.15) % 1, 0.8, 0.6); };
-    },
-  };
   const DG = [
     { id: 'jblocos', nome: 'Cofre dos Blocos', sub: 'quebre tudo e junte as moedas · todos os níveis', lv: 'Todos os níveis', lugar: 'Tudo quebra e solta moedas', x: BL.portal.x, z: BL.portal.z, cor: BL.cor, css: BL.css },
     { id: 'jcorrida', nome: 'Trilha dos Ventos', sub: 'corrida sem fim em três pistas · todos os níveis', lv: 'Todos os níveis', lugar: 'Corra, pule e desvie', x: CO.portal.x, z: CO.portal.z, cor: CO.cor, css: CO.css },
     { id: 'jfliper', nome: 'Fliperama do Limiar', sub: 'três jogos de tela antigos · todos os níveis', lv: 'Todos os níveis', lugar: 'Máquinas de fliperama', x: FL.portal.x, z: FL.portal.z, cor: FL.cor, css: FL.css },
-  ].map(d => ({ ...d, enfeite: ENFEITE[d.id] }));
+  ];
   const rest = k => `Prêmios cheios hoje: <b>${k === 'fliper' ? premiosRestam(k) * 2 : premiosRestam(k)}</b> (a entrada é livre; depois disso o prêmio fica menor).`;
   const PREG = {
     jblocos: { nome: 'Brinquedeira Tonha', fala: eu => `🎩 <b>Venha brincar, ${eu}!</b> No <b>Cofre dos Blocos</b> tudo é feito de bloquinhos de montar: os bichos, as árvores, as estátuas e até os caixotes. <b>Bata em tudo!</b> Cada coisa quebrada solta moedas, e o cofre só fica <b>completo</b> quando você pega <b>todas</b>.<br><br>${rest('blocos')}${J().rec.blocos ? `<br><small>Seu melhor: ${J().rec.blocos}% do cofre.</small>` : ''}`,

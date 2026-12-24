@@ -94,5 +94,5 @@ const TemploEco3D = (() => {
       #include <tonemapping_fragment>
       #include <encodings_fragment>
     }` })); m.visible = false; m.abre = v => { m.visible = v > .01; m.material.uniforms.uA.value = v; }; return m; }
-  return { veste, forma, peca, runas, abismo, portal, PECA, SALA };
+  return { veste, forma, peca, runas, abismo, portal, PECA, SALA, guardiao };
 })();
