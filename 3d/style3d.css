@@ -1863,3 +1863,17 @@ body.no-palco #title.t3d.hidden { display: none; } body.no-palco #title .tlogo {
   #pl-linha { left: 4px; right: 4px; bottom: calc(min(47vh, 430px) + max(8px, env(safe-area-inset-bottom)) + 4px); } #pl-hab { left: 10px; right: 10px; top: max(8px, env(safe-area-inset-top)); }
   body.no-palco #slots .sl-card { padding: 8px 6px; } body.no-palco #slots .sl-card b { font-size: 14px; } body.no-palco #slots .sl-card small { font-size: 11px; } body.no-palco #slots .sl-wrap:not(.lg) h2 { margin-top: 34px; }
 }
+
+/* ---------- abertura e trailer em vídeo ---------- */
+#abertura { position: fixed; inset: 0; z-index: 90; background: #000; opacity: 1; transition: opacity .4s; }
+#abertura.some { opacity: 0; pointer-events: none; }
+#abertura video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+#abertura .ab-esp { position: absolute; left: 0; right: 0; top: 50%; text-align: center; font: 600 15px 'Cinzel', serif; letter-spacing: 3px; color: #d8c08a; animation: inFade .8s ease both .6s; pointer-events: none; }
+#abertura.anda .ab-esp { display: none; }
+#abertura button { position: absolute; border: 1px solid rgba(242,200,106,.55); border-radius: 20px; background: rgba(12,8,22,.62); color: #f4e2b4; font: 800 13px 'Nunito', sans-serif; padding: 9px 18px; min-height: 40px; cursor: pointer; }
+#abertura .ab-pula { right: calc(18px + env(safe-area-inset-right)); top: calc(14px + env(safe-area-inset-top)); animation: inFade .6s ease both .8s; }
+#abertura .ab-som { left: calc(18px + env(safe-area-inset-left)); top: calc(14px + env(safe-area-inset-top)); }
+#abertura .ab-fio { position: absolute; left: 0; bottom: 0; height: 2px; width: 0; background: linear-gradient(90deg, rgba(242,200,106,.2), #f2c86a); }
+#intro .in-vids { display: flex; gap: 10px; margin-top: 2px; opacity: 0; animation: inFade 1s ease both 4s; }
+#intro .in-vids button { border: 1px solid rgba(242,200,106,.45); border-radius: 18px; background: rgba(12,8,22,.55); color: #f4e2b4; font: 700 12px 'Nunito', sans-serif; padding: 8px 15px; min-height: 36px; cursor: pointer; }
+@media (max-height: 470px) { #intro { gap: 12px; } #intro .in-vids { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); flex-direction: column; gap: 6px; } #intro .in-vids button { min-height: 34px; padding: 6px 13px; } }

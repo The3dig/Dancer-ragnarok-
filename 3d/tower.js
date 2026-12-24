@@ -391,7 +391,7 @@ const Tower = (() => {
     const n = Math.min(i < 30 ? 18 : 20, 10 + Math.floor(i / 2));
     return Array.from({ length: n }, (_, k) => pool[(k * 7 + i) % pool.length]);
   }
-  const GUARD_AB = { 4: 'Escavador de Pedra', 9: 'Mãe das Larvas Rubras', 14: 'Devorador Ácido', 19: 'Serpente das Profundezas', 24: 'Boca do Vazio', 29: 'Guardião do Ninho' };
+  const GUARD_AB = { 4: 'Escavador de Pedra', 9: 'Mãe das Larvas Rubras', 14: 'Devorador Ácido', 19: 'Serpente das Profundezas', 24: 'Boca do Vazio', 29: 'A Coisa que Dormia' };
   const guardOf = i => i >= 100 ? GUARD_AB[i - 100] : GUARD[i];
   const GUARD = { 4: 'Guardião do Portão', 9: 'Carcereiro do Cisma', 14: 'Guardião das Brasas', 19: 'Arauto do Soberano', 24: 'Guardião do Gelo Vazio', 29: 'Carrasco do Cisma',
     /* do 35º ao 90º: criados para o jogo, não estão no livro */

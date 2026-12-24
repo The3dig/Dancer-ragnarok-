@@ -46,8 +46,26 @@ def trailer():
 
 
 def abertura():
-    M = Mesa(120, 76, 'catedral', 96)
-    return M, 34, []
+    """33 s: a Essência (0), os irmãos (3,5), cada um (7,5 e 9,5), o céu se abre (11,5), depois (15), o cristal (18), Escuridão (22,5), Luz (25,5), o nome (28,5)"""
+    M = Mesa(120, 76, 'catedral', 96); bordao(M, 0, ['Dm'] * 5, 4, 'D1', .32, .8, .3, 420); M.n(sino, 0, 6, 'D3', .5, .8, .8); M.dedilha(piano, .5, 'D5:1 E5:1 F5:1 A5:1 G5:2 F5:1 E5:1 D5:1 E5:1 F5:1 Bb5:1 A5:2.5', 1.0, .52, 0, .6)
+    seq(lambda M, i, b, p, c, **k: arp(M, i, b, p, c, [0, 2, 4, 3, 5, 4, 3, 2], 43, 74, **k), M, harpa, .5, [('Dm', 4), ('C/E', 4), ('Bbmaj7', 4), ('F/A', 2.5)], v=.40, vol=.8, eco=.5); colcha(M, cordas, .5, ['Dm', 'C/E', 'Bbmaj7', 'F/A'], 3.6, 53, 72, 4, .30, .6); M.canta('voz', 7, 'A4:2 Bb4:2 A4:2 F4:2', .45, .7, .1, 0, .6)
+    # cada irmão com a sua cor: Thornox em maior, Kravenox a mesma frase em menor e mais grave
+    M.canta('trompa', 15, 'F3:1! A3:1 C4:2', .85, .6, -.2); colcha(M, cordas, 15, ['F'], 4, 53, 76, 4, .5, .7); M.n(tubular, 15, 4, 'F4', .7, .8, .5); arp(M, harpa, 15, ['F'], 4, [0, 2, 4, 5, 4, 2], 53, 84, .5, .9, .4)
+    M.canta('cello', 19, 'D2:1! F2:1 Ab2:2', .95, .6, .15); M.dedilha(metais, 19, 'D3:1! F3:1 Ab3:2', .6, .5, 0, .9, corpo='trombone'); colcha(M, cordas, 19, ['Dm'], 4, 38, 60, 4, .5, .8, trem=11); M.b('taiko', 19, .8); M.b('taiko', 21, .7); M.b('sobe', 20.2, 1)
+    # o céu se abre
+    M.b('baque', 23, 1); M.b('gongo', 23, .9); M.b('prato', 23, .9); M.b('taikao', 23, 1); golpes(M, cordas, 23, [(0, 'Ebmaj7')], 1, 1, .5, 1.4); colcha(M, cordas, 24, ['Ebmaj7'], 6, 46, 72, 4, .45, .8, trem=11); colcha(M, coro, 23, ['Ebmaj7'], 6.5, 46, 70, 4, .8, .95, vog='o'); motor(M, stacc, 23, ['Ebmaj7'], 7, ['X0', 7, 12, 7], .5, 1, .6, 1, .2, corpo='cello'); M.b('taikao', 26, .8); M.b('taikao', 28, .8); M.b('taiko', 29, .8); M.b('taiko', 29.5, .8)
+    M.b('baque', 30, .7); colcha(M, cordas, 30, ['Bb', 'A7'], 3, 43, 65, 4, .38, .75); M.canta('voz', 30, 'D5:2 C#5:1 A4:3', .55, .8, .1, 0, .6); M.canta('cello', 30, 'Bb2:3 A2:3', .6, .5, -.15)
+    # o cristal: um coração que acelera
+    bordao(M, 36, ['Dm'] * 3, 3, 'D1', .6, 1.0, .4, 300); colcha(M, cordas, 36, ['Dm'], 9, 38, 58, 4, .3, .7, trem=9)
+    for b, v in ((36.5, .55), (37, .35), (38.5, .6), (39, .4), (40.5, .7), (41, .45), (42.25, .8), (42.6, .5), (43.5, .9), (43.8, .6), (44.4, 1)): M.b('baque', b, v)
+    M.b('sobe', 42.5, 1); [M.b('timpano', 43 + q * .25, .35 + q * .08, .85) for q in range(8)]
+    # Escuridão
+    M.b('gongo', 45, .9); M.b('prato', 45, .9); M.b('taikao', 45, 1); golpes(M, cordas, 45, [(0, 'Dm'), (3, 'Bb')], 1, .9, .5, .9); colcha(M, coro, 45, ['Dm', 'Gm'], 3, 43, 65, 4, .9, .95, vog='o'); colcha(M, metais, 45, ['Dm', 'Gm'], 2.9, 38, 58, 3, .75, .6, corpo='trombone'); M.canta('trompa', 45, 'D3:1! E3:1 F3:1 A3:2! G3:1', .9, .6, -.2, -1); motor(M, stacc, 45, ['Dm', 'Bb'], 3, ['X0', 0, 12, 0, 7, 0], .5, 1, .7, 1, .2, corpo='cello'); [M.b('taiko', 45 + q, v) for q, v in ((0, 1), (1.5, .6), (2, .6), (3, .9), (4.5, .6), (5, .6), (5.5, .7))]
+    # Luz
+    M.b('prato', 51, 1); M.b('baque', 51, .7); colcha(M, coro, 51, ['F', 'C'], 3, 55, 79, 4, .9, .95, vog='a'); colcha(M, cordas, 51, ['F', 'C'], 3, 53, 80, 4, .6, .7); M.canta('trompa', 51, 'F3:1! G3:1 A3:1 C4:2! Bb3:1', .95, .6, -.2); M.dedilha(metais, 51, 'F4:1! G4:1 A4:1 C5:2! Bb4:1', .7, .5, 0, .85, corpo='trompete'); arp(M, harpa, 51, ['F', 'C'], 3, [0, 2, 4, 5, 4, 2], 53, 84, .6, .9, .4); M.n(tubular, 51, 3, 'F4', .8, .8, .5); [M.b('taiko', 51 + q, v) for q, v in ((0, .9), (2, .6), (3, .8), (5, .6), (5.5, .7))]; M.b('sobe', 52.3, 1); [M.b('timpano', 55 + q * .25, .4 + q * .07, .9) for q in range(8)]
+    # o nome
+    M.b('baque', 57, 1); M.b('gongo', 57, 1); M.b('prato', 57, 1); M.b('taikao', 57, 1); fim = 'D4:.75! E4:.75 F#4:.5 A4:1! D5:5'; M.canta('trompa', 57, fim, 1.0, .6, -.2); M.dedilha(metais, 57, fim, .7, .55, 0, .9, corpo='trompete'); M.canta('violino', 57, fim, .8, .5, .25, 1); colcha(M, coro, 57, ['D', 'D'], 4.5, 54, 81, 5, .95, 1, vog='a'); colcha(M, cordas, 57, ['D', 'D'], 4.5, 50, 81, 5, .6, .75); colcha(M, metais, 57, ['D', 'D'], 4.5, 38, 62, 3, .7, .6, corpo='trombone'); M.b('prato', 60, .8); M.b('timpano', 60, 1); M.b('taikao', 60, 1); M.dedilha(piano, 63, 'A5:1 D6:3', .7, .7, 0, .5); M.n(sino, 65, 6, 'D3', .5, .8, .8)
+    return M, 34.0, [(11.5, 't_juizo', .8, .75), (18.2, 'k_sombra', .5, .8), (22.5, 'k_rugido', .8, .85), (25.5, 't_sol', .6, 1), (28.5, 't_escudo', .5, .8)]
 
 
 if __name__ == '__main__':

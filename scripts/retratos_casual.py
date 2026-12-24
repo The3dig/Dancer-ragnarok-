@@ -1,10 +1,11 @@
 """Monta retratos de carta com as esculturas e os fundos pintados do Quadros do Cisma (The3dig/kravenox-jogo-casual).
   python3 scripts/retratos_casual.py /home/user/the3dig/kravenox-jogo-casual [saida]
-Grava 480x720 em 3d/arte/cartas/<nome>_esc.webp; quem usa cada um está em RETRATO_ARQ (3d/icones.js)."""
+Grava 480x720 em 3d/arte/cartas/<nome>_esc2.webp; quem usa cada um está em RETRATO_ARQ (3d/icones.js)."""
 import os, sys
 import numpy as np
 from PIL import Image, ImageFilter
 W, H = 480, 720
+SUF = '_esc2'   # mudou a pintura? nome novo, porque o celular guarda a imagem antiga pelo nome (e trocar em RETRATO_ARQ, 3d/icones.js)
 # nome da carta: (escultura, fundo, tamanho em relação à largura, x do centro, y do pé (1 = base), cor da luz atrás, vira)
 R = {
     'fd_rei': ('reivazio', 'mundo-09', 1.42, .50, 1.20, (150, 90, 255), 0), 'fd_gigante': ('gigante', 'mundo-04', 1.30, .50, 1.02, (255, 130, 50), 0), 'guardiao': ('semrosto', 'mundo-05', 1.45, .50, 1.18, (170, 110, 255), 0),
@@ -12,6 +13,7 @@ R = {
     'verme': ('verme', 'mundo-17', 1.02, .50, .93, (190, 220, 90), 0), 'larva': ('larva', 'mundo-17', 1.60, .24, .84, (190, 130, 255), 0), 'larvaMae': ('larvamae', 'mundo-05', 1.72, .20, .86, (200, 100, 255), 0), 'esfera': ('fragmento', 'mundo-11', 1.05, .50, .80, (110, 240, 230), 0),
     'pompom': ('larva', 'mundo-19', 1.46, .27, .84, (200, 150, 255), 0), 'zunzum': ('eco', 'mundo-06', 1.10, .50, 1.02, (150, 130, 255), 0), 'fungolino': ('raiz', 'mundo-19', 1.28, .50, .93, (255, 120, 70), 1),
     'vermeDentes': ('verme', 'mundo-04', 1.02, .50, .93, (255, 170, 80), 1), 'esferica': ('esfera', 'mundo-10', 1.10, .50, .90, (190, 110, 255), 0), 'servoPrimeiro': ('servo', 'mundo-07', 1.14, .45, .80, (170, 220, 255), 0),
+    'cap_caos': ('caos', 'mundo-10', 1.12, .50, 1.03, (200, 110, 255), 0), 'cap_cprisao_chefe': ('primeiro', 'mundo-09', 1.34, .50, 1.00, (255, 70, 90), 0),
     'ecoCinza': ('eco', 'mundo-04', 1.10, .50, 1.02, (255, 130, 60), 0), 'fd_eco_sino': ('eco', 'mundo-03', 1.12, .50, 1.03, (100, 130, 255), 1),
 }
 
@@ -32,5 +34,5 @@ def monta(base, fig, fundo, k, cx, pe, luz, vira):
 
 if __name__ == '__main__':
     base = os.path.join(sys.argv[1], 'godot/assets'); sai = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../3d/arte/cartas')
-    for n, a in R.items(): monta(base, *a).save(os.path.join(sai, n + '_esc.webp'), quality=84, method=6)
+    for n, a in R.items(): monta(base, *a).save(os.path.join(sai, n + SUF + '.webp'), quality=84, method=6)
     print(len(R), 'retratos')

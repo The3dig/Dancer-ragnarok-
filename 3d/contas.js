@@ -20,7 +20,8 @@ const Contas = (() => {
   const intro = el('div', 'intro', '', `
     <div class="in-logo"><div class="in-small">Crônicas do</div><h1>Reino Quebrado</h1><div class="in-on">ONLINE</div></div>
     <p class="in-quote">“Antes do Cisma, o Reino era um só. A Fonte guardava a memória de todos.”</p>
-    <button class="in-go">Toque para entrar</button><small class="in-snd">🔊 com som</small>`);
+    <button class="in-go">Toque para entrar</button><small class="in-snd">🔊 com som</small>
+    <div class="in-vids"><button data-v="abertura">▶ Ver a abertura</button><button data-v="trailer">▶ Ver o trailer</button></div>`);
   const slots = el('div', 'slots', 'hidden');
   document.body.appendChild(intro); document.body.appendChild(slots);
   $('title').classList.add('hidden');
@@ -93,7 +94,7 @@ const Contas = (() => {
   let direto = 0;
   function useSlot(i) { slot = i; SAVE_KEY = key(i); if (typeof Vida !== 'undefined' && Vida.useSlot) Vida.useSlot(i); }
   const whenReady = fn => $('btn-new').disabled ? setTimeout(() => whenReady(fn), 300) : fn();
-  setInterval(() => { const b = intro.querySelector('.in-go'); if (b) b.textContent = $('btn-new').disabled ? $('btn-new').textContent : 'Toque para entrar'; }, 300);
+  setInterval(() => { const b = intro.querySelector('.in-go'); if (!b) return; const ok = !$('btn-new').disabled; b.textContent = ok ? 'Toque para entrar' : $('btn-new').textContent; if (ok && !intro.classList.contains('hidden')) Abertura.prepara(); }, 300);
   function play(i) {
     if ($('btn-new').disabled) return whenReady(() => play(i));
     useSlot(i); slots.classList.add('hidden'); window.INTRO = false;
@@ -104,7 +105,10 @@ const Contas = (() => {
     $('name-in').value = ''; $('title').classList.remove('hidden'); if (typeof Palco !== 'undefined') Palco.criar();
     if (!$('btn-voltar')) { const b = el('button', 'btn-voltar', '', '←'); b.title = 'Voltar'; b.onclick = () => { Audio8.sfx('click'); showSlots(); }; $('title').appendChild(b); }
   }
-  intro.addEventListener('click', () => { Audio8.init(); Audio8.sfx('click'); if (Nuvem.logado) carregar(); else showLogin(); });
+  intro.addEventListener('click', e => {
+    Audio8.init(); Audio8.sfx('click'); const v = e.target.closest('[data-v]'); if (v) return Abertura.toca(v.dataset.v);   /* rever a abertura ou o trailer: volta para esta tela */
+    Abertura.primeira(() => { if (Nuvem.logado) carregar(); else showLogin(); });                                          /* na primeira vez, a história vem antes do login */
+  });
   slots.addEventListener('click', e => {
     if (e.target.closest('[data-sair]')) { e.preventDefault(); Audio8.sfx('click'); Nuvem.sair(); return; }
     const t = e.target.closest('[data-p],[data-d],[data-n],.sl-back'); if (!t) return;

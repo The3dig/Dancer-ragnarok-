@@ -81,6 +81,14 @@ const Capitulos = (() => {
     if (typeof cartaDeMonstro === 'function') cartaDeMonstro(t, lugar);
   }
 
+  // ---------------- 🌀 Caos (livro II, caps. 7 e 8). Não obedece às regras: não tem hora nem lugar. Depois de muitos monstros caídos, o ar
+  // racha em qualquer um dos cinco capítulos e ele sai. (Aparecer nos capítulos foi criado para o jogo; no livro, ele nasce na cidade dos irmãos.)
+  const CAOS = 'cap_caos', CAOS_FICA = 300;
+  const FALA_CAOS = ['"Eu sou o que acontece quando todas elas acontecem ao mesmo tempo."', '"Você ainda está tentando lutar contra uma coisa."', '"Claro que funcionou. Porque você escolheu que funcionaria."'];   /* livro II, cap. 8 */
+  MOBDEF[CAOS] = { name: 'Caos', lv: 240, hp: vida(240) * 22, atk: Math.round(dano(240) * 1.45), def: defesa(240) + 60, xp: xpDe(240) * 45, zeny: [240 * 1400, 240 * 2000], speed: 3.0, aggro: 60, respawn: 1e9, mini: true, rad: 2, base: CAP[0].tipos[1],
+    drops: [...DROPS_CHEFE(), ...DROPS_CHEFE(), ['fragmento_dourado', 0.6]].filter(([id]) => tem(id)), capitulo: 'caos', modelo: r => Modelos3D.mob(CAOS, r, 'ch_caos') };
+  if (typeof cartaDeMonstro === 'function') cartaDeMonstro(CAOS, 'Qualquer Capítulo, pela rachadura');
+
   // ---------------- texturas desenhadas no jogo
   const tex = (w, h, f, rep) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); } t.anisotropy = 4; return t; };
   const ceuTex = cs => tex(4, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, cs[2]); g.addColorStop(0.55, cs[1]); g.addColorStop(1, cs[0]); x.fillStyle = g; x.fillRect(0, 0, w, h); });
@@ -148,7 +156,7 @@ const Capitulos = (() => {
   const meus = S => mobs.filter(m => !m.dead && m.capS === S);
   function poe(S, tipo, x, z) {
     const m = spawnMob(tipo, null, { x: S.M.x + x, z: S.M.z + z }); m.noRespawn = true; m.capS = S;
-    m.aoMorrer = mb => { if (mb.chefe) S.chefeT = time + CHEFE_VOLTA; else S.fila.push({ t: time + RENASCE, tipo: mb.type }); };
+    m.aoMorrer = mb => { S.caidos = (S.caidos || 0) + 1; if (mb.chefe) S.chefeT = time + CHEFE_VOLTA; else S.fila.push({ t: time + RENASCE, tipo: mb.type }); };
     return m;
   }
   function pontoMob(S) {
@@ -161,7 +169,36 @@ const Capitulos = (() => {
     for (let k = 0; k < QUANTOS; k++) { const p = pontoMob(S); if (p) poe(S, C.tipos[k % C.tipos.length], p[0], p[1]); }
     if (!S.chefeT || S.chefeT <= time) { S.chefeT = 0; const m = poe(S, C.tipoChefe, 0, -R * 0.45); m.chefe = true; }
   }
+  /* a rachadura: um raio parado no ar, claro no meio e roxo nas beiradas, que abre, treme e fecha */
+  function racha(S, x, z) {
+    const g = new THREE.Group(), pts = []; let px = 0; for (let y = 0; y <= 7; y += .7) { pts.push([px, y, y < .1 || y > 6.9 ? 0 : .22 + Math.random() * .5]); px += (Math.random() - .5) * 1.1; }
+    for (const [k, cor, op] of [[2.6, 0x7a2aff, .35], [1.5, 0xd070ff, .55], [.7, 0xffffff, 1]]) { const s = new THREE.Shape(); pts.forEach(([a, y, l], i) => i ? s.lineTo(a - l * k, y) : s.moveTo(a, y)); [...pts].reverse().forEach(([a, y, l]) => s.lineTo(a + l * k, y)); const m = new THREE.Mesh(new THREE.ShapeGeometry(s), new THREE.MeshBasicMaterial({ color: cor, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false })); m.position.z = (3 - k) * .02; g.add(m); }
+    g.position.set(x, 0, z); g.scale.set(.02, 1, 1); scene.add(g); return g;
+  }
+  const claraoCaos = (x, z) => { if (typeof VFX !== 'undefined') { VFX.wave(x, z, 6, 0xb060ff, .6); VFX.flash(new THREE.Vector3(x, 2.5, z), 0xd090ff, 7); } if (typeof burst === 'function') burst(new THREE.Vector3(x, 2.4, z), 0xc080ff, 26, 6, .8); };
+  function abreCaos(S) {
+    const { C } = S; let q = null; for (let t = 0; t < 60 && !q; t++) { const a = Math.random() * TAU, r = 10 + Math.random() * 6, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; if (Math.hypot(x - S.M.x, z - S.M.z) < R - 8 && Math.hypot(x - S.M.x, z - S.M.z - (R - 12)) > 12 && !blocked(x, z, 2)) q = [x, z]; } if (!q) return;
+    S.caidos = 0; S.meta = 110 + Math.floor(Math.random() * 60); S.fenda = { g: racha(S, q[0], q[1]), x: q[0], z: q[1], t: 0, saiu: false }; TREMOR = Math.max(TREMOR, .7);
+    banner('🌀 O AR SE PARTIU'); log(`🌀 Uma rachadura se abriu no meio do Capítulo ${C.rom}. <b>Alguma coisa está saindo.</b>`, 'bad'); if (typeof Som !== 'undefined' && Som.toca) Som.toca('k_eco', { v: .7, x: q[0], z: q[1] }); else Audio8.sfx('boom');
+  }
+  function saiCaos(S, F) {
+    const { C } = S, lv = C.topo + 5, m = poe(S, CAOS, F.x - S.M.x, F.z - S.M.z); m.caos = true; m.d = { ...m.d, lv, hp: vida(lv) * 22, atk: Math.round(dano(lv) * 1.45), def: defesa(lv) + 60, xp: xpDe(lv) * 45, zeny: [lv * 1400, lv * 2000] }; m.hp = m.maxHp = m.d.hp; m.state = 'chase';
+    const sp = m.lab && m.lab.querySelector('span'); if (sp) sp.innerHTML = `Caos <small>Nv ${lv}</small>`; S.caos = m; S.caosFim = time + CAOS_FICA; S.truqueT = 7;
+    m.aoMorrer = () => { S.caos = null; banner('🌀 CAOS TOMOU FORMA E CAIU'); log('🌀 <b>Caos</b> caiu. Sem escolhas para devorar, ele encolheu até virar só um homem no chão... e sumiu. <small>(livro II, cap. 8)</small>', 'gold'); };
+    TREMOR = Math.max(TREMOR, 1); Audio8.sfx('boom'); claraoCaos(F.x, F.z); banner('🌀 CAOS'); log(`🌀 <b style="color:#d9a0ff">Caos</b> (Nv ${lv}) saiu da rachadura!<br><i>${FALA_CAOS[0]}</i><br>Ele troca de lugar com você e faz tudo acontecer ao mesmo tempo. Fica ${CAOS_FICA / 60} minutos.`, 'gold');
+  }
+  /* "Nada permanecia igual": de tempos em tempos ele troca de lugar com você, ou faz três golpes caírem juntos */
+  function vaiCaos(S, dt) {
+    const F = S.fenda; if (F) { F.t += dt; const k = F.t < 2.6 ? Math.min(1, F.t / .5) * (.55 + .45 * Math.min(1, F.t / 2.6)) : Math.max(0, 1 - (F.t - 2.6) / 1.4); F.g.scale.x = Math.max(.02, k * (1 + Math.sin(F.t * 31) * .10)); F.g.rotation.y = Math.atan2(camera.position.x - F.x, camera.position.z - F.z); if (F.t >= 2.6 && !F.saiu) { F.saiu = true; saiCaos(S, F); } if (F.t > 4) { F.g.traverse(o => { if (o.geometry) { o.geometry.dispose(); o.material.dispose(); } }); scene.remove(F.g); S.fenda = null; } }
+    const m = S.caos; if (!m) return; if (m.dead) { S.caos = null; return; }
+    if (time > S.caosFim && time - (m.lastHit || 0) > 20) { S.caos = null; claraoCaos(m.x, m.z); m.dead = true; scene.remove(m.model.g); if (m.lab) m.lab.remove(); mobs = mobs.filter(q => q !== m); log('🌀 <b>Caos</b> se cansou de você e sumiu por outra rachadura.', 'sys'); return; }
+    if (S.troca) { S.troca.t -= dt; if (S.troca.t <= 0) { S.troca = null; const a = [P.x, P.z], b = [m.x, m.z]; if (!P.dead && !blocked(b[0], b[1], .45) && !blocked(a[0], a[1], .8)) { claraoCaos(a[0], a[1]); claraoCaos(b[0], b[1]); P.x = b[0]; P.z = b[1]; m.x = a[0]; m.z = a[1]; camS.x = P.x; camS.z = P.z; Audio8.sfx('warp'); } } return; }
+    S.truqueT -= dt; if (S.truqueT > 0 || m.state !== 'chase' || P.dead || m.busy > 0) return; S.truqueT = 9 + Math.random() * 4; const h = (m.model.h || 5) + .8;
+    if (Math.random() < .45) { S.troca = { t: .9 }; falaMagia(m.x, h, m.z, '🌀 O seu lugar é o meu!'); }
+    else if (typeof Chefes !== 'undefined' && Chefes.aviso) { falaMagia(m.x, h, m.z, '🌀 Tudo ao mesmo tempo!'); for (let i = 0; i < 3; i++) { const a = Math.random() * TAU, r = i ? 2.5 + Math.random() * 4.5 : 0, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; Chefes.aviso(x, z, 3, 1.15 + i * .28, () => { if (m.dead) return; claraoCaos(x, z); if (Math.hypot(P.x - x, P.z - z) < 3) hurtPlayer(m, 1.35); }); } }
+  }
   function limpar(S) {
+    if (S.fenda) { scene.remove(S.fenda.g); S.fenda = null; } S.caos = null; S.troca = null;
     for (const m of mobs) if (m.capS === S || (m.invocado && Math.hypot(m.x - S.M.x, m.z - S.M.z) < R + 6)) { m.dead = true; scene.remove(m.model.g); if (m.lab) m.lab.remove(); }
     mobs = mobs.filter(m => !m.dead);
     S.fila = [];
@@ -178,6 +215,7 @@ const Capitulos = (() => {
       if (!estava) { estava = true; povoar(S); }
       scene.fog.color.setHex(C.nevoa); scene.fog.near = 34; scene.fog.far = TOUCH ? 150 : 190;   /* cada capítulo tem a névoa dele (a da Central, vermelha, tingia o fundo) */
       if (S.anima) S.anima(time);
+      if (!S.meta) S.meta = 45 + Math.floor(Math.random() * 40); if (!S.caos && !S.fenda && S.caidos >= S.meta && !P.dead) abreCaos(S); vaiCaos(S, dt);   /* 🌀 */
       /* quem morreu volta depois de um tempo, num lugar longe de você */
       for (let i = S.fila.length - 1; i >= 0; i--) if (S.fila[i].t <= time) { const p = pontoMob(S); if (p) { poe(S, S.fila[i].tipo, p[0], p[1]); S.fila.splice(i, 1); } }
       if (S.chefeT && S.chefeT <= time && !meus(S).some(m => m.chefe)) { S.chefeT = 0; const m = poe(S, C.tipoChefe, 0, -R * 0.45); m.chefe = true; log(`📖 <b>${C.chefe[0]}</b> voltou ao ${C.nome}.`, 'gold'); }
@@ -205,7 +243,7 @@ const Capitulos = (() => {
     if (typeof autoStop === 'function') autoStop('');
     P.x = S.M.x; P.z = S.M.z + R - 18; P.y = 0; P.vy = 0; P.face = Math.PI; camS.yaw = 0; camS.x = P.x; camS.z = P.z; camS.y = 0;
     P.protT = time + 2; S.leaveT = 1.5; S.armada = false;
-    if (typeof Audio8 !== 'undefined') Audio8.sfx('warp');
+    if (typeof Audio8 !== 'undefined') Audio8.sfx('warp'); if (typeof Criaturas3D !== 'undefined') setTimeout(() => Criaturas3D.carrega('caos').catch(() => { }), 6000);   /* o Caos já fica pronto para quando a rachadura abrir */
     if (typeof banner === 'function') banner(`📖 CAPÍTULO ${C.rom} · ${C.nome.toUpperCase()}`);
     log(`📖 <b>Capítulo ${C.rom} · ${C.nome}</b> <small>(${C.ref})</small><br><i>${C.frase}</i><br>Monstros do nível ${C.lv} ao ${C.topo}; o chefe, <b>${C.chefe[0]}</b>, volta a cada ${CHEFE_VOLTA / 60} minutos.`, 'gold');
   }
@@ -225,5 +263,5 @@ const Capitulos = (() => {
         ? { label: `📖 Cap. ${C.rom} · ${C.nome} (Nv ${C.lv}–${C.topo})`, fn: () => entrar(SALAS[C.i]) }
         : { label: `🔒 Cap. ${C.rom} · ${C.nome} · nível ${C.lv}`, fn: () => { log(`📖 O Capítulo ${C.rom} pede <b>nível ${C.lv}</b>.`, 'bad'); return true; } }) },
   };
-  return { DG, PREG, CAP, SALAS, entrar: i => entrar(SALAS[i]), vida, dano, xpDe };
+  return { DG, PREG, CAP, SALAS, entrar: i => entrar(SALAS[i]), vida, dano, xpDe, _caos: i => abreCaos(SALAS[i]) };
 })();

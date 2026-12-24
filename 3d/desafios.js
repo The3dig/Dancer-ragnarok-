@@ -241,7 +241,7 @@ const Desafios = (() => {
     const s = S(), L = [];
     for (const [t, n] of Object.entries(d.pede.m || {})) L.push({ txt: `⚔️ ${nomeMob(t)}`, tem: Math.min(n, s.k[t] || 0), n });
     for (const [g, n] of Object.entries(d.pede.g || {})) L.push({ txt: `☠️ ${GRUPO[g]}`, tem: Math.min(n, s.g[g] || 0), n });
-    for (const [k, n] of Object.entries(d.pede.p || {})) L.push(k === 'kvx' ? { txt: '☠️ dano no Primeiro Silêncio (sábado, 20h) depois de abrir esta etapa', tem: Math.min(n, Math.round((S().kvx || {})[d.id] || (d.id === 'n7' ? S().kvxN || 0 : 0))), n } : k === 'pesca' ? { txt: '🎣 peixes pescados em Cômodo', tem: Math.min(n, (P.pesca && P.pesca.n) || 0), n } : { txt: '🗼 andar mais alto da Torre (90 = topo)', tem: Math.min(n, P.towerBest || 0), n });
+    for (const [k, n] of Object.entries(d.pede.p || {})) L.push(k === 'kvx' ? { txt: '☠️ dano no Primeiro Silêncio (topo da Torre, sábado das 20h às 2h), depois de abrir esta etapa', tem: Math.min(n, Math.round((S().kvx || {})[d.id] || (d.id === 'n7' ? S().kvxN || 0 : 0))), n } : k === 'pesca' ? { txt: '🎣 peixes pescados em Cômodo', tem: Math.min(n, (P.pesca && P.pesca.n) || 0), n } : { txt: '🗼 andar mais alto da Torre (90 = topo)', tem: Math.min(n, P.towerBest || 0), n });
     for (const [id, n] of Object.entries(d.pede.i || {})) L.push({ txt: `${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id} (entregar)`, tem: Math.min(n, P.inv[id] || 0), n });
     return L;
   }
@@ -276,8 +276,12 @@ const Desafios = (() => {
       const quem = dropa(false) || dropa(true);          // monstro comum; se só chefe dropa, vai até o chefe
       if (quem) opts.push({ label: `🎯 Caçar ${nomeMob(quem[0])} (dropa ${ITEMS[id] ? ITEMS[id].name : id}: ${tem}/${q})`, fn: () => { cacar(quem[0], d); } });
       else if (ITEMS[id]) opts.push({ label: `ℹ️ ${ITEMS[id].name}: vem de chefe, pesca ou forja (${tem}/${q})`, fn: () => { ver(n, d); return true; } }); }
+    /* etapas da Torre: um botão para ir andando até a porta dela (24/12) */
+    const torre = !feito && !trava && !ok && ((d.pede.p && (d.pede.p.torre || d.pede.p.kvx)) || (d.pede.g && (d.pede.g.guardiao || d.pede.g.kravenox))), silencio = !feito && ((d.pede.p && d.pede.p.kvx) || (d.pede.g && d.pede.g.kravenox));
+    if (torre && !inTower(P.z)) opts.push({ label: '🧭 Ir até a Torre do Cisma', fn: () => { closeDialog(); irAte({ x: Tower.door.x, z: Tower.door.z + 5, name: 'Torre do Cisma' }); } });
+    const nota = silencio ? '<br><br><small>🤫 <b>O Primeiro Silêncio</b> é quem está no topo da Torre agora, no lugar do Kravenox: 90 andares acima, todo sábado das 20h às 2h. Chame os amigos: com 8 na arena, o escudo dele cai.</small>' : '';
     opts.push({ label: '← Voltar', fn: () => { talk(n); return true; } });
-    dialog(`🏆 ${d.t}`, `${trava ? '🔒 <b>Termine a etapa anterior primeiro.</b><br><br>' : ''}${prog}<br><br>🎁 Prêmio (só existe aqui):<br>${premioTxt(d)}${feito ? '<br><br>✅ <b>Você já concluiu este desafio.</b>' : ''}`, opts);
+    dialog(`🏆 ${d.t}`, `${trava ? '🔒 <b>Termine a etapa anterior primeiro.</b><br><br>' : ''}${prog}${nota}<br><br>🎁 Prêmio (só existe aqui):<br>${premioTxt(d)}${feito ? '<br><br>✅ <b>Você já concluiu este desafio.</b>' : ''}`, opts);
   }
   function receber(d) {
     const s = S(); if (s.feito[d.id] || !pronto(d) || (d.req && !s.feito[d.req])) return;
@@ -338,7 +342,8 @@ const Desafios = (() => {
   function mark(n) { const M = MESTRES[n.dsf]; if (!M) return ''; const s = S(); return [...M.lista, ...(M.saga ? MESTRES[M.saga].lista : [])].some(d => !s.feito[d.id] && !(d.req && !s.feito[d.req]) && pronto(d)) ? '★:#ffcf40' : '★:#7a7a88'; }
   // quem já tinha concluído um desafio recebe os visuais que mudaram (sem colocar em uso)
   function repor() { const s = S(); if (typeof Cos === 'undefined' || !Cos.dar) return; for (const d of TODOS) if (s.feito[d.id]) for (const [c, k] of d.da.v || []) if (!Cos.tem(c, k)) Cos.dar(c, k); }
-  // dano no Kravenox: só conta para a última etapa do Nosferatur, depois que ela abre
+  // dano no chefe do topo da Torre (era o Kravenox; desde 24/12 é O Primeiro Silêncio, com o mesmo id 'kravenox'): conta para a última etapa dos nove irmãos, depois que ela abre.
+  // Ideia do Rone: ficar difícil e fazer todo mundo andar nos mapas. Teste: scripts/teste/irmaos.js
   function danoKvx(v) { const s = S(); s.kvx = s.kvx || {}; for (const d of TODOS) if (d.pede.p && d.pede.p.kvx && !s.feito[d.id] && (!d.req || s.feito[d.req])) s.kvx[d.id] = (s.kvx[d.id] || ((d.id === 'n7' && s.kvxN) || 0)) + v; }
   // 🎯 item raro que uma etapa aberta (destravada e não concluída) ainda pede: cai em dobro (pedido do Rone: "difícil cair esses itens")
   function falta(id) { const s = S(); return TODOS.some(d => d.pede.i && d.pede.i[id] && !s.feito[d.id] && (!d.req || s.feito[d.req]) && (P.inv[id] || 0) < d.pede.i[id]); }

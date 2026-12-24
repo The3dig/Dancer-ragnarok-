@@ -6,7 +6,7 @@ window.FILMA = window.FILMA || (() => {
   function liga() {
     if (on) return; on = true; vt = now0(); window.VR_ATIVO = true; performance.now = () => vt; Date.now0 = Date.now;
     window.setTimeout = (f, ms = 0, ...a) => { const k = ++id; tim.push({ k, t: vt + (ms || 0), f, a }); return k; }; window.clearTimeout = k => { tim = tim.filter(q => q.k !== k); }; window.setInterval = (f, ms = 50, ...a) => { const k = ++id; tim.push({ k, t: vt + ms, f, a, cada: Math.max(16, ms) }); return k; }; window.clearInterval = window.clearTimeout; window.requestAnimationFrame = f => { rafs.push(f); return ++id; };
-    const r0 = renderer.render.bind(renderer); renderer.render = (s, c) => { if (pula) return; if (c === camera && s === scene) prepara(); return r0(s, c); };
+    const r0 = renderer.render.bind(renderer); renderer.render = (s, c) => { if (pula) return; if (c === camera && s === scene) prepara(); const f = s === scene && F.nevoa > 1 && s.fog, a = f && [f.near, f.far, f.density]; if (f) { if (f.density) f.density /= F.nevoa; else { f.near *= F.nevoa; f.far *= F.nevoa; } } const r = r0(s, c); if (f) { [f.near, f.far] = a; if (a[2]) f.density = a[2]; } return r; };   /* nevoa: afasta a neblina só na hora de filmar */
   }
   /* antes de desenhar a cena: tira os sinais do jogo e põe a câmera no lugar */
   function prepara() {

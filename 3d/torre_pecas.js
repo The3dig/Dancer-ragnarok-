@@ -199,7 +199,7 @@ const Torre3D = (() => {
     84: ['semrosto', 3.7, v([.55, .52, .68], [2.2, 2.0, 2.4], [.95, .90, 1.0], .2)], 89: ['reivazio', 4.0, v([.80, .74, 1.05], [2.0, 1.8, 2.4], [.90, .80, 1.0], .35)],
     104: ['soldado', 3.4, v([1.3, .72, .55], [2.4, .6, .2], [1.0, .28, .10], .6)], 109: ['larvamae', 2.7, v([1.6, .60, .48], [2.4, .5, .25], [1.0, .25, .12], .35)],
     114: ['verme', 3.0, v([.95, 1.5, .55], [1.0, 2.2, .4], [.60, 1.0, .25], 1.2)], 119: ['servo', 3.3, v([.75, 1.55, .75], [.8, 2.0, .6], [.45, 1.0, .40], .3)],
-    124: ['verme', 3.3, v([1.0, .55, 1.45], [2.0, .6, 1.8], [.85, .35, 1.0], .3)], 129: ['larvamae', 2.9, v([1.1, .62, 1.5], [2.2, .6, 2.0], [1.0, .35, .90], .7)] };
+    124: ['verme', 3.3, v([1.0, .55, 1.45], [2.0, .6, 1.8], [.85, .35, 1.0], .3)], 129: ['coisa', 3.9, v([1.05, .95, 1.15], [1.7, .8, 1.2], [.75, .30, .60], .8)] };   /* livro I, cap. 7: o que estava preso embaixo do Abismo Carmesim */
   const NOME = ['O Cárcere', 'As Brasas', 'O Gelo do Vazio', 'Os Ecos Partidos', 'O Arsenal das Cinzas', 'O Tear das Sombras', 'Os Olhos', 'A Capela do Silêncio', 'O Limiar do Silêncio', 'As Minas Rubras', 'As Fossas de Ácido', 'O Ninho'];
   return { ala, ALA, NOME, GUARDA, brasas, escada, folha, cadeado, claridade, setas, PE, VAO, tema: f => f.ab ? 9 + min(2, floor(f.k / 10)) : min(8, floor(f.i / 10)) };
 })();

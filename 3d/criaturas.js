@@ -54,6 +54,26 @@ const Criaturas3D = (() => {
     devorador: { h: 3.97, voa: .9, borda: [.75, .18, .10], ac: 1.0, mexe: `
       float a = abs(p.x), as = smoothstep(.75, 1.05, a); float bt = sin(uT * (2.6 + 1.6 * uMv)); p.y += (a - .75) * as * bt * .55; p.z -= (a - .75) * as * (.12 * cos(uT * 2.6) + .25 * uMv); 
       float ca = smoothstep(1.7, .1, p.y) * step(a, 1.3); p.x += sin(uT * 2.3 + p.y * 2.6) * .28 * ca; p.z -= uMv * .7 * ca; float bc = smoothstep(1.7, 2.3, p.y) * smoothstep(1.1, .7, a); p.z += uGolpe * .95 * bc; p.y -= uGolpe * .25 * bc; p.y += bt * -.10;` },
+    /* O Primeiro Irmão (livro II, cap. 11): "quatro braços, seis asas e um rosto sem boca. No centro do peito havia um coração negro". As
+       asas batem em ondas (as de cima primeiro), os braços do alto descem com as correntes no golpe e o coração bate */
+    primeiro: { h: 4.10, voa: .55, borda: [.62, .16, .24], ac: 1.05, luz: 1.5, mexe: `
+      float a = abs(p.x), ld = sign(p.x), as = smoothstep(-.28, -.52, p.z) * smoothstep(.14, .55, a), fz = p.y * .55, bt = sin(uT * (1.9 + 1.2 * uMv) + fz);
+      p.y += (a - .1) * as * bt * .30; p.z -= (a - .1) * as * (.16 * cos(uT * 1.9 + fz) + .22 * uMv - .30 * uGolpe);
+      float cp = 1. - smoothstep(-.28, -.45, p.z), bu = cp * smoothstep(.48, .74, a) * smoothstep(2.30, 2.62, p.y), bi = cp * smoothstep(.44, .70, a) * smoothstep(2.42, 2.12, p.y);
+      rx(p, n, vec3(ld * .56, 2.92, -.10), bu * (1.45 * uGolpe + sin(uT * 1.3 + ld) * .07)); rz(p, n, vec3(ld * .56, 2.92, -.10), bu * ld * -.24 * uGolpe);
+      rx(p, n, vec3(ld * .48, 2.10, -.10), bi * (-.70 * uGolpe + sin(uT * 1.1 + ld * 2.) * .08));
+      float sa = cp * smoothstep(1.55, .2, p.y) * smoothstep(.72, .5, a); p.x += sin(uT * 1.6 + p.y * 2.2) * .10 * sa; p.z += cos(uT * 1.3 + p.y * 2.) * .08 * sa - uMv * .55 * sa * sa;
+      float cb = cp * smoothstep(3.05, 3.25, p.y) * smoothstep(.55, .35, a); ry(p, n, vec3(0., 0., -.1), cb * sin(uT * .6) * .22); rx(p, n, vec3(0., 3.05, -.1), cb * .22 * uGolpe);
+      float co = exp(-dot(p - vec3(0., 2.55, .05), p - vec3(0., 2.55, .05)) * 9.); p += n * co * (.05 * pow(max(0., sin(uT * 3.6)), 6.)); p.z += uGolpe * .45 * smoothstep(1., 3.4, p.y);` },
+    /* Caos (livro II, caps. 7 e 8): "um corpo de raízes e ossos, seis olhos no rosto". Flutua em raízes soltas; "não obedecia às regras":
+       de vez em quando o corpo se parte em fatias por um instante e volta */
+    caos: { h: 4.0, voa: .30, borda: [.55, .42, .26], ac: 1.1, luz: 1.35, mexe: `
+      float a = abs(p.x), b = smoothstep(1.55, .1, p.y) * smoothstep(.95, .70, a); p.x += sin(uT * 1.5 + p.y * 2.6 + p.z * 1.5) * .17 * b; p.z += cos(uT * 1.25 + p.y * 2.2) * .13 * b - uMv * .75 * b * b;
+      float bg = smoothstep(.62, .88, p.x) * smoothstep(3.0, 2.6, p.y); rx(p, n, vec3(.70, 2.45, -.25), bg * (-1.55 * uGolpe + sin(uT * 1.2) * .10)); rz(p, n, vec3(.70, 2.45, -.25), bg * (.30 * uGolpe + sin(uT * .9) * .05));
+      float be = smoothstep(.62, .88, -p.x); p.y += be * sin(uT * 1.4) * .08; p.z += be * uGolpe * .30;
+      float cb = max(smoothstep(.02, .22, p.z) * smoothstep(1.95, 2.15, p.y), smoothstep(2.95, 3.15, p.y)) * smoothstep(.95, .75, a); ry(p, n, vec3(0., 0., -.35), cb * sin(uT * .55) * .24); rx(p, n, vec3(0., 2.6, -.35), cb * (.26 * uGolpe + sin(uT * .8) * .05));
+      float cs = smoothstep(.25, .0, abs(p.y - 1.95) - .45) * smoothstep(.8, .5, a); p += n * sin(uT * 1.7) * .022 * cs;
+      float fa = step(.93, fract(sin(floor(uT * 7.) * 12.9898) * 43758.5)), fx = fract(sin(floor(p.y * 5.) * 78.233 + floor(uT * 7.)) * 43758.5) - .5; p.x += fa * fx * .55; p.z += fa * fx * .25;` },
   };
 
   /* ---- 24/12: os monstros comuns, na versão leve que o outro Claude fez (2.500 triângulos, texturas de 512). 'comum': sem sombra no celular */
@@ -144,11 +164,11 @@ const Criaturas3D = (() => {
     return r;
   }
   /* no lugar de quem já existia: { tipo do jogo: escultura } */
-  const DE = { fd_rei: 'reivazio', fd_gigante: 'gigante', guardiao: 'semrosto', larvaMae: 'larvamae',
+  const DE = { fd_rei: 'reivazio', fd_gigante: 'gigante', guardiao: 'semrosto', larvaMae: 'larvamae', ch_seisasas: 'primeiro',   /* a Sombra de Seis Asas (Capítulo I) é a criatura do cap. 11 do livro II */
     pompom: 'larva', zunzum: 'eco', fungolino: 'raiz', esfera: 'fragmento', sentinela: 'sentinela',   /* mesmos personagens, mesmos nomes */
     larva: { f: 'larva', tom: [.82, .92, 1.25], bri: [.8, 1.1, 1.6], z: 1.22 }, verme: 'verme', raizNegra: { f: 'raiz', sat: .30, tom: [.58, .54, .60], bri: [2.2, 1.0, .4], borda: [1., .32, .10] }, ecoCinza: { f: 'eco', sat: .10, tom: [1.55, 1.36, 1.22], bri: [2.2, .95, .25], borda: [1., .42, .12] } };   /* a carta deles já era esta escultura */
   /* espécies novas (24/12), do universo do Rone: { tipo: [escultura, altura] } */
-  const NOVOS = { esferica: ['esfera', 1.9], vermeDentes: ['verme', 1.75], servoPrimeiro: ['servo', 2.5] };
+  const NOVOS = { esferica: ['esfera', 1.9], vermeDentes: ['verme', 1.75], servoPrimeiro: ['servo', 2.5], ch_caos: ['caos', 6.4] };
   const escultura = t => { const d = DE[t] || (NOVOS[t] && NOVOS[t][0]); return d && (d.f || d); };
   function troca(tipo, V) {
     const nome = V.f || V;
@@ -159,7 +179,7 @@ const Criaturas3D = (() => {
   }
   /* a altura que o bicho já tinha no jogo (a vida, a etiqueta e o alcance continuam iguais) */
   function medida(type, t) { try { const q = { g: new THREE.Group() }; Modelos3D.mob(type, q, '_antes_' + t); const h = q.h; q.g.removeFromParent(); return Math.max(F[escultura(t)].comum ? .9 : 1.6, h * (ALT[t] || 1)); } catch (e) { return F[escultura(t)].h; } }
-  const ALT = { fd_gigante: 1.25, fd_rei: 1.08, guardiao: 1.1, larvaMae: 1.15 };
+  const ALT = { fd_gigante: 1.25, fd_rei: 1.08, guardiao: 1.1, larvaMae: 1.15, ch_seisasas: 1.05 };
   for (const [t, n] of Object.entries(DE)) if (typeof Modelos3D !== 'undefined') troca(t, n);
   for (const [t, [n, h]] of Object.entries(NOVOS)) if (typeof Modelos3D !== 'undefined') Modelos3D.registra(t, { float: !!F[n].voa, h, faz: (type, r) => pendura(n, type, r, h * (type.startsWith('alfa_') ? 1.6 : 1), null) });
   /* baixa com calma depois que o jogo abriu, para o chefe já aparecer pronto */

@@ -290,7 +290,7 @@ const Audio8 = (() => {
   let fileBus = null, fileName = null, cur = null, base = null, luta = null;
   const onde = {}, decks = []; let atrasoT = 0.03, saltoT = 0.03;
   const laco = n => LOOPS[n] || (typeof MUSICAS_NOVAS !== 'undefined' && MUSICAS_NOVAS[n]) || null;
-  const calado = () => !musicOn || volM <= 0, forca = n => (laco(n) || {}).v || 1;   /* v: ganho para todas soarem com o mesmo volume */
+  let emVideo = false; const calado = () => !musicOn || volM <= 0 || emVideo, forca = n => (laco(n) || {}).v || 1;   /* v: ganho para todas soarem com o mesmo volume */
   function deck() {
     const el = new window.Audio(); el.preload = 'auto'; el.crossOrigin = 'anonymous'; el.setAttribute('playsinline', '');
     const g = ctx.createGain(); g.gain.value = 0;
@@ -383,6 +383,8 @@ const Audio8 = (() => {
   /* volume da música (painel de som) e a "respiração": num golpe grande a música abaixa um instante e volta */
   function acorda() { if (!cur) return; if (calado()) setTimeout(() => { if (calado() && cur) cur.el.pause(); }, 700); else if (cur.el.paused) cur.el.play().catch(() => { }); }   /* música em zero: para de baixar e de gastar bateria */
   function volume(v) { volM = v; if (!ctx) return; acorda(); const t = ctx.currentTime; if (fileBus) fileBus.gain.setTargetAtTime(musicOn ? 0.9 * volM : 0, t, 0.05); if (musicBus) musicBus.gain.setTargetAtTime(musicOn ? 0.55 * volM : 0, t, 0.05); }
+  /* enquanto um vídeo toca (abertura, trailer), a música do jogo se cala e depois volta de onde parou */
+  function cala(v) { emVideo = !!v; if (!ctx) return; const t = ctx.currentTime; if (fileBus) fileBus.gain.setTargetAtTime(emVideo || !musicOn ? 0 : 0.9 * volM, t, emVideo ? 0.12 : 0.5); acorda(); }
   function abaixa(k, atraso = 0) { if (!baixa) return; const t = ctx.currentTime + atraso, g = baixa.gain; try { g.cancelScheduledValues(t); g.setTargetAtTime(1 - k, t, 0.02); g.setTargetAtTime(1, t + 0.22, 0.35); } catch (e) { } }
   // ---------- efeitos sonoros ----------
   function sfx(name) {
@@ -448,7 +450,7 @@ const Audio8 = (() => {
   }
   function footstep(sand) { if (!ctx || !ambOn) return; noise(sfxBus, ctx.currentTime, 0.06, sand ? 0.08 : 0.05, 'bandpass', sand ? 900 : 500); }
 
-  const api = { init, play, batalha, prepara, stop, toggleMusic, volume, abaixa, sfx, beat, ambient, step: footstep, get ctx() { return ctx; }, get master() { return master; }, get musicOn() { return musicOn; }, get tocando() { return !!ctx && ctx.state === 'running'; },
+  const api = { init, play, batalha, prepara, stop, toggleMusic, volume, abaixa, cala, sfx, beat, ambient, step: footstep, get ctx() { return ctx; }, get master() { return master; }, get musicOn() { return musicOn; }, get tocando() { return !!ctx && ctx.state === 'running'; },
     get musica() { return fileName; }, get luta() { return luta; }, get decks() { return decks; }, get cur() { return cur; } };
   return api;
 })();

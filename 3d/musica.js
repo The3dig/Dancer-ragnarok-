@@ -8,7 +8,7 @@
 const Musica = (() => {
   const TEMA = { kravenox: 'b_kravenox', vermeColosso: 'b_feras', reiCaranguejo: 'b_feras', larvaMae: 'b_feras', raizPetra: 'b_feras', larvaFogo: 'b_feras',
     carrasco: 'b_guardioes', guardiao: 'b_guardioes', primeiroGuardiao: 'b_guardioes', guardiaoBranco: 'b_guardioes', guardiaoBrancoRio: 'b_guardioes', cristalizado: 'b_guardioes', cataGuardiao: 'b_guardioes',
-    sombraFonte: 'b_sombra', cataRei: 'b_sombra', fd_guardiao_sino: 'b_sombra', fd_gigante: 'b_feras', fd_rei: 'b_sombra', fd_tenente: 'b_guardioes' };
+    sombraFonte: 'b_sombra', cataRei: 'b_sombra', fd_guardiao_sino: 'b_sombra', fd_gigante: 'b_feras', fd_rei: 'b_sombra', fd_tenente: 'b_guardioes', cap_caos: 'b_kravenox' };
   const tema = m => m.servoKvx || m.servoVerme || m.d.objeto ? null : TEMA[m.type] || (m.d.facLado ? 'b_bandeiras' : /^cap_.*_chefe$/.test(m.type) ? 'b_capitulo' : m.d.alfa ? 'b_alfa' : m.towerGuard ? 'b_guardioes' : m.d.world ? 'b_sombra' : m.d.boss || m.d.mini || m.d.field ? 'b_alfa' : null);
   /* a trilha de antes de 24/12, para quem preferir (painel de som) */
   const ANTES = { campos: 'reino', sitio: 'escolha', casa: 'semNome', ponte: 'ceus', cidade: 'submersa', fundo: 'devorador', castelo: 'auren', solmira: 'vila', kharum: 'cidade', cidadela: 'fortaleza', acampamento: 'despedida', clareira: 'aveline', praia: 'mar', vigilia: 'antigo', refugio: 'estrelas', margem: 'memoria', abismo: 'abismo', torre: 'torre_epica', topo: 'chefe', minas: 'mina',
