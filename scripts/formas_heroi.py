@@ -96,7 +96,7 @@ total = 0
 for i, pasta in enumerate(sorted(d for d in glob.glob(os.path.join(kit, '[0-9][0-9]-*')) if os.path.isdir(d))):
     j, B = le(os.path.join(pasta, 'modelo.glb')); n = f'{i + 1:02d}'; f = lambda s: os.path.join(saida, s)
     if i == 0: escreve(j, B, {'corpo'}, True, False, f('corpo.glb'))
-    if any(m['name'] != 'corpo' for m in j['meshes']): escreve(j, B, {'asas', 'laminas', 'adornos', 'cajado', 'cristal', 'esfera', 'barreira'}, False, True, f(n + '_asas.glb'))
+    if any(m['name'] != 'corpo' for m in j['meshes']): escreve(j, B, {'asas', 'laminas', 'adornos', 'cajado', 'cristal', 'esfera', 'barreira', 'marca', 'livro', 'lamina', 'filhos'}, False, True, f(n + '_asas.glb'))
     for im in j['images']:
         if im['name'] in ('corpo_cor', 'corpo_brilho'):   # o relevo é igual nas dez e no celular quase não aparece: fica de fora
             v = j['bufferViews'][im['bufferView']]; o = v.get('byteOffset', 0); I = Image.open(io.BytesIO(B[o:o + v['byteLength']])).convert('RGB'); I.save(f(n + '_' + im['name'][6:] + '.webp'), quality=84, method=6)

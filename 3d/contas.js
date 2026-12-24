@@ -33,8 +33,8 @@ const Contas = (() => {
     for (let i = 0; i < N; i++) {
       const s = read(i);
       if (s && s.name) {
-        const tier = typeof TIERS !== 'undefined' && TIERS[s.cls] ? TIERS[s.cls][s.tier || 0] : (CLASSES[s.cls] ? className(s.cls, s.gender) : '');
-        h += `<div class="sl-card">${portrait(s.cls)}<b>${s.name}</b><small>${tier} · Nv ${s.lv || 1}</small>
+        const tier = typeof Degraus !== 'undefined' && Degraus.H[s.cls] ? Degraus.H[s.cls].forma[Degraus.fase(s)] : typeof TIERS !== 'undefined' && TIERS[s.cls] ? TIERS[s.cls][s.tier || 0] : (CLASSES[s.cls] ? className(s.cls, s.gender) : '');
+        const lf = typeof Faccoes !== 'undefined' ? Faccoes.lado(s.cls) : ''; h += `<div class="sl-card ${lf || ''}"><b>${s.name}</b><small>${tier} · Nv ${s.lv || 1}</small>${lf ? `<em>Lado da ${Faccoes.NOME[lf]}</em>` : ''}
           <button class="sl-play" data-p="${i}">▶ Jogar</button><button class="sl-del" data-d="${i}">${delArmed === i ? 'Toque de novo para apagar' : 'Apagar'}</button></div>`;
       } else h += `<div class="sl-card empty" data-n="${i}"><span class="sl-plus">+</span><b>Vaga ${i + 1}</b><small>Criar personagem</small></div>`;
     }
@@ -45,6 +45,7 @@ const Contas = (() => {
   let aviso = '';
   // ---------------- login
   function showLogin(msg) {
+    if (typeof Palco !== 'undefined') Palco.fecha();
     Audio8.init(); Audio8.play('t_reino');
     intro.classList.add('hidden'); $('title').classList.add('hidden'); slots.classList.remove('hidden'); window.INTRO = true;
     slots.innerHTML = `<div class="sl-wrap lg"><h2>Entrar no Reino</h2>
@@ -86,8 +87,10 @@ const Contas = (() => {
   function showSlots() {
     Audio8.init(); Audio8.play('t_reino');
     intro.classList.add('hidden'); $('title').classList.add('hidden'); slots.classList.remove('hidden');
-    window.INTRO = true; renderSlots();
+    window.INTRO = true; const l = [0, 1, 2].map(read); if (!direto && !l.some(s => s && s.name)) { direto = 1; return create(0); }   /* conta nova: vai direto escolher o herói */
+    renderSlots(); if (typeof Palco !== 'undefined') Palco.vagas(l);
   }
+  let direto = 0;
   function useSlot(i) { slot = i; SAVE_KEY = key(i); if (typeof Vida !== 'undefined' && Vida.useSlot) Vida.useSlot(i); }
   const whenReady = fn => $('btn-new').disabled ? setTimeout(() => whenReady(fn), 300) : fn();
   setInterval(() => { const b = intro.querySelector('.in-go'); if (b) b.textContent = $('btn-new').disabled ? $('btn-new').textContent : 'Toque para entrar'; }, 300);
@@ -98,22 +101,22 @@ const Contas = (() => {
   }
   function create(i) {
     useSlot(i); slots.classList.add('hidden'); window.INTRO = false;
-    $('name-in').value = ''; $('title').classList.remove('hidden');
-    if (!$('btn-voltar')) { const b = el('button', 'btn-voltar', '', '← Voltar'); b.onclick = () => { Audio8.sfx('click'); showSlots(); }; $('btn-new').parentNode.appendChild(b); }
+    $('name-in').value = ''; $('title').classList.remove('hidden'); if (typeof Palco !== 'undefined') Palco.criar();
+    if (!$('btn-voltar')) { const b = el('button', 'btn-voltar', '', '←'); b.title = 'Voltar'; b.onclick = () => { Audio8.sfx('click'); showSlots(); }; $('title').appendChild(b); }
   }
   intro.addEventListener('click', () => { Audio8.init(); Audio8.sfx('click'); if (Nuvem.logado) carregar(); else showLogin(); });
   slots.addEventListener('click', e => {
     if (e.target.closest('[data-sair]')) { e.preventDefault(); Audio8.sfx('click'); Nuvem.sair(); return; }
     const t = e.target.closest('[data-p],[data-d],[data-n],.sl-back'); if (!t) return;
     Audio8.sfx('click');
-    if (t.classList.contains('sl-back')) { slots.classList.add('hidden'); intro.classList.remove('hidden'); return; }
+    if (t.classList.contains('sl-back')) { if (typeof Palco !== 'undefined') Palco.fecha(); slots.classList.add('hidden'); intro.classList.remove('hidden'); return; }
     if (t.dataset.p) return play(+t.dataset.p);
     if (t.dataset.n) return create(+t.dataset.n);
     if (t.dataset.d) {
       const i = +t.dataset.d;
       if (delArmed !== i) { delArmed = i; clearTimeout(delT); delT = setTimeout(() => { delArmed = -1; renderSlots(); }, 4000); return renderSlots(); }
       delArmed = -1;
-      Nuvem.apagar(i).then(() => { try { localStorage.removeItem(key(i)); localStorage.removeItem('reino-vida-v1-' + i); } catch (e) { } aviso = ''; renderSlots(); })
+      Nuvem.apagar(i).then(() => { try { localStorage.removeItem(key(i)); localStorage.removeItem('reino-vida-v1-' + i); } catch (e) { } aviso = ''; showSlots(); })
         .catch(er => { aviso = '⚠️ Não deu para apagar: ' + esc(er.message); renderSlots(); });
     }
   });

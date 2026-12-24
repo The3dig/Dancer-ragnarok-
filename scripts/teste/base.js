@@ -38,14 +38,14 @@ async function abrir({ hash = '', celular = true, classe = null } = {}) {
   await p.$eval('.lg-novo', e => e.click());
   // o aviso de novidades pode aparecer antes das vagas
   for (let i = 0; i < 40; i++) {
-    if (await p.$('.sl-card.empty')) break;
+    if (await p.evaluate(() => typeof Palco !== 'undefined' && Palco.modo === 'criar' || !!document.querySelector('.sl-card.empty'))) break;
     await p.evaluate(() => { const a = document.getElementById('avisos'); if (a && !a.classList.contains('hidden')) { const bt = a.querySelector('button'); if (bt) bt.click(); } });
     await p.waitForTimeout(500);
   }
   passo('vaga');
-  await p.$eval('.sl-card.empty', e => e.click());
+  if (await p.evaluate(() => Palco.modo !== 'criar')) await p.$eval('.sl-card.empty', e => e.click());
   await p.fill('#name-in', 'Pr' + suf);
-  if (classe) await p.evaluate(c => { const x = [...document.querySelectorAll('#c-class .chip')].find(e => e.dataset.k === c || e.textContent.includes(c)); if (x) x.click(); }, classe);
+  if (classe) await p.evaluate(c => Palco.escolhe(c.toLowerCase()), classe);
   passo('novo jogo');
   await p.$eval('#btn-new', e => e.click());
   await p.waitForFunction(() => typeof running !== 'undefined' && running, null, { timeout: 60000 });

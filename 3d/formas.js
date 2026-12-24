@@ -20,11 +20,20 @@ const Formas = (() => {
     thornox: [F(0x2a4a8a, 0x2a4a8a, 0.84, 0.30), F(0x5c8cf0, 0xffb040, 0.90, 1), F(0xd89a40, 0xffb040, 0.95, 1), F(0xffa428, 0xffb040, 1.0, 1), F(0xffac30, 0xffbc48, 1.05, 1), F(0xffb434, 0xffc450, 1.10, 1), F(0xffbc3c, 0xffcc58, 1.14, 1), F(0xffc246, 0xffd264, 1.18, 1), F(0xffca50, 0xffd870, 1.23, 1), F(0xffd25c, 0xffe080, 1.29, 1), F(0xffe48c, 0xfff0b8, 1.36, 1)],
     /* Lyra (folha aprovada pelo Rone em 24/12: "está linda e fantástica"). É uma criança (livro I, cap. 10): vestido longo e nada justo em qualquer forma, traje ou efeito, e cresce pouco */
     lyra: [F(0x4a6a94, 0x4a6a94, 0.80, 0.35), F(0x9cc8f0, 0x5aaeff, 0.84, 1), F(0x86c4ff, 0x4aa8ff, 0.86, 1), F(0x74bcff, 0x3ea2ff, 0.88, 1), F(0x68b6ff, 0x38a0ff, 0.90, 1), F(0x5cb2ff, 0x34a0ff, 0.93, 1), F(0x56b0ff, 0x30a0ff, 0.96, 1), F(0x5cb8ff, 0x3aa8ff, 0.99, 1), F(0x68c0ff, 0x48b2ff, 1.02, 1), F(0x7ccaff, 0x5cc0ff, 1.06, 1), F(0x9cdcff, 0x8fdcff, 1.10, 1)],
+    /* Seraphyne (aprovada pelo Rone em 24/12): a marca vermelha da testa vira violeta e fica branca na última; o eclipse cresce atrás dela */
+    seraphyne: [F(0x3a2266, 0x3a2266, 0.86, 0.30), F(0x8f55f2, 0x9a5cff, 0.90, 1), F(0x8a50f0, 0x9658ff, 0.92, 1), F(0x8448f0, 0x9050ff, 0.95, 1), F(0x7c40f0, 0x8a4aff, 0.98, 1), F(0x7a3cf2, 0x8a48ff, 1.01, 1), F(0x7a38f2, 0x9050ff, 1.04, 1), F(0x8444f4, 0x9a5cff, 1.08, 1), F(0x9050f6, 0xa66cff, 1.12, 1), F(0x9a5cf8, 0xb47cff, 1.17, 1), F(0xb88cff, 0xdcb8ff, 1.23, 1)],
+    /* Erya é uma criança de uns oito anos (livro II, cap. 1): vestido longo e largo, nada justo, em qualquer forma, traje ou efeito; cresce pouco. O livro dela abre e as portas aparecem */
+    erya: [F(0x1a5a3c, 0x1a5a3c, 0.78, 0.35), F(0x30c47c, 0x62e8a4, 0.82, 1), F(0x30ca80, 0x68eca8, 0.84, 1), F(0x32d084, 0x6cf0ac, 0.86, 1), F(0x36d488, 0x72f2b0, 0.88, 1), F(0x38d88a, 0x78f4b4, 0.90, 1), F(0x3cdc8e, 0x80f8ba, 0.93, 1), F(0x44e096, 0x88fcc0, 0.96, 1), F(0x50e6a0, 0x8dffc6, 0.99, 1), F(0x66ecb0, 0xa8ffd4, 1.02, 1), F(0x8cf4c8, 0xc8ffe4, 1.06, 1)],
+    /* Mãe: tudo o que a prendia (correntes, cristal, tronco) passa a lutar com ela */
+    mae: [F(0x6a4034, 0x6a4034, 0.88, 0.35), F(0xff8a62, 0xffb090, 0.92, 1), F(0xff8c66, 0xffb494, 0.94, 1), F(0xff906c, 0xffba9c, 0.96, 1), F(0xff9472, 0xffc0a4, 0.98, 1), F(0xff9878, 0xffc6ac, 1.01, 1), F(0xff9c7e, 0xffccb4, 1.04, 1), F(0xffa286, 0xffd2bc, 1.08, 1), F(0xffaa90, 0xffd8c6, 1.12, 1), F(0xffb49c, 0xffe0d0, 1.17, 1), F(0xffc6b2, 0xffeade, 1.23, 1)],
   };
   /* jeito de cada um. pecas: forma em que começam as peças além do corpo; sat, ganho, tom: pele; borda: luz de contorno; ac e ad: quanto as peças acendem (brilho da textura e a própria cor) */
   const JEITO = {
     kravenox: { pecas: 3, sat: .42, ganho: 1.22, tom: [1.0, 1.04, 1.26], borda: .6, ac: 1.45, ad: 1 },
     lyra: { cai: 'joelhos', pecas: 1, sat: 1.04, ganho: .90, tom: [1, 1, 1.02], borda: .20, ac: 1.12, ad: 0 },
+    seraphyne: { pecas: 0, sat: 1.04, ganho: 1.0, tom: [1, 1, 1.02], borda: .26, ac: 1.12, ad: 0 },
+    erya: { cai: 'joelhos', pecas: 0, sat: 1.04, ganho: 1.12, tom: [1, 1, 1], borda: .24, ac: 1.12, ad: 0 },
+    mae: { pecas: 0, sat: 1.04, ganho: .92, tom: [1, 1, 1], borda: .18, ac: 1.10, ad: 0 },
     thornox: { pecas: 1, sat: 1.08, ganho: 1.12, tom: [1, 1, 1], borda: .34, ac: 1.12, ad: 0 },
   };
   const tem = cls => !!FORMAS[cls], info = (cls, f) => FORMAS[cls][Math.max(0, Math.min(10, f | 0))], n2 = f => String(Math.max(1, f)).padStart(2, '0');
@@ -89,7 +98,7 @@ const Formas = (() => {
 
   // ---------------- o seu herói (modelo de verdade)
   const _q = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = V(0, 0, 0), _m4 = new THREE.Matrix4(), EX = V(1, 0, 0), EY = V(0, 1, 0), EZ = V(0, 0, 1);
-  function ator(cls, fase, eu) {
+  function ator(cls, fase, eu, op = {}) {
     if (!tem(cls)) return null; if (!eu) return foto(cls, fase);
     const root = new THREE.Group(), giro = new THREE.Group(), I = info(cls, fase), u = novoU(), a = { root, fase, h: 1.8 * I.tam, t: Math.random() * 9, w: 0, wa: 0, wd: 0, ws: 0, wn: 0, abre: 1, morto: false, forma3d: true };
     root.add(giro); const sb = new THREE.Mesh(sombraG, sombraM); sb.position.y = .03; sb.renderOrder = -1; sb.scale.setScalar(I.tam); root.add(sb);
@@ -97,7 +106,7 @@ const Formas = (() => {
     const br = fase >= 4 ? brasas(6 + (fase - 4) * 3, I.asa, 2.3 * I.tam) : null; if (br) root.add(br);
     /* enquanto o modelo não chega (primeira vez, internet lenta) aparece o desenho antigo */
     let prov = null; const S0 = CLASSES[cls].sprite; const p = peca(cls, fase, true); let B = null;
-    const tarde = setTimeout(() => { if (!B && !a.morto && typeof SpriteKit !== 'undefined') { prov = SpriteKit.actor(S0, { shadow: false }); root.add(prov.root); } }, 350);
+    const tarde = op.limpo ? 0 : setTimeout(() => { if (!B && !a.morto && typeof SpriteKit !== 'undefined') { prov = SpriteKit.actor(S0, { shadow: false }); root.add(prov.root); } }, 350);
     Promise.all([corpo(cls), p.pronto]).then(([C, X]) => { clearTimeout(tarde); if (a.morto) return; B = monta(cls, C, X, u); a.B = B; giro.add(B.cena); if (prov) { root.remove(prov.root); prov.dispose(); prov = null; } }).catch(e => { console.warn('Forma 3D não carregou, fica o desenho', e); });
     const vira = (osso, eixo, ang) => { if (!osso || Math.abs(ang) < .001) return; giro.getWorldQuaternion(_q1); osso.parent.getWorldQuaternion(_q2); _q.setFromAxisAngle(eixo, ang); _q.premultiply(_q1).multiply(_q1.invert()); osso.quaternion.premultiply(_q.premultiply(_q2.clone().invert()).multiply(_q2)); };
     a.update = (dt, st = {}) => {
@@ -130,7 +139,8 @@ const Formas = (() => {
 
   // ---------------- os outros jogadores: fotos do modelo em 8 direções (parado 1, andando 4, atacando 2)
   const DIR = 8, QUA = 7, folhas = new Map(); let filaF = [], fazendo = false;
-  function folha(cls, fase) { const k = cls + fase; let f = folhas.get(k); if (!f) { f = { k, cls, fase, tex: null, uso: 0 }; folhas.set(k, f); filaF.push(f); proximaF(); } f.uso = performance.now(); return f; }
+  /* celular: no máximo 9 folhas abertas (uns 3 MB cada). Passou disso, o outro jogador usa a folha mais parecida do mesmo herói */
+  function folha(cls, fase) { let k = cls + fase, f = folhas.get(k); if (!f && TOUCH && folhas.size >= 9) { for (const q of folhas.values()) if (q.cls === cls && (!f || Math.abs(q.fase - fase) < Math.abs(f.fase - fase))) f = q; if (f) k = f.k; } if (!f) { f = { k, cls, fase, tex: null, uso: 0 }; folhas.set(k, f); filaF.push(f); proximaF(); } f.uso = performance.now(); return f; }
   async function proximaF() {
     if (fazendo || !filaF.length) return; fazendo = true; const f = filaF.shift(), I = info(f.cls, f.fase); let p = null;
     try { p = peca(f.cls, f.fase, false); const [C, X] = await Promise.all([corpo(f.cls), p.pronto]); await new Promise(r => setTimeout(r, 60)); const u = novoU(), B = monta(f.cls, C, X, u), cena = new THREE.Scene(), giro = new THREE.Group(); giro.add(B.cena); cena.add(giro, new THREE.HemisphereLight(0xdfe6f4, 0x4a4038, 1.05)); const sol = new THREE.DirectionalLight(0xfff2dc, 1.5); sol.position.set(3, 6, 5); cena.add(sol);

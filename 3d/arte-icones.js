@@ -54,7 +54,8 @@ function icoTxt(id) { const I = typeof ITEMS !== 'undefined' && ITEMS[id]; if (!
 const _ARTE_SET = new Set(ARTE_ICONES);
 // mesmo id em heróis diferentes (Kravenox e Seraphyne têm 'lamina'): o nome decide qual desenho usar
 const _SK_NOME = { 'Lâmina do Vazio': 'laminaVazio' };
-function skIco(s) { const id = s && (_SK_NOME[s.name] || s.id); return s && _ARTE_SET.has('sk_' + id) ? `<img class="ico-sk" src="${window.GAME_BASE || ''}arte/icones/sk_${id}.webp" alt="">` : (s && s.icon) || '•'; }
+const _SK_UI = { soberano_kravenox: 'arte/ui/ic_coroa.webp', soberano_thornox: 'arte/icones/an_sol.webp', soberano_lyra: 'arte/icones/an_estrelas.webp', soberano_seraphyne: 'arte/ui/ic_bola_cristal.webp', soberano_erya: 'arte/icones/an_ampulheta.webp', soberano_mae: 'arte/ui/ic_casa.webp' };   /* o golpe da última evolução */
+function skIco(s) { if (s && _SK_UI[s.id]) return `<img class="ico-sk" src="${window.GAME_BASE || ''}${_SK_UI[s.id]}" alt="">`; const id = s && (_SK_NOME[s.name] || s.id); return s && _ARTE_SET.has('sk_' + id) ? `<img class="ico-sk" src="${window.GAME_BASE || ''}arte/icones/sk_${id}.webp" alt="">` : (s && s.icon) || '•'; }
 // botões de toque (ataque, esquiva, pulo) com a arte pintada
 function _botoesArte() {
   for (const [id, a] of [['t-atk', 'sk_ataque'], ['t-dash', 'sk_esquiva'], ['t-jump', 'sk_pulo']]) {

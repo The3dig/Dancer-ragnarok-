@@ -4315,6 +4315,7 @@ function loadSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); }
 setInterval(save, 8000); addEventListener('beforeunload', save);
 
 function start(fromSave) {
+  if (typeof Palco !== 'undefined') Palco.fecha();
   Audio8.init(); registrarEnfeites();
   for (const n of NPCS) if (n.g) n.g.position.y = groundY(n.x, n.z);          // os mapas de fora (Floresta, Praia) carregam depois dos NPCs
   $('title').classList.add('hidden'); $('hud').classList.remove('hidden'); camera.clearViewOffset();
@@ -4365,37 +4366,21 @@ function start(fromSave) {
 
 // ---------------------------------------------------------------- criação de personagem
 const CREATE = { race: 'humano', gender: 'm', cls: 'kravenox', hair: 0, skin: 0 };
-function renderCreate() {
-  const el = $('c-class'); el.innerHTML = '';
-  /* ⚖️ os heróis divididos pelos dois lados (Escuridão em cima, Luz embaixo) */
-  const ordem = typeof Faccoes !== 'undefined' ? ['escuridao', 'luz'].flatMap(l => ['@' + l, ...Faccoes.HEROIS[l]]) : HEROES;
-  for (const k of ordem) {
-    if (k[0] === '@') { const t = document.createElement('div'), l = k.slice(1); t.className = 'fac-tit ' + l; t.textContent = Faccoes.NOME[l]; el.appendChild(t); continue; }
-    const C = CLASSES[k], b = document.createElement('button');
-    b.className = 'chip' + (k === CREATE.cls ? ' on' : '');
-    const src = window.SPR && SPR[C.portrait] ? 'data:image/png;base64,' + SPR[C.portrait] : '';
-    b.innerHTML = `<img src="${src}" alt=""><span>${C.name.f}</span>`;
-    b.onclick = () => { Audio8.init(); Audio8.play('t_reino'); Audio8.sfx('click'); CREATE.cls = k; CREATE.gender = C.gender; renderCreate(); };
-    el.appendChild(b);
-  }
-  const c = CLASSES[CREATE.cls];
-  const st = STAT_KEYS.map(k => `${STAT_NAMES[k]} <b>${Math.max(1, 3 + (c.bonus[k] || 0))}</b>`).join(' · ');
-  const lf = typeof Faccoes !== 'undefined' && Faccoes.lado(CREATE.cls);
-  $('c-info').innerHTML = `${lf ? `<p class="fac-lado" style="color:${Faccoes.COR[lf]}">Lado da <b>${Faccoes.NOME[lf]}</b>: tudo o que você fizer soma pontos para ela.</p>` : ''}<p><b>${c.name.f}:</b> ${c.role}</p>
-    <p class="cst">${st}</p><p class="csk">${c.skills.map(s => `${s.icon} ${s.name} <small>(Nv ${s.lv})</small>`).join('<br>')}</p>`;
-  Object.assign(P, CREATE); refreshSkills(); rebuildAvatar();
+function renderCreate() {   /* 24/12: a tela é do palco.js (herói em 3D, evoluções, habilidades e o lado dele) */
+  Object.assign(P, CREATE); refreshSkills(); if (typeof Palco !== 'undefined' && Palco.on) Palco.ficha(); else rebuildAvatar();
 }
+const rotuloNovo = () => typeof Palco !== 'undefined' ? Palco.rotulo() : '✨ Novo Jogo';
 // confirmação dentro do jogo (confirm() não funciona em todo lugar, ex.: páginas do Claude)
 let newArmed = false;
 function armNew() {
   if (newArmed) return true;
   newArmed = true; $('btn-new').textContent = '⚠️ Toque de novo: apaga o progresso';
-  setTimeout(() => { newArmed = false; $('btn-new').textContent = '✨ Novo Jogo'; }, 4000);
+  setTimeout(() => { newArmed = false; $('btn-new').textContent = rotuloNovo(); }, 4000);
   return false;
 }
 function nameOk() {
   const v = $('name-in').value.trim();
-  if (v.length < 2) { $('name-in').classList.add('err'); $('name-in').placeholder = 'Escolha um nome (mín. 2 letras)'; $('name-in').focus(); Audio8.sfx('miss'); return false; }
+  if (v.length < 2) { $('name-in').classList.add('err'); $('name-in').placeholder = 'Escreva o apelido'; $('name-in').focus(); Audio8.sfx('miss'); return false; }
   $('name-in').classList.remove('err'); return true;
 }
 // nome único no mundo inteiro: o servidor reserva o nome para esta conta e esta vaga
@@ -4409,8 +4394,8 @@ $('btn-new').onclick = async () => {
   const v = $('name-in').value.trim().replace(/\s+/g, ' ').slice(0, 16), btn = $('btn-new'), label = btn.textContent;
   checking = true; btn.textContent = '⏳ Conferindo o nome…';
   const ok = await nameFree(v);
-  checking = false; btn.textContent = '✨ Novo Jogo';
-  if (ok !== true) { $('name-in').classList.add('err'); $('name-in').value = ''; $('name-in').placeholder = typeof ok === 'string' ? ok : `"${v}" já existe. Escolha outro nome`; Audio8.sfx('miss'); return; }
+  checking = false; btn.textContent = rotuloNovo();
+  if (ok !== true) { $('name-in').classList.add('err'); $('name-in').value = ''; $('name-in').placeholder = typeof ok === 'string' ? ok : `"${v}" já existe`; Audio8.sfx('miss'); return; }
   start(false); setTimeout(() => { save(); Nuvem.enviar(typeof Contas !== 'undefined' ? Contas.slot : 0); }, 2500); };
 $('btn-cont').onclick = () => start(true);
 renderCreate();
@@ -4420,7 +4405,7 @@ renderCreate();
   Promise.all([ModelKit.load(p => { btn.textContent = `⏳ Carregando personagens… ${Math.round(p * 100)}%`; }), SpriteKit.load(), Props.load()]).then(([ok]) => {
     window.CARREGA3D = false;
     Props.decorate();
-    btn.disabled = false; cont.disabled = false; btn.textContent = label;
+    btn.disabled = false; cont.disabled = false; btn.textContent = rotuloNovo();
     if (SpriteKit.ready) spriteNPCs(); else if (ok) upgradeNPCs();
     renderCreate();
   });
@@ -4468,6 +4453,7 @@ function loop(now) {
   if (typeof Controle !== 'undefined') try { Controle.update(dt); } catch (e) { console.warn(e); }   // controle: também na tela de entrar
   LUZES.update(dt);
   /* casas e barracas nascem quando se chega perto; na abertura, primeiro as de onde o herói está e depois as de Solmira (o cenário da abertura) */
+  if (!running && typeof Palco !== 'undefined' && Palco.on) { if (window.CARREGA3D && now - (loop.vit || 0) < 120) return; loop.vit = now; time += dt; Palco.quadro(dt); draw(); return; }   /* escolha do herói: só o palco é desenhado */
   if (running) Pintura3D.obras(P.x, P.z); else if (window.INTRO) Pintura3D.obras(VIL.x, VIL.z);
   if (running) Casas3D.tick(P.x, P.z, scene.fog.far + 25, 5); else { Casas3D.tick(P.x, P.z, 120, 12); if (window.INTRO) Casas3D.tick(VIL.x, VIL.z, 95, 8); }
   if (running && typeof Net !== 'undefined' && Net.pausa) {      // sem conexão: o mundo para (o jogo é todo on-line)

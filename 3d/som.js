@@ -114,9 +114,9 @@ const Som = (() => {
   };
   const DEHEROI = { seraphyne: { lamina: ['s_lamina'] }, thornox: { onda: ['t_onda'] } }, PORTIPO = { strike: ['corte', 0.7], nova: ['t_onda', 0.7, 0.9], blast: ['explode_magico', 0.8], bolt: ['tiro_magico', 0.8], drain: ['s_suga', 0.7, 1.2], step: ['k_sombra'], charge: ['k_baque', 0.8], buff: ['bencao', 0.7], heal: ['cura', 0.7], summon: ['s_portal', 0.8] };
   /* chamada uma vez por habilidade usada (game3d.js, useSkill). Os sons antigos dela (runa, impacto, bênção...) ficam calados nesse instante */
-  function magia(s) {
+  function magia(s, k = 1) {
     if (!ctx || !dados || !s) return false; const id = s.id === 'escolhaFinal' && s.type === 'blast' ? 'escolhaFinal4' : s.id, q = (DEHEROI[P.cls] && DEHEROI[P.cls][id]) || HAB[id] || PORTIPO[s.type]; if (!q || !SOM_BANCO[q[0]]) return false;
-    emMagia = performance.now(); assinou = ctx.currentTime; const o = { dono: 1, treme: 0.05, folga: 0, eco: 0.7 }; toca(q[0], { ...o, vol: 0.78 * (q[1] || 1), tom: q[2] || 1, pri: /_fim$|_juizo$/.test(q[0]) ? 0.45 : 0 }); if (q[3]) toca(q[3], { ...o, vol: 0.78 * (q[5] || 1), tom: q[6] || 1, atraso: q[4] }); return true;
+    emMagia = performance.now(); assinou = ctx.currentTime; const o = { dono: 1, treme: 0.05, folga: 0, eco: 0.7 }; toca(q[0], { ...o, vol: 0.78 * k * (q[1] || 1), tom: q[2] || 1, pri: /_fim$|_juizo$/.test(q[0]) ? 0.45 : 0 }); if (q[3]) toca(q[3], { ...o, vol: 0.78 * k * (q[5] || 1), tom: q[6] || 1, atraso: q[4] }); return true;
   }
   const BROTO = { espinho: ['espinho', 0.8], cristal: ['gelo', 0.75], rocha: ['terra', 0.8], raiz: ['b_planta_ataca', 0.8], osso: ['b_osso_ataca', 0.7] };
   function veste() { if (typeof Golpes === 'undefined' || Golpes.comSom) return; Golpes.comSom = true; const l0 = Golpes.luz; Golpes.luz = (t, o) => { const r = l0(t, o); try { luz(t, o); } catch (e) { } return r; }; if (Golpes.broto) { const b0 = Golpes.broto; Golpes.broto = (t, x, z, o = {}) => { const r = b0(t, x, z, o), q = BROTO[t] || BROTO.espinho; if (!emCena && !(ctx && ctx.currentTime - assinou < 1.6)) toca(q[0], { x, z, vol: q[1], atraso: o.atraso || 0, folga: 0.09, alcance: 38, perto: 10 }); return r; }; }
