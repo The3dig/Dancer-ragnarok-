@@ -63,5 +63,7 @@ for f in "$RAIZ"/musica/*.mp4; do d="$JOGAR/mmo/musica/$(basename "$f")"; if [ !
 cp "$RAIZ/artifact.html" "$JOGAR/mmo/index.html"
 cd "$JOGAR"
 M=$(grep -o 'kravenox-mmo-v[0-9]*' mmo/sw.js | head -1 | tr -dc 0-9); sed -i "s/kravenox-mmo-v$M/kravenox-mmo-v$((M+1))/" mmo/sw.js
-git add -A && git commit -qm "MMO: $CORPO" && git push -q
+git add -A && git commit -qm "MMO: $CORPO"
+# o Quadros do Cisma (outra sessão) publica no mesmo repositório: se ele enviou antes, junta e envia de novo (nunca força)
+git push -q 2>/dev/null || { git fetch -q origin "$(git branch --show-current)" && git merge -q --no-edit FETCH_HEAD && git push -q; }
 echo "site do MMO publicado (kravenox-mmo-v$((M+1)))"

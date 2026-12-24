@@ -18,10 +18,13 @@ const Formas = (() => {
     kravenox: [F(0x5a1a12, 0x5a1a12, 0.84, 0.28), F(0xff3018, 0xff3018, 0.90, 1), F(0xff3c1e, 0xff3c1e, 0.95, 1), F(0xff541c, 0xff5a18, 1.0, 1), F(0xff3c22, 0xff6a1c, 1.05, 1), F(0xff2c4a, 0xff3c58, 1.10, 1), F(0xfa3296, 0xff38a8, 1.15, 1), F(0xbe46ff, 0xb048ff, 1.20, 1), F(0x786eff, 0x6a7cff, 1.26, 1), F(0xff7022, 0xff8a20, 1.33, 1), F(0xffb03c, 0xffb030, 1.40, 1)],
     /* Thornox: o mesmo corpo do irmão, em azul, com luz lisa e dourada (aprovado pelo Rone em 23/12: "com luz é melhor, pode fazer tudo") */
     thornox: [F(0x2a4a8a, 0x2a4a8a, 0.84, 0.30), F(0x5c8cf0, 0xffb040, 0.90, 1), F(0xd89a40, 0xffb040, 0.95, 1), F(0xffa428, 0xffb040, 1.0, 1), F(0xffac30, 0xffbc48, 1.05, 1), F(0xffb434, 0xffc450, 1.10, 1), F(0xffbc3c, 0xffcc58, 1.14, 1), F(0xffc246, 0xffd264, 1.18, 1), F(0xffca50, 0xffd870, 1.23, 1), F(0xffd25c, 0xffe080, 1.29, 1), F(0xffe48c, 0xfff0b8, 1.36, 1)],
+    /* Lyra (folha aprovada pelo Rone em 24/12: "está linda e fantástica"). É uma criança (livro I, cap. 10): vestido longo e nada justo em qualquer forma, traje ou efeito, e cresce pouco */
+    lyra: [F(0x4a6a94, 0x4a6a94, 0.80, 0.35), F(0x9cc8f0, 0x5aaeff, 0.84, 1), F(0x86c4ff, 0x4aa8ff, 0.86, 1), F(0x74bcff, 0x3ea2ff, 0.88, 1), F(0x68b6ff, 0x38a0ff, 0.90, 1), F(0x5cb2ff, 0x34a0ff, 0.93, 1), F(0x56b0ff, 0x30a0ff, 0.96, 1), F(0x5cb8ff, 0x3aa8ff, 0.99, 1), F(0x68c0ff, 0x48b2ff, 1.02, 1), F(0x7ccaff, 0x5cc0ff, 1.06, 1), F(0x9cdcff, 0x8fdcff, 1.10, 1)],
   };
   /* jeito de cada um. pecas: forma em que começam as peças além do corpo; sat, ganho, tom: pele; borda: luz de contorno; ac e ad: quanto as peças acendem (brilho da textura e a própria cor) */
   const JEITO = {
     kravenox: { pecas: 3, sat: .42, ganho: 1.22, tom: [1.0, 1.04, 1.26], borda: .6, ac: 1.45, ad: 1 },
+    lyra: { cai: 'joelhos', pecas: 1, sat: 1.04, ganho: .90, tom: [1, 1, 1.02], borda: .20, ac: 1.12, ad: 0 },
     thornox: { pecas: 1, sat: 1.08, ganho: 1.12, tom: [1, 1, 1], borda: .34, ac: 1.12, ad: 0 },
   };
   const tem = cls => !!FORMAS[cls], info = (cls, f) => FORMAS[cls][Math.max(0, Math.min(10, f | 0))], n2 = f => String(Math.max(1, f)).padStart(2, '0');
@@ -110,11 +113,12 @@ const Formas = (() => {
       if (atk > .02) a.ta = .16 + (1 - Math.min(1, atk)) * .62; A.atacando.time = a.ta || 0; A.atacando.setEffectiveWeight(a.wa * 2.2); B.mx.update(dt);
       /* o corpo inteiro: pulo, tombo, sentar, nadar */
       giro.position.set(0, (st.jump || 0), 0); giro.quaternion.identity(); giro.scale.setScalar(I.tam * (a.cresce || 1)); const O = B.ossos;
-      if (a.wd > .01) { giro.quaternion.setFromAxisAngle(EX, -PI / 2 * .96 * a.wd); giro.position.y += .34 * I.tam * a.wd; }
-      if (a.ws > .01) giro.position.y -= .26 * I.tam * a.ws;
+      const joe = JEITO[cls].cai === 'joelhos', ws = joe ? Math.max(a.ws, a.wd) : a.ws;   /* a Lyra não tomba: cai de joelhos, de cabeça baixa */
+      if (a.wd > .01 && !joe) { giro.quaternion.setFromAxisAngle(EX, -PI / 2 * .96 * a.wd); giro.position.y += .34 * I.tam * a.wd; }
+      if (ws > .01) giro.position.y -= .26 * I.tam * ws;
       if (st.nada !== undefined && typeof Nado !== 'undefined' && Nado.S) { const N = Nado.S, f = st.face || 0; /* a cabeça aponta para onde ele nada; parado, fica em pé batendo as pernas */ _v.set(N.dx || 0, N.sob ? N.vy : 0, N.dz || 0); const l = _v.length(); if (l > .9) _v.divideScalar(l); else _v.set(0, 1, 0); if (l > .9 && !N.sob) _v.set(_v.x * .8, .6, _v.z * .8).normalize(); _v.applyAxisAngle(EY, -f); const fr = _w.set(0, -1, 0).addScaledVector(EZ, _v.y > .85 ? 3 : .6); fr.addScaledVector(_v, -fr.dot(_v)).normalize(); const la = _x.crossVectors(_v, fr).normalize(); _m4.makeBasis(la, _v, fr); _q.setFromRotationMatrix(_m4); a.qn = (a.qn || new THREE.Quaternion()).slerp(_q, Math.min(1, dt * 5)); giro.quaternion.copy(a.qn); giro.position.y += .9 * I.tam; giro.translateY(-.9 * I.tam); } else if (a.qn) a.qn.identity();
-      const pose = a.ws > .02 || a.wn > .02 || (st.jump === undefined && false) || a.pulo; if (pose) { giro.updateWorldMatrix(true, true);
-        if (a.ws > .02) { const mt = st.jump > 0; for (const [n, s] of [['perna_e', -1], ['perna_d', 1]]) { vira(O[n], EX, -(mt ? .7 : 1.35) * a.ws); vira(O[n], EZ, s * (mt ? .75 : .18) * a.ws); } vira(O.braco_e, EX, -.35 * a.ws); vira(O.braco_d, EX, -.35 * a.ws); vira(O.tronco, EX, .10 * a.ws); }
+      const pose = ws > .02 || a.wn > .02 || (st.jump === undefined && false) || a.pulo; if (pose) { giro.updateWorldMatrix(true, true);
+        if (ws > .02) { const mt = st.jump > 0; for (const [n, s] of [['perna_e', -1], ['perna_d', 1]]) { vira(O[n], EX, -(mt ? .7 : 1.35) * ws); vira(O[n], EZ, s * (mt ? .75 : .18) * ws); } vira(O.braco_e, EX, -.35 * ws); vira(O.braco_d, EX, -.35 * ws); vira(O.tronco, EX, .10 * ws); if (joe && a.wd > .02) { vira(O.tronco, EX, .42 * a.wd); vira(O.cabeca, EX, .34 * a.wd); vira(O.cauda1, EX, -.70 * a.wd); } }
         if (a.wn > .02) { const b = Math.sin(a.t * 9), q = Nado.S && Nado.S.mexe ? 1 : .45, r = a.t * (q > .5 ? 5.2 : 2.6); vira(O.perna_e, EX, (.15 + .55 * b * q) * a.wn); vira(O.perna_d, EX, (.15 - .55 * b * q) * a.wn); if (q > .5) { vira(O.braco_e, EX, (-1.5 + 1.25 * Math.sin(r)) * a.wn); vira(O.braco_d, EX, (-1.5 + 1.25 * Math.sin(r + PI)) * a.wn); } else for (const [n, s] of [['braco_e', -1], ['braco_d', 1]]) vira(O[n], EZ, s * (.5 + .3 * Math.sin(r)) * a.wn); vira(O.cabeca, EX, -.35 * a.wn * (q > .5 ? 1 : 0)); } }
       /* asas: abrem na cena da evolução, tremem no golpe e batem na esquiva */
       if (O.asa_e) { const e = a.abre, bt = 1 + .10 * a.wa * Math.sin(a.t * 24) + (st.plana ? .22 * Math.sin(a.t * 17) : 0); for (const n of ['asa_e', 'asa_d', 'saia']) if (O[n]) O[n].scale.setScalar(Math.max(.001, e) * (n === 'saia' ? 1 : bt)); }

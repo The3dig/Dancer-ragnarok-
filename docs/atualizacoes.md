@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 24/12
 
+- **💠 A Lyra chegou em 3D**: As raízes que a prendiam viraram a força dela: a **Lyra** ganhou corpo nas **dez evoluções**, da Guardiã da Memória, com o cristal na mão, até **A Primeira Memória**, com a Árvore Branca inteira atrás dela. Páginas que flutuam, fragmentos que giram e asas de galhos com folhas de cristal. Já são três heróis: faltam Seraphyne, Erya e a Mãe.
 - **🏖️ Praia de Cômodo nova**: A praia foi refeita inteira: **mar com ondas** que quebram e lambem a areia, falésias, a **Pedra Furada** no meio do mar, coqueiral ao vento, cais novo com saveiro, farol que gira à noite, casinhas de tábua pintada e um **pôr do sol** para sentar e olhar. Dá até para molhar os pés.
 - **👑 Chefes esculpidos**: O **Rei do Vazio**, o **Gigante do Vazio**, a **Sentinela sem Rosto** e a **Larva-Mãe** ganharam corpo novo, esculpido, com capa ao vento, braços que atacam e veias acesas. Na Cidade das Cinzas, cuidado: agora é o **punho do Gigante** que cai do céu onde o círculo avisa. E o ranking de níveis passou a contar o **renascimento**.
 - **🐉 Ícone novo: Evoluções**: No menu de cima, toque no **herói com asas**: ali estão as dez formas, o nível, a missão e o poder de cada uma, com um **Como funciona** explicando tudo. E em 🏆 **Recordes** agora tem os **Maiores níveis do Reino**, com a evolução de cada jogador.
