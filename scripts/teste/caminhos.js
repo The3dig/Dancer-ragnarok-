@@ -2,7 +2,7 @@
 //   node scripts/teste/caminhos.js [nome,nome]     (precisa do sobe.sh ligado; abre um jogo próprio). Nomes: reino, praia, valdora,
 //     floresta, vale, cidade, memorias, masmorras, viagem, limiar. Sem nome roda tudo (~3 min): em segundo plano.
 //   PORTA=9333 node scripts/teste/caminhos.js vale   (usa o jogo já aberto pelo vivo.js)
-//   SO=catacumbas node scripts/teste/caminhos.js masmorras   (só as masmorras com esse nome: capítulo, catacumbas, torre, abismo, mina, cripta)
+//   SO=catacumbas node scripts/teste/caminhos.js masmorras   (só as masmorras com esse nome: capítulo, catacumbas, torre, abismo, fenda, mina, cripta)
 //   TRAVA=1 ... mostra por onde o herói passou quando ele não chega
 // Para cada mapa: (1) enche o chão a partir da cidade e vê se todo NPC, passagem e bicho está num lugar aonde dá para chegar;
 // (2) manda o herói andar sozinho (o AUTO de verdade, com o relógio acelerado) entre pontos distantes e confere se chegou;
@@ -41,7 +41,7 @@ const dentro = async ([nome, M]) => {
 };
 /* masmorras: entra em cada andar, liga a caça automática e conta os bichos e o tempo parado */
 const masmorras = async () => {
-const DG = [...[0, 1, 2, 3, 4].map(i => ['capítulo ' + (i + 1), () => { P.zeny = 1e6; return Capitulos.entrar(i); }]), ...[0, 3, 7, 9].map(i => ['catacumbas ' + (i + 1), () => Catacumba.irPara(i)]), ...[2, 13, 26, 34, 47, 52, 63, 72, 78, 85, 104, 112, 126].map(i => [(i < 100 ? 'torre ' : 'abismo ') + (i % 100 + 1), () => Tower.enter(i)]), ...[['mina', 'minas'], ['cripta', 'cripta']].map(([n, z]) => [n, async () => { MASMORRAS[z].entrar('solo', 5); for (let k = 0; k < 90; k++) { P.hp = stats.maxHp(); P.dead = false; dialogOpen = false; passoJogo(0.05); } P.hp = stats.maxHp(); P.dead = false; }])];
+const DG = [...[0, 1, 2, 3, 4].map(i => ['capítulo ' + (i + 1), () => { P.zeny = 1e6; return Capitulos.entrar(i); }]), ...[0, 3, 7, 9].map(i => ['catacumbas ' + (i + 1), () => Catacumba.irPara(i)]), ...[2, 13, 26, 34, 47, 52, 63, 72, 78, 85, 104, 112, 126].map(i => [(i < 100 ? 'torre ' : 'abismo ') + (i % 100 + 1), () => Tower.enter(i)]), ...[['fenda sinos', 'fsinos'], ['fenda cinzas', 'fcinzas'], ['fenda trono', 'ftrono'], ['mina', 'minas'], ['cripta', 'cripta']].map(([n, z]) => [n, async () => { MASMORRAS[z].entrar('solo', 5); for (let k = 0; k < 90; k++) { P.hp = stats.maxHp(); P.dead = false; dialogOpen = false; passoJogo(0.05); } P.hp = stats.maxHp(); P.dead = false; }])];
 const espera = ms => new Promise(f => setTimeout(f, ms)); if (!window.__semDesenho) { window.__semDesenho = renderer.render.bind(renderer); renderer.render = () => {}; }
 P.lv = 300; const out = [], passo = n => { for (let i = 0; i < n; i++) passoJogo(0.05); };
 for (const [n, f] of DG.filter(q => !window.__SO || q[0].includes(window.__SO))) { try { dialogOpen = false; const r = f(); if (r && r.then) await r; for (let w = 0; w < 24; w++) { await espera(150); passo(4); const F0 = floorAt(P.x, P.z); if (F0 && mobs.filter(m => !m.dead && Math.hypot(m.x - F0.x, m.z - F0.z) < F0.r + 5).length > 3 && w > 4) break; } dialogOpen = false; try { closeDialog(); } catch (e) { } const F = floorAt(P.x, P.z), perto = mobs.filter(m => !m.dead && F && Math.hypot(m.x - F.x, m.z - F.z) < F.r + 5);

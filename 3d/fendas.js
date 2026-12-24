@@ -91,16 +91,12 @@ const Fendas = (() => {
     const ENTRADA = { x: M.x, z: M.z + R - 6.5 }, SAIDA_IN = { x: M.x, z: M.z + R - 1.4 };
     // saída: no Limiar, na frente do portal desta fenda (o portal da esquerda olha para +x, o da direita para -x)
     C.saida = { x: LIM.x + C.portal.x + (C.portal.x < 0 ? 18 : -18), z: LIM.z + C.portal.z };
-    let run = null, leaveT = 0, saidaArmada = false;
+    let run = null, leaveT = 0, saidaArmada = false, eraDentro = false;
 
     // ---------------- o lugar
     const g = new THREE.Group(); g.position.set(M.x, M.y, M.z); g.visible = false; scene.add(g);
-    const box = (w, h, d, m, x, y, z, ry = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; g.add(o); return o; };
-    const tema = CENARIO[C.mec](g, box, C) || {};
-    const moldura = PM('pedra_templo.jpg', [1, 1], new THREE.Color(0.7, 0.66, 0.78));
-    box(0.5, 3.6, 0.5, moldura, -1.5, 1.8, R - 0.8); box(0.5, 3.6, 0.5, moldura, 1.5, 1.8, R - 0.8); box(3.6, 0.5, 0.6, moldura, 0, 3.6, R - 0.8);
-    const luzSaida = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.3), new THREE.MeshBasicMaterial({ color: 0xe8e0ff, transparent: true, opacity: 0.6, toneMapped: false, side: THREE.DoubleSide }));
-    luzSaida.position.set(0, 1.65, R - 0.9); g.add(luzSaida);
+    /* 24/12: o cenário vem do ateliê (fendas_pecas.js) e só é montado na primeira visita */
+    let tema = {}, montou = false; const monta = () => { if (montou) return; montou = true; tema = Fenda3D[C.mec](g, R); for (const [x, z, r] of tema.obs) addOb(M.x + x, M.z + z, r); if (typeof Caminho !== 'undefined' && Caminho.limpa) Caminho.limpa(M.x, M.z); };
 
     // ---------------- avisos no chão (círculos e faixas que enchem antes do golpe)
     const avisos = [];
@@ -301,8 +297,8 @@ const Fendas = (() => {
       if (C.mec === 'sinos' && ch && run.ch) {
         const baixo = ch.hp / ch.maxHp < 0.4, k = ciclo(14000, run.ch);
         if (k >= 1 && Mt.sino !== k) {
-          Mt.sino = k; const n = baixo ? 2 : 3, r = baixo ? 2.6 : 3.2, seguros = [];
-          for (let j = 0; j < n; j++) { const a = hash(seed + ':s' + k + ':' + j) * TAU, rr = 6 + hash(seed + ':r' + k + ':' + j) * (R - 12); seguros.push(aviso({ x: M.x + Math.sin(a) * rr, z: M.z + Math.cos(a) * rr, r, dur: 3.5, cor: 0xe8f4ff, seguro: true })); }
+          Mt.sino = k; if (tema.toca) tema.toca(); const n = baixo ? 2 : 3, r = baixo ? 2.6 : 3.2, seguros = [];
+          for (let j = 0; j < n; j++) { const a = hash(seed + ':s' + k + ':' + j) * TAU, rr = 6 + hash(seed + ':r' + k + ':' + j) * (R - 16); seguros.push(aviso({ x: M.x + Math.sin(a) * rr, z: M.z + Math.cos(a) * rr, r, dur: 3.5, cor: 0xe8f4ff, seguro: true })); }
           aviso({ x: M.x, z: M.z, r: R - 0.5, dur: 3.5, cor: 0x9a6aff, fim: () => { if (!seguros.some(s => dentroDe(s, P.x, P.z))) dor(0.55, '🔔 <b>A badalada do Sétimo Sino</b> pegou você fora do silêncio.'); Audio8.sfx('boom'); if (typeof shake === 'function') shake(0.4); } });
           log('🔔 O <b>Sétimo Sino</b> vai tocar: entre num <b>círculo de silêncio</b>!', 'bad'); Audio8.sfx('warp');
         }
@@ -337,11 +333,10 @@ const Fendas = (() => {
     // ---------------- o laço
     function update(dt) {
       leaveT -= dt;
-      const dentro = dentroAgora();
+      const dentro = dentroAgora(); if (dentro) eraDentro = true;
       g.visible = dentro;                                                // fora dela tudo some (as luzes pesavam no mapa todo)
-      if (!dentro) { if (run) { guardar(); if (run.acabou) fimGrupo(); limpar(); run = null; hud(false); } return; }
-      if (tema.update) tema.update(dt);
-      brilhoArco(luzSaida);
+      if (!dentro) { if (eraDentro) { eraDentro = false; sky.visible = true; } if (run) { guardar(); if (run.acabou) fimGrupo(); limpar(); run = null; hud(false); } return; }
+      monta(); sky.visible = false; tema.update(dt);
       if (!run) run = { f: C.fases.length, fim: time + 1, espera: 0, acabou: true, grupo: { id: 'fim', n: 1, host: false, local: true }, mecT: {} };   // voltou de outro jeito: só a saída
       const G = run.grupo;
       if (!G.host && !run.acabou && !G.local) {                          // companheiro: segue o relógio e as fases de quem conduz
@@ -404,93 +399,6 @@ const Fendas = (() => {
     MASMORRAS[C.zona] = api;
     return api;
   }
-
-  // ---------------- cenários (feitos para o jogo)
-  const fogoTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), r = x.createRadialGradient(32, 40, 2, 32, 36, 30); r.addColorStop(0, 'rgba(255,250,220,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.85)'); r.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); return t; })();
-  const fogo = (cor, w, h) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoTex, color: cor, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); s.scale.set(w, h, 1); return s; };
-  function base(g, o) {   // chão, parede, teto e luz
-    const chao = new THREE.Mesh(new THREE.CircleGeometry(R + 1, 56).rotateX(-Math.PI / 2), PM(o.tex || 'pedra_templo.jpg', [10, 10], o.corChao)); chao.receiveShadow = true; g.add(chao);
-    const parede = new THREE.Mesh(new THREE.CylinderGeometry(R + 0.6, R + 3, o.alt || 12, 40, 1, true), PM('pedra.jpg', [12, 2], o.corParede, { side: THREE.BackSide, emissive: new THREE.Color(o.corParede).multiplyScalar(0.25) })); parede.position.y = (o.alt || 12) / 2; g.add(parede);
-    const teto = new THREE.Mesh(new THREE.CircleGeometry(R + 3, 40).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: o.corTeto })); teto.position.y = o.alt || 12; g.add(teto);
-    g.add(new LuzC(o.luzCeu, o.luzChao, o.luzK || 1.0));
-    const pl = new LuzP(o.luz, 1.4, R * 2.4, 1.2); pl.position.set(0, 9, -4); g.add(pl);
-    // rachaduras do Vazio no chão (riscos que brilham)
-    const rm = new THREE.MeshBasicMaterial({ color: o.racha, toneMapped: false });
-    for (let k = 0; k < 14; k++) { const a = k * 2.399, r = 5 + (k * 7.3) % (R - 8), l = 2 + (k % 4); const b = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.03, l), rm); b.position.set(Math.sin(a) * r, 0.03, Math.cos(a) * r); b.rotation.y = a * 1.7; g.add(b); }
-    return { pl, rm };
-  }
-  const CENARIO = {
-    // 🔔 Campanário do Vazio: torres de sino quebradas em volta, sinos pendurados e o Sétimo Sino enorme no meio
-    sinos(g, box) {
-      const b0 = base(g, { corChao: 0x8a8098, corParede: 0x4a3e5a, corTeto: 0x0a0814, luzCeu: 0x9a8ac0, luzChao: 0x1a1024, luz: 0xa080ff, racha: 0xb090ff, alt: 14 });
-      const pedra = PM('pedra_templo.jpg', [1, 3], new THREE.Color(0.62, 0.58, 0.7)), madeira = PM('madeira.jpg', [1, 1], new THREE.Color(0.5, 0.38, 0.3));
-      const bronze = new THREE.MeshPhongMaterial({ color: 0x9a7a40, specular: 0xffe0a0, shininess: 70, emissive: 0x1a1208 });
-      const sinoG = new THREE.LatheGeometry([[0, 1.25], [0.25, 1.22], [0.42, 1.0], [0.48, 0.6], [0.6, 0.2], [0.78, 0.02], [0.8, 0]].map(([r, y]) => new THREE.Vector2(r, y)), 24);
-      const sinos = [];
-      for (let k = 0; k < 6; k++) {
-        const a = k / 6 * TAU + 0.3, r = R - 4.5, x = Math.sin(a) * r, z = Math.cos(a) * r;
-        if (Math.abs(x) < 4 && z > 0) continue;                        // o lado da saída fica livre
-        box(1.4, 10, 1.4, pedra, x + Math.cos(a) * 2, 5, z - Math.sin(a) * 2); box(1.4, 10, 1.4, pedra, x - Math.cos(a) * 2, 5, z + Math.sin(a) * 2);
-        box(5.4, 0.6, 0.8, madeira, x, 10, z, a);
-        const piv = new THREE.Group(); piv.position.set(x, 9.7, z); g.add(piv);
-        const s = new THREE.Mesh(sinoG, bronze); s.scale.setScalar(1.6); s.position.y = -2.1; s.castShadow = true; piv.add(s); sinos.push(piv);
-        addOb(M0(g).x + x + Math.cos(a) * 2, M0(g).z + z - Math.sin(a) * 2, 1.1); addOb(M0(g).x + x - Math.cos(a) * 2, M0(g).z + z + Math.sin(a) * 2, 1.1);
-      }
-      const grande = new THREE.Group(); grande.position.set(0, 12.6, -6); g.add(grande);
-      const sg = new THREE.Mesh(sinoG, bronze); sg.scale.setScalar(4.2); sg.position.y = -5.4; grande.add(sg);
-      const aro = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.08, 6, 48), new THREE.MeshBasicMaterial({ color: 0xb090ff, toneMapped: false })); aro.rotation.x = Math.PI / 2; aro.position.y = -5.3; grande.add(aro);
-      return { update() { const t = time; sinos.forEach((s, i) => { s.rotation.z = Math.sin(t * 1.3 + i) * 0.18; }); grande.rotation.z = Math.sin(t * 0.6) * 0.05; b0.rm.color.setHSL(0.72, 0.9, 0.62 + Math.sin(t * 2) * 0.1); } };
-    },
-    // 🔥 Cidade das Cinzas: casas queimadas, seis braseiros (dois acesos por vez) e cinza caindo
-    cinzas(g, box) {
-      const b0 = base(g, { tex: 'terra.jpg', corChao: 0x6a605a, corParede: 0x3a2e2a, corTeto: 0x140806, luzCeu: 0xc08a6a, luzChao: 0x2a1008, luz: 0xff7a3a, racha: 0xff7a3a, alt: 13 });
-      const carv = PM('pedra.jpg', [1, 1], new THREE.Color(0.32, 0.27, 0.25)), pedra = PM('pedra_templo.jpg', [1, 2], new THREE.Color(0.55, 0.48, 0.44));
-      for (let k = 0; k < 6; k++) {   // ruínas entre os braseiros
-        const a = (k + 0.5) / 6 * TAU, r = R - 5, x = Math.sin(a) * r, z = Math.cos(a) * r; if (Math.abs(x) < 5 && z > 0) continue;
-        box(5, 3.5 + (k % 3), 0.7, carv, x, 1.8, z, a + Math.PI / 2); box(0.7, 2.4, 3, carv, x + Math.cos(a) * 2.2, 1.2, z - Math.sin(a) * 2.2, a + Math.PI / 2);
-        addOb(M0(g).x + x, M0(g).z + z, 2.2);
-      }
-      const brasas = [], tigelaM = new THREE.MeshPhongMaterial({ color: 0x4a3a30, emissive: 0x000000 });
-      for (let k = 0; k < 6; k++) {
-        const a = k / 6 * TAU, x = Math.sin(a) * 17, z = Math.cos(a) * 17;
-        box(0.7, 1.6, 0.7, pedra, x, 0.8, z);
-        const tig = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 0.55, 0.6, 14), tigelaM.clone()); tig.position.set(x, 1.9, z); g.add(tig);
-        const f = fogo(0xff8a3a, 2.4, 3.2); f.position.set(x, 3.1, z); f.visible = false; g.add(f);
-        const chao = new THREE.Mesh(new THREE.RingGeometry(4.6, 5, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffa040, transparent: true, opacity: 0.0, depthWrite: false, toneMapped: false })); chao.position.set(x, 0.05, z); g.add(chao);
-        brasas.push({ x, z, tig, f, chao }); addOb(M0(g).x + x, M0(g).z + z, 0.9);
-      }
-      const l1 = new LuzP(0xff8a3a, 1.6, 22, 1.5), l2 = l1.clone(); g.add(l1); g.add(l2);
-      // cinza caindo
-      const n = 260, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 2 * R; pos[i * 3 + 1] = Math.random() * 12; pos[i * 3 + 2] = (Math.random() - 0.5) * 2 * R; }
-      const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-      const cinza = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xb0a8a0, size: 0.12, transparent: true, opacity: 0.8, depthWrite: false })); g.add(cinza);
-      const T = { brasas, acesos: [], acender(l) {
-        if (T.acesos[0] === l[0] && T.acesos[1] === l[1]) return; T.acesos = l;
-        brasas.forEach((b, i) => { const on = l.includes(i); b.f.visible = on; b.tig.material.emissive.setHex(on ? 0x6a2a08 : 0x000000); b.chao.material.opacity = on ? 0.55 : 0; });
-        const A = brasas[l[0]], B = brasas[l[1]]; l1.position.set(A.x, 4, A.z); l2.position.set(B.x, 4, B.z);
-      }, update(dt) { const p = pg.attributes.position; for (let i = 0; i < n; i++) { let y = p.getY(i) - dt * 0.6; if (y < 0) y = 12; p.setY(i, y); } p.needsUpdate = true; for (const b of brasas) if (b.f.visible) b.f.material.opacity = 0.75 + Math.sin(time * 12 + b.x) * 0.2; b0.rm.color.setHSL(0.06, 1, 0.5 + Math.sin(time * 3) * 0.1); } };
-      T.acender([0, 3]);
-      return T;
-    },
-    // 👑 Trono do Rei do Vazio: chão negro, espinhos na parede e o trono no fundo
-    trono(g, box) {
-      const b0 = base(g, { tex: 'pedra.jpg', corChao: 0x3a3442, corParede: 0x1e1826, corTeto: 0x06040a, luzCeu: 0x7a6a9a, luzChao: 0x10081a, luz: 0x8a4aff, racha: 0x9a5aff, alt: 15, luzK: 0.9 });
-      const obs = new THREE.MeshPhongMaterial({ color: 0x1a1620, specular: 0x8a7aa8, shininess: 60 }), ouro = new THREE.MeshPhongMaterial({ color: 0xc8a050, specular: 0xfff0c0, shininess: 80 });
-      // o trono
-      box(9, 1, 6, obs, 0, 0.5, -R + 4); box(9.6, 0.15, 6.4, ouro, 0, 1.05, -R + 4);
-      box(4, 1.4, 3, obs, 0, 1.8, -R + 3.4); box(4, 7, 0.8, obs, 0, 4.6, -R + 2.1); box(0.7, 2.6, 3, obs, -2.2, 2.7, -R + 3.4); box(0.7, 2.6, 3, obs, 2.2, 2.7, -R + 3.4);
-      for (const sx of [-1, 0, 1]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.4, 6), ouro); c.position.set(sx * 1.4, 9.2 - Math.abs(sx) * 0.6, -R + 2.1); g.add(c); }
-      addOb(M0(g).x, M0(g).z - R + 4, 4.4);
-      // espinhos negros na parede
-      const espG = new THREE.ConeGeometry(0.6, 5, 5), esp = new THREE.InstancedMesh(espG, obs, 36), dm = new THREE.Object3D();
-      for (let k = 0; k < 36; k++) { const a = k / 36 * TAU, r = R - 0.8; dm.position.set(Math.sin(a) * r, 1.6 + (k % 3), Math.cos(a) * r); dm.rotation.set(0.9 + (k % 2) * 0.3, a, 0); dm.rotation.x = -(0.8 + (k % 2) * 0.3); dm.lookAt(0, 2 + (k % 3), 0); dm.rotateX(Math.PI / 2); dm.updateMatrix(); esp.setMatrixAt(k, dm.matrix); }
-      g.add(esp);
-      const coroa = fogo(0x9a5aff, 4, 4); coroa.position.set(0, 10.5, -R + 2.6); g.add(coroa);
-      return { update() { coroa.material.opacity = 0.6 + Math.sin(time * 3) * 0.25; b0.rm.color.setHSL(0.76, 0.9, 0.55 + Math.sin(time * 1.6) * 0.12); } };
-    },
-  };
-  // posição do mundo do grupo da fenda (os cenários marcam obstáculos com addOb, que é no mundo)
-  function M0(g) { return g.position; }
 
   const lista = FENDAS.map(criarFenda);
   // ---------------- troca de Fragmentos do Vazio (o pregoeiro troca: ninguém fica sem a peça por azar)
