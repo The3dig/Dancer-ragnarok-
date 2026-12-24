@@ -91,6 +91,10 @@ const Casas3D = (() => {
     { telha: TL(0x574078), parede: PV(0xb9a99c), viga: VG(0x33262a), venez: VN(0x5a2c3a), porta: VN(0x4a2f3c), eixo: 'z', cisma: 1, chafora: 1 },
     { telha: TL(0x465272), parede: PV(0xa99e96), viga: VG(0x2e2628), venez: VN(0x3a3a54), porta: VN(0x5a3a2c), eixo: 'x', cisma: 1, mansarda: 1, vento: 1 },
     { telha: TL(0x74343f), parede: PV(0xb3a498), viga: VG(0x35282a), venez: VN(0x3c4a3c), porta: VN(0x3a3444), eixo: 'z', cisma: 1, sacada: 1 },
+    /* 9 a 11: casas de pescador da Praia de Cômodo: tábua pintada, telhado de palha e moldura clara */
+    { telha: M(0xc8a765, { tx: 'pano' }), palha: true, terreo: VN(0x7cc4c6), parede: VN(0x9adad8), viga: VG(0xfff6e2), venez: VN(0xf2ead8), porta: VN(0xd2603a), eixo: 'x', alpendre: 1, floreira: 1 },
+    { telha: M(0xbf9c58, { tx: 'pano' }), palha: true, terreo: VN(0xf4c264), parede: VN(0xffdc92), viga: VG(0xfffaea), venez: VN(0x3f8a96), porta: VN(0x2f6f80), eixo: 'z', sacada: 1, floreira: 1 },
+    { telha: M(0xcdb072, { tx: 'pano' }), palha: true, terreo: VN(0xf09a80), parede: VN(0xffbfa6), viga: VG(0xfff8ec), venez: VN(0xf4ecd8), porta: VN(0x4a8a78), eixo: 'x', caixotes: 1, floreira: 1 },
   ];
   const PEDRAC = M(0x77707a, { tx: 'bloco' });
   function telhado(o, q, L, P, A, y, op = {}) {   /* L no x, cumeeira ao longo de z */
@@ -113,8 +117,9 @@ const Casas3D = (() => {
     const q = FAM[fam], o = obra(), H1 = 2.05, H2 = 1.62, J = .17, rd = sorteio(fam * 31 + Math.round(w * 10)), giro = q.eixo === 'x' ? PI / 2 : 0;
     const W2 = w + J * 2, D2 = d + J * 2, y2 = H1 + .02, y3 = y2 + H2;
     // térreo de pedra, com base saliente, pedras soltas no pé e cunhais nos cantos
-    o.p(caixa, BASE, 0, -.16, 0, w + .26, .92, d + .26); o.p(caixa, q.cisma ? PEDRAC : PEDRA, 0, H1 / 2, 0, w, H1, d);
-    for (const a of [-1, 1]) for (const b of [-1, 1]) for (let i = 0; i < 5; i++) o.p(caixa, CANTO, a * (w / 2 - (i % 2 ? .1 : .19) + .03), .46 + i * .345, b * (d / 2 - (i % 2 ? .19 : .1) + .03), i % 2 ? .26 : .44, .32, i % 2 ? .44 : .26);
+    o.p(caixa, BASE, 0, -.16, 0, w + .26, .92, d + .26); o.p(caixa, q.terreo || (q.cisma ? PEDRAC : PEDRA), 0, H1 / 2, 0, w, H1, d);
+    if (q.terreo) for (const a of [-1, 1]) for (const b of [-1, 1]) o.p(caixa, q.viga, a * (w / 2 - .06), H1 / 2 + .1, b * (d / 2 - .06), .24, H1 - .2, .24);   /* praia: tábua e moldura no lugar da pedra */
+    else for (const a of [-1, 1]) for (const b of [-1, 1]) for (let i = 0; i < 5; i++) o.p(caixa, CANTO, a * (w / 2 - (i % 2 ? .1 : .19) + .03), .46 + i * .345, b * (d / 2 - (i % 2 ? .19 : .1) + .03), i % 2 ? .26 : .44, .32, i % 2 ? .44 : .26);
     for (let i = 0; i < 9; i++) { const s = i % 4, u = (rd() - .5) * 1.9, r = .11 + rd() * .1; const x = s < 2 ? (s ? 1 : -1) * (w / 2 + .16) : u * w / 2, z = s < 2 ? u * d / 2 : (s === 2 ? -1 : 1) * (d / 2 + .16); if (z > d / 2 && Math.abs(x - (op.px || 0)) < 1.2) continue; o.p(pedra[i % 4], BASE, x, .05, z, r * 1.3, r, r, 0, rd() * 6); }
     // piso do andar de cima, com as pontas das vigas aparecendo e mísulas curvas
     o.p(caixa, q.viga, 0, H1 - .03, 0, W2 + .06, .16, D2 + .06);

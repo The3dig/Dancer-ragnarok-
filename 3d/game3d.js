@@ -365,7 +365,7 @@ const SUN_OFF = new THREE.Vector3(40, 34, 22);
 let LASTDAY = null;
 const DAYC = { horizon: new THREE.Color(), top: new THREE.Color(), sunC: new THREE.Color(), hemiC: new THREE.Color(), sunDir: new THREE.Vector3() };
 const C_ = h => new THREE.Color(h);
-const MEM_H_ = C_(0x0c2a34), MEM_T = C_(0x02080a), CID_H_ = C_(0x241a3a), CID_T = C_(0x06040e), VALE_H_ = C_(0x5a5a66), VALE_T = C_(0x1c161c), LUAR = C_(0x9aaad0), FLO_H = C_(0x343844), FLO_T = C_(0x0c0a12), DARK_H = C_(0x4a1830), DARK_T = C_(0x12081c), MOUNT_C = C_(0x2a3440), ASH_H = C_(0x5a4440), ASH_T = C_(0x1e1418);
+const PRAIA_H_ = C_(0xaddcf0), PRAIA_T_ = C_(0x1c70c6), PRAIA_PS = C_(0xff9c5c), PRAIA_PT = C_(0x5c4f98), MEM_H_ = C_(0x0c2a34), MEM_T = C_(0x02080a), CID_H_ = C_(0x241a3a), CID_T = C_(0x06040e), VALE_H_ = C_(0x5a5a66), VALE_T = C_(0x1c161c), LUAR = C_(0x9aaad0), FLO_H = C_(0x343844), FLO_T = C_(0x0c0a12), DARK_H = C_(0x4a1830), DARK_T = C_(0x12081c), MOUNT_C = C_(0x2a3440), ASH_H = C_(0x5a4440), ASH_T = C_(0x1e1418);
 const SUNSET_H = C_(0xd8905a), SUNSET_T = C_(0x5a5a8a), NIGHT_H = C_(0x1c2436), NIGHT_T = C_(0x060914);
 function dayCycle() {
   const forced = /noite/.test(location.hash) ? 0.0 : /tarde/.test(location.hash) ? 0.79 : /dia/.test(location.hash) ? 0.5 : null;
@@ -1113,7 +1113,7 @@ function house(x, z, rot, w, d, roofC, style) {
     const fb = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.2, 1.98), bm); fb.position.set(0, 1.2, -d / 2 + 0.075); g.add(fb);
   } else {
     // casa de vila (casas3d.js): seis famílias, espelhadas ou não. A do Sítio tem varanda e a porta no meio (é por ela que se entra)
-    const h = Math.abs(Math.round(x * 7 + z * 13)), sitio = style === 'sitio', c = Casas3D.vila(w, d, sitio ? 0 : h % 6, sitio ? { sitio: true, px: 0 } : undefined); g.add(c); if (!sitio && h % 4 > 1) c.scale.x = -1;
+    const h = Math.abs(Math.round(x * 7 + z * 13)), sitio = style === 'sitio', c = Casas3D.vila(w, d, sitio ? 0 : /^praia/.test(style) ? 9 + (+style.slice(5) || 0) % 3 : h % 6, sitio ? { sitio: true, px: 0 } : undefined); g.add(c); if (!sitio && h % 4 > 1) c.scale.x = -1;
     const f = c.userData.fumaca.clone(); f.x *= c.scale.x; smokes.push(f.applyAxisAngle(new THREE.Vector3(0, 1, 0), rot).add(g.position));
   }
   addOb(x, z, Math.max(w, d) / 2 + 0.3);
@@ -2556,6 +2556,7 @@ function update(dt) {
   if (inMem(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(MEM_H_, 0.97); skyMat.uniforms.top.value.lerp(MEM_T, 0.97); }
   else if (inVale(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(VALE_H_, 0.9); skyMat.uniforms.top.value.lerp(VALE_T, 0.9); }
   else if (inFlo(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(FLO_H, 0.9); skyMat.uniforms.top.value.lerp(FLO_T, 0.9); }
+  else if (inPraia(P.x, P.z)) { const kd = (1 - DAY.night) * Math.min(1, DAY.light * 1.1); skyMat.uniforms.horizon.value.lerp(PRAIA_H_, 0.85 * kd); skyMat.uniforms.top.value.lerp(PRAIA_T_, 0.95 * kd); if (DAY.dusk > 0) { skyMat.uniforms.horizon.value.lerp(PRAIA_PS, 0.78 * DAY.dusk); skyMat.uniforms.top.value.lerp(PRAIA_PT, 0.62 * DAY.dusk); } }   /* 24/12: céu azul de praia */
   else if (inVal(P.z) && !inPraia(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(ASH_H, 0.85); skyMat.uniforms.top.value.lerp(ASH_T, 0.85); }
   skyMat.uniforms.cisma.value = inVale(P.x, P.z) ? 1 : inFlo(P.x, P.z) ? 0.6 : inTower(P.z) || inVal(P.z) ? 0 : 0.8 * dark; skyMat.uniforms.tempo.value = time;   /* a cicatriz no céu, vista também da Floresta Morta */
   if (typeof Props !== 'undefined' && Props.setNight) Props.setNight(DAY.night);
