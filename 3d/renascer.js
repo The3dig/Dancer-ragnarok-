@@ -127,14 +127,16 @@ const Renascer = (() => {
       P.ptsRen = (P.ptsRen || 0) + PTS; P.statPts = ptsTotais(1, P.tier) + (P.ptsExtra || 0) + P.ptsRen; P.statV = 2;
       refreshSkills(); P.skillLv = { [SKILLS[0].id]: 1 }; P.skillPts = 0; buildHotbar();
       P.title = P.renasceu > 1 ? `Renascido do Ciclo ${['', 'I', 'II', 'III', 'IV', 'V'][Math.min(5, P.renasceu)] || P.renasceu}` : 'Renascido do Ciclo';
-      P.hp = stats.maxHp(); P.sp = stats.maxSp();
+      P.hp = stats.maxHp(); P.sp = stats.maxSp(); rebuildAvatar();   /* 3ª evolução: Espinhos Aflorados */
       log(`🔥 <b>${P.name}</b> renasceu! Nível 1, com <b>+${PTS} pontos de atributo</b> para distribuir (📊), +15% de HP e SP e +10% de dano para sempre. O XP agora vale 40%. No nível ${LV}: a 4ª classe.`, 'gold');
       if (typeof Anuncio !== 'undefined' && Anuncio.global) Anuncio.global({ ic: '🔥', cor: 'ouro', tag: 'RENASCIMENTO', titulo: `${P.name} renasceu!`, sub: 'Completou O Grande Ciclo e voltou ao nível 1, mais forte para sempre.', seg: 10 });
       try { save(); } catch (e) { }
     });
   }
+  /* 24/12: a 4ª classe agora tem missão (Provação dos Renascidos, em degraus.js); aqui ficam só os ganhos dela */
+  function desperta4() { P.tier = 3; P.ptsRen = (P.ptsRen || 0) + 10; P.statPts += 10; P.skillPts += 5; }
   function quarta() {
-    P.tier = 3; refreshSkills(); buildHotbar(); P.ptsRen = (P.ptsRen || 0) + 10; P.statPts += 10; P.skillPts += 5; P.hp = stats.maxHp(); P.sp = stats.maxSp();
+    desperta4(); refreshSkills(); buildHotbar(); P.hp = stats.maxHp(); P.sp = stats.maxSp();
     cena(() => {
       log(`🌟 <b>${P.name}</b> despertou a <b>4ª classe: ${QUARTA[P.cls]}</b>! 5 habilidades novas na árvore (📜), +10 pontos de atributo e +5 de habilidade.`, 'gold');
       if (typeof Anuncio !== 'undefined' && Anuncio.global) Anuncio.global({ ic: '🌟', cor: 'ouro', tag: '4ª CLASSE', titulo: `${P.name} virou ${QUARTA[P.cls]}!`, sub: 'Renasceu, subiu tudo de novo e despertou a 4ª classe.', seg: 10 });
@@ -204,5 +206,5 @@ const Renascer = (() => {
       return g0();
     };
   }
-  return { talk, onKill, prog, bonus, xpMul, alvos, renascer, quarta, cena, QUARTA, get KILLS() { return KILLS; } };
+  return { talk, onKill, prog, bonus, xpMul, alvos, renascer, quarta, desperta4, cena, QUARTA, get KILLS() { return KILLS; } };
 })();

@@ -15,6 +15,13 @@ from PIL import Image
 heroi, kit = sys.argv[1], sys.argv[2]
 saida = os.path.join(os.path.dirname(__file__), '..', '3d', 'arte', 'formas', heroi); os.makedirs(saida, exist_ok=True)
 
+def foto(ent, fase, sai):
+    """figura do painel: recortada no corpo; as primeiras formas ficam um pouco menores, para dar a ideia de crescer"""
+    I = Image.open(ent).convert('RGBA'); x0, y0, x1, y1 = I.split()[3].point(lambda v: 255 if v > 14 else 0).getbbox()
+    l = max(x1 - x0, y1 - y0) * (1.36 - .032 * fase); cx = (x0 + x1) / 2; base = y1 + l * .03
+    q = Image.new('RGBA', (int(l), int(l)), (0, 0, 0, 0)); q.paste(I, (int(l / 2 - cx), int(l - base))); q.resize((440, 440), Image.LANCZOS).save(sai, quality=84, method=6)
+
+
 def le(p):
     b = open(p, 'rb').read(); n = struct.unpack('<I', b[12:16])[0]
     return json.loads(b[20:20 + n]), b[20 + n + 8:]
@@ -73,6 +80,6 @@ for i, pasta in enumerate(sorted(d for d in glob.glob(os.path.join(kit, '[0-9][0
     for im in j['images']:
         if im['name'].startswith('corpo_'):
             v = j['bufferViews'][im['bufferView']]; o = v.get('byteOffset', 0); I = Image.open(io.BytesIO(B[o:o + v['byteLength']])).convert('RGB'); I.save(f(n + '_' + im['name'][6:] + '.webp'), quality=84, method=6)
-    I = Image.open(os.path.join(pasta, 'frente.png')).convert('RGBA'); I = I.resize((360, 360), Image.LANCZOS); I.save(f(n + '_foto.webp'), quality=82, method=6)
+    foto(os.path.join(pasta, 'frente.png'), int(n), f(n + '_foto.webp'))
 for a in sorted(os.listdir(saida)): s = os.path.getsize(os.path.join(saida, a)); total += s; print(f'{s // 1024:5d} KB  {a}')
 print(f'{total // 1024} KB no total')

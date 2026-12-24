@@ -140,7 +140,7 @@ const Fendas = (() => {
       P.hp -= dmg; P.hurtT = 0.2; P.sit = false;
       floater(P.x, P.y + 2, P.z, dmg, 'hurt'); if (!leve) { Audio8.sfx('ouch'); if (typeof hurtFlash === 'function') hurtFlash(frac); if (typeof breakCast === 'function') breakCast(); }
       if (txt) log(txt, 'bad');
-      if (P.hp <= 0) { P.hp = 0; P.dead = true; P.deadT = typeof Res !== 'undefined' ? Res.espera() : 3; P.combo = 0; onDeath(); }
+      if (P.hp <= 0 && !(typeof Degraus !== 'undefined' && Degraus.segura())) { P.hp = 0; P.dead = true; P.deadT = typeof Res !== 'undefined' ? Res.espera() : 3; P.combo = 0; onDeath(); }
       return true;
     }
     const dentroAgora = () => inTower(P.z) && zoneOf(P.x, P.z) === C.zona;

@@ -352,8 +352,9 @@ function updateFollow(L) {
 function buildSpriteAvatar(root, look) {
   while (root.children.length) root.remove(root.children[0]);
   const C = CLASSES[look.cls];
-  if (root.userData.ator && root.userData.ator.dispose) root.userData.ator.dispose();   /* trocou de forma: solta as texturas da antiga */
+  const velho = root.userData.ator;
   const a = (typeof Formas !== 'undefined' && look.fase !== undefined && Formas.tem(look.cls) && Formas.ator(look.cls, look.fase, look.eu)) || SpriteKit.actor(C.sprite); root.userData.ator = a;   /* 24/12: herói com corpo em 3D (formas.js) */
+  if (velho && velho.dispose) velho.dispose();   /* trocou de forma: solta as texturas da antiga (depois de criar a nova, para a mesma forma não baixar outra vez) */
   root.add(a.root);
   const handR = new THREE.Object3D(); handR.position.set(0.25, a.h * 0.6, 0.35); root.add(handR);
   const head = new THREE.Object3D(); head.position.y = a.h * 0.85; root.add(head);

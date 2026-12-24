@@ -89,7 +89,7 @@ const Bots = (() => {
   const esc = t => String(t || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
   function criar(b, p) {
     const g = new THREE.Group(); scene.add(g);
-    const look = { race: 'humano', cls: b.cls, gender: b.gender, hair: b.hair, skin: b.skin };
+    const nb = nivel(b), look = { race: 'humano', cls: b.cls, gender: b.gender, hair: b.hair, skin: b.skin, ...(typeof Degraus !== 'undefined' ? { fase: Degraus.NV.filter(n => n <= nb).length - 1 } : {}) };   /* forma do herói pelo nível (os degraus 3 e 4 são os dois do 110) */
     const L = buildAvatar(g, look);
     const lab = document.createElement('div'); lab.className = 'alabel plabel bot'; $('labels').appendChild(lab);
     const bub = document.createElement('div'); bub.className = 'bubble hidden'; $('labels').appendChild(bub);
