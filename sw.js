@@ -1,5 +1,5 @@
 // Service worker: guarda os arquivos do jogo no aparelho (abre rápido e gasta menos internet).
-const CACHE = 'dancarina-v537';
+const CACHE = 'dancarina-v538';
 const FILES = [
   './', './index.html', './2d.html', './manifest.webmanifest', './css/style.css',
   './js/compat.js', './js/audio.js', './js/maps.js', './js/sprites.js', './js/game.js',
@@ -13,7 +13,7 @@ const FILES = [
 // que NÃO é apagado a cada versão e é usado direto, sem ir à internet. Poupa a internet móvel.
 const MIDIA = CACHE.replace(/-v\d+$/, '') + '-midia-v1';   // trocou textura/modelo/ícone? suba este número
 const EH_MIDIA = u => /\/(3d\/tex|3d\/models|3d\/props|icons)\//.test(u);
-const EH_MUSICA = u => /\/musica\//.test(u);      // música: fica com o navegador (o iPhone toca melhor assim e não baixa de novo a cada versão)
+const EH_MUSICA = u => /\/(musica|video)\//.test(u);      // música: fica com o navegador (o iPhone toca melhor assim e não baixa de novo a cada versão)
 self.addEventListener('install', e => {
   e.waitUntil(Promise.all([
     caches.open(CACHE).then(c => Promise.all(FILES.filter(f => !EH_MIDIA(f) && !EH_MUSICA(f)).map(f => c.add(f).catch(() => { })))),   /* um arquivo faltando (ex.: 2d.html no site do MMO) não pode travar a versão nova */

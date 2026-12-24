@@ -171,7 +171,7 @@ const Net = (() => {
         if ((s.k || 0) !== r.k) { r.k = s.k || 0; r.atkT = 0.3; }
         r.atkT = Math.max(0, (r.atkT || 0) - dt);
         const mt = typeof Montaria !== 'undefined' && Montaria.remoto(r, s, moving || s.st === 'm', dt);
-        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.SELA : 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, dourado: s.ir | 0, traje: (typeof Loja !== 'undefined' && s.sk && Loja.brilhoDe(s.sk)) || s.tj || 0, trajeK: s.sk ? 0.24 : undefined, skin: typeof Loja !== 'undefined' && s.sk ? Loja.fxDe(s.sk) : null });
+        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.SELA : 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, gorro: s.gr || null, dourado: s.ir | 0, traje: (typeof Loja !== 'undefined' && s.sk && Loja.brilhoDe(s.sk)) || s.tj || 0, trajeK: s.sk ? 0.24 : undefined, skin: typeof Loja !== 'undefined' && s.sk ? Loja.fxDe(s.sk) : null });
       } else if (r.L.model) {
         const C = CLASSES[r.look.cls] || CLASSES.dancarina;
         let anim = s.st === 'd' ? 'Death' : s.st === 'r' ? 'Roll' : (moving || s.st === 'm') ? 'Run' : s.st === 's' ? 'Interact' : (C.ranged || C.weapon === 'ribbon' ? 'Idle' : 'Idle_Sword');

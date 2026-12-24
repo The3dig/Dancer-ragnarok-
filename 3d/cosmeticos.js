@@ -36,9 +36,19 @@ const Cos = (() => {
       lenda: ['« Lenda de Solmira »', '🏛️', 4000, {}],
       sombra: ['« Filho do Cisma »', '🌑', 6000, {}],
     } },
+    /* 🎅 peças de festa com prazo: só aparecem na loja para quem ganhou, e somem sozinhas em 'ate' (gorro.js) */
+    gorro: { n: 'Festa', ic: '🎁', items: {
+      natal: ['Gorro de Natal', '🎅', null, { ate: Date.parse('2027-01-01T00:00:00-03:00'), img: 'icones/gorro_natal.webp', ateTxt: 'até 31/12, à meia-noite' }],
+    } },
   };
   const S = () => (P.cos = P.cos || { own: {}, eq: {} });
   const key = (c, k) => c + ':' + k;
+  /* gorro em uso (null quando não tem, tirou ou o prazo acabou) */
+  function gorro() { const st = P && P.cos, k = st && st.eq && st.eq.gorro; if (!k) return null; const G = CAT.gorro.items[k]; if (!G || !st.own[key('gorro', k)]) return null; if (Date.now() < G[3].ate) return k;
+    st.eq.gorro = null; delete st.own[key('gorro', k)]; if (typeof log === 'function') log(`🎁 O <b>${G[0]}</b> cumpriu o prazo e voltou para a caixa. <b>Feliz Ano-Novo!</b>`, 'gold'); if (typeof save === 'function') save(); return null; }
+  /* o mesmo, lendo um personagem salvo (tela de vagas) */
+  const gorroDe = s => { const st = s && s.cos, k = st && st.eq && st.eq.gorro; return k && CAT.gorro.items[k] && st.own && st.own[key('gorro', k)] && Date.now() < CAT.gorro.items[k][3].ate ? k : null; };
+  const temFesta = () => Object.entries(CAT.gorro.items).some(([k, v]) => S().own[key('gorro', k)] && Date.now() < v[3].ate);
 
   // ---------------- janela da loja
   let tab = 'aura';
@@ -59,15 +69,15 @@ const Cos = (() => {
     return w;
   }
   function render() {
-    const c = CAT[tab], st = S();
-    const cards = Object.entries(c.items).map(([k, [nome, ic, preco, ex]]) => {
+    if (tab === 'gorro' && !temFesta()) tab = 'aura'; const c = CAT[tab], st = S();
+    const cards = Object.entries(c.items).filter(([k]) => tab !== 'gorro' || st.own[key(tab, k)]).map(([k, [nome, ic, preco, ex]]) => {
       const own = st.own[key(tab, k)], on = st.eq[tab] === k;
-      const prev = tab === 'titulo' ? `<small>${nome}</small>` : `<span class="cs-ic">${ic}</span>`;
-      return `<div class="cs-card${on ? ' on' : ''}"><div class="cs-prev">${prev}</div><b>${tab === 'titulo' ? '' : nome}</b>
+      const prev = tab === 'titulo' ? `<small>${nome}</small>` : ex.img ? `<img class="cs-foto" src="${(window.GAME_BASE || '') + 'arte/' + ex.img}" alt="">` : `<span class="cs-ic">${ic}</span>`;
+      return `<div class="cs-card${on ? ' on' : ''}"><div class="cs-prev">${prev}</div><b>${tab === 'titulo' ? '' : nome}</b>${ex.ateTxt ? `<small>${ex.ateTxt}</small>` : ''}
         ${own ? `<button data-a="eq" data-v="${k}">${on ? '✅ Usando' : 'Usar'}</button>` : preco == null ? `<button class="off" title="${ex.desafio || ''}">🔒 Desafio</button><small class="cs-dsf">${ex.desafio || ''}</small>` : `<button data-a="buy" data-v="${k}" ${P.zeny < preco ? 'class="off"' : ''}>💰 ${preco.toLocaleString('pt-BR')} cr</button>`}</div>`;
     }).join('');
     win().innerHTML = `<div class="wt">🛍️ Loja de Visuais <small>· ${P.zeny.toLocaleString('pt-BR')} cr</small><span class="x" data-a="x">×</span></div>
-      <div class="cs-tabs">${Object.entries(CAT).filter(([k]) => k !== 'pet').map(([k, v]) => `<div class="cs-tab${tab === k ? ' on' : ''}" data-a="tab" data-v="${k}">${v.ic} ${v.n}</div>`).join('')}</div>
+      <div class="cs-tabs">${Object.entries(CAT).filter(([k]) => k !== 'pet' && (k !== 'gorro' || temFesta())).map(([k, v]) => `<div class="cs-tab${tab === k ? ' on' : ''}" data-a="tab" data-v="${k}">${v.ic} ${v.n}</div>`).join('')}</div>
       <div class="cs-grid">${cards}</div>
       <div class="cs-note">Só aparência: nada aqui dá vantagem em combate. Toque em "Usar" de novo para tirar.</div>`;
   }
@@ -94,7 +104,7 @@ const Cos = (() => {
   }
   function update(dt) {
     if (!running || typeof VFX === 'undefined') return;
-    const st = S();
+    const st = S(); if (typeof Gorro !== 'undefined') { Gorro.update(dt); if (!P.dead && gorro() && !inTower(P.z)) Gorro.neve(dt); }
     // mascote
     const pk = '';   /* 04/12 (Rone: "tira esse bicho mal feito seguindo a gente"): os mascotes da loja eram desenho em pé no mundo, fora do padrão de arte; saíram */
     if (pk !== petKey) {
@@ -150,7 +160,7 @@ const Cos = (() => {
   }
   const eu = {};
   // para os outros jogadores (presença): o título e o brilho da Irmandade
-  function pres() { const st = S(); return { cn: null, ct: st.eq.titulo ? CAT.titulo.items[st.eq.titulo][0] : null, ir: nivelIrmandade() || null }; }
+  function pres() { const st = S(); return { cn: null, ct: st.eq.titulo ? CAT.titulo.items[st.eq.titulo][0] : null, ir: nivelIrmandade() || null, gr: gorro() }; }
   function init() {
     if (!$('btn-shop')) { const b = document.createElement('button'); b.id = 'btn-shop'; b.title = 'Loja de Visuais'; b.textContent = '🛍️'; b.onclick = open; $('menu').insertBefore(b, $('btn-help')); }
     // o Nome Âmbar (prêmio do Quebra-Chefes) foi colocado sozinho e parecia vermelho de PK: tira uma vez (continua na loja para usar)
@@ -163,6 +173,7 @@ const Cos = (() => {
     if (!st.petDevolvido) { let cr = 0; for (const [k, v] of Object.entries(CAT.pet.items)) if (st.own['pet:' + k] && v[2]) cr += v[2];
       st.eq.pet = null; st.petDevolvido = 1; if (cr) { P.zeny += cr; log(`🐾 Os mascotes da loja saíram do jogo (eram desenhos chapados andando atrás de você). Você recebeu de volta <b>${cr.toLocaleString('pt-BR')} coroas</b>.`, 'gold'); save(); } }
     if (typeof Desafios !== 'undefined' && Desafios.repor) Desafios.repor();
+    if (st.gorroPend) { const k = st.gorroPend; st.gorroPend = null; if (st.own[key('gorro', k)] && Date.now() < CAT.gorro.items[k][3].ate) st.eq.gorro = k; }   /* fechou o jogo no meio da caixa de presente: já entra com o gorro */
     apply();
   }
   // visuais exclusivos dos Desafios (desafios.js): aparecem na loja com 🔒 e só se ganham cumprindo o desafio
@@ -170,5 +181,5 @@ const Cos = (() => {
   function ganhar(c, k) { const st = S(); st.own[key(c, k)] = 1; if (c !== 'cor') st.eq[c] = k; apply(); save(); }   // cor do nome: a pessoa escolhe se quer usar
   const tem = (c, k) => !!S().own[key(c, k)];
   function dar(c, k) { S().own[key(c, k)] = 1; }
-  return { init, open, update, apply, pres, exclusivo, ganhar, dar, tem, brilho, nivelIrmandade, CAT };
+  return { gorro, gorroDe, init, open, update, apply, pres, exclusivo, ganhar, dar, tem, brilho, nivelIrmandade, CAT };
 })();

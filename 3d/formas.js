@@ -131,8 +131,9 @@ const Formas = (() => {
         if (a.wn > .02) { const b = Math.sin(a.t * 9), q = Nado.S && Nado.S.mexe ? 1 : .45, r = a.t * (q > .5 ? 5.2 : 2.6); vira(O.perna_e, EX, (.15 + .55 * b * q) * a.wn); vira(O.perna_d, EX, (.15 - .55 * b * q) * a.wn); if (q > .5) { vira(O.braco_e, EX, (-1.5 + 1.25 * Math.sin(r)) * a.wn); vira(O.braco_d, EX, (-1.5 + 1.25 * Math.sin(r + PI)) * a.wn); } else for (const [n, s] of [['braco_e', -1], ['braco_d', 1]]) vira(O[n], EZ, s * (.5 + .3 * Math.sin(r)) * a.wn); vira(O.cabeca, EX, -.35 * a.wn * (q > .5 ? 1 : 0)); } }
       /* asas: abrem na cena da evolução, tremem no golpe e batem na esquiva */
       if (O.asa_e) { const e = a.abre, bt = 1 + .10 * a.wa * Math.sin(a.t * 24) + (st.plana ? .22 * Math.sin(a.t * 17) : 0); for (const n of ['asa_e', 'asa_d', 'saia']) if (O[n]) O[n].scale.setScalar(Math.max(.001, e) * (n === 'saia' ? 1 : bt)); }
+      if ((st.gorro || a.gorro) && typeof Gorro !== 'undefined') Gorro.no3d(a, st.gorro, B, cls, dt, st);   /* 🎅 */
     };
-    a.dispose = () => { a.morto = true; clearTimeout(tarde); if (prov) prov.dispose(); solta(p); if (B) for (const m of B.malhas) m.material.dispose(); luz.material.dispose(); if (br) { br.geometry.dispose(); br.material.dispose(); } };
+    a.dispose = () => { a.morto = true; if (a.gorro) Gorro.tira(a); clearTimeout(tarde); if (prov) prov.dispose(); solta(p); if (B) for (const m of B.malhas) m.material.dispose(); luz.material.dispose(); if (br) { br.geometry.dispose(); br.material.dispose(); } };
     a.mat = luz.material; a.spr = luz; a.shadow = sb; a.set = S0; return a;
   }
   const _c = new THREE.Color(), _w = V(0, 0, 0), _x = V(0, 0, 0);
@@ -159,8 +160,8 @@ const Formas = (() => {
       if (cel !== d + q * DIR) { cel = d + q * DIR; const U = spr.geometry.attributes.uv, u0 = d / DIR, u1 = (d + 1) / DIR, v0 = q / QUA, v1 = (q + 1) / QUA; U.array.set([u0, v0, u1, v0, u1, v1, u0, v1]); U.needsUpdate = true; }
       if (halo) { const dh = Math.abs(camera.position.x - _v.x) + Math.abs(camera.position.z - _v.z); halo.visible = dh < 26 && !st.dead; halo.material.opacity = (.08 + .03 * fase) * (.55 + .45 * Pintura3D.NOITE.value) * (.85 + .15 * Math.sin(a.t * 2)); }
       spr.position.y = (st.jump || 0) - (st.sit ? .22 : 0); mat.rotation = lerp1(mat.rotation, st.dead ? PI / 2 : 0, dt * 8); a.sb.visible = !st.dead && !(st.jump > 1); _c.copy(SpriteKit.light); if (st.flash) _c.setRGB(1, .35, .35); mat.color.copy(_c);
-      /* quem passa colado na câmera some (igual aos desenhos) */ const cx = camera.position.x - _v.x, cz = camera.position.z - _v.z, dc = Math.hypot(cx, cz); let op = st.fade ?? 1; if (dc < 4 && Math.abs(_v.x - P.x) + Math.abs(_v.z - P.z) > .4 && cx * (P.x - camera.position.x) + cz * (P.z - camera.position.z) < 0) op *= Math.max(0, Math.min(1, (dc - 2) / 2)); mat.transparent = op < 1; mat.opacity = op; };
-    a.dispose = () => { prov.dispose(); if (mat) { mat.dispose(); spr.geometry.dispose(); } if (halo) halo.material.dispose(); }; return a;
+      /* quem passa colado na câmera some (igual aos desenhos) */ const cx = camera.position.x - _v.x, cz = camera.position.z - _v.z, dc = Math.hypot(cx, cz); let op = st.fade ?? 1; if (dc < 4 && Math.abs(_v.x - P.x) + Math.abs(_v.z - P.z) > .4 && cx * (P.x - camera.position.x) + cz * (P.z - camera.position.z) < 0) op *= Math.max(0, Math.min(1, (dc - 2) / 2)); mat.transparent = op < 1; mat.opacity = op; if ((st.gorro || a.gorro) && typeof Gorro !== 'undefined') Gorro.naFoto(a, st.gorro, cls, root, I.tam, d, DIR, dt, { ...st, fade: op }); };
+    a.dispose = () => { if (a.gorro) Gorro.tira(a); prov.dispose(); if (mat) { mat.dispose(); spr.geometry.dispose(); } if (halo) halo.material.dispose(); }; return a;
   }
   /* folhas que ninguém usa há 2 minutos saem da memória */
   setInterval(() => { const t = performance.now(); for (const [k, f] of folhas) if (f.rt && t - f.uso > 120000) { f.rt.dispose(); folhas.delete(k); } }, 30000);

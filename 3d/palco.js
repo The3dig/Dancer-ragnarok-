@@ -117,7 +117,7 @@ const Palco = (() => {
     for (const q of gente) {
       q.face += Math.atan2(sin(q.faceA - q.face), cos(q.faceA - q.face)) * min(1, dt * 7); q.atk = max(0, q.atk - dt / .62); q.br += (q.brA - q.br) * min(1, dt * (q.brA ? 7 : 3.4)); if (q.d3) { q.at.branco = q.br < .02 ? 0 : q.br; const s = q.nasce ? t - q.nasce : 9; q.at.cresce = s < 1.2 ? li(q.cresce0 || .92, 1, 1 - exp(-s * 5) * cos(s * 9)) : 1; q.at.abre = s < 1.3 ? max(.02, 1 - exp(-s * 4.2) * cos(s * 7)) : 1; }
       /* golpe de perto: vai até o boneco e volta */ let av = 0; if (q.corre) { const s = t - q.corre; av = s < .18 ? sv(0, .18, s) : 1 - sv(.42, .95, s); if (s > 1) q.corre = 0; } q.g.position.set(q.x + sin(q.face) * av * .85, 0, q.z + cos(q.face) * av * .85); if (q === eu) { P.x = X + q.g.position.x; P.z = Z + q.g.position.z; }
-      q.g.rotation.y = q.d3 ? q.face : 0; q.at.update(dt, { face: q.face, moving: false, atk: q.atk, vel: 6, flash: false, sit: false, jump: 0 });
+      q.g.rotation.y = q.d3 ? q.face : 0; q.at.update(dt, { face: q.face, moving: false, atk: q.atk, vel: 6, flash: false, sit: false, jump: 0, gorro: q.gorro });
     }
     if (typeof VFX !== 'undefined') VFX.update(dt); SpriteKit.tick(dt); updateFx(dt);
     /* câmera: mede o espaço livre da tela e põe o herói inteiro no meio dele */
@@ -164,7 +164,7 @@ const Palco = (() => {
 
   // ---------------------------------------------------------------- vagas da conta
   let lista = [];
-  function vagas(l) { lista = l; abre('vagas'); limpaGente(); rot = null; azA = -PI / 2; l.forEach((s, i) => { if (s && CLASSES[s.cls]) { const q = poe(s.cls, Degraus.fase(s)); q.vaga = i; q.face = q.faceA = azA + (1 - i) * .16; q.br = .8; } }); livre(); medeT = 0; }
+  function vagas(l) { lista = l; abre('vagas'); limpaGente(); rot = null; azA = -PI / 2; l.forEach((s, i) => { if (s && CLASSES[s.cls]) { const q = poe(s.cls, Degraus.fase(s)); q.vaga = i; q.gorro = typeof Cos !== 'undefined' && Cos.gorroDe ? Cos.gorroDe(s) : null; q.face = q.faceA = azA + (1 - i) * .16; q.br = .8; } }); livre(); medeT = 0; }
   /* cada boneco fica em cima do cartão dele */
   function etiquetas() {
     const cs = document.querySelectorAll('#slots .sl-card'), tg = Math.tan(camera.fov * PI / 360), m = 2 * tg * dist / VH; for (const q of gente) { const c = cs[q.vaga]; if (!c) continue; const r = c.getBoundingClientRect(), dx = (r.left + r.width / 2 - (livreR.x0 + livreR.x1) / 2) * m; q.z = dx; q.x = -abs(dx) * .06; }

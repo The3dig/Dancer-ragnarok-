@@ -164,7 +164,7 @@ const Criaturas3D = (() => {
     return r;
   }
   /* no lugar de quem já existia: { tipo do jogo: escultura } */
-  const DE = { fd_rei: 'reivazio', fd_gigante: 'gigante', guardiao: 'semrosto', larvaMae: 'larvamae', ch_seisasas: 'primeiro',   /* a Sombra de Seis Asas (Capítulo I) é a criatura do cap. 11 do livro II */
+  const DE = { fd_rei: 'reivazio', fd_gigante: 'gigante', guardiao: 'semrosto', larvaMae: 'larvamae', ch_seisasas: { f: 'primeiro', H: 8.9 },   /* a Sombra de Seis Asas (Capítulo I) é a criatura do cap. 11 do livro II */
     pompom: 'larva', zunzum: 'eco', fungolino: 'raiz', esfera: 'fragmento', sentinela: 'sentinela',   /* mesmos personagens, mesmos nomes */
     larva: { f: 'larva', tom: [.82, .92, 1.25], bri: [.8, 1.1, 1.6], z: 1.22 }, verme: 'verme', raizNegra: { f: 'raiz', sat: .30, tom: [.58, .54, .60], bri: [2.2, 1.0, .4], borda: [1., .32, .10] }, ecoCinza: { f: 'eco', sat: .10, tom: [1.55, 1.36, 1.22], bri: [2.2, .95, .25], borda: [1., .42, .12] } };   /* a carta deles já era esta escultura */
   /* espécies novas (24/12), do universo do Rone: { tipo: [escultura, altura] } */
@@ -175,11 +175,11 @@ const Criaturas3D = (() => {
     const alt = {}, antigo = (type, r) => Modelos3D.mob(type, r, '_antes_' + tipo);
     /* guarda o modelo de antes com outro nome, para servir de espera */
     for (const K of ['CAV', 'GOMOS']) if (Modelos3D[K][tipo]) Modelos3D[K]['_antes_' + tipo] = Modelos3D[K][tipo]; if (Modelos3D.R[tipo]) Modelos3D.R['_antes_' + tipo] = Modelos3D.R[tipo];
-    Modelos3D.registra(tipo, { float: !!F[nome].voa, faz: (type, r) => { const H = alt[type] || (alt[type] = medida(type, tipo)); return pendura(nome, type, r, H, antigo, V.f ? V : {}); } });
+    Modelos3D.registra(tipo, { float: !!F[nome].voa, faz: (type, r) => { const H = V.H || alt[type] || (alt[type] = medida(type, tipo));   /* H: altura dita na lista (chefe dos Capítulos) */ return pendura(nome, type, r, H, antigo, V.f ? V : {}); } });
   }
   /* a altura que o bicho já tinha no jogo (a vida, a etiqueta e o alcance continuam iguais) */
   function medida(type, t) { try { const q = { g: new THREE.Group() }; Modelos3D.mob(type, q, '_antes_' + t); const h = q.h; q.g.removeFromParent(); return Math.max(F[escultura(t)].comum ? .9 : 1.6, h * (ALT[t] || 1)); } catch (e) { return F[escultura(t)].h; } }
-  const ALT = { fd_gigante: 1.25, fd_rei: 1.08, guardiao: 1.1, larvaMae: 1.15, ch_seisasas: 1.05 };
+  const ALT = { fd_gigante: 1.25, fd_rei: 1.08, guardiao: 1.1, larvaMae: 1.15 };
   for (const [t, n] of Object.entries(DE)) if (typeof Modelos3D !== 'undefined') troca(t, n);
   for (const [t, [n, h]] of Object.entries(NOVOS)) if (typeof Modelos3D !== 'undefined') Modelos3D.registra(t, { float: !!F[n].voa, h, faz: (type, r) => pendura(n, type, r, h * (type.startsWith('alfa_') ? 1.6 : 1), null) });
   /* baixa com calma depois que o jogo abriu, para o chefe já aparecer pronto */

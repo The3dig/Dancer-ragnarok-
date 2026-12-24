@@ -28,6 +28,9 @@ const Loja = (() => {
   const CODIGOS = { AMIGOSFH: { diam: PASSE_DIAM, t: `${PASSE_DIAM} 💎 de presente: dá para ativar o Passe Premium` },
     // 🔨 devolução dos refinos perdidos pelo bug da sacola (03/12): todas as peças equipadas ficam +10 (as acima de +10 continuam). Só para quem perdeu.
     REFINO10: { refino: 10, nomes: ['lady ingrid', 'ludivicki'], t: 'todas as suas peças (equipadas, na mochila e no baú) agora estão no mínimo +10' },
+    /* 🎅 24/12: brinde de Natal do Rone para o Ludi: abre uma caixa de presente com o Gorro de Natal, que dura até 31/12 */
+    NATALDOLUDI: { gorro: 'natal', nomes: ['ludivicki'], t: 'Gorro de Natal na cabeça até 31/12, à meia-noite',
+      carta: ['🎄 Feliz Natal, Ludi!', '<i>“Você testou este Reino desde o começo, achou os defeitos, deu as ideias e continua aqui. Obrigado! Passa o fim de ano em grande estilo.”</i><br>— <b>Rone</b><br><br>🎁 <b>Gorro de Natal</b>: fica na sua cabeça em qualquer evolução até <b>31/12, à meia-noite</b>, e todo mundo vê.<br><small>Para tirar ou pôr de novo: 🛍️ Loja de Visuais, aba Festa.</small>'] },
     FHOFFLINE: { diam: 600, t: '600 💎 de presente: dá para liberar a 🌙 Caça offline (300 💎) e comprar skin' } };   // pedido do Rone: mais 600 para o offline e a skin (no lançamento tem wipe)
   const S = () => (P.loja = P.loja || { diam: 0, skins: {}, usa: null, codigos: {}, passe: { mes: '', pts: 0, prem: false, pegou: {}, dia: '' }, compras: [] });
   const mesAtual = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
@@ -280,6 +283,9 @@ const Loja = (() => {
     if (C.refino) { const bau = (P.casa && P.casa.bau) || {}, eq = [...new Set([...Object.values(P.equip || {}), ...Object.keys(P.inv || {}).filter(id => P.inv[id] > 0), ...Object.keys(bau).filter(id => bau[id] > 0)])].filter(id => id && ITEMS[id] && ITEMS[id].kind === 'equip');   /* equipadas, mochila e baú */ if (!eq.length) { aviso = '🔨 Você não tem peças para refinar.'; return; }
       P.refine = P.refine || {}; for (const id of eq) P.refine[id] = Math.max(P.refine[id] || 0, C.refino);
       s.codigos[c] = Date.now(); salvar(); celebrar('Refinos devolvidos', `+${C.refino}`, '🔨 em tudo', `${eq.length} peças · desculpa pelo bug!`); log(`🔨 <b>Código aceito!</b> ${C.t}.`, 'gold'); if (typeof buildHotbar === 'function') buildHotbar(); aviso = '✅ ' + C.t; return; }
+    if (C.gorro) { const G = Cos.CAT.gorro.items[C.gorro]; if (Date.now() >= G[3].ate) { aviso = '❌ Esse presente já passou do prazo.'; Audio8.sfx('miss'); return; } if (P.dead) { aviso = 'Levante primeiro!'; return; }
+      s.codigos[c] = Date.now(); aviso = '✅ ' + C.t; Cos.dar('gorro', C.gorro); P.cos.gorroPend = C.gorro; salvar(); fechar(); log(`🎁 <b>Código aceito!</b> ${C.t}.`, 'gold');
+      Gorro.presente({ aoVestir: () => { P.cos.gorroPend = null; Cos.ganhar('gorro', C.gorro); }, carta: () => dialog(C.carta[0], C.carta[1], [{ label: 'Feliz Natal!' }]) }); return; }
     s.codigos[c] = Date.now(); if (C.diam) s.diam += C.diam; salvar(); celebrar('Presente recebido', `+${fmt(C.diam)}`, '💎 Diamantes', `Código ${c} · Obrigado por jogar!`);
     log(`🎁 <b>Código aceito!</b> ${C.t}.`, 'gold'); aviso = '✅ ' + C.t;
   }
@@ -312,5 +318,7 @@ const Loja = (() => {
   const espera = setInterval(() => { if (typeof running !== 'undefined' && running && typeof P !== 'undefined' && P.name) { clearInterval(espera); init(); } }, 1000);
   // skin do meu personagem / de outro jogador para o desenho
   const meu = () => { const u = S().usa; return u && temSkin(u) ? u : null; };
+  /* 🎁 link de presente: .../mmo/?presente=CODIGO abre sozinho quando o personagem entra no mundo */
+  { let c = null; try { c = new URLSearchParams(location.search).get('presente'); } catch (e) { } if (c) { const k = setInterval(() => { if (typeof running === 'undefined' || !running || dialogOpen || !P.name) return; clearInterval(k); setTimeout(() => { aviso = ''; usarCodigo(c); if (aviso && !aviso.startsWith('✅')) log(aviso, 'bad'); aviso = ''; }, 3500); }, 800); } }
   return { abrir, celebrar, update, onKill, pontos, pres, fxDe, brilhoDe, meu, SKINS, PRODUTOS, entregar, darDiam(n) { S().diam += n; }, get diam() { return S().diam; } };
 })();
