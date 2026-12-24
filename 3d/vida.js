@@ -219,7 +219,7 @@ const Vida = (() => {
   const add = (id, n) => { P.inv[id] = Math.max(0, (P.inv[id] || 0) + n); if (id === 'red' || id === 'blue') buildHotbar(); };
 
   // materiais que cada monstro solta
-  const MOB_MAT = { memoriaAfogada: 'agua_memoria', lumeErrante: 'lume_memoria', raizRio: 'raiz_rio', soldadoMemoria: 'placa_lembrada', guardaEspinhos: 'espinho_porta', guardiaoBrancoRio: 'espinho_porta', pompom: 'gosma', zunzum: 'po_eco', fungolino: 'raiz', besouro: 'cristal', serpe: 'fio', guardiao: 'lasca', larva: 'gosma', verme: 'lasca', esfera: 'cristal', sentinela: 'lasca', kravenox: 'essencia', raizNegra: 'fibra', ecoCinza: 'cinza', larvaCinza: 'cinza', sentinelaMuralha: 'lasca', carrasco: 'essencia', larvaPernalta: 'membrana', raizOssuda: 'osso_raiz', larvaCristal: 'cristal_carne', larvaAntiga: 'placa_antiga', memoria: 'lembranca', guardiaoBranco: 'runa_ordem', raizSuspensa: 'raiz_suspensa', cristalVivo: 'estilhaco_vivo', ecoCidade: 'eco_cidade', sentinelaSubmersa: 'placa_submersa', larvaAbismo: 'ovo_abismo', sombraFonte: 'raiz_fonte', maoPalida: 'unha_palida', sussurro: 'eco_voz', damaSemOlhos: 'veu_branco', sombraVale: 'sombra_densa', guardaOssos: 'osso_ponte', primeiroGuardiao: 'lasca_cajado', caranguejo: 'garra', medusa: 'tentaculo', tartaruga: 'casco', serpenteOnda: 'escama_mar', reiCaranguejo: 'coroa_caranguejo' };
+  const MOB_MAT = { memoriaAfogada: 'agua_memoria', lumeErrante: 'lume_memoria', raizRio: 'raiz_rio', soldadoMemoria: 'placa_lembrada', guardaEspinhos: 'espinho_porta', guardiaoBrancoRio: 'espinho_porta', vermeDentes: 'fibra', esferica: 'lasca', servoPrimeiro: 'cristal', pompom: 'gosma', zunzum: 'po_eco', fungolino: 'raiz', besouro: 'cristal', serpe: 'fio', guardiao: 'lasca', larva: 'gosma', verme: 'lasca', esfera: 'cristal', sentinela: 'lasca', kravenox: 'essencia', raizNegra: 'fibra', ecoCinza: 'cinza', larvaCinza: 'cinza', sentinelaMuralha: 'lasca', carrasco: 'essencia', larvaPernalta: 'membrana', raizOssuda: 'osso_raiz', larvaCristal: 'cristal_carne', larvaAntiga: 'placa_antiga', memoria: 'lembranca', guardiaoBranco: 'runa_ordem', raizSuspensa: 'raiz_suspensa', cristalVivo: 'estilhaco_vivo', ecoCidade: 'eco_cidade', sentinelaSubmersa: 'placa_submersa', larvaAbismo: 'ovo_abismo', sombraFonte: 'raiz_fonte', maoPalida: 'unha_palida', sussurro: 'eco_voz', damaSemOlhos: 'veu_branco', sombraVale: 'sombra_densa', guardaOssos: 'osso_ponte', primeiroGuardiao: 'lasca_cajado', caranguejo: 'garra', medusa: 'tentaculo', tartaruga: 'casco', serpenteOnda: 'escama_mar', reiCaranguejo: 'coroa_caranguejo' };
   for (const [t, m] of Object.entries(MOB_MAT)) if (MOBDEF[t]) MOBDEF[t].drops.push([m, MOBDEF[t].boss ? 1 : 0.55]);
   // tabela no jeito do Ragnarok: um comum (~20–30%), uma fruta/erva (~10%), um incomum e uma raridade (1–3%)
   const MOB_LOOT = {
@@ -236,6 +236,9 @@ const Vida = (() => {
     raizNegra: [['seiva', 0.22], ['casca', 0.3], ['erva_vermelha', 0.12], ['espinho_negro', 0.012]],
     ecoCinza: [['brasa', 0.2], ['asa_eco', 0.25], ['sino', 0.012]],
     larvaCinza: [['pele_cinza', 0.24], ['brasa', 0.12], ['erva_vermelha', 0.1], ['ovo_cinza', 0.012]],
+    vermeDentes: [['presa', 0.28], ['escama', 0.2], ['areia_rubra', 0.15], ['nucleo_ferro', 0.01]],
+    esferica: [['nucleo_ferro', 0.04], ['placa_vazio', 0.12], ['cristal_puro', 0.015]],
+    servoPrimeiro: [['asa_eco', 0.25], ['cristal_puro', 0.04], ['placa_vazio', 0.1], ['fragmento_dourado', 0.004]],
     sentinelaMuralha: [['brasao', 0.1], ['placa_vazio', 0.15], ['aco_valdora', 0.02]],
     carrasco: [['lamina_carrasco', 1], ['aco_valdora', 0.5], ['brasao', 1]],
     larvaPernalta: [['pele_larva', 0.3], ['seiva_branca', 0.08], ['erva_vermelha', 0.12], ['coracao_floresta', 0.006]],
@@ -307,10 +310,11 @@ const Vida = (() => {
     pompom: { hp: 40 }, zunzum: { sp: 25 }, fungolino: { def: 3 }, besouro: { crit: 0.03 }, serpe: { spd: 0.05 },
     larva: { hp: 80, def: 2 }, verme: { def: 6 }, esfera: { sp: 50, pow: 3 }, sentinela: { pow: 8 }, guardiao: { pow: 12, def: 6 },
     kravenox: { pow: 20, crit: 0.05, hp: 200 },
+    vermeDentes: { hp: 90, crit: 0.01 }, esferica: { def: 5, sp: 30 }, servoPrimeiro: { spd: 0.05, pow: 6 },
     raizNegra: { def: 8, hp: 60 }, ecoCinza: { crit: 0.04, sp: 30 }, larvaCinza: { hp: 160 }, sentinelaMuralha: { pow: 10, def: 4 }, carrasco: { pow: 16, crit: 0.04 },
   };
   // cada carta só encaixa num tipo de peça (como no Ragnarok)
-  const CARD_SLOT = { pompom: 'armadura', zunzum: 'capacete', fungolino: 'luvas', besouro: 'arma', serpe: 'botas', larva: 'armadura', verme: 'capacete', esfera: 'colar', sentinela: 'arma', guardiao: 'luvas', kravenox: 'anel', raizNegra: 'botas', ecoCinza: 'capacete', larvaCinza: 'armadura', sentinelaMuralha: 'arma', carrasco: 'luvas' };
+  const CARD_SLOT = { vermeDentes: 'luvas', esferica: 'colar', servoPrimeiro: 'botas', pompom: 'armadura', zunzum: 'capacete', fungolino: 'luvas', besouro: 'arma', serpe: 'botas', larva: 'armadura', verme: 'capacete', esfera: 'colar', sentinela: 'arma', guardiao: 'luvas', kravenox: 'anel', raizNegra: 'botas', ecoCinza: 'capacete', larvaCinza: 'armadura', sentinelaMuralha: 'arma', carrasco: 'luvas' };
   for (const [t, mods] of Object.entries(CARD_MOD)) {
     if (!MOBDEF[t]) continue;
     const id = 'carta_' + t, D = MOBDEF[t];

@@ -1210,6 +1210,11 @@ const MOBDEF = {
   verme:     { name: 'Larva Encouraçada', lv: 16, hp: 640, atk: 40, def: 12, xp: 230, zeny: [25, 55], speed: 2.0, aggro: 12, respawn: 1e9, drops: [['red', 0.4], ['blue', 0.2]] },
   esfera:    { name: 'Fragmento Errante', lv: 17, hp: 560, atk: 44, def: 16, xp: 260, zeny: [30, 60], speed: 3.0, aggro: 15, respawn: 1e9, drops: [['blue', 0.3]] },
   sentinela: { name: 'Sentinela do Vazio', lv: 19, hp: 1000, atk: 52, def: 20, xp: 380, zeny: [40, 90], speed: 2.6, aggro: 16, respawn: 1e9, drops: [['red', 0.5], ['blue', 0.3]] },
+  // 24/12, do universo do Rone (esculturas do Quadros do Cisma): o autômato redondo da Cratera do Cisma e os vermes de dentes das areias (nome provisório)
+  vermeDentes: { name: 'Verme de Dentes', lv: 16, hp: 610, atk: 39, def: 11, xp: 215, zeny: [24, 52], speed: 2.3, aggro: 8, respawn: 16, drops: [['red', 0.4], ['blue', 0.12]] },
+  esferica: { name: 'Sentinela Esférica', lv: 20, hp: 1150, atk: 55, def: 24, xp: 420, zeny: [45, 95], speed: 2.4, aggro: 9, respawn: 22, drops: [['red', 0.35], ['blue', 0.25]] },
+  // livro I, cap. 21: "corpos alongados, asas de cristal, olhos vazios"; saem das nuvens na Ponte dos Céus, logo depois de Valdora
+  servoPrimeiro: { name: 'Servo do Primeiro', lv: 36, hp: 4300, atk: 121, def: 35, xp: 2300, zeny: [125, 250], speed: 3.2, aggro: 13, respawn: 24, drops: [['red', 0.45], ['blue', 0.35]] },
   // Valdora: Raízes Negras na estrada, Ecos das Cinzas, Larvas das Cinzas, Sentinelas do Vazio nas muralhas
   raizNegra: { name: 'Raiz Negra', lv: 24, hp: 2000, atk: 72, def: 22, xp: 900, zeny: [60, 120], speed: 1.8, aggro: 10, respawn: 20, drops: [['red', 0.4], ['blue', 0.2]] },
   ecoCinza:  { name: 'Eco das Cinzas', lv: 26, hp: 2100, atk: 84, def: 18, xp: 1050, zeny: [70, 140], speed: 3.0, aggro: 14, respawn: 20, drops: [['red', 0.4], ['blue', 0.25]] },
@@ -1684,6 +1689,9 @@ const SPAWNS = [
   { type: 'raizRio', n: 7, area: [1580, 1608, -774, -746] }, { type: 'soldadoMemoria', n: 8, area: [1580, 1608, -774, -746] },
   { type: 'soldadoMemoria', n: 4, area: [1660, 1680, -770, -750] }, { type: 'guardaEspinhos', n: 7, area: [1658, 1680, -772, -748] },
   { type: 'guardiaoBrancoRio', n: 1, at: { x: 1676, z: -760 } },
+  // 24/12: espécies novas (sempre no fim da lista: o número da linha é o que os aparelhos usam para dividir os bichos)
+  { type: 'vermeDentes', n: 12, area: [118, 165, -44, 34] }, { type: 'servoPrimeiro', n: 13, area: [98, 142, -792, -720] },
+  ...[[-6, -58], [-31, -52], [-10, -78], [-24, -49], [-3, -69]].map(([x, z]) => ({ type: 'esferica', n: 1, at: { x, z } })),
 ];
 // bicho comum não nasce dentro de cidade (a área da Raiz Negra cobria o Acampamento de Valdora)
 function naCidadeXZ(x, z) { const k = zoneOf(x, z), zn = ZONES[k]; if (!zn || !zn.town) return false; if (k === 'praia') return Math.hypot(x - PVILA.x, z - PVILA.z) < 24; if (k === 'kharum') return Math.hypot(x - OAS.x, z - OAS.z) < 28; return true; }   /* Kharum: a zona tem 34 m, mas as casas acabam antes; na beira o bicho achava que você estava na cidade e fugia (04/12) */   // a Praia é uma zona só: cidade é só a vila
