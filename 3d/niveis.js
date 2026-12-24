@@ -29,11 +29,13 @@ const Niveis = (() => {
   const classe = j => { try { return className(j.cls, j.gender); } catch (e) { return j.cls || ''; } }, forma = j => { const H = typeof Degraus !== 'undefined' && Degraus.H[j.cls]; return H ? j.fase ? `${j.fase}ª evolução: ${H.forma[j.fase]}` : 'sem evolução ainda' : ''; };
   const ha = (t, a) => { const s = Math.max(0, (a - t) / 1000); return s < 420 ? 'agora' : s < 3600 ? `há ${Math.round(s / 60)} min` : s < 86400 ? `há ${Math.round(s / 3600)} h` : s < 86400 * 45 ? `há ${Math.round(s / 86400)} dia${Math.round(s / 86400) > 1 ? 's' : ''}` : `há ${Math.round(s / 86400 / 30)} meses`; };
   const horas = s => s >= 3600 ? `${n0(s / 3600)} h` : `${Math.round((s || 0) / 60)} min`, subiu = j => j.lv0 ? j.lv - j.lv0 : 0;
-  const ORD = { lv: ['Nível', (a, b) => b.lv - a.lv || b.xp - a.xp], visto: ['Entrou por último', (a, b) => b.visto - a.visto], sobe: ['Subiu na semana', (a, b) => subiu(b) - subiu(a) || b.lv - a.lv], tempo: ['Tempo jogado', (a, b) => b.tempo - a.tempo], coroas: ['Coroas', (a, b) => b.coroas - a.coroas] };
+  /* quem renasceu passou pelo 110 e voltou ao 1: no total esses níveis contam */
+  const total = j => j.lv + 110 * (j.renasceu || 0), renas = j => j.renasceu ? `${j.gender === 'm' ? 'renascido' : 'renascida'} · ${total(j)} no total` : '';
+  const ORD = { lv: ['Nível', (a, b) => total(b) - total(a) || b.xp - a.xp], visto: ['Entrou por último', (a, b) => b.visto - a.visto], sobe: ['Subiu na semana', (a, b) => subiu(b) - subiu(a) || b.lv - a.lv], tempo: ['Tempo jogado', (a, b) => b.tempo - a.tempo], coroas: ['Coroas', (a, b) => b.coroas - a.coroas] };
 
   function lista() {
     const el = win.querySelector('.nv-l'); if (!el || !dados) return; const dono = modo === 'jogadores', b = busca.trim().toLowerCase(); let l = dados.lista.slice(); if (dono) l.sort(ORD[ordem][1]); if (b) l = l.filter(j => `${j.nome} ${j.usuario || ''} ${j.sigla || ''} ${classe(j)}`.toLowerCase().includes(b));
-    el.innerHTML = l.length ? l.map((j, i) => `<div class="nv-r${j.nome === P.name ? ' eu' : i < 3 && !b && (!dono || ordem === 'lv') ? ' ouro' : ''}" style="--c:${cor(j)}"><i>${i + 1}</i>${foto(j)}<span><b>${esc(j.nome)}</b> ${j.sigla ? `<em>[${esc(j.sigla)}]</em>` : ''}<small>${esc(classe(j))} · ${esc(forma(j))}${dono ? `<br>conta ${esc(j.usuario)} · ${horas(j.tempo)} jogadas · ${n0(j.abates)} abates · ${n0(j.coroas)} cr${j.diam ? ` · ${n0(j.diam)} 💎` : ''}` : ''}</small></span><u><b>Nv ${j.lv}</b><small>${dono ? `${ha(j.visto, dados.agora)}${subiu(j) > 0 ? `<br><span class="sobe">+${subiu(j)} na semana</span>` : ''}` : j.renasceu ? 'renascido' : ''}</small></u></div>`).join('') : `<div class="nv-v">${b ? 'Ninguém com esse nome.' : 'Ninguém por aqui ainda. Seja o primeiro!'}</div>`;
+    el.innerHTML = l.length ? l.map((j, i) => `<div class="nv-r${j.nome === P.name ? ' eu' : i < 3 && !b && (!dono || ordem === 'lv') ? ' ouro' : ''}" style="--c:${cor(j)}"><i>${i + 1}</i>${foto(j)}<span><b>${esc(j.nome)}</b> ${j.sigla ? `<em>[${esc(j.sigla)}]</em>` : ''}<small>${esc(classe(j))} · ${esc(forma(j))}${dono ? `<br>conta ${esc(j.usuario)} · ${horas(j.tempo)} jogadas · ${n0(j.abates)} abates · ${n0(j.coroas)} cr${j.diam ? ` · ${n0(j.diam)} 💎` : ''}` : ''}</small></span><u><b>Nv ${j.lv}</b><small>${dono ? `${j.renasceu ? renas(j) + '<br>' : ''}${ha(j.visto, dados.agora)}${subiu(j) > 0 ? `<br><span class="sobe">+${subiu(j)} na semana</span>` : ''}` : renas(j)}</small></u></div>`).join('') : `<div class="nv-v">${b ? 'Ninguém com esse nome.' : 'Ninguém por aqui ainda. Seja o primeiro!'}</div>`;
   }
   function desenha() {
     const dono = modo === 'jogadores', r = dados && dados.resumo;
@@ -49,5 +51,5 @@ const Niveis = (() => {
   }
   /* o dono do jogo vê o botão da tela completa em Recordes */
   let souDono = null; async function dono() { if (souDono !== null) return souDono; try { souDono = !!(await Nuvem.api('GET', '/conta/souodono')).dono; } catch (e) { return false; } return souDono; }
-  return { abrir, dono, foto, classe, forma };
+  return { abrir, dono, foto, classe, forma, renas };
 })();

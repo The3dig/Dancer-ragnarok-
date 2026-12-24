@@ -317,7 +317,7 @@ const Fendas = (() => {
           else if ((run.cinzaT += dt) >= 3) { run.cinzaT = 0; run.cinza = Math.min(10, run.cinza + 1); if (run.cinza >= 10) { dor(0.4, '🔥 <b>A cinza sufocou você.</b> Fique perto de um braseiro aceso para limpar.'); run.cinza = 4; } }
           if (run.cinza > 0 && (run.cinzaDot = (run.cinzaDot || 0) + dt) >= 1) { run.cinzaDot = 0; dor(run.cinza * 0.0025, '', true); }
         }
-        if (ch && run.ch) { const k = ciclo(9000, run.ch); if (k >= 1 && Mt.pisao !== k) { Mt.pisao = k; const x = P.x, z = P.z; aviso({ x, z, r: 3, dur: 2.2, cor: 0xff5a2a, fim: a => { if (dentroDe(a, P.x, P.z)) dor(0.45, '💥 O <b>pisão do Gigante</b> acertou você.'); Audio8.sfx('boom'); } }); } }
+        if (ch && run.ch) { const k = ciclo(9000, run.ch); if (k >= 1 && Mt.pisao !== k) { Mt.pisao = k; const x = P.x, z = P.z; if (typeof Criaturas3D !== 'undefined') Criaturas3D.punho(x, z, 3, 2.2); aviso({ x, z, r: 3, dur: 2.2, cor: 0xff5a2a, fim: a => { if (dentroDe(a, P.x, P.z)) dor(0.45, '💥 O <b>punho do Gigante</b> caiu em cima de você.'); Audio8.sfx('boom'); } }); } }
       }
       if (C.mec === 'trono') {
         if (tn && Math.hypot(tn.x - P.x, tn.z - P.z) < 35) {

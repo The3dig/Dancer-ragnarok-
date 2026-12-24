@@ -170,17 +170,18 @@ export class Contas {
   /* contas dos testes automáticos (teste + 6 números): não são gente, ficam fora das listas */
   get gente() { return "j.usuario NOT GLOB 'teste[0-9][0-9][0-9][0-9][0-9][0-9]'"; }
   get gentePr() { return this.gente + " AND j.nome NOT GLOB 'Pr[0-9][0-9][0-9][0-9][0-9][0-9]'"; }
+  /* quem renasceu voltou ao nível 1 depois de chegar no 110: esses 110 contam (o Rone: "tô 51 mas já fiz transclasse") */
   /* 📈 maiores níveis: só o que qualquer um já vê no jogo (nome, classe, nível, evolução e guilda). Guardado por 1 minuto */
   niveis() {
     const agora = Date.now(); if (this.cacheNiveis && agora - this.cacheNiveis.t < 60e3) return this.cacheNiveis.r;
-    this.completa(); const lista = this.sql.exec("SELECT j.nome, j.cls, j.gender, j.lv, j.fase, j.tier, j.renasceu, g.sigla FROM jogadores j LEFT JOIN membros m ON m.nome = LOWER(j.nome) LEFT JOIN guildas g ON g.id = m.guilda WHERE " + this.gentePr + " ORDER BY j.lv DESC, j.xp DESC LIMIT 100").toArray();
+    this.completa(); const lista = this.sql.exec("SELECT j.nome, j.cls, j.gender, j.lv, j.fase, j.tier, j.renasceu, g.sigla FROM jogadores j LEFT JOIN membros m ON m.nome = LOWER(j.nome) LEFT JOIN guildas g ON g.id = m.guilda WHERE " + this.gentePr + " ORDER BY j.lv + 110 * COALESCE(j.renasceu, 0) DESC, j.xp DESC LIMIT 100").toArray();
     const r = { lista, total: this.um("SELECT COUNT(*) AS n FROM jogadores j WHERE " + this.gentePr).n, agora }; this.cacheNiveis = { t: agora, r }; return r;
   }
   /* 📇 tudo de todos, só para o dono: quando entrou, quanto jogou, quanto subiu na semana */
   todos(agora = Date.now()) {
     const faltam = this.completa(300), DIA = 86400e3, sem = diaBR(agora - 6 * DIA);
     const lista = this.sql.exec("SELECT j.usuario, j.vaga, j.nome, j.cls, j.gender, j.lv, j.xp, j.fase, j.tier, j.renasceu, j.titulo, j.coroas, j.diam, j.abates, j.tempo, j.criado, j.visto, g.sigla, h.lv0, h.t0, h.dias FROM jogadores j LEFT JOIN membros m ON m.nome = LOWER(j.nome) LEFT JOIN guildas g ON g.id = m.guilda " +
-      "LEFT JOIN (SELECT usuario, vaga, MIN(lv0) AS lv0, MIN(tempo0) AS t0, COUNT(*) AS dias FROM historico WHERE dia >= ? GROUP BY usuario, vaga) h ON h.usuario = j.usuario AND h.vaga = j.vaga WHERE " + this.gentePr + " ORDER BY j.lv DESC, j.xp DESC LIMIT 500", sem).toArray();
+      "LEFT JOIN (SELECT usuario, vaga, MIN(lv0) AS lv0, MIN(tempo0) AS t0, COUNT(*) AS dias FROM historico WHERE dia >= ? GROUP BY usuario, vaga) h ON h.usuario = j.usuario AND h.vaga = j.vaga WHERE " + this.gentePr + " ORDER BY j.lv + 110 * COALESCE(j.renasceu, 0) DESC, j.xp DESC LIMIT 500", sem).toArray();
     const g = this.gente, n = (q, ...a) => this.um(q, ...a).n, hoje = diaBR(agora);
     return { agora, faltam, lista, resumo: { contas: n("SELECT COUNT(*) AS n FROM contas j WHERE " + g), personagens: n("SELECT COUNT(*) AS n FROM jogadores j WHERE " + this.gentePr), hoje: n("SELECT COUNT(DISTINCT usuario) AS n FROM historico j WHERE dia = ? AND " + g, hoje), semana: n("SELECT COUNT(DISTINCT usuario) AS n FROM jogadores j WHERE visto > ? AND " + g, agora - 7 * DIA), mes: n("SELECT COUNT(DISTINCT usuario) AS n FROM jogadores j WHERE visto > ? AND " + g, agora - 30 * DIA), novos: n("SELECT COUNT(*) AS n FROM contas j WHERE criado > ? AND " + g, agora - 7 * DIA), testes: n("SELECT COUNT(*) AS n FROM contas j WHERE NOT (" + g + ")") } };
   }
