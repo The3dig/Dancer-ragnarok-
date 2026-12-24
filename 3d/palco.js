@@ -30,7 +30,7 @@ const Palco = (() => {
   // ---------------------------------------------------------------- a arena (em etapas, uma por quadro)
   function* levanta() {
     const A3 = Arena3D, E = A3.mats('escuridao'), D = A3.mats('luz'), base = { R, MURO: 4.6, TD: 4, TH: 2.3, NT: 3, N: 20, porta: PI / 2, gal: 5.2, vao: .01, fora: false, k0: .8 }, FZ = [], add = m => { G.add(m); return m; };
-    ceu = LimiarIlha.outroCeu(); ceu.rotation.y = -PI / 2; add(ceu); add(A3.piso({ R, dentro: 13.4, metade: true })).position.y = 0; yield;
+    ceu = LimiarIlha.outroCeu(); ceu.rotation.y = PI / 2; add(ceu); add(A3.piso({ R, dentro: 13.4, metade: true })).position.y = 0; yield;
     const em = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0, depthWrite: false }); new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/emblema_faccoes.webp', x => { x.encoding = THREE.sRGBEncoding; x.anisotropy = 8; em.map = em.emissiveMap = x; em.emissive.setHex(0x6a6070); em.opacity = 1; em.needsUpdate = true; }); add(new THREE.Mesh(new THREE.CircleGeometry(12.8, 56).rotateX(-PI / 2), em)).position.y = .04;
     add(new THREE.Mesh(new THREE.RingGeometry(12.8, 13.3, 72).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .55, toneMapped: false, depthWrite: false }))).position.y = .05; yield;
     add(A3.malha(o => A3.coliseu(o, { ...base, de: 1, ate: 10, S: E.S, V: E.V, lado: 'escuridao' }))); yield; add(A3.malha(o => A3.coliseu(o, { ...base, de: 11, ate: 20, S: D.S, V: D.V, lado: 'luz' }))); yield;
@@ -184,5 +184,6 @@ const Palco = (() => {
     G.traverse(o => { if (o === ceu) return; if (o.geometry) o.geometry.dispose(); const m = o.material; if (m && m !== Pintura3D.LITM && m !== Pintura3D.LITC && o !== ceu && (m.isMeshBasicMaterial || m.isMeshLambertMaterial && m.map && !m.userData.fixo && m.transparent)) { if (m.map && m.map !== (typeof Valdora !== 'undefined' && Valdora.FEIXE)) m.map.dispose(); m.dispose(); } }); scene.remove(G); G = null; ceu = null;
     P.x = guarda.x; P.y = guarda.y; P.z = guarda.z; P.face = guarda.face; scene.fog.near = guarda.near; scene.fog.far = guarda.far; sky.visible = true; lyra.visible = true; camera.clearViewOffset(); TREMOR = 0;
   }
-  return { criar, vagas, fecha, quadro, ficha, escolhe, rotulo, usa: id => roda(sozinha(CREATE.cls, null, id)), forma: f => roda(sozinha(CREATE.cls, f, null)), HEROI, get on() { return on; }, get modo() { return modo; }, get eu() { return eu; }, get gente() { return gente; }, get G() { return G; }, get obra() { return obra; }, get livre() { return livreR; } };
+  return { criar, vagas, fecha, quadro, ficha, escolhe, rotulo, usa: id => roda(sozinha(CREATE.cls, null, id)), forma: f => roda(sozinha(CREATE.cls, f, null)), HEROI, get on() { return on; }, get modo() { return modo; }, get eu() { return eu; }, get gente() { return gente; }, get G() { return G; }, get obra() { return obra; }, get livre() { return livreR; },
+    /* para os vídeos (scripts/video): monta a cena que quiser, sem a apresentação */ _: { poe, tira, limpa: limpaGente, roda, usa, troca, alvo, fica(q) { eu = q; }, lado(a) { az = azA = a; }, boneco: () => boneco, gig: () => gig } };
 })();
