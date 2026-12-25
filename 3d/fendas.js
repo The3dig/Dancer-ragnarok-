@@ -136,7 +136,7 @@ const Fendas = (() => {
       P.hp -= dmg; P.hurtT = 0.2; P.sit = false;
       floater(P.x, P.y + 2, P.z, dmg, 'hurt'); if (!leve) { Audio8.sfx('ouch'); if (typeof hurtFlash === 'function') hurtFlash(frac); if (typeof breakCast === 'function') breakCast(); }
       if (txt) log(txt, 'bad');
-      if (P.hp <= 0 && !(typeof Degraus !== 'undefined' && Degraus.segura())) { P.hp = 0; P.dead = true; P.deadT = typeof Res !== 'undefined' ? Res.espera() : 3; P.combo = 0; onDeath(); }
+      if (P.hp <= 0 && !(typeof Degraus !== 'undefined' && Degraus.segura()) && !(typeof Poderes !== 'undefined' && Poderes.segura())) { P.hp = 0; P.dead = true; P.deadT = typeof Res !== 'undefined' ? Res.espera() : 3; P.combo = 0; onDeath(); }
       return true;
     }
     const dentroAgora = () => inTower(P.z) && zoneOf(P.x, P.z) === C.zona;
@@ -280,6 +280,8 @@ const Fendas = (() => {
       dar('frag_fenda', B.frag); dar('fragmento_dourado', B.dourado); dar('red_g', 3); dar('blue_m', 3);
       const bonus = typeof Eventos !== 'undefined' && Eventos.mult ? Eventos.mult('drop') : 1;
       for (const [it, ch] of B.pecas) if (Math.random() < ch * bonus) dar(it, 1);
+      const fx3 = ['fsinos', 'fcinzas', 'ftrono'].indexOf(C.zona); if (typeof Arsenal !== 'undefined' && Arsenal) { dar('brasa_ancestral', 2 + fx3 * 2); if (fx3 > 0) dar('pagina_livro', 10 * fx3); }
+      if (typeof Reliquias !== 'undefined') setTimeout(() => Reliquias.tenta(['badalo_rachado', 'cinza_gigante', 'semente_trono'][fx3]), 3000);
       const zeny = Math.round(B.zeny * (0.9 + Math.random() * 0.2)); P.zeny += zeny;
       if (typeof Tarefas !== 'undefined') Tarefas.evento('masmorra');
       Audio8.sfx('level'); burst(new THREE.Vector3(P.x, P.y + 1.2, P.z), C.cor, 50, 6, 1.2);

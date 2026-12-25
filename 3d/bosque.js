@@ -138,7 +138,7 @@ const Bosque = (() => {
   }
 
   // ---------------- a foto da árvore, para longe: dois cartões cruzados
-  const BEIRA = { carvalho: 0x66743a, betula: 0xb39a48, choupo: 0x94883a, salgueiro: 0x74824a, pinheiro: 0x3a5236, colossal: 0x544a4a, antiga: 0x4a3c32, coqueiro: 0x567236, bananeira: 0x5a8436, hibisco: 0x7a6a4a };
+  const BEIRA = { carvalho: 0x66743a, betula: 0xb39a48, choupo: 0x94883a, salgueiro: 0x74824a, pinheiro: 0x3a5236, colossal: 0x544a4a, antiga: 0x2f2824, coqueiro: 0x567236, bananeira: 0x5a8436, hibisco: 0x7a6a4a };
   function foto(ren, e, v = 0) {
     return guarda('f' + e + v, () => {
       const A = arvore(e, v), W = 192, H = 256, alt = A.alt + .3, meia = Math.max(A.raio, alt * W / H / 2) * 1.02, altura = meia * 2 * H / W, cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight(0xffffff, 0x8a8a80, 1.15)); const s = new THREE.DirectionalLight(0xffffff, .75); s.position.set(.5, 1.2, .9); cena.add(s);

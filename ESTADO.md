@@ -10,6 +10,12 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Em andamento (25/12): equipamentos novos, desligados até a arte ser aprovada
+- **O código está pronto e testado, mas DESLIGADO** (as três linhas de script em `3d/index.html`: `poderes.js`, `reliquias.js`, `arsenal.js`): 68 relíquias (uma por chefe, com poder próprio, estrelas e Relicário na mochila), 7 conjuntos novos (5 dos Capítulos, Primeiro Silêncio, Noite Vermelha), Herança e Ascensão no Doran, troca de Páginas com a Cronista Ilda. O resto do jogo já chama tudo com `typeof Arsenal !== 'undefined'`.
+- **O que falta é a arte.** O Rone reprovou a primeira leva de ícones: "olha como estão infantis as coisas". Tem que ficar no nível das evoluções do Kravenox: escuro, metal gasto, detalhe fino, luz de cinema. A ferramenta está em `scripts/icones/` (esculpe por fórmula e pinta).
+- **Regra do Rone (25/12): não usar Gemini nem Canva.** A arte sai do nosso estúdio, junto com a conversa do jogo casual.
+- Floresta Morta sombria de novo (o Rone: "era um mapa meio que sombrio e não está mais"): `Floresta.escuro(x, z)` diz quanto cada ponto escurece; luz, cor e névoa em `game3d.js`; casca, chão e capim mais escuros; almas azuis vagando.
+
 ## Feito em 25/12: o que o jogo salva (`save()` em `3d/game3d.js`)
 - **Defeito antigo achado e corrigido:** as ★ do Despertar (desde 22/11), os trajes conquistados, os pontos da Oficina, o Livro das Regiões, o tutorial, os recordes e prêmios do dia dos jogos, a configuração do AUTO e mais alguns nunca entravam na lista `keep` do `save()` e sumiam a cada entrada. **Toda chave nova que for gravada em `P` e precisar durar tem que entrar nessa lista** (conferir com um grep de `P.nome =`).
 - O Doran devolve uma vez por personagem (`devolveEstrelas` em `vida.js`, marca `P.despDev`): ★2 a ★5 nas peças vestidas, conforme o nível.

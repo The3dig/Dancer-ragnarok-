@@ -93,6 +93,7 @@ const SKY_GREEN = new THREE.Color(0xc6d3d2), SKY_DESERT = new THREE.Color(0xf2bd
 const SERRA_DESERTO = new THREE.Color(0xc8703c), SOL_DESERTO = new THREE.Color(1, 0.84, 0.6), CEU_DESERTO = new THREE.Color(0xffd9a8);
 const SKY_TOP_G = new THREE.Color(0x3f7cb4), SKY_TOP_D = new THREE.Color(0x3f86c4);
 scene.fog = new THREE.Fog(SKY_GREEN.clone(), MODO_LEVE && TOUCH ? 22 : TOUCH ? 32 : 38, MODO_LEVE && TOUCH ? 78 : TOUCH ? 125 : 165);   /* celular: névoa mais perto, menos coisa desenhada (05/12) */
+const FOG_N = scene.fog.near, FOG_F = scene.fog.far, FRIO_SOL = new THREE.Color(0x8fa0c4), FRIO_CEU = new THREE.Color(0x67738f); let floFog = false;
 // céu em gradiente com sol
 const skyMat = new THREE.ShaderMaterial({
   uniforms: { top: { value: SKY_TOP_G.clone() }, horizon: { value: SKY_GREEN.clone() }, sunDir: { value: new THREE.Vector3(0.5, 0.75, 0.3).normalize() }, night: { value: 0 }, cisma: { value: 0 }, tempo: { value: 0 } },
@@ -1669,17 +1670,17 @@ function bmul(k) { let v = 1 + (['atk', 'matk', 'aspd', 'speed'].includes(k) && 
 function badd(k) { let v = ['def', 'crit', 'regen'].includes(k) && typeof pas === 'function' ? pas(k) : 0; for (const id in P.buffs) { const m = P.buffs[id].mods; if (m && m[k] !== undefined) v += m[k]; } return v; }
 const gearB = k => (typeof Vida !== 'undefined' ? Vida.gear(k) : 0) + (typeof Mascotes !== 'undefined' ? Mascotes.bonus(k) : 0);   // equipamentos + mascote que está junto
 // vantagens da guilda (guilda.js): xp, cr, desc, hp, dano, drop
-const gBon = k => (k === 'dano' && typeof Renascer !== 'undefined' ? Renascer.bonus('dano') : 0) + (typeof Vida !== 'undefined' && Vida.cartaBonus && running ? Vida.cartaBonus(k) : 0) + (typeof Guilda !== 'undefined' && running ? (Guilda.bonus()[k] || 0) : 0) + (typeof Guerra !== 'undefined' && running ? Guerra.bonus(k) : 0) + (typeof Comodos !== 'undefined' && running ? Comodos.bonus(k) : 0);   // + 🏠 Descansado (conforto da casa)   // + a Fortaleza (guilda que venceu a guerra)
+const gBon = k => (k === 'dano' && typeof Renascer !== 'undefined' ? Renascer.bonus('dano') : 0) + (typeof Poderes !== 'undefined' && running ? Poderes.v(k) : 0) + (typeof Vida !== 'undefined' && Vida.cartaBonus && running ? Vida.cartaBonus(k) : 0) + (typeof Guilda !== 'undefined' && running ? (Guilda.bonus()[k] || 0) : 0) + (typeof Guerra !== 'undefined' && running ? Guerra.bonus(k) : 0) + (typeof Comodos !== 'undefined' && running ? Comodos.bonus(k) : 0);   // + 🏠 Descansado (conforto da casa)   // + a Fortaleza (guilda que venceu a guerra)
 const stats = {
   atk: () => { const c = CLS(); const main = c.dmg === 'dex' ? P.dex * 2 + P.str * 0.5 : P.str * 2 + P.dex * 0.5; return Math.round((6 + P.lv + main + P.luk * 0.3 + (c.magic ? 0 : gearB('pow'))) * bmul('atk') * (1 + gBon('dano'))); },
   matk: () => Math.round((6 + P.lv + P.int * 3 + P.dex * 0.3 + (CLS().magic ? gearB('pow') : 0)) * bmul('matk') * (1 + gBon('dano'))),
   def: () => Math.floor(P.vit * 0.6) + badd('def') + gearB('def'),
   maxHp: () => Math.round(((80 + P.vit * 13 + P.lv * 11) * CLS().hp * (1 + 0.12 * (P.tier || 0)) + gearB('hp')) * (1 + gBon('hp')) * (1 + pas('hp'))),
   maxSp: () => Math.round(((25 + P.int * 7 + P.lv * 3) * CLS().sp + gearB('sp')) * (1 + pas('sp'))),
-  aspd: () => Math.max(0.2, CLS().aspd * (1 - P.agi * 0.009 - P.dex * 0.003)) / bmul('aspd') * (typeof Degraus !== 'undefined' ? Degraus.aspd() : 1),
+  aspd: () => Math.max(0.2, CLS().aspd * (1 - P.agi * 0.009 - P.dex * 0.003)) / bmul('aspd') * (typeof Degraus !== 'undefined' ? Degraus.aspd() : 1) * (typeof Poderes !== 'undefined' ? Poderes.aspd() : 1),
   // recarga das habilidades (pedido do Wesley: "tipo a DEX servia pra isso" no Ragnarok): DEX tira 0,3% por ponto, INT 0,1%; no máximo 40% a menos
-  cdMul: () => Math.max(0.6, 1 - P.dex * 0.003 - P.int * 0.001),
-  speed: () => 6.2 * bmul('speed') * (typeof Degraus !== 'undefined' ? Degraus.vel() : 1) * (1 + gearB('spd')) * (typeof Montaria !== 'undefined' ? Montaria.mult() : 1),
+  cdMul: () => Math.max(0.6, 1 - P.dex * 0.003 - P.int * 0.001) * (typeof Poderes !== 'undefined' ? 1 - Poderes.v('recarga') : 1),
+  speed: () => 6.2 * bmul('speed') * (typeof Degraus !== 'undefined' ? Degraus.vel() : 1) * (1 + gearB('spd') + (typeof Poderes !== 'undefined' ? Poderes.v('vel') : 0)) * (typeof Montaria !== 'undefined' ? Montaria.mult() : 1),
   flee: () => Math.min(0.6, 0.03 + P.agi * 0.011 + P.luk * 0.003 + pas('flee')),
   crit: () => Math.min(0.75, CLS().crit + P.luk * 0.004 + badd('crit') + gearB('crit')),
 };
@@ -1884,8 +1885,9 @@ function dmgMob(m, base, crit, magic, color) {
   // monstro comum bem mais fraco que você cai mais rápido (lv 62 contra lv 12: golpe 3x). Chefe, mini e chefe de campo não.
   const gapLv = !m.d.boss && !m.d.mini && !m.d.field && !m.d.alfa ? Math.max(0, P.lv - (m.d.lv || 1)) : 0;
   if (typeof Degraus !== 'undefined') base = Degraus.dano(m, base);   /* 👣 poderes das evoluções (degraus.js) */
-  let dmg = Math.max(1, Math.round(base * (1 + Math.min(2, gapLv * 0.04)) * rand(0.9, 1.1) - m.d.def * (magic ? 0.4 : 1)));
-  if (crit) dmg = Math.round(dmg * 1.8);
+  if (typeof Poderes !== 'undefined') base = Poderes.dano(m, base);   /* ⚡ relíquias, conjuntos e cartas fundidas (poderes.js) */
+  let dmg = Math.max(1, Math.round(base * (1 + Math.min(2, gapLv * 0.04)) * rand(0.9, 1.1) - m.d.def * (magic ? 0.4 : 1) * (typeof Poderes !== 'undefined' ? 1 - Poderes.v('perfura') : 1)));
+  if (crit) dmg = Math.round(dmg * (1.8 + (typeof Poderes !== 'undefined' ? Poderes.v('critDano') : 0)));
   if (m.d.facLado && typeof Faccoes !== 'undefined' && Faccoes.lado() === m.d.facLado) { floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, 'É o seu protetor!', 'miss'); return 0; }   /* ⚔️ ninguém bate no protetor do próprio lado */
   if (m.type === 'kravenox') dmg = Math.max(1, Math.round(dmg * Kvx.escudo()));
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') dmg = Math.max(1, Math.round(dmg * Verme.escudo()));   // o Verme tem o mesmo escudo   // Escudo do Cisma: com pouca gente na arena ele quase não sente
@@ -1898,12 +1900,13 @@ function dmgMob(m, base, crit, magic, color) {
   if (typeof Ranking !== 'undefined') Ranking.dano(dmg);
   if (typeof Tarefas !== 'undefined') Tarefas.evento('dano', dmg);                // 🏆 dano da corrida (masmorras, Templo, Torre, Abismo)
   floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, dmg, crit ? 'crit' : magic ? 'mag' : '');
-  const rb = pas('roubo'); if (rb > 0 && !P.dead) P.hp = Math.min(stats.maxHp(), P.hp + dmg * rb);      // passiva de roubo de vida
+  const rb = pas('roubo') + (typeof Poderes !== 'undefined' ? Poderes.v('roubo') : 0); if (rb > 0 && !P.dead) P.hp = Math.min(stats.maxHp(), P.hp + dmg * rb);      // passiva de roubo de vida
   Audio8.sfx(crit ? 'crit' : 'hit');
   _p.set(m.x, groundY(m.x, m.z) + m.model.h * 0.5, m.z);
   burst(_p.clone(), color ?? (crit ? 0xffcf40 : 0xffffff), crit ? 10 : 5, 3, 0.4);
   if (!magic && badd('poison') > 0) poison(m, stats.atk() * 0.3, 5);
   if (typeof Degraus !== 'undefined') Degraus.golpeou(m, base, crit);
+  if (typeof Poderes !== 'undefined') Poderes.golpeou(m, dmg, crit);
   if (m.nid && typeof Partilha !== 'undefined') { Partilha.dano(m, dmg); if (m.hp <= 1 && !m.morrendo) m.morrendo = time; m.hp = Math.max(1, m.hp); return dmg; }
   if (m.hp <= 0) killMob(m);
   return dmg;
@@ -1919,6 +1922,9 @@ function killMob(m, o = {}) {
   else if (m.model.m3) corpses.push({ g: m.model.g, m3: m.model.body, t: 1.0 });
   else scene.remove(m.model.g);
   if (typeof Degraus !== 'undefined') Degraus.caiu(m);
+  if (typeof Poderes !== 'undefined' && !o.leech && !m.d.objeto) Poderes.caiu(m);
+  if (typeof Reliquias !== 'undefined' && !o.leech && !m.d.objeto) Reliquias.caiu(m, o);   /* 🏺 cada chefe tem a sua relíquia */
+  if (typeof Arsenal !== 'undefined' && Arsenal && !o.leech && !m.d.objeto) Arsenal.caiu(m, o);   /* 🔥 Brasas Ancestrais dos chefes */
   if (o.semPremio) return;                                              // morreu na mão de outro jogador
   if (m.aoMorrer) m.aoMorrer(m);                                        /* 🧱 jogos.js: solta moedas */
   if (m.d.objeto) return;                                               /* objeto quebrado não dá XP nem conta como bicho */
@@ -1949,7 +1955,7 @@ function killMob(m, o = {}) {
   const dropMul = bmul('drop') * (m.plundered && time - m.plundered < 3 ? 1.8 : 1) * (1 + gBon('drop')) * (typeof Eventos !== 'undefined' ? Eventos.mult('drop') : 1) * (typeof Faccoes !== 'undefined' ? Faccoes.bonus() : 1);   // ⚡ Hora Dourada e ⚖️ lado vencedor
   const bc = typeof Vida !== 'undefined' && Vida.bonusCarta ? Vida.bonusCarta(m.type) : 1;          // nível de caça do bestiário: carta um pouco mais fácil
   const repartir = typeof Grupo !== 'undefined' && Grupo.repartidor && !m.d.alfa && !m.boneco ? (m.cata ? cataSorteio(m) : Grupo.repartidor(m)) : null;   // também nos monstros de evento (só do meu jogo)   // 🎁 em grupo: um item para cada, na vez de cada um
-  for (const [it, ch] of m.d.drops) if (Math.random() < ch * dropMul * (it.startsWith('carta_') ? bc : 1) * (ch < 0.05 && typeof Desafios !== 'undefined' && Desafios.falta && Desafios.falta(it) ? 2 : 1)) {
+  for (const [it, ch] of m.d.drops) if (Math.random() < ch * dropMul * (it.startsWith('carta_') ? bc * (1 + (typeof Poderes !== 'undefined' ? Poderes.v('carta') : 0)) : 1) * (ch < 0.05 && typeof Desafios !== 'undefined' && Desafios.falta && Desafios.falta(it) ? 2 : 1)) {
     const para = repartir ? repartir() : null;
     const id2 = it.startsWith('carta_') && typeof Vida !== 'undefined' && Vida.tierCarta ? Vida.tierCarta(it) : it;      // carta: Simples, Forte, Invocada ou Suprema
     if (para && para.cata) para.add(id2); else if (para) Grupo.enviar(para, id2, 1, m.d.name); else drops.push(makeDrop(id2, 1, m.x + rand(-1, 1), m.z + rand(-1, 1)));
@@ -2020,10 +2026,11 @@ function hurtPlayer(m, mult = 1) {
   if (Math.random() < (m.type === 'kravenox' || m.servoKvx || m.type === 'vermeColosso' || m.servoVerme ? Math.min(0.15, stats.flee()) : m.d.perfura ? Math.min(0.3, stats.flee()) : stats.flee())) {   /* contra o Kravenox a esquiva quase não salva: fuja dos círculos */ floater(P.x, P.y + 2, P.z, 'Miss', 'miss'); Som.toca('corte', { vol: 0.4, tom: 1.25 }); return; }
   // antes era só "ataque − defesa": com equipamento refinado a defesa passava do ataque dos bichos e cada golpe tirava 1
   // (o Ludi não morria nunca). Agora a defesa corta muito, mas o golpe sempre leva pelo menos 40% do ataque.
-  const bruto = m.d.atk * mult * rand(0.85, 1.15), dmg = Math.max(1, Math.round(Math.max(bruto - stats.def(), bruto * (m.d.perfura || 0.4))));   // Abismo e Kravenox atravessam mais a defesa
+  const bruto = m.d.atk * mult * rand(0.85, 1.15); let dmg = Math.max(1, Math.round(Math.max(bruto - stats.def(), bruto * (m.d.perfura || 0.4))));   // Abismo e Kravenox atravessam mais a defesa
+  if (typeof Poderes !== 'undefined') { dmg = Poderes.recebe(m, dmg); if (dmg <= 0) { Poderes.levou(m); return; } }
   P.hp -= dmg; P.hurtT = 0.2; P.sit = false;
-  floater(P.x, P.y + 2, P.z, dmg, 'hurt'); Audio8.sfx('ouch'); hurtFlash(dmg / stats.maxHp()); breakCast(); if (typeof Degraus !== 'undefined') Degraus.levou(m, dmg);
-  if (P.hp <= 0 && !(typeof Degraus !== 'undefined' && Degraus.segura())) { P.hp = 0; P.dead = true; P.deadT = typeof Res !== 'undefined' ? Res.espera() : 3; P.combo = 0; onDeath(); }
+  floater(P.x, P.y + 2, P.z, dmg, 'hurt'); Audio8.sfx('ouch'); hurtFlash(dmg / stats.maxHp()); breakCast(); if (typeof Degraus !== 'undefined') Degraus.levou(m, dmg); if (typeof Poderes !== 'undefined') Poderes.levou(m);
+  if (P.hp <= 0 && !(typeof Degraus !== 'undefined' && Degraus.segura()) && !(typeof Poderes !== 'undefined' && Poderes.segura())) { P.hp = 0; P.dead = true; P.deadT = typeof Res !== 'undefined' ? Res.espera() : 3; P.combo = 0; onDeath(); }
 }
 // aviso de evolução de classe: grande no topo quando aparece; depois do toque vira um quadrinho
 // embaixo do quadro do Kravenox (e volta a ficar grande quando muda de fase: provação pronta etc.)
@@ -2255,7 +2262,7 @@ function nearestN(r, n) {
   for (let i = 0; l.length && l.length < n; i++) l.push(l[i]);
   return l;
 }
-function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; setTimeout(() => { try { const s0 = SKILLS[i]; if (s0 && !P.dead && (P.cds[s0.id] || 0) > cd0 + 0.01) falaMagia(P.x, P.y + 2.9, P.z, s0.icon + ' ' + s0.name); } catch (e) { } }, 0);   /* só se a habilidade saiu mesmo (começou a recarga) */ P.usouSkill = 1;
+function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; setTimeout(() => { try { const s0 = SKILLS[i]; if (s0 && !P.dead && (P.cds[s0.id] || 0) > cd0 + 0.01) { falaMagia(P.x, P.y + 2.9, P.z, s0.icon + ' ' + s0.name); if (typeof Poderes !== 'undefined') Poderes.usou(s0.id); } } catch (e) { } }, 0);   /* só se a habilidade saiu mesmo (começou a recarga) */ P.usouSkill = 1;
   const c = CLS();
   if (!SKILLS[i] || P.dead || dialogOpen) return;
   if (P.montado && typeof Montaria !== 'undefined' && SKILLS[i].type !== 'passiva') Montaria.descer();
@@ -2440,8 +2447,8 @@ function usePotion(id) {
   const I = ITEMS[id];
   if (I.lvMin && P.lv < I.lvMin) { log(`${I.ic} <b>${I.name}</b> só pode ser usada a partir do <b>nível ${I.lvMin}</b>.`, 'bad'); Audio8.sfx('miss'); return; }
   P.inv[id]--; Audio8.sfx('pocao');
-  if (I.rec === 'hp') { const v = Math.round(stats.maxHp() * I.pct); P.hp = Math.min(stats.maxHp(), P.hp + v); floater(P.x, P.y + 2.4, P.z, '+' + v, 'heal'); }
-  else if (I.rec === 'sp') { const v = Math.round(stats.maxSp() * I.pct); P.sp = Math.min(stats.maxSp(), P.sp + v); floater(P.x, P.y + 2.4, P.z, '+' + v + ' SP', 'sp'); }
+  if (I.rec === 'hp') { const v = Math.round(stats.maxHp() * I.pct * (1 + (typeof Poderes !== 'undefined' ? Poderes.v('pocao') : 0))); P.hp = Math.min(stats.maxHp(), P.hp + v); floater(P.x, P.y + 2.4, P.z, '+' + v, 'heal'); }
+  else if (I.rec === 'sp') { const v = Math.round(stats.maxSp() * I.pct * (1 + (typeof Poderes !== 'undefined' ? Poderes.v('pocao') : 0))); P.sp = Math.min(stats.maxSp(), P.sp + v); floater(P.x, P.y + 2.4, P.z, '+' + v + ' SP', 'sp'); }
   else if (id === 'red') { P.hp = Math.min(stats.maxHp(), P.hp + 60); floater(P.x, P.y + 2.4, P.z, '+60', 'heal'); }
   else { const v = 40 + Math.round(stats.maxSp() * 0.08); P.sp = Math.min(stats.maxSp(), P.sp + v); floater(P.x, P.y + 2.4, P.z, '+' + v + ' SP', 'sp'); }
   buildHotbar();
@@ -2577,10 +2584,15 @@ function update(dt) {
   if (inCidade(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(CID_H_, 0.95); skyMat.uniforms.top.value.lerp(CID_T, 0.95); }
   if (inMem(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(MEM_H_, 0.97); skyMat.uniforms.top.value.lerp(MEM_T, 0.97); }
   else if (inVale(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(VALE_H_, 0.9); skyMat.uniforms.top.value.lerp(VALE_T, 0.9); }
-  else if (inFlo(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(FLO_H, 0.9); skyMat.uniforms.top.value.lerp(FLO_T, 0.9); }
+  else if (inFlo(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(FLO_H, 0.97); skyMat.uniforms.top.value.lerp(FLO_T, 0.97); }
   else if (inPraia(P.x, P.z)) { const kd = (1 - DAY.night) * Math.min(1, DAY.light * 1.1); skyMat.uniforms.horizon.value.lerp(PRAIA_H_, 0.85 * kd); skyMat.uniforms.top.value.lerp(PRAIA_T_, 0.95 * kd); if (DAY.dusk > 0) { skyMat.uniforms.horizon.value.lerp(PRAIA_PS, 0.78 * DAY.dusk); skyMat.uniforms.top.value.lerp(PRAIA_PT, 0.62 * DAY.dusk); } }   /* 24/12: céu azul de praia */
   else if (inVal(P.z) && !inPraia(P.x, P.z)) { skyMat.uniforms.horizon.value.lerp(ASH_H, 0.85); skyMat.uniforms.top.value.lerp(ASH_T, 0.85); }
   skyMat.uniforms.cisma.value = inVale(P.x, P.z) ? 1 : inFlo(P.x, P.z) ? 0.6 : inTower(P.z) || inVal(P.z) ? 0 : 0.8 * dark; skyMat.uniforms.tempo.value = time;   /* a cicatriz no céu, vista também da Floresta Morta */
+  /* 🌑 25/12 (o Rone: "era um mapa meio que sombrio e não está mais"): a Floresta Morta vive num fim de tarde sem sol. Luz fraca e fria, névoa fechada;
+     na Clareira de Lira clareia um pouco. De noite escurece menos, para o celular não ficar preto */
+  { const k = inFlo(P.x, P.z) && typeof Floresta !== 'undefined' && Floresta.escuro ? Floresta.escuro(P.x, P.z) : 0, n = 1 - 0.55 * DAY.night;
+    if (k > 0) { floFog = true; sun.intensity *= 1 - 0.68 * k * n; sun.color.lerp(FRIO_SOL, 0.8 * k); hemi.intensity *= 1 - 0.4 * k * n; hemi.color.lerp(FRIO_CEU, 0.75 * k); scene.fog.near = lerp(FOG_N, 8, k); scene.fog.far = lerp(FOG_F, TOUCH ? 74 : 92, k); }
+    else if (floFog) { floFog = false; scene.fog.near = FOG_N; scene.fog.far = FOG_F; } }
   if (typeof Devorador !== 'undefined') Devorador.ceu(skyMat.uniforms, hemi, sun);   /* 🌑 Noite Vermelha */
   if (typeof Props !== 'undefined' && Props.setNight) Props.setNight(DAY.night);
   mountains.material.color.copy(skyMat.uniforms.horizon.value).multiplyScalar(1 - 0.45 * dark).lerp(MOUNT_C, 0.10 * (1 - des)).lerp(SERRA_DESERTO, 0.16 * des * (1 - dark) * (1 - DAY.night)); mountains.scale.y = 1 - 0.6 * des * (1 - dark);   /* no deserto o fundo é serra avermelhada na poeira, não um paredão marrom */
@@ -2604,7 +2616,7 @@ function updatePlayer(dt) {
   for (const k in P.buffs) { P.buffs[k].t -= dt; if (P.buffs[k].t <= 0) delete P.buffs[k]; }
   P.cast = Math.max(0, P.cast - dt * 2.5);
   P.atkCd -= dt; P.attackAnim = Math.max(0, P.attackAnim - dt * 4); P.dance = Math.max(0, P.dance - dt * 1.5);
-  P.hurtT = Math.max(0, P.hurtT - dt); P.dashCd -= dt; if (typeof Degraus !== 'undefined') Degraus.update(dt);
+  P.hurtT = Math.max(0, P.hurtT - dt); P.dashCd -= dt; if (typeof Degraus !== 'undefined') Degraus.update(dt); if (typeof Poderes !== 'undefined') Poderes.update(dt);
 
   P.regenT += dt;
   if (P.regenT >= (P.sit ? 1 : 3)) {
@@ -4145,7 +4157,7 @@ function save() {
   if (!running) return;
   const keep = ['degrau', 'prova', 'formaMin', 'fundador', 'encanto', 'loja', 'offline', 'ptsExtra', 'ptsRen', 'ciclo', 'renasceu', 'cataTroca', 'cataFundo', 'cataZerou', 'dgSemana', 'ecoOuro', 'forjaSemAnim', 'tarefas', 'festa', 'bars', 'barIdx', 'usouSkill', 'dicaSkill', 'dicaSkill2', 'grupoLider', 'dueloBars', 'tempo', 'resetUsos', 'mortes', 'bestCard', 'presenca', 'pets', 'petAtivo', 'grupo', 'botsGrupo', 'grRec', 'dsfFoco', 'kvxDmg', 'vermeDmg', 'vermeCiclo', 'vermeKills', 'abismoCp', 'abismoBest', 'casaSeen', 'cidadeSeen', 'florestaSeen', 'praiaSeen', 'valdoraSeen', 'valeSeen', 'nosfe', 'pesca', 'statV', 'dsf', 'bar', 'towerCp', 'towerBest', 'qs', 'qFocus', 'evoMini', 'ui', 'hot', 'qGo', 'grave', 'graves', 'casa', 'cos', 'flag', 'pvpOn', 'pkCount', 'alfaKills', 'fb', 'fbDone', 'fieldKills', 'cards', 'refine', 'warps', 'secrets', 'tier', 'evo', 'bestiary', 'equip', 'qSeen', 'farmSeen', 'skillLv', 'skillPts', 'kvxWeek', 'kvxKills', 'title', 'name', 'race', 'cls', 'gender', 'hair', 'skin', 'dex', 'luk', 'lv', 'xp', 'zeny', 'statPts', 'str', 'agi', 'vit', 'int', 'hp', 'sp', 'inv', 'x', 'z', 'face', 'home', 'quest', 'qcount', 'best',
     /* 25/12: estas nunca tinham entrado na lista e se perdiam a cada entrada (as ★ do Despertar, desde 22/11; os trajes, os pontos da Oficina, o Livro das Regiões...) */
-    'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso'];
+    'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso', 'rel', 'relEq', 'relNova', 'asc'];
   const src = P._duelo ? { ...P, ...P._duelo } : P;   // ⚖️ no Duelo da Guilda salva o personagem de verdade, não o igualado
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.fromEntries(keep.map(k => [k, src[k]])))); } catch (e) { }
 }

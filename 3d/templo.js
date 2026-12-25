@@ -389,6 +389,7 @@ const Templo = (() => {
     if (nota === 'ouro' && P.title !== 'Decifrador do Eco' && !P.ecoOuro) { P.ecoOuro = 1; P.title = 'Decifrador do Eco'; $('pname').innerHTML = `${P.name}<small>« ${P.title} »</small>`; log('🏅 Título novo: <b>« Decifrador do Eco »</b>!', 'gold'); }
     banner(`BAÚ DE ${nota.toUpperCase()}!`); Audio8.sfx('level');
     log(`🎁 <b>Baú de ${nota === 'ouro' ? '🥇 ouro' : nota === 'prata' ? '🥈 prata' : '🥉 bronze'}</b> (${Ranking.fmt(T)}, ${Q} queda${Q === 1 ? '' : 's'}): ${partes.join(', ')} e <b>${xp.toLocaleString('pt-BR')} XP</b>.${nota !== 'ouro' ? ' <small>Ouro: menos de 10 min e até 3 quedas.</small>' : ''}`, 'gold');
+    if (typeof Reliquias !== 'undefined') setTimeout(() => Reliquias.tenta('prisma_eco'), 2500);
     if (typeof Ranking !== 'undefined') Ranking.terminar('templo');
     if (typeof Trajes !== 'undefined') Trajes.templo();
     run.acabou = true; try { save(); } catch (e) { }

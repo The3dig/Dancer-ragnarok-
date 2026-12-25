@@ -185,5 +185,5 @@ const Central = (() => {
     if (typeof running === 'undefined' || !running || typeof MASMORRAS === 'undefined') return; const lim = noLimiar(); if (lim === eraLim || !lim && MASMORRAS[zoneOf(P.x, P.z)]) return; eraLim = lim;
     for (const d of DG) { const M = MASMORRAS[CHAVE[d.id]]; if (!M || !M.saida) continue; if (!SAI[d.id]) SAI[d.id] = { x: M.saida.x, z: M.saida.z }; Object.assign(M.saida, lim ? { x: C.LIM.x + d.x + Math.sin(d.ry) * 19, z: C.LIM.z + d.z + Math.cos(d.ry) * 19 } : SAI[d.id]); }
   }, 400);
-  return { DG, portas, ir, opcao, noLimiar };
+  return { DG, portas, ir, opcao, noLimiar, falar };
 })();

@@ -160,7 +160,7 @@ const Icones = (() => {
       gema(64, 86, 13, c.g); brilho(() => { g.moveTo(46, 80); g.lineTo(64, 62); });
     },
   };
-  const RCOR = ['#9a9a9a', '#5ad07a', '#4a9aff', '#b46bff', '#ffb640', '#3dffd2'];
+  const RCOR = ['#9a9a9a', '#5ad07a', '#4a9aff', '#b46bff', '#ffb640', '#3dffd2', '#ffe9a0'];
   function equip(id) {
     if (cache[id]) return cache[id];
     const I = ITEMS[id]; if (!I || I.kind !== 'equip') return null;

@@ -287,6 +287,7 @@ const Castelo = (() => {
     const ganhou = ['emblema_campeao', 'emblema_campeao', 'emblema_campeao']; P.inv.emblema_campeao = (P.inv.emblema_campeao || 0) + 3;   // 3 emblemas por vitória (um chefe só por semana)   // 🎖️ todo mundo que ajudou ganha 1 emblema (troca com o Capitão da Guarda de Auren: não fica só na sorte)
     for (const [id0, ch] of SAQUE_CHEFE) if (ITEMS[id0] && Math.random() < ch) { const id = id0 === 'carta_campeao' && typeof Vida !== 'undefined' && Vida.tierCarta ? Vida.tierCarta(id0) : id0; P.inv[id] = (P.inv[id] || 0) + 1; ganhou.push(id); }
     for (const id of ganhou) { const I = ITEMS[id] || ITEMS[id.replace(/_t\d$/, '')]; if (!I) continue; const raro = /campeao/.test(id); log(`🐉 ${raro ? '🎉 ' : ''}Do Campeão Sombrio: <b>${I.ic} ${I.name}</b>!`, raro ? 'gold' : 'item'); if (raro) { banner(`🐉 ${I.name}`); Audio8.sfx('level'); } }
+    if (typeof Arsenal !== 'undefined' && Arsenal) Arsenal.brasas(4, 'Do Campeão Sombrio'); if (typeof Reliquias !== 'undefined') setTimeout(() => Reliquias.ganha('estandarte_campeao', 2), 3500);
     try { buildHotbar(); save(); } catch (e) { }
   }
   // 🎖️ Capitão da Guarda de Auren troca Emblemas do Campeão: a carta e as peças também saem por esforço, não só por sorte

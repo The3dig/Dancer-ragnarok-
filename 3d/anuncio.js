@@ -14,6 +14,7 @@ const Anuncio = (() => {
     [/EM 2 MINUTOS/, 'ampulheta'], [/Hora Dourada/, 'sol'], [/Invasão/, 'espadas'], [/Chuva de Estrelas/, 'estrelas'], [/Mercador/, 'bau'], [/BRINCADEIRA/, 'trofeu'],
     [/Guerra/, 'castelo'], [/VERSÃO|atualização/, 'pergaminho'], [/PK|morreu|Morte/, 'caveira']];
   function brasao(o) {
+    if (o.img) return `<img src="${o.img}" alt="">`;   /* desenho próprio (relíquias) */
     const t = (o.tag || '') + ' ' + (o.titulo || ''), b = (BRASOES.find(([rx]) => rx.test(t)) || [0, 'sino'])[1];
     return `<img src="${window.GAME_BASE || ''}arte/icones/an_${b}.webp" alt="">`;
   }

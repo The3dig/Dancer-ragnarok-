@@ -138,6 +138,8 @@ const ArenaFac = (() => {
     /* quem bateu leva os itens do protetor */
     const MIT = ['arma_soberano', 'coroa_soberano', 'manto_soberano', 'olho_kravenox'].filter(id => typeof ITEMS !== 'undefined' && ITEMS[id]);
     if (MIT.length) { const id = MIT[Math.floor(Math.random() * MIT.length)]; P.inv[id] = (P.inv[id] || 0) + 1; log(`🔴 <b style="color:#ff4a4a">MÍTICO!</b> Você recebeu <b>${ITEMS[id].ic || ''} ${ITEMS[id].name}</b>!`, 'gold'); }
+    if (typeof Arsenal !== 'undefined' && Arsenal) { const an = lado === 'luz' ? 'anel_meiodia' : 'anel_meianoite'; if (!Arsenal.tem(an) || Math.random() < .3) { Arsenal.da(an); banner(ITEMS[an].name); log(`🌗 Você tomou o <b>${ITEMS[an].name}</b>! O par dele fica com quem luta do outro lado: junte os dois e o <b>Eclipse</b> acorda (dá para trocar com um amigo).`, 'gold'); } Arsenal.brasas(5, 'Do protetor'); }
+    if (typeof Reliquias !== 'undefined') setTimeout(() => Reliquias.ganha(lado === 'luz' ? 'medalhao_meiodia' : 'medalhao_meianoite', 2), 4000);
     P.inv.lagrima_soberano = (P.inv.lagrima_soberano || 0) + 2; P.inv.essencia = (P.inv.essencia || 0) + 10; P.inv.red = (P.inv.red || 0) + 40; P.inv.blue = (P.inv.blue || 0) + 30; P.zeny += 80000;
     log('💰 Tesouro do protetor: <b>80.000 cr</b>, 2 Lágrimas do Soberano, 10 Essências, 40 poções vermelhas e 30 azuis.', 'gold');
     if (typeof buildHotbar === 'function') buildHotbar(); if (typeof save === 'function') save();

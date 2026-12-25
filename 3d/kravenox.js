@@ -575,6 +575,8 @@ const Kvx = (() => {
     // prêmio à altura do pior do jogo: um Mítico garantido (às vezes dois), coroas, Essência e poções
     const MIT = ['arma_soberano', 'coroa_soberano', 'manto_soberano', 'olho_kravenox'].sort(() => Math.random() - 0.5), got = MIT.slice(0, Math.random() < 0.3 ? 3 : 2);   // o chefe mais difícil do jogo: 2 Míticos garantidos (às vezes 3)
     for (const id of got) { P.inv[id] = (P.inv[id] || 0) + 1; log(`🔴 <b style="color:#ff4a4a">MÍTICO!</b> Você recebeu <b>${ITEMS[id].ic} ${ITEMS[id].name}</b>!`, 'gold'); }
+    if (typeof Arsenal !== 'undefined' && Arsenal) { if (P.lv >= 120) { Arsenal.peca('silencio', 'Do Primeiro Silêncio'); if (Math.random() < .25) Arsenal.peca('silencio', 'E mais uma do Primeiro Silêncio'); } Arsenal.brasas(8, 'Do Primeiro Silêncio'); }   /* 25/12: o conjunto dele, uma peça certa por sábado */
+    if (typeof Reliquias !== 'undefined') setTimeout(() => Reliquias.ganha('fragmento_silencio', 2), 4000);
     // materiais do Despertar ★: a Lágrima do Soberano só cai dele (por isso todo sábado vale a pena)
     const lag = 3 + (Math.random() < 0.5 ? 2 : 0);
     P.inv.lagrima_soberano = (P.inv.lagrima_soberano || 0) + lag; P.inv.frag_cisma = (P.inv.frag_cisma || 0) + 25; P.inv.nucleo_abismo = (P.inv.nucleo_abismo || 0) + 10; P.inv.selo_forja = (P.inv.selo_forja || 0) + 3;

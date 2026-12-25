@@ -55,8 +55,8 @@ const Tarefas = (() => {
   }
   const xpBase = () => Math.round((typeof xpNeed === 'function' ? xpNeed(lv()) : 1000) * 0.04);
   const premioDia = () => ({ xp: xpBase(), cr: 300 * lv(), red: 5, blue: 3 });
-  const premioBonus = () => ({ xp: xpBase() * 2, frag_cisma: 2, frag_carta: 4, cr: 600 * lv() });
-  const premioSem = () => ({ xp: xpBase() * 6, frag_cisma: 6, nucleo_abismo: 2, frag_carta: 12, selo_forja: 1, cr: 3000 * lv() });
+  const premioBonus = () => ({ xp: xpBase() * 2, frag_cisma: 2, frag_carta: 4, ...(lv() >= 100 ? { brasa_ancestral: 1 } : {}), cr: 600 * lv() });
+  const premioSem = () => ({ xp: xpBase() * 6, frag_cisma: 6, nucleo_abismo: 2, frag_carta: 12, selo_forja: 1, ...(lv() >= 100 ? { brasa_ancestral: 4 } : {}), cr: 3000 * lv() });
   // 📅 tela grande (pedido do Rone 04/12: "pode ser grande, tamanho da página, com mais informações")
   const TIPO = {
     mata: { img: 'ic_caveira', onde: 'Qualquer mapa de caça conta. Use a 🤖 caça automática para ir mais rápido.' },

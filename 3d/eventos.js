@@ -34,7 +34,7 @@ const Eventos = (() => {
       const m = spawnMob(tipos[k % tipos.length], null, { x, z }), d0 = m.d, kf = L / d0.lv;
       m.d = { ...d0, lv: L, hp: Math.round(d0.hp * Math.pow(kf, 1.6) * 1.5), atk: Math.round(d0.atk * kf * 1.1), def: Math.round(d0.def * kf), xp: Math.round(d0.xp * kf * 2), aggro: 30, respawn: 1e9,
         drops: [...(d0.drops || []), ['frag_cisma', 0.12], ['frag_carta', 0.2], ['red', 0.3]] };
-      m.d.name = 'Invasor: ' + d0.name; m.hp = m.maxHp = m.d.hp; m.noRespawn = true; m.invasor = true; m.state = 'chase';
+      m.d.name = 'Invasor: ' + d0.name; m.hp = m.maxHp = m.d.hp; m.noRespawn = true; m.invasor = true; m.aoMorrer = () => { if (typeof Reliquias !== 'undefined' && Math.random() < (Reliquias.tem('bandeira_invasor') ? .02 : .08)) Reliquias.ganha('bandeira_invasor'); }; m.state = 'chase';
       const sp = m.lab.querySelector('span'); if (sp) sp.innerHTML = `⚔️ ${d0.name} <small>Nv ${L}</small>`;
     }
   }
@@ -90,7 +90,7 @@ const Eventos = (() => {
     if (Math.random() < 1 / 8) {
       let s = Math.random() * 100, pr = RARA.premios[0]; for (const q of RARA.premios) { if (s < q[2]) { pr = q; break; } s -= q[2]; }
       log('🌠 Uma <b>estrela rara</b> está caindo perto de você!', 'gold');
-      cairEstrela(x, z, RARA.cor, 2, () => { drops.push(makeDrop(pr[0], pr[1], x, z)); if (typeof VFX !== 'undefined') VFX.pillar(x, z, 0.8, 9, RARA.cor, 1.2); });
+      cairEstrela(x, z, RARA.cor, 2, () => { drops.push(makeDrop(pr[0], pr[1], x, z)); if (typeof Reliquias !== 'undefined') Reliquias.tenta('estrela_cadente'); if (typeof VFX !== 'undefined') VFX.pillar(x, z, 0.8, 9, RARA.cor, 1.2); });
       return;
     }
     const [id, n] = PREMIOS[Math.floor(Math.random() * PREMIOS.length)];
@@ -143,6 +143,7 @@ const Eventos = (() => {
       if (ja >= lim) { log('🧳 Esse acabou. Volte no próximo Mercador Raro.', 'bad'); return true; }
       if (P.zeny < preco) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); return true; }
       P.zeny -= preco; P.inv[id] = (P.inv[id] || 0) + n; comprou[id] = ja + 1; Audio8.sfx('coin'); log(`🧳 Você comprou <b>${n}× ${ITEMS[id].ic} ${ITEMS[id].name}</b> do Mercador Orlo.`, 'gold'); try { save(); } catch (er) { } loja(); return true; } }; });
+    if (typeof Reliquias !== 'undefined') { const n = Reliquias.tem('bussola_orlo'), pc = n ? 90000 : 150000; if (Reliquias.estrelas('bussola_orlo') < 5) opts.push({ label: `Relíquia: Bússola do Orlo — ${pc.toLocaleString('pt-BR')} cr${n ? ` · você tem ${n}` : ''}`, html: `<img class="ico-in" src="${Reliquias.url('bussola_orlo')}" alt=""> Relíquia: <b>Bússola do Orlo</b> — ${pc.toLocaleString('pt-BR')} cr${n ? ` · você tem ${n}` : ''}`, fn: () => { if (P.zeny < pc) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); return true; } P.zeny -= pc; Audio8.sfx('coin'); Reliquias.ganha('bussola_orlo'); loja(); return true; } }); }
     opts.push({ label: 'Até mais' });
     dialog('🧳 Mercador Orlo', `Eu só passo por aqui de vez em quando, e não fico muito... Tenho coisas que não se acham por aí. <small>Coroas: <b>${P.zeny.toLocaleString('pt-BR')} cr</b></small>`, opts);
   }

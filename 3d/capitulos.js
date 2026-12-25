@@ -262,7 +262,7 @@ const Capitulos = (() => {
       fala: eu => `📖 <b>Bem-vindo, ${eu}.</b> Eu guardo os capítulos do segundo livro, <i>O Reino da Escolha</i>. Cada capítulo é um lugar onde Kravenox e Thornox passaram, e os monstros de lá não acabam nunca: é onde se caça do <b>nível 200 ao 300</b>.<br><br>${CAP.map(C => `${P.lv >= Math.min(C.lv, lvMax()) ? '🔓' : '🔒'} <b>Cap. ${C.rom} · ${C.nome}</b> <small>Nv ${C.lv}–${C.topo}</small>`).join('<br>')}<br><br><small>Ninguém divide os monstros com você aqui: o capítulo é só seu (o grupo divide o XP como sempre). Os bichos voltam ${RENASCE} s depois de cair e o chefe de cada capítulo, a cada ${CHEFE_VOLTA / 60} min.</small>`,
       ops: () => CAP.map(C => P.lv >= Math.min(C.lv, lvMax())
         ? { label: `📖 Cap. ${C.rom} · ${C.nome} (Nv ${C.lv}–${C.topo})`, fn: () => entrar(SALAS[C.i]) }
-        : { label: `🔒 Cap. ${C.rom} · ${C.nome} · nível ${C.lv}`, fn: () => { log(`📖 O Capítulo ${C.rom} pede <b>nível ${C.lv}</b>.`, 'bad'); return true; } }) },
+        : { label: `🔒 Cap. ${C.rom} · ${C.nome} · nível ${C.lv}`, fn: () => { log(`📖 O Capítulo ${C.rom} pede <b>nível ${C.lv}</b>.`, 'bad'); return true; } }).concat(typeof Arsenal !== 'undefined' && Arsenal ? [{ label: '📜 Trocar Páginas Arrancadas por equipamento', fn: () => { Arsenal.troca(() => Central.falar('capitulos')); return true; } }] : []) },
   };
   return { DG, PREG, CAP, SALAS, entrar: i => entrar(SALAS[i]), vida, dano, xpDe, _caos: i => abreCaos(SALAS[i]) };
 })();

@@ -60,12 +60,13 @@ const Floresta = (() => {
     const mancha = 0.5 + 0.5 * Math.sin(x * 0.083 + Math.sin(z * 0.061) * 2.1) * Math.cos(z * 0.077 + 0.7), q = 0.72 + 0.5 * mancha + n * 3;
     const t = [0.62 * q, 0.92 * q, 1.32 * q], w = [1, 0, 0, 0];   /* 24/12: cinza sobre terra escura (a textura de terra é laranja; estes números a deixam cinzenta) */
     const dr = dRoad(x, z) + n * 14; if (dr < 4.2) { const k = 1 - smooth(1.8, 4.2, dr); t[0] = lerp(t[0], 1.02, k); t[1] = lerp(t[1], 1.55, k); t[2] = lerp(t[2], 2.15, k); }   // "sobre uma camada fina de cinzas"
-    const dc = Math.hypot(x - CLAR.x, z - CLAR.z); if (dc < 19) { const k = 1 - smooth(11.5, 18.5, dc + n * 26 + Math.sin(Math.atan2(x - CLAR.x, z - CLAR.z) * 5) * 1.6); w[0] = lerp(w[0], 0.12, k); t[0] = lerp(t[0], 0.62, k); t[1] = lerp(t[1], 0.80, k); t[2] = lerp(t[2], 0.46, k); }   // a clareira ainda é verde
+    const dc = Math.hypot(x - CLAR.x, z - CLAR.z); if (dc < 19) { const k = 1 - smooth(11.5, 18.5, dc + n * 26 + Math.sin(Math.atan2(x - CLAR.x, z - CLAR.z) * 5) * 1.6); w[0] = lerp(w[0], 0.12, k); t[0] = lerp(t[0], 0.42, k); t[1] = lerp(t[1], 0.56, k); t[2] = lerp(t[2], 0.42, k); }   // a clareira ainda é verde, um verde frio e escuro
     if (Math.hypot(x - GUARD.x, z - GUARD.z) < 16) { w[2] = 0.6; t[0] = t[1] = t[2] = 0.58 + n; }
     if (z < MONTE + 4) w[3] = Math.min(1, (MONTE + 4 - z) / 8);
     if (naSala(x, z) || noTunel(x, z)) { w[2] = 1; w[3] = 0; t[0] = 0.5; t[1] = 0.47; t[2] = 0.52; }
     const raiz = Math.abs(Math.sin(x * 0.29 + Math.sin(z * 0.19) * 2.2) + Math.cos(z * 0.31 + Math.sin(x * 0.15)));
     if (raiz < 0.06 && z > MONTE && dc > 19) { t[0] *= 1.35; t[1] *= 1.32; t[2] *= 1.25; }  // veios claros: raízes como ossos
+    { const k = 0.6 + 0.4 * (1 - smooth(14, 30, dc)); t[0] *= k; t[1] *= k; t[2] *= k * 1.04; }   /* 25/12: chão bem mais escuro longe da Clareira */
     return { t, w };
   }
 
@@ -133,11 +134,11 @@ const Floresta = (() => {
     const fitaM = new THREE.MeshLambertMaterial({ color: 0xc8283c, emissive: 0x3a060c, side: THREE.DoubleSide }), vt = [], ix = []; for (let i = 0; i <= 26; i++) { const t = i / 26, a = t * 7.4, r = 0.60 - t * 0.04; vt.push(lx + Math.sin(a) * r, y + 1.5 + t * 0.9, lz + Math.cos(a) * r, lx + Math.sin(a) * r, y + 1.68 + t * 0.9, lz + Math.cos(a) * r); if (i < 26) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
     const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.Float32BufferAttribute(vt, 3)); vg.setIndex(ix); vg.computeVertexNormals(); G.add(new THREE.Mesh(vg, fitaM));
     const solta = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.18, 14, 1).translate(0.75, 0, 0), fitaM.clone()); solta.material.onBeforeCompile = sh => { sh.uniforms.uV = Bosque.VENTO; sh.vertexShader = 'uniform float uV;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.z += sin(uV * 3.2 - position.x * 4.2) * 0.16 * position.x; transformed.y += -position.x * position.x * 0.24 + sin(uV * 2.3 - position.x * 3.0) * 0.07 * position.x;'); }; solta.position.set(lx + 0.45, y + 2.45, lz + 0.42); solta.rotation.y = -0.7; G.add(solta);
-    /* em volta, só mudas vivas: o único lugar da floresta onde ainda cresce alguma coisa */
-    for (const [a, r, e, v, k] of [[0.55, 13.6, 'betula', 0, 0.62], [2.55, 13.4, 'betula', 1, 0.7], [3.75, 14.2, 'carvalho', 1, 0.52], [5.6, 13.6, 'betula', 0, 0.5], [4.1, 11.9, 'betula', 1, 0.4]]) { const x = CLAR.x + Math.sin(a) * r, z = CLAR.z + Math.cos(a) * r; if (dRoad(x, z) < 3.4 || ocupado(x, z, 0.7)) continue; LV.push({ x, y: h(x, z) - 0.1, z, k, ry: a * 3, e, v }); addOb(x, z, 0.45); }
+    /* 25/12 (o Rone: "era um mapa meio que sombrio e não está mais"): saíram as bétulas amarelas e o carvalho verde. Em volta só árvores mortas pequenas e umas flores pálidas */
+    for (const [a, r, e, v, k] of [[0.55, 14.2, 'antiga', 0, 0.42], [2.55, 14.0, 'antiga', 2, 0.5], [3.75, 14.6, 'antiga', 4, 0.36], [5.6, 14.2, 'antiga', 1, 0.44]]) { const x = CLAR.x + Math.sin(a) * r, z = CLAR.z + Math.cos(a) * r; if (dRoad(x, z) < 3.4 || ocupado(x, z, 0.7)) continue; LV.push({ x, y: h(x, z) - 0.1, z, k, ry: a * 3, e, v }); addOb(x, z, 0.45); }
     Bosque.mata(LV, { cena: G });
-    { const F = [], C = [], m4 = (x, z, k) => M4(x, h(x, z) - 0.03, z, 0, rand(0, TAU), 0, k); for (let i = 0; i < 900 && (F.length < (TOUCH ? 90 : 170) || C.length < (TOUCH ? 90 : 160)); i++) { const a = rand(0, TAU), r = Math.sqrt(Math.random()) * 15.5, x = CLAR.x + Math.sin(a) * r, z = CLAR.z + Math.cos(a) * r; if (dRoad(x, z) < 2.4 || Math.hypot(x - fx, z - fz) < 2.6) continue; if (i % 2 && F.length < (TOUCH ? 90 : 170)) F.push(m4(x, z, rand(0.6, 1.0))); else if (r > 6 && C.length < (TOUCH ? 90 : 160)) C.push(m4(x, z, rand(0.35, 0.6))); }
-      for (const [P9, L] of [[Bosque.flores(), F], [Bosque.capim(), C]]) { const im = new THREE.InstancedMesh(P9.geo, P9.mat, L.length); L.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, new THREE.Color(1, 1, 1)); }); im.frustumCulled = false; im.receiveShadow = true; G.add(im); } }
+    { const F = [], C = [], m4 = (x, z, k) => M4(x, h(x, z) - 0.03, z, 0, rand(0, TAU), 0, k); for (let i = 0; i < 900 && (F.length < (TOUCH ? 46 : 80) || C.length < (TOUCH ? 90 : 160)); i++) { const a = rand(0, TAU), r = Math.sqrt(Math.random()) * 15.5, x = CLAR.x + Math.sin(a) * r, z = CLAR.z + Math.cos(a) * r; if (dRoad(x, z) < 2.4 || Math.hypot(x - fx, z - fz) < 2.6) continue; if (i % 2 && F.length < (TOUCH ? 46 : 80)) F.push(m4(x, z, rand(0.6, 1.0))); else if (r > 6 && C.length < (TOUCH ? 90 : 160)) C.push(m4(x, z, rand(0.35, 0.6))); }
+      for (const [P9, L] of [[Bosque.flores(), F], [Bosque.capim(), C]]) { const im = new THREE.InstancedMesh(P9.geo, P9.mat, L.length); L.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, L === F ? new THREE.Color(0.42, 0.52, 0.92) : new THREE.Color(0.26, 0.36, 0.52)); }); im.frustumCulled = false; im.receiveShadow = true; G.add(im); } }
   })();
 
   // ---------------------------------------------------------------- clareira do Guardião Branco: pilares quebrados da Ordem da Essência
@@ -198,12 +199,12 @@ const Floresta = (() => {
     for (let i = 0; i < (TOUCH ? 520 : 1100); i++) { const x = B.x0 + 8 + rd() * (B.w - 16), z = MONTE + 6 + rd() * (B.z0 + B.h - MONTE - 14); if (dRoad(x, z) < 3.4 || Math.hypot(x - CLAR.x, z - CLAR.z) < 17 || Math.sin(x * 0.12) * Math.cos(z * 0.1) + Math.sin(x * 0.27 + z * 0.2) * 0.5 < 0.15) continue; CS.push(M4(x, h(x, z) - 0.04, z, 0, rd() * 6, 0, 0.4 + rd() * 0.5)); }
     if (CG.length) cop(FlorMorta.forma('cogumelo'), Pintura3D.LITM, CG);
     cop(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: FlorMorta.folhas(), alphaTest: 0.4, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), FO);
-    const cs = Bosque.capim(), mc = Bosque.folhagem(Bosque.texP('capim'), { forca: 0.15, sombra: 0.08 }); cop(cs.geo, mc, CS, i => tr[i % 3] || (tr[i % 3] = new THREE.Color([0x8e8790, 0x7d7680, 0xa39a96][i % 3])));
+    const cs = Bosque.capim(), mc = Bosque.folhagem(Bosque.texP('capim'), { forca: 0.15, sombra: 0.08 }); cop(cs.geo, mc, CS, i => tr[i % 3] || (tr[i % 3] = new THREE.Color([0x5c5862, 0x4e4a54, 0x68625f][i % 3])));
   })();
 
   // ---------------------------------------------------------------- horizonte: serras em camadas (neblina.js) e lençol de névoa parada
   { const cx = B.x0 + B.w / 2, cz = B.z0 + B.h / 2; for (const [fora, hb, hv, n, sem, tom] of [[128, 34, 44, 150, 5, 0.86], [92, 18, 34, 170, 9, 0.66], [62, 8, 22, 190, 13, 0.46]]) { const m = new THREE.Mesh(Neblina.serra(cx, cz, B.w / 2 + fora, B.h / 2 + fora, hb, hv, n, sem, tom, 0.45), SERRA_M); m.frustumCulled = false; m.renderOrder = -0.5; G.add(m); } }
-  const nevoaF = Neblina.lencol(G, { altura: h, dens: (x, z) => smooth(2.6, -0.2, h(x, z)) * smooth(13, 26, Math.hypot(x - CLAR.x, z - CLAR.z)) * smooth(MONTE - 2, MONTE + 8, z), Y: TOUCH ? [0.4, 0.95] : [0.3, 0.7, 1.15], cor: 'mix(hor * .50, hor * .95, b)', forca: 0.55 });
+  const nevoaF = Neblina.lencol(G, { altura: h, dens: (x, z) => smooth(2.6, -0.2, h(x, z)) * smooth(13, 26, Math.hypot(x - CLAR.x, z - CLAR.z)) * smooth(MONTE - 2, MONTE + 8, z), Y: TOUCH ? [0.4, 0.95] : [0.3, 0.7, 1.15], cor: 'mix(hor * .85, hor * 1.75, b)', forca: 0.8 });
   // esporos parados no ar (a floresta "prendia a respiração")
   const esporos = (() => {
     const N = TOUCH ? 70 : 140, pos = new Float32Array(N * 3), sd = [];
@@ -211,6 +212,13 @@ const Floresta = (() => {
     const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: pontoTex(), alphaTest: 0.02, color: 0xb89aff, size: 0.12, transparent: true, opacity: 0.6, depthWrite: false })); pts.frustumCulled = false; G.add(pts);
     return { pts, pos, sd, N };
+  })();
+  /* 👻 almas: luzes frias que vagueiam devagar entre os troncos, longe do herói (um desenho só) */
+  const almas = (() => {
+    const N = TOUCH ? 12 : 18, pos = new Float32Array(N * 3), sd = []; for (let i = 0; i < N; i++) sd.push([rand(0, TAU), rand(13, 34), rand(0.8, 3.2), rand(0, 9), rand(0.25, 0.7)]);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ map: GLOW, color: 0x8ed4ff, size: 2.7, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); pts.frustumCulled = false; G.add(pts);
+    return { pts, pos, sd, N, x: 0, z: 0 };
   })();
   fundir(ARQ);
 
@@ -227,6 +235,8 @@ const Floresta = (() => {
     if (to === 'floresta') { if (!P.florestaSeen) { P.florestaSeen = 1; log('🌲 <i>"Quando Kravenox entrou, o vento se calou. Nenhum pássaro, nenhum inseto, nenhum animal. A floresta prendia a respiração."</i> Siga a trilha até a <b>Clareira de Lira</b>.', 'gold'); } }
     else log('Você voltou às <b>Terras de Valdora</b>.', 'sys');
   }
+  /* quanto a mata escurece em cada ponto (game3d.js usa na luz e na névoa) */
+  const escuro = (x, z) => 0.5 + 0.5 * smooth(12, 30, Math.hypot(x - CLAR.x, z - CLAR.z)) - (z < MONTE + 2 ? 0.35 : 0);
   let dentro = false, armada = true, cool = 0;
   function update(dt) {
     cool -= dt;
@@ -238,7 +248,8 @@ const Floresta = (() => {
       if (v && dF < 3.4) { if (!portalTravado()) { cool = 1.5; armada = false; go('valdora'); return; } }
     }
     if (!v) return;
-    Neblina.TEMPO.value = time; nevoaF.poe(); SERRA_M.color.copy(skyMat.uniforms.horizon.value);
+    { const A = almas; if (Math.hypot(P.x - A.x, P.z - A.z) > 24) { A.x = P.x; A.z = P.z; } for (let i = 0; i < A.N; i++) { const [a, r, y, f, v] = A.sd[i], an = a + time * 0.05 * v, x = A.x + Math.sin(an) * r + Math.sin(time * 0.3 * v + f) * 2.5, z = A.z + Math.cos(an) * r + Math.cos(time * 0.23 * v + f) * 2.5; A.pos[i * 3] = x; A.pos[i * 3 + 1] = (z > MONTE + 6 ? h(x, z) : -30) + y + Math.sin(time * v + f) * 0.5; A.pos[i * 3 + 2] = z; } A.pts.geometry.attributes.position.needsUpdate = true; A.pts.material.opacity = 0.5 + 0.2 * Math.sin(time * 0.9); }
+    Neblina.TEMPO.value = time; nevoaF.poe(); SERRA_M.color.copy(skyMat.uniforms.horizon.value).multiplyScalar(1.8);   /* serra mais clara que a mata: as árvores do fundo ficam em silhueta (antes pareciam recortes claros) */
     if (CONSTROI.length) { if (typeof CONSTROI[0] === 'function') CONSTROI[0] = CONSTROI[0](); if (CONSTROI[0].next().done) CONSTROI.shift(); }   /* uma peça por quadro, começando pelas de perto */
     /* chamas do templo: acesas na primeira visita, só aparecem de perto */
     if (fogos.length && typeof Golpes !== 'undefined') { for (const [x, y, z, cor, w, hh] of fogos.splice(0)) Golpes.luz('fogo', { x, y, z, w, h: hh, cor, life: 1e9, p: [cor === 0x9a40ff ? 1 : 0, 1, 1], frente: 0.1, upd: (k, d2, f) => { f.m.visible = inFlo(P.x, P.z) && Math.hypot(P.x - x, P.z - z) < 48; f.u.uK.value = 0.4; } });
@@ -252,5 +263,5 @@ const Floresta = (() => {
   }
   // para o AUTO: está dentro do Templo (túnel ou sala)? e onde fica a boca do túnel, do lado de fora
   const noTemplo = (x, z) => z < MONTE + 1 && (naSala(x, z) || noTunel(x, z));
-  return { h, out, zona, update, map, G, noTemplo, entrada: { x: WALL.x, z: WALL.z + 4 }, get dentro() { return dentro; } };
+  return { h, out, zona, update, map, G, noTemplo, escuro, entrada: { x: WALL.x, z: WALL.z + 4 }, get dentro() { return dentro; } };
 })();
