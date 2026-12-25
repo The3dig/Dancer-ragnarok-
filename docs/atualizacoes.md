@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 25/12
 
+- **Agora dá para saber o que cada habilidade faz**: As 30 habilidades da Erya ganharam desenho novo, feito para mostrar o que cada uma faz. A cor da borda e o selo do canto dizem o tipo: seta é projétil, estrela é área, cruz é cura, setas para cima é reforço, alvo é em volta de você. As redondas são passivas. A barra também ficou maior no celular. Os outros heróis são os próximos.
 - **A Floresta Morta voltou a ser sombria**: O sol não chega mais lá embaixo. A **névoa fechou**, os troncos ficaram pretos, o chão virou cinza e **almas azuis** vagam entre as árvores antigas. Só a **Clareira de Lira** ainda guarda um pouco de luz. Níveis 40 a 55.
 - **O Doran devolveu as suas ★**: As **estrelas do Despertar** se apagavam quando você saía do jogo. Era um defeito antigo, e está consertado: agora elas ficam. O **Ferreiro Doran** vai falar com você e pôr **de ★2 a ★5** nas peças que você estiver vestindo, sem gastar nada. Também passaram a ficar salvos os **trajes conquistados**, os **pontos da Oficina** e a configuração do **AUTO**.
 - **🌲 As árvores antigas voltaram**: A **Floresta Morta** voltou a ter as árvores altas de casca escura, agora com relevo, galhos que se dividem e raízes que descem pelo tronco. O **Diário de Missões** virou um livro: a cena do lugar, quem pede ajuda, o alvo e o prêmio, tudo desenhado. E **O Primeiro Devorador** passou a pagar como um chefe do dia: mais coroas, mais fragmentos e chance de Lágrima do Soberano.

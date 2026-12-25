@@ -1960,3 +1960,9 @@ html.tela-cheia body { transform: translate(0, 0); } html.tela-cheia #cv3, html.
 @media (max-width: 720px) { #diario nav span { display: none; } #diario .dj-lista { width: 42%; } }
 /* 25/12: na mochila com poucos itens as fileiras ficavam longe uma da outra */
 #invwin .igrid { align-content: start; }
+/* 25/12: ícones novos das habilidades: já vêm com moldura, então o jogo não corta em círculo */
+.ico-sk.sk2 { border-radius: 0; } #hotbar .slot .ic .ico-sk.sk2 { width: 98%; height: 98%; } #skillwin .snode .si2 .ico-sk.sk2, .snode .si2 .ico-sk.sk2 { width: 52px; height: 52px; } body.touch .snode .si2 .ico-sk.sk2 { width: 47px; height: 47px; } .sk-det .si2 .ico-sk.sk2 { width: 82px; height: 82px; }
+/* a barra com os ícones novos: o desenho e o selo ficam limpos (o nível aparece na janela; o custo vai para o canto de baixo à esquerda, e no celular some: sem SP, aparece a etiqueta "SP") */
+#hotbar .slot.sknova { background: none; border: 0; box-shadow: none; } #hotbar .slot.sknova .slv { display: none; } #hotbar .slot.sknova .cost { left: 4px; right: auto; bottom: 2px; font-size: 9.5px; } body.touch #hotbar .slot.sknova .cost { display: none; }
+#hotbar .slot.sknova .ic .ico-sk.sk2 { width: 100%; height: 100%; } #hotbar .slot.sknova.nosp:not(.locked) .ic { filter: saturate(.45) brightness(.62); } #hotbar .slot.sknova.nosp:not(.locked)::after { left: 5px; top: 3px; transform: none; font-size: 11px; } #hotbar .slot.sknova.locked { background: none !important; }
+@media (min-width: 800px) { body.touch #hotbar .hbg { gap: 5px; } body.touch #hotbar .slot { width: clamp(38px, 4.9vw, 46px); height: clamp(38px, 4.9vw, 46px); } body.touch #hotbar .hbedit { width: 26px; } body.touch #hotbar .hbnum { width: 34px; } }   /* casas maiores para o dedo (cabem entre o AUTO e o botão de atacar) */

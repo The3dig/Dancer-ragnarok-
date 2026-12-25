@@ -3524,7 +3524,7 @@ function buildHotbar() {
       const k = `<span class="k">${BAR_KEYS[i]}</span>`;
       if (e && e.startsWith('s:') && SKILLS.some(s => s.id === e.slice(2))) {
         const si = SKILLS.findIndex(s => s.id === e.slice(2)), s = SKILLS[si], lv = P.skillLv[s.id] || 0;
-        el.dataset.skill = si; el.title = `${s.name} (Nv ${s.lv}, ${s.sp} SP, recarga ${(Math.round(s.cd * stats.cdMul() * 10) / 10).toString().replace('.', ',')}s)\n${s.desc}`;
+        if (typeof _HAB !== 'undefined' && _HAB[P.cls]) el.classList.add('sknova'); el.dataset.skill = si; el.title = `${s.name} (Nv ${s.lv}, ${s.sp} SP, recarga ${(Math.round(s.cd * stats.cdMul() * 10) / 10).toString().replace('.', ',')}s)\n${s.desc}`;
         el.innerHTML = `<span class="ic">${skIco(s)}</span>${k}${lv ? `<span class="slv">${lv}</span>` : ''}<span class="cost">${lv && tierOk(s) ? scaleSkill(s, lv).sp : '🔒'}</span><div class="cd"></div>`;
       } else if (e && e.startsWith('i:') && ITEMS[e.slice(2)]) {
         const id = e.slice(2); el.className = 'slot pot ' + id; el.title = ITEMS[id].name;
