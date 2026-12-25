@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 24/12
 
+- **🏃 Os heróis aprenderam a correr**: O jeito de andar foi refeito do zero nos seis heróis e nos outros jogadores: agora o pé pisa firme, o joelho dobra, o braço vai ao contrário da perna, o corpo inclina para a frente e ninguém mais sai balançando de um lado para o outro. Vestidos, cabelos e caudas acompanham a corrida.
 - **🎬 A abertura do Reino, a ave nova e o Caos**: O jogo ganhou uma **abertura em vídeo**, com a lenda dos Irmãos Espinhos e quem é da **Escuridão** e da **Luz** (dá para rever na tela inicial, junto com o **trailer**). A **Valtrion** foi esculpida de novo e abre as asas quando corre. Nos **Capítulos do Livro**, cuidado: o **Caos** pode sair de uma rachadura a qualquer momento, e a Sombra de Seis Asas está com o corpo que o livro descreve. No 30º andar do Abismo, **a Coisa que Dormia** acordou.
 - **Todo mundo do Reino em 3D**: Os **NPCs** de todas as cidades, o pessoal do castelo e os **moradores que andam pela rua** ganharam corpo de verdade: cada um com o seu rosto, a sua roupa, o que carrega na mão e o seu jeito. O **Guia de Viagem** é sempre o de casaco azul e placa de setas; a **Curandeira** usa a gota de ouro.
 - **Escolha o seu herói no palco**: A tela de escolha é uma arena partida entre a **Luz** e a **Escuridão**. O herói mostra como começa, como fica até o nível 300 e usa as habilidades para você ver. E chegaram em 3D, nas dez evoluções, a **Seraphyne**, a **Erya** e a **Mãe**: agora os seis heróis têm corpo inteiro.
