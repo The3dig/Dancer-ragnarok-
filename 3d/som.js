@@ -19,12 +19,14 @@ const Som = (() => {
   const IDX = [-1, -1, -1, -1, 2, 4, 6, 8], PAS = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767];
   function abre(nome, v) {
     const k = nome + v; let b = bufs.get(k); if (b) { b.uso = performance.now(); return b; }
-    const [ini, n, g] = SOM_BANCO[nome][v], B = ctx.createBuffer(1, n, SR), o = B.getChannelData(0); let p = 0, i = 0;
+    const [ini, n, g, bc] = SOM_BANCO[nome][v], dados = bc ? extras[bc] : dados0(), B = ctx.createBuffer(1, n, SR), o = B.getChannelData(0); let p = 0, i = 0;
     for (let q = 0; q < n; q++) { const c = q & 1 ? dados[ini + (q >> 1)] >> 4 : dados[ini + (q >> 1)] & 15, s = PAS[i]; let d = s >> 3; if (c & 4) d += s; if (c & 2) d += s >> 1; if (c & 1) d += s >> 2; p = c & 8 ? p - d : p + d; if (p > 32767) p = 32767; else if (p < -32768) p = -32768; i += IDX[c & 7]; if (i < 0) i = 0; else if (i > 88) i = 88; o[q] = p / 32768; }
     b = { B, g, n, uso: performance.now() }; bufs.set(k, b); guardado += n;
     const teto = mao ? 1.5e6 : 4e6; while (guardado > teto && bufs.size > 8) { let vk = null, vu = 1e18; for (const [q, e] of bufs) if (e !== b && e.uso < vu) { vu = e.uso; vk = q; } guardado -= bufs.get(vk).n; bufs.delete(vk); }   /* celular: no máximo ~6 MB abertos */
     return b;
   }
+  /* bancos à parte (ceu.bin): só descem quando alguém pede o primeiro som deles */
+  const extras = {}, dados0 = () => dados; function traz(b) { if (extras[b] !== undefined) return; extras[b] = null; fetch((window.GAME_BASE || '') + 'som/' + b + '.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(q => { extras[b] = new Uint8Array(q); }).catch(() => { setTimeout(() => { delete extras[b]; }, 30000); }); }
   function pede() { if (pediu) return; pediu = true; fetch((window.GAME_BASE || '') + 'som/banco.bin').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => { dados = new Uint8Array(b); }).catch(() => { pediu = false; setTimeout(pede, 20000); }); }
 
   // ---------------- mesa de som
@@ -57,7 +59,7 @@ const Som = (() => {
   let ultA = null, ultFim = 0; const minhas = [];
   const cansa = new Map(), cheio = []; function cansaco(nome, t) { const c = cansa.get(nome) || { n: 0, t }; c.n = c.n * Math.exp(-Math.max(0, t - c.t) / 4) ; c.t = t; const k = Math.max(0.46, 1 / (1 + 0.24 * c.n)); c.n += 1; cansa.set(nome, c); return k; }
   function toca(nome, o = {}) {
-    if (!ctx || !dados || ctx.state !== 'running' || cfg.e + cfg.a <= 0 || calado()) return false; const L = SOM_BANCO[nome]; if (!L) return false;
+    if (!ctx || !dados || ctx.state !== 'running' || cfg.e + cfg.a <= 0 || calado()) return false; const L = SOM_BANCO[nome]; if (!L) return false; if (L[0][3] && !extras[L[0][3]]) { traz(L[0][3]); return false; }
     const t = ctx.currentTime + (o.atraso || 0), u = quando.get(nome); if (u !== undefined && Math.abs(t - u) < (o.folga === undefined ? 0.055 : o.folga)) return false; if (vivas >= MAX && !o.pri && !o.dono) return false;
     let g = o.vol === undefined ? 1 : o.vol, pan = o.pan || 0, d = 0, lp = o.abafa || 0;
     if (o.x !== undefined && typeof P !== 'undefined') { const dx = o.x - P.x, dz = o.z - P.z, al = o.alcance || 34; d = Math.hypot(dx, dz); if (d > al) return false; g *= (1 / (1 + Math.pow(d / (o.perto || 8), 1.7))) * Math.min(1, (al - d) / (al * 0.25)); const y = typeof camS !== 'undefined' ? camS.yaw : 0; pan = Math.max(-0.85, Math.min(0.85, (dx * Math.cos(y) - dz * Math.sin(y)) / Math.max(5, d) * Math.min(1, d / 3.5))); if (d > 9) lp = Math.max(900, 13000 * Math.exp(-d / 20)); }
@@ -227,5 +229,5 @@ const Som = (() => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && win) win.classList.add('hidden'); });
   /* ouvido debaixo d'água: efeitos e ambiente abafados, música lá longe e o ronco do fundo */
   let abafado = false; function abafa(on) { abafado = on; if (!ctx || !filA) return; const t = ctx.currentTime; filA.frequency.setTargetAtTime(on ? 620 : 20000, t, on ? 0.10 : 0.25); if (Audio8.volume) Audio8.volume(cfg.m * (on ? 0.42 : 1)); const F = camada('fundoagua', rolo('lowpass', 210, 1.1, 0)); F.a.gain.setTargetAtTime(on ? 1.1 : 0, t, 0.4); }
-  return { toca, magia, ataque, HAB, liga, abafa, ambiente, bicho, urra, golpe, painel, volumes, cfg, familia, chao, fontes, LUGARES: L, get pronto() { return !!(ctx && dados); }, get vivas() { return vivas; }, get abertos() { return [bufs.size, guardado]; } };
+  return { toca, traz, magia, ataque, HAB, liga, abafa, ambiente, bicho, urra, golpe, painel, volumes, cfg, familia, chao, fontes, LUGARES: L, get pronto() { return !!(ctx && dados); }, get vivas() { return vivas; }, get abertos() { return [bufs.size, guardado]; } };
 })();

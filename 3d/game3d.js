@@ -2550,6 +2550,7 @@ function update(dt) {
   for (const c of corpses) { c.t -= dt; if (c.inst) c.inst.update(dt); else if (c.spr) c.spr.update(dt, { dead: true, face: c.face, fade: Math.min(1, c.t * 1.5) }); else if (c.m3) { c.m3.rotation.z = Math.min(Math.PI / 2, c.m3.rotation.z + dt * 6); } if (c.t < 0.5) c.g.position.y -= dt * 2; if (c.t <= 0) scene.remove(c.g); }
   corpses = corpses.filter(c => c.t > 0);
   for (const n of NPCS) if (n.inst) n.inst.update(dt); else if (n.spr) n.spr.update(dt, { face: Math.hypot(P.x - n.x, P.z - n.z) < 7 ? Math.atan2(P.x - n.x, P.z - n.z) : n.face0 });
+  if (typeof CeuVivo !== 'undefined' && CeuVivo) CeuVivo.update(dt);   /* 🐉 dragões, grifos, águias e gárgulas de enfeite */
   if (typeof Povo3D !== 'undefined') Povo3D.update(dt); if (typeof Placas !== 'undefined') Placas.update(dt);   /* 🪧 o que cada um faz */
   for (const c of clouds) { c.position.x += dt * 1.2; if (c.position.x > WX + 20) c.position.x = -WX - 20; }
   if (Math.random() < dt * 2 && smokes.length) {

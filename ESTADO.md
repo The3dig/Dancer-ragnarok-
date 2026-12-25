@@ -22,9 +22,10 @@
    figura quando a outra conversa entregar `guardiao.glb` (rodar `scripts/criaturas.py`, criar `F.guardiao` em `3d/criaturas.js` com o `mexe`
    dele e pôr `FIG = 'guardiao'`). A voz: `scripts/som/voz_guardiao.py` (falas cruas em `scripts/som/vozes/`).
 2. Cartas refeitas: NO AR desde a v549 (ver a seção abaixo).
-3. **Céu vivo**, no estilo Skyrim: um dragão surge do nada, ruge, solta fogo e vai embora; ou aparece ao longe atacando uma horda de gárgulas; grifos e
-   águias brigando. Só enfeite. Esculturas pedidas à outra conversa (`dragao`, `grifo`, `aguia`, `gargula`).
-4. Ícones das habilidades: prontos e no jogo Erya, Kravenox, Thornox e Lyra; faltam fechar Seraphyne e Mãe (cenas escritas em `scripts/icones/`).
+3. **Céu vivo** (`3d/ceu_vivo.js`, sons em `scripts/som/ceu.py`): sistema PRONTO e desligado (`ligado = false`) até chegarem as esculturas da outra conversa
+   (`dragao`, `grifo`, `aguia`, `gargula` em `arte/criaturas/`). Cenas: rasante, cacada, briga, bando, ronda; testar com `CeuVivo.cena('rasante')`. A câmera do jogo quase não
+   mostra o céu, então `olha()` levanta o olhar por uns segundos e larga se a pessoa mexer.
+4. Ícones das habilidades: PRONTOS nos seis heróis (v550). Habilidade nova: cena em `scripts/icones/hab_<heroi>.js`, `roda_cinema.js` (384, 6 passadas) e `fecha_heroi.py`.
 5. Relíquias (68): esperando a arte da outra conversa (30 já escritas por ela). Os equipamentos novos entraram TODOS na v547.
 
 ## Feito em 25/12 (noite): cartas refeitas e o Limiar mais limpo (v549)
