@@ -49,7 +49,7 @@ const Renascer = (() => {
       { id: 'quintaDanca', name: 'Dança Renascida', icon: '💃', tier: 3, lv: 110, sp: 80, cd: 12, type: 'nova', r: 9, mult: 7.0, stun: 2, color: 0x7dffb0, desc: 'Uma dança que corta tudo em volta (700%).' },
       { id: 'flechaDoCiclo', name: 'Flecha do Ciclo', icon: '🏹', tier: 3, lv: 110, sp: 60, cd: 4, type: 'bolt', mult: 4.5, shots: 3, color: 0x9affd0, desc: 'Três flechas que nunca erram (3× 450%).' },
       { id: 'marcaLivre', name: 'Marca Livre', icon: '✨', tier: 3, lv: 110, sp: 80, cd: 60, type: 'buff', dur: 30, mods: { atk: 1.8, speed: 1.4, flee: 0.15 }, color: 0xb8ffd8, desc: '30s: +80% de ataque, +40% de velocidade e +15% de esquiva.' },
-      { id: 'escolhaFinal', name: 'A Escolha Final', icon: '🌿', tier: 3, lv: 120, sp: 150, cd: 30, type: 'blast', r: 10, mult: 11.5, stun: 3, color: 0x6affa0, desc: 'O que ela escolheu ser cai sobre os inimigos (1150%).' },
+      { id: 'escolhaFinal4', name: 'A Última Escolha', icon: '🌿', tier: 3, lv: 120, sp: 150, cd: 30, type: 'blast', r: 10, mult: 11.5, stun: 3, color: 0x6affa0, desc: 'O que ela escolheu ser cai sobre os inimigos (1150%).' },
     ],
     mae: [
       P4('amorQueVolta', 'Amor que Volta', '♻️', 110, { hp: 0.03, def: 2, cura: 0.03 }, 'Passiva da 4ª classe: +3% de HP, +2 de defesa e curas 3% mais fortes, por nível.'),

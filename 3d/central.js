@@ -178,5 +178,12 @@ const Central = (() => {
     const L = C.LIM, R = DG.map(d => ({ id: d.id, nome: d.nome, lv: d.lv, css: d.css, ic: 'ui/selo_dg_' + d.id, x: L.x + d.x, z: L.z + d.z, px: L.x + d.x + Math.sin(d.ry) * 21, pz: L.z + d.z + Math.cos(d.ry) * 21 })); R.unshift({ id: 'cata', nome: 'Catacumbas do Ossário', lv: 'Nv 110+', css: '#6aff9a', ic: 'ui/ic_caveira', x: L.x, z: L.z - 88, px: L.x, pz: L.z - 64 });
     if (typeof ArenaFac !== 'undefined' && ArenaFac) { const [x, z] = ArenaFac.doQuadro(ArenaFac.AC.x + ArenaFac.R - 8, 0), [ax, az] = ArenaFac.doQuadro(ArenaFac.AC.x, 0); R.push({ id: 'facc', nome: 'Arena das Facções', lv: 'pela ponte ao sul', css: '#ffd870', ic: 'ui/dg_guerra', x: L.x + ax, z: L.z + az, px: L.x + x, pz: L.z + z }); } return R;
   }
+  /* 25/12: quem entrou pelo portal daqui sai na frente dele (Arena, Templo, Cripta e Mina devolviam todo mundo em Solmira). Quem desceu pelo Doran,
+     em Solmira, continua saindo em Solmira. O objeto `saida` de cada masmorra é um só: aqui muda só o lugar */
+  const SAI = {}, CHAVE = { arena: 'arena', templo: 'eco', cripta: 'cripta', mina: 'minas' }; let eraLim = null;
+  setInterval(() => {
+    if (typeof running === 'undefined' || !running || typeof MASMORRAS === 'undefined') return; const lim = noLimiar(); if (lim === eraLim || !lim && MASMORRAS[zoneOf(P.x, P.z)]) return; eraLim = lim;
+    for (const d of DG) { const M = MASMORRAS[CHAVE[d.id]]; if (!M || !M.saida) continue; if (!SAI[d.id]) SAI[d.id] = { x: M.saida.x, z: M.saida.z }; Object.assign(M.saida, lim ? { x: C.LIM.x + d.x + Math.sin(d.ry) * 19, z: C.LIM.z + d.z + Math.cos(d.ry) * 19 } : SAI[d.id]); }
+  }, 400);
   return { DG, portas, ir, opcao, noLimiar };
 })();

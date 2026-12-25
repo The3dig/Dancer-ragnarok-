@@ -4179,6 +4179,8 @@ function start(fromSave) {
     P.skillLv = {}; SKILLS.forEach(s => { if (P.lv >= s.lv) P.skillLv[s.id] = 1; });
     P.skillPts = Math.max(0, P.lv - Object.keys(P.skillLv).length);
   }
+  /* 25/12: as duas "A Escolha Final" da Erya tinham o mesmo id: dividiam nível e recarga, e a da 4ª classe não saía pela barra. Quem já tinha fica com o nível nas duas */
+  if (fromSave && P.cls === 'erya' && P.renasceu && P.skillLv.escolhaFinal > 0 && P.skillLv.escolhaFinal4 === undefined) P.skillLv.escolhaFinal4 = P.skillLv.escolhaFinal;
   try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (e) { }
   if (!fromSave) { P.hp = stats.maxHp(); P.sp = stats.maxSp(); }
   P.y = groundY(P.x, P.z);
