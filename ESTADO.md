@@ -14,7 +14,8 @@
 - As 69 peças vieram esculpidas da outra conversa (`kit-kravenox/equipamentos/512`; originais em `3d/arte/originais/equipamentos/`; `scripts/icones/recebe.py` corta e
   põe em `3d/arte/icones/`). `poderes.js` e `arsenal.js` ligados: 7 conjuntos (5 dos Capítulos, Primeiro Silêncio nível 160, Noite Vermelha que cresce com
   o jogador), anéis do Eclipse, poder em todo conjunto antigo, Herança e Ascensão no Doran, troca de Páginas com a Cronista Ilda.
-- **Só falta** `reliquias.js` (68 relíquias, Relicário na mochila): está pronto e desligado (comentário em `3d/index.html`) até a arte chegar em `3d/arte/reliquias/<id>.webp`.
+- **Relíquias LIGADAS (v551)**: 68, uma de cada chefe, esculpidas pela outra conversa (`scripts/icones/recebe_reliquias.py` traz do kit; originais em `3d/arte/originais/reliquias/`).
+  Relicário na mochila (`3d/reliquias.js`): a primeira vitória dá com certeza, repetida acende estrela, até 4 em uso (níveis 1, 60, 150, 250), coleção soma 0,4% de dano e vida cada.
 - **Regra do Rone (25/12): não usar Gemini nem Canva.** Ver "Arte" no CLAUDE.md.
 
 ## Fila (pedidos do Rone em 25/12, nesta ordem)
@@ -26,7 +27,7 @@
    (`dragao`, `grifo`, `aguia`, `gargula` em `arte/criaturas/`). Cenas: rasante, cacada, briga, bando, ronda; testar com `CeuVivo.cena('rasante')`. A câmera do jogo quase não
    mostra o céu, então `olha()` levanta o olhar por uns segundos e larga se a pessoa mexer.
 4. Ícones das habilidades: PRONTOS nos seis heróis (v550). Habilidade nova: cena em `scripts/icones/hab_<heroi>.js`, `roda_cinema.js` (384, 6 passadas) e `fecha_heroi.py`.
-5. Relíquias (68): esperando a arte da outra conversa (30 já escritas por ela). Os equipamentos novos entraram TODOS na v547.
+5. Relíquias: NO AR desde a v551.
 
 ## Feito em 25/12 (noite): cartas refeitas e o Limiar mais limpo (v549)
 - `3d/cartas_poder.js`: **toda carta tem um poder que combina com o bicho** (tabela `PODER`; os níveis multiplicam por 1,4 / 1,9 / 2,6) e várias são fortes contra

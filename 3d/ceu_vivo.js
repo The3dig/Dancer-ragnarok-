@@ -72,6 +72,10 @@ const CeuVivo = (() => {
     const B = b.B; b.t += dt; const u = b.u;
     if (b.queda) {   /* atingido: vira brasa, gira e despenca */
       b.queda += dt; b.vy = (b.vy || 0) - 13 * dt; b.pos.y += b.vy * dt; b.pos.x += sin(b.yaw) * b.v * .45 * dt; b.pos.z += cos(b.yaw) * b.v * .45 * dt; b.rol += dt * 3.4; b.pit += dt * 1.1; u.uPedra.value = min(1, b.queda * 2.4); u.uPlana.value = .3; b.fum = (b.fum || 0) - dt; if (b.fum <= 0) { b.fum = TOUCH ? .16 : .09; fumo(b.pos, 2.6 * b.esc * b.X.S / 3, .45); }
+    } else if (b.trilho) {   /* coreografia: a posição vem da curva; o corpo aponta para onde vai e inclina na virada */
+      const x0 = b.pos.x, y0 = b.pos.y, z0 = b.pos.z; b.tr = (b.tr || 0) + dt; b.trilho(b.tr, b.pos); const vx = (b.pos.x - x0) / dt, vy = (b.pos.y - y0) / dt, vz = (b.pos.z - z0) / dt, vh = hypot(vx, vz); b.v = hypot(vh, vy);
+      if (vh > .6) { let d = atan2(vx, vz) - b.yaw; d = atan2(sin(d), cos(d)); const g = d * min(1, dt * 9); b.yaw += g; b.giro += (g / dt - b.giro) * min(1, dt * 5); } b.pit += (lim(-atan2(vy, max(4, vh)), -.8, .8) - b.pit) * min(1, dt * 5); b.rol += (lim(-b.giro * .85, -1.25, 1.25) - b.rol) * min(1, dt * 4.5);
+      const q = b.bateQ !== 1 ? b.bateQ : lim(.55 + b.pit * -1.7 + abs(b.giro) * .4 + .35 * sin(b.t * .55 + b.freq * 9), .06, 1); b.bate += (q - b.bate) * min(1, dt * 1.6); u.uPlana.value = 1 - b.bate; u.uTorce.value += (lim(b.giro / B.curva, -1, 1) * .5 - u.uTorce.value) * min(1, dt * 3); u.uPesc.value += ((b.olha || 0) - u.uPesc.value) * min(1, dt * 2.2);
     } else {
       const dx = b.alvo.x - b.pos.x, dy = b.alvo.y - b.pos.y, dz = b.alvo.z - b.pos.z, dh = hypot(dx, dz), yq = atan2(dx, dz); let d = yq - b.yaw; d = atan2(sin(d), cos(d)); const cm = B.curva * (b.agil || 1), gq = lim(d * 1.7, -cm, cm); b.giro += (gq - b.giro) * min(1, dt * 2.6); b.yaw += b.giro * dt;
       const pq = lim(-atan2(dy, max(6, dh)), -.75, .85); b.pit += (pq - b.pit) * min(1, dt * 1.5); b.rol += (lim(-b.giro * 1.15, -1.15, 1.15) - b.rol) * min(1, dt * 2.4);
@@ -98,14 +102,14 @@ const CeuVivo = (() => {
   const GJ = new THREE.CylinderGeometry(1, 1, 1, 22, 14, true); GJ.rotateX(PI / 2); GJ.translate(0, 0, .5);   /* de z=0 (boca) a z=1 */
   function fumo(p, tam, op, cor = 0x2c2622) { if (LEVE || typeof VFX === 'undefined') return; VFX.particle(p, cor, { map: VFX.T.smoke, size: tam, grow: 2.2, speed: 1.4, op, life: ale(1.2, 2.2), g: -1.2, spin: true }); }
   let luz = null; function sopra(b, alvo, dur, o = {}) {   /* abre a boca e cospe um jato na direção do alvo por dur segundos */
-    const m = b.jato = new THREE.Group(), c1 = new THREE.Mesh(GJ, JATO), c2 = new THREE.Mesh(GJ, JATO); c2.scale.set(.55, .55, .92); c2.rotation.z = 1.3; m.add(c1, c2); for (const c of [c1, c2]) { c.frustumCulled = false; c.renderOrder = 5; } scene.add(m); b.sopro = { t: 0, dur, alvo: alvo.clone(), chao: !!o.chao, L: o.L || 34, R: o.R || 5.2, mar: 0 }; b.bocaQ = 1;
+    const m = b.jato = new THREE.Group(), c1 = new THREE.Mesh(GJ, JATO), c2 = new THREE.Mesh(GJ, JATO); c2.scale.set(.55, .55, .92); c2.rotation.z = 1.3; m.add(c1, c2); for (const c of [c1, c2]) { c.frustumCulled = false; c.renderOrder = 5; } scene.add(m); b.sopro = { t: 0, dur, alvo: alvo.clone(), chao: !!o.chao, L: o.L || 34, R: o.R || 5.2, mar: 0, vel: o.vel || null }; b.bocaQ = 1;
     Som.toca('ceu_fogo', { x: b.pos.x, z: b.pos.z, vol: 1, alcance: 240, perto: 46, folga: 0, dono: 1, abafa: hypot(b.pos.x - P.x, b.pos.z - P.z) > 90 ? 1500 : 0 });
   }
   function jato(b, dt) {
     const s = b.sopro; if (!s) return; s.t += dt; const k = min(1, s.t / .32), f = s.t > s.dur ? max(0, 1 - (s.t - s.dur) / .45) : 1; if (f <= 0 || b.morto) { scene.remove(b.jato); b.jato = b.sopro = null; b.bocaQ = 0; if (luz) luz.intensity = 0; return; }
-    boca(b, A); if (s.segue) s.alvo.copy(s.segue.pos); B1.copy(s.alvo).sub(A); const d = B1.length(), L = min(s.L, d * 1.06); b.jato.position.copy(A); b.jato.lookAt(s.alvo); b.jato.scale.set(s.R * (.35 + .65 * L / s.L) * f, s.R * (.35 + .65 * L / s.L) * f, L); JATO.uniforms.uT.value += dt * .5; JATO.uniforms.uF.value = k * (.35 + .65 * f); b.u.uFogoB.value = k * f;
+    boca(b, A); if (s.segue) s.alvo.copy(s.segue.pos); if (s.vel && s.t < s.dur) { s.alvo.addScaledVector(s.vel, dt); s.alvo.y = chao(s.alvo.x, s.alvo.z); } B1.copy(s.alvo).sub(A); const d = B1.length(), L = min(s.L, d * 1.06); b.jato.position.copy(A); b.jato.lookAt(s.alvo); b.jato.scale.set(s.R * (.35 + .65 * L / s.L) * f, s.R * (.35 + .65 * L / s.L) * f, L); JATO.uniforms.uT.value += dt * .5; JATO.uniforms.uF.value = k * (.35 + .65 * f); b.u.uFogoB.value = k * f;
     if (!luz && !LEVE) { luz = new LuzP(0xff7a28, 0, 60, 1.6); scene.add(luz); } if (luz) { luz.position.copy(A).addScaledVector(B1.normalize(), L * .7); luz.intensity = 3.2 * k * f * (.85 + .3 * Math.random()); }
-    if (s.chao && k === 1 && f === 1) { s.mar -= dt; if (s.mar <= 0) { s.mar = TOUCH ? .22 : .13; const x = s.alvo.x + ale(-2, 2), z = s.alvo.z + ale(-2, 2), y = groundY(x, z); if (typeof Golpes !== 'undefined' && Golpes.luz) Golpes.luz('fenda', { x, y: y + .12, z, h: ale(6, 9), cor: 0xff6a2a, life: 5.5, p: [9, .2, 1] }); for (let i = 0; i < (TOUCH ? 1 : 2); i++) { A.set(x + ale(-2, 2), y + ale(.5, 2), z + ale(-2, 2)); fumo(A, ale(3, 5), .42); if (typeof VFX !== 'undefined') VFX.particle(A, 0xff8a30, { size: ale(1.6, 3), speed: 3.4, life: ale(.5, 1), g: -4 }); } } }
+    if (s.chao && k === 1 && s.t < s.dur) { s.mar -= dt; if (s.mar <= 0) { s.mar = TOUCH ? .17 : .10; const x = s.alvo.x + ale(-2.2, 2.2), z = s.alvo.z + ale(-2.2, 2.2), y = groundY(x, z); if (typeof Golpes !== 'undefined' && Golpes.luz) { Golpes.luz('fogo', { x, y: y - .3, z, w: ale(5, 8), h: ale(6, 10), cor: 0xff7a1c, life: ale(2.4, 4.2), p: [0, 1, 1], frente: .4 }); Golpes.luz('fenda', { x, y: y + .12, z, h: ale(6, 9), cor: 0xff6a2a, life: 6, p: [9, .2, 1] }); } A.set(x, y + 2.5, z); fumo(A, ale(4, 7), .40); if (typeof VFX !== 'undefined') VFX.particle(A, 0xff8a30, { size: ale(.5, 1.1), speed: 6, life: ale(.8, 1.6), g: -3 }); } }
   }
 
   // ---------------- a sombra que corre no chão: chega antes dele
@@ -126,51 +130,67 @@ const CeuVivo = (() => {
   // =====================================================================  as cenas
   let cena = null, ultima = 0; const sorte = (a, b) => { const s = sin(a * 127.1 + b * 311.7) * 43758.5453; return s - floor(s); }, chao = (x, z) => { try { return max(0, groundY(x, z)); } catch (e) { return 0; } };
   const frente = (d, ang = 0) => { const y = camS.yaw + PI + ang; return [P.x + sin(y) * d, P.z + cos(y) * d]; };   /* um ponto a d metros, para onde a câmera olha */
+  /* quadro: um palco na frente da câmera, a d metros e h de altura. Q(o, direita, cima, fundo) põe o ponto; com true, só a direção */
+  const quadro = (d, h, ang = 0) => { const y = camS.yaw + PI + ang, s = sin(y), c = cos(y), cx = P.x + s * d, cz = P.z + c * d, cy = P.y + h; return (o, x, up, z, dir) => o.set((dir ? 0 : cx) - c * x + s * z, (dir ? 0 : cy) + up, (dir ? 0 : cz) + s * x + c * z); };
+  const herm = (p0, v0, p1, v1, T) => (t, o) => { const k = min(1, t / T), k2 = k * k, k3 = k2 * k, a = 2 * k3 - 3 * k2 + 1, b = (k3 - 2 * k2 + k) * T, c = -2 * k3 + 3 * k2, d = (k3 - k2) * T; o.set(p0.x * a + v0.x * b + p1.x * c + v1.x * d, p0.y * a + v0.y * b + p1.y * c + v1.y * d, p0.z * a + v0.z * b + p1.z * c + v1.z * d); if (t > T) o.addScaledVector(v1, t - T); return o; };
+  const vel = (f, t) => { const a = new V3(), b = new V3(); f(t, a); f(t + .05, b); return b.sub(a).multiplyScalar(20); }, rumo = (f, t) => { const v = vel(f, t); return [v.x, v.z]; };
+  const ate = (f, de, v0, T) => herm(de, v0, f(T, new V3()), vel(f, T), T), sai = (f, t0, para, T) => { const p = f(t0, new V3()), v = para.clone().sub(p).multiplyScalar(1.25 / T); return herm(p, vel(f, t0), para, v, T); };   /* entra numa curva; sai dela para longe */
   const CENAS = {
     /* o dragão surge por trás, passa rente por cima, cospe fogo num lugar vazio lá na frente e vai embora */
     async rasante(r) {
-      const X = await traz('dragao'), lado = r() < .5 ? -1 : 1, dir = camS.yaw + PI + lado * (.10 + r() * .28), px = P.x, pz = P.z, y0 = chao(px, pz), ent = [px - sin(dir) * 190 + cos(dir) * lado * 40, pz - cos(dir) * 190 - sin(dir) * lado * 40], b = nasce('dragao', X, ent[0], y0 + 74, ent[1], atan2(px - ent[0], pz - ent[1])); let f = 0; b.vq = b.v = 26; b.bateQ = .75;
-      setTimeout(() => urra(b, { vol: .9, tom: .92, perto: 95 }), 500); const fx = px + sin(dir) * 78, fz = pz + cos(dir) * 78, passo = [px + sin(dir) * 7, pz + cos(dir) * 7];
-      return { bichos: [b], dur: 34, passo(t, dt) {
-        sombra(b); const ao = (b.pos.x - px) * sin(dir) + (b.pos.z - pz) * cos(dir);   /* quanto já passou do herói, na direção do voo */
-        if (f === 0) { b.alvo.set(passo[0], chao(...passo) + 17, passo[1]); if (ao > -46 && !b.viu) { b.viu = 1; olha(-.10, 6.2, 1.5); } if (ao > -34) { f = 1; b.bateQ = .12; urra(b, { vol: 1.15, tom: 1, perto: 60, pri: .5 }); } }
-        else if (f === 1) { b.alvo.set(fx, chao(fx, fz) + 19, fz); if (ao > -6 && !b.tremeu) { b.tremeu = 1; TREMOR = max(TREMOR, .55); } if (ao > 26) { f = 2; b.olha = -.10; b.vq = 17; sopra(b, A.set(fx, chao(fx, fz), fz), 1.9, { chao: true, L: 60, R: 6.4 }); } }
-        else if (f === 2) { b.alvo.set(fx + sin(dir) * 30, chao(fx, fz) + 29, fz + cos(dir) * 30); if (!b.sopro) { f = 3; b.olha = .05; b.bateQ = 1; b.vq = 24; setTimeout(() => { if (!b.morto) urra(b, { vol: .9, tom: .95, perto: 80 }); }, 900); } }
-        else { b.alvo.set(px + sin(dir + lado * .5) * 340, y0 + 120, pz + cos(dir + lado * .5) * 340); }
-        if (f === 3 && hypot(b.pos.x - P.x, b.pos.z - P.z) > 235) return true; } };
+      const H = [];
+      const X = await traz('dragao'), px = P.x, pz = P.z, y0 = chao(px, pz), limpo = d => { for (let k = 34; k <= 80; k += 9) { const x = px + sin(d) * k, z = pz + cos(d) * k; if (NPCS.some(n => hypot(n.x - x, n.z - z) < 11) || blocked(x, z) || blocked(x + 3, z) || blocked(x - 3, z)) return false; } return true; };   /* nada de queimar gente, casa ou barraca */
+      const y = camS.yaw + PI, L = [.12, -.12, .26, -.26, .4, -.4].map(q => y + q * (r() < .5 ? 1 : -1)), dir = L.find(limpo) || L[0], fogo = limpo(dir), lado = sin(dir - y) < 0 ? -1 : 1, sd = sin(dir), cd = cos(dir), ent = [px - sd * 190 + cd * lado * 40, pz - cd * 190 - sd * lado * 40], em = k => [px + sd * k, pz + cd * k];
+      const b = nasce('dragao', X, ent[0], y0 + 74, ent[1], atan2(px - ent[0], pz - ent[1])); let f = 0; b.vq = b.v = 26; b.bateQ = .75; H.push([0.5, () => { if (!b.morto) urra(b, { vol: .9, tom: .92, perto: 95 }); }]); const passa = em(7), adiante = em(62);
+      return { hora: H, bichos: [b], dur: 36, passo(t, dt) {
+        sombra(b); const ao = (b.pos.x - px) * sd + (b.pos.z - pz) * cd;   /* quanto já passou do herói, na direção do voo */
+        if (f === 0) { b.alvo.set(passa[0], chao(...passa) + 17, passa[1]); if (ao > -46 && !b.viu) { b.viu = 1; olha(-.10, 6.4, 1.5); } if (ao > -34) { f = 1; b.bateQ = .12; urra(b, { vol: 1.15, tom: 1, perto: 60, pri: .5 }); } }
+        else if (f === 1) { b.alvo.set(adiante[0], chao(...adiante) + 18, adiante[1]); if (ao > -6 && !b.tremeu) { b.tremeu = 1; TREMOR = max(TREMOR, .55); } if (ao > 8) { f = 2; b.olha = -.12; b.vq = 17; if (fogo) { const q = em(40); sopra(b, A.set(q[0], chao(...q), q[1]), 2.1, { chao: true, L: 46, R: 8.5, vel: new V3(sd * 18, 0, cd * 18) }); } } }
+        else if (f === 2) { const q = em(120); b.alvo.set(q[0], chao(...adiante) + 22, q[1]); if (!b.sopro && ao > 40) { f = 3; b.olha = .05; b.bateQ = 1; b.vq = 24; H.push([0.9, () => { if (!b.morto) urra(b, { vol: .9, tom: .95, perto: 80 }); }]); } }
+        else b.alvo.set(px + sin(dir + lado * .5) * 340, y0 + 120, pz + cos(dir + lado * .5) * 340);
+        return f === 3 && hypot(b.pos.x - P.x, b.pos.z - P.z) > 235; } };
     },
-    /* ao longe: um dragão no meio de uma horda de gárgulas; umas caem em brasa, o resto foge */
+    /* ao longe: um dragão cruza a vista no meio de uma horda de gárgulas; umas caem em brasa, o resto foge */
     async cacada(r) {
-      const [XD, XG] = await Promise.all([traz('dragao'), traz('gargula')]), [cx, cz] = frente(104, (r() - .5) * .5), y0 = P.y + 31, n = LEVE ? 3 : TOUCH ? 5 : 8, a0 = r() * TAU, d = nasce('dragao', XD, cx + sin(a0) * 95, y0 + 26, cz + cos(a0) * 95, a0 + PI), G = []; d.agil = 1.35;
-      for (let i = 0; i < n; i++) { const a = r() * TAU, g = nasce('gargula', XG, cx + sin(a) * 24, y0 + ale(-6, 9), cz + cos(a) * 24, a + PI / 2, ale(.85, 1.2)); g.fz = r() * TAU; g.raio = 9 + r() * 11; g.alt = ale(-5, 7); g.gi = r() < .5 ? -1 : 1; G.push(g); }
-      setTimeout(() => urra(d, { perto: 110, vol: 1 }), 900); setTimeout(() => olha(.02, 8.5, 1), 1500); let prox = 3.4, fim = 0; const ALVOS = min(n - 2, 2 + floor(r() * 2)); let caidas = 0;
-      return { bichos: [d, ...G], dur: 40, passo(t, dt) {
+      const H = [];
+      const [XD, XG] = await Promise.all([traz('dragao'), traz('gargula')]), Q = quadro(88, 30, (r() - .5) * .3), n = LEVE ? 3 : TOUCH ? 5 : 8, ld = r() < .5 ? -1 : 1, T0 = 5, d = nasce('dragao', XD, 0, 0, 0, 0), G = []; let tf = 1e9, foge = null;
+      const curva = (t, o) => Q(o, 34 * ld * sin(t * .46 - 1.2), 4.5 * sin(t * .78 + 1), 13 * sin(t * .92 - 2.4)), entra = ate(curva, Q(new V3(), -170 * ld, 26, 46), Q(new V3(), 24 * ld, -2, -5, true), T0);
+      const dragao = (t, o) => t < T0 ? entra(t, o) : t < tf ? curva(t, o) : foge(t - tf, o); d.trilho = dragao; dragao(0, d.pos); d.yaw = atan2(...rumo(dragao, 0));
+      for (let i = 0; i < n; i++) { const g = nasce('gargula', XG, 0, 0, 0, 0, ale(.9, 1.25)), fz = i / n * TAU + r(), raio = 10 + r() * 9, w = (1.0 + r() * .6) * (i % 2 ? -1 : 1), h = 4 + r() * 5; g.volta = (t, o) => { const a = fz + t * w, k = raio * (.62 + .38 * sin(t * .9 + fz * 3)); return Q(o, k * cos(a) * 1.2, h * sin(a * 1.3 + fz * 2), k * sin(a), true); };
+        g.trilho = (t, o) => { dragao(max(0, t - .3), o); g.volta(t, B1); if (g.vitima !== undefined) { const q = suave((t - g.vitima) / .8); const [fx, fz2] = rumo(dragao, t), m = hypot(fx, fz2) || 1; A.set(fx / m * 36, 2.5 * sin(t * 3), fz2 / m * 36); B1.lerp(A, q); } if (g.foge) g.foge(t, o); else o.add(B1); }; g.trilho(0, g.pos); G.push(g); }
+      H.push([1.5, () => { if (!d.morto) urra(d, { perto: 105, vol: 1 }); }]); H.push([2.2, () => olha(.02, 11, 1)]); let prox = 6.2, caidas = 0; const ALVOS = min(n - 2, LEVE ? 1 : 3);
+      return { hora: H, bichos: [d, ...G], dur: 36, passo(t) {
         const vivas = G.filter(g => !g.queda && !g.morto);
-        if (!fim) { const a = a0 + PI + t * .42; d.alvo.set(cx + sin(a) * 25, y0 + 4 + 7 * sin(t * .6), cz + cos(a) * 25); } else d.alvo.set(cx + sin(a0 + 2) * 340, y0 + 95, cz + cos(a0 + 2) * 340);
-        for (const g of vivas) { if (fim) { g.vq = 19; g.alvo.set(g.pos.x + sin(g.fz) * 200, y0 + 30, g.pos.z + cos(g.fz) * 200); continue; } const a = g.fz + t * 1.05 * g.gi, m = .55 + .45 * sin(t * .9 + g.fz * 3); g.alvo.set(d.pos.x + sin(a) * g.raio * m, d.pos.y + g.alt * m + 2.5 * sin(t * 1.7 + g.fz), d.pos.z + cos(a) * g.raio * m); if (g.pos.distanceTo(d.pos) < 7 && t > (g.som || 0)) { g.som = t + ale(3, 7); Som.toca(r() < .5 ? 'ceu_gargula' : 'ceu_choque', { x: g.pos.x, z: g.pos.z, vol: .8, alcance: 220, perto: 60, folga: .2, abafa: 1700, dono: 1 }); } }
-        /* sopro numa gárgula: ela acende e despenca */
-        if (!fim && t > prox && !d.sopro && caidas < ALVOS) { let q = null, qd = 1e9; for (const g of vivas) { A.copy(g.pos).sub(d.pos); const a = abs(atan2(sin(atan2(A.x, A.z) - d.yaw), cos(atan2(A.x, A.z) - d.yaw))), k = A.length() + a * 14; if (a < 1.1 && k < qd) { qd = k; q = g; } } if (q) { prox = t + ale(3.6, 5); caidas++; sopra(d, q.pos, 1.25, { L: 30, R: 4.6 }); d.sopro.segue = q; setTimeout(() => { if (q.morto) return; q.queda = .001; urra(q, { perto: 70, vol: .8, tom: .9, dur: 900 }); }, 620); } }
-        for (const g of G) if (g.queda && !g.morto && g.pos.y < chao(g.pos.x, g.pos.z) + 1) { Som.toca('ceu_quebra', { x: g.pos.x, z: g.pos.z, vol: 1, alcance: 220, perto: 70, folga: 0, abafa: 1500, dono: 1 }); for (let i = 0; i < 5; i++) fumo(g.pos, ale(3, 6), .5); tira(g); }
-        if (!fim && (t > 21 || (caidas >= ALVOS && t > prox))) { fim = t; d.agil = 1; urra(d, { perto: 110, vol: 1.1, tom: .94 }); }
-        return fim && t > fim + 11; } };
+        for (const g of vivas) if (t > (g.som || 2) && r() < .02) { g.som = t + ale(3, 6); Som.toca(r() < .5 ? 'ceu_gargula' : 'ceu_choque', { x: g.pos.x, z: g.pos.z, vol: .8, alcance: 220, perto: 58, folga: .25, abafa: 1900, dono: 1 }); }
+        if (t < tf && t > prox && caidas < ALVOS && !d.sopro) { const g = vivas.find(g => g.vitima === undefined); if (g) { prox = t + 3.6; caidas++; g.vitima = g.tr || t; g.arde = t + 1.0; g.cai = t + 1.9; } }
+        for (const g of vivas) if (g.arde && t > g.arde) { g.arde = 0; if (!d.sopro) { sopra(d, g.pos, 1.4, { L: 40, R: 6.4 }); d.sopro.segue = g; } }
+        for (const g of vivas) if (g.cai && t > g.cai) { g.cai = 0; { g.queda = .001; g.v = 13; if (d.sopro) d.sopro.segue = null; urra(g, { perto: 66, vol: .8, tom: .9, dur: 900 }); } }
+        for (const g of G) if (g.queda && !g.morto && g.pos.y < chao(g.pos.x, g.pos.z) + 1) { Som.toca('ceu_quebra', { x: g.pos.x, z: g.pos.z, vol: 1, alcance: 220, perto: 66, folga: 0, abafa: 1600, dono: 1 }); for (let i = 0; i < 5; i++) fumo(g.pos, ale(3, 6), .5); tira(g); }
+        if (tf > 1e8 && t > 18.5) { tf = d.tr; foge = sai(curva, tf, Q(new V3(), 210 * ld, 74, 120), 11); urra(d, { perto: 105, vol: 1.1, tom: .94 }); for (const g of vivas) { const a = r() * TAU, k0 = g.tr, p0 = g.pos.clone(), v = new V3(sin(a) * 17, 3.5, cos(a) * 17); g.foge = (tt, o) => o.copy(p0).addScaledVector(v, tt - k0); } }
+        return t > tf + 11; } };
     },
-    /* grifo e águia gigante: rodam um atrás do outro, se pegam no ar, soltam pena e cada um vai para um lado */
+    /* grifo e águia gigante: rodam um em volta do outro, se agarram no ar, soltam pena e cada um vai para um lado */
     async briga(r) {
-      const [XG, XA] = await Promise.all([traz('grifo'), traz('aguia')]), [cx, cz] = frente(54 + r() * 14, (r() - .5) * .5), y0 = P.y + 17, g = nasce('grifo', XG, cx - 40, y0 + 8, cz + 14, PI / 2), a = nasce('aguia', XA, cx + 40, y0 + 13, cz - 14, -PI / 2), par = [g, a], seg = !LEVE && r() < .5 ? nasce('aguia', XA, cx + 46, y0 + 18, cz - 4, -PI / 2, .9) : null; let bate = 3.2, fim = 0; for (const q of par) q.agil = 1.5; setTimeout(() => urra(g, { perto: 46, dur: 1100 }), 700); setTimeout(() => urra(a, { perto: 46, dur: 900 }), 1900); setTimeout(() => olha(.08, 6.5, .8), 2000);
-      return { bichos: seg ? [g, a, seg] : par, dur: 30, passo(t, dt) {
-        const w = t * .95, R = 8.5 + 5 * sin(t * .8); if (!fim) { g.alvo.set(cx + sin(w) * R, y0 + 4 * sin(t * .9), cz + cos(w) * R); a.alvo.set(cx + sin(w + PI * .8) * R, y0 + 3 + 4 * sin(t * .9 + 2), cz + cos(w + PI * .8) * R); if (seg) seg.alvo.set(cx + sin(w * .7 + 2) * 20, y0 + 10, cz + cos(w * .7 + 2) * 20); } else { g.alvo.set(cx - 260, y0 + 60, cz + 120 * (r.l || 1)); a.alvo.set(cx + 260, y0 + 75, cz - 140); if (seg) seg.alvo.set(cx + 250, y0 + 80, cz - 90); }
-        if (!fim && t > bate && g.pos.distanceTo(a.pos) < 7.5) { bate = t + ale(2.4, 4); Som.toca('ceu_choque', { x: g.pos.x, z: g.pos.z, vol: 1, alcance: 170, perto: 46, folga: 0, dono: 1 }); urra(r() < .5 ? g : a, { perto: 46, dur: 700, vol: .9 }); if (typeof VFX !== 'undefined') for (let i = 0; i < (TOUCH ? 7 : 14); i++) VFX.particle(A.copy(g.pos).lerp(a.pos, .5), i % 2 ? 0xd8c8a8 : 0x8a6a48, { map: VFX.T.feather, size: ale(.5, .95), speed: 4, g: 1.5, drag: 1.6, life: ale(1.6, 3), spin: true }); for (const q of par) q.v *= 1.45; }
-        if (!fim && t > 15.5) { fim = t; urra(a, { perto: 60, dur: 900 }); } return fim && t > fim + 11; } };
+      const H = [];
+      const [XG, XA] = await Promise.all([traz('grifo'), traz('aguia')]), Q = quadro(46 + r() * 8, 16, (r() - .5) * .3), g = nasce('grifo', XG, 0, 0, 0, 0), a = nasce('aguia', XA, 0, 0, 0, 0), T0 = 3.4, TB = [5.2, 8.4, 11.6], TF = 15.5;
+      const raio = t => { let k = 11 + 2.5 * sin(t * 1.1); for (const b of TB) k = mistura(k, 1.9, Math.exp(-((t - b) * (t - b)) / .28)); return k; }, danca = f => (t, o) => { const w = t * 1.25 + f, k = raio(t); let cai = 0; for (const b of TB) cai -= 3.4 * Math.exp(-((t - b - .35) * (t - b - .35)) / .5); return Q(o, k * cos(w) * 1.25, cai + 2.6 * sin(t * .9 + f), k * sin(w) * .8); };
+      [[g, 0, -1], [a, PI, 1]].forEach(([b, f, l]) => { const dz = danca(f), en = ate(dz, Q(new V3(), 120 * l, 12, 40), Q(new V3(), -20 * l, 0, -4, true), T0), fo = sai(dz, TF, Q(new V3(), 170 * l, 46, 120), 9.5); b.trilho = (t, o) => t < T0 ? en(t, o) : t < TF ? dz(t, o) : fo(t - TF, o); b.trilho(0, b.pos); b.yaw = atan2(...rumo(b.trilho, 0)); });
+      H.push([0.9, () => { if (!g.morto) urra(g, { perto: 46, dur: 1100 }); }]); H.push([2.3, () => { if (!a.morto) urra(a, { perto: 46, dur: 900 }); }]); H.push([1.9, () => olha(.06, 9.5, .8)]); let k = 0;
+      return { hora: H, bichos: [g, a], dur: 28, passo(t) {
+        if (k < TB.length && t > TB[k] - .15) { k++; Som.toca('ceu_choque', { x: g.pos.x, z: g.pos.z, vol: 1, alcance: 170, perto: 44, folga: 0, dono: 1 }); urra(k % 2 ? a : g, { perto: 46, dur: 700, vol: .9 }); if (typeof VFX !== 'undefined') for (let i = 0; i < (TOUCH ? 8 : 15); i++) VFX.particle(A.copy(g.pos).lerp(a.pos, .5), i % 2 ? 0xd8c8a8 : 0x8a6a48, { map: VFX.T.feather, size: ale(.6, 1.1), speed: 5, g: 1.4, drag: 1.5, life: ale(1.8, 3.4), spin: true }); }
+        if (t > TF && !g.adeus) { g.adeus = 1; urra(a, { perto: 60, dur: 900 }); } return t > TF + 9.4; } };
     },
-    /* bando em cunha, planando alto */
+    /* bando em cunha, cruzando a vista */
     async bando(r) {
-      const nome = r() < .68 ? 'aguia' : 'grifo', X = await traz(nome), n = LEVE ? 3 : 5, dir = camS.yaw + PI + PI / 2 * (r() < .5 ? -1 : 1) + (r() - .5) * .5, [cx, cz] = frente(56 + r() * 20), y0 = P.y + 17 + r() * 6, L = []; for (let i = 0; i < n; i++) { const f = ceil2(i), s = i % 2 ? 1 : -1, x = cx - sin(dir) * (165 + f * 9) + cos(dir) * s * f * 9, z = cz - cos(dir) * (165 + f * 9) - sin(dir) * s * f * 9, b = nasce(nome, X, x, y0 + ale(-1.5, 1.5), z, dir, ale(.82, 1.05)); b.of = [f, s, y0 + ale(-1.5, 1.5)]; b.vq = b.v = 15; L.push(b); } let grito = 3 + r() * 3; setTimeout(() => olha(.12, 5, .6), 5200);
-      return { bichos: L, dur: 40, passo(t) { for (const b of L) { const [f, s, y] = b.of, d = 60 + t * 15 - 165; b.alvo.set(cx + sin(dir) * (d - f * 9) + cos(dir) * s * f * 9, y + 1.6 * sin(t * .5 + f), cz + cos(dir) * (d - f * 9) - sin(dir) * s * f * 9); } if (t > grito) { grito = t + ale(5, 9); urra(L[floor(Math.random() * L.length)], { perto: 44, vol: .85, dur: 800 }); } return t > 24 && L.every(b => hypot(b.pos.x - P.x, b.pos.z - P.z) > 190); } };
+      const H = [];
+      const nome = r() < .68 ? 'aguia' : 'grifo', X = await traz(nome), n = LEVE ? 3 : 5, ld = r() < .5 ? -1 : 1, Q = quadro(48 + r() * 14, 15 + r() * 4, (r() - .5) * .2), L = []; for (let i = 0; i < n; i++) { const f = ceil2(i), sl = i % 2 ? 1 : -1, b = nasce(nome, X, 0, 0, 0, 0, ale(.84, 1.04)), h = ale(-1, 1), z = ale(-1, 1); b.trilho = (t, o) => Q(o, ld * (t * 14.5 - 150 - f * 8.5), h + 1.5 * sin(t * .5 + f) + f * .7, sl * f * 7 + z + 10 * sin(t * .13 - 1)); b.trilho(0, b.pos); b.yaw = atan2(...rumo(b.trilho, 0)); L.push(b); } let grito = 4 + r() * 2; H.push([6.2, () => olha(.10, 6.5, .6)]);
+      return { hora: H, bichos: L, dur: 27, passo(t) { if (t > grito) { grito = t + ale(4, 7); urra(L[floor(Math.random() * L.length)], { perto: 44, vol: .85, dur: 800 }); } return t > 25; } };
     },
-    /* de noite: duas ou três gárgulas rondando, e somem no escuro */
+    /* de noite: gárgulas rondando em círculo, e somem no escuro */
     async ronda(r) {
-      const X = await traz('gargula'), n = LEVE ? 2 : 3, [cx, cz] = frente(46 + r() * 16, (r() - .5) * .5), y0 = P.y + 16, L = []; for (let i = 0; i < n; i++) { const a = r() * TAU, b = nasce('gargula', X, cx + sin(a) * 150, y0 + 20, cz + cos(a) * 150, a + PI); b.fz = a; b.raio = 16 + r() * 12; L.push(b); } let grito = 5; setTimeout(() => olha(.10, 5.5, .7), 6500);
-      return { bichos: L, dur: 38, passo(t) { const f = t > 21; for (const b of L) { const a = b.fz + t * .5; if (f) b.alvo.set(cx + sin(b.fz) * 300, y0 + 60, cz + cos(b.fz) * 300); else b.alvo.set(cx + sin(a) * b.raio, y0 + 5 * sin(t * .7 + b.fz), cz + cos(a) * b.raio); } if (t > grito) { grito = t + ale(4, 8); urra(L[floor(Math.random() * L.length)], { perto: 40, vol: .8, dur: 700 }); } return t > 33; } };
+      const H = [];
+      const X = await traz('gargula'), n = LEVE ? 2 : 3, Q = quadro(42 + r() * 10, 14, (r() - .5) * .3), L = [], T0 = 5, TF = 17; for (let i = 0; i < n; i++) { const f = i / n * TAU + r() * .6, R = 15 + r() * 8, b = nasce('gargula', X, 0, 0, 0, 0, ale(.95, 1.2)), roda = (t, o) => Q(o, R * cos(t * .85 + f), 3 * sin(t * .8 + f * 2), R * .7 * sin(t * .85 + f)), en = ate(roda, Q(new V3(), 130 * (i % 2 ? 1 : -1), 30, 80), Q(new V3(), (i % 2 ? -1 : 1) * 18, -3, -9, true), T0), fo = sai(roda, TF, Q(new V3(), 150 * (i % 2 ? -1 : 1), 55, 130), 9); b.trilho = (t, o) => t < T0 ? en(t, o) : t < TF ? roda(t, o) : fo(t - TF, o); b.trilho(0, b.pos); b.yaw = atan2(...rumo(b.trilho, 0)); L.push(b); } let grito = 4; H.push([4.2, () => olha(.08, 8, .7)]);
+      return { hora: H, bichos: L, dur: 28, passo(t) { if (t > grito) { grito = t + ale(3, 6); urra(L[floor(Math.random() * L.length)], { perto: 40, vol: .8, dur: 700 }); } return t > TF + 9; } };
     },
   };
   const ceil2 = i => Math.ceil(i / 2);
@@ -187,7 +207,7 @@ const CeuVivo = (() => {
   let fatia = -1, conf = 0, fora = 0, viu = 0, ligado = false;   /* ligado: só quando as quatro esculturas estiverem em arte/criaturas */
   function update(dt) {
     guia(min(.05, dt)); if (cena && !cena.espera) {
-      if (!aoAr()) return acaba(); const d = min(.05, dt); cena.t += d; let fim = false; try { fim = cena.passo(cena.t, d); } catch (e) { fim = true; } for (const b of cena.bichos) if (!b.morto) { anda(b, d); jato(b, d); } if (fim || cena.t > cena.dur) acaba(); return;
+      if (!aoAr()) return acaba(); const d = min(.05, dt); cena.t += d; for (const q of cena.hora || []) if (!q.foi && cena.t >= q[0]) { q.foi = 1; q[1](); } let fim = false; try { fim = cena.passo(cena.t, d); } catch (e) { fim = true; } for (const b of cena.bichos) if (!b.morto) { anda(b, d); jato(b, d); } if (fim || cena.t > cena.dur) acaba(); return;
     }
     if (!ligado || cena || (conf -= dt) > 0) return; conf = 1; if (!aoAr()) { fora = 0; return; } fora += 1;
     const ag = Date.now() / 1000, F = floor(ag / CADA), s = ag - F * CADA, mapa = mapaDe(P.x, P.z), id = Object.keys(LISTA).indexOf(mapa); if (id < 0) return;

@@ -200,7 +200,7 @@ const Grupo = (() => {
     const M = membros(), fora = Net.peers().filter(r => r.n && (!gp() || r.s.gp !== gp())).sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z));
     const cls = r => { try { const c = CLASSES[r.s.look && r.s.look.cls]; return c ? (c.name[r.s.look.gender] || c.name.f) : ''; } catch (e) { return ''; } };
     // retrato do personagem como ele é (a classe e o visual dele); tocar no quadro abre o menu (trocar, seguir, fazer seguir...)
-    const rosto = look => { try { const c = CLASSES[look && look.cls]; return c && window.SPR && SPR[c.portrait] ? `<img src="data:image/png;base64,${SPR[c.portrait]}">` : ''; } catch (e) { return ''; } };
+    const rosto = look => { try { const c = CLASSES[look && look.cls]; if (c && typeof Formas !== 'undefined' && Formas.tem(look.cls)) return `<img class="d3" src="${Formas.URL0}${look.cls}/${Formas.n2(Math.max(1, look.fase || 1))}_foto.webp" alt="">`; return c && window.SPR && SPR[c.portrait] ? `<img src="data:image/png;base64,${SPR[c.portrait]}">` : ''; } catch (e) { return ''; } };
     const L = lider();
     const card = (nome, lv, classe, hp, dist, botoes, eu, look, peer) => `<div class="gr-card${eu ? ' eu' : ''}${nome === L ? ' lider' : ''}"${peer ? ` data-a="menu" data-v="${peer}"` : ''}><div class="gr-av">${rosto(look) || esc(nome).slice(0, 1).toUpperCase()}</div><div class="gr-info"><div><b>${nome === L ? '👑 ' : ''}${esc(nome)}</b>${eu ? ' <small>(você)</small>' : ''} <span class="gr-lv">Nv ${lv || '?'}</span></div><small>${esc(classe)}${dist}</small><div class="gr-hp"><i style="width:${hp}%;background:${corV(hp)}"></i></div></div><div class="gr-bt">${botoes}</div></div>`;
     const meuHp = Math.round(P.hp / stats.maxHp() * 100);

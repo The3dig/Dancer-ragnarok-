@@ -67,7 +67,7 @@ const Trajes = (() => {
     const w = janela(), s = S(), cls = P.cls, nomeC = nomeCl(cls);
     const ganhos = TRAJES.filter(T => s.ganhou[chave(cls, T.id)]).length, vest = TRAJES.find(T => T.id === s.usa && s.ganhou[chave(cls, T.id)]);
     const Tv = TRAJES.find(T => T.id === ver) || vest || null, corV = Tv ? hexCss(Tv.cor(cls)) : (cor() ? hexCss(cor()) : '#8a7aa8');
-    const C = CLASSES[cls] || {}, foto = window.SPR && C.portrait && SPR[C.portrait] ? 'data:image/png;base64,' + SPR[C.portrait] : '';
+    const C = CLASSES[cls] || {}, foto = typeof Formas !== 'undefined' && Formas.tem(cls) ? `${Formas.URL0}${cls}/${Formas.n2(Math.max(1, typeof Degraus !== 'undefined' ? Degraus.fase() : 1))}_foto.webp` : window.SPR && C.portrait && SPR[C.portrait] ? 'data:image/png;base64,' + SPR[C.portrait] : '';
     const marca = (P.tier || 0) >= 1 ? `Você já evoluiu (${(TIERS[cls] || [])[P.tier] || 'classe ' + (P.tier + 1)}): sem traje, fica um brilho ${P.tier >= 2 ? 'médio' : 'fraco'} na cor da classe.` : 'Ao evoluir de classe (a partir do nível 20, com o Vigia Morvan), você ganha um brilho fraco na cor da classe, mesmo sem traje.';
     const cartao = T => {
       const k = chave(cls, T.id), tem = !!s.ganhou[k], veste = s.usa === T.id && tem, req = T.req(cls), c = hexCss(T.cor(cls));

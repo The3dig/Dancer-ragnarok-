@@ -935,7 +935,8 @@ const Vida = (() => {
   function renderInv() {
     P.equip = P.equip || {};
     const C = CLASSES[P.cls], spr = C.sprite ? (C.sprite.kind === 'dir' ? C.sprite.base + '_down_0' : C.sprite.base + '_down_0') : null;
-    const img = spr && window.SPR && SPR[spr] ? `<img class="doll-img" src="data:image/png;base64,${SPR[spr]}">` : '';
+    const f3 = typeof Formas !== 'undefined' && Formas.tem(P.cls) ? `${Formas.URL0}${P.cls}/${Formas.n2(Math.max(1, typeof Degraus !== 'undefined' ? Degraus.fase() : 1))}_foto.webp` : '';   /* 25/12: o herói em 3D, na evolução dele (era o desenho em pixel) */
+    const img = f3 ? `<img class="doll-img d3" src="${f3}" alt="">` : spr && window.SPR && SPR[spr] ? `<img class="doll-img" src="data:image/png;base64,${SPR[spr]}">` : '';
     const slots = Object.entries(SLOTS).map(([sl, nm]) => { const id = P.equip[sl]; return `<div class="eslot${id ? ' on r' + (it(id).rar || 0) + (acordado(id) ? '' : ' alto') : ''}${sel === 'eq:' + sl ? ' sel' : ''}" data-a="eq" data-v="${sl}"><span class="ei">${id ? (typeof Icones !== 'undefined' ? Icones.html(id) : it(id).ic) : uiIc('slot_' + ({ anel1: 'joia', anel2: 'joia', colar: 'joia' }[sl] || sl), 'ui-ic slot-vazio')}</span><span><small>${nm}${P.cards && P.cards[sl] ? ' 🃏' : ''}</small><br>${id ? nameOf(id) : '<i>vazio</i>'}</span></div>`; }).join('');
     const allIds = Object.keys(P.inv).filter(id => P.inv[id] > 0 && ITEMS[id]);
     const tabF = (TABS.find(t => t[0] === tab) || TABS[0])[3], ids = allIds.filter(id => tabF(ITEMS[id], id));
