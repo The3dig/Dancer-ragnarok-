@@ -48,8 +48,8 @@ const Arsenal = (() => {
       poder: [[5, { roubo: .008 }], [7, { roubo: .015, baixa: .2 }]] },
   };
   /* Cada conjunto entra no jogo quando a arte dele chega (é a outra conversa que esculpe, em kit-kravenox/equipamentos). Quem não está
-     aqui não cai, não aparece na Ilda e não existe em lugar nenhum. Faltam: espinhos, biblioteca, ultimo, naoescrito, silencio, noitev, eclipse */
-  const PRONTOS = new Set(['correntes']); for (const st in NOVOS) if (!PRONTOS.has(st)) delete NOVOS[st];
+     aqui não cai, não aparece na Ilda e não existe em lugar nenhum. 25/12: chegaram todos */
+  const PRONTOS = new Set(['correntes', 'espinhos', 'biblioteca', 'ultimo', 'naoescrito', 'silencio', 'noitev', 'eclipse']); for (const st in NOVOS) if (!PRONTOS.has(st)) delete NOVOS[st];
   const ICO = { arma: '⚔️', capacete: '⛑️', armadura: '🛡️', luvas: '🧤', botas: '👢', anel: '💍', colar: '📿' }, DO_SET = {};
   for (const [st, C] of Object.entries(NOVOS)) {
     const k = forca(C.lv); DO_SET[st] = C.pecas.map(p => p[0]);

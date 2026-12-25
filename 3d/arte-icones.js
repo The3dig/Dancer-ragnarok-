@@ -38,7 +38,12 @@ const ARTE_ICONES = [
   'sk_lembBoas', 'sk_passoLeve', 'sk_fioMemoria', 'sk_fonteInterna', 'sk_coracaoIrma', 'sk_aguasMem', 'sk_prisaoDourada', 'sk_cancaoCalma', 'sk_vozFonte', 'sk_esquecimento', 'sk_renascer', 'sk_tempMemorias', 'sk_eternidade', 'sk_vazioInterior',   // folhas sk_arvore_*
   'sk_menteFria', 'sk_armaduraNegra', 'sk_esferaVazio', 'sk_fomeVazio', 'sk_concentracao', 'sk_correntesVazio', 'sk_estilhacos', 'sk_mantoVazio', 'sk_filhaEss', 'sk_alemVazio', 'sk_buracoNegro', 'sk_raioVazio', 'sk_fimDeTudo', 'sk_peleDura',   // folhas sk_arvore_*
   'sk_bracoForte', 'sk_coracaoMae', 'sk_golpeFirme', 'sk_resistencia', 'sk_furiaMae', 'sk_gritoGuardia', 'sk_laminaGira', 'sk_protecaoMae', 'sk_guardiaEntre', 'sk_laminaEterna', 'sk_corteEntre', 'sk_passosTremem', 'sk_ultimaPromessa',   // folhas sk_arvore_*
-  'coroa_sepulcral', 'couraca_sepulcral', 'manoplas_sepulcrais', 'grevas_sepulcrais', 'anel_sepulcral', 'relicario_sepulcral', 'foice_sepulcral', 'elmo_entre', 'couraca_elos', 'grilhoes_entre', 'passos_nada', 'anel_elo', 'chave_entre', 'lamina_elo',   // esculpidos em 25/12 (kit-kravenox/equipamentos)
+  'anel_elo', 'anel_intervalo', 'anel_lua_rubra', 'anel_marcador', 'anel_meianoite', 'anel_meiodia', 'anel_orbita', 'anel_sem_nome', 'anel_sepulcral', 'anel_setimo_sino', 'anel_simbolo', 'badalo_silencio',
+  'botas_corredor', 'botas_primeiro_passo', 'brasa_ancestral', 'capuz_leitor', 'carapaca_devorada', 'cetro_ultimo', 'chave_entre', 'colar_livro_vazio', 'coroa_sepulcral', 'coroa_templo', 'couraca_branco', 'couraca_brasas',
+  'couraca_elos', 'couraca_estatua', 'couraca_primeira_noite', 'couraca_sepulcral', 'elmo_eclipse', 'elmo_entre', 'elmo_escolha', 'elmo_gigante_cinzas', 'elmo_guardiao', 'elmo_sem_boca', 'elmo_semrosto', 'espelho_portador',
+  'foice_sepulcral', 'frag_fenda', 'garras_devoto', 'garras_fome', 'grevas_ceu_partido', 'grevas_escadaria', 'grevas_sentinela_vazio', 'grevas_sepulcrais', 'grilhoes_entre', 'lamina_elo', 'lamina_montanha', 'lamina_muda',
+  'lamina_rei_vazio', 'lamina_sem_historia', 'luvas_tinta', 'manoplas_cinzas_vivas', 'manoplas_sepulcrais', 'manto_ceu', 'manto_paginas', 'maos_calam', 'maos_escolhem', 'maos_estrela', 'memoria_engolida', 'pagina_livro',
+  'passos_estrada', 'passos_nada', 'passos_sem_eco', 'pena_fim', 'pingente_porta', 'presa_noite', 'relicario_sepulcral', 'relogio_estante', 'sino_sem_badalo',   // esculpidos em 25/12 (kit-kravenox/equipamentos)
   // </ids>
 ];
 function aplicarArteIcones() {
