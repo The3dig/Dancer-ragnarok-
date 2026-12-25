@@ -17,7 +17,9 @@ LISTA = {}
 
 
 def som(nome, var=1, vol=1.0):
-    def d(f): LISTA[nome] = (var, lambda v: fecha(f(v)), vol); return f
+    """25/12: cada assinatura já sai com a sala dela (no celular o eco do jogo é simples); a montaria (mt_) continua seca"""
+    c = None if nome.startswith('mt_') else (1.3, .34) if nome.endswith(('_fim', '_juizo', '_canto', '_tempo')) else (.75, .26)
+    def d(f): LISTA[nome] = (var, (lambda v: fecha(f(v))) if c is None else (lambda v: fecha(sala(f(v), c[0], 2900, c[1], .014, .6))), vol); return f
     return d
 
 
@@ -38,10 +40,14 @@ def rasgo(d, fs, pico=.35, grao=150, larg=.5):
     y = sopro(d, fs, larg, pico, 1.3); g = np.clip(.45 + .62 * E._treme(d, SR / grao), 0, 1.5)[:len(y)]; return p(y * g)
 
 
-def corpo(f0, f1, meia=.045, k=1.5): d = max(.1, meia * 6); return p(E._fim(satura(onda(d, f1 + (f0 - f1) * np.exp(-tempo(d) * 30), fase=0) * cai(d, .0015, meia), k)))
-def seco(f, larg=(500, 3000), meia=.007): d = meia * 8; return p(filtro(branco(d), 'bp', larg) * cai(d, .0004, meia))
-def lasca(f, meia=.014, r=MADEIRA): return p(modos(max(.05, meia * 8), f, r, meia))
-def tine(f, meia=.16, r=(1, 2.0, 3.01, 4.1), b=.8): return p(modos(meia * 6, f, list(r), meia, brilho=b))
+def corpo(f0, f1, meia=.045, k=1.5):
+    """25/12: era um seno descendo (no alto-falante do celular virava "tuc"). Agora é peso sem nota: ruído grave moldado, com ataque macio"""
+    f = (f0 * f1) ** .5; meia *= 1.15; d = max(.14, meia * 6.5); t = tempo(d); lo = p(pinta(d, lambda T, F: faixa(F, f * .82 * (1 + .3 * np.exp(-T * 22)), .42), 1) * np.minimum(1, t / .007) * np.exp(-t * .693 / meia)); me = p(pinta(d, lambda T, F: faixa(F, f * 1.8 + f * 2 * np.exp(-T * 16), .62), .6) * np.minimum(1, t / .005) * np.exp(-t * .693 / (meia * .5)))
+    return p(E._fim(satura(.85 * lo + .6 * me, k)))
+def seco(f, larg=(500, 3000), meia=.007): d = max(.07, meia * 9); return p(filtro(branco(d), 'bp', (larg[0], min(larg[1], 3400))) * cai(d, .0035, max(.013, meia * 1.5))) * .62   # 25/12: era um estalo de 7 ms
+def _macio(x, s): return x * np.minimum(1, np.arange(len(x)) / (SR * s))
+def lasca(f, meia=.014, r=MADEIRA): return p(_macio(modos(max(.05, meia * 8), f, r, meia), .0028))
+def tine(f, meia=.16, r=(1, 2.0, 3.01, 4.1), b=.8): return p(_macio(modos(meia * 6, f, list(r), meia, brilho=b), .004))
 def dedo(f, d=.8, br=.45, am=.995): return p(corda(d, f, br, am))
 def acorde(d, notas, boca, sobe=.2, ar=.12, larg=.2): return p(sum(voz(d, f * (1 + ale(-.002, .002)), boca, .04, ar, larg) for f in notas) * pontos(d, (0, 0), (sobe, 1), (min(.95, sobe + .3), .75), (1, 0)))
 def rosna(d, tom, boca, rouco=.85, ar=.55, tam=.92, sub=.4, trem=.45): return p(filtro(voz(d, pontos(d, *tom), boca, rouco, ar, .2, tam, sub, trem), 'hp', 150))

@@ -158,7 +158,7 @@ const Criaturas3D = (() => {
     carrega(nome).then(X => { clearTimeout(espera); if (fora) return; if (velho) { r.g.remove(velho.g); velho = null; } malha = new THREE.Mesh(X.geo, material(nome, X, u)); malha.castShadow = !D.comum || !TOUCH; malha.scale.set(k, k, k * (V.z || 1)); if (!D.comum) malha.userData._nc = false; corpo.add(malha); }).catch(() => { });
     r.anim = (m, time) => {
       const dt = ult === null ? 0 : Math.min(.1, time - ult); ult = time; if (velho && velho.anim) velho.anim(m, time); const sw = Math.min(1, m.swing || 0); mv += ((m.moving ? 1 : 0) - mv) * Math.min(1, dt * 6); passo += dt * (1.2 + (D.h > 5 ? 3.2 : 4.6) * mv);
-      u.uT.value = (time + ph) % 1000; u.uPasso.value = passo; u.uMv.value = mv; u.uGolpe.value = Math.sin(sw * PI) * (sw > .5 ? 1 : .96); u.uDor.value = m.flash > 0 ? 1 : Math.max(0, u.uDor.value - dt * 6); u.uPulso.value = D.ac * (.82 + .22 * Math.sin(time * 2 + ph) + .8 * u.uGolpe.value);
+      u.uT.value = (time + ph) % 1000; u.uPasso.value = passo; u.uMv.value = mv; u.uGolpe.value = Math.sin(sw * PI) * (sw > .5 ? 1 : .96); /* 25/12: a dor pisca, não fica acesa (no automático o Gigante passava a luta inteira rosa e branco) */ if (m.flash > 0 && !(r.dorT > time)) { const ch = m.d && (m.d.boss || m.d.mini); u.uDor.value = ch ? .3 : .8; r.dorT = time + (ch ? .6 : .26); } else u.uDor.value = Math.max(0, u.uDor.value - dt * 5); u.uPulso.value = D.ac * (.82 + .22 * Math.sin(time * 2 + ph) + .8 * u.uGolpe.value);
       corpo.position.y = D.voa ? (D.voa + Math.sin(time * 1.6 + ph) * .14) * k : D.afunda ? -D.afunda * H * (1 - .25 * mv) : 0;
     };
     return r;

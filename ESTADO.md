@@ -16,6 +16,29 @@
 - **Regra do Rone (25/12): não usar Gemini nem Canva.** A arte sai do nosso estúdio, junto com a conversa do jogo casual.
 - Floresta Morta sombria de novo (o Rone: "era um mapa meio que sombrio e não está mais"): `Floresta.escuro(x, z)` diz quanto cada ponto escurece; luz, cor e névoa em `game3d.js`; casca, chão e capim mais escuros; almas azuis vagando.
 
+## Fila (pedidos do Rone em 25/12, nesta ordem)
+1. **Guardião do Limiar** na entrada: fala com voz e eco ("Sou o guardião do Limiar. O que querem aqui?"), abre o menu com todos os eventos e
+   catacumbas de lá, a pessoa clica, vai até o local e ele some.
+2. **Céu vivo**: dragões, grifos, águias e gárgulas passando de vez em quando, brigando entre si e rugindo (só enfeite, não participam ainda).
+3. Ícones das habilidades: prontos e no jogo Erya, Kravenox, Thornox e Lyra; faltam fechar Seraphyne e Mãe (cenas escritas em `scripts/icones/`).
+4. Equipamentos: ligar conjunto por conjunto conforme a arte da outra conversa chega (`PRONTOS` em `3d/arsenal.js`).
+
+## Feito em 25/12 (tarde): o som da luta (vídeo do Ludi contra o Gigante do Vazio)
+- O Rone: "fica tendo uns cliques, não tá um som legal de skill, e podia ter rugido do gigante"; "começar a ter som nos bichos também".
+- **Os cliques eram falhas do som** (65 em 43 s, medidas no vídeo): no celular o `AudioContext` agora usa bloco de 90 ms, eco leve (três voltas com
+  filtro, no lugar da convolução), camada muda do ambiente sai da mesa e a música perde o grave que o alto-falante não toca.
+- **O "pum" era o golpe crítico** (seno descendo). `scripts/som/luta.py`: golpes, Kravenox, um urro por família de chefe (`r_*`), o do Gigante e o
+  chamado de cada família de bicho (`b_*_chama`). Nada mais começa com estalo nem com nota descendo. Em `3d/som.js`: `Som.urra(m, 've'|'fase'|'golpe'|'morre')`,
+  `vozes()` (bicho parado perto chama; chefe urra a cada quarto de vida), a cauda do golpe anterior abaixa quando entra o próximo. `Som.diario = []` anota tudo o que toca.
+- **Gigante do Vazio**: o corpo cresce junto com o desenho (o herói lutava dentro da perna), a câmera recua para chefe colossal, a dor pisca (ele
+  passava a luta rosa e branco). No celular, sem vidro borrado nos painéis. **Barra**: o desenho da habilidade não some mais na recarga nem sem SP.
+
+## Guardado para depois de tudo (ideia do Rone, 25/12)
+- **Evolução da ave (montaria), do nível 1 ao 10; no 10 ela voa.** Nas palavras dele: "tem que ser quest a partir do lvl 200 e itens que
+  dropam em lugares especiais e muitos itens e ser bem difícil de conseguir; a cada lvl a ave te dá status até que quando chegar no lvl
+  máximo ela voa". E depois: "tem que ser bem difícil até em quantidade, tipo 1000 de cada, e pra levar muito tempo mesmo, e é **surpresa** o que
+  ela faz". Então: ~1000 de cada item, e o voo NÃO aparece em aviso, guia, tela nem texto de missão (no máximo uma pista misteriosa). Pensar junto: o que acontece ao voar por cima de muro e cidade, o AUTO, a câmera e quem está no celular.
+
 ## Feito em 25/12: o que o jogo salva (`save()` em `3d/game3d.js`)
 - **Defeito antigo achado e corrigido:** as ★ do Despertar (desde 22/11), os trajes conquistados, os pontos da Oficina, o Livro das Regiões, o tutorial, os recordes e prêmios do dia dos jogos, a configuração do AUTO e mais alguns nunca entravam na lista `keep` do `save()` e sumiam a cada entrada. **Toda chave nova que for gravada em `P` e precisar durar tem que entrar nessa lista** (conferir com um grep de `P.nome =`).
 - O Doran devolve uma vez por personagem (`devolveEstrelas` em `vida.js`, marca `P.despDev`): ★2 a ★5 nas peças vestidas, conforme o nível.

@@ -53,7 +53,7 @@ const Fendas = (() => {
     fd_brasa: { name: 'Brasa Errante', base: 'larvaCinza', v: 0.85, d: 1.1, speed: 3.2, aggro: 20 },
     fd_eco_cinza: { name: 'Eco das Cinzas', base: 'ecoCinza', v: 0.8, d: 1.15, speed: 3.4, aggro: 20 },
     fd_queimado: { name: 'Soldado Queimado de Auren', base: 'soldadoMemoria', v: 1.05, d: 1, speed: 2.7, aggro: 18 },
-    fd_gigante: { name: 'Gigante do Vazio', base: 'primeiroGuardiao', v: 1, d: 1, speed: 2.2, aggro: 30, mini: true, esc: 2.4 },
+    fd_gigante: { name: 'Gigante do Vazio', base: 'primeiroGuardiao', v: 1, d: 1, speed: 2.2, aggro: 30, mini: true, esc: 2.4, rad: 3.4 },
     fd_sombra: { name: 'Sombra do Trono', base: 'sombraVale', v: 0.85, d: 1.15, speed: 3.3, aggro: 20 },
     fd_espinho: { name: 'Guarda dos Espinhos Negros', base: 'guardaEspinhos', v: 1.1, d: 1, speed: 2.6, aggro: 18 },
     fd_tenente: { name: 'Sombra do Rei dos Espinhos', base: 'guardiaoBrancoRio', v: 1, d: 1, speed: 2.8, aggro: 30, mini: true, esc: 1.7 },
@@ -157,7 +157,7 @@ const Fendas = (() => {
       // XP e desconto lidos na hora da morte, pelo nível de quem está jogando (no grupo, cada um pelo seu)
       Object.defineProperty(m.d, 'xp', { get: () => Math.max(1, Math.round(xpPorPeso(C) * peso)), enumerable: true, configurable: true });
       Object.defineProperty(m.d, 'semPen', { get: () => (typeof P !== 'undefined' && P.lv || 1) <= C.topo, enumerable: true, configurable: true });
-      if (ch || tn) { m.d.mini = true; if (T.esc) m.model.g.scale.multiplyScalar(T.esc); }
+      if (ch || tn) { m.d.mini = true; if (T.esc) { m.model.g.scale.multiplyScalar(T.esc); m.esc = T.esc; m.d.rad = T.rad || Math.round(11 * T.esc) / 10; /* 25/12: o corpo cresce junto com o desenho (o herói lutava DENTRO da perna do Gigante) */ } }
       m.hp = m.maxHp = m.d.hp; m.towerFloor = C.zona; m.noRespawn = true; m.masm = C.zona; m.fenda = C.zona; m.papel = papel;
       const sp = m.lab && m.lab.querySelector('span'); if (sp) sp.innerHTML = `${m.d.name} <small>Nv ${L}</small>`;
     }
@@ -315,7 +315,7 @@ const Fendas = (() => {
           else if ((run.cinzaT += dt) >= 3) { run.cinzaT = 0; run.cinza = Math.min(10, run.cinza + 1); if (run.cinza >= 10) { dor(0.4, '🔥 <b>A cinza sufocou você.</b> Fique perto de um braseiro aceso para limpar.'); run.cinza = 4; } }
           if (run.cinza > 0 && (run.cinzaDot = (run.cinzaDot || 0) + dt) >= 1) { run.cinzaDot = 0; dor(run.cinza * 0.0025, '', true); }
         }
-        if (ch && run.ch) { const k = ciclo(9000, run.ch); if (k >= 1 && Mt.pisao !== k) { Mt.pisao = k; const x = P.x, z = P.z; if (typeof Criaturas3D !== 'undefined') Criaturas3D.punho(x, z, 3, 2.2); aviso({ x, z, r: 3, dur: 2.2, cor: 0xff5a2a, fim: a => { if (dentroDe(a, P.x, P.z)) dor(0.45, '💥 O <b>punho do Gigante</b> caiu em cima de você.'); Audio8.sfx('boom'); } }); } }
+        if (ch && run.ch) { const k = ciclo(9000, run.ch); if (k >= 1 && Mt.pisao !== k) { Mt.pisao = k; if (typeof Som !== 'undefined' && Som.urra) Som.urra(ch, 'golpe'); const x = P.x, z = P.z; if (typeof Criaturas3D !== 'undefined') Criaturas3D.punho(x, z, 3, 2.2); aviso({ x, z, r: 3, dur: 2.2, cor: 0xff5a2a, fim: a => { if (dentroDe(a, P.x, P.z)) dor(0.45, '💥 O <b>punho do Gigante</b> caiu em cima de você.'); Audio8.sfx('boom'); } }); } }
       }
       if (C.mec === 'trono') {
         if (tn && Math.hypot(tn.x - P.x, tn.z - P.z) < 35) {
@@ -325,7 +325,7 @@ const Fendas = (() => {
         if (ch && run.ch) {
           const rap = ch.hp / ch.maxHp < 0.15 ? 0.7 : 1;
           const kp = ciclo(6000 * rap, run.ch); if (kp >= 1 && Mt.poca !== kp && !P.dead) { Mt.poca = kp; aviso({ x: P.x, z: P.z, r: 2.4, dur: 1.5, cor: 0x5a1aa0, manter: 24, poca: true }); }
-          const kg = ciclo(20000 * rap, run.ch); if (kg >= 1 && Mt.grito !== kg) { Mt.grito = kg; aviso({ x: ch.x, z: ch.z, r: 11, dur: 3, cor: 0x2a0050, fim: a => { if (dentroDe(a, P.x, P.z)) dor(0.7, '👑 O <b>Grito do Vazio</b> pegou você perto do Rei.'); Audio8.sfx('boom'); if (typeof shake === 'function') shake(0.5); } }); log('👑 O Rei do Vazio vai <b>gritar</b>: afaste-se dele!', 'bad'); }
+          const kg = ciclo(20000 * rap, run.ch); if (kg >= 1 && Mt.grito !== kg) { Mt.grito = kg; if (typeof Som !== 'undefined' && Som.urra) Som.urra(ch, 'golpe'); aviso({ x: ch.x, z: ch.z, r: 11, dur: 3, cor: 0x2a0050, fim: a => { if (dentroDe(a, P.x, P.z)) dor(0.7, '👑 O <b>Grito do Vazio</b> pegou você perto do Rei.'); Audio8.sfx('boom'); if (typeof shake === 'function') shake(0.5); } }); log('👑 O Rei do Vazio vai <b>gritar</b>: afaste-se dele!', 'bad'); }
         }
         // poças: 5% da vida a cada meio segundo em cima de uma
         if ((run.pocaT = (run.pocaT || 0) + dt) >= 0.5) { run.pocaT = 0; if (avisos.some(a => a.poca && a.feito && !a.morto && dentroDe(a, P.x, P.z))) dor(0.05, '', true); }

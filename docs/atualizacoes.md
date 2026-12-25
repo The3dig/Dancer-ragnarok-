@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 25/12
 
+- **A luta ganhou som novo, e os bichos ganharam voz**: Os estalos no meio da luta acabaram: o som ficou mais leve no celular. Os golpes foram refeitos, os chefes agora urram quando entram na luta e a cada quarto de vida (o Gigante do Vazio tem um só dele) e os bichos chamam quando você passa perto. Kravenox, Thornox e Lyra ganharam desenhos novos nas habilidades, e o desenho não some mais da barra durante a recarga.
 - **Agora dá para saber o que cada habilidade faz**: As 30 habilidades da Erya ganharam desenho novo, feito para mostrar o que cada uma faz. A cor da borda e o selo do canto dizem o tipo: seta é projétil, estrela é área, cruz é cura, setas para cima é reforço, alvo é em volta de você. As redondas são passivas. A barra também ficou maior no celular. Os outros heróis são os próximos.
 - **A Floresta Morta voltou a ser sombria**: O sol não chega mais lá embaixo. A **névoa fechou**, os troncos ficaram pretos, o chão virou cinza e **almas azuis** vagam entre as árvores antigas. Só a **Clareira de Lira** ainda guarda um pouco de luz. Níveis 40 a 55.
 - **O Doran devolveu as suas ★**: As **estrelas do Despertar** se apagavam quando você saía do jogo. Era um defeito antigo, e está consertado: agora elas ficam. O **Ferreiro Doran** vai falar com você e pôr **de ★2 a ★5** nas peças que você estiver vestindo, sem gastar nada. Também passaram a ficar salvos os **trajes conquistados**, os **pontos da Oficina** e a configuração do **AUTO**.

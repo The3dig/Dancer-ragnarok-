@@ -21,7 +21,7 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 
 ## Como o Rone trabalha
 - Joga no iPhone e no Mac; manda foto/vídeo do bug. Resposta curta, em português.
-- Pede arte ao Gemini (um prompt por vez). Modelo 3D: Gemini → TRELLIS → `.glb`.
+- Arte: desde 25/12 **não usa mais Gemini nem Canva**; confia no nosso estúdio (esta conversa e a do Quadros do Cisma, cada uma com a sua parte: ver "Arte" no CLAUDE.md). Não gosta de nada com cara infantil.
 - Cuida do gasto: conversa longa gasta com contexto relido. Melhor abrir
   conversa nova por assunto e deixar o contexto nestes arquivos.
 - Já reclamou várias vezes de ícone feio/quebrado: revisar ícone em foto

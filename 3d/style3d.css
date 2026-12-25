@@ -1966,3 +1966,9 @@ html.tela-cheia body { transform: translate(0, 0); } html.tela-cheia #cv3, html.
 #hotbar .slot.sknova { background: none; border: 0; box-shadow: none; } #hotbar .slot.sknova .slv { display: none; } #hotbar .slot.sknova .cost { left: 4px; right: auto; bottom: 2px; font-size: 9.5px; } body.touch #hotbar .slot.sknova .cost { display: none; }
 #hotbar .slot.sknova .ic .ico-sk.sk2 { width: 100%; height: 100%; } #hotbar .slot.sknova.nosp:not(.locked) .ic { filter: saturate(.45) brightness(.62); } #hotbar .slot.sknova.nosp:not(.locked)::after { left: 5px; top: 3px; transform: none; font-size: 11px; } #hotbar .slot.sknova.locked { background: none !important; }
 @media (min-width: 800px) { body.touch #hotbar .hbg { gap: 5px; } body.touch #hotbar .slot { width: clamp(38px, 4.9vw, 46px); height: clamp(38px, 4.9vw, 46px); } body.touch #hotbar .hbedit { width: 26px; } body.touch #hotbar .hbnum { width: 34px; } }   /* casas maiores para o dedo (cabem entre o AUTO e o botão de atacar) */
+/* 25/12: no celular nada de vidro borrado em cima do jogo (o aparelho refazia o borrão a cada quadro): fundo liso, um pouco mais fechado */
+body.touch:not(.pc) *, body.touch:not(.pc) *::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body.touch:not(.pc) #status, body.touch:not(.pc) #quest, body.touch:not(.pc) #chat { background-color: rgba(12, 9, 20, .62); }
+/* 25/12: o desenho sumia da barra quando a habilidade recarregava, faltava SP ou estava trancada (o filtro na etiqueta sem tamanho encolhia a imagem para zero). A etiqueta agora ocupa a casa inteira */
+#hotbar .slot .ic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: inherit; }
+#hotbar .slot.sknova.recarga .ic { filter: grayscale(.45) brightness(.55); opacity: 1; } #hotbar .slot.sknova.nosp:not(.locked) .ic { opacity: 1; }

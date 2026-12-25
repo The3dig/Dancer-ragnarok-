@@ -38,6 +38,7 @@ const ARTE_ICONES = [
   'sk_lembBoas', 'sk_passoLeve', 'sk_fioMemoria', 'sk_fonteInterna', 'sk_coracaoIrma', 'sk_aguasMem', 'sk_prisaoDourada', 'sk_cancaoCalma', 'sk_vozFonte', 'sk_esquecimento', 'sk_renascer', 'sk_tempMemorias', 'sk_eternidade', 'sk_vazioInterior',   // folhas sk_arvore_*
   'sk_menteFria', 'sk_armaduraNegra', 'sk_esferaVazio', 'sk_fomeVazio', 'sk_concentracao', 'sk_correntesVazio', 'sk_estilhacos', 'sk_mantoVazio', 'sk_filhaEss', 'sk_alemVazio', 'sk_buracoNegro', 'sk_raioVazio', 'sk_fimDeTudo', 'sk_peleDura',   // folhas sk_arvore_*
   'sk_bracoForte', 'sk_coracaoMae', 'sk_golpeFirme', 'sk_resistencia', 'sk_furiaMae', 'sk_gritoGuardia', 'sk_laminaGira', 'sk_protecaoMae', 'sk_guardiaEntre', 'sk_laminaEterna', 'sk_corteEntre', 'sk_passosTremem', 'sk_ultimaPromessa',   // folhas sk_arvore_*
+  'coroa_sepulcral', 'couraca_sepulcral', 'manoplas_sepulcrais', 'grevas_sepulcrais', 'anel_sepulcral', 'relicario_sepulcral', 'foice_sepulcral', 'elmo_entre', 'couraca_elos', 'grilhoes_entre', 'passos_nada', 'anel_elo', 'chave_entre', 'lamina_elo',   // esculpidos em 25/12 (kit-kravenox/equipamentos)
   // </ids>
 ];
 function aplicarArteIcones() {
@@ -57,8 +58,8 @@ const _SK_NOME = { 'Lâmina do Vazio': 'laminaVazio' };
 const _SK_UI = { soberano_kravenox: 'arte/ui/ic_coroa.webp', soberano_thornox: 'arte/icones/an_sol.webp', soberano_lyra: 'arte/icones/an_estrelas.webp', soberano_seraphyne: 'arte/ui/ic_bola_cristal.webp', soberano_erya: 'arte/icones/an_ampulheta.webp', soberano_mae: 'arte/ui/ic_casa.webp', escolhaFinal4: 'arte/icones/sk_escolhaFinal.webp' };   /* o golpe da última evolução */
 /* 25/12 (o Rone: "essas skill aí parece tudo igual, não dá pra saber o que é o que"): cenas novas, uma por habilidade, feitas no nosso estúdio
    (scripts/icones/cinema.glsl + habilidades.js). Borda na cor do tipo e selo da função; passiva é redonda. Um conjunto por herói, em arte/hab/<herói>/ */
-const _HAB = { erya: 1 };
-function skIco(s) { if (s && typeof P !== 'undefined' && _HAB[P.cls]) return `<img class="ico-sk sk2" src="${window.GAME_BASE || ''}arte/hab/${P.cls}/${s.id}.webp" alt="">`; if (s && _SK_UI[s.id]) return `<img class="ico-sk" src="${window.GAME_BASE || ''}${_SK_UI[s.id]}" alt="">`; const id = s && (_SK_NOME[s.name] || s.id); return s && _ARTE_SET.has('sk_' + id) ? `<img class="ico-sk" src="${window.GAME_BASE || ''}arte/icones/sk_${id}.webp" alt="">` : (s && s.icon) || '•'; }
+const _HAB = { erya: 1, kravenox: 1, thornox: 1, lyra: 1 }, _semAcento = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');   /* graçaDoCiclo -> gracaDoCiclo.webp */
+function skIco(s) { if (s && typeof P !== 'undefined' && _HAB[P.cls]) return `<img class="ico-sk sk2" src="${window.GAME_BASE || ''}arte/hab/${P.cls}/${_semAcento(s.id)}.webp" alt="">`; if (s && _SK_UI[s.id]) return `<img class="ico-sk" src="${window.GAME_BASE || ''}${_SK_UI[s.id]}" alt="">`; const id = s && (_SK_NOME[s.name] || s.id); return s && _ARTE_SET.has('sk_' + id) ? `<img class="ico-sk" src="${window.GAME_BASE || ''}arte/icones/sk_${id}.webp" alt="">` : (s && s.icon) || '•'; }
 // botões de toque (ataque, esquiva, pulo) com a arte pintada
 function _botoesArte() {
   for (const [id, a] of [['t-atk', 'sk_ataque'], ['t-dash', 'sk_esquiva'], ['t-jump', 'sk_pulo']]) {

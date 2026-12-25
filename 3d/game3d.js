@@ -1822,9 +1822,16 @@ function toScreen(x, y, z) {
 }
 // ✨ nome da magia em cima da cabeça de quem soltou (pedido do Rone)
 function falaMagia(x, y, z, txt) { floater(x, y, z, txt, 'magia'); }
-function floater(x, y, z, txt, cls) { if (running && naoVisto()) return;
-  const el = document.createElement('div'); el.className = 'dmg ' + (cls || ''); el.textContent = txt;
-  $('labels').appendChild(el); floaters.push({ el, x: x + rand(-0.3, 0.3), y, z, t: 0 });
+/* 25/12 (vídeo do Ludi: nome de golpe, SP, vida e dano escritos uns por cima dos outros): um nome de golpe por vez, a poção do automático não
+   escreve a cada gole, e os números do mesmo instante abrem em leque */
+const FLU = { sp: -9, heal: -9, t: -9, k: 0 };
+function floater(x, y, z, txt, cls) { if (running && naoVisto()) return; const c = cls || '';
+  if (c === 'magia') { const v = floaters.find(f => f.c === 'magia' && f.t < 0.9 && Math.hypot(f.x - x, f.z - z) < 2.5); if (v) { v.el.textContent = txt; v.x = x; v.y = y; v.z = z; v.t = 0; return; } }
+  else if ((c === 'sp' || c === 'heal') && String(txt)[0] === '+') { if (time - FLU[c] < (c === 'sp' ? 4 : 1.2)) return; FLU[c] = time; }
+  if (time - FLU.t > 0.25) FLU.k = 0; else FLU.k++; FLU.t = time; const k = FLU.k, leque = k ? ((k % 2 ? 1 : -1) * Math.ceil((k % 6) / 2)) * 0.62 : 0, yaw = typeof camS !== 'undefined' ? camS.yaw : 0;
+  if (floaters.length >= (TOUCH ? 13 : 30)) { const v = floaters.shift(); if (v) v.el.remove(); }
+  const el = document.createElement('div'); el.className = 'dmg ' + c; el.textContent = txt;
+  $('labels').appendChild(el); floaters.push({ el, c, x: x + leque * Math.cos(yaw) + rand(-0.12, 0.12), y: y + (k % 3) * 0.32, z: z - leque * Math.sin(yaw), t: 0 });
 }
 
 // ---------------------------------------------------------------- UI helpers
@@ -2794,7 +2801,7 @@ function updateMob(m, dt) {
   else {
     const dP = Math.hypot(m.x - P.x, m.z - P.z);
     if (m.state !== 'chase' && m.state !== 'return' && m.d.aggro && dP < m.d.aggro && !P.dead && !P.visita) { m.state = 'chase'; Som.bicho(m, 'ataca'); }   /* voltando para casa não volta a perseguir: antes ia e voltava no mesmo quadro, ficava parado com 'Desviou' sem fim (Rone 08/12) */
-    const reach = m.d.boss ? 4.2 : 1.6;
+    const reach = (m.d.boss ? 4.2 : 1.6) + (m.esc ? m.d.rad : 0);
     if (m.state === 'chase') {
       // longe demais de casa: volta (e se cura um pouco). Na Torre o salão é fechado: ninguém foge, ninguém se cura.
       // Também não se cura se acabou de apanhar (antes o chefe que saltava longe voltava a encher a vida a cada golpe).
@@ -2833,8 +2840,8 @@ function updateMob(m, dt) {
   g.rotation.y += df * Math.min(1, dt * 8);
   if (m.stun <= 0 || m.model.spr) m.model.anim(m, time); else g.rotation.z = Math.sin(time * 8) * 0.1;
   if (m.stun <= 0) g.rotation.z = 0;
-  const em = m.flash > 0 ? 0xffffff : 0x000000;
-  for (const mt of m.model.mats) mt.emissive.setHex(m.flash > 0 ? em : (mt.userData.em || 0));   // brilho próprio (ex.: Kravenox) volta depois do golpe
+  if (m.flash > 0 && !(m.fT > time)) { m.fT = time + 0.3; m.fA = time + 0.08; }   /* 25/12: pisca a cada golpe, sem ficar aceso o tempo todo */
+  const aceso = m.fA > time; for (const mt of m.model.mats) mt.emissive.setHex(aceso ? 0xffffff : (mt.userData.em || 0));   // brilho próprio (ex.: Kravenox) volta depois do golpe
 }
 // andar suave de quem vem pela rede (outros jogadores e bichos de outro dono). Pedido do Rone: "andam muito mal".
 // Antes corria até o ponto novo e freava (aos trancos, ~7 vezes por segundo); agora anda em velocidade constante,
@@ -2954,20 +2961,23 @@ function updateCamera(dt) {
   camS.pitch = clamp(camS.pitch, -0.45, 1.25);   /* dá para olhar de baixo para cima (antes parava em 0,08) */
   camS.dist = clamp(camS.dist, big ? 10 : 3, big ? 40 : TOUCH ? 22 : 32);   /* 22/12: o limite estava dentro do comentário: a roda do mouse passava por dentro do herói ou ia até sumir */
   // a câmera nunca gira sozinha: só quem joga vira a câmera (antes ela se alinhava nas escadarias da Torre e trocava a direção do joystick)
-  const tx = P.x, ty = P.y + (big ? 4.5 : 1.3), tz = P.z;
+  /* 25/12: chefe colossal (mais de 8 m) em luta: a câmera recua e sobe aos poucos, para caber o bicho e o herói */
+  if ((camS.colT = (camS.colT || 0) - dt) <= 0) { camS.colT = 0.4; camS.colA = !big && mobs.some(m => !m.dead && m.state === 'chase' && ((m.model && m.model.h) || 0) * (m.esc || 1) > 8 && Math.hypot(m.x - P.x, m.z - P.z) < 26) ? 1 : 0; }
+  camS.col = lerp(camS.col || 0, camS.colA || 0, Math.min(1, dt * 1.2)); const longe = camS.dist * (1 + 0.95 * camS.col);
+  const tx = P.x, ty = P.y + (big ? 4.5 : 1.3) + 3 * camS.col, tz = P.z;
   camS.x = lerp(camS.x, tx, Math.min(1, dt * 10)); camS.y = lerp(camS.y, ty + (camS.sobe || 0), Math.min(1, dt * 10));   /* sobe: a cena da evolução baixa a mira para o herói ficar mais alto na tela */ camS.z = lerp(camS.z, tz, Math.min(1, dt * 10));
   // aproxima a câmera quando uma árvore/casa fica entre ela e o personagem
   const dx = Math.sin(camS.yaw) * Math.cos(camS.pitch), dy = Math.sin(camS.pitch), dz = Math.cos(camS.yaw) * Math.cos(camS.pitch);
-  let want = camS.dist; const templo = P.z < -813 && P.z > -870 && inFlo(P.x, P.z) && typeof Floresta !== 'undefined' && Floresta.out;   /* no Templo da Primeira Raiz a câmera não atravessa a parede */
+  let want = longe; const templo = P.z < -813 && P.z > -870 && inFlo(P.x, P.z) && typeof Floresta !== 'undefined' && Floresta.out;   /* no Templo da Primeira Raiz a câmera não atravessa a parede */
   for (let k = 1; k <= 16; k++) {
-    const d = camS.dist * k / 16, x = camS.x + dx * d, z = camS.z + dz * d, y = camS.y + dy * d;
-    if (templo && z < -813.5 && (templo(x, z, 0.12) || y > (Math.hypot(x - FHALL.x, z - FHALL.z) < 14.5 ? 11 : 4.6))) { want = Math.max(1.6, camS.dist * (k - 1) / 16); break; }
+    const d = longe * k / 16, x = camS.x + dx * d, z = camS.z + dz * d, y = camS.y + dy * d;
+    if (templo && z < -813.5 && (templo(x, z, 0.12) || y > (Math.hypot(x - FHALL.x, z - FHALL.z) < 14.5 ? 11 : 4.6))) { want = Math.max(1.6, longe * (k - 1) / 16); break; }
     const l = OB.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL));
-    if (l && y < groundY(x, z) + 5 && !(inTower(P.z) && zoneOf(P.x, P.z) === 'castelo') && l.some(o => o.r > 2 && Math.hypot(x - o.x, z - o.z) < o.r + 0.8)) { want = Math.max(2.2, camS.dist * (k - 1) / 16); break; }
+    if (l && y < groundY(x, z) + 5 && !(inTower(P.z) && zoneOf(P.x, P.z) === 'castelo') && l.some(o => o.r > 2 && Math.hypot(x - o.x, z - o.z) < o.r + 0.8)) { want = Math.max(2.2, longe * (k - 1) / 16); break; }
     if (inTower(camS.z) && zoneOf(camS.x, camS.z) !== 'castelo') { const fc = floorAt(x, z); if (!fc || (!fc.cata && Math.hypot(x - fc.x, z - fc.z) > fc.r - (fc.casa ? 1 : 0.4)) || (fc.casa && typeof ALT_CASA !== 'undefined' && y > (fc.y || 0) + ALT_CASA - 0.5)) {   // na casa a câmera fica embaixo do teto
-      want = Math.max(1.4, camS.dist * (k - 1) / 16); break; } }
-    if (typeof Castelo !== 'undefined' && Castelo.camFora(x, z, y)) { want = Math.max(1.6, camS.dist * (k - 1) / 16); break; }
-    if (z > 1500 && typeof Catacumba !== 'undefined' && Catacumba.camFora(x, z, y)) { want = Math.max(1.6, camS.dist * (k - 1) / 16); break; }   // 💀 nas Catacumbas a câmera não entra na parede nem no teto   // 🏰 dentro do castelo a câmera não atravessa parede nem teto   // só a parede da Torre aproxima a câmera (corrimão e pilar não)
+      want = Math.max(1.4, longe * (k - 1) / 16); break; } }
+    if (typeof Castelo !== 'undefined' && Castelo.camFora(x, z, y)) { want = Math.max(1.6, longe * (k - 1) / 16); break; }
+    if (z > 1500 && typeof Catacumba !== 'undefined' && Catacumba.camFora(x, z, y)) { want = Math.max(1.6, longe * (k - 1) / 16); break; }   // 💀 nas Catacumbas a câmera não entra na parede nem no teto   // 🏰 dentro do castelo a câmera não atravessa parede nem teto   // só a parede da Torre aproxima a câmera (corrimão e pilar não)
   }
   camS.cur = lerp(camS.cur ?? want, want, Math.min(1, dt * (want < (camS.cur ?? want) ? 20 : 2.5)));
   const cx = camS.x + dx * camS.cur, cz = camS.z + dz * camS.cur;

@@ -18,7 +18,7 @@ também em português.
 - Respostas **curtas**. O Rone joga no iPhone e no Mac e lê no celular.
 - Ele se preocupa com o gasto: fotografar só quando precisa, juntar as fotos
   numa grade pequena, não reler arquivo grande inteiro.
-- Pedido do Gemini: um prompt por vez (a não ser que ele peça a lista toda).
+- **Arte nova sai do nosso estúdio** (regra do Rone, 25/12): nada de Gemini nem Canva. Ver "Arte" abaixo.
 
 ## Onde pode escrever
 
@@ -86,16 +86,23 @@ node scripts/teste/exemplo.js         # cria conta + personagem, entra e fotogra
 **Antes de publicar qualquer coisa, revisar os ícones** na foto do teste
 (Mac e celular): nada de emoji grande em página, ícone gigante, cortado ou
 quebrado. Usar os ícones pintados de `3d/arte/ui/` (e os de item via
-`Icones.html`, os de item soltos em `3d/arte/icones/`); o que não existir
-pintado vai para a próxima folha do Gemini (`3d/arte/PEDIDOS_GEMINI.md`).
+`Icones.html`, os de item soltos em `3d/arte/icones/`, os de habilidade em
+`3d/arte/hab/<herói>/`). O que não existir, fazer aqui ou pedir à outra conversa.
 
-## Arte do Gemini
+## Arte (regra do Rone, 25/12: "não precisa usar Gemini e Canva")
 
-- O original recebido vai **como veio** para `3d/arte/originais/` e nunca é
-  apagado. Os recortes vão para a pasta de uso (`ui/`, `icones/`, `arena/`...).
-- Registrar o pedido e o que chegou em `3d/arte/PEDIDOS_GEMINI.md`.
-- Modelo 3D: o Rone gera a imagem no Gemini, passa no TRELLIS e manda o `.glb`.
-  A imagem fica em `3d/arte/para3d/` enquanto espera.
+Dois Claudes fazem a arte, cada um a sua parte ("não façam a mesma coisa, dividem as obrigações"):
+- **Esta conversa (o jogo):** ícones das **habilidades**, cartas, mapas, telas. As habilidades saem de
+  `scripts/icones/` (`cinema.glsl` + `habilidades.js` + `hab_<herói>.js`; `roda_cinema.js` renderiza,
+  `fecha_heroi.py` revela, põe a moldura e grava em `3d/arte/hab/<herói>/`). Cor de fundo e borda pelo tipo.
+- **A conversa do Quadros do Cisma:** **equipamentos, relíquias e materiais**, esculpidos em Blender. Ela entrega em
+  `kravenox-jogar`, ramo `claude/new-session-7fm2ni`, `kit-kravenox/equipamentos/512/<id>.webp`; aqui o
+  `scripts/icones/recebe.py` corta e põe em `3d/arte/icones/`. Pasta dela: só leitura.
+- O que ele reprovou como **infantil**: forma lisa e gordinha, cor viva chapada, contorno preto grosso, faísca em
+  volta, peças repintadas iguais (`base.glsl`, `receitas.js`, `pinta.py`: não usar esse visual).
+- O original recebido vai **como veio** para `3d/arte/originais/` e nunca é apagado. O que veio do Gemini antes de
+  25/12 está registrado em `3d/arte/PEDIDOS_GEMINI.md`.
+- Mostrar amostra ao Rone antes de fazer um lote grande em estilo novo.
 
 ## Livro e conteúdo novo
 

@@ -47,6 +47,9 @@ const Arsenal = (() => {
     noitev: { nome: 'Conjunto da Noite Vermelha', lv: 1, cresce: true, rar: 4, jeito: { pow: 1.03, def: .92 }, pecas: [['presa_noite', 'Presa da Noite Vermelha'], ['elmo_eclipse', 'Elmo do Céu Rubro'], ['carapaca_devorada', 'Carapaça Devorada'], ['garras_fome', 'Garras da Fome'], ['grevas_ceu_partido', 'Grevas do Céu Partido'], ['anel_lua_rubra', 'Anel da Lua Rubra'], ['memoria_engolida', 'Memória Engolida']],
       poder: [[5, { roubo: .008 }], [7, { roubo: .015, baixa: .2 }]] },
   };
+  /* Cada conjunto entra no jogo quando a arte dele chega (é a outra conversa que esculpe, em kit-kravenox/equipamentos). Quem não está
+     aqui não cai, não aparece na Ilda e não existe em lugar nenhum. Faltam: espinhos, biblioteca, ultimo, naoescrito, silencio, noitev, eclipse */
+  const PRONTOS = new Set(['correntes']); for (const st in NOVOS) if (!PRONTOS.has(st)) delete NOVOS[st];
   const ICO = { arma: '⚔️', capacete: '⛑️', armadura: '🛡️', luvas: '🧤', botas: '👢', anel: '💍', colar: '📿' }, DO_SET = {};
   for (const [st, C] of Object.entries(NOVOS)) {
     const k = forca(C.lv); DO_SET[st] = C.pecas.map(p => p[0]);
@@ -61,9 +64,11 @@ const Arsenal = (() => {
     if (C.cresce) SETS[st].tiers = T.map(([q, b]) => [q, new Proxy(b, { get: (o, x) => typeof o[x] !== 'number' ? o[x] : FIXO[x] ? Math.round(o[x] * Math.min(1, .25 + (P.lv || 1) / 130) * 100) / 100 : Math.round(o[x] / k * forca(P.lv || 1) * .94) })]);
   }
   /* os dois anéis da Arena das Facções */
+  if (PRONTOS.has('eclipse')) {
   ITEMS.anel_meiodia = { name: 'Anel do Meio-Dia', ic: '💍', kind: 'equip', slot: 'anel', rar: 5, set: 'eclipse', price: 0, sell: 60000, lvReq: 90, arsenal: true, mods: molda('anel', 1.25, { hp: 1.3, pow: .95 }) };
   ITEMS.anel_meianoite = { name: 'Anel da Meia-Noite', ic: '💍', kind: 'equip', slot: 'anel', rar: 5, set: 'eclipse', price: 0, sell: 60000, lvReq: 90, arsenal: true, mods: molda('anel', 1.25, { pow: 1.15, hp: .9 }) };
   SETS.eclipse = { name: 'Eclipse', pecas: 2, tiers: [[2, { pow: 90, def: 70, hp: 1500, crit: .05 }]] };
+  }
 
   // ---------------- o Conjunto do Vazio (Fendas) pede nível 200 e 300 em quatro peças: ficou fraco para o nível delas, então sobe
   const sobe = (id, m) => { if (ITEMS[id]) { const a = ITEMS[id].mods; for (const k in m) a[k] = Math.max(a[k] || 0, m[k]); } };
@@ -93,7 +98,7 @@ const Arsenal = (() => {
   const tem = id => (P.inv[id] || 0) > 0 || Object.values(P.equip || {}).includes(id);
   function da(id, n = 1) { P.inv[id] = (P.inv[id] || 0) + n; }
   /* uma peça do conjunto, de preferência uma que ainda falta */
-  function peca(st, de) { const L = DO_SET[st], f = L.filter(id => !tem(id)), id = (f.length ? f : L)[Math.floor(Math.random() * (f.length || L.length))], I = ITEMS[id], R = Vida.RARITY[I.rar]; da(id); banner(I.name); Audio8.sfx('raro'); log(`🎉 ${de}: <b style="color:${R.c}">[${R.n}] ${I.name}</b>! <small>${SETS[st].name}${f.length > 1 ? `, faltam ${f.length - 1}` : f.length ? ', completo!' : ''}.</small>`, 'gold'); return id; }
+  function peca(st, de) { if (!DO_SET[st]) return null; const L = DO_SET[st], f = L.filter(id => !tem(id)), id = (f.length ? f : L)[Math.floor(Math.random() * (f.length || L.length))], I = ITEMS[id], R = Vida.RARITY[I.rar]; da(id); banner(I.name); Audio8.sfx('raro'); log(`🎉 ${de}: <b style="color:${R.c}">[${R.n}] ${I.name}</b>! <small>${SETS[st].name}${f.length > 1 ? `, faltam ${f.length - 1}` : f.length ? ', completo!' : ''}.</small>`, 'gold'); return id; }
   function brasas(n, de) { if (n <= 0) return; da('brasa_ancestral', n); log(`🔥 ${de ? de + ': ' : ''}<b>${n} Brasa${n > 1 ? 's' : ''} Ancestra${n > 1 ? 'is' : 'l'}</b> <small>(Herança e Ascensão, com o Ferreiro Doran)</small>.`, 'item'); }
   /* chefes comuns: chamado pelo killMob (game3d.js) */
   function caiu(m, o = {}) {

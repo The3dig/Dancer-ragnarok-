@@ -516,11 +516,12 @@ def doma(y, teto=.20):
 
 
 NAO_DOMA = ('coracao', 'caiu', 'subiu', 'raro', 'rugido', 'trombeta')
+MEIO_DOMA = ('r_', 'k_fim', 'k_baque', 'passo_gigante', 'impacto')   # estes podem ter mais grave (até 38%)
 
 
 def _um(q):
     y = faz(*q)
-    if not q[0].startswith('a_') and q[0] not in NAO_DOMA: y = E.forca(doma(y))
+    if not q[0].startswith('a_') and q[0] not in NAO_DOMA: y = E.forca(doma(y, .38 if q[0].startswith(MEIO_DOMA) else .20))
     g = SONS[q[0]][2] * .30 / max(.05, forte(y)); x = signal.resample_poly(y, 1, 2); x = np.clip(x / max(1, np.max(np.abs(x))), -1, 1); return adpcm(x), len(x), min(2.2, g)
 
 
@@ -537,6 +538,8 @@ def fotos(nomes, saida, col=6):
 
 import habilidades as _H   # as assinaturas das habilidades e a montaria
 SONS.update(_H.LISTA)
+import luta as _L   # 25/12: golpes, Kravenox, urros dos chefes e chamado dos bichos (por cima dos antigos)
+SONS.update(_L.LISTA)
 
 
 if __name__ == '__main__':

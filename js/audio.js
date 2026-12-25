@@ -2,7 +2,7 @@
 //  Motor de áudio — trilhas ORIGINAIS geradas em tempo real (WebAudio)
 // =====================================================================
 const Audio8 = (() => {
-  let ctx = null, master, musicBus, sfxBus, noiseBuf;
+  let ctx = null, master, musicBus, sfxBus, noiseBuf, mao = false;
   let volM = 1, baixa = null, musicOn = true, current = null, timer = null, nextTime = 0, step = 0, startTime = 0;
 
   const SEMI = { C: 0, 'C#': 1, Db: 1, D: 2, 'D#': 3, Eb: 3, E: 4, F: 5, 'F#': 6, Gb: 6, G: 7, 'G#': 8, Ab: 8, A: 9, 'A#': 10, Bb: 10, B: 11 };
@@ -148,16 +148,21 @@ const Audio8 = (() => {
   function init() {
     sessaoPlayback();
     if (ctx) { if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume(); return; }
-    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    /* 25/12 (o Rone: "fica tendo uns cliques"): no vídeo do Ludi o som falhava 65 vezes em 43 s, e cada falha é um estalo. No celular o
+       bloco de som agora é maior (aguenta o jogo pesado), sem o eco de salão das músicas antigas e sem o grave que o alto-falante não toca */
+    const AC = window.AudioContext || window.webkitAudioContext; mao = 'ontouchend' in document;
+    try { ctx = new AC({ latencyHint: mao ? 0.09 : 'interactive' }); } catch (e) { ctx = new AC(); }
     master = ctx.createGain(); master.gain.value = 0.8; master.connect(ctx.destination);
     // compressor + reverb de salão para a música soar orquestral
     const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 3; comp.connect(master);
     musicBus = ctx.createGain(); musicBus.gain.value = 0.7; musicBus.connect(comp);
+    if (!mao) {
     const verb = ctx.createConvolver(), len = ctx.sampleRate * 2.6, ir = ctx.createBuffer(2, len, ctx.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
     verb.buffer = ir;
     const wet = ctx.createGain(); wet.gain.value = 0.32;
     musicBus.connect(verb); verb.connect(wet); wet.connect(comp);
+    }
     sfxBus = ctx.createGain(); sfxBus.gain.value = 0.6; sfxBus.connect(master);
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -340,7 +345,7 @@ const Audio8 = (() => {
   }
   function playFile(name, sobe = 1.6, desce = 1.6, em = null) {
     if (!fileBus) {
-      fileBus = ctx.createGain(); fileBus.gain.value = musicOn ? 0.9 * volM : 0; baixa = ctx.createGain(); fileBus.connect(baixa); baixa.connect(master); decks.push(deck(), deck(), deck());
+      fileBus = ctx.createGain(); fileBus.gain.value = musicOn ? 0.9 * volM : 0; baixa = ctx.createGain(); fileBus.connect(baixa); if (mao) { const f = ctx.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 68; f.Q.value = 0.6; baixa.connect(f); f.connect(master); } else baixa.connect(master); decks.push(deck(), deck(), deck());
       for (const r of decks.slice(1)) { r.nome = name; r.el.src = MUSIC_BASE + name + '.mp4'; r.el.play().then(() => { if (cur !== r && !(cur && cur.prox === r)) r.el.pause(); }).catch(() => { }); }   // iPhone: libera os três tocadores no mesmo toque
     }
     if (fileName === name) return;
