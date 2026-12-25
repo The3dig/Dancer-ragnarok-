@@ -808,6 +808,19 @@ const Vida = (() => {
     opts.push({ label: '← Voltar', fn: () => { smith(); return true; } });
     dialog('✨ Despertar (★1 a ★10)', `Cada <b>★</b> soma <b>8% de todos os atributos</b> da peça (no ★10, +80%), e vale junto com o refino. Se falhar, perde os materiais, mas a peça <b>não quebra</b>.<br>Materiais: <b>🔺 Fragmento do Cisma</b> (Torre do Cisma) <b>${tem('frag_cisma')}</b> · <b>🌑 Núcleo do Abismo</b> (Abismo) <b>${tem('nucleo_abismo')}</b> · <b>🩸 Lágrima do Soberano</b> (só do Kravenox) <b>${tem('lagrima_soberano')}</b>`, opts);
   }
+  // ⭐ 25/12: as ★ do Despertar nunca ficavam salvas (faltavam na lista do save): sumiam quando o jogador entrava de novo. Agora ficam,
+  // e o Doran devolve, uma vez por personagem: as peças vestidas ganham estrelas conforme o nível.
+  let devT = 25;
+  function devolveEstrelas(dt) {
+    if (P.despDev || (devT -= dt) > 0) return; devT = 4;
+    if (P.lv < 30) { if (P.lv < 5) P.despDev = 1; return; }
+    if (dialogOpen || P.dead || inTower(P.z) || document.querySelector('.win:not(.hidden):not(#status):not(#quest):not(#chat)')) return;
+    const n = P.lv >= 150 ? 5 : P.lv >= 100 ? 4 : P.lv >= 60 ? 3 : 2, eq = [...new Set(Object.values(P.equip || {}).filter(id => id && ITEMS[id]))]; if (!eq.length) return;
+    devT = 240;
+    dialog('Ferreiro Doran', `<i>“${P.name}, eu te devo uma. As <b>★ do Despertar</b> se apagavam quando você ia embora, e eu só percebi agora. O fogo está consertado: <b>estrela acesa não apaga mais</b>.”</i><br><br>O que era seu volta: as <b>${eq.length} peças que você está vestindo</b> ficam com <b>★${n}</b>, sem gastar nada.<br><small>Vale uma vez só. Se quiser, vista as suas melhores peças antes: eu espero.</small>`, [
+      { label: `✨ Receber ★${n} nas peças vestidas`, fn: () => { P.despDev = 1; P.desp = P.desp || {}; for (const id of eq) P.desp[id] = Math.max(P.desp[id] || 0, n); Audio8.sfx('level'); banner(`★${n} EM ${eq.length} PEÇAS`); burst(new THREE.Vector3(P.x, P.y + 1.4, P.z), 0xffd060, 40, 4, 1); log(`✨ O Doran devolveu o seu Despertar: <b>★${n}</b> em ${eq.map(id => `<b>${ITEMS[id].name}</b>`).join(', ')}. Agora as estrelas ficam salvas.`, 'gold'); P.hp = stats.maxHp(); try { save(); } catch (e) { } } },
+      { label: 'Vou trocar de roupa antes' }]);
+  }
   // vende ao NPC (materiais e colheita)
   function sellAll(kinds = ['mat', 'colheita']) {
     let z = 0, parts = [];
@@ -872,7 +885,7 @@ const Vida = (() => {
   function closeInv() { invWin().classList.add('hidden'); }
   // ---------------- comparar equipamento com o que está em uso
   const W = { pow: 1, def: 1.3, hp: 0.12, sp: 0.08, crit: 250, spd: 180 };
-  const effMods = id => { const I = it(id), r = refOf(id), o = {}; for (const k in I.mods || {}) o[k] = (I.mods[k] || 0) * (['pow', 'def', 'hp'].includes(k) ? 1 + 0.1 * r : 1); return o; };
+  const effMods = id => { const I = it(id), r = refOf(id), d = 1 + 0.08 * despOf(id), o = {}; for (const k in I.mods || {}) o[k] = (I.mods[k] || 0) * (['pow', 'def', 'hp'].includes(k) ? 1 + 0.1 * r : 1) * d; return o; };   /* 25/12: a comparação esquecia as ★ */
   const score = id => { if (!id) return 0; const m = effMods(id); let v = 0; for (const k in m) v += m[k] * (W[k] || 0); return v; };
   // peça em uso que seria trocada (anel: o pior dos dois, ou um espaço vazio)
   function rival(id) {
@@ -974,7 +987,7 @@ const Vida = (() => {
     if (a === 'sel') sel = sel === v ? null : v;
     if (a === 'unsel') sel = null;
     if (a !== 'trash') trashArm = null;
-    if (a === 'desmontar' && P.inv[v] > 0) { const n = poDe(v); P.inv[v]--; P.inv.po_forja = (P.inv.po_forja || 0) + n; if (!P.inv[v] && P.refine) delete P.refine[v]; Audio8.sfx('hit'); log(`⚒️ Você desmontou <b>${it(v).name}</b> e ganhou <b>${n} ⚙️ Pó de Forja</b>. Com ele o Ferreiro Doran faz uma peça nova.`, 'item'); if (!P.inv[v]) sel = null; }
+    if (a === 'desmontar' && P.inv[v] > 0) { const n = poDe(v); P.inv[v]--; P.inv.po_forja = (P.inv.po_forja || 0) + n; /* o refino de quem não sobrou mais nenhuma sai no limparRefino (antes apagava também o da peça igual que estava vestida) */ Audio8.sfx('hit'); log(`⚒️ Você desmontou <b>${it(v).name}</b> e ganhou <b>${n} ⚙️ Pó de Forja</b>. Com ele o Ferreiro Doran faz uma peça nova.`, 'item'); if (!P.inv[v]) sel = null; }
     if ((a === 'fundir' || a === 'fundirtodas') && it(v).funde && P.inv[v] >= 10) {
       const k = a === 'fundir' ? 1 : Math.floor(P.inv[v] / 10), N = it(it(v).funde);
       P.inv[v] -= k * 10; P.inv[it(v).funde] = (P.inv[it(v).funde] || 0) + k; Audio8.sfx('buff'); buildHotbar();
@@ -1410,6 +1423,7 @@ const Vida = (() => {
   }
   function update(dt) {
     if ((limpaT -= dt) <= 0) { limpaT = 2; try { limparRefino(); } catch (e) { } }
+    devolveEstrelas(dt);
     tAcc += dt;
     Sitio3D.update(dt); const nearFarm = Math.hypot(P.x - F.x, P.z - F.z) < 70;
     for (const p of PLOTS) p.g.visible = nearFarm;

@@ -1,6 +1,6 @@
 # Estado do jogo (atualizar ao fim de cada trabalho)
 
-Última atualização: 20/12/2026.
+Última atualização: 25/12/2026.
 
 ## Versões publicadas
 
@@ -9,6 +9,11 @@
 - Último aviso em `3d/avisos.js`: **n347**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 25/12: o que o jogo salva (`save()` em `3d/game3d.js`)
+- **Defeito antigo achado e corrigido:** as ★ do Despertar (desde 22/11), os trajes conquistados, os pontos da Oficina, o Livro das Regiões, o tutorial, os recordes e prêmios do dia dos jogos, a configuração do AUTO e mais alguns nunca entravam na lista `keep` do `save()` e sumiam a cada entrada. **Toda chave nova que for gravada em `P` e precisar durar tem que entrar nessa lista** (conferir com um grep de `P.nome =`).
+- O Doran devolve uma vez por personagem (`devolveEstrelas` em `vida.js`, marca `P.despDev`): ★2 a ★5 nas peças vestidas, conforme o nível.
+- Desmontar uma cópia não apaga mais o refino da peça igual que está vestida; a comparação de peças conta as ★.
 
 ## Feito em 20/12: masmorras de jogo (`3d/jogos.js`)
 - 21/12 (reforma visual, crítica do Ludi): fliperama escuro anos 90 (carpete luz negra, neon nas paredes, poeira, gabinetes com lateral recortada, filetes de neon, telas em demonstração, efeito CRT nos jogos); Trilha dos Ventos com nebulosa e cristais; Cofre com plástico brilhante e porta dourada.
