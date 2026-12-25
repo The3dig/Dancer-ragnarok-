@@ -51,7 +51,7 @@ const Criaturas3D = (() => {
       rx(p, n, vec3(ld * .5, 1.3, 0.), pn * uMv * sin(uPasso + f) * .40); rx(p, n, vec3(ld * 1.35, 2.8, 0.), br * (uMv * sin(uPasso + f + 3.1416) * .30 - 1.55 * uGolpe + sin(uT * 1.2 + ld) * .04));
       float k = p.y / 3.86; p.x += sin(uPasso) * .10 * uMv * k; p.z += uGolpe * .5 * k * k; p += n * sin(uT * 1.6) * .016;` },
     /* O Primeiro Devorador: asas batem, a cauda balança, a boca avança */
-    devorador: { h: 3.97, voa: .9, borda: [.75, .18, .10], ac: 1.0, mexe: `
+    devorador: { h: 3.97, voa: .22, borda: [.75, .18, .10], ac: 1.0, mexe: `
       float a = abs(p.x), as = smoothstep(.75, 1.05, a); float bt = sin(uT * (2.6 + 1.6 * uMv)); p.y += (a - .75) * as * bt * .55; p.z -= (a - .75) * as * (.12 * cos(uT * 2.6) + .25 * uMv); 
       float ca = smoothstep(1.7, .1, p.y) * step(a, 1.3); p.x += sin(uT * 2.3 + p.y * 2.6) * .28 * ca; p.z -= uMv * .7 * ca; float bc = smoothstep(1.7, 2.3, p.y) * smoothstep(1.1, .7, a); p.z += uGolpe * .95 * bc; p.y -= uGolpe * .25 * bc; p.y += bt * -.10;` },
     /* O Primeiro Irmão (livro II, cap. 11): "quatro braços, seis asas e um rosto sem boca. No centro do peito havia um coração negro". As
@@ -168,7 +168,7 @@ const Criaturas3D = (() => {
     pompom: 'larva', zunzum: 'eco', fungolino: 'raiz', esfera: 'fragmento', sentinela: 'sentinela',   /* mesmos personagens, mesmos nomes */
     larva: { f: 'larva', tom: [.82, .92, 1.25], bri: [.8, 1.1, 1.6], z: 1.22 }, verme: 'verme', raizNegra: { f: 'raiz', sat: .30, tom: [.58, .54, .60], bri: [2.2, 1.0, .4], borda: [1., .32, .10] }, ecoCinza: { f: 'eco', sat: .10, tom: [1.55, 1.36, 1.22], bri: [2.2, .95, .25], borda: [1., .42, .12] } };   /* a carta deles já era esta escultura */
   /* espécies novas (24/12), do universo do Rone: { tipo: [escultura, altura] } */
-  const NOVOS = { esferica: ['esfera', 1.9], vermeDentes: ['verme', 1.75], servoPrimeiro: ['servo', 2.5], ch_caos: ['caos', 6.4] };
+  const NOVOS = { esferica: ['esfera', 1.9], vermeDentes: ['verme', 1.75], servoPrimeiro: ['servo', 2.5], ch_caos: ['caos', 6.4], ch_devorador: ['devorador', 8.8] };
   const escultura = t => { const d = DE[t] || (NOVOS[t] && NOVOS[t][0]); return d && (d.f || d); };
   function troca(tipo, V) {
     const nome = V.f || V;

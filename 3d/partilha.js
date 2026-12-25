@@ -20,6 +20,8 @@ const Partilha = (() => {
   let envT = 0;
   const dgMortos = new Set();                                        // chefes que o servidor diz que já caíram (castelo)
 
+  /* 🌑 O Devorador conta a vida em unidades no servidor e cada jogo converte para o nível de quem luta (devorador.js) */
+  const vidaDe = (m, v) => m.fracao ? v / m.fracao : v;
   function tirar(m) { m.dead = true; mobs = mobs.filter(o => o !== m); scene.remove(m.model.g); m.lab.remove(); }
   function spawnDe(id) { const si = parseInt(id, 10), s = SPAWNS[si]; return s || null; }
   function criar(o) {
@@ -41,7 +43,7 @@ const Partilha = (() => {
       if (!o.vivo) { if (m) tirar(m); mortos.set(o.id, o.type); continue; }
       mortos.delete(o.id);
       if (!m) m = criar(o); if (!m) continue;
-      m.x = m.nx = o.x; m.z = m.nz = o.z; m.dono = o.dono; m.hp = Math.min(m.maxHp, o.hp ?? m.hp);
+      m.x = m.nx = o.x; m.z = m.nz = o.z; m.dono = o.dono; m.hp = Math.min(m.maxHp, o.hp != null ? vidaDe(m, o.hp) : m.hp);
     }
     // monstros que o servidor ainda não conhece (lugar novo, versão nova): manda para ele em vez de apagar
     const novos = [];
@@ -72,7 +74,7 @@ const Partilha = (() => {
     Net.on('semente?', semente);
     Net.on('todos', m => { if (m.mobs) aplicar(m.mobs); });
     Net.on('mundo', m => aplicar(m.mobs || []));
-    Net.on('mundo1', m => { const o = m.mob, loc = porId().get(o.id); mortos.delete(o.id); if (loc) { loc.dono = o.dono; loc.hp = o.hp; return; } criar(o); });
+    Net.on('mundo1', m => { const o = m.mob, loc = porId().get(o.id); mortos.delete(o.id); if (loc) { loc.dono = o.dono; loc.hp = vidaDe(loc, o.hp); return; } criar(o); });
     Net.on('m', m => {
       const loc = porId();
       for (const [id, x, z, f, st] of m.l) {
@@ -81,7 +83,7 @@ const Partilha = (() => {
         if (Math.hypot(mb.x - x, mb.z - z) > 25) { mb.x = x; mb.z = z; }          // longe demais: pula direto
       }
     });
-    Net.on('hp', m => { const mb = porId().get(m.id); if (mb) { mb.hp = Math.max(m.hp, 1); if (m.hp > 1) mb.morrendo = 0; if (m.by && m.by !== me()) { mb.flash = 0.08; mb.lastHit = time; if (mb.state !== 'chase') mb.state = 'chase'; } } });   // apanhou de outro jogador: o chefe sabe que está em luta
+    Net.on('hp', m => { const mb = porId().get(m.id); if (mb) { mb.hp = Math.max(vidaDe(mb, m.hp), 1); if (m.hp > 1) mb.morrendo = 0; if (m.by && m.by !== me()) { mb.flash = 0.08; mb.lastHit = time; if (mb.state !== 'chase') mb.state = 'chase'; } } });   // apanhou de outro jogador: o chefe sabe que está em luta
     Net.on('morre', m => {
       if (String(m.id).startsWith('dg:forte:') && typeof Guerra !== 'undefined') Guerra.coracaoCaiu(m);   // 🏰 o Coração da Fortaleza caiu
       const mb = porId().get(m.id); mortos.set(m.id, mb ? mb.type : mortos.get(m.id));
@@ -108,13 +110,13 @@ const Partilha = (() => {
     });
     Net.on('caiu', () => { });
     // resposta do "dgver": os monstros que já estavam na Torre/masmorra quando cheguei
-    Net.on('dgl', m => { const loc = porId(); for (const o of m.l || []) if (o.vivo === false) dgMortos.add(o.id); else if (!loc.get(o.id)) { const mb = criar(o); if (mb) { mb.dono = o.dono; mb.hp = Math.min(mb.maxHp, o.hp ?? mb.maxHp); } } });
+    Net.on('dgl', m => { const loc = porId(); for (const o of m.l || []) if (o.vivo === false) dgMortos.add(o.id); else if (!loc.get(o.id)) { const mb = criar(o); if (mb) { mb.dono = o.dono; mb.hp = Math.min(mb.maxHp, o.hp != null ? vidaDe(mb, o.hp) : mb.maxHp); } } });
     Net.on('dgfim', m => { for (const mb of mobs.filter(x => x.nid && x.nid.startsWith(m.pref))) tirar(mb); });   // a corrida em grupo acabou
     Net.on('some', m => { const mb = porId().get(m.id); if (mb) { mortos.set(m.id, mb.type); tirar(mb); } });   // o servidor diz que ele já tinha morrido
   }
   // ---------------- o que eu mando
-  function dano(m, v) { Net.send({ t: 'd', id: m.nid, v: Math.round(v) }); }
-  function cura(m) { if (meu(m)) Net.send({ t: 'cura', id: m.nid, hp: Math.round(m.hp) }); }
+  function dano(m, v) { Net.send({ t: 'd', id: m.nid, v: m.fracao ? Math.max(1, Math.round(v * m.fracao)) : Math.round(v) }); }
+  function cura(m) { if (meu(m)) Net.send({ t: 'cura', id: m.nid, hp: Math.round(m.hp * (m.fracao || 1)) }); }
   function update(dt) {
     if (!Net.connected || !Net.me) return;
     if ((envT -= dt) > 0) return; envT = Net.economia() ? 0.4 : 0.2;                   // 5x por segundo (Economia de dados: 2,5x)

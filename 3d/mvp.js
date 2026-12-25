@@ -96,7 +96,7 @@ const MVP = (() => {
   // =====================================================================
   const ABAS = [
     { id: 'mvp', ic: '👑', img: 'btn_mvp', nome: 'MVP' }, { id: 'mini', ic: '💀', img: 'ic_caveira', nome: 'Mini' }, { id: 'alfa', ic: '⭐', img: 'ic_lobo', nome: 'Alfas' },
-    { id: 'kvx', ic: '☠️', img: 'btn_silencio', nome: 'Silêncio' }, { id: 'verme', ic: '🐛', img: 'ic_verme', nome: 'Cratera' }, { id: 'cata', ic: '⚰️', img: 'ic_lanterna', nome: 'Catacumba' }];
+    { id: 'kvx', ic: '☠️', img: 'btn_silencio', nome: 'Silêncio' }, { id: 'noite', ic: '🌑', img: 'ic_noite', nome: 'Noite Vermelha' }, { id: 'verme', ic: '🐛', img: 'ic_verme', nome: 'Cratera' }, { id: 'cata', ic: '⚰️', img: 'ic_lanterna', nome: 'Catacumba' }];
   const icA = a => `<img class="mv-aimg" src="${(window.GAME_BASE || '')}arte/ui/${a.img}.webp" alt="">`;   // ícones pintados (folhas do Gemini)
   let aba = 'mvp', sel = null;
   const EXP = {
@@ -104,6 +104,7 @@ const MVP = (() => {
     mini: '<b>Chefes do mapa:</b> moram sempre no mesmo lugar e renascem sozinhos depois de um tempo. São mais fracos que os MVP e dá para caçar com poucos.',
     alfa: '<b>Alfas:</b> versões maiores dos bichos comuns, só para você. De 10 em 10 minutos um aparece perto de quem caça na região.',
     kvx: '<b>O Primeiro Silêncio:</b> desce no topo (90 andares) da Torre do Cisma, todo sábado das 20h às 2h (Brasília). Precisa de muita gente: 8 na arena quebram o escudo.',
+    noite: '<b>O Primeiro Devorador:</b> todo dia às 12h, 17h e 22h o céu fica vermelho e ele pousa num mapa aberto, por 20 minutos. A vida é uma só para o Reino inteiro e ele se ajusta ao seu nível: todo mundo pode bater. Toque nas três memórias azuis para abrir a carapaça.',
     verme: '<b>Verme Colossal:</b> dorme no Fundo do Abismo, na Cratera do Cisma. Acorda de 15 em 15 dias, no domingo às 20h, e fica 2 horas.',
     cata: '<b>Catacumbas:</b> 10 andares, cada um com o seu Guardião, e o Rei no salão do trono do último. Cada um tem o seu: renascem 5 min (Guardião) e 10 min (Rei) depois.'
   };
@@ -141,6 +142,11 @@ const MVP = (() => {
         tempo: I.acordado ? ['ACORDADO', 'até ' + tempo(I.fim)] : ['acorda em', tempo(I.prox || 0)],
         status: I.acordado ? `🔴 <b>Acordado agora!</b> Vai dormir em <b>${tempo(I.fim)}</b>. Suba a Torre do Cisma até o topo.` : I.morto ? `✅ <b>Derrotado esta semana.</b> Acorda de novo em <b>${tempo(I.prox || 0)}</b> (sábado, 20h).` : `💤 Dormindo. Acorda no sábado às 20h: faltam <b>${tempo(I.prox || 0)}</b>.`,
         matou: I.por || (estado['kvx'] || {}).matou, quando: 0, vidaTxt: `❤️ ${D.hp.toLocaleString('pt-BR')} de vida · ⚔️ ${D.atk} · escudo cai com 8 na arena`, ir: irPara(TOWER.x, TOWER.z + 14, 'a Torre do Cisma') });
+    } else if (aba === 'noite' && typeof Devorador !== 'undefined') {
+      const I = Devorador.info(), D = { ...MOBDEF[Devorador.TIPO], drops: [['carta_' + Devorador.TIPO, .06], ['fragmento_dourado', .35], ['frag_fenda', 1], ['frag_cisma', 1], ['frag_carta', 1]] };
+      out.push({ k: 'noite', foto: Devorador.TIPO, em: '🌑', nome: Devorador.NOME, lv: '10 a 300', lugar: I.lugar[0], vivo: I.ativo, D, tag: 'Chefe do mundo', tempo: I.ativo ? ['NO CHÃO', I.vida ? 'vida ' + I.vida + '%' : 'agora'] : ['pousa em', tempo(I.prox.em)],
+        status: I.ativo ? `🔴 <b>Está no chão agora</b>, em <b>${I.lugar[0]}</b>. Vai embora em <b>${tempo(I.resta * 1000)}</b>.` : `${I.caiu ? '✅ <b>Já caiu nesta noite.</b> ' : ''}💤 Pousa às <b>${I.prox.hora}h</b>, em <b>${I.prox.lugar[0]}</b>: faltam <b>${tempo(I.prox.em)}</b>.`,
+        matou: null, quando: 0, vidaTxt: '❤️ a vida é a mesma para todos os jogadores · ⚔️ ele bate no seu nível', ir: irPara(I.ativo ? I.x : I.prox.lugar[1], I.ativo ? I.z : I.prox.lugar[2], I.ativo ? Devorador.NOME : I.prox.lugar[0]) });
     } else if (aba === 'verme') {
       const D = MOBDEF.vermeColosso, V = typeof Verme !== 'undefined' ? Verme : null, ac = V && V.acordado(), h = estado['vm:verme'] || {}, f = V ? V.proximo() - Date.now() : 0;
       out.push({ k: 'vm:verme', foto: 'vermeColosso', em: '🐛', nome: D.name, lv: D.lv, lugar: 'Fundo do Abismo (Cratera)', vivo: !!ac, D, tag: 'Chefe do mundo',
@@ -200,7 +206,7 @@ const MVP = (() => {
     const fotoG = it ? fotoMob(it.foto) : '';
     const tabs = ABAS.map(a => `<button class="mv-aba${a.id === aba ? ' on' : ''}" data-aba="${a.id}">${icA(a)}<small>${a.nome}</small></button>`).join('');
     const card = it ? `<div class="mv-card ${it.vivo ? 'vivo' : ''} mv-${aba}">
-        <div class="mv-palco"><span class="mv-st">${it.vivo ? (aba === 'kvx' || aba === 'verme' ? 'Acordado' : 'Vivo') : aba === 'cata' ? 'Masmorra' : aba === 'kvx' || aba === 'verme' ? 'Dormindo' : aba === 'alfa' ? 'Escondido' : 'Não está'}</span>${it.tag ? `<span class="mv-tag">${it.tag}</span>` : ''}
+        <div class="mv-palco"><span class="mv-st">${it.vivo ? (aba === 'kvx' || aba === 'verme' ? 'Acordado' : aba === 'noite' ? 'No chão' : 'Vivo') : aba === 'noite' ? 'Lá em cima' : aba === 'cata' ? 'Masmorra' : aba === 'kvx' || aba === 'verme' ? 'Dormindo' : aba === 'alfa' ? 'Escondido' : 'Não está'}</span>${it.tag ? `<span class="mv-tag">${it.tag}</span>` : ''}
           ${fotoG ? `<img src="${fotoG}">` : `<b class="mv-em">${it.em}</b>`}</div>
         <div class="mv-info"><div><b class="mv-nm">${it.nome}</b> <span class="mvp-nv">Nv ${it.lv}</span></div>
           <div>📍 ${it.lugar}</div><div>${it.status}</div>

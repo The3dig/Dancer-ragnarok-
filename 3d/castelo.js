@@ -54,11 +54,10 @@ const Castelo = (() => {
   const p3n = (tipo, x, z, ry = 0, esc = ESC, ...r) => { const o = nat(x, z, ry, esc), m = Moveis3D.pecaL(tipo, ...r); o.add(m); return m; };
   let mapaMundoMat = null;   // o mapa do mundo desenhado na mesa do banquete (feito na 1ª entrada, para não atrasar o começo do jogo)
   const tapete = (w, d, x, z, cor) => d > w ? p3('tapete', x, 0.03, z, Math.PI / 2, cor, d, w) : p3('tapete', x, 0.03, z, 0, cor, w, d);
-  // paredes: blocos de pedra com rodapé de madeira e cornija; deixam vão nas portas e ficam transparentes se taparem a câmera
-  const paredes = [];
+  // paredes: aqui só a planta e o que é sólido; o desenho (castelo_pecas.js) é feito na primeira visita, em monta()
+  const colunas = [], LINHAS = [], MUROS = [];
   function parede(x0, z0, x1, z1) {
-    const len = Math.hypot(x1 - x0, z1 - z0), ang = Math.atan2(x1 - x0, z1 - z0), cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, H = 6;
-    const w = p3('muroSalao', cx, 0, cz, ang, 0, +len.toFixed(2)); paredes.push(w);
+    const len = Math.hypot(x1 - x0, z1 - z0); MUROS.push([x0, z0, x1, z1]);
     for (let t = 0.3; t <= len - 0.3; t += 0.7) ob(x0 + (x1 - x0) * t / len, z0 + (z1 - z0) * t / len, 0.45);   // (antes a ponta da parede comia a porta e o pessoal enroscava)
   }
   // contorno de uma sala com os vãos das portas
@@ -73,7 +72,7 @@ const Castelo = (() => {
   const feitas = new Set(); const paredeUnica = (k, fn) => { if (!feitas.has(k)) { feitas.add(k); fn(); } };
   // pisos e tetos de cada sala
   for (const [k, [x0, x1, z0, z1]] of Object.entries(SALAS)) {
-    const w = x1 - x0, d = z1 - z0, [cor, jeito] = { saguao: [0x7a6a58, 'xadrez'], vest: [0x8a7c6a, 'pedra'], arsenal: [0x77706a, 'pedra'], banquete: [0x8a5c38, 'tabua'], biblio: [0x6a4630, 'tabua'] }[k]; p3('pisoSalao', (x0 + x1) / 2, 0, (z0 + z1) / 2, 0, cor, w, d, jeito);
+    const w = x1 - x0, d = z1 - z0, [cor, jeito] = { saguao: [0x7a6a58, 'real'], vest: [0x8a7c6a, 'pedra'], arsenal: [0x77706a, 'pedra'], banquete: [0x8a5c38, 'pisoTabuas'], biblio: [0x6a4630, 'pisoTabuas'] }[k]; jeito === 'real' || jeito === 'pisoTabuas' ? p3(jeito === 'real' ? 'pisoReal' : jeito, (x0 + x1) / 2, 0, (z0 + z1) / 2, 0, cor, w, d) : p3('pisoSalao', (x0 + x1) / 2, 0, (z0 + z1) / 2, 0, cor, w, d, jeito);
     // sem teto nem vigas: a câmera fica de longe, por cima, como numa casa de bonecas (pedido do Rone: a câmera presa na sala atrapalhava a luta)
   }
   // paredes (cada parede compartilhada só uma vez)
@@ -88,47 +87,50 @@ const Castelo = (() => {
       if (b2 > ini) eixo === 'z' ? parede(ini, pos, b2, pos) : parede(pos, ini, pos, b2);
     }
   }
-  // arcos de pedra nas portas
-  for (const [eixo, pos, c, larg] of PORTAS) paredes.push(eixo === 'x' ? p3('arcoSalao', pos, 0, c, Math.PI / 2, 0, larg) : p3('arcoSalao', c, 0, pos, 0, 0, larg));
+  // o que vai na frente da parede e atrapalha a passagem: os guardiões, o altar da relíquia
+  for (const [k, L] of Object.entries(CasteloPecas.VAOS)) for (const [lado, V] of Object.entries(L)) for (const [a, b, tipo] of V) { const r = tipo === 'N' ? .5 : 0, m = (a + b) / 2, S = SALAS[k], f = .34 + .3; if (r) lado === 'n' ? ob(m, S[2] + f, r) : lado === 's' ? ob(m, S[3] - f, r) : lado === 'o' ? ob(S[0] + f, m, r) : ob(S[1] - f, m, r); if (tipo === 'C') for (const q of [-.8, 0, .8]) ob(S[0] + .7, m + q, .5); }
   { const fora = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), L(0x241c16)); fora.position.y = -0.02; g.add(fora); }   // fora das salas: chão escuro (antes aparecia o vazio preto)
   // ----- SAGUÃO: colunas, tapete até o trono, trono, mesa de guerra, lustres, vitrais e tapeçarias
-  for (const x of [-7.5, 7.5]) for (const z of [-5, 0, 5]) { const c = p3('colunas', x, 0, z, 0, 0xd8ccb8, 1); c.scale.set(1.15, 0.94, 1.15); paredes.push(c); ob(x, z, 0.8); }
+  for (const x of [-7.5, 7.5]) for (const z of [-5, 0, 5]) { const c = p3('colunas', x, 0, z, 0, 0xd8ccb8, 1); c.scale.set(1.15, 0.94, 1.15); c.userData.bx = new THREE.Box3(new THREE.Vector3(C.x + K * (x - .8), 0, C.z + K * (z - .8)), new THREE.Vector3(C.x + K * (x + .8), 6 * K, C.z + K * (z + .8))); colunas.push(c); ob(x, z, 0.8); }
   tapete(3.2, 17.6, 0, 0, 0x8a1424);   // termina na porta (antes invadia o tapete do vestíbulo e os dois piscavam)
   p3('trono', 0, 0, -7.35, 0, 0xd9a63a); ob(0, -7.6, 1.4);
-  { const mesa = nat(0, 1); mesa.add(Moveis3D.pecaL('mesaRedonda'));
+  { const mesa = nat(5, 2.3);   /* ao lado do tapete: antes ficava no caminho do trono */ mesa.add(Moveis3D.pecaL('mesaRedonda'));
     const mapaT = tex(256, 256, (x, w) => { x.fillStyle = '#d8c8a0'; x.beginPath(); x.arc(128, 128, 126, 0, 7); x.fill(); x.strokeStyle = '#6a4a2a'; x.lineWidth = 3; for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(40 + k * 30, 60); x.quadraticCurveTo(128, 30 + k * 30, 210, 90 + k * 18); x.stroke(); } x.fillStyle = '#a8182a'; for (let k = 0; k < 7; k++) { x.beginPath(); x.arc(60 + Math.random() * 140, 60 + Math.random() * 140, 6, 0, 7); x.fill(); } });
     const mp = new THREE.Mesh(new THREE.CircleGeometry(1.5, 28).rotateX(-Math.PI / 2), L(0xffffff, { map: mapaT })); mp.position.y = 1.055; mesa.add(mp);
-    obN(0, 1, 3.4); }
+    obN(5, 2.3, 3.4); }
   // lustres (com velas que brilham)
   const velas = [];
   function lustre(x, z, r = 1.1) { const l = p3('lustreFerro', x, 5, z); l.scale.setScalar(r / 0.85); for (let k = 0; k < 8; k += 2) { const a = k / 8 * Math.PI * 2, f = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilhoT, color: 0xffc060, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(Math.cos(a) * 0.84, 0.34, Math.sin(a) * 0.84); f.scale.setScalar(0.42); l.add(f); velas.push(f); } }
   const brilhoT = tex(64, 64, (x) => { const r = x.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,250,220,1)'); r.addColorStop(0.3, 'rgba(255,190,90,.7)'); r.addColorStop(1, 'rgba(255,120,0,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); });
   lustre(0, -3); lustre(0, 5);
-  // vitrais (luz colorida) nas paredes do saguão
-  for (const [x, z, ry] of [[-10.68, -5, Math.PI / 2], [10.68, -5, -Math.PI / 2], [-10.68, 5, Math.PI / 2], [10.68, 5, -Math.PI / 2]]) p3('vitralSalao', x, 1.75, z, ry);
-  // tapeçarias (contam a história do Reino) e estandartes da guilda
-  p3('tapecaria', -5.6, 4.9, -8.6, 0, 0x2a3a6a, 1); p3('tapecaria', 9.4, 4.9, -8.6, 0, 0x3a5a2a);   /* na parede do fundo: antes ficavam penduradas dentro das portas do arsenal e do banquete */
+  // estandartes da guilda: nas paredes (vãos B) e nas colunas do saguão, todos com o mesmo desenho
   const bandMat = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, transparent: true, alphaTest: 0.5 }); let bandKey = '';
-  for (const [x, z] of [[-2.35, -8.55], [2.35, -8.55]]) {   /* dos dois lados do trono (o da direita tapava a porta da biblioteca) */ const b2 = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 3.6), bandMat); b2.position.set(x, 3.6, z); g.add(b2); box(2.2, 0.08, 0.08, ouro, x, 5.45, z + 0.05); }
+  /* pano com ondas: lista de [x, y, z, giro, largura, altura], tudo numa malha */
+  function panos(L) { const G = [], pos = [], nor = [], uv = [], ind = []; for (const [x, y, z, ry, w, h] of L) { const p = new THREE.PlaneGeometry(w, h, 8, 10), P2 = p.attributes.position, b = pos.length / 3; for (let i = 0; i < P2.count; i++) { const u = P2.getX(i) / w, v = .5 - P2.getY(i) / h; P2.setZ(i, (Math.sin(u * 15) * .045 + Math.sin(u * 7 + v * 3) * .03) * (.35 + v)); } p.computeVertexNormals(); p.rotateY(ry); p.translate(x, y, z); pos.push(...p.attributes.position.array); nor.push(...p.attributes.normal.array); uv.push(...p.attributes.uv.array); for (const k of p.index.array) ind.push(k + b); p.dispose(); } const g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g2.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g2.setIndex(ind); return new THREE.Mesh(g2, bandMat); }
+  bandMat.color.set(0x7a0e1c);   /* até o desenho da guilda ficar pronto (antes ficava branco) */
   function estandarte() {
     const G = typeof Guilda !== 'undefined' ? Guilda.info() : null, k = G ? G.emblema + G.sigla : '';
     if (k === bandKey) return; bandKey = k;
     const c = document.createElement('canvas'); c.width = 256; c.height = 512; const x = c.getContext('2d'); x.scale(2, 2);
-    x.fillStyle = '#7a0e1c'; x.beginPath(); x.moveTo(0, 0); x.lineTo(128, 0); x.lineTo(128, 220); x.lineTo(64, 256); x.lineTo(0, 220); x.fill();
-    x.fillStyle = '#d9a63a'; x.fillRect(0, 0, 128, 12); x.fillRect(8, 12, 6, 205); x.fillRect(114, 12, 6, 205);
-    x.textAlign = 'center'; Brasoes.pinta(x, G ? G.emblema : '🛡️', 26, 38, 76); x.fillStyle = '#ffe080'; x.font = 'bold 34px Georgia'; x.fillText(G ? G.sigla : '', 64, 172);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (bandMat.map) bandMat.map.dispose(); bandMat.map = t; bandMat.needsUpdate = true;
+    const forma = () => { x.beginPath(); x.moveTo(3, 0); x.lineTo(125, 0); x.lineTo(125, 246); x.lineTo(64, 216); x.lineTo(3, 246); x.closePath(); }, gr = x.createLinearGradient(0, 0, 128, 0); [[0, '#5a0a16'], [.2, '#94182a'], [.45, '#7c1020'], [.7, '#a01c30'], [1, '#560914']].forEach(([a, b]) => gr.addColorStop(a, b)); forma(); x.fillStyle = gr; x.fill(); x.save(); forma(); x.clip();
+    /* adamascado bem leve, moldura de ouro dupla e a faixa de cima */
+    x.fillStyle = 'rgba(255,200,120,.10)'; for (let j = 0; j < 9; j++) for (let i = 0; i < 5; i++) { const X = i * 32 + (j % 2) * 16, Y = 22 + j * 27; for (let k = 0; k < 4; k++) { x.save(); x.translate(X, Y); x.rotate(k * Math.PI / 2); x.beginPath(); x.ellipse(0, -7, 3.4, 7, 0, 0, 7); x.fill(); x.restore(); } }
+    x.restore(); x.lineJoin = 'miter'; x.strokeStyle = '#e8b84a'; x.lineWidth = 3.5; x.beginPath(); x.moveTo(11, 20); x.lineTo(117, 20); x.lineTo(117, 229); x.lineTo(64, 203); x.lineTo(11, 229); x.closePath(); x.stroke(); x.strokeStyle = 'rgba(255,226,150,.55)'; x.lineWidth = 1; x.beginPath(); x.moveTo(16, 25); x.lineTo(112, 25); x.lineTo(112, 221); x.lineTo(64, 197); x.lineTo(16, 221); x.closePath(); x.stroke();
+    x.fillStyle = '#d9a63a'; x.fillRect(3, 0, 122, 13); x.fillStyle = '#8a5a14'; for (let i = 0; i < 12; i++) x.fillRect(5 + i * 10.4, 4, 6, 5); x.strokeStyle = '#e8b84a'; x.lineWidth = 1.6; for (let i = 0; i < 31; i++) { const X = 4 + i * 4, Y = X < 64 ? 246 - (X - 3) * 30 / 61 : 216 + (X - 64) * 30 / 61; x.beginPath(); x.moveTo(X, Y - 1); x.lineTo(X, Y + 9); x.stroke(); }
+    x.fillStyle = 'rgba(20,0,4,.35)'; x.beginPath(); x.arc(64, 80, 41, 0, 7); x.fill(); x.strokeStyle = '#e8b84a'; x.lineWidth = 2.5; x.beginPath(); x.arc(64, 80, 41, 0, 7); x.stroke();
+    x.textAlign = 'center'; Brasoes.pinta(x, G ? G.emblema : '🛡️', 32, 48, 64); x.lineWidth = 5; x.strokeStyle = '#3a040c'; x.fillStyle = '#ffe080'; const sg = G ? G.sigla : ''; x.font = 'bold ' + (sg.length > 4 ? 25 : 34) + 'px Georgia'; x.strokeText(sg, 64, 166); x.fillText(sg, 64, 166);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (bandMat.map) bandMat.map.dispose(); bandMat.map = t; bandMat.color.set(0xffffff); bandMat.needsUpdate = true;
   }
   // tochas nas paredes (fogo de sprite)
   const fogoT = tex(64, 64, (x) => { const r = x.createRadialGradient(32, 40, 2, 32, 36, 30); r.addColorStop(0, 'rgba(255,250,200,1)'); r.addColorStop(0.35, 'rgba(255,170,60,.9)'); r.addColorStop(1, 'rgba(255,60,0,0)'); x.fillStyle = r; x.fillRect(0, 0, 64, 64); });
   g.userData.fogos = [];
   function tocha(x, z, ry) { const t = new THREE.Group(); t.position.set(x, 2.6, z); t.rotation.y = ry; g.add(t); t.add(Moveis3D.pecaL('tochaParede')); const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: fogoT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(0, 0.65, 0.2); f.scale.set(0.6, 0.9, 1); t.add(f); g.userData.fogos.push(f); }
-  for (const z of [-7, 7]) { tocha(-10.6, z, Math.PI / 2); tocha(10.6, z, -Math.PI / 2); }
-  for (const [x, z, ry] of [[-24.6, -4, Math.PI / 2], [-24.6, 4, Math.PI / 2], [24.6, -4, -Math.PI / 2], [24.6, 4, -Math.PI / 2], [-5.6, 14, Math.PI / 2], [5.6, 14, -Math.PI / 2], [-7.6, -16, Math.PI / 2], [7.6, -16, -Math.PI / 2]]) tocha(x, z, ry);
+  /* sempre num pilar (a parede de cada sala tem os seus em castelo_pecas.js) */
+  for (const s of [-1, 1]) { const V = s < 0 ? Math.PI / 2 : -Math.PI / 2; for (const z of [-5.45, 5.45]) tocha(s * 10.32, z, V); for (const z of [12.33, 15.67]) tocha(s * 5.32, z, V); for (const z of [-2.33, 2.33]) tocha(s * 24.38, z, V); tocha(s * 7.32, -15.5, V); tocha(s * 18, -6.38, 0); }
+  tocha(-3.7, -8.32, 0); tocha(3.42, -8.32, 0);
   // ----- ARSENAL (oeste): armaduras, suportes de lanças e espadas, escudos na parede, barris
   for (const z of [-5, -1.6, 1.6, 5]) { p3n('armadura', -22.4, z, Math.PI / 2, 1.35, 0x9aa8c0); obN(-22.4, z, 0.7); }   /* no mesmo lugar do alvo do boneco (BONECOS) */
   for (const x of [-20, -16]) { p3n('lancas', x, -6.5); obN(x, -6.6, 1.5); }
-  for (const x of [-18, -14]) p3('escudos', x, 2.9, 6.62, Math.PI);
   for (const [x, z] of [[-13, -5.6], [-13.6, -5.1]]) { nat(x, z).add(Casas3D.peca('barril', o => Casas3D.barril(o, 1.15))); obN(x, z, 0.6); }
   tapete(8, 4, -18, 0, 0x24408e);
   // ----- BANQUETE (leste): mesa comprida com toalha, cadeiras, pratos e velas, lareira, barris
@@ -172,28 +174,61 @@ const Castelo = (() => {
   }
   // luzes (só acesas com você lá dentro: o castelo inteiro some quando você sai)
   for (const [x, z, c, i] of [[0, 0, 0xffd8a0, 1.2], [-18, 0, 0xc8d8ff, 0.9], [18, 0, 0xffb070, 1.1], [0, -15.5, 0xffe0b0, 1], [0, 14, 0xffd8a0, 0.9]]) { const l = new LuzP(c, i, 30); l.position.set(x, 5, z); g.add(l); }
+  // candelabros em pé: dos dois lados do trono e da porta, e no vestíbulo
+  for (const [x, z] of [[-2.9, -6.2], [2.9, -6.2], [-2.7, 8.1], [2.7, 8.1], [-2.6, 10.2], [2.6, 10.2]]) { p3n('candelabro', x, z); obN(x, z, 0.45); const f = new THREE.Sprite(new THREE.SpriteMaterial({ map: brilhoT, color: 0xffc060, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); f.position.set(x, .92, z); f.scale.set(1.1, .8, 1); g.add(f); velas.push(f); }
+  // ----- o desenho das paredes, portas, estandartes e da luz dos vitrais: feito quando o castelo aparece pela primeira vez
+  let montado = false;
+  function monta() {
+    if (montado) return; montado = true; const Q = CasteloPecas, PI = Math.PI, linha = (eixo, pos, a, b) => { let L = LINHAS.find(l => l.eixo === eixo && Math.abs(l.pos - pos) < .01 && a < l.b + 4.4 && b > l.a - 4.4); if (!L) LINHAS.push(L = { eixo, pos, a, b, pecas: [] }); L.a = Math.min(L.a, a); L.b = Math.max(L.b, b); return L; };   /* pedaços da mesma parede, com a porta no meio, somem juntos */
+    const luzes = [];   /* [x, z, para dentro x, z, cor] de cada vitral */
+    for (const [x0, z0, x1, z1] of MUROS) {
+      const eixo = Math.abs(z0 - z1) < .01 ? 'z' : 'x', pos = eixo === 'z' ? z0 : x0, a = eixo === 'z' ? Math.min(x0, x1) : Math.min(z0, z1), b = eixo === 'z' ? Math.max(x0, x1) : Math.max(z0, z1), c = (a + b) / 2, lados = [null, null], faixas = [];
+      for (const [k, S] of Object.entries(SALAS)) for (const [q, lado, na, r0, r1] of eixo === 'z' ? [[0, 's', S[3], S[0], S[1]], [1, 'n', S[2], S[0], S[1]]] : [[0, 'o', S[0], S[2], S[3]], [1, 'l', S[1], S[2], S[3]]]) {
+        if (Math.abs(na - pos) > .01 || Math.min(b, r1) - Math.max(a, r0) < .05) continue; const V = (Q.VAOS[k][lado] || []).filter(v => v[0] > a - .3 && v[1] < b + .3), u = q ? v => v - c : v => c - v, ab = [u(Math.max(a, r0)), u(Math.min(b, r1))].sort((m, n) => m - n);
+        lados[q] = { tema: Q.TEMA[k], a: ab[0], b: ab[1], vaos: V.map(v => [...[u(v[0]), u(v[1])].sort((m, n) => m - n), v[2]]) };
+        for (const [p, r, tipo] of V) { const m = (p + r) / 2, d = q ? 1 : -1, [x, z, nx, nz] = eixo === 'z' ? [m, pos + d * .3, 0, d] : [pos - d * -.3 * -1, m, -d, 0]; faixas.push([tipo, x, z, nx, nz, Q.TEMA[k]]); }
+      }
+      if (!lados[0] && !lados[1]) continue; const w = Q.parede(+(b - a).toFixed(2), lados), L = linha(eixo, pos, a, b); w.rotation.y = eixo === 'z' ? PI / 2 : 0; w.position.set(eixo === 'z' ? c : pos, 0, eixo === 'z' ? pos : c); g.add(w); L.pecas.push(w);
+      const B = []; for (const [tipo, x, z, nx, nz, tema] of faixas) { const ry = Math.atan2(nx, nz); if (tipo === 'B') B.push([x + nx * .24, 3.2, z + nz * .24, ry, 1.55, 3.0]); if (tipo === 'J' || tipo === 'F') luzes.push([x, z, nx, nz, tipo === 'F' ? 'armas' : tema, L]); } if (B.length) { const p = panos(B); g.add(p); L.pecas.push(p); }
+    }
+    const dono = (x, z) => Object.entries(SALAS).find(([, S]) => x > S[0] && x < S[1] && z > S[2] && z < S[3])[0];
+    for (const [eixo, pos, c, larg] of PORTAS) { const A = eixo === 'x' ? dono(pos + .5, c) : dono(c, pos - .5), D = eixo === 'x' ? dono(pos - .5, c) : dono(c, pos + .5), m = Q.arco(larg, [[Q.TEMA[A], D], [Q.TEMA[D], A]]), L = linha(eixo, pos, c - larg / 2, c + larg / 2); m.rotation.y = eixo === 'z' ? PI / 2 : 0; m.position.set(eixo === 'z' ? c : pos, 0, eixo === 'z' ? pos : c); g.add(m); L.pecas.push(m); }
+    for (const c of colunas) { const s = c.position.x > 0 ? -1 : 1, p = panos([[c.position.x + s * .92, 3.1, c.position.z, s * PI / 2, 1.15, 2.3]]), v = box(.05, .05, 1.35, ouro, c.position.x + s * .92, 4.27, c.position.z), h = box(.55, .05, .05, ouro, c.position.x + s * .62, 4.27, c.position.z); g.add(p); c.userData.extras = [p, v, h]; }
+    /* luz colorida: o feixe que desce da janela (some junto com a parede) e a mancha macia no chão (fica) */
+    const COR = { nobre: [[1, .30, .25], [1, .78, .35], [.35, .5, 1]], armas: [[.55, .75, 1], [.6, .8, 1], [.5, .7, 1]], festa: [[1, .5, .2], [1, .82, .4], [1, .42, .3]], livros: [[.6, .4, 1], [1, .8, .45], [.4, .65, 1]] }, soma = o => new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false, ...o }), mFeixe = soma({ vertexColors: true, opacity: .8 });
+    for (const L of LINHAS) { const pos = [], cor = [], v = (p, c, k) => { pos.push(...p); cor.push(c[0] * k, c[1] * k, c[2] * k); }, quad = (a, b, c, d, k0, k1, k2, k3, C) => { v(a, C, k0); v(b, C, k1); v(c, C, k2); v(a, C, k0); v(c, C, k2); v(d, C, k3); };
+      for (const [x, z, nx, nz, tema, dona] of luzes) { if (dona !== L) continue; const lx = nz, lz = -nx, f = tema === 'armas', P2 = (u, y, d) => [x + lx * u + nx * d, y, z + lz * u + nz * d], y0 = f ? 2.4 : 1.9, y1 = f ? 4.3 : 4.5; for (let q = 0; q < 3; q++) { const u = f ? (q - 1) * .2 : (q - 1) * .52; quad(P2(u, y0, .12), P2(u, y1, .12), P2(u * 1.3, .1, 4.3), P2(u * 1.2, .1, 1.0), .13, .13, 0, .03, COR[tema][q]); } quad(P2(f ? -.3 : -.75, y1, .12), P2(f ? .3 : .75, y1, .12), P2(f ? .4 : 1.0, .1, 4.3), P2(f ? -.4 : -1.0, .1, 4.3), .10, .10, 0, 0, COR[tema][1]); }
+      if (!pos.length) continue; const gl = new THREE.BufferGeometry(); gl.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gl.setAttribute('color', new THREE.Float32BufferAttribute(cor, 3)); const ml = new THREE.Mesh(gl, mFeixe); ml.renderOrder = 3; g.add(ml); L.pecas.push(ml); }
+    for (const tema of Object.keys(COR)) { const Z = luzes.filter(l => l[4] === tema); if (!Z.length) continue; const f = tema === 'armas', pos = [], uv = [], ind = [];
+      for (const [x, z, nx, nz] of Z) { const b = pos.length / 3, w = f ? .55 : 1.15; for (const [u, d, a, c] of [[-1, 1.0, 0, 1], [1, 1.0, 1, 1], [1.2, 4.6, 1, 0], [-1.2, 4.6, 0, 0]]) { pos.push(x + nz * u * w + nx * d, .075, z - nx * u * w + nz * d); uv.push(a, c); } ind.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+      const T2 = tex(96, 192, (q, W, H) => { const bola = (X, Y, R, c, a) => { const gr = q.createRadialGradient(X, Y, 0, X, Y, R), s = c.map(n => Math.round(n * 255)).join(); gr.addColorStop(0, `rgba(${s},${a})`); gr.addColorStop(1, `rgba(${s},0)`); q.fillStyle = gr; q.fillRect(X - R, Y - R, R * 2, R * 2); }; q.fillStyle = '#000'; q.fillRect(0, 0, W, H); q.globalCompositeOperation = 'lighter'; for (let j = 0; j < 5; j++) for (const s of [-1, 1]) bola(48 + s * (f ? 9 : 21), 34 + j * 28, 25, COR[tema][(j + (s > 0)) % 3], .62 - j * .02); bola(48, 162, 24, COR[tema][1], .5); bola(48, 96, 60, COR[tema][1], .12); });
+      const gm = new THREE.BufferGeometry(); gm.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); gm.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); gm.setIndex(ind); const mm = new THREE.Mesh(gm, soma({ map: T2, opacity: .55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); mm.renderOrder = 2; g.add(mm); }
+  }
   // pontos de onde saem os monstros da Caçada e onde ficam os baús (atrás dos móveis, em todas as salas)
   const SPAWNS = [[-9, -7], [9, -7], [-9, 7], [9, 7], [-20, 0], [20, -5], [0, -12], [0, 16]];
-  const ESCONDERIJOS = [[-22.5, -6], [-23.5, 6], [-12.5, 5.5], [-16, 6], [13, 5.8], [22, -6], [23, 5.5], [15.5, -5.8], [-6.8, -20.5], [6.5, -21], [6.6, -10], [-6.8, -11], [-5.6, 17.5], [5.6, 17.5], [-10.2, -8.2], [10.2, 8.2]];
+  const ESCONDERIJOS = [[-22.5, -6], [-23.5, 6], [-12.5, 5.5], [-16, 6], [13, 5.8], [22, -6], [23, 5.5], [15.5, -5.8], [-6.8, -20.5], [5.8, -19], [6.6, -10], [-6.8, -11], [-5.1, 15.9], [5.1, 15.9], [-10.2, -8.2], [10.2, 8.2]];
   // ----- gente que anda pelo castelo
   const NPCS_C = [
-    { base: 's_aldeao', nome: 'Guarda Bertoldo', fala: 'Ronda no saguão, como sempre. Ninguém entra sem ser da guilda!', pts: [[-9, 7.5], [-9, -4.5], [9, -4.5], [9, 7.5]], vel: 1.4, ic: '🛡️' },
+    { base: 's_aldeao', nome: 'Guarda Bertoldo', fala: 'Ronda no saguão, como sempre. Ninguém entra sem ser da guilda!', pts: [[-9, 7.5], [-9, -3.2], [9, -3.2], [9, 7.5]], vel: 1.4, ic: '🛡️' },
     { base: 's_estranho', nome: 'Capitão da Guarda de Auren', fala: 'Servi na guarda de Auren no dia em que o céu rachou. Hoje cuido do arsenal da guilda e das relíquias do Campeão Sombrio.', pts: [[-13, 0], [-21, -3], [-21, 3], [-13, 2]], vel: 1.2, ic: '⚔️' },
     { base: 's_senhora', nome: 'Criada Matilde', fala: 'Ai, essa poeira não acaba! Toda noite alguém derruba coisa no banquete.', pts: [[13, -4], [22, -4], [22, 4], [13, 4], [12.5, 0], [9.5, 0], [4, 6], [-4, 6], [4, 6], [9.5, 0], [12.5, 0]], vel: 1, ic: '🧹' },
-    { base: 's_mascate', nome: 'Cozinheiro Godofredo', fala: 'Hoje tem javali assado! Se a guilda vencer a guerra, tem dobrado.', pts: [[20, -5.5], [23, 4], [16, 5]], vel: 0.9, ic: '🍗' },
+    { base: 's_mascate', nome: 'Cozinheiro Godofredo', fala: 'Hoje tem javali assado! Se a guilda vencer a guerra, tem dobrado.', pts: [[20, -5.5], [23, 4], [16, 5], [14.2, 0]], vel: 0.9, ic: '🍗' },
     { base: 's_bibliotecario', nome: 'Bibliotecário Anselmo', fala: 'Silêncio, por favor. Os livros desta biblioteca contam a história de cada guilda do Reino.', pts: [[-4, -19], [3, -19], [5, -14], [-4, -13]], vel: 0.7, ic: '📚' },
   ].map(n => ({ ...n, g: new THREE.Group(), act: null, i: 0, x: n.pts[0][0], z: n.pts[0][1], para: 0, face: 0 }));
   for (const n of NPCS_C) { n.g.position.set(C.x + K * n.x, 0, C.z + K * n.z); n.g.visible = false; scene.add(n.g); }
   // o Bobo da Corte (jokenpô), perto do trono
   const bobo = { g: new THREE.Group(), act: null, x: C.x - K * 4.5, z: C.z - K * 2.5 };   /* fora do estrado do trono (ficava encavalado na beirada) */ bobo.g.position.set(bobo.x, 0, bobo.z); scene.add(bobo.g); bobo.g.visible = false; addOb(bobo.x, bobo.z, 0.6);
   // paredes que tapam a câmera ficam quase transparentes
-  const _ray = new THREE.Ray(), _cam = new THREE.Vector3(), _alvo = new THREE.Vector3(), _bx = new THREE.Box3(), _hit = new THREE.Vector3();
+  const _ray = new THREE.Ray(), _cam = new THREE.Vector3(), _alvo = new THREE.Vector3(), _hit = new THREE.Vector3();
   // (antes as paredes ficavam meio transparentes e o castelo parecia bugado; agora a câmera não sai da sala,
   // ver camFora; se mesmo assim uma parede tapar, ela some inteira em vez de ficar "fantasma")
+  /* some a parede inteira que está entre a câmera e o herói (a linha toda, com a porta e os panos), e cada coluna que tapar */
   function paredesNaFrente() {
-    if (typeof camera === 'undefined') return; camera.getWorldPosition(_cam); _alvo.set(P.x, P.y + 1.2, P.z);
+    if (typeof camera === 'undefined') return; camera.getWorldPosition(_cam); _alvo.set(P.x, P.y + 1.2, P.z); const ax = (_cam.x - C.x) / K, az = (_cam.z - C.z) / K, ay = _cam.y / K, bx = (P.x - C.x) / K, bz = (P.z - C.z) / K, by = _alvo.y / K;
+    /* f: face da parede do lado do herói (com a grossura dos pilares), para a câmera nunca ficar dentro dela */
+    for (const L of LINHAS) { const X = L.eixo === 'x', p0 = (X ? bx : bz) - L.pos, lado = p0 < 0 ? -1 : 1, p = p0 * lado - .8, c = ((X ? ax : az) - L.pos) * lado - .8; let tapa = false; if (c < 0 && c < p) { const u = p > 0 ? c / (c - p) : 0, q = X ? az + (bz - az) * u : ax + (bx - ax) * u; tapa = q > L.a - 1.5 && q < L.b + 1.5 && ay + (by - ay) * u < 6.8; } for (const m of L.pecas) m.visible = !tapa; }
     const dist = _cam.distanceTo(_alvo); _ray.origin.copy(_cam); _ray.direction.subVectors(_alvo, _cam).normalize();
-    for (const w of paredes) { _bx.setFromObject(w); const hit = _ray.intersectBox(_bx, _hit); const tapa = hit && _cam.distanceTo(_hit) < dist - 0.3; w.visible = !tapa; w.material.opacity = 1; w.material.depthWrite = true; for (const e of (w.userData.extras || [])) e.visible = !tapa; }
+    for (const w of colunas) { const hit = _ray.intersectBox(w.userData.bx, _hit), tapa = hit && _cam.distanceTo(_hit) < dist - 0.3; w.visible = !tapa; for (const e of w.userData.extras || []) e.visible = !tapa; }
   }
   // a câmera fica dentro da sala onde você está e abaixo do teto (usada no updateCamera)
   function salaDe(lx, lz, m) { for (const r of Object.values(SALAS)) if (lx > r[0] - m && lx < r[1] + m && lz > r[2] - m && lz < r[3] + m) return r; return null; }
@@ -201,14 +236,14 @@ const Castelo = (() => {
 
   // ---------------- entrar e sair
   function entrar() {
-    g.visible = true; Casas3D.agora(g);   /* as peças do castelo são feitas na primeira visita */
+    g.visible = true; monta(); Casas3D.agora(g);   /* as peças do castelo são feitas na primeira visita */
     if (typeof Guilda === 'undefined' || !Guilda.minha()) { log('🏰 Só quem é de uma guilda entra no castelo.', 'bad'); Audio8.sfx('miss'); return; }
     if (inTower(P.z) && !dentro()) { log('🏰 Saia da masmorra (ou da Torre, ou da casa) antes de ir para o castelo.', 'bad'); Audio8.sfx('miss'); return; }
     if (P.dead) return;
     if (!dentro()) P.castVolta = { x: P.x, z: P.z };
     if (!mapaMundoMat && g.userData.mapaMesa && typeof BigMap !== 'undefined' && BigMap.fundo) { try { const t = new THREE.CanvasTexture(BigMap.fundo(1024, 576)); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; mapaMundoMat = new THREE.MeshLambertMaterial({ map: t }); g.userData.mapaMesa.material = mapaMundoMat; } catch (e) { } }   // 🗺️ mapa do mundo na mesa do banquete (pedido do Rone)
     if (typeof autoStop === 'function') autoStop(''); if (P.montado && typeof Montaria !== 'undefined') Montaria.descer();
-    P.x = SAIDA_IN.x; P.z = SAIDA_IN.z - 3; P.y = 0; P.face = Math.PI; P.vy = 0; camS.yaw = 0; camS.x = P.x; camS.z = P.z; camS.y = 0;
+    P.x = SAIDA_IN.x; P.z = SAIDA_IN.z - 3; P.y = 0; P.face = Math.PI; P.vy = 0; camS.yaw = 0; camS.pitch = 0.30; camS.x = P.x; camS.z = P.z; camS.y = 0;
     Audio8.sfx('warp'); banner('🏰 CASTELO DA GUILDA'); armada = false;
     const a = agora(); log(`🏰 <b>Castelo da guilda.</b> ${a.ativo ? `Agora: <b>${NOME[a.tipo]}</b> (${DESC[a.tipo]})!` : a.tipo ? `Hoje às 21h: <b>${NOME[a.tipo]}</b>.` : 'Hoje não tem brincadeira (às 20h é dia de chefe).'} Saia pelo portal ao sul.`, 'gold');
   }
@@ -420,7 +455,7 @@ const Castelo = (() => {
   // ---------------- laço
   let avisou = '';
   function update(dt) {
-    const den = dentro(); g.visible = den; bobo.g.visible = den; for (const n of NPCS_C) n.g.visible = den;
+    const den = dentro(); if (den) monta(); g.visible = den; bobo.g.visible = den; for (const n of NPCS_C) n.g.visible = den;
     const a = agora(), e = typeof Guilda !== 'undefined' && Guilda.minha();
     // avisos para a guilda (em qualquer lugar do mapa)
     if (e && a.tipo && running) { const k = a.dia + (a.ativo ? 'on' : a.falta <= 5 && a.falta > 0 ? 'pre' : ''); if (k !== avisou && (a.ativo || (a.falta <= 5 && a.falta > 0))) { avisou = k; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '🏰', cor: a.ativo ? 'verde' : 'ouro', tag: a.ativo ? 'BRINCADEIRA DA GUILDA · ATÉ 20H30' : 'EM ' + a.falta + ' MINUTOS · GUILDA', titulo: NOME[a.tipo], sub: DESC[a.tipo], botao: 'Ir ao castelo', acao: () => entrar(), seg: 10 }); log(a.ativo ? `🏰 <b>Brincadeira da guilda começou: ${NOME[a.tipo]}!</b> ${DESC[a.tipo]}. Entre pelo 🛡️ Guilda → Castelo (até 21h30).` : `🏰 Em ${a.falta} min, no castelo da guilda: <b>${NOME[a.tipo]}</b>.`, 'gold'); Audio8.sfx('buff'); } }
@@ -433,7 +468,7 @@ const Castelo = (() => {
         else { banner('🗡️ INTERVALO'); log('🗡️ Fim da rodada. A próxima começa às 21h10 / 21h20 (com 2 minutos de preparação).', 'sys'); } } } }
     if (!g.userData.luzK) { g.userData.luzK = 1; g.traverse(o => { if (o.isLight && o.distance) { o.distance *= K; o.intensity *= 1.15; } }); }   // as luzes alcançam o castelo maior
     estandarte(); quadro(); paredesNaFrente();
-    if (camS.pitch < 0.6) camS.pitch += (0.6 - camS.pitch) * Math.min(1, dt * 3);
+    if (camS.pitch < 0.16) camS.pitch += (0.16 - camS.pitch) * Math.min(1, dt * 3);   /* antes era presa em 0,6, olhando para o chão: agora dá para ver as paredes, porque a que estiver na frente some inteira */
     if (camS.dist > 11) camS.dist = 11;   // com o castelo maior, a câmera muito longe saía da sala e a parede tapava tudo   // câmera um pouco por cima: vê a sala inteira
     for (const v of velas) v.material.opacity = 0.75 + Math.sin(time * 9 + v.position.x * 3) * 0.2;
     if (g.userData.globo) g.userData.globo.rotation.y += dt * 0.3;

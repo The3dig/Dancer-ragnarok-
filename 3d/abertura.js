@@ -7,7 +7,7 @@
 // =====================================================================
 'use strict';
 const Abertura = (() => {
-  const CHAVE = 'kvx_abertura', VERSAO = '1', de = n => (window.GAME_BASE || '') + 'video/' + n + '.mp4';
+  const CHAVE = 'kvx_abertura', VERSAO = '2', de = n => (window.GAME_BASE || '') + 'video/' + n + '.mp4?v=' + VERSAO;
   let no = null, pronto = null;
   const vista = () => { try { return localStorage.getItem(CHAVE) === VERSAO; } catch (e) { return true; } };
   const marca = () => { try { localStorage.setItem(CHAVE, VERSAO); } catch (e) { } };

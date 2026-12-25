@@ -3,7 +3,7 @@
 const { chromium, devices } = require('playwright');
 (async () => {
   const [, , w = 844, h = 390, cel = 1] = process.argv.map((v, i) => i > 1 ? Number(v) : v), b = await chromium.launch({ args: ['--remote-debugging-port=' + (process.env.PORTA || 9335)] });
-  const ctx = await b.newContext(cel ? { ...devices['iPhone 13'], viewport: { width: w, height: h } } : { viewport: { width: w, height: h } }); await ctx.addInitScript(() => { window.VITRINE_MS = 6000; try { if (!window.COM_ABERTURA) localStorage.setItem('kvx_abertura', '1'); } catch (e) { } });
+  const ctx = await b.newContext(cel ? { ...devices['iPhone 13'], viewport: { width: w, height: h } } : { viewport: { width: w, height: h } }); await ctx.addInitScript(() => { window.VITRINE_MS = 6000; try { if (!window.COM_ABERTURA) localStorage.setItem('kvx_abertura', '2'); } catch (e) { } });
   const p = await ctx.newPage(), errs = []; p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); }); p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 400)));
   await p.goto('http://localhost:8765/3d/index.html?servidor=' + encodeURIComponent('ws://localhost:8790'), { timeout: 40000 }); await p.waitForSelector('.in-go', { timeout: 60000 }); await p.waitForFunction(() => !document.getElementById('btn-new').disabled, null, { timeout: 90000 });
   await p.$eval('.in-go', e => e.click()); await p.waitForSelector('.lg-form', { timeout: 20000 });

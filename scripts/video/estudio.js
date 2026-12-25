@@ -4,7 +4,7 @@
 const { chromium } = require('playwright');
 (async () => {
   const [, , W = 1280, H = 720, tipo = 'mundo'] = process.argv, b = await chromium.launch({ args: ['--remote-debugging-port=' + (process.env.PORTA || 9341)] });
-  const p = await (await b.newContext({ viewport: +W > +H ? { width: 480, height: 270 } : { width: 270, height: 480 } })).newPage(), errs = []; await p.addInitScript(() => { window.VITRINE_MS = 6000; try { localStorage.setItem('kvx_abertura', '1'); } catch (e) { } }); p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 300)));
+  const p = await (await b.newContext({ viewport: +W > +H ? { width: 480, height: 270 } : { width: 270, height: 480 } })).newPage(), errs = []; await p.addInitScript(() => { window.VITRINE_MS = 6000; try { localStorage.setItem('kvx_abertura', '2'); } catch (e) { } }); p.on('pageerror', e => errs.push(String(e.stack || e).slice(0, 300)));
   await p.goto('http://localhost:8765/3d/index.html?servidor=' + encodeURIComponent('ws://localhost:8790') + '#dia', { timeout: 60000 }); await p.waitForSelector('.in-go', { timeout: 60000 }); await p.waitForFunction(() => !document.getElementById('btn-new').disabled, null, { timeout: 120000 });
   await p.$eval('.in-go', e => e.click()); await p.waitForSelector('.lg-form', { timeout: 30000 }); const ws = await p.evaluate(() => Nuvem.WS); if (!/^ws:\/\/(localhost|127\.0\.0\.1):/.test(ws)) throw new Error('PARADO: ia entrar no servidor de verdade');
   const suf = String(Date.now()).slice(-6); await p.fill('.lg-form input[name=u]', 'teste' + suf); await p.fill('.lg-form input[name=s]', 'senha123'); await p.$eval('.lg-novo', e => e.click());

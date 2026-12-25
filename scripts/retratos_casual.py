@@ -13,6 +13,7 @@ R = {
     'verme': ('verme', 'mundo-17', 1.02, .50, .93, (190, 220, 90), 0), 'larva': ('larva', 'mundo-17', 1.60, .24, .84, (190, 130, 255), 0), 'larvaMae': ('larvamae', 'mundo-05', 1.72, .20, .86, (200, 100, 255), 0), 'esfera': ('fragmento', 'mundo-11', 1.05, .50, .80, (110, 240, 230), 0),
     'pompom': ('larva', 'mundo-19', 1.46, .27, .84, (200, 150, 255), 0), 'zunzum': ('eco', 'mundo-06', 1.10, .50, 1.02, (150, 130, 255), 0), 'fungolino': ('raiz', 'mundo-19', 1.28, .50, .93, (255, 120, 70), 1),
     'vermeDentes': ('verme', 'mundo-04', 1.02, .50, .93, (255, 170, 80), 1), 'esferica': ('esfera', 'mundo-10', 1.10, .50, .90, (190, 110, 255), 0), 'servoPrimeiro': ('servo', 'mundo-07', 1.14, .45, .80, (170, 220, 255), 0),
+    'devorador1': ('devorador', 'mundo-04', 1.30, .50, .90, (255, 50, 50), 0),
     'cap_caos': ('caos', 'mundo-10', 1.12, .50, 1.03, (200, 110, 255), 0), 'cap_cprisao_chefe': ('primeiro', 'mundo-09', 1.34, .50, 1.00, (255, 70, 90), 0),
     'ecoCinza': ('eco', 'mundo-04', 1.10, .50, 1.02, (255, 130, 60), 0), 'fd_eco_sino': ('eco', 'mundo-03', 1.12, .50, 1.03, (100, 130, 255), 1),
 }
@@ -34,5 +35,6 @@ def monta(base, fig, fundo, k, cx, pe, luz, vira):
 
 if __name__ == '__main__':
     base = os.path.join(sys.argv[1], 'godot/assets'); sai = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '../3d/arte/cartas')
-    for n, a in R.items(): monta(base, *a).save(os.path.join(sai, n + SUF + '.webp'), quality=84, method=6)
+    SO = sys.argv[3:]   # só alguns nomes
+    for n, a in R.items(): (not SO or n in SO) and monta(base, *a).save(os.path.join(sai, n + SUF + '.webp'), quality=84, method=6)
     print(len(R), 'retratos')
