@@ -42,6 +42,7 @@ L.insert(l, f"    {{ id: '{i}', data: '{d}'{im}, t: '{t}', d: '{x}' }},")
 open(f, 'w').write('\n'.join(L))
 PY
   echo "aviso n$((ULT+1)) criado"
+  python3 scripts/avisos_velhos.py   # passou de 40: os antigos vão para 3d/avisos_antigos.js
 fi
 
 # 3. Dancer
