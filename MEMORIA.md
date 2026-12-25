@@ -56,6 +56,11 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - Cenário novo: `Casas3D.peca('chave', o => { o.p(forma, material, x, y, z, ...) })`. Cor do ateliê em casa e cenário vai com `fiel` (1,5 no sol; 1,25 dentro de casa), senão desbota ou satura.
 - Função repetida com o mesmo nome no mesmo arquivo: a de baixo vence calada. Conferir com `grep -o '^function [A-Za-z0-9_]*' | sort | uniq -d`.
 - Material dos monstros é um só (`Pintura3D.LITM`): nunca mudar a cor dele nem dar dispose; cor diferente = modelo registrado.
+- Dois lados na mesma tela (Luz e Escuridão): a linha tem que cair no meio exato, no céu, no muro e no chão. O Rone reparou em
+  25/12 que o lado da Luz estava maior: o muro estava girado meio gomo. E preto parece vazio, então o lado claro parece maior
+  do que é: o lado escuro precisa de cor (roxo), não de preto.
+- Muro novo com portão: passar pelo portão no teste. Em 25/12 o portão da Arena das Facções estava fechado por um gomo e o herói
+  atravessava a parede.
 
 ## Livro (só leitura, repositório kravenox)
 - Texto: ramo `origin/livros-originais` (`livro/livro-1-...md`, `livro-2-...md`).

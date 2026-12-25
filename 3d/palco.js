@@ -3,7 +3,8 @@
 //  ficam, usando as skills, pra pessoa ver qual vão escolher, e tem que explicar ali de que lado da facção eles são" e "trocar o
 //  char do login pro modelo".
 //   - Uma arena partida ao meio (peças do arena_pecas.js): de um lado a Escuridão, com o Kravenox gigante; do outro a Luz, com o
-//     Thornox gigante. A câmera gira para o lado do herói escolhido.
+//     Thornox gigante. 25/12, o Rone: "a luz e a escuridão não estão bem divididas, está maior o lado da luz". Agora a linha passa
+//     exatamente no meio da tela (céu, muro e chão), com um gigante de cada lado, e o lado do herói escolhido acende.
 //   - Criar: o herói mostra sozinho como começa, as evoluções e uma habilidade de cada fase. Dá para tocar numa forma ou numa
 //     habilidade e ver só ela. O jeito de jogar e o lado dele ficam na ficha.
 //   - Vagas: os personagens da conta aparecem de corpo inteiro, na forma em que estão.
@@ -26,25 +27,30 @@ const Palco = (() => {
   const NOTA = ['Força', 'Defesa', 'Magia', 'Cura', 'Agilidade'];
   const lado = c => Faccoes.lado(c) || 'luz', nome = c => CLASSES[c].name.f, el = id => document.getElementById(id);
 
-  let on = false, modo = '', G = null, obra = null, ceu = null, gig = {}, boneco = null, guarda = null, t = 0, az = -.3, azA = -.3, dist = 6, altV = 2.2, zoom = 1, zoomA = 1;
+  let on = false, modo = '', G = null, obra = null, ceu = null, gig = {}, boneco = null, guarda = null, t = 0, az = -PI / 2, azA = -PI / 2, dist = 6, AR = null, F = null, FZ = [], ladoFixo = null, lk = .5, altV = 2.2, zoom = 1, zoomA = 1;
   // ---------------------------------------------------------------- a arena (em etapas, uma por quadro)
   function* levanta() {
-    const A3 = Arena3D, E = A3.mats('escuridao'), D = A3.mats('luz'), base = { R, MURO: 4.6, TD: 4, TH: 2.3, NT: 3, N: 20, porta: PI / 2, gal: 5.2, vao: .01, fora: false, k0: .8 }, FZ = [], add = m => { G.add(m); return m; };
-    ceu = LimiarIlha.outroCeu(); ceu.rotation.y = PI / 2; add(ceu); add(A3.piso({ R, dentro: 13.4, metade: true })).position.y = 0; yield;
+    const A3 = Arena3D, E = A3.mats('escuridao'), D = A3.mats('luz'), base = { R, MURO: 4.6, TD: 4, TH: 2.3, NT: 3, N: 20, porta: PI / 2, gal: 5.2, fora: false, k0: .8, meio: true }, add = m => { AR.add(m); return m; }; AR = new THREE.Group(); G.add(AR); FZ = []; F = null;
+    ceu = LimiarIlha.outroCeu(true); G.add(ceu); astros(.90, .335, -.285); add(A3.piso({ R, dentro: 13.4, metade: true })).position.y = 0; yield;
     const em = new THREE.MeshLambertMaterial({ transparent: true, opacity: 0, depthWrite: false }); new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/emblema_faccoes.webp', x => { x.encoding = THREE.sRGBEncoding; x.anisotropy = 8; em.map = em.emissiveMap = x; em.emissive.setHex(0x6a6070); em.opacity = 1; em.needsUpdate = true; }); add(new THREE.Mesh(new THREE.CircleGeometry(12.8, 56).rotateX(-PI / 2), em)).position.y = .04;
     add(new THREE.Mesh(new THREE.RingGeometry(12.8, 13.3, 72).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe0a0, transparent: true, opacity: .55, toneMapped: false, depthWrite: false }))).position.y = .05; yield;
     add(A3.malha(o => A3.coliseu(o, { ...base, de: 1, ate: 10, S: E.S, V: E.V, lado: 'escuridao' }))); yield; add(A3.malha(o => A3.coliseu(o, { ...base, de: 11, ate: 20, S: D.S, V: D.V, lado: 'luz' }))); yield;
     for (const [l, L, s] of [['escuridao', E, -1], ['luz', D, 1]]) {
-      const pd = add(A3.malha(o => A3.pedestal(o, L, l))), k = .62; pd.scale.multiplyScalar(k); pd.position.set(0, 0, s * (R - 9)); pd.rotation.y = s > 0 ? PI : 0; for (let i = 0; i < 4; i++) { const a = i / 4 * T2 + PI / 4; FZ.push([sin(a) * 8.6 * k, 6.2 * k, s * (R - 9) + cos(a) * 8.6 * k, 1.5, 2.1, s > 0 ? 0xffb040 : 0x9a4cff]); } yield;
-      const at = Formas.ator(s > 0 ? 'thornox' : 'kravenox', 10, true, { limpo: 1 }), g = new THREE.Group(); at.root.scale.setScalar(12.5 / at.h); g.add(at.root); g.position.set(0, 3.6 * k, s * (R - 9)); g.rotation.y = s > 0 ? PI : 0; add(g); gig[l] = { at, g }; yield;
-      if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = add(new THREE.Mesh(new THREE.CylinderGeometry(3, 6.5, 80, 16, 1, true), new THREE.MeshBasicMaterial({ map: Valdora.FEIXE, color: s > 0 ? 0xffc850 : 0x9a4cff, transparent: true, opacity: .24, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }))); fx.position.set(0, 42, s * (R - 9)); fx.material.userData.meu = 1; }
+      const g0 = add(new THREE.Group()), pd = A3.malha(o => A3.pedestal(o, L, l)); pd.scale.multiplyScalar(KP); g0.add(pd); yield;
+      const at = Formas.ator(s > 0 ? 'thornox' : 'kravenox', 10, true, { limpo: 1 }), g = new THREE.Group(); at.root.scale.setScalar(12 / at.h); g.add(at.root); g.position.y = 3.6 * KP; g0.add(g); gig[l] = { at, g: g0, s, fx: null }; gigantes(onde, soF); yield;
+      if (typeof Valdora !== 'undefined' && Valdora.FEIXE) { const fx = gig[l].fx = A3.feixe(5, 8.5, 80, s > 0 ? 0xffc850 : 0x9a4cff, .24); fx.position.y = 42; g0.add(fx); fx.material.userData.meu = 1; }
     }
-    for (let k = 1; k <= 20; k++) { const a = PI / 2 + k * T2 / 20 - T2 / 40, z = cos(a); FZ.push([sin(a) * (R + .7), 6.0, z * (R + .7), 1.4, 2.0, z < 0 ? 0x9a4cff : 0xffb040]); }
-    const F = Cata3D.fogos(FZ.length * 2); F.poe([...FZ.map(f => [...f, 0]), ...FZ.map(f => [f[0], f[1] + .2, f[2], f[3] * 2.6, f[3] * 2.6, f[5] === 0xffb040 ? 0x7a4408 : 0x4a1ca0, 3])]); F.m.frustumCulled = false; add(F.m); yield;
+    /* tochas nas divisas; em cima da linha, uma de cada cor */ for (let k = 1; k <= 22; k++) { const n = k - 1, l = n === 0 || n === 10 ? .021 : 0, a = PI / 2 + (n > 20 ? 10 : n) * T2 / 20 + (n > 20 ? .021 : n === 0 ? l : n === 20 ? -.021 : -l), z = cos(a); FZ.push([sin(a) * (R + .7), 6.0, z * (R + .7), 1.4, 2.0, z < 0 ? 0x9a4cff : 0xffb040]); }
+    F = Cata3D.fogos((FZ.length + 8) * 2); acende(); F.m.frustumCulled = false; add(F.m); yield;
     const pinta = arq => { const m = new THREE.MeshLambertMaterial({ transparent: true, alphaTest: .3, side: THREE.DoubleSide, opacity: 0 }); new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/' + arq, x => { x.encoding = THREE.sRGBEncoding; m.map = m.emissiveMap = x; m.emissive.setHex(0x706470); m.opacity = 1; m.needsUpdate = true; }); return m; }, pn = [[], []];
-    for (let k = 1; k <= 20; k++) { const a = PI / 2 + k * T2 / 20; if (abs(sin(a)) > .96) continue; pn[cos(a) < 0 ? 0 : 1].push([a, R + .16, .5, 1.9, 3.8]); } add(A3.panos(pn[0], pinta('estandarte_escuridao.webp'))); add(A3.panos(pn[1], pinta('estandarte_luz.webp'))); yield;
-    const pl = A3.plateia({ R, MURO: 4.6, TD: 4, TH: 2.3, NT: 3, N: 20, porta: PI / 2, passo: 2.1, cheio: .7, tam: 1.5, k0: .8, max: TOUCH ? 240 : 520, cores: (x, z) => z < 0 ? [0xb47aff, 0x8a4cff, 0xd8a8ff, 0x6a7aff] : [0xffd068, 0xffb040, 0xfff0b8, 0xff9a50] }); add(pl.m); G.userData.pl = pl;
+    for (let k = 1; k <= 20; k++) { const a = PI / 2 + (k - .5) * T2 / 20; pn[cos(a) < 0 ? 0 : 1].push([a, R + .16, .5, 1.9, 3.8]); } add(A3.panos(pn[0], pinta('estandarte_escuridao.webp'))); add(A3.panos(pn[1], pinta('estandarte_luz.webp'))); yield;
+    const pl = A3.plateia({ R, MURO: 4.6, TD: 4, TH: 2.3, NT: 3, N: 20, porta: PI / 2, passo: 2.1, cheio: .7, tam: 1.5, k0: .8, meio: true, max: TOUCH ? 240 : 520, cores: (x, z) => z < 0 ? [0xb47aff, 0x8a4cff, 0xd8a8ff, 0x6a7aff] : [0xffd068, 0xffb040, 0xfff0b8, 0xff9a50] }); add(pl.m); G.userData.pl = pl;
   }
+  /* os gigantes: 'fundo' (na tela, um de cada lado da linha) ou 'pontas' (nas pontas da arena: os vídeos) */
+  const KP = .62; let onde = 'fundo', soF = 0;
+  function gigantes(o, soFeixe) { onde = o; soF = soFeixe; for (const l in gig) { const q = gig[l], s = q.s; for (const c of q.g.children) c.visible = c === q.fx || !soFeixe; if (o === 'fundo') { q.g.position.set(29, 0, s * 10.6); q.g.rotation.y = -PI / 2 - s * .46; } else { q.g.position.set(0, 0, s * (R - 9)); q.g.rotation.y = s > 0 ? PI : 0; } } acende(); }
+  function acende() { if (!F) return; const L = FZ.slice(); for (const l in gig) { const q = gig[l], p = q.g.position; for (let i = 0; i < 4; i++) { const a = i / 4 * T2 + PI / 4 + q.g.rotation.y; L.push([p.x + sin(a) * 8.6 * KP, 6.2 * KP, p.z + cos(a) * 8.6 * KP, 1.5, 2.1, q.s > 0 ? 0xffb040 : 0x9a4cff]); } } F.poe([...L.map(f => [...f, 0]), ...L.map(f => [f[0], f[1] + .2, f[2], f[3] * 2.6, f[3] * 2.6, f[5] === 0xffb040 ? 0x7a4408 : 0x4a1ca0, 3])]); }
+  /* para onde fica o eclipse (o sol da Luz fica no lugar espelhado) */ function astros(x, y, z) { if (ceu && ceu.material.uniforms.uE) ceu.material.uniforms.uE.value.set(x, y, z).normalize(); }
   /* boneco de treino: madeira, palha e um alvo pintado */
   function fazBoneco() {
     const { M, GEO } = Pintura3D, PAU = M(0x6a4326, { tx: 'tabua' }), PALHA = M(0xc79a4a, { tx: 'pano' }), CORDA = M(0x5a3a20), VERM = M(0xa8322a, { tx: 'tabua' }), CLARO = M(0xe8dcc0, { tx: 'tabua' }), cl = GEO.cyl, bl = GEO.sph;
@@ -111,7 +117,7 @@ const Palco = (() => {
   function quadro(dt) {
     t += dt; P.x = X; P.z = Z; P.y = 0; if (obra) { const r = obra.next(); if (r.done) obra = null; } Pintura3D.obras(X, Z); if (LimiarIlha.tempo) LimiarIlha.tempo(); Cata3D.U.uT.value = time % 1000; Arena3D.U.uT.value = time % 1000; if (G.userData.pl) G.userData.pl.anima(t, .4);
     for (const l in gig) gig[l].at.update(dt * .45, { face: 0 });
-    andaRoteiro(dt); az += (azA - az) * (1 - exp(-dt * 2.6)); zoom += (zoomA - zoom) * (1 - exp(-dt * 3.2)); const balanco = modo === 'criar' ? sin(t * .33) * .09 : 0, a = az + balanco;
+    andaRoteiro(dt); az += (azA - az) * (1 - exp(-dt * 2.6)); zoom += (zoomA - zoom) * (1 - exp(-dt * 3.2)); const balanco = modo === 'criar' ? sin(t * .33) * .03 : 0, a = az + balanco;
     /* o boneco de treino fica à direita do herói, na tela */
     if (modo === 'criar') { const k = 1.8 + .4 * tam(eu), b = .6; alvo.x += (X + cos(azA) * k - sin(azA) * b - alvo.x) * min(1, dt * 6); alvo.z += (Z - sin(azA) * k - cos(azA) * b - alvo.z) * min(1, dt * 6); boneco.position.set(alvo.x - X, 0, alvo.z - Z); const s = t - alvo.bateu; boneco.rotation.set(0, az + .1, 0); boneco.children.length; boneco.rotation.x = s < 1.6 ? sin(s * 17) * .26 * exp(-s * 3.6) : 0; boneco.rotation.z = s < 1.6 ? sin(s * 13) * .16 * exp(-s * 3.4) : 0; } boneco.visible = modo === 'criar' && !!eu;
     for (const q of gente) {
@@ -127,7 +133,8 @@ const Palco = (() => {
     camera.position.set(X + sin(a) * dist, cy + sobe, Z + cos(a) * dist); camera.lookAt(X, cy, Z); if (TREMOR > 0) { TREMOR = max(0, TREMOR - dt * 1.6); const k = min(1, TREMOR) * .10; camera.position.x += (Math.random() - .5) * k; camera.position.y += (Math.random() - .5) * k; }
     camera.setViewOffset(VW, VH, VW / 2 - (L.x0 + L.x1) / 2, VH / 2 - (L.y0 + L.y1) / 2, VW, VH); if (ceu) ceu.position.set(camera.position.x - X, 0, camera.position.z - Z);
     /* luz: fria do lado escuro, dourada do lado da Luz */
-    const k = modo === 'vagas' ? .5 : (1 - cos(az)) / 2, m = (p, q) => li(p, q, k); sun.intensity = m(1.25, 1.45); sun.color.setRGB(m(.86, 1), m(.80, .92), m(1, .76)); hemi.intensity = m(.78, .82); hemi.color.setRGB(m(.60, .96), m(.50, .86), m(.95, .74)); hemi.groundColor.setRGB(m(.22, .36), m(.14, .27), m(.32, .18)); scene.fog.color.setRGB(m(.10, .16), m(.045, .09), m(.18, .15)); scene.fog.near = 60; scene.fog.far = 330; renderer.setClearColor(scene.fog.color, 1);
+    const meu = modo === 'criar' && ladoFixo === null ? lado(CREATE.cls) : '', ka = ladoFixo !== null ? ladoFixo : !meu ? .5 : meu === 'luz' ? .82 : .18; lk += (ka - lk) * (ladoFixo !== null ? 1 : 1 - exp(-dt * 2.6)); for (const l in gig) { const f = gig[l].fx; if (f) f.material.opacity += ((!meu ? .13 : l === meu ? .16 : .04) - f.material.opacity) * min(1, dt * 3); }
+    const k = lk, m = (p, q) => li(p, q, k); sun.intensity = m(1.25, 1.45); sun.color.setRGB(m(.86, 1), m(.80, .92), m(1, .76)); hemi.intensity = m(.78, .82); hemi.color.setRGB(m(.60, .96), m(.50, .86), m(.95, .74)); hemi.groundColor.setRGB(m(.22, .36), m(.14, .27), m(.32, .18)); scene.fog.color.setRGB(m(.10, .16), m(.045, .09), m(.18, .15)); scene.fog.near = 60; scene.fog.far = 330; renderer.setClearColor(scene.fog.color, 1);
     sun.position.set(X + sin(a + .75) * 9, 13, Z + cos(a + .75) * 9); sun.target.position.set(X, 0, Z); sky.visible = false; lyra.visible = false; ribbon.visible = false; if (modo === 'vagas') etiquetas();
   }
 
@@ -159,7 +166,7 @@ const Palco = (() => {
   function carregando(v) { const T = el('title'); if (T) T.classList.toggle('pl-carrega', !!v); }
 
   function escolhe(c) {
-    CREATE.cls = c; CREATE.gender = CLASSES[c].gender; Object.assign(P, CREATE); refreshSkills(); azA = lado(c) === 'luz' ? -PI + .30 : -.30; ficha(); linhaC = ''; linha(0); el('pl-hab').classList.remove('on'); for (const q of gente.slice()) if (q !== eu) tira(q); if (eu) { tira(eu); eu = null; } roda(mostra(c)); livre();
+    CREATE.cls = c; CREATE.gender = CLASSES[c].gender; Object.assign(P, CREATE); refreshSkills(); azA = -PI / 2; ladoFixo = null; ficha(); linhaC = ''; linha(0); el('pl-hab').classList.remove('on'); for (const q of gente.slice()) if (q !== eu) tira(q); if (eu) { tira(eu); eu = null; } roda(mostra(c)); livre();
   }
 
   // ---------------------------------------------------------------- vagas da conta
@@ -175,15 +182,15 @@ const Palco = (() => {
     if (!on) {
       on = true; guarda = { x: P.x, y: P.y, z: P.z, face: P.face, near: scene.fog.near, far: scene.fog.far, fov: camera.fov }; G = new THREE.Group(); G.position.set(X, 0, Z); scene.add(G); obra = levanta(); boneco = fazBoneco(); G.add(boneco); window.PALCO = true; document.body.classList.add('no-palco');
     }
-    if (modo !== m) { modo = m; az = azA = m === 'vagas' ? -PI / 2 : azA; dist = 7; } medeT = 0;
+    if (modo !== m) { modo = m; az = azA = -PI / 2; ladoFixo = null; dist = 7; } medeT = 0;
   }
-  function criar() { monta(); const veio = modo === 'vagas'; abre('criar'); limpaGente(); az = veio ? -PI / 2 : az; escolhe(CREATE.cls); }
+  function criar() { monta(); abre('criar'); limpaGente(); escolhe(CREATE.cls); }
   function fecha() {
     if (!on) return; rot = null; limpaGente(); for (const l in gig) try { gig[l].at.dispose(); } catch (e) { } gig = {}; obra = null; on = false; modo = ''; window.PALCO = false; document.body.classList.remove('no-palco');
     const meus = new Set(); G.traverse(o => meus.add(o)); for (let i = Pintura3D.CENARIO.length - 1; i >= 0; i--) if (meus.has(Pintura3D.CENARIO[i])) Pintura3D.CENARIO.splice(i, 1);
-    G.traverse(o => { if (o === ceu) return; if (o.geometry) o.geometry.dispose(); const m = o.material; if (m && m !== Pintura3D.LITM && m !== Pintura3D.LITC && o !== ceu && (m.isMeshBasicMaterial || m.isMeshLambertMaterial && m.map && !m.userData.fixo && m.transparent)) { if (m.map && m.map !== (typeof Valdora !== 'undefined' && Valdora.FEIXE)) m.map.dispose(); m.dispose(); } }); scene.remove(G); G = null; ceu = null;
+    G.traverse(o => { if (o === ceu) return; if (o.geometry) o.geometry.dispose(); const m = o.material; if (m && m !== Pintura3D.LITM && m !== Pintura3D.LITC && o !== ceu && (m.isMeshBasicMaterial || m.isMeshLambertMaterial && m.map && !m.userData.fixo && m.transparent)) { if (m.map && m.map !== (typeof Valdora !== 'undefined' && Valdora.FEIXE)) m.map.dispose(); m.dispose(); } }); scene.remove(G); if (ceu) { ceu.geometry.dispose(); ceu.material.dispose(); } G = null; ceu = null; AR = F = null; onde = 'fundo'; soF = 0;
     P.x = guarda.x; P.y = guarda.y; P.z = guarda.z; P.face = guarda.face; scene.fog.near = guarda.near; scene.fog.far = guarda.far; sky.visible = true; lyra.visible = true; camera.clearViewOffset(); TREMOR = 0;
   }
   return { criar, vagas, fecha, quadro, ficha, escolhe, rotulo, usa: id => roda(sozinha(CREATE.cls, null, id)), forma: f => roda(sozinha(CREATE.cls, f, null)), HEROI, get on() { return on; }, get modo() { return modo; }, get eu() { return eu; }, get gente() { return gente; }, get G() { return G; }, get obra() { return obra; }, get livre() { return livreR; },
-    /* para os vídeos (scripts/video): monta a cena que quiser, sem a apresentação */ _: { poe, tira, limpa: limpaGente, roda, usa, troca, alvo, fica(q) { eu = q; }, lado(a) { az = azA = a; }, boneco: () => boneco, gig: () => gig } };
+    /* para os vídeos (scripts/video): monta a cena que quiser, sem a apresentação */ _: { poe, tira, limpa: limpaGente, roda, usa, troca, alvo, fica(q) { eu = q; }, lado(a) { az = azA = a; ladoFixo = (1 - cos(a)) / 2; }, gigantes, astros, arena(dz) { if (AR) AR.position.z = dz; }, boneco: () => boneco, gig: () => gig } };
 })();

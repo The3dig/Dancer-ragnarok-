@@ -7,7 +7,7 @@
 // =====================================================================
 'use strict';
 const Abertura = (() => {
-  const CHAVE = 'kvx_abertura', VERSAO = '2', mao = 'ontouchend' in document, de = n => (window.GAME_BASE || '') + 'video/' + n + (mao ? '_leve' : '') + '.mp4?v=' + VERSAO;   /* no celular vai a versão leve (480p, metade do tamanho) */
+  const CHAVE = 'kvx_abertura', VERSAO = '3', mao = 'ontouchend' in document, de = n => (window.GAME_BASE || '') + 'video/' + n + (mao ? '_leve' : '') + '.mp4?v=' + VERSAO;   /* no celular vai a versão leve (480p, metade do tamanho) */
   let no = null, pronto = null;
   /* quem já viu uma vez (qualquer versão) não vê de novo sozinho: em 25/12 a troca do vídeo fez todo mundo baixar 9 MB no meio da entrada do jogo */
   const vista = () => { try { return !!localStorage.getItem(CHAVE); } catch (e) { return true; } };

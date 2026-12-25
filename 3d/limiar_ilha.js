@@ -16,24 +16,32 @@ const LimiarIlha = (() => {
 
   // =====================================================================  o céu do Vazio
   const U = { uT: { value: 0 }, uDet: { value: Pintura3D.DET } };
-  let ceu = null; function fazCeu() {
-    ceu = new THREE.Mesh(new THREE.SphereGeometry(200, 24, 14), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: U,
+  /* part: o céu partido ao meio do palco dos heróis (25/12): a rachadura sobe reto em cima da linha que divide a arena (+x); de um lado a noite da
+     Escuridão com o eclipse, do outro o amanhecer da Luz com o sol no lugar espelhado. uE: para onde fica o eclipse */
+  let ceu = null; function fazCeu(part) {
+    const inc = part ? '.0' : '.34', un = part ? Object.assign({}, U, { uE: { value: new THREE.Vector3(-.34, .40, -.85).normalize() } }) : U;
+    ceu = new THREE.Mesh(new THREE.SphereGeometry(200, 24, 14), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: un,
       vertexShader: 'varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = vec4(p.xy, p.w * .99995, p.w); }',
-      fragmentShader: `varying vec3 vD; uniform float uT; uniform sampler2D uDet;
+      fragmentShader: `varying vec3 vD; uniform float uT; uniform sampler2D uDet; ${part ? 'uniform vec3 uE;' : ''}
       float ru(vec2 p){ p *= 256.; vec2 i = floor(p), f = p - i; f = f * f * (3. - 2. * f); return texture2D(uDet, (i + f + .5) / 256., -4.).r; }
       float tri(float x){ return abs(fract(x) - .5) * 4. - 1.; }
       float ha(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
-      void main(){ vec3 d = normalize(vD); float y = d.y, az = atan(d.x, -d.z);
+      void main(){ vec3 d = normalize(vD); float y = d.y, az = atan(d.x, -d.z)${part ? ' - .7108' : ''}, sl = 0.;
         vec3 c = mix(vec3(.050, .022, .120), vec3(.010, .009, .044), smoothstep(0., .7, y)); c = mix(c, vec3(.006, .004, .022), smoothstep(-.02, -.6, y)); c += vec3(.150, .046, .215) * exp(-abs(y - .005) * 7.5) * .62;
         /* nebulosa numa faixa inclinada, com véus escuros */
         float fx = dot(d, normalize(vec3(.42, .62, -.66))), fa = exp(-fx * fx * 5.5); vec2 q = d.xz / (1.15 + abs(y)); float a = ru(q * .42 + uT * .0007), b = ru(q * 1.05 - uT * .0012 + a * .22), e = ru(q * 2.7 + b * .16);
         float nb = smoothstep(.40, .74, a * .46 + b * .36 + e * .20) * fa; c += mix(vec3(.300, .060, .420), vec3(.040, .250, .400), smoothstep(.42, .62, b)) * nb * .74; c += vec3(.55, .32, .62) * pow(nb, 3.) * .34; c *= 1. - .62 * smoothstep(.54, .38, e) * exp(-fx * fx * 26.);
         /* estrelas */ for (int k = 0; k < 2; k++) { float g = k == 0 ? 70. : 128.; vec3 p = d * g, i = floor(p), f = p - i - .5; float h = ha(i); if (h > (k == 0 ? .988 : .982)) { vec3 o = vec3(ha(i + 3.1), ha(i + 7.7), ha(i + 1.3)) - .5; float s = smoothstep(k == 0 ? .17 : .20, 0., length(f - o * .55)); c += mix(vec3(.75, .82, 1.), vec3(1., .80, .92), ha(i + 9.)) * s * s * (k == 0 ? 1.5 : .6) * (.65 + .35 * sin(uT * (1. + 2. * h) + h * 90.)); } }
-        /* eclipse ao norte, acima do Poço */ vec3 E = normalize(vec3(-.34, .40, -.85)); float an = acos(clamp(dot(d, E), -1., 1.)), R = .118; if (an < .9) { vec3 u = normalize(cross(E, vec3(0., 1., 0.))), w = cross(u, E); float g = atan(dot(d, w), dot(d, u)), ra = ru(vec2(g * .22, .31)) * .6 + ru(vec2(g * .71, .77)) * .4, fo = max(0., an - R);
-          c += vec3(.62, .40, .95) * exp(-fo * (13. - 7. * ra)) * .60 * step(R * .97, an) + vec3(1., .86, .95) * exp(-fo * 62.) * 1.15 * smoothstep(R * .965, R, an); c = mix(c, vec3(.004, .002, .012), smoothstep(R, R * .975, an)); c += vec3(1., .92, 1.) * exp(-pow(length(vec2(an - R, (g - .75) * .06)) * 95., 2.)) * 2.2; }
-        /* a rachadura: do horizonte ao alto, com galhos e luz por trás */ float jg = tri(y * 5.3 + .2) * .050 + tri(y * 13.7) * .022 + tri(y * 37.) * .008, la = 1. - smoothstep(.72, .93, y), ds = abs(az - .86 - y * .34 - jg) * max(.25, sqrt(max(0., 1. - y * y))), lg = (.013 + .010 * tri(y * 9. + .4)) * la * smoothstep(-.12, .05, y); float gl = exp(-ds * 13.) * .34 + exp(-ds * 60.) * .5;
-        for (int i = 0; i < 6; i++) { float f = float(i), y0 = .10 + f * .115, s = mod(f, 2.) * 2. - 1., t = (y - y0) / .16; if (t > 0. && t < 1.) { float x = az - .86 - y0 * .34 - s * t * (.15 + .05 * sin(f * 4.)) - tri(t * 3.1 + f) * .018; gl += exp(-abs(x) * 150. / (1.1 - t)) * (1. - t) * .75; } }
-        c += vec3(.66, .36, 1.) * gl * la * smoothstep(-.10, .04, y) * (.82 + .18 * sin(uT * .7 + y * 9.)); c = mix(c, vec3(1., .90, 1.) * 1.25, smoothstep(lg, lg * .45, ds) * step(.0008, lg));
+        /* eclipse ao norte, acima do Poço */ vec3 E = ${part ? 'uE' : 'normalize(vec3(-.34, .40, -.85))'}; float an = acos(clamp(dot(d, E), -1., 1.)), R = .118; if (an < .9) { vec3 u = normalize(cross(E, vec3(0., 1., 0.))), w = cross(u, E); float g = atan(dot(d, w), dot(d, u)), ra = ru(vec2(g * .22, .31)) * .6 + ru(vec2(g * .71, .77)) * .4, fo = max(0., an - R);
+          c += vec3(.62, .40, .95) * exp(-fo * (13. - 7. * ra)) * .60 * smoothstep(.9, .5, an) * step(R * .97, an) + vec3(1., .86, .95) * exp(-fo * 62.) * 1.15 * smoothstep(R * .965, R, an); c = mix(c, vec3(.004, .002, .012), smoothstep(R, R * .975, an)); c += vec3(1., .92, 1.) * exp(-pow(length(vec2(an - R, (g - .75) * .06)) * 95., 2.)) * 2.2; }
+        /* a rachadura: do horizonte ao alto, com galhos e luz por trás */ float jg = tri(y * 5.3 + .2) * .050 + tri(y * 13.7) * .022 + tri(y * 37.) * .008, la = 1. - smoothstep(.72, .93, y), ds = abs(az - .86 - y * ${inc} - jg) * max(.25, sqrt(max(0., 1. - y * y))), lg = (.013 + .010 * tri(y * 9. + .4)) * la * smoothstep(-.12, .05, y); float gl = exp(-ds * 13.) * .34 + exp(-ds * 60.) * .5;
+        for (int i = 0; i < 6; i++) { float f = float(i), y0 = .10 + f * .115, s = mod(f, 2.) * 2. - 1., t = (y - y0) / .16; if (t > 0. && t < 1.) { float x = az - .86 - y0 * ${inc} - s * t * (.15 + .05 * sin(f * 4.)) - tri(t * 3.1 + f) * .018; gl += exp(-abs(x) * 150. / (1.1 - t)) * (1. - t) * .75; } }
+        ${part ? `{ float w = .010 + .5 * smoothstep(.62, .97, y); sl = smoothstep(-w, w, d.x > 0. ? az - .86 - jg : d.z * 1.6); if (sl > .001) {
+          vec3 l = mix(mix(vec3(.46, .20, .050), vec3(.30, .125, .085), smoothstep(.0, .24, y)), vec3(.040, .062, .165), smoothstep(.20, .62, y)); l += vec3(.36, .16, .036) * exp(-abs(y - .01) * 7.) * .45; l = mix(l, vec3(.09, .055, .035), smoothstep(-.02, -.5, y));
+          float nu = smoothstep(.44, .70, a * .42 + b * .36 + e * .24); l += mix(vec3(.42, .17, .045), vec3(.44, .30, .19), smoothstep(.35, .65, b)) * nu * .30 * smoothstep(-.02, .16, y);
+          vec3 S = vec3(uE.x, uE.y, -uE.z), u2 = normalize(cross(S, vec3(0., 1., 0.))), w2 = cross(u2, S); float as = acos(clamp(dot(d, S), -1., 1.)), g2 = atan(dot(d, w2), dot(d, u2)), r2 = .5 + .5 * sin(g2 * 16. + sin(g2 * 5. + uT * .05) * 1.4), f2 = max(0., as - .118);
+          l += vec3(1., .64, .25) * (exp(-f2 * (10. - 4. * r2)) * .30 + exp(-f2 * 40.) * .5); l = mix(l, vec3(1.25, .92, .44), smoothstep(.119, .112, as)); c = mix(c, l, sl); } }` : ''}
+        c += ${part ? 'mix(vec3(.66, .36, 1.), vec3(1., .60, .22), sl)' : 'vec3(.66, .36, 1.)'} * gl * la * smoothstep(-.10, .04, y) * ${part ? '.55 *' : ''} (.82 + .18 * sin(uT * .7 + y * 9.)); c = mix(c, vec3(1., .90, 1.) * 1.25, smoothstep(lg, lg * .45, ds) * step(.0008, lg));
         gl_FragColor = vec4(c, 1.);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
@@ -174,6 +182,6 @@ const LimiarIlha = (() => {
     for (const p of PORT) { const s = p.x < 0 ? 1 : -1; g.fillStyle = p.css; g.strokeStyle = '#140a20'; g.lineWidth = 1.5; g.beginPath(); g.rect(X(p.x) - 5, X(p.z) - 9, 10, 18); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.fillRect(X(p.x) + s * 2 - 1, X(p.z) - 4, 2, 8); } return (mapaP = c);
   }
   /* o mesmo céu em outra sala (Arena de Duelos): some junto com ela */
-  const outroCeu = () => { const c0 = ceu; const m = c0 ? new THREE.Mesh(c0.geometry, c0.material) : fazCeu(); if (!c0) ceu = null; m.frustumCulled = false; m.renderOrder = 1; return m; }, tempo = () => { U.uT.value = performance.now() / 1000 % 2000; };
+  const outroCeu = part => { const c0 = ceu; if (part) { const q = fazCeu(true); ceu = c0; return q; } const m = c0 ? new THREE.Mesh(c0.geometry, c0.material) : fazCeu(); if (!c0) ceu = null; m.frustumCulled = false; m.renderOrder = 1; return m; }, tempo = () => { U.uT.value = performance.now() / 1000 % 2000; };
   return { monta, bloq, luz, update, mapa, outroCeu, tempo, forma, PECA, PRACA, LADO, OBS, naRua };
 })();

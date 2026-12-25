@@ -74,7 +74,7 @@ const Offline = (() => {
     const v = document.createElement('div'); v.id = 'off-sai';
     v.innerHTML = `<div><b>🌙 Caça offline ligada</b><span>Seu personagem vai caçar até <b>${hms(restaHoje())}</b> enquanto você está fora.</span><small>Fechando o jogo…</small></div>`;
     document.body.appendChild(v);
-    setTimeout(() => { try { if (typeof Contas !== 'undefined' && Contas.trocar) Contas.trocar(); else location.reload(); } catch (e) { location.reload(); } }, 2600);
+    setTimeout(() => { try { if (typeof Contas !== 'undefined' && Contas.trocar) Contas.trocar(); else (window.recarregar || (() => location.reload()))(); } catch (e) { (window.recarregar || (() => location.reload()))(); } }, 2600);
   }
   function desligar(msg) { const o = S(); if (!o.ligado) return; srv('desligar'); o.ligado = null; o.saiu = 0; if (msg) log(msg, 'sys'); salvar(); }
   const ligado = () => !!S().ligado;

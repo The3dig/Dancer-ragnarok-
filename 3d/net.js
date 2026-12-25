@@ -135,7 +135,7 @@ const Net = (() => {
   function fora(msg) {
     foraMsg = msg; if (typeof Nuvem !== 'undefined') Nuvem.parar();
     pausaTela(true, `🔌 ${esc(msg)}<small>Pode ser outra aba, o atalho da Tela de Início ou outro celular com o seu usuário.</small><button id="volta-aqui" class="volta-aqui">▶️ Continuar jogando aqui</button>`);
-    setTimeout(() => { const b = document.getElementById('volta-aqui'); if (b) b.addEventListener('pointerdown', e => { e.stopPropagation(); try { save(); } catch (er) { } location.reload(); }); }, 50);
+    setTimeout(() => { const b = document.getElementById('volta-aqui'); if (b) b.addEventListener('pointerdown', e => { e.stopPropagation(); try { save(); } catch (er) { } (window.recarregar || (() => location.reload()))(); }); }, 50);
   }
   // ---------------- laço
   function update(dt) {

@@ -1,5 +1,6 @@
 """O que aparece em cada vídeo, e quando. clipe: (tomada, começo no vídeo, duração, começo dentro da tomada[, opções]).
 letra: (id, começo, fim, jeito, linhas...). As frases entre aspas são do livro I (prefácio e prólogo).
+Os nomes do lado vão na ordem em que os heróis aparecem na tela, da esquerda para a direita.
 LEGENDA NÃO PODE CORRER (o Ludi, 25/12: "passou rápido demais"): cada uma fica na tela pelo menos letras/12 + 0,6 s; quem confere é o confere() aqui embaixo."""
 SITE = 'the3dig.github.io/kravenox-jogar/mmo'
 TRAILER = dict(dur=84.6, som='trailer.wav', soco=18.5, abre=73.5, clipes=[
@@ -11,8 +12,8 @@ TRAILER = dict(dur=84.6, som='trailer.wav', soco=18.5, abre=73.5, clipes=[
     ('duelo', 66.0, 7.5, 0), ('final', 73.5, 11.1, 0)],
   letras=[
     ('n1', 1.5, 6.8, 'fala', 'O Reino foi um dia um lugar', 'de vida, magia e equilíbrio.'), ('n2', 7.3, 10.8, 'fala', 'Então vieram os Irmãos Espinhos.'), ('n3', 11.3, 14.4, 'fala', 'O céu se abriu naquela noite…'), ('n4', 14.8, 18.3, 'fala', '…e o Reino nunca mais foi o mesmo.'),
-    ('k', 18.6, 20.4, 'nome_e', 'Kravenox'), ('s', 20.6, 22.4, 'nome_e', 'Seraphyne'), ('m', 22.6, 24.4, 'nome_e', 'Mãe'), ('esc', 24.6, 28.4, 'lado_e', 'Escuridão', 'Kravenox  ·  Seraphyne  ·  Mãe'),
-    ('t', 28.6, 30.4, 'nome_l', 'Thornox'), ('l', 30.6, 32.4, 'nome_l', 'Lyra'), ('e', 32.6, 34.4, 'nome_l', 'Erya'), ('luz', 34.6, 38.4, 'lado_l', 'Luz', 'Thornox  ·  Lyra  ·  Erya'),
+    ('k', 18.6, 20.4, 'nome_e', 'Kravenox'), ('s', 20.6, 22.4, 'nome_e', 'Seraphyne'), ('m', 22.6, 24.4, 'nome_e', 'Mãe'), ('esc', 24.6, 28.4, 'lado_e', 'Escuridão', 'Seraphyne  ·  Kravenox  ·  Mãe'),
+    ('t', 28.6, 30.4, 'nome_l', 'Thornox'), ('l', 30.6, 32.4, 'nome_l', 'Lyra'), ('e', 32.6, 34.4, 'nome_l', 'Erya'), ('luz', 34.6, 38.4, 'lado_l', 'Luz', 'Lyra  ·  Thornox  ·  Erya'),
     ('w', 38.9, 44.2, 'frase', 'Um mundo inteiro, partido'), ('w2', 44.9, 50.2, 'frase', 'Masmorras, cidades e segredos'), ('b1', 51.0, 55.9, 'frase', 'Chame os amigos e lute'), ('b2', 57.3, 62.6, 'frase', 'Dez evoluções, até o nível 300'),
     ('f1', 66.4, 70.8, 'fala', 'Talvez seja impossível dizer', 'quem era o herói.'), ('f2', 71.0, 73.3, 'fala', 'E quem era o monstro.'), ('logo', 73.8, 84.6, 'logo', 'Reino Quebrado', 'De que lado você vai ficar?', 'Jogue agora, no celular e no computador', SITE)],
   clarao=[11.0, 18.5, 24.5, 28.5, 34.5, 50.5, 57.0, 63.5, 73.5])
@@ -24,7 +25,7 @@ ABERTURA = dict(dur=46.0, tam=(1280, 720), barra=69, crf=24, kbps='128k', soco=9
   letras=[
     ('a1', .6, 5.4, 'fala', 'Antes de o Reino ser quebrado,', 'existia a Essência.'), ('a2', 5.7, 11.4, 'fala', 'Foi nesse mundo que nasceram dois irmãos:', 'Thornox e Kravenox.'), ('a3', 11.6, 14.5, 'fala', 'Thornox aprendeu a proteger.'), ('a4', 14.6, 17.8, 'fala', 'Kravenox aprendeu a questionar.'),
     ('a5', 17.9, 20.95, 'fala', 'O céu se abriu naquela noite…'), ('a6', 21.1, 24.85, 'fala', '…e o Reino nunca mais foi o mesmo.'), ('a7', 25.1, 31.4, 'fala', 'Séculos depois, no Abismo Carmesim,', 'um cristal negro começou a pulsar.'),
-    ('esc', 31.6, 35.4, 'lado_e', 'Escuridão', 'Kravenox  ·  Seraphyne  ·  Mãe'), ('luz', 35.6, 39.4, 'lado_l', 'Luz', 'Thornox  ·  Lyra  ·  Erya'), ('logo', 39.8, 46.0, 'logo', 'Reino Quebrado', 'De que lado você vai ficar?')],
+    ('esc', 31.6, 35.4, 'lado_e', 'Escuridão', 'Seraphyne  ·  Kravenox  ·  Mãe'), ('luz', 35.6, 39.4, 'lado_l', 'Luz', 'Lyra  ·  Thornox  ·  Erya'), ('logo', 39.8, 46.0, 'logo', 'Reino Quebrado', 'De que lado você vai ficar?')],
   clarao=[17.5, 31.5, 35.5, 39.5])
 
 
