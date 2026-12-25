@@ -30,7 +30,7 @@ for r in sys.argv[1:]:
     if r == 'memorias': T = agua(T, (6, 30, 44), (26, 104, 116))
     if r == 'limiar':   # o céu escuro fora da ilha (raio 153 no meio) e da arena vira uma cor lisa antes de virar nebulosa
         import numpy as np
-        A = np.asarray(T).copy(); yy, xx = np.mgrid[0:A.shape[0], 0:A.shape[1]] / I['PX']; fora = (np.hypot(xx - 185, yy - 155) > 153) & (np.hypot(xx - 112, yy - 474) > 101) & (A.max(-1) < 62); fora &= ~((np.abs(xx - (128 + (300 - yy) * .27)) < 13) & (yy > 285) & (yy < 385)); A[fora] = (93, 50, 124); T = agua(Image.fromarray(A), (12, 6, 28), (58, 34, 104))
+        A = np.asarray(T).copy(); yy, xx = np.mgrid[0:A.shape[0], 0:A.shape[1]] / I['PX']; fora = (np.hypot(xx - 185, yy - 155) > 153) & (np.hypot(xx - 112, yy - 474) > 101) & (A.max(-1) < 62); fora &= ~((np.abs(xx - (148 + (300 - yy) * .253)) < 8.5) & (yy > 285) & (yy < 385)); A[fora] = (93, 50, 124); T = agua(Image.fromarray(A), (12, 6, 28), (58, 34, 104))
     os.makedirs(D, exist_ok=True)
     m = pinta(T.resize((round(I['w'] * PM), round(I['h'] * PM)), Image.LANCZOS)); m.save(f'{D}/{r}.webp', quality=80, method=6); print(r, m.size, os.path.getsize(f'{D}/{r}.webp') // 1024, 'KB', 'faltam' if falta else '', falta or '')
     for c in CIDADES:

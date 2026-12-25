@@ -22,7 +22,7 @@ const Central = (() => {
     { id: 'fsinos', nome: 'Campanário do Vazio', sub: 'Guardião do Sétimo Sino · Nv 140+', lv: 'Nv 140+', lugar: 'Fenda do Vazio · Conjunto do Vazio', x: -46, z: 94, cor: 0x9a7aff, css: '#b89aff', abrir: () => falar('fsinos') },
     { id: 'fcinzas', nome: 'Cidade das Cinzas', sub: 'Gigante do Vazio · Nv 200+', lv: 'Nv 200+', lugar: 'Fenda do Vazio · Conjunto do Vazio', x: -46, z: -86, cor: 0xff7a3a, css: '#ff9a5a', abrir: () => falar('fcinzas') },
     { id: 'ftrono', nome: 'Trono do Rei do Vazio', sub: 'O Rei do Vazio · Nv 300', lv: 'Nv 300', lugar: 'Fenda do Vazio · Lâmina do Rei', x: 46, z: -86, cor: 0x7a3aff, css: '#a070ff', abrir: () => falar('ftrono') },
-    /* 🎮 masmorras de jogo (jogos.js, Rone 20/12): Cofre dos Blocos, Trilha dos Ventos e Fliperama, na fileira de fora */
+    /* 🎮 Fliperama (jogos.js): só brincadeira e homenagem, sem prêmio (o Rone, 25/12); o Cofre dos Blocos e a Trilha dos Ventos saíram */
     ...(typeof Jogos !== 'undefined' && Jogos ? Jogos.DG.map(d => ({ ...d, abrir: () => falar(d.id) })) : []),
     /* 📖 Capítulos do Livro (capitulos.js, Rone 22/12): 5 mapas de caça do Nv 200 ao 300 */
     ...(typeof Capitulos !== 'undefined' && Capitulos ? Capitulos.DG.map(d => ({ ...d, abrir: () => falar(d.id) })) : []),
@@ -53,7 +53,7 @@ const Central = (() => {
     d.enf = L3.enfeite(d.id); if (d.enf) g.add(d.enf.g);
     /* a placa: na frente, à esquerda da escada (dá para ler dos dois lados), e outra bem alta para quem está longe */
     const tx = Portais.placaTex(dadosPlaca(d)), pm = new THREE.MeshBasicMaterial({ map: tx, transparent: true, alphaTest: .06, toneMapped: false, fog: false }), P0 = L3.PLACA; for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(P0.w, P0.w * .3086), pm); p.position.set(P0.x, P0.y, P0.z + s * .09); if (s < 0) p.rotation.y = Math.PI; g.add(p); }
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false, toneMapped: false })); sp.scale.set(7.4, 2.284, 1); sp.position.y = topo + 3.6; sp.renderOrder = 6; g.add(sp); d.alto = sp;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, fog: false, toneMapped: false })); sp.scale.set(7.4, 2.284, 1); sp.position.y = topo + 3.6; sp.renderOrder = 6; if (!d.segredo) { g.add(sp); d.alto = sp; }
     const l = new LuzP(d.cor, 1.25, 34); l.position.set(0, 3.4, 2.6); g.add(l); const l2 = new LuzP(0xffdcb0, .95, 40); l2.position.set(-3.5, 5.5, 6.5); g.add(l2);
     if (typeof Valdora !== 'undefined') Valdora.PORTAIS.push({ x: pai.position.x + d.x, z: pai.position.z + d.z, r: 14, d: [null, d.nome, d.lv, d.lugar, d.cor] });
   }
@@ -140,7 +140,7 @@ const Central = (() => {
     /* a pessoa olha para quem chega; de longe mexe menos vezes por segundo e, bem longe, nem aparece */
     for (const n of pregs) { const dx = lx - n.lx, dz = lz - n.lz, dd = Math.hypot(dx, dz); n.g.visible = dd < 105; if (!n.g.visible) continue; n.ac = (n.ac || 0) + dt; if (dd > 40 && n.ac < .07) continue; const a = n.g.rotation.y, c = Math.cos(a), s = Math.sin(a); n.q.update(Math.min(.1, n.ac), dx * c - dz * s, dx * s + dz * c, Math.hypot(camera.position.x - n.x, camera.position.z - n.z) + .1); n.ac = 0; n.pl.visible = dd < 45; }
     for (const d of DG) {
-      if (!d.g) continue; const dist = Math.hypot(lx - d.x, lz - d.z); if (dist < 170 && d.enf) d.enf.anima(t); d.alto.visible = dist > 34;
+      if (!d.g) continue; const dist = Math.hypot(lx - d.x, lz - d.z); if (dist < 170 && d.enf) d.enf.anima(t); if (d.alto) d.alto.visible = dist > 34;
       if (dist < 120 && !d.veu.material.uniforms.tJ.value) d.veu.material.uniforms.tJ.value = Portais.janela('dg_' + d.id);   /* a foto de dentro só é baixada quando alguém chega perto */
       /* distância até o vão do portal, nas coordenadas do portal */
       const dx = (lx - d.x) / K, dz = (lz - d.z) / K, c = Math.cos(-d.ry), s = Math.sin(-d.ry), px = dx * c + dz * s, pz = -dx * s + dz * c;
@@ -175,7 +175,7 @@ const Central = (() => {
   const opcao = () => noLimiar() ? [] : [{ label: '🌀 Ir à Central das Masmorras (Limiar)', fn: () => { closeDialog(); ir(); } }];
   /* as portas para o mapa do Limiar (mapa grande): onde fica cada uma e o ponto onde o herói para na frente dela */
   function portas() {
-    const L = C.LIM, R = DG.map(d => ({ id: d.id, nome: d.nome, lv: d.lv, css: d.css, ic: 'ui/selo_dg_' + d.id, x: L.x + d.x, z: L.z + d.z, px: L.x + d.x + Math.sin(d.ry) * 21, pz: L.z + d.z + Math.cos(d.ry) * 21 })); R.unshift({ id: 'cata', nome: 'Catacumbas do Ossário', lv: 'Nv 110+', css: '#6aff9a', ic: 'ui/ic_caveira', x: L.x, z: L.z - 88, px: L.x, pz: L.z - 64 });
+    const L = C.LIM, R = DG.filter(d => !d.segredo).map(d => ({ id: d.id, nome: d.nome, lv: d.lv, css: d.css, ic: 'ui/selo_dg_' + d.id, x: L.x + d.x, z: L.z + d.z, px: L.x + d.x + Math.sin(d.ry) * 21, pz: L.z + d.z + Math.cos(d.ry) * 21 })); R.unshift({ id: 'cata', nome: 'Catacumbas do Ossário', lv: 'Nv 110+', css: '#6aff9a', ic: 'ui/ic_caveira', x: L.x, z: L.z - 88, px: L.x, pz: L.z - 64 });
     if (typeof ArenaFac !== 'undefined' && ArenaFac) { const [x, z] = ArenaFac.doQuadro(ArenaFac.AC.x + ArenaFac.R - 8, 0), [ax, az] = ArenaFac.doQuadro(ArenaFac.AC.x, 0); R.push({ id: 'facc', nome: 'Arena das Facções', lv: 'pela ponte ao sul', css: '#ffd870', ic: 'ui/dg_guerra', x: L.x + ax, z: L.z + az, px: L.x + x, pz: L.z + z }); } return R;
   }
   /* 25/12: quem entrou pelo portal daqui sai na frente dele (Arena, Templo, Cripta e Mina devolviam todo mundo em Solmira). Quem desceu pelo Doran,

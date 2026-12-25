@@ -282,6 +282,7 @@ const Fendas = (() => {
       for (const [it, ch] of B.pecas) if (Math.random() < ch * bonus) dar(it, 1);
       const fx3 = ['fsinos', 'fcinzas', 'ftrono'].indexOf(C.zona); if (typeof Arsenal !== 'undefined' && Arsenal) { dar('brasa_ancestral', 2 + fx3 * 2); if (fx3 > 0) dar('pagina_livro', 10 * fx3); }
       if (typeof Reliquias !== 'undefined') setTimeout(() => Reliquias.tenta(['badalo_rachado', 'cinza_gigante', 'semente_trono'][fx3]), 3000);
+      if (typeof CartasPoder !== 'undefined' && CartasPoder) setTimeout(() => CartasPoder.tenta(['mestre_sino', 'mestre_gigante', 'mestre_rei'][fx3]), 2200);
       const zeny = Math.round(B.zeny * (0.9 + Math.random() * 0.2)); P.zeny += zeny;
       if (typeof Tarefas !== 'undefined') Tarefas.evento('masmorra');
       Audio8.sfx('level'); burst(new THREE.Vector3(P.x, P.y + 1.2, P.z), C.cor, 50, 6, 1.2);

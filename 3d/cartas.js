@@ -48,15 +48,16 @@ const Cartas = (() => {
   // - QUEBRA cartas que você não quer: cada uma vira fragmentos (mais quanto mais rara).
   const SLOT_NOME = { arma: 'Arma', capacete: 'Capacete', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel: 'Anel', colar: 'Colar' };
   const modTxt = m => Object.entries(m).map(([k, v]) => ({ pow: 'Dano', def: 'Defesa', hp: 'HP', sp: 'SP', crit: 'Crítico', spd: 'Velocidade' }[k] + ' +' + (['crit', 'spd'].includes(k) ? Math.round(v * 100) + '%' : v))).join(' · ');
-  const deMonstro = () => Object.keys(ITEMS).filter(id => { const I = ITEMS[id]; return I.kind === 'carta' && !I.arcana && !I.tier && I.mob && MOBDEF[I.mob] && !/^alfa_/.test(I.mob); });
+  const deMonstro = () => Object.keys(ITEMS).filter(id => { const I = ITEMS[id]; return I.kind === 'carta' && !I.arcana && !I.tier && !I.mestre && !I.fusao && I.mob && MOBDEF[I.mob] && !/^alfa_/.test(I.mob); });
   // preço para montar: caro de verdade (de ~300 a milhares de 🧩); carta de chefe custa 3x
   const precoMontar = id => { const D = MOBDEF[ITEMS[id].mob]; return Math.round((300 + (D.lv || 1) * 8) * (D.boss || D.mini || D.world ? 3 : 1) / 10) * 10; };
   // o que rende quebrar: Simples 4 · Forte 12 · Invocada 35 · Suprema 100 · Arcana 150 (carta de chefe rende o dobro)
-  const rendeQuebrar = id => { const I = ITEMS[id]; if (I.arcana) return 150; const D = MOBDEF[I.mob] || {}; return [4, 4, 12, 35, 100][I.tier || 1] * (D.boss || D.mini || D.world ? 2 : 1); };
+  const rendeQuebrar = id => { const I = ITEMS[id]; if (I.arcana) return 150; if (I.fusao) return rendeQuebrar(I.fusao[0]) + rendeQuebrar(I.fusao[1]); const D = MOBDEF[I.mob] || {}; return [4, 4, 12, 35, 100][I.tier || 1] * (D.boss || D.mini || D.world ? 2 : 1); };
   const frag = () => P.inv.frag_carta || 0;
   function npc(eu) {
     dialog('💬 Cartomante Zaíra', `${eu ? `Ah, <b>${eu}</b>... ` : ''}Toda carta tem um pedaço de alma. Traga os 🧩 <b>Fragmentos Arcanos</b> da <b>Cripta das Cartas</b> e eu monto a carta do monstro que você quiser. Carta que não serve, eu quebro e devolvo os fragmentos.<br><small>As <b>Cartas Arcanas</b> eu não sei fazer: só a Cripta dá, e muito raramente. Você tem <b>${frag()} 🧩</b>.</small>`, [
       { label: '🃏 Montar carta de monstro', fn: () => { montar(); return true; } },
+      ...(typeof CartasPoder !== 'undefined' && CartasPoder ? [{ label: '⚗️ Fusão: juntar iguais ou fundir duas cartas', fn: () => { CartasPoder.mesa(() => npc()); return true; } }] : []),
       { label: '💔 Quebrar cartas (viram 🧩 fragmentos)', fn: () => { quebrar(); return true; } },
       { label: '🌀 Me leve à Cripta das Cartas (Central das Masmorras, no Limiar)', fn: () => { closeDialog(); if (typeof Central !== 'undefined' && Central) Central.ir(); } },
       { label: 'Até mais' }]);
@@ -79,11 +80,11 @@ const Cartas = (() => {
     dialog(`🃏 Cartas para ${SLOT_NOME[slot]}`, `Você tem <b>${frag()} 🧩</b>.`, opts);
   }
   function quebrar() {
-    const minhas = Object.keys(P.inv).filter(id => P.inv[id] > 0 && ITEMS[id] && ITEMS[id].kind === 'carta').sort((a, b) => rendeQuebrar(a) - rendeQuebrar(b));
+    const minhas = Object.keys(P.inv).filter(id => P.inv[id] > 0 && ITEMS[id] && ITEMS[id].kind === 'carta' && !ITEMS[id].mestre).sort((a, b) => rendeQuebrar(a) - rendeQuebrar(b));
     const opts = minhas.map(id => ({ label: `💔 ${ITEMS[id].name} ×${P.inv[id]} → +${rendeQuebrar(id)} 🧩 cada`, fn: () => {
       P.inv[id]--; const n = rendeQuebrar(id); P.inv.frag_carta = frag() + n; Audio8.sfx('hit');
       log(`💔 A Zaíra quebrou a <b>${ITEMS[id].name}</b>: <b>+${n} 🧩</b> (você tem ${frag()}).`, 'item'); try { save(); } catch (e) { } quebrar(); return true; } }));
-    const simples = minhas.filter(id => !ITEMS[id].tier && !ITEMS[id].arcana), qs = simples.reduce((t, id) => t + P.inv[id], 0);
+    const simples = minhas.filter(id => !ITEMS[id].tier && !ITEMS[id].arcana && !ITEMS[id].fusao), qs = simples.reduce((t, id) => t + P.inv[id], 0);
     if (qs > 1) opts.unshift({ label: `💔 Quebrar TODAS as Simples (${qs} cartas → +${simples.reduce((t, id) => t + P.inv[id] * rendeQuebrar(id), 0)} 🧩)`, fn: () => {
       let n = 0; for (const id of simples) { n += P.inv[id] * rendeQuebrar(id); P.inv[id] = 0; } P.inv.frag_carta = frag() + n; Audio8.sfx('anvil');
       log(`💔 A Zaíra quebrou ${qs} cartas Simples: <b>+${n} 🧩</b> (você tem ${frag()}).`, 'item'); try { save(); } catch (e) { } quebrar(); return true; } });

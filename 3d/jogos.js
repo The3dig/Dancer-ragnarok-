@@ -1,5 +1,6 @@
 // =====================================================================
-//  🎮 MASMORRAS DE JOGO: três salas novas na Central das Masmorras do Limiar
+//  🎮 SALAS DE JOGO do Limiar. Desde 25/12 só o Fliperama tem porta, e é só brincadeira, sem prêmio (o Rone). O Cofre dos Blocos
+//  e a Trilha dos Ventos estão desligados (LIGADAS = false): nem chegam a ser montados.
 //  (pedido do Rone, 20/12: "crie tipos de masmorras novas, o limiar tem que estar cheio").
 //
 //   - 🧱 Cofre dos Blocos: tudo é feito de blocos de montar. Bata nos bichos e também
@@ -199,7 +200,8 @@ const Jogos = (() => {
   const TOTAL = LAYOUT.reduce((t, o) => t + OBJ[o.t].v, 0) + ONDAS.reduce((t, w) => { for (let i = 0; i < w.length; i += 2) t += BICHO[w[i]].v * w[i + 1]; return t; }, 0);
   const TEMPO_BL = 10 * 60;
 
-  const Blocos = (() => {
+  const LIGADAS = false;
+  const Blocos = !LIGADAS ? null : (() => {
     const S = sala(BL), C = BL, g = S.g; let CofreRoda = null;
     /* o chão de placa de montar, paredes de blocos e luz alegre */
     const chao = new THREE.Mesh(new THREE.CircleGeometry(C.r + 1, 48).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({ color: 0x4aa04a, specular: 0x333333, shininess: 40 })); chao.receiveShadow = true; g.add(chao);
@@ -332,7 +334,7 @@ const Jogos = (() => {
   //  🏃 TRILHA DOS VENTOS (corrida sem fim em três pistas)
   // =====================================================================
   const CO = { zona: 'jcorrida', x: 2200, r: 44, nome: 'Trilha dos Ventos', icone: '🏃', musica: 'j_ventos', portal: { x: 96, z: 4 }, cor: 0x5ad8ff, css: '#5ad8ff' };
-  const Corrida = (() => {
+  const Corrida = !LIGADAS ? null : (() => {
     const S = sala(CO), C = CO, g = S.g, PIS = 2.6, ZH = 22;   /* largura da pista; z local onde o herói corre */
     const PX = S.M.x, PZ = S.M.z + ZH;
     /* céu do Limiar, ponte de pedra que rola, pilares dos lados */
@@ -630,14 +632,12 @@ const Jogos = (() => {
         const garra = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.3, 4), neonM[2]); garra.position.y = 2.3; gg.add(garra); gg.userData.garra = garra;
         if (typeof addOb === 'function') addOb(S.M.x + gx, S.M.z + 11 - (gx - 9) * 0.8, 1.1); GARRAS.push(gg); } }
     let ok = false;
-    function entrar() { if (P.dead) return; Chip.init(); S.levar(ENTRADA.x, ENTRADA.z); S.hudOn(true); ok = true; banner('🕹️ FLIPERAMA DO LIMIAR'); log('🕹️ <b>Fliperama do Limiar:</b> um salão de parque cheio de máquinas antigas. Chegue perto de uma para jogar. Cada partida vira <b>fichas</b>, e as fichas viram créditos (e o recorde fica guardado).', 'gold'); }
+    function entrar() { if (P.dead) return; Chip.init(); S.levar(ENTRADA.x, ENTRADA.z); ok = true; banner('🕹️ FLIPERAMA DO LIMIAR'); log('🕹️ <b>Fliperama do Limiar:</b> um salão de parque cheio de máquinas antigas. Chegue perto de uma para jogar. É <b>só uma brincadeira</b>, uma homenagem aos jogos antigos: não dá prêmio nem ajuda no jogo. O recorde fica guardado.', 'gold'); }
     function update(dt) {
       const dentro = S.dentro(); S.mostra(dentro);
       musica('jfliper', dentro ? 'salao' : null);
-      if (!dentro) { if (ok) { ok = false; S.hudOn(false); } return; }
-      if (!ok) { ok = true; S.hudOn(true); }
-      const j = J();
-      S.hud.innerHTML = `🕹️ Fliperama · ${JOGOS_L.length} jogos e a máquina surpresa · prêmios cheios hoje: <b>${premiosRestam('fliper') * 2}</b>`;
+      if (!dentro) { ok = false; return; }
+      ok = true;   /* 25/12 (o Rone): a faixa que ficava o tempo todo na tela saiu */
       for (const gg of GARRAS) { const ga = gg.userData.garra; ga.position.x = Math.sin(time * 0.7 + gg.position.x) * 0.5; ga.position.z = Math.cos(time * 0.5 + gg.position.x) * 0.5; }
       { const n = MAQ.length, t = performance.now() / 1000; for (let k = 0; k < 3; k++) { DEMO_I = (DEMO_I + 1) % n; const q = MAQ[DEMO_I]; if (Math.hypot(P.x - q.wx, P.z - q.wz) < 16) demo(q, t + DEMO_I); } }
       POEIRA.rotation.y += dt * 0.02; POEIRA.position.y = Math.sin(time * 0.3) * 0.15;
@@ -697,15 +697,8 @@ const Jogos = (() => {
     }
     function fimDe(j, saiu) {
       if (j.pago) return; j.pago = true; if (!saiu) Chip.sfx('fim');
-      const pts = Math.round(j.pts), fichas = GAMES[id].fichas(pts), tem = premiosRestam('fliper') > 0 || (J().pr.fliperMeio || 0) > 0;
-      let zeny = 0;
-      if (fichas > 0) { zeny = Math.round(fichas * (20 + P.lv * 3) * (tem ? 1 : 0.25)); P.zeny += zeny;
-        if (tem) { const jj = J(); if (jj.pr.fliperMeio) { jj.pr.fliperMeio = 0; } else { gastaPremio('fliper'); jj.pr.fliperMeio = 1; } } }
-      /* 🎁 a surpresa: às vezes a máquina cospe um prêmio do balcão */
-      const surpresa = []; if (fichas >= 2 && tem && Math.random() < Math.min(0.6, 0.15 + fichas * 0.05)) { const S2 = [['fragmento_dourado', 1], ['red_g', 5], ['blue_m', 5], ['fragmento_dourado', 2]], [it, n] = S2[Math.floor(Math.random() * S2.length)]; dar(it, n, surpresa); }
-      const rc = recorde(id, pts); salvar();
-      log(`🕹️ <b>${GAMES[id].nome}:</b> ${num(pts)} pontos${rc ? ' 🏆 <b>recorde!</b>' : ''} · ${fichas} ficha${fichas === 1 ? '' : 's'} = <b>${num(zeny)} cr</b>.`, 'gold');
-      if (surpresa.length) { log(`🎁 <b>Surpresa!</b> A máquina tocou a sirene e soltou um prêmio: ${surpresa.join(', ')}.`, 'gold'); if (typeof Audio8 !== 'undefined') Audio8.sfx('level'); }
+      const pts = Math.round(j.pts), rc = recorde(id, pts); salvar();   /* só brincadeira: não paga nada */
+      log(`🕹️ <b>${GAMES[id].nome}:</b> ${num(pts)} pontos${rc ? ' 🏆 <b>recorde!</b>' : ''}. <small>Só brincadeira: o Fliperama não dá prêmio.</small>`, 'gold');
     }
     function laco(t) {
       if (!jogo) return; const dt = Math.max(0, Math.min(0.05, (t - ult) / 1000)); ult = t;
@@ -1054,19 +1047,14 @@ const Jogos = (() => {
   })();
 
   // ---------------- o que vai para a Central das Masmorras (portal, enfeite e pregoeiro)
+  /* 25/12 (o Rone): "tira aquelas catacumbas de zueira, a da corrida e a do lego; a do fliperama deixa, mas deixa claro que é uma brincadeira, não ajuda nada
+     no jogo, é apenas uma homenagem"; depois: "tira dos avisos também, fica como easter egg" (segredo: true: fora do menu do Guardião, do mapa e das linhas de luz). O código do Cofre dos Blocos e da Trilha dos Ventos continua aqui, sem porta. O Fliperama não dá mais prêmio nenhum */
   const DG = [
-    { id: 'jblocos', nome: 'Cofre dos Blocos', sub: 'quebre tudo e junte as moedas · todos os níveis', lv: 'Todos os níveis', lugar: 'Tudo quebra e solta moedas', x: BL.portal.x, z: BL.portal.z, cor: BL.cor, css: BL.css },
-    { id: 'jcorrida', nome: 'Trilha dos Ventos', sub: 'corrida sem fim em três pistas · todos os níveis', lv: 'Todos os níveis', lugar: 'Corra, pule e desvie', x: CO.portal.x, z: CO.portal.z, cor: CO.cor, css: CO.css },
-    { id: 'jfliper', nome: 'Fliperama do Limiar', sub: 'três jogos de tela antigos · todos os níveis', lv: 'Todos os níveis', lugar: 'Máquinas de fliperama', x: FL.portal.x, z: FL.portal.z, cor: FL.cor, css: FL.css },
+    { id: 'jfliper', segredo: true, nome: 'Fliperama do Limiar', sub: 'só brincadeira · uma homenagem aos jogos antigos', lv: 'Só para brincar', titulo: 'HOMENAGEM', lugar: 'Sem prêmio: não ajuda no jogo', x: FL.portal.x, z: FL.portal.z, cor: FL.cor, css: FL.css },
   ];
-  const rest = k => `Prêmios cheios hoje: <b>${k === 'fliper' ? premiosRestam(k) * 2 : premiosRestam(k)}</b> (a entrada é livre; depois disso o prêmio fica menor).`;
   const PREG = {
-    jblocos: { nome: 'Brinquedeira Tonha', fala: eu => `🎩 <b>Venha brincar, ${eu}!</b> No <b>Cofre dos Blocos</b> tudo é feito de bloquinhos de montar: os bichos, as árvores, as estátuas e até os caixotes. <b>Bata em tudo!</b> Cada coisa quebrada solta moedas, e o cofre só fica <b>completo</b> quando você pega <b>todas</b>.<br><br>${rest('blocos')}${J().rec.blocos ? `<br><small>Seu melhor: ${J().rec.blocos}% do cofre.</small>` : ''}`,
-      ops: () => [{ label: '🧱 Entrar no Cofre dos Blocos', fn: () => { Blocos.entrar(); } }] },
-    jcorrida: { nome: 'Corredor Zeca Ventania', fala: eu => `🎩 <b>Fôlego, ${eu}!</b> Na <b>Trilha dos Ventos</b> a ponte não para de andar: troque de pista, pule as barreiras e pegue as moedas. Quanto mais longe, mais rápido fica.<br><br>${rest('corrida')}${J().rec.corrida ? `<br><small>Seu recorde: ${num(J().rec.corrida)} pontos.</small>` : ''}`,
-      ops: () => [{ label: '🏃 Correr na Trilha dos Ventos', fn: () => { Corrida.entrar(); } }] },
-    jfliper: { nome: 'Fliperamista Dona Fifi', fala: eu => `🎩 <b>Ficha na mão, ${eu}!</b> O <b>Fliperama do Limiar</b> tem três máquinas antigas: <b>Selva dos Cipós</b>, <b>Invasores do Vazio</b> e <b>Tijolada</b>. Cada partida vira fichas, e as fichas viram créditos.<br><br>${rest('fliper')}`,
-      ops: () => [{ label: '🕹️ Entrar no Fliperama', fn: () => { Fliper.entrar(); } }] },
+    jfliper: { nome: 'Fliperamista Dona Fifi', fala: eu => `🎩 <b>Ficha na mão, ${eu}!</b> Vou ser sincera: isto aqui é <b>só uma brincadeira</b>. O <b>Fliperama do Limiar</b> é uma <b>homenagem</b> às máquinas antigas, para dar umas risadas entre uma masmorra e outra.<br><br>Ele <b>não dá prêmio, nem experiência, nem ajuda em nada no jogo</b>. Só o recorde fica guardado, para você se gabar.`,
+      ops: () => [{ label: '🕹️ Entrar só para brincar', fn: () => { Fliper.entrar(); } }] },
   };
   return { DG, PREG, Blocos, Corrida, Fliper, Arcade, TOTAL };
 })();

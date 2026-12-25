@@ -192,7 +192,7 @@ const Catacumba = (() => {
   function escalar(m, k, chefe) {
     const L = LV[k], mult = MULT(k), d0 = m.d, xpB = typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : 60000, rei = m.type === 'cataRei';
     const p = Math.min(0.85, 0.35 + 0.05 * k), drops = [];
-    if (chefe) { const n = rei ? 60 : 6 + 2 * k; for (const t of TRI) for (let q = 0; q < Math.max(1, Math.round(n * CHANCE[t])); q++) drops.push([t, 1]); drops.push(['fragmento_dourado', rei ? 3 : 0.6], ['red_g', 1], ['blue_m', 1]); if (rei) drops.push(['fragmento_dourado', 1], ['fragmento_dourado', 1]); }
+    if (chefe) { const n = rei ? 60 : 6 + 2 * k; for (const t of TRI) for (let q = 0; q < Math.max(1, Math.round(n * CHANCE[t])); q++) drops.push([t, 1]); drops.push(['fragmento_dourado', rei ? 3 : 0.6], ['red_g', 1], ['blue_m', 1]); if (rei) drops.push(['fragmento_dourado', 1], ['fragmento_dourado', 1], ...(ITEMS.mestre_catarei ? [['mestre_catarei', .002]] : [])); }
     else { for (const t of TRI) { const c = CHANCE[t]; drops.push([t, p * c]); if (k >= 3) drops.push([t, p * 0.5 * c]); if (k >= 6) drops.push([t, p * 0.5 * c]); } drops.push(['red_g', 0.25], ['blue_m', 0.25]); }
     // 💀 Conjunto Sepulcral (10/12): Guardiões do 5º ao 9º andar (cada peça 0,4% no 5º até 2% no 9º), o Rei (cada peça 4%) e, bem raro, os bichos do 8º ao 10º
     const SEP = ['foice_sepulcral', 'coroa_sepulcral', 'couraca_sepulcral', 'manoplas_sepulcrais', 'grevas_sepulcrais', 'anel_sepulcral', 'relicario_sepulcral'].filter(id => ITEMS[id]);

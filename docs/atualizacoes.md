@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 25/12
 
+- **Cartas com poder**: Toda carta agora tem um **poder próprio**, que combina com o bicho dela. Várias são fortes contra um tipo de inimigo: vale a pena trocar conforme o lugar. **Cartas de Mestre:** treze, uma para cada grande chefe. São quase impossíveis: quem tirar uma aparece para o jogo inteiro. **Fusão:** na Cartomante Zaíra, três cartas iguais viram uma mais forte, e duas diferentes viram uma só, com os dois poderes. Nada do que você já tinha perdeu força.
 - **O Guardião do Limiar acordou**: Quem chega ao Limiar agora é recebido por ele: o Guardião sobe da praça, pergunta o que você quer e mostra todas as portas, com o nível de cada uma e quantas entradas ainda restam na semana. Escolha uma, e ele leva você até lá. Para chamar de novo, toque no Marco, no meio da praça. As cartas de monstro também ficaram mais raras: cada uma vai valer mais, e quem já tem continua com todas. Ligue o som!
 - **Chegaram os equipamentos novos**: São 7 conjuntos: um em cada Capítulo do Livro (níveis 200 a 280), o do Primeiro Silêncio (nível 160) e o da Noite Vermelha, que cresce junto com você. A peça que faltar, a Cronista Ilda troca por Páginas Arrancadas. Todo conjunto antigo ganhou um poder próprio. No Ferreiro Doran há duas novidades: a Herança passa o refino e as estrelas para a peça nova sem estragar a antiga, e a Ascensão dá à sua peça favorita a força de um nível maior. O que você já tem não perde nada.
 - **A luta ganhou som novo, e os bichos ganharam voz**: Os estalos no meio da luta acabaram: o som ficou mais leve no celular. Os golpes foram refeitos, os chefes agora urram quando entram na luta e a cada quarto de vida (o Gigante do Vazio tem um só dele) e os bichos chamam quando você passa perto. Kravenox, Thornox e Lyra ganharam desenhos novos nas habilidades, e o desenho não some mais da barra durante a recarga.
@@ -69,12 +70,6 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 - **Telas mais limpas**: Com um painel aberto, o tutorial e os avisos grandes saem da frente. Nas telas cheias (Ficha e Bestiário) os botões de jogar não ficam mais por cima. No MVP, os nomes dos chefes aparecem inteiros.
 - **Jogo mais leve no celular**: O jogo estava fechando sozinho no celular. Agora as salas de jogo só são montadas quando você entra, o mundo deixa de calcular o que está escondido e aparecem menos bots de uma vez no celular. A cena ficou com metade das peças.
-
-## 20/12
-
-- **Salas de jogo de cara nova**: O Fliperama do Limiar ficou escuro como os salões de antigamente: neon, luz negra e telas em demonstração. A Trilha dos Ventos e o Cofre dos Blocos também ficaram mais bonitos.
-- **Fliperama cheio de jogos**: O Fliperama do Limiar agora tem 10 jogos diferentes, um pinball de verdade e uma máquina dourada surpresa que sorteia o jogo.
-- **Três salas de brincar no Limiar**: Na Central das Masmorras: o Cofre dos Blocos (quebre tudo e junte as moedas), a Trilha dos Ventos (corrida em três pistas) e o Fliperama do Limiar, um salão cheio de máquinas antigas com surpresas.
 
 ## 11/12
 

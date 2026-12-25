@@ -150,6 +150,7 @@ const Verme = (() => {
     P.inv.nucleo_abismo = (P.inv.nucleo_abismo || 0) + 20; P.inv.frag_cisma = (P.inv.frag_cisma || 0) + 15; P.inv.selo_forja = (P.inv.selo_forja || 0) + 3; P.inv.lagrima_soberano = (P.inv.lagrima_soberano || 0) + 1;   /* materiais do ✨ Despertar */
     P.zeny += 120000; P.inv.essencia = (P.inv.essencia || 0) + 10;   /* 22/12: estava dentro do comentário e ninguém recebia */
     if (Math.random() < 0.1) { const c = Vida.tierCarta('carta_vermeColosso'); P.inv[c] = (P.inv[c] || 0) + 1; log(`🃏 E uma raridade: <b>${ITEMS[c].name}</b>!`, 'gold'); }
+    if (typeof CartasPoder !== 'undefined' && CartasPoder) setTimeout(() => CartasPoder.tenta('mestre_verme'), 6000);
     if (typeof Arsenal !== 'undefined' && Arsenal) Arsenal.brasas(12, 'Do Verme Colossal'); if (typeof Reliquias !== 'undefined') setTimeout(() => Reliquias.ganha('fossil_verme', 3), 4000);
     P.title = 'Matador do Verme'; $('pname').innerHTML = `${P.name}<small>« ${P.title} »</small>`;
     log(`🏆 <b>O VERME COLOSSAL FOI DERROTADO!</b> Você recebeu ${ids.map(k => `<b>${ITEMS[k].ic} ${ITEMS[k].name}</b>`).join(' e ')}, 20 🌑 Núcleos do Abismo, 15 🔺 Fragmentos, 3 🔰 Selos, 1 🩸 Lágrima do Soberano, 5 Quitinas Colossais, 15 Presas do Abismo, 10 Essências e <b>120.000 cr</b>. Título: « Matador do Verme ». Vitórias: ${P.vermeKills}.`, 'gold');

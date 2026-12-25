@@ -21,12 +21,23 @@
 1. **Guardião do Limiar** (`3d/guardiao_limiar.js`): NO AR desde a v548, com o corpo do Gigante em pedra clara como provisório. Falta só trocar a
    figura quando a outra conversa entregar `guardiao.glb` (rodar `scripts/criaturas.py`, criar `F.guardiao` em `3d/criaturas.js` com o `mexe`
    dele e pôr `FIG = 'guardiao'`). A voz: `scripts/som/voz_guardiao.py` (falas cruas em `scripts/som/vozes/`).
-2. **Cartas refeitas**: bônus melhores e distintos, cartas supremas dos mestres novos (quase impossíveis), fusão. O nível 10 do bestiário continua
-   dando a carta. A queda já ficou mais rara (`chanceCarta` em `3d/vida.js`): comum 1 em 1.000 / 1.700 / 2.500, chefe 1 em 80.
+2. Cartas refeitas: NO AR desde a v549 (ver a seção abaixo).
 3. **Céu vivo**, no estilo Skyrim: um dragão surge do nada, ruge, solta fogo e vai embora; ou aparece ao longe atacando uma horda de gárgulas; grifos e
    águias brigando. Só enfeite. Esculturas pedidas à outra conversa (`dragao`, `grifo`, `aguia`, `gargula`).
 4. Ícones das habilidades: prontos e no jogo Erya, Kravenox, Thornox e Lyra; faltam fechar Seraphyne e Mãe (cenas escritas em `scripts/icones/`).
 5. Relíquias (68): esperando a arte da outra conversa (30 já escritas por ela). Os equipamentos novos entraram TODOS na v547.
+
+## Feito em 25/12 (noite): cartas refeitas e o Limiar mais limpo (v549)
+- `3d/cartas_poder.js`: **toda carta tem um poder que combina com o bicho** (tabela `PODER`; os níveis multiplicam por 1,4 / 1,9 / 2,6) e várias são fortes contra
+  um povo (chaves `c_<povo>` e `r_<povo>` em `poderes.js`: larvas, vermes, Vazio, espíritos, guerreiros, pedra, raízes, mortos-vivos, água). O número da carta cresce com o
+  nível do bicho. Carta nova de bicho novo sem linha na tabela ganha força contra o povo dela sozinha.
+- **13 Cartas de Mestre** (`MESTRES`): Fendas 1 em 333 por baú, Rei das Catacumbas 1 em 500, Capítulos 1 em 2.000, Caos 1 em 250, semanais 1 em 50. Quem tira aparece para o
+  jogo todo. Não se fundem nem se quebram.
+- **Fusão na Zaíra**: três iguais viram o nível de cima; duas diferentes viram `cf_<a>__<b>`, criada sozinha quando alguém lê `ITEMS[id]` (Proxy no protótipo), com os dois a 80%.
+- O ícone da carta mostra o nível por losangos (Forte 1, Invocada 2, Suprema 3). O chefe aleatório soltava carta de qualquer nível (1 em 4 Suprema): corrigido.
+- **Limiar**: saíram o Cofre dos Blocos e a Trilha dos Ventos (`LIGADAS = false` em `jogos.js`; nem são montados). O **Fliperama é segredo** (`segredo: true`): fora do menu, do
+  mapa, das linhas de luz e dos avisos, sem prêmio e sem faixa na tela; a Dona Fifi explica que é só homenagem. **Não falar dele em aviso nem guia.** O menu do Guardião cabe
+  inteiro na tela (até 12 portas) e abre junto do "Escolham o seu caminho". Vagas livres para masmorra nova: (-96, 4) e (96, 4).
 
 ## Feito em 25/12 (tarde): o som da luta (vídeo do Ludi contra o Gigante do Vazio)
 - O Rone: "fica tendo uns cliques, não tá um som legal de skill, e podia ter rugido do gigante"; "começar a ter som nos bichos também".

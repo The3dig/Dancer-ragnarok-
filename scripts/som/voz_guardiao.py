@@ -6,7 +6,7 @@ import json, os, subprocess, sys, wave
 import numpy as np
 from scipy import signal
 SR = 44100; A = os.path.dirname(os.path.abspath(__file__)); SAI = os.path.join(A, '../../3d/som'); R = np.random.default_rng(7)
-FALAS = {'entra': (['entra1', 'entra2'], [.6], .765), 'volta': (['volta1', 'volta2'], [.42], .73), 'vai': (['vai'], [], .71), 'fica': (['fica'], [], .72)}
+FALAS = {'entra': (['entra1', 'entra2', 'entra3'], [.6, .8], .765), 'volta': (['volta1', 'volta2'], [.42], .73), 'vai': (['vai'], [], .71), 'fica': (['fica'], [], .72)}
 
 
 def le(n):
@@ -40,14 +40,14 @@ def sala(seg=2.7, brilho=2300):
 
 curva = {}
 for nome, (partes, pausas, k) in FALAS.items():
-    y = np.zeros(int(.02 * SR))
-    for i, q in enumerate(partes): y = np.concatenate([y, guardiao(le(q), k), np.zeros(int(SR * pausas[i])) if i < len(pausas) else np.zeros(0)])
+    y = np.zeros(int(.02 * SR)); ini = []
+    for i, q in enumerate(partes): ini.append(round(len(y) / SR, 2)); y = np.concatenate([y, guardiao(le(q), k), np.zeros(int(SR * pausas[i])) if i < len(pausas) else np.zeros(0)])
     seca = y.copy(); y = np.concatenate([y, np.zeros(int(SR * 2.3))]); L, D = y.copy(), y.copy()
     for i, (seg, g) in enumerate(((.27, .34), (.54, .19), (.81, .10))):
         n = int(seg * SR); e = np.zeros_like(y); e[n:] = fil(y, 'low', 1900 - 300 * i)[:-n] * g; a, b = (1, .45) if i % 2 == 0 else (.45, 1); L += e * a; D += e * b
     ir = sala(); m = [signal.fftconvolve(y, q)[:len(y)] for q in ir]; v = .30 * np.max(np.abs(y)) / max(np.max(np.abs(q)) for q in m); L += m[0] * v; D += m[1] * v
     s = np.stack([L, D], 1); fim = np.linspace(1, 0, int(.5 * SR)) ** 1.5; s[-len(fim):] *= fim[:, None]; r = np.sqrt((s[:len(seca)] ** 2).mean()); s = np.tanh(s / r * .20 * 1.15) / 1.15 * .98; pcm = (np.clip(s, -1, 1) * 32000).astype('<i2').tobytes()
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '2', '-i', '-', '-b:a', '96k', f'{SAI}/voz_{nome}.mp3'], input=pcm, check=True)
-    q = SR // 30; e = np.sqrt((seca[:len(seca) // q * q].reshape(-1, q) ** 2).mean(1)); e = np.convolve(e, [.25, .5, .25], 'same'); e = np.clip(np.round(e / np.percentile(e, 96) * 9), 0, 9).astype(int); curva[nome] = [round(len(s) / SR, 2), ''.join(map(str, e))]
+    q = SR // 30; e = np.sqrt((seca[:len(seca) // q * q].reshape(-1, q) ** 2).mean(1)); e = np.convolve(e, [.25, .5, .25], 'same'); e = np.clip(np.round(e / np.percentile(e, 96) * 9), 0, 9).astype(int); curva[nome] = [round(len(s) / SR, 2), ''.join(map(str, e)), ini]
     X = np.abs(np.fft.rfft(s[:, 0])) ** 2; f = np.fft.rfftfreq(len(s), 1 / SR); T = X.sum(); print(nome, round(len(seca) / SR, 2), 's de fala,', os.path.getsize(f'{SAI}/voz_{nome}.mp3') // 1024, 'KB  | <90', round(100 * X[f < 90].sum() / T), ' 90-300', round(100 * X[(f >= 90) & (f < 300)].sum() / T), ' 300-1k', round(100 * X[(f >= 300) & (f < 1000)].sum() / T), ' 1-4k', round(100 * X[(f >= 1000) & (f < 4000)].sum() / T), ' rms', round(20 * np.log10(np.sqrt((s[:len(seca)] ** 2).mean())), 1))
-open(f'{SAI}/vozes.js', 'w', encoding='utf8').write('// Gerado por scripts/som/voz_guardiao.py: não editar. fala: [segundos, volume 0-9 a cada 1/30 s]\nconst VOZES_GUARDIAO = ' + json.dumps(curva, separators=(',', ':')) + ';\n')
+open(f'{SAI}/vozes.js', 'w', encoding='utf8').write('// Gerado por scripts/som/voz_guardiao.py: não editar. fala: [segundos, volume 0-9 a cada 1/30 s, começo de cada frase]\nconst VOZES_GUARDIAO = ' + json.dumps(curva, separators=(',', ':')) + ';\n')

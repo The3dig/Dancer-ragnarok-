@@ -202,7 +202,7 @@ const Mascotes = (() => {
     onde.filter(o => o.x != null).slice(0, 5).forEach(o => opts.push({ label: `Ir até ${o.nome}`, html: `${uiIc('ic_mapa', 'ico-in')} Ir até lá · <b>${o.nome}</b> (Nv ${o.lv}, ${o.txt})`, fn: () => { irPara(o.x, o.z, o.nome); } }));
     opts.push({ label: '← Pesquisar outro', fn: () => { busca(volta); return true; } });
     opts.push({ label: 'Fechar' });
-    dialog(`${icoTxt(id)} ${I.name}`, `Você tem: <b>${P.inv[id] || 0}</b><br>${onde.length ? 'Cai de:<br>' + onde.map(o => `• <b>${o.nome}</b> · Nv ${o.lv} · ${o.txt}`).join('<br>') : 'Nenhum monstro deixa cair. Vem de <b>baús, lojas, receitas ou eventos</b>.'}`, opts);
+    dialog(`${icoTxt(id)} ${I.name}`, `Você tem: <b>${P.inv[id] || 0}</b><br>${I.onde && !onde.length ? `Vem de: <b>${I.onde}</b>. Quase ninguém tem.` : onde.length ? 'Cai de:<br>' + onde.map(o => `• <b>${o.nome}</b> · Nv ${o.lv} · ${o.txt}`).join('<br>') : 'Nenhum monstro deixa cair. Vem de <b>baús, lojas, receitas ou eventos</b>.'}`, opts);
   }
   function busca(q) {
     dialog(`${uiIc('ic_lanterna', 'ico-in')} Onde cai?`, `<input id="busca-item" type="search" placeholder="Nome do item (ex.: gosma, raiz)" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px;font-size:16px;border-radius:6px;border:1px solid #8a6a3a;background:#1a1410;color:#f0e6d0"><div id="busca-res" style="margin-top:8px;max-height:46vh;overflow:auto"></div>`, [{ label: 'Fechar' }]);

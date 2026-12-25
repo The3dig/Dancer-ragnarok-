@@ -56,6 +56,9 @@ const Poderes = (() => {
     estrelas: v => `em luta, a cada ${seg(TROCA_ESTRELA)} caem <b>5 estrelas</b>: <b>${pc(v)}</b> do seu ataque cada uma`,
     cala: v => `a cada ${seg(TROCA_CALA)}, o próximo golpe <b>cala</b> o alvo por 1,5 s e causa <b>+${pc(v)}</b>`,
   };
+  /* 25/12: força e resistência contra cada povo (cartas): vale trocar de carta conforme o lugar, como no Ragnarok */
+  const POVO = { inseto: 'larvas e insetos', verme: 'vermes e serpentes', vazio: 'criaturas do Vazio', espirito: 'espíritos e ecos', humano: 'guerreiros', pedra: 'criaturas de pedra', planta: 'raízes e espinhos', osso: 'mortos-vivos', agua: 'criaturas da água', fera: 'feras' }, povoDe = t => { const f = typeof Som !== 'undefined' ? Som.familia(t || '') : 'humano'; return POVO[f] ? f : 'humano'; };
+  for (const f in POVO) { TXT['c_' + f] = v => `<b>+${pc(v)}</b> de dano em <b>${POVO[f]}</b>`; TXT['r_' + f] = v => `você recebe <b>${pc(v)}</b> menos dano de <b>${POVO[f]}</b>`; }
   const TETO = { roubo: .06, recarga: .3, fase: .25, reduz: .35, reduzChefe: .25, vel: .2, eco: .35, prende: .2, gelo: .25, perfura: .7, reescreve: .3, regen: .02, spregen: .05 };
   const txt = p => Object.entries(p || {}).filter(([k]) => TXT[k]).map(([k, v]) => TXT[k](v)).map(t => t[0].toUpperCase() + t.slice(1)).join('. ') + '.';
 
@@ -84,7 +87,7 @@ const Poderes = (() => {
   // ---------------- multiplica o dano que você causa
   function dano(m, base) {
     if (S.trava) return base; const t = tudo(); let k = 1; const f = m.maxHp ? m.hp / m.maxHp : 1;
-    if (t.chefe && ehChefe(m)) k += t.chefe; if (t.cheio && f > .8) k += t.cheio; if (t.execucao && f < .3) k += t.execucao;
+    const pv = povoDe(m.type); if (t['c_' + pv]) k += t['c_' + pv]; if (t.chefe && ehChefe(m)) k += t.chefe; if (t.cheio && f > .8) k += t.cheio; if (t.execucao && f < .3) k += t.execucao;
     if (t.multidao) k += t.multidao * vizinhos(); if (t.grupo) k += t.grupo * amigos(); if (t.baixa && P.hp < stats.maxHp() * .5) k += t.baixa;
     if (t.noite) k += t.noite * (LASTDAY && LASTDAY.night > .5 ? 1 : .5); if (t.caos) k += t.caos * (Math.random() * 1.3 - .3);
     if (t.cala && time > S.calaT) { S.calaT = time + TROCA_CALA; S.calou = m; k += t.cala; }
@@ -110,7 +113,7 @@ const Poderes = (() => {
   // ---------------- o golpe que vem em você: devolve quanto sobra
   function recebe(m, dmg) {
     const t = tudo(); if (t.fase && Math.random() < t.fase) { floater(P.x, P.y + 2, P.z, 'Atravessou', 'miss'); return 0; }
-    dmg = Math.round(dmg * Math.max(.45, 1 - (t.reduz || 0) - (t.reduzChefe && m && m.d && ehChefe(m) ? t.reduzChefe : 0)));
+    dmg = Math.round(dmg * Math.max(.45, 1 - (t.reduz || 0) - (m && m.type ? Math.min(.3, t['r_' + povoDe(m.type)] || 0) : 0) - (t.reduzChefe && m && m.d && ehChefe(m) ? t.reduzChefe : 0)));
     if (S.esc > 0) { const q = Math.min(S.esc, dmg); S.esc -= q; dmg -= q; luz('domo', { x: P.x, y: P.y, z: P.z, h: 2.6, w: 2.4, cor: 0x9ad8ff, life: .3 }); if (S.esc <= 0) floater(P.x, P.y + 2.6, P.z, 'A carapaça quebrou', 'miss'); }
     return dmg;
   }
@@ -132,5 +135,5 @@ const Poderes = (() => {
       for (let i = 0; i < 5; i++) { const q = L[i % L.length]; setTimeout(() => { if (q.dead || P.dead) return; const y = chao(q), a = i * 1.3, de = new THREE.Vector3(q.x + Math.sin(a) * 3, y + 13, q.z + Math.cos(a) * 3), pa = new THREE.Vector3(q.x, y + .6, q.z); luz('cometa', { de, para: pa, h: 1.6, cor: 0xc8b8ff, life: .28 }); setTimeout(() => { luz('estalo', { x: pa.x, y: pa.y, z: pa.z, h: 3, cor: 0xe0d4ff, life: .35 }); golpe(q, d, 0xd8ccff); }, 230); }, i * 140); }
     }
   }
-  return { FONTES, TXT, txt, v, tudo, muda, dano, golpeou, caiu, recebe, levou, segura, aspd, usou, update, ehChefe, get escudo() { return S.esc; }, get _() { return S; } };
+  return { POVO, povoDe, FONTES, TXT, txt, v, tudo, muda, dano, golpeou, caiu, recebe, levou, segura, aspd, usou, update, ehChefe, get escudo() { return S.esc; }, get _() { return S; } };
 })();

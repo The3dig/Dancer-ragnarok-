@@ -2703,7 +2703,7 @@ function updatePlayer(dt) {
   for (const d of drops) if (d.t > DROP_ESPERA && Math.hypot(d.x - P.x, d.z - P.z) < 1.3) {
     d.taken = true; scene.remove(d.m);
     if (d.id === 'zeny') { P.zeny += d.n; Audio8.sfx('coin'); floater(d.x, P.y + 1.5, d.z, `+${d.n} cr`, 'zeny'); }
-    else { P.inv[d.id] = (P.inv[d.id] || 0) + d.n; Audio8.sfx((ITEMS[d.id].rar || 0) >= 3 || /^carta_/.test(d.id) ? 'raro' : 'pick'); floater(P.x, P.y + 2.2 + (pegouN++ % 3) * 0.45, P.z, `+${ITEMS[d.id].ic || '📦'} ${ITEMS[d.id].name}`, 'item'); if (!(typeof Vida !== 'undefined' && Vida.pickMsg(d.id, d.n))) log(`Você pegou <b>${ITEMS[d.id].name}</b>.`, 'item'); buildHotbar(); }
+    else { P.inv[d.id] = (P.inv[d.id] || 0) + d.n; if (typeof d.id === 'string' && d.id.startsWith('mestre_') && typeof CartasPoder !== 'undefined' && CartasPoder) CartasPoder.ganhou(d.id); Audio8.sfx((ITEMS[d.id].rar || 0) >= 3 || /^carta_/.test(d.id) ? 'raro' : 'pick'); floater(P.x, P.y + 2.2 + (pegouN++ % 3) * 0.45, P.z, `+${ITEMS[d.id].ic || '📦'} ${ITEMS[d.id].name}`, 'item'); if (!(typeof Vida !== 'undefined' && Vida.pickMsg(d.id, d.n))) log(`Você pegou <b>${ITEMS[d.id].name}</b>.`, 'item'); buildHotbar(); }
   }
   drops = drops.filter(d => !d.taken);
   checkGrave();

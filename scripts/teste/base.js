@@ -6,7 +6,7 @@
 //       console.log('RES', JSON.stringify(r)); await T.fim();
 // Atenção: se o teste falhar calado, ficam fotos velhas. Confira sempre que saiu 'RES'.
 // Dicas: '#kravenox' força o chefe do topo; '#faccoes' força a batalha; Catacumba.irLimiar('central') leva à Central;
-//        herói imortal: setInterval(() => { P.hp = P.maxHp; P.dead = false }, 50)
+//        herói imortal: setInterval(() => { P.hp = stats.maxHp(); P.dead = false }, 50)
 const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const FOTOS = process.env.FOTOS || path.join(process.env.TMPDIR || '/tmp', 'kvx-fotos');

@@ -3,7 +3,7 @@ const { abrir } = require('./base');
 (async () => {
   const T = await abrir();
   const r = { caps: [] };
-  await T.p.evaluate(() => { P.lv = 300; setInterval(() => { P.hp = P.maxHp; P.dead = false; }, 50); P.zeny = 1e6; });
+  await T.p.evaluate(() => { P.lv = 300; setInterval(() => { P.hp = stats.maxHp(); P.dead = false; }, 50); P.zeny = 1e6; });
   /* viagem rápida com todas as cidades (uma trancada) */
   await T.foto('cap_viagem', () => { P.warps = { solmira: 1, kharum: 1, cidadela: 1, acampamento: 1, clareira: 1, praia: 1, vigilia: 1, refugio: 1 }; Quests.warp('solmira'); }, 800);
   r.viagem = await T.p.evaluate(() => document.querySelectorAll('#dialog .dest-ic.brasao').length);

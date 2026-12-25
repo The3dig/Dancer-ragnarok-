@@ -1798,6 +1798,9 @@ body.com-janela-cheia #touch, body.com-janela-cheia #t-auto, body.com-janela-che
 .ico-carta .icc-pint img { border-radius: 0; }
 .ico-carta .icc-gema { z-index: 3; bottom: 12%; width: 16%; height: auto; aspect-ratio: 1; }
 .ico-carta.big { width: auto; height: 96%; }
+.ico-carta .icc-n { position: absolute; left: 0; right: 0; top: 7%; z-index: 5; display: flex; justify-content: center; gap: 5%; pointer-events: none; }
+.ico-carta .icc-n i { width: 13%; aspect-ratio: 1; transform: rotate(45deg); background: linear-gradient(135deg, #fff6d0, #f0b830 55%, #9a5a08); box-shadow: 0 0 0 1px rgba(20,8,0,.85), 0 0 5px rgba(255,200,80,.75); }
+.ico-carta .icc-n.n4 i { background: linear-gradient(135deg, #fff, #ff9ad0 45%, #8a3aff); box-shadow: 0 0 0 1px rgba(20,0,30,.85), 0 0 6px rgba(230,140,255,.95); }
 
 /* 22/12: carta grande (mochila) com a moldura e o retrato pintados; retratos no Bestiário e no painel de MVP */
 .carta-g { position: relative; width: 176px; aspect-ratio: 2 / 3; flex-shrink: 0; }

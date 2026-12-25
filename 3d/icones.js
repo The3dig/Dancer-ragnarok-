@@ -176,7 +176,7 @@ const Icones = (() => {
   }
   // HTML do ícone: o desenho para equipamento, o emoji para o resto
   // 🃏 cartas (pedido do Rone): no ícone aparece a carta de verdade, moldura pela raridade e o desenho do monstro dela
-  function cartaTipo(I) { if (I.arcana) return 'arcana'; if (I.arte && !I.mob) return 'lenda'; const D = I.mob && MOBDEF[I.mob]; return D && (D.boss || D.world) ? 'ouro' : D && (D.mini || D.field || D.alfa) ? 'bronze' : 'prata'; }
+  function cartaTipo(I) { if (I.mestre) return 'mestre'; if (I.fusao) return 'fusao'; if (I.arcana) return 'arcana'; if (I.arte && !I.mob) return 'lenda'; const D = I.mob && MOBDEF[I.mob]; return D && (D.boss || D.world) ? 'ouro' : D && (D.mini || D.field || D.alfa) ? 'bronze' : 'prata'; }
   function mobPng(t) { const k = typeof SPR_MOBS !== 'undefined' && SPR_MOBS[t] && SPR_MOBS[t].img; const b = k && typeof SPR !== 'undefined' && SPR[k] ? SPR[k] : t === 'kravenox' && typeof SPR !== 'undefined' && SPR.k_down_0 ? SPR.k_down_0 : null; return b ? 'data:image/png;base64,' + b : null; }
   const CARTA_ART = ['arcana_eclipse', 'arcana_olho', 'arcana_vazio', 'arcana_maos', 'arcana_vento', 'arcana_pacto', 'arcana_estrela', 'arcana_essencia', 'carta_campeao'];
   /* 22/12: retrato pintado de cada monstro (arte/cartas/<tipo>.webp): os chefes são do Gemini; os outros foram pintados em
@@ -186,10 +186,14 @@ const Icones = (() => {
   /* 24/12: esculturas e fundos do Quadros do Cisma (scripts/retratos_casual.py) */
   const RETRATO_ARQ = Object.fromEntries('fd_rei fd_gigante guardiao sentinela fd_sentinela raizNegra verme larva larvaMae esfera ecoCinza fd_eco_sino pompom zunzum fungolino vermeDentes esferica servoPrimeiro cap_caos devorador1 cap_cprisao_chefe'.split(' ').map(k => [k, k + '_esc2']));
   const retrato = t => { const q = String(t || '').replace(/^alfa_/, ''); return RETRATOS.has(q) ? (window.GAME_BASE || '') + 'arte/cartas/' + (RETRATO_ARQ[q] || q) + '.webp' : null; };
-  function carta(id, cls = '') {
+  /* 25/12: o nível da carta aparece nela: Forte um losango, Invocada dois, Suprema três (antes a Simples e a Suprema eram iguais no ícone) */
+  function carta(id, cls = '') { const h = carta0(id, cls), I = ITEMS[id]; return h && I.tier > 1 ? h.replace(/<\/span>$/, `<span class="icc-n n${I.tier}">${'<i></i>'.repeat(I.tier - 1)}</span></span>`) : h; }
+  function carta0(id, cls = '') {
     const I = ITEMS[id]; if (!I || I.kind !== 'carta') return null;
     /* cartas com arte pintada (folha D do Gemini, 07/12): arcanas e Campeão Sombrio */
     const base = id.replace(/_t\d$/, '');
+    /* 25/12: carta fundida: as duas artes, cortadas na diagonal (cartas_poder.js) */
+    if (I.fusao) { const im = q => { const J = ITEMS[q] || {}, b = q.replace(/_t\d$/, ''); return J.mob && retrato(J.mob) || (CARTA_ART.includes(b) ? `${window.GAME_BASE || ''}arte/icones/c_${b}.webp` : J.mob && mobPng(J.mob)) || ''; }; return `<span class="ico-carta c-fusao ${cls}"><span class="icc-pic icc-pint"><img src="${im(I.fusao[0])}" alt=""><span class="icc-2"><img src="${im(I.fusao[1])}" alt=""></span></span><span class="icc-gema"></span></span>`; }
     /* 22/12: retrato pintado do monstro em arte/cartas/<monstro>.webp (lista RETRATOS) */
     if (I.mob && retrato(I.mob)) return `<span class="ico-carta c-${cartaTipo(I)} ${cls}"><span class="icc-pic icc-pint"><img src="${retrato(I.mob)}" alt="" loading="lazy" decoding="async"></span><span class="icc-gema"></span></span>`;
     if (CARTA_ART.includes(base)) return `<span class="ico-carta c-${cartaTipo(I)} ${cls}"><span class="icc-pic icc-pint"><img src="${window.GAME_BASE || ''}arte/icones/c_${base}.webp" alt=""></span><span class="icc-gema"></span></span>`;
