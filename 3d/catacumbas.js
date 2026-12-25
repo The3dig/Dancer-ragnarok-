@@ -553,6 +553,7 @@ const Catacumba = (() => {
     limArmado = false; limVoltaArm = false; if (typeof blackout === 'function') blackout(); Audio8.sfx('warp');
     P.qGo = { x: LIM.x + ENT.x, z: LIM.z + ENT.z + 8, name: 'a entrada do Ossário', clique: true };   // a seta mostra o caminho na ilha grande (com o AUTO ele anda até lá e já entra nadando)
     if (typeof autoStop === 'function') autoStop('');
+    if (typeof GuardiaoLimiar !== 'undefined' && GuardiaoLimiar) GuardiaoLimiar.chega(via);   /* 25/12: ele sobe da praça, pergunta o que a pessoa quer e mostra as portas */
     if (via !== 'central') log('🌀 O Mórbio ergue a lanterna verde e o chão some. Você está no <b>Limiar do Ossário</b>, uma ilha de pedra perdida no <b>Vazio</b>. No norte da ilha abre-se o <b>Poço do Ossário</b>: a entrada das Catacumbas está <b>no fundo da água</b>. Desça a escada e mergulhe.', 'gold');
   }
   function limiarUpdate(dt) {

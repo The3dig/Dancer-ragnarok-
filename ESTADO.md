@@ -10,18 +10,23 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Em andamento (25/12): equipamentos novos, desligados até a arte ser aprovada
-- **O código está pronto e testado, mas DESLIGADO** (as três linhas de script em `3d/index.html`: `poderes.js`, `reliquias.js`, `arsenal.js`): 68 relíquias (uma por chefe, com poder próprio, estrelas e Relicário na mochila), 7 conjuntos novos (5 dos Capítulos, Primeiro Silêncio, Noite Vermelha), Herança e Ascensão no Doran, troca de Páginas com a Cronista Ilda. O resto do jogo já chama tudo com `typeof Arsenal !== 'undefined'`.
-- **O que falta é a arte.** O Rone reprovou a primeira leva de ícones: "olha como estão infantis as coisas". Tem que ficar no nível das evoluções do Kravenox: escuro, metal gasto, detalhe fino, luz de cinema. A ferramenta está em `scripts/icones/` (esculpe por fórmula e pinta).
-- **Regra do Rone (25/12): não usar Gemini nem Canva.** A arte sai do nosso estúdio, junto com a conversa do jogo casual.
-- Floresta Morta sombria de novo (o Rone: "era um mapa meio que sombrio e não está mais"): `Floresta.escuro(x, z)` diz quanto cada ponto escurece; luz, cor e névoa em `game3d.js`; casca, chão e capim mais escuros; almas azuis vagando.
+## Feito em 25/12: equipamentos novos LIGADOS (v547)
+- As 69 peças vieram esculpidas da outra conversa (`kit-kravenox/equipamentos/512`; originais em `3d/arte/originais/equipamentos/`; `scripts/icones/recebe.py` corta e
+  põe em `3d/arte/icones/`). `poderes.js` e `arsenal.js` ligados: 7 conjuntos (5 dos Capítulos, Primeiro Silêncio nível 160, Noite Vermelha que cresce com
+  o jogador), anéis do Eclipse, poder em todo conjunto antigo, Herança e Ascensão no Doran, troca de Páginas com a Cronista Ilda.
+- **Só falta** `reliquias.js` (68 relíquias, Relicário na mochila): está pronto e desligado (comentário em `3d/index.html`) até a arte chegar em `3d/arte/reliquias/<id>.webp`.
+- **Regra do Rone (25/12): não usar Gemini nem Canva.** Ver "Arte" no CLAUDE.md.
 
 ## Fila (pedidos do Rone em 25/12, nesta ordem)
-1. **Guardião do Limiar** na entrada: fala com voz e eco ("Sou o guardião do Limiar. O que querem aqui?"), abre o menu com todos os eventos e
-   catacumbas de lá, a pessoa clica, vai até o local e ele some.
-2. **Céu vivo**: dragões, grifos, águias e gárgulas passando de vez em quando, brigando entre si e rugindo (só enfeite, não participam ainda).
-3. Ícones das habilidades: prontos e no jogo Erya, Kravenox, Thornox e Lyra; faltam fechar Seraphyne e Mãe (cenas escritas em `scripts/icones/`).
-4. Equipamentos: ligar conjunto por conjunto conforme a arte da outra conversa chega (`PRONTOS` em `3d/arsenal.js`).
+1. **Guardião do Limiar** (`3d/guardiao_limiar.js`): NO AR desde a v548, com o corpo do Gigante em pedra clara como provisório. Falta só trocar a
+   figura quando a outra conversa entregar `guardiao.glb` (rodar `scripts/criaturas.py`, criar `F.guardiao` em `3d/criaturas.js` com o `mexe`
+   dele e pôr `FIG = 'guardiao'`). A voz: `scripts/som/voz_guardiao.py` (falas cruas em `scripts/som/vozes/`).
+2. **Cartas refeitas**: bônus melhores e distintos, cartas supremas dos mestres novos (quase impossíveis), fusão. O nível 10 do bestiário continua
+   dando a carta. A queda já ficou mais rara (`chanceCarta` em `3d/vida.js`): comum 1 em 1.000 / 1.700 / 2.500, chefe 1 em 80.
+3. **Céu vivo**, no estilo Skyrim: um dragão surge do nada, ruge, solta fogo e vai embora; ou aparece ao longe atacando uma horda de gárgulas; grifos e
+   águias brigando. Só enfeite. Esculturas pedidas à outra conversa (`dragao`, `grifo`, `aguia`, `gargula`).
+4. Ícones das habilidades: prontos e no jogo Erya, Kravenox, Thornox e Lyra; faltam fechar Seraphyne e Mãe (cenas escritas em `scripts/icones/`).
+5. Relíquias (68): esperando a arte da outra conversa (30 já escritas por ela). Os equipamentos novos entraram TODOS na v547.
 
 ## Feito em 25/12 (tarde): o som da luta (vídeo do Ludi contra o Gigante do Vazio)
 - O Rone: "fica tendo uns cliques, não tá um som legal de skill, e podia ter rugido do gigante"; "começar a ter som nos bichos também".

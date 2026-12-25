@@ -315,11 +315,15 @@ const Vida = (() => {
   };
   // cada carta só encaixa num tipo de peça (como no Ragnarok)
   const CARD_SLOT = { vermeDentes: 'luvas', esferica: 'colar', servoPrimeiro: 'botas', pompom: 'armadura', zunzum: 'capacete', fungolino: 'luvas', besouro: 'arma', serpe: 'botas', larva: 'armadura', verme: 'capacete', esfera: 'colar', sentinela: 'arma', guardiao: 'luvas', kravenox: 'anel', raizNegra: 'botas', ecoCinza: 'capacete', larvaCinza: 'armadura', sentinelaMuralha: 'arma', carrasco: 'luvas' };
+  /* 25/12 (o Rone: "esse jogo dá carta fácil demais, Ragnarok é bem mais difícil"; "balanceado, nem difícil e nem fácil"): era 1 em 250 no bicho comum e
+     1 em 25 no chefe (5 a 10 cartas por hora no automático). Quem está começando mata mais devagar, então ganha um pouco mais de chance. O nível de caça
+     (até o dobro), a Poção da Sorte e os eventos continuam somando por cima */
+  const chanceCarta = D => D.boss || D.mini ? 0.012 : (D.lv || 1) < 30 ? 0.001 : (D.lv || 1) < 80 ? 0.0006 : 0.0004;
   for (const [t, mods] of Object.entries(CARD_MOD)) {
     if (!MOBDEF[t]) continue;
     const id = 'carta_' + t, D = MOBDEF[t];
     ITEMS[id] = { name: nomeCarta(D.name), ic: '🃏', kind: 'carta', mods, mob: t, cslot: CARD_SLOT[t], sell: D.boss ? 900 : 300, price: 0 };
-    D.drops.push([id, t === 'kravenox' ? 0.2 : D.boss || t === 'guardiao' ? 0.04 : 0.004]);
+    D.drops.push([id, t === 'kravenox' ? 0.08 : t === 'guardiao' ? 0.012 : chanceCarta(D)]);
   }
   // os monstros que ainda não tinham carta ganham uma (atributo e peça sorteados pelo nome, sempre iguais)
   const KS_C = ['pow', 'def', 'hp', 'sp', 'crit', 'spd'], SL_C = ['arma', 'armadura', 'capacete', 'luvas', 'botas', 'colar'], hsC = t => { let h = 11; for (const c of t) h = (h * 33 + c.charCodeAt(0)) >>> 0; return h; };
@@ -327,13 +331,13 @@ const Vida = (() => {
     const D = MOBDEF[t], h = hsC(t), k = KS_C[h % 6], lv = D.lv || 1, f = D.boss || D.mini ? 1.6 : 1;
     const v = { pow: 2 + lv * 0.18, def: 1 + lv * 0.12, hp: 20 + lv * 5, sp: 10 + lv * 2.5, crit: 0.01 + lv * 0.0003, spd: 0.01 + lv * 0.0003 }[k] * f;
     ITEMS['carta_' + t] = { name: nomeCarta(D.name), ic: '🃏', kind: 'carta', mods: { [k]: ['crit', 'spd'].includes(k) ? Math.round(v * 1000) / 1000 : Math.round(v) }, mob: t, cslot: ['crit', 'sp', 'spd'].includes(k) && (h >>> 5) % 3 === 0 ? 'anel' : SL_C[(h >>> 3) % SL_C.length], sell: D.boss || D.mini ? 900 : 300, price: 0 };   // metade das cartas de crítico, SP e velocidade vai no anel (antes só existia 1 carta de anel)
-    D.drops.push(['carta_' + t, D.boss || D.mini ? 0.04 : 0.004]);
+    D.drops.push(['carta_' + t, chanceCarta(D)]);
   }
   for (const t of Object.keys(MOBDEF)) if (!t.startsWith('alfa_') && !ITEMS['carta_' + t] && t !== 'vermeColosso') cartaBase(t);
   // 🃏 carta nova e exclusiva do Campeão Sombrio (só ele dá): forte em tudo, encaixa na armadura
   ITEMS.carta_campeao = { name: 'Carta do Campeão Sombrio', ic: '🃏', kind: 'carta', mods: { pow: 14, def: 8, hp: 220, crit: 0.03 }, cslot: 'armadura', sell: 3000, price: 0, arte: '🐉' };
   /* 🐛 22/12: carta do Verme Colossal, com a pintura do Gemini (ele não tinha carta): 1 em 5 para quem ganhou o prêmio */
-  ITEMS.carta_vermeColosso = { name: 'Carta do Verme Colossal', ic: '🃏', kind: 'carta', mods: { hp: 600, def: 14, pow: 10 }, mob: 'vermeColosso', cslot: 'armadura', sell: 3000, price: 0 }; if (MOBDEF.vermeColosso) MOBDEF.vermeColosso.drops.push(['carta_vermeColosso', 0.2]);
+  ITEMS.carta_vermeColosso = { name: 'Carta do Verme Colossal', ic: '🃏', kind: 'carta', mods: { hp: 600, def: 14, pow: 10 }, mob: 'vermeColosso', cslot: 'armadura', sell: 3000, price: 0 }; if (MOBDEF.vermeColosso) MOBDEF.vermeColosso.drops.push(['carta_vermeColosso', 0.08]);
   ITEMS.emblema_campeao = { name: 'Emblema do Campeão', ic: '🎖️', kind: 'mat', sell: 0, price: 0 };   // 1 por vitória sobre o Campeão Sombrio; troca com o Guarda Odair
   // ---------------- cartas em 4 níveis (ideia do Rone): Simples, Forte, Invocada e Suprema; cada uma bem mais rara que a anterior
   const TIER_C = [[2, 'Forte', 1.6], [3, 'Invocada', 2.4], [4, 'Suprema', 3.5]];
