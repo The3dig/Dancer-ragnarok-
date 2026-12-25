@@ -3,6 +3,7 @@
 #
 #   bash scripts/publicar.sh "mensagem do commit"
 #   bash scripts/publicar.sh "mensagem do commit" "Título do aviso" "Texto do aviso (pode ter <b>negrito</b>)"
+#   IMAGEM=mapa bash scripts/publicar.sh ...   (capa da novidade: 3d/arte/novas/mapa.webp; sem ela, escolhe pelo assunto)
 #
 # O que ele faz, na ordem:
 #   1. sobe a versão do cache (sw.js: dancarina-vN) e o rótulo da tela de entrada ("versão DD/MM · NNN");
@@ -32,11 +33,12 @@ if [ -n "$AV_T" ]; then
   ULT=$(grep -o "id: 'n[0-9]*'" 3d/avisos.js | tr -dc '0-9\n' | sort -n | tail -1)
   LINHA=$(grep -n "const NOVIDADES = \[" 3d/avisos.js | cut -d: -f1)
   T_ESC=$(printf '%s' "$AV_T" | sed "s/'/\\\\'/g"); D_ESC=$(printf '%s' "$AV_D" | sed "s/'/\\\\'/g")
-  python3 - "$LINHA" "n$((ULT+1))" "$HOJE" "$T_ESC" "$D_ESC" <<'PY'
+  python3 - "$LINHA" "n$((ULT+1))" "$HOJE" "$T_ESC" "$D_ESC" "$IMAGEM" <<'PY'
 import sys
 l, i, d, t, x = int(sys.argv[1]), sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5]
 f = '3d/avisos.js'; L = open(f).read().split('\n')
-L.insert(l, f"    {{ id: '{i}', data: '{d}', t: '{t}', d: '{x}' }},")
+im = f", im: '{sys.argv[6]}'" if len(sys.argv) > 6 and sys.argv[6] else ''   # IMAGEM=mapa: capa da janela de novidades (3d/arte/novas/mapa.webp)
+L.insert(l, f"    {{ id: '{i}', data: '{d}'{im}, t: '{t}', d: '{x}' }},")
 open(f, 'w').write('\n'.join(L))
 PY
   echo "aviso n$((ULT+1)) criado"

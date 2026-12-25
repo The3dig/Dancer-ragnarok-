@@ -17,6 +17,7 @@ async function abrir({ hash = '', celular = true, classe = null } = {}) {
   const b = await chromium.launch(process.env.PORTA || process.env.DEPURA ? { args: ['--remote-debugging-port=' + (process.env.PORTA || process.env.DEPURA)] } : {});   /* PORTA: deixa outros scripts conversarem com este jogo (vivo.js) */
   const ctx = await b.newContext(celular ? { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 } } : { viewport: { width: 1280, height: 720 } });
   await ctx.addInitScript(() => { window.VITRINE_MS = 6000; try { localStorage.setItem('kvx_abertura', '2'); } catch (e) { } });   /* a placa de vídeo do teste é de mentira (lenta): quase não desenha a abertura enquanto carrega */
+  if (process.env.LEVE) await ctx.addInitScript(() => { try { localStorage.setItem('modoLeve', '1'); } catch (e) { } });   /* LEVE=1: o jogo no modo leve (celular fraco) */
   /* TROCA='catacumbas.js=/caminho/antigo.js': serve outro arquivo no lugar de um do jogo (para comparar antes e depois) */
   for (const t of (process.env.TROCA || '').split(',').filter(Boolean)) { const [n, f] = t.split('='); await ctx.route('**/' + n + '*', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(f, 'utf8') })); }
   const p = await ctx.newPage(), errs = [];

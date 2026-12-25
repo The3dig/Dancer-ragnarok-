@@ -115,7 +115,7 @@ const Floresta = (() => {
     /* 23/12: o morro não entra no túnel nem na sala (eram as "paredes esticadas"): ali o terreno tem um buraco e o templo traz o próprio chão */
     const oco = i => { const x = pos.getX(i), z = pos.getZ(i); return (Math.abs(x - TUN.x) < (z > WALL.z - 2.2 ? 4.2 : 5.2) && z < WALL.z + 0.3 && z > HALL.z) || Math.hypot(x - HALL.x, z - HALL.z) < HR + 2.2; }, I0 = geo.index.array, I1 = [];
     for (let i = 0; i < I0.length; i += 3) if (!(oco(I0[i]) || oco(I0[i + 1]) || oco(I0[i + 2]))) I1.push(I0[i], I0[i + 1], I0[i + 2]); geo.setIndex(I1);
-    const t = new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })); t.receiveShadow = true; G.add(t);
+    G.add(fatias(new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })), 6, 4));   /* o chão em pedaços: game3d.js */
   })();
 
   // ---------------------------------------------------------------- árvores colossais, mortas, com cristais e raízes de osso
@@ -279,22 +279,6 @@ const Floresta = (() => {
 
   // ---------------------------------------------------------------- mapas (minimapa e mapa grande)
   const map = { x0: B.x0, z0: B.z0, w: B.w, h: B.h, places: [[CLAR, 'Clareira de Lira'], [GUARD, 'Pilares da Ordem'], [{ x: WALL.x, z: WALL.z + 2 }, 'Templo da Primeira Raiz'], [{ x: FGATE.x + 4, z: FGATE.z }, '← Valdora']], cities: [{ c: CLAR, z: 'clareira', n: 'Clareira de Lira', R: 16 }] };
-  function paint(W, H) {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), img = x.createImageData(W, H), col = new THREE.Color();
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const wx = B.x0 + (i + 0.5) / W * B.w, wz = B.z0 + (j + 0.5) / H * B.h, y = h(wx, wz), m = mix(wx, wz, y);
-      col.setRGB(m.t[0] * 0.5, m.t[1] * 0.5, m.t[2] * 0.52); const l = 0.8 + Math.min(0.6, y * 0.03);
-      if (m.w[0] > 0.9) col.setRGB(0.42, 0.34, 0.28); if (m.w[3] > 0.5) col.setRGB(0.22, 0.2, 0.24); if (m.w[2] > 0.9) col.setRGB(0.4, 0.38, 0.44);
-      const o = (j * W + i) * 4; img.data[o] = Math.min(255, col.r * 255 * l); img.data[o + 1] = Math.min(255, col.g * 255 * l); img.data[o + 2] = Math.min(255, col.b * 255 * l); img.data[o + 3] = 255;
-    }
-    x.putImageData(img, 0, 0);
-    const k = W / B.w; x.fillStyle = '#7ad8ff'; x.beginPath(); x.arc((GUARD.x - B.x0) * k, (GUARD.z - B.z0) * k, Math.max(1.5, 4 * k), 0, TAU); x.fill();
-    x.fillStyle = '#ffd890'; x.beginPath(); x.arc((HALL.x - B.x0) * k, (HALL.z - B.z0) * k, Math.max(1.5, 4 * k), 0, TAU); x.fill();
-    return c;
-  }
-  let painted = false;
-  map.pintar = () => ensureMaps();
-  function ensureMaps() { if (painted) return; painted = true; map.mm = paint(180, 144); map.base = paint(B.w, B.h); }
 
   // ---------------------------------------------------------------- atravessar as passagens (Valdora ↔ Floresta)
   function blackout() { const f = document.getElementById('tfade'); if (!f) return; f.style.transition = 'none'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity .7s'; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.opacity = 0; })); }
@@ -309,7 +293,7 @@ const Floresta = (() => {
   let dentro = false, armada = true, cool = 0;
   function update(dt) {
     cool -= dt;
-    const v = inFlo(P.x, P.z); if (v !== dentro) { dentro = v; G.visible = v; if (v) ensureMaps(); }
+    const v = inFlo(P.x, P.z); if (v !== dentro) { dentro = v; G.visible = v; }
     const dV = Math.hypot(P.x - VGATE_VF.x, P.z - VGATE_VF.z), dF = Math.hypot(P.x - FGATE.x, P.z - FGATE.z);
     if (!armada && (v ? dF : dV) > 7) armada = true;
     if (!P.dead && cool <= 0 && armada) {

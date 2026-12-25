@@ -61,7 +61,7 @@ const Vale = (() => {
     const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), wts = new Float32Array(pos.count * 4);
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), y = z < BORDA ? -32 : h(x, z); pos.setY(i, y);   /* a ponte e a plataforma têm piso próprio */ const m = mix(x, z, y); col.set(m.t, i * 3); wts.set(m.w, i * 4); }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aW', new THREE.BufferAttribute(wts, 4)); geo.computeVertexNormals();
-    const t = new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })); t.receiveShadow = true; G.add(t);
+    G.add(fatias(new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })), 6, 4));   /* o chão em pedaços: game3d.js */
     /* o abismo é um mar de névoa que gira devagar */
     const mar = new THREE.Mesh(new THREE.PlaneGeometry(620, 330).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ uniforms: { tD: { value: DETAIL }, t: TEMPO, hor: skyMat.uniforms.horizon },
       vertexShader: 'varying vec2 vW; varying float vL; void main(){ vec4 w = modelMatrix * vec4(position, 1.); vW = w.xz; vec4 v = viewMatrix * w; vL = -v.z; gl_Position = projectionMatrix * v; }',
@@ -194,19 +194,6 @@ const Vale = (() => {
 
   // ---------------------------------------------------------------- mapas
   const map = { x0: B.x0, z0: B.z0, w: B.w, h: B.h, places: [[CAMP, 'Vigília do Vale'], [{ x: 850, z: -760 }, 'Túmulos'], [{ x: PX, z: BORDA - 6 }, 'Ponte dos Mortos'], [{ x: VALE_GATE.x + 4, z: VALE_GATE.z }, '← Floresta']], cities: [{ c: CAMP, z: 'vigilia', n: 'Vigília do Vale', R: 16 }] };
-  function paint(W, H) {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), img = x.createImageData(W, H);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const wx = B.x0 + (i + 0.5) / W * B.w, wz = B.z0 + (j + 0.5) / H * B.h, o = (j * W + i) * 4; let r, g, b;
-      if (wz < BORDA) { if (naPonte(wx, wz) || naPlat(wx, wz)) { r = 216; g = 206; b = 180; } else { r = 12; g = 8; b = 14; } }
-      else if (dRoad(wx, wz) < 2.6) { r = 120; g = 104; b = 88; } else { const v = 70 + Math.sin(wx * 0.9) * Math.cos(wz * 0.8) * 8; r = v; g = v - 4; b = v; }
-      img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255;
-    }
-    x.putImageData(img, 0, 0); return c;
-  }
-  let painted = false;
-  map.pintar = () => ensureMaps();
-  function ensureMaps() { if (painted) return; painted = true; map.mm = paint(180, 144); map.base = paint(B.w, B.h); }
 
   // ---------------------------------------------------------------- atravessar (Floresta ↔ Vale)
   function blackout() { const f = document.getElementById('tfade'); if (!f) return; f.style.transition = 'none'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity .7s'; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.opacity = 0; })); }
@@ -221,7 +208,7 @@ const Vale = (() => {
   let dentro = false, armada = true, cool = 0, sinoT = 20, monteT = 12, quadT = 0;
   function update(dt) {
     cool -= dt;
-    const v = inVale(P.x, P.z); if (v !== dentro) { dentro = v; G.visible = v; if (v) ensureMaps(); }
+    const v = inVale(P.x, P.z); if (v !== dentro) { dentro = v; G.visible = v; }
     const dF = Math.hypot(P.x - FGATE_V.x, P.z - FGATE_V.z), dV = Math.hypot(P.x - VALE_GATE.x, P.z - VALE_GATE.z);
     if (!armada && (v ? dV : dF) > 7) armada = true;
     if (!P.dead && cool <= 0 && armada) {

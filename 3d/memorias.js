@@ -136,18 +136,6 @@ const Memorias = (() => {
 
   // ---------------------------------------------------------------- mapas
   const map = { x0: B.x0, z0: B.z0, w: B.w, h: B.h, places: ILHAS.map(I => [I, I.n]).concat([[{ x: MGATE.x, z: MGATE.z + 4 }, '⬆ Cidade']]), cities: [{ c: ILHAS[0], z: 'margem', n: 'Margem das Memórias', R: 16 }] };
-  function paint(W, H) {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), img = x.createImageData(W, H);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const wx = B.x0 + (i + 0.5) / W * B.w, wz = B.z0 + (j + 0.5) / H * B.h, o = (j * W + i) * 4, il = ilhaDe(wx, wz), pt = naPonte(wx, wz);
-      let r = 6, g = 26, b = 36; if (il >= 0) { r = 96; g = 112; b = 120; } else if (pt) { r = 80; g = 92; b = 100; } else if ((i * 7 + j * 13) % 61 === 0) { r = 160; g = 230; b = 255; }
-      img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255;
-    }
-    x.putImageData(img, 0, 0); return c;
-  }
-  let painted = false;
-  map.pintar = () => ensureMaps();
-  function ensureMaps() { if (painted) return; painted = true; map.mm = paint(180, 144); map.base = paint(B.w, B.h); }
 
   // ---------------------------------------------------------------- atravessar
   function blackout() { const f = document.getElementById('tfade'); if (!f) return; f.style.transition = 'none'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity 1.2s'; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.opacity = 0; })); }
@@ -164,7 +152,7 @@ const Memorias = (() => {
   const of = new THREE.Object3D();
   function update(dt) {
     cool -= dt;
-    const v = inMemX(P.x, P.z); if (v !== dentro) { dentro = v; G.visible = v; if (v) ensureMaps(); }
+    const v = inMemX(P.x, P.z); if (v !== dentro) { dentro = v; G.visible = v; }
     if (v || inCidade(P.x, P.z)) acende();
     const dQ = Math.hypot(P.x - MGATE_C.x, P.z - MGATE_C.z), dS = Math.hypot(P.x - MGATE.x, P.z - MGATE.z);
     if (!armada && (v ? dS : dQ) > 6) armada = true;

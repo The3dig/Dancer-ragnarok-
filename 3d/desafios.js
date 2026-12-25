@@ -257,11 +257,11 @@ const Desafios = (() => {
     const s = S();
     const opts = M.lista.map(d => {
       const trava = d.req && !s.feito[d.req], ok = !trava && pronto(d), feito = s.feito[d.id];
-      return { label: `${feito ? '✅' : trava ? '🔒' : ok ? '🏆' : '▫️'} ${d.t}${feito ? ' (concluído)' : trava ? ' — termine a anterior' : ok ? ' — pronto para receber!' : ''}`, fn: () => { ver(n, d); return true; } };
-    });
+      return { ord: ok && !feito ? 0 : !feito && !trava ? 1 : trava && !feito ? 2 : 3, html: `<span class="ds-op ${feito ? 'feito' : trava ? 'trava' : ok ? 'pronto' : 'aberto'}"><i></i><b>${d.t}</b><small>${feito ? 'concluído' : trava ? 'termine a anterior' : ok ? 'pronto para receber!' : 'em aberto'}</small></span>`, fn: () => { ver(n, d); return true; } };
+    }).sort((a, b) => a.ord - b.ord);   /* o que dá para fazer agora vem primeiro; os concluídos, no fim */ const nf = M.lista.filter(d => s.feito[d.id]).length;
     if (n.remoto) { const npc = NPCS.find(q => q.name === n.npcNome); if (npc) opts.push({ label: `🧭 Ir até ${n.npcNome}`, fn: () => irAte(npc) }); opts.push({ label: '← Amigos', fn: () => { amigos(); return true; } }); }
     else opts.push({ label: 'Até mais' });
-    dialog(`🏆 ${M.nome}`, `${M.fala}<br><small>Cada desafio vale uma vez. A contagem de mortes inclui o que você já caçou.</small>`, opts);
+    dialog(`🏆 ${M.nome}`, `${M.fala}<div class="ds-barra"><i style="width:${Math.round(nf / M.lista.length * 100)}%"></i><span>${nf} de ${M.lista.length} desafios concluídos</span></div><small>Cada desafio vale uma vez. A contagem de mortes inclui o que você já caçou.</small>`, opts);
   }
   function ver(n, d) {
     const s = S(), feito = s.feito[d.id], L = linhas(d), trava = d.req && !s.feito[d.req], ok = !trava && L.every(l => l.tem >= l.n);

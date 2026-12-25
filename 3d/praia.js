@@ -65,7 +65,7 @@ const Praia = (() => {
     const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), wts = new Float32Array(pos.count * 4);
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i); pos.setY(i, hb(x, z)); const m = mix(x, z); col.set(m.t, i * 3); wts.set(m.w, i * 4); }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aW', new THREE.BufferAttribute(wts, 4)); geo.computeVertexNormals();
-    const t = new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })); t.receiveShadow = true; G.add(t);
+    G.add(fatias(new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })), 6, 4));   /* o chão em pedaços: game3d.js */
   })();
   G.add(Praia3D.mar(SHORE, B.z0 - 20, B.z0 + B.h + 20, MAR_Y, hb));
 
@@ -173,19 +173,6 @@ const Praia = (() => {
 
   // ---------------------------------------------------------------- mapas
   const map = { x0: B.x0, z0: B.z0, w: B.w, h: B.h, places: [[VILA, 'Vila de Cômodo'], [{ x: PESCA.x, z: PESCA.z }, 'Píer (pesca)'], [FAROL, 'Farol'], [{ x: PGATE.x - 4, z: PGATE.z }, 'Reino →']], cities: [{ c: VILA, z: 'praia', n: 'Praia de Cômodo', R: 30 }] };
-  function paint(W, H) {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), img = x.createImageData(W, H);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const wx = B.x0 + (i + 0.5) / W * B.w, wz = B.z0 + (j + 0.5) / H * B.h, d = wx - SHORE(wz), o = (j * W + i) * 4;
-      let r, g, b;
-      if (noPier(wx, wz)) { r = 140; g = 104; b = 70; } else if (d < 0) { r = 40; g = 110 + Math.max(-40, d) | 0; b = 150; } else if (d < 40 || dTrilha(wx, wz) < 2.2) { r = 226; g = 206; b = 150; } else { r = 96; g = 140; b = 70; }
-      img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255;
-    }
-    x.putImageData(img, 0, 0); return c;
-  }
-  let painted = false;
-  map.pintar = () => ensureMaps();
-  function ensureMaps() { if (painted) return; painted = true; map.mm = paint(180, 144); map.base = paint(B.w, B.h); }
 
   // ---------------------------------------------------------------- pesca no píer (como no Ragnarok: fica parado, a vara balança e vem o peixe)
   const PEIXES = [['sardinha', 34], ['tainha', 24], ['robalo', 16], ['polvo', 9], ['lagosta', 5], ['concha_rara', 3], ['garrafa', 2], ['pocao_sorte', 1.5], ['perola', 1], ['cristal_mare', 0.7], ['perola_negra', 0.35]];
@@ -253,7 +240,7 @@ const Praia = (() => {
   let dentro = false, armada = true, cool = 0;
   function update(dt) {
     cool -= dt;
-    const v = inPraia(P.x, P.z); if (v !== dentro) { dentro = v; G.visible = v; if (v) ensureMaps(); }
+    const v = inPraia(P.x, P.z); if (v !== dentro) { dentro = v; G.visible = v; }
     const dR = Math.hypot(P.x - RGATE_P.x, P.z - RGATE_P.z), dP = Math.hypot(P.x - PGATE.x, P.z - PGATE.z);
     if (!armada && (v ? dP : dR) > 7) armada = true;
     if (!P.dead && cool <= 0 && armada) {

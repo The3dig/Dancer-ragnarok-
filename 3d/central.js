@@ -173,5 +173,10 @@ const Central = (() => {
   /* opção "ir à central" nas falas da Ilka, da Zaíra e do Brakus (só quando a pessoa está fora do Limiar) */
   const noLimiar = () => Math.hypot(P.x - C.LIM.x, P.z - C.LIM.z) < C.LIM.r + 10;
   const opcao = () => noLimiar() ? [] : [{ label: '🌀 Ir à Central das Masmorras (Limiar)', fn: () => { closeDialog(); ir(); } }];
-  return { DG, ir, opcao, noLimiar };
+  /* as portas para o mapa do Limiar (mapa grande): onde fica cada uma e o ponto onde o herói para na frente dela */
+  function portas() {
+    const L = C.LIM, R = DG.map(d => ({ id: d.id, nome: d.nome, lv: d.lv, css: d.css, ic: 'ui/selo_dg_' + d.id, x: L.x + d.x, z: L.z + d.z, px: L.x + d.x + Math.sin(d.ry) * 21, pz: L.z + d.z + Math.cos(d.ry) * 21 })); R.unshift({ id: 'cata', nome: 'Catacumbas do Ossário', lv: 'Nv 110+', css: '#6aff9a', ic: 'ui/ic_caveira', x: L.x, z: L.z - 88, px: L.x, pz: L.z - 64 });
+    if (typeof ArenaFac !== 'undefined' && ArenaFac) { const [x, z] = ArenaFac.doQuadro(ArenaFac.AC.x + ArenaFac.R - 8, 0), [ax, az] = ArenaFac.doQuadro(ArenaFac.AC.x, 0); R.push({ id: 'facc', nome: 'Arena das Facções', lv: 'pela ponte ao sul', css: '#ffd870', ic: 'ui/dg_guerra', x: L.x + ax, z: L.z + az, px: L.x + x, pz: L.z + z }); } return R;
+  }
+  return { DG, portas, ir, opcao, noLimiar };
 })();

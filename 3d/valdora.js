@@ -64,7 +64,7 @@ const Valdora = (() => {
     const pos = geo.attributes.position, col = new Float32Array(pos.count * 3), wts = new Float32Array(pos.count * 4);
     for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), z = pos.getZ(i), y = h(x, z); pos.setY(i, y); const m = mix(x, z, y); col.set(m.t, i * 3); wts.set(m.w, i * 4); }
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aW', new THREE.BufferAttribute(wts, 4)); geo.computeVertexNormals();
-    const t = new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })); t.receiveShadow = true; G.add(t);
+    G.add(fatias(new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })), 6, 4));   /* o chão em pedaços: game3d.js */
   })();
 
   /* 24/12: peças novas em valdora_cinzas.js; aqui só o lugar, a colisão e as chamas */
@@ -219,23 +219,6 @@ const Valdora = (() => {
 
   // ---------------------------------------------------------------- mapas (minimapa e mapa grande)
   const map = { x0: B.x0, z0: B.z0, w: B.w, h: B.h, places: [[CAMP, 'Acampamento'], [HILL, 'Colina'], [CITY, 'Ruínas de Valdora'], [{ x: VGATE_V.x, z: VGATE_V.z - 4 }, '↓ Reino']], cities: [{ c: CAMP, z: 'acampamento', n: 'Acampamento de Valdora', R: 22 }] };
-  function paint(W, H) {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), img = x.createImageData(W, H), col = new THREE.Color();
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const wx = B.x0 + (i + 0.5) / W * B.w, wz = B.z0 + (j + 0.5) / H * B.h, y = h(wx, wz), m = mix(wx, wz, y);
-      col.setRGB(m.t[0] * 0.55, m.t[1] * 0.5, m.t[2] * 0.5); const l = 0.85 + Math.min(0.5, y * 0.05);
-      if (m.w[0] > 0.9) col.setRGB(0.45, 0.36, 0.28); if (m.w[2] > 0.9) col.setRGB(0.42, 0.4, 0.44);
-      const o = (j * W + i) * 4; img.data[o] = Math.min(255, col.r * 255 * l); img.data[o + 1] = Math.min(255, col.g * 255 * l); img.data[o + 2] = Math.min(255, col.b * 255 * l); img.data[o + 3] = 255;
-    }
-    x.putImageData(img, 0, 0);
-    // muralha e símbolo
-    const k = W / B.w; x.strokeStyle = 'rgba(30,24,30,.9)'; x.lineWidth = Math.max(1, 2 * k); x.beginPath(); x.arc((CITY.x - B.x0) * k, (CITY.z - B.z0) * k, CR * k, 0, TAU); x.stroke();
-    x.fillStyle = '#a01018'; x.beginPath(); x.arc((CITY.x - B.x0) * k, (CITY.z - B.z0) * k, Math.max(1.5, 5 * k), 0, TAU); x.fill();
-    return c;
-  }
-  let painted = false;
-  map.pintar = () => ensureMaps();
-  function ensureMaps() { if (painted) return; painted = true; map.mm = paint(180, 132); map.base = paint(B.w, B.h); }
 
   // ---------------------------------------------------------------- atravessar a passagem
   let quadT = 0, passoT = 25, giDito = false, olhoT = 30;
@@ -251,7 +234,7 @@ const Valdora = (() => {
   }
   let inside = false, hideList = null, cool = 0, armada = true;
   let escondido = false;
-  function setInside(v) { inside = v; G.visible = v; if (v) ensureMaps(); }
+  function setInside(v) { inside = v; G.visible = v; }
   // fora do mapa do Reino (Valdora, Torre ou casa): esconde a vegetação de lá (o celular nem precisa desenhar)
   function esconderReino(e) {
     if (e === escondido) return; escondido = e;

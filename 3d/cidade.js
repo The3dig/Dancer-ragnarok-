@@ -105,18 +105,6 @@ const Cidade = (() => {
 
   // ---------------------------------------------------------------- mapas
   const map = { x0: B.x0, z0: B.z0, w: B.w, h: B.h, places: ILHAS.map(I => [I, I.n]).concat([[{ x: CGATE.x, z: CGATE.z + 4 }, '⬆ Vale']]), cities: [{ c: ILHAS[0], z: 'refugio', n: 'Refúgio Suspenso', R: 16 }] };
-  function paint(W, H) {
-    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), img = x.createImageData(W, H);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const wx = B.x0 + (i + 0.5) / W * B.w, wz = B.z0 + (j + 0.5) / H * B.h, o = (j * W + i) * 4, il = ilhaDe(wx, wz), pt = PONTES.find(p => segD(wx, wz, p.A.x, p.A.z, p.B.x, p.B.z) < LARG);
-      let r = 14, g = 8, b = 26; if (il >= 0) { r = 110; g = 104; b = 124; } else if (pt) { if (pt.inv) { r = 120; g = 100; b = 50; } else { r = 96; g = 90; b = 108; } } else if ((i * 7 + j * 13) % 97 === 0) { r = g = b = 200; }
-      img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255;
-    }
-    x.putImageData(img, 0, 0); return c;
-  }
-  let painted = false;
-  map.pintar = () => ensureMaps();
-  function ensureMaps() { if (painted) return; painted = true; map.mm = paint(180, 144); map.base = paint(B.w, B.h); }
 
   // ---------------------------------------------------------------- atravessar
   function blackout() { const f = document.getElementById('tfade'); if (!f) return; f.style.transition = 'none'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity 1.2s'; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.opacity = 0; })); }
@@ -132,7 +120,7 @@ const Cidade = (() => {
   const m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), q4 = new THREE.Quaternion(), s3 = new THREE.Vector3(), eu = new THREE.Euler(), corP = new THREE.Color();
   function update(dt) {
     cool -= dt;
-    const v = inCidade(P.x, P.z); if (v !== dentro) { dentro = v; G.visible = v; if (v) ensureMaps(); }
+    const v = inCidade(P.x, P.z); if (v !== dentro) { dentro = v; G.visible = v; }
     if (v || inVale(P.x, P.z)) acende();
     const dQ = Math.hypot(P.x - VGATE_C.x, P.z - VGATE_C.z), dS = Math.hypot(P.x - CGATE.x, P.z - CGATE.z);
     if (!armada && (v ? dS : dQ) > 6) armada = true;

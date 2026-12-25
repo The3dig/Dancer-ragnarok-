@@ -241,7 +241,7 @@ const Castelo = (() => {
     if (inTower(P.z) && !dentro()) { log('🏰 Saia da masmorra (ou da Torre, ou da casa) antes de ir para o castelo.', 'bad'); Audio8.sfx('miss'); return; }
     if (P.dead) return;
     if (!dentro()) P.castVolta = { x: P.x, z: P.z };
-    if (!mapaMundoMat && g.userData.mapaMesa && typeof BigMap !== 'undefined' && BigMap.fundo) { try { const t = new THREE.CanvasTexture(BigMap.fundo(1024, 576)); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; mapaMundoMat = new THREE.MeshLambertMaterial({ map: t }); g.userData.mapaMesa.material = mapaMundoMat; } catch (e) { } }   // 🗺️ mapa do mundo na mesa do banquete (pedido do Rone)
+    if (!mapaMundoMat && g.userData.mapaMesa) { try { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/mapas/mundo.webp'); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; mapaMundoMat = new THREE.MeshLambertMaterial({ map: t }); g.userData.mapaMesa.material = mapaMundoMat; } catch (e) { } }   // 🗺️ mapa do mundo na mesa do banquete (pedido do Rone)
     if (typeof autoStop === 'function') autoStop(''); if (P.montado && typeof Montaria !== 'undefined') Montaria.descer();
     P.x = SAIDA_IN.x; P.z = SAIDA_IN.z - 3; P.y = 0; P.face = Math.PI; P.vy = 0; camS.yaw = 0; camS.pitch = 0.30; camS.x = P.x; camS.z = P.z; camS.y = 0;
     Audio8.sfx('warp'); banner('🏰 CASTELO DA GUILDA'); armada = false;

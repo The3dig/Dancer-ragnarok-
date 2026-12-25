@@ -77,5 +77,5 @@ const Caminho = (() => {
   /* o herói empacou indo para lá: esse quadrado fica fechado até a próxima conferência e o caminho dá a volta */
   function entupiu(q) { const R = regiao(q.x, q.z); if (!R) return; const i = Math.floor(q.x - R.x0), j = Math.floor(q.z - R.z0); if (i >= 0 && j >= 0 && i < R.W && j < R.H) R.L[j * R.W + i] = 0; }
   const cobre = (a, b) => { const p = caixa(a.x, a.z), q = p && caixa(b.x, b.z); return !!q && p[0] === q[0]; };
-  return { acha, maisPerto, cruza, evita, sujo, tick, cobre, entupiu, limpa(x, z) { const R = regiao(x, z); if (R) { R.L.fill(-1); R.feito = false; R.p = 0; R.nao = null; } }, regs };
+  return { acha, maisPerto, cruza, evita, sujo, tick, cobre, entupiu, regiao, /* a grade do andar também desenha a planta no minimapa (mapas.js) */ limpa(x, z) { const R = regiao(x, z); if (R) { R.L.fill(-1); R.feito = false; R.p = 0; R.nao = null; } }, regs };
 })();

@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n394', data: '25/12', im: 'mapa', t: '🗺️ Mapas de verdade e NPCs com placa', d: 'Todos os mapas foram <b>fotografados de cima</b>: o <b>minimapa</b> agora mostra o lugar de verdade, com você no meio, e o <b>Mapa do Mundo</b> ganhou casas, rios, ilhas e o Limiar inteiro. Toque numa cidade para ver os moradores e ir até eles. Cada <b>NPC tem uma placa</b> com o que ele faz: loja, cura, forja, viagem, missões. E quem tem <b>celular mais simples</b> ganhou um modo leve que liga sozinho.' },
     { id: 'n393', data: '25/12', t: '⚡ O jogo ficou muito mais leve para abrir', d: 'No celular o jogo preparava o mundo inteiro de uma vez e travava na entrada: <b>agora prepara só o que está na sua frente</b>. E quando sair versão nova, ele mostra <b>Atualizando</b> e baixa só o que mudou; nas outras vezes abre direto do aparelho, sem gastar internet. Nas conversas, <b>quem fala aparece ao lado da janela</b>. E do nível 200 para cima, os <b>Capítulos do Livro</b> ganharam cinco personagens com missões: Aster, a Velha do Templo, o Bibliotecário, a Mulher sem Rosto e Liora. Cada um guarda uma <b>Página do Fim</b>; junte as cinco.' },
     { id: 'n392', data: '24/12', t: '🌑 A Noite Vermelha: o Primeiro Devorador chegou', d: 'Todo dia às <b>12h, 17h e 22h</b> o céu do Reino fica vermelho e <b>O Primeiro Devorador</b> pousa num dos mapas, por 20 minutos. Ele é o <b>mesmo para todo mundo</b> e se ajusta ao seu nível: do iniciante ao nível 300, todos podem bater juntos e cada um ganha o seu prêmio. Toque nas <b>três memórias azuis</b> para abrir a carapaça e dobrar o dano (veja a hora e o lugar no painel de Chefes). E tem mais: o <b>castelo da guilda</b> ficou de cara nova por dentro, com vitrais, arsenal, banquete e biblioteca até o teto; os <b>outros jogadores</b> aparecem em 3D na hora, correndo de verdade; e a abertura e o trailer ganharam legendas mais calmas de ler.' },
     { id: 'n391', data: '24/12', t: '🏃 Os heróis aprenderam a correr', d: 'O jeito de andar foi refeito do zero nos seis heróis e nos outros jogadores: agora o pé pisa firme, o joelho dobra, o braço vai ao contrário da perna, o corpo inclina para a frente e ninguém mais sai balançando de um lado para o outro. Vestidos, cabelos e caudas acompanham a corrida.' },
@@ -411,31 +412,45 @@ const Avisos = (() => {
     const tot = u.in + u.out, min = Math.max(1, (Date.now() - u.t0) / 60000);
     return `<div class="av-uso">Nesta sessão: <b>${mb(tot)} MB</b> em ${Math.round(min)} min (≈ <b>${mb(tot / min * 60)} MB por hora</b> no seu ritmo de agora)</div>`;
   }
-  function html(lista) {
-    const eco = typeof Net !== 'undefined' && Net.economia();
-    return `<div class="av-box"><div class="av-t">📢 Avisos e novidades<button class="av-x" aria-label="Fechar">✕</button></div><div class="av-corpo">
-      <div class="av-item av-dados"><b>📶 Este jogo usa internet o tempo todo</b>
-        <p>O Reino Quebrado é todo on-line. <b>No 4G/5G ele gasta dados do seu plano (crédito)</b>; no Wi-Fi, não.</p>
-        <ul><li>Primeira vez: baixa uns <b>15 MB</b> (o jogo e as músicas). Depois fica guardado no aparelho e só baixa o que mudar.</li>
-        <li>Jogando sozinho: cerca de <b>10 a 15 MB por hora</b>.</li>
-        <li>Com amigos e monstros por perto: cerca de <b>30 a 70 MB por hora</b>.</li>
-        <li>Modo <b>Economia de dados</b>: mais ou menos <b>a metade</b> (os outros jogadores e monstros andam um pouco menos suave).</li></ul>
-        ${usoTxt()}
-        <p class="av-dica">Dica: jogue no Wi-Fi quando puder.</p></div>
-      ${lista.map(n => `<div class="av-item"><b>${n.t}</b> <small>${n.data}</small><p>${n.d}</p></div>`).join('')}
-      </div><div class="av-bt"><button class="av-eco">${eco ? '📉 Economia de dados: LIGADA' : '📶 Economia de dados: desligada'}</button><button class="av-ok">Entendi</button></div></div>`;
-  }
-  // mostra o painel; feito() roda quando a pessoa toca em "Entendi"
+  // 📰 a janela (refeita em 25/12, o Rone: "quando loga tem uma janela de informação que está bem simples"): capa grande com uma cena do
+  // próprio jogo, a lista das novidades ao lado e a faixa do uso de internet sempre no topo.
+  // A capa vem do campo im da novidade (arte/novas/<im>.webp); sem ele, é escolhida pelo assunto.
+  const ASSUNTO = [[/noite vermelha|devorador/i, 'noite'], [/correr|jeito de andar/i, 'correr'], [/cap[ií]tulo|p[aá]gina do fim/i, 'capitulos'], [/abertura|trailer|v[ií]deo/i, 'abertura'], [/lyra/i, 'lyra'], [/thornox/i, 'thornox'], [/evolu/i, 'evolucoes'], [/escolha o seu her/i, 'escuridao'], [/fenda|sino|trono/i, 'fendas'], [/limiar|central/i, 'limiar'], [/torre|abismo/i, 'torre'], [/templo/i, 'ui/bn_templo'], [/mina|forja|ferrei/i, 'ui/bn_mina'], [/cripta/i, 'ui/bn_cripta'], [/catacumba|oss[aá]rio/i, 'catacumbas'], [/chefe|mvp|guardi|monstro|bicho/i, 'chefes'],
+    [/praia|pesca|farol|mar /i, 'praia'], [/valdora/i, 'valdora'], [/vale dos mortos|vig[ií]lia/i, 'vale'], [/deserto|kharum|areia/i, 'kharum'], [/submersa|ref[uú]gio|rio das mem/i, 'submersa'], [/cratera|floresta/i, 'cratera'], [/arena|duelo|pvp|fac[cç]/i, 'arena'], [/habilidade|skill|som |golpe|carta/i, 'habilidades'], [/grupo|amigo|guilda|chat|online|on-line/i, 'grupo'], [/thorn|kravenox|irm[aã]os/i, 'irmaos']];
+  const capa = n => { const q = n.im || (ASSUNTO.find(r => r[0].test(n.t)) || ASSUNTO.find(r => r[0].test(n.d)) || [0, 'solmira'])[1]; return (window.GAME_BASE || '') + 'arte/' + (q.includes('/') ? q : 'novas/' + q) + '.webp'; };
+  const limpo = t => t.replace(/^[^\p{L}\p{N}]+/u, ''), MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'], dia = d => { const [a, m] = d.split('/').map(Number); return `${a} de ${MES[m - 1] || ''}`; };
+  const INTERNET = () => `<p>O Reino Quebrado é todo on-line. <b>No 4G/5G ele gasta dados do seu plano (crédito)</b>; no Wi-Fi, não.</p>
+        <ul><li>Na primeira vez baixa uns <b>20 MB</b>. Depois fica guardado no aparelho e só baixa o que mudar.</li><li>Jogando sozinho: cerca de <b>10 a 15 MB por hora</b>.</li><li>Com amigos e monstros por perto: cerca de <b>30 a 70 MB por hora</b>.</li><li>Com a <b>Economia de dados</b> ligada: mais ou menos <b>a metade</b> (os outros jogadores e monstros andam um pouco menos suave).</li></ul>${usoTxt()}`;
+  const chaveEco = () => { const eco = typeof Net !== 'undefined' && Net.economia(); return `<button class="av-eco${eco ? ' on' : ''}" aria-pressed="${eco}">Economia de dados<i></i></button>`; };
+  // mostra o painel; feito() roda quando a pessoa fecha
   function mostrar(todas, feito) {
-    const lista = todas ? NOVIDADES : novas();
-    let el = document.getElementById('avisos'); if (el) el.remove();
-    el = document.createElement('div'); el.id = 'avisos'; el.innerHTML = html(lista); document.body.appendChild(el);
-    const ligar = () => {
-      el.querySelector('.av-eco').onclick = () => { const on = !(typeof Net !== 'undefined' && Net.economia()); set('reino-economia', on ? '1' : '0'); if (typeof Audio8 !== 'undefined') Audio8.sfx('click'); el.innerHTML = html(lista); ligar(); };
-      el.querySelector('.av-x').onclick = () => el.querySelector('.av-ok').click();
-      el.querySelector('.av-ok').onclick = () => { if (typeof Audio8 !== 'undefined') Audio8.sfx('click'); set('reino-avisos-vistos', NOVIDADES.map(n => n.id).join(',')); el.remove(); if (feito) feito(); };
+    const lista = todas ? NOVIDADES : novas(); let atual = lista.length ? 0 : -1, quantas = Math.min(lista.length, 12), el = document.getElementById('avisos'); if (el) el.remove(); const som = () => { if (typeof Audio8 !== 'undefined') Audio8.sfx('click'); }, base = window.GAME_BASE || '';
+    el = document.createElement('div'); el.id = 'avisos';
+    el.innerHTML = `<div class="av-box${lista.length > 1 ? '' : ' so'}"><header><img src="${base}arte/ui/ic_trombeta.webp" alt=""><h2>Novidades do Reino</h2><button class="av-x" aria-label="Fechar">✕</button></header>
+      <div class="av-net"><button class="av-mais"><b>Este jogo usa internet</b><span>10 a 70 MB por hora; no 4G/5G sai do seu plano</span><u>ver mais</u></button>${chaveEco()}</div>
+      <div class="av-meio"><nav class="av-lista"></nav><section class="av-capa"><img class="av-im" alt=""><div class="av-tx"></div></section></div>
+      <footer><span class="av-n"></span><button class="av-ok">${todas ? 'Fechar' : 'Entrar no Reino'}</button></footer></div>`;
+    document.body.appendChild(el); const $ = q => el.querySelector(q), nav = $('.av-lista'), im = $('.av-im'), tx = $('.av-tx');
+    const itens = () => { nav.innerHTML = lista.slice(0, quantas).map((n, i) => `<button data-i="${i}"${i === atual ? ' class="on"' : ''}><img src="${capa(n)}" alt="" loading="lazy" decoding="async"><span><b>${limpo(n.t)}</b><small>${dia(n.data)}</small></span></button>`).join('') + (quantas < lista.length ? '<button class="av-velhas">Mais antigas</button>' : ''); };
+    const ver = i => {
+      atual = i; const n = lista[i]; for (const b of nav.children) b.classList.toggle('on', +b.dataset.i === i); const on = nav.children[i]; if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+      $('.av-n').textContent = n && lista.length > 1 ? `${i + 1} de ${lista.length}` : ''; $('.av-capa').classList.toggle('net', !n); tx.scrollTop = 0;
+      if (!n) { im.src = base + 'arte/novas/solmira.webp'; tx.innerHTML = `<h3>Quanto de internet ele gasta?</h3>${INTERNET()}`; return; }
+      im.classList.remove('vem'); void im.offsetWidth; im.classList.add('vem'); im.src = capa(n); tx.innerHTML = `<small>${dia(n.data)}</small><h3>${limpo(n.t)}</h3><p>${n.d}</p>`;
     };
-    ligar();
+    itens(); ver(atual);
+    const fim = () => { som(); set('reino-avisos-vistos', NOVIDADES.map(n => n.id).join(',')); el.remove(); if (feito) feito(); };
+    el.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.classList.contains('av-ok') || b.classList.contains('av-x')) return fim(); som();
+      if (b.classList.contains('av-eco')) { set('reino-economia', typeof Net !== 'undefined' && Net.economia() ? '0' : '1'); b.outerHTML = chaveEco(); return; }
+      if (b.classList.contains('av-mais')) return ver(atual === -1 && lista.length ? 0 : -1);
+      if (b.classList.contains('av-velhas')) { const y = nav.scrollTop; quantas = Math.min(lista.length, quantas + 20); itens(); nav.scrollTop = y; return; }
+      if (b.dataset.i) ver(+b.dataset.i);
+    });
+    /* arrastar a capa para o lado passa para a próxima */
+    let x0 = null; const cp = $('.av-capa'); cp.addEventListener('touchstart', e => { x0 = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+    cp.addEventListener('touchend', e => { if (!x0 || atual < 0) return; const t = e.changedTouches[0], dx = t.clientX - x0[0], dy = t.clientY - x0[1]; x0 = null; if (Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx)) return; const i = atual + (dx < 0 ? 1 : -1); if (i < 0 || i >= lista.length) return; if (i >= quantas) { quantas = Math.min(lista.length, quantas + 20); itens(); } ver(i); }, { passive: true });
   }
   // depois do login: só aparece se tiver novidade que a pessoa ainda não viu
   function seTiverNovo(feito) { if (novas().length) mostrar(false, feito); else feito(); }

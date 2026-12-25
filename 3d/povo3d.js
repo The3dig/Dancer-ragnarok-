@@ -350,7 +350,7 @@ const Povo3D = (() => {
   ficha('Liora', { alt: .74, cabecao: 1.14, fem: 1, crianca: 1, pele: CLARA, olho: 0x6a4224, sobr: 0x7a4a26, boca: 0xc07a70, cab: ['longo', 0x9a5a28, { y: 1.12 }], jeito: 'mao', topo: .50, d: ['livro', '', { c: 0x6a4a2a }], roupa: ROU.tunica(0x4a6288, { r1: .355, y1: .08, boca: .098, cinto: 0x3a4c6c, pregas: 9 }), mais(p) { p('cabeca', cl, pano(0xd03a2a), .150, 1.80, .06, .008, .17, .008, .35, 0, -.5); } });
 
   // =====================================================================  quem está perto existe; quem está longe sai da memória
-  const chave = n => 'povo_' + n.name, LONGE = TOUCH ? 58 : 80, SAI = LONGE + 34; let vez = 0;
+  const chave = n => 'povo_' + n.name, LONGE = TOUCH ? (MODO_LEVE ? 30 : 58) : 80, SAI = LONGE + 34; let vez = 0;
   for (const nome in POVO) { const C = POVO[nome]; Gente3D.GENTE['povo_' + nome] = { alt: C.alt || 1, larg: C.larg, cabecao: C.cabecao, monta: veste(C), pose: faz(C) }; }
   const tem = n => !!POVO[n.name];
   /* tira o desenho antigo e deixa só o ponto da pessoa */

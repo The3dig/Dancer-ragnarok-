@@ -573,21 +573,34 @@ body.touch #hotbar2 { padding: 3px; gap: 4px; border-radius: 10px; }
 /* sem conexão no meio do jogo */
 #netpausa { position: fixed; inset: 0; z-index: 25; display: flex; align-items: center; justify-content: center; background: rgba(6,4,12,.6); color: #f2e6ff; font: 800 18px 'Nunito', sans-serif; text-align: center; padding: 20px; }
 #netpausa small { display: block; font-weight: 600; font-size: 13px; color: #c8b8e0; margin-top: 6px; }
-/* avisos e novidades (uso de internet) */
-#avisos { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(6,4,12,.7); padding: 10px; font-family: 'Nunito', sans-serif; }
-#avisos .av-box { width: min(560px, 100%); max-height: 100%; display: flex; flex-direction: column; background: var(--glass, rgba(20,14,32,.95)); border: 1px solid var(--line, rgba(255,220,150,.3)); border-radius: 18px; box-shadow: 0 10px 30px rgba(0,0,0,.6); color: #efe6ff; }
-#avisos .av-t { font: 800 18px 'Cinzel', serif; color: #f2c86a; padding: 12px 16px 6px; }
-#avisos .av-corpo { overflow-y: auto; padding: 0 16px; -webkit-overflow-scrolling: touch; }
-#avisos .av-item { padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 14px; }
-#avisos .av-item p { margin: 4px 0; color: #d8cce8; } #avisos .av-item small { color: #9a8cb0; }
-#avisos .av-dados { background: rgba(255,180,60,.08); border: 1px solid rgba(255,180,60,.35); border-radius: 12px; padding: 8px 10px; margin-bottom: 4px; }
-#avisos .av-dados ul { margin: 4px 0 4px 18px; padding: 0; color: #e8dcf6; font-size: 13px; }
-#avisos .av-uso { font-size: 13px; color: #9fe8a0; margin: 4px 0; } #avisos .av-dica { font-size: 12px; color: #c8b8e0; }
-#avisos .av-bt { display: flex; gap: 8px; padding: 10px 16px 12px; }
-#avisos .av-bt button { flex: 1; font: 800 14px 'Nunito', sans-serif; border-radius: 10px; padding: 9px; cursor: pointer; }
-#avisos .av-ok { background: linear-gradient(135deg, #f2c86a, #c98a2c); border: 0; color: #1a1020; }
-#avisos .av-eco { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.2); color: #efe6ff; }
-@media (max-height: 470px) { #avisos .av-item { padding: 5px 0; font-size: 13px; } #avisos .av-t { font-size: 16px; padding: 8px 14px 4px; } }
+/* avisos e novidades: capa grande com a cena do jogo, lista ao lado e o uso de internet sempre no topo */
+#avisos { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(6,4,12,.78); padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); box-sizing: border-box; font-family: 'Nunito', sans-serif; color: #f3e6c8; }
+#avisos button { font-family: inherit; cursor: pointer; }
+#avisos .av-box { position: relative; width: min(1000px, 100%); height: min(620px, 100%); display: flex; flex-direction: column; box-sizing: border-box; border: 2px solid #b98a3a; border-radius: 16px; overflow: hidden; background: linear-gradient(180deg, #2a1d14, #150e0a); box-shadow: 0 0 0 4px rgba(0,0,0,.4), 0 18px 50px rgba(0,0,0,.75), inset 0 0 40px rgba(255,190,90,.08); }
+#avisos header { flex: none; display: flex; align-items: center; gap: 10px; padding: 9px 12px 8px 14px; border-bottom: 1px solid rgba(217,170,72,.4); }
+#avisos header img { width: 32px; height: 32px; border-radius: 7px; } #avisos h2 { flex: 1; margin: 0; font: 700 21px Cinzel, Georgia, serif; color: #ffd77a; text-shadow: 0 2px 0 #000; }
+#avisos .av-x { flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #b98a3a; background: rgba(0,0,0,.3); color: #ffd77a; font-size: 15px; font-weight: 800; padding: 0; }
+#avisos .av-net { flex: none; display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 14px; background: rgba(255,180,60,.1); border-bottom: 1px solid rgba(217,170,72,.25); }
+#avisos .av-mais { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; background: none; border: 0; padding: 2px 0; text-align: left; color: #e8dcc0; font-size: 13px; } #avisos .av-mais b { color: #ffd77a; white-space: nowrap; } #avisos .av-mais span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #avisos .av-mais u { flex: none; color: #ffe6a8; }
+#avisos .av-eco { flex: none; display: flex; align-items: center; gap: 8px; background: rgba(0,0,0,.25); border: 1px solid rgba(217,170,72,.4); border-radius: 16px; padding: 4px 6px 4px 11px; color: #f3e6c8; font-size: 12.5px; font-weight: 800; }
+#avisos .av-eco i { position: relative; width: 34px; height: 19px; border-radius: 10px; background: #4a3a2c; transition: background .2s; } #avisos .av-eco i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 15px; height: 15px; border-radius: 50%; background: #d8c8a8; transition: transform .2s; } #avisos .av-eco.on i { background: #3f9a52; } #avisos .av-eco.on i::after { transform: translateX(15px); background: #fff; }
+#avisos .av-meio { flex: 1; min-height: 0; display: flex; }
+#avisos .av-lista { flex: none; width: 31%; max-width: 300px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px; box-sizing: border-box; background: rgba(0,0,0,.25); border-right: 1px solid rgba(217,170,72,.25); } #avisos .av-box.so .av-lista { display: none; }
+#avisos .av-lista button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px; margin: 0 0 5px; border-radius: 10px; border: 1px solid transparent; background: rgba(255,255,255,.04); color: #e8dcc0; text-align: left; } #avisos .av-lista button.on { background: linear-gradient(90deg, rgba(255,207,64,.24), rgba(255,207,64,.07)); border-color: rgba(255,207,64,.6); }
+#avisos .av-lista img { flex: none; width: 58px; height: 38px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(217,170,72,.45); } #avisos .av-lista b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.2; } #avisos .av-lista small { color: #b8a684; font-size: 11px; }
+#avisos .av-lista .av-velhas { justify-content: center; font-weight: 800; font-size: 13px; color: #ffd77a; padding: 9px; }
+#avisos .av-capa { position: relative; flex: 1; min-width: 0; overflow: hidden; background: #0c0810; }
+#avisos .av-im { position: absolute; left: 0; top: 0; width: 100%; height: 78%; object-fit: cover; object-position: 50% 62%; } #avisos .av-im.vem { animation: avVem 7s ease-out both; } @keyframes avVem { from { opacity: .2; transform: scale(1.09); } 8% { opacity: 1; } to { opacity: 1; transform: none; } }
+#avisos .av-capa::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,8,16,0) 30%, rgba(12,8,16,.78) 56%, #0c0810 77%); pointer-events: none; }
+#avisos .av-tx { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; max-height: 66%; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 20px 16px; box-sizing: border-box; text-shadow: 0 1px 4px #000; }
+#avisos .av-tx small { color: #ffd77a; font-weight: 800; font-size: 12px; letter-spacing: .5px; } #avisos .av-tx h3 { margin: 2px 0 6px; font: 700 25px/1.15 Cinzel, Georgia, serif; color: #fff2cc; } #avisos .av-tx p { margin: 0; font-size: 15.5px; line-height: 1.45; color: #efe4d0; } #avisos .av-tx b { color: #ffd77a; }
+#avisos .av-capa.net .av-im { opacity: .35; } #avisos .av-capa.net .av-tx { max-height: 100%; } #avisos .av-tx ul { margin: 6px 0 0; padding-left: 20px; font-size: 14.5px; line-height: 1.45; color: #efe4d0; } #avisos .av-uso { margin-top: 8px; font-size: 13.5px; color: #a8f0b0; }
+#avisos footer { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px 9px 16px; border-top: 1px solid rgba(217,170,72,.4); } #avisos .av-n { color: #b8a684; font-size: 13px; font-weight: 700; }
+#avisos .av-ok { min-width: 190px; padding: 10px 26px; border-radius: 11px; border: 1px solid #ffe8a8; background: linear-gradient(#ffe08a, #d9a23a); color: #2a1a08; font-size: 16px; font-weight: 800; box-shadow: 0 3px 0 #7a5214, 0 6px 14px rgba(0,0,0,.4); }
+@media (max-height: 470px) { #avisos header { padding: 5px 10px 5px 12px; } #avisos header img { width: 26px; height: 26px; } #avisos h2 { font-size: 17px; } #avisos .av-x { width: 30px; height: 30px; } #avisos .av-net { padding: 3px 10px 3px 12px; } #avisos .av-mais { font-size: 12px; } #avisos .av-eco { font-size: 11.5px; padding: 3px 5px 3px 9px; }
+  #avisos .av-tx { padding: 6px 14px 10px; max-height: 53%; } #avisos .av-tx h3 { font-size: 19px; margin: 1px 0 3px; } #avisos .av-tx p { font-size: 13.5px; line-height: 1.38; } #avisos .av-tx ul { font-size: 13px; line-height: 1.38; } #avisos footer { padding: 5px 10px 6px 14px; } #avisos .av-ok { padding: 7px 22px; font-size: 14.5px; }
+  /* no celular deitado o botão fica embaixo da lista: a capa ganha a altura toda */ #avisos .av-box:not(.so) footer { position: absolute; left: 0; bottom: 0; width: 31%; max-width: 300px; box-sizing: border-box; padding: 6px 8px 7px; border-right: 1px solid rgba(217,170,72,.25); background: #17100b; } #avisos .av-box:not(.so) .av-n { display: none; } #avisos .av-box:not(.so) .av-ok { min-width: 0; width: 100%; padding: 8px 6px; } #avisos .av-box:not(.so) .av-lista { margin-bottom: 49px; } #avisos .av-lista { padding: 6px; } #avisos .av-lista img { width: 50px; height: 34px; } #avisos .av-lista b { font-size: 12px; } }
+@media (max-width: 640px) { #avisos .av-lista, #avisos .av-box:not(.so) footer { width: 38%; } #avisos .av-mais span { display: none; } }
 /* barra de atalhos: barra 1 e barra 2 lado a lado, numa linha só; o jogador escolhe o que vai em cada espaço */
 #hotbar { display: flex; align-items: center; }
 #hotbar .hbg { display: flex; gap: 6px; }
@@ -1889,3 +1902,20 @@ body.no-palco #title.t3d.hidden { display: none; } body.no-palco #title .tlogo {
 #dialog.com-retrato { margin-left: min(9vw, 84px); }
 #dialog.com-retrato .wt, #dialog.com-retrato .dtext, #dialog.com-retrato .dopts { padding-left: min(5.4vw, 56px); }
 #dialog.com-retrato .wt { font-size: 1.08em; }
+#dialog .wt .dlg-papel { font: 800 12px 'Nunito', sans-serif; letter-spacing: .2px; text-transform: none; margin-left: 10px; padding: 3px 9px; border-radius: 9px; background: rgba(255,255,255,.08); border: 1px solid currentColor; white-space: nowrap; text-shadow: none; }
+/* 🏆 lista dos desafios: um selo de cera no lugar dos emojis */
+#dialog .ds-op { display: flex; align-items: center; gap: 10px; } #dialog .ds-op b { flex: 1; font-weight: 800; } #dialog .ds-op small { font-size: 12px; opacity: .85; white-space: nowrap; }
+#dialog .ds-op i { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid #8a7ab0; box-sizing: border-box; position: relative; }
+#dialog .ds-op.aberto small { color: #cbbcf0; }
+#dialog .ds-op.pronto i { background: radial-gradient(circle at 35% 30%, #fff0b0, #f2b83a 55%, #a86a10); border-color: #ffe08a; box-shadow: 0 0 10px rgba(255,200,80,.8); } #dialog .ds-op.pronto b, #dialog .ds-op.pronto small { color: #ffd870; }
+#dialog .ds-op.feito { opacity: .72; } #dialog .ds-op.feito i { background: radial-gradient(circle at 35% 30%, #a8f0b0, #3a9a50 60%, #1a5a2c); border-color: #8ae09a; } #dialog .ds-op.feito i::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(42deg); } #dialog .ds-op.feito small { color: #9ae8a8; }
+#dialog .ds-op.trava { opacity: .6; } #dialog .ds-op.trava i { background: #3a3048; border-style: dashed; }
+#dialog .ds-barra { position: relative; height: 20px; border-radius: 10px; background: rgba(0,0,0,.35); border: 1px solid var(--line); margin: 8px 0 6px; overflow: hidden; } #dialog .ds-barra i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #a8701c, #f2c86a); } #dialog .ds-barra span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 12px 'Nunito', sans-serif; color: #fff; text-shadow: 0 1px 3px #000; }
+
+/* 🗺️ mapa: ícones pintados no título e nos moradores */
+#bigmap .bm-n { display: flex; align-items: center; justify-content: center; gap: 8px; } #bigmap .bm-n img { width: 26px; height: 26px; border-radius: 6px; object-fit: contain; }
+#bigmap .bm-npc img { flex: none; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; } #bigmap .bm-npc b small { display: block; font-size: 10.5px; font-weight: 700; line-height: 1.1; }
+#bigmap .bm-zoom button { font-weight: 900; font-size: 18px; line-height: 1; }
+#bigmap .bm-back { display: inline-flex; align-items: center; gap: 6px; } #bigmap .bm-back img { width: 20px; height: 20px; border-radius: 5px; }
+@media (max-height: 480px) { #bigmap .bm-in { padding: 4px 8px 5px; } #bigmap .bm-t { margin-bottom: 3px; } #bigmap .bm-n img { width: 22px; height: 22px; } #bigmap .bm-leg { display: none; } #bigmap .bm-list { max-height: calc(100vh - 58px); } }
+body.com-mapa #tutorial, body.com-mapa #btn-sair-dg { display: none !important; }
