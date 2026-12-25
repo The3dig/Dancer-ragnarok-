@@ -113,6 +113,7 @@ const Quests = (() => {
 
   const S = () => (P.qs = P.qs || { act: {}, done: {} });
   const colorOf = q => TYPE[q.type].c;
+  const marca = q => { const T = typeof Diario !== 'undefined' && Diario.TIPO[q.type]; return T ? `<img class="q-ic" src="${window.GAME_BASE || ''}arte/ui/${T[1]}.webp" alt="">` : TYPE[q.type].dot; };   /* o ícone pintado do tipo de missão */
   const prog = (q, i) => { const st = q.steps[i], a = S().act[q.id] || { k: {} }; if (st.kill) return Math.min(st.n, a.k[st.kill] || 0); if (st.item) return Math.min(st.n, P.inv[st.item] || 0); if (st.reach) return a.r || (a.rs && a.rs[i]) ? 1 : 0; return 0; };
   const need = st => st.n || 1;
   const ready = q => S().act[q.id] && q.steps.every((st, i) => prog(q, i) >= need(st));
@@ -136,7 +137,7 @@ const Quests = (() => {
     if (q.type === 'caca' && cacasUsadas(q.board) >= LIM_CACA) { const o = quadrosAbertos().map(c => CITY_N[c]); log(`📋 Você já pegou os <b>${LIM_CACA} contratos deste quadro hoje</b>.${o.length ? ` Os quadros de outras cidades ainda têm: ${o.join(', ')}.` : ' Todos os quadros abrem de novo amanhã.'}`, 'bad'); Audio8.sfx('miss'); return; }
     P.qGo = null;
     S().act[q.id] = { k: {} }; Audio8.sfx('buff');
-    log(`${TYPE[q.type].dot} Missão aceita: <b style="color:${colorOf(q)}">${q.title}</b>`, 'gold'); save();
+    log(`${marca(q)} Missão aceita: <b style="color:${colorOf(q)}">${q.title}</b>`, 'gold'); save();
   }
   function finish(q) {
     for (const st of q.steps) if (st.item) P.inv[st.item] = Math.max(0, (P.inv[st.item] || 0) - st.n);
@@ -148,7 +149,7 @@ const Quests = (() => {
     Audio8.sfx('coin'); buildHotbar();
     // XP de missão com teto (antes uma missão do Vale dava até 2 níveis): principal até 25% de um nível, secundária 15%, caça 10%
     const tetoXp = Math.round(xpNeed(P.lv) * (q.type === 'principal' || q.type === 'capitulo' ? 0.25 : q.type === 'caca' ? 0.10 : 0.15)), xpQ = r.xp ? Math.min(r.xp, tetoXp) : 0;
-    log(`${TYPE[q.type].dot} <b style="color:${colorOf(q)}">${q.title}</b> concluída! ${xpQ ? '+' + xpQ.toLocaleString('pt-BR') + ' XP' : ''} ${r.zeny ? '+' + r.zeny + ' cr' : ''}${got.length ? ' · ' + got.join(', ') : ''}`, 'gold');
+    log(`${marca(q)} <b style="color:${colorOf(q)}">${q.title}</b> concluída! ${xpQ ? '+' + xpQ.toLocaleString('pt-BR') + ' XP' : ''} ${r.zeny ? '+' + r.zeny + ' cr' : ''}${got.length ? ' · ' + got.join(', ') : ''}`, 'gold');
     if (xpQ) gainXp(xpQ);
     if (q.lore) setTimeout(() => dialog(q.type === 'oculta' ? '🟣 Segredo' : '📖 ' + q.title, q.lore), 300);
     // a principal seguinte já fica disponível no mesmo NPC
@@ -157,7 +158,7 @@ const Quests = (() => {
     save();
   }
   function rewardTxt(q) { const r = q.rw || {}; return [r.xp ? r.xp + ' XP' : '', r.zeny ? r.zeny + ' cr' : '', ...Object.entries(r.items || {}).map(([id, n]) => `${n}× ${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id}`)].filter(Boolean).join(' · '); }
-  function questCard(q) { return `<b style="color:${colorOf(q)}">${TYPE[q.type].dot} ${q.title}</b> <small>(${TYPE[q.type].n})</small><br>${q.txt}<br>${q.steps.map((st, i) => '▫️ ' + stepTxt(st, i, q)).join('<br>')}<br><small>Recompensa: ${rewardTxt(q)}</small>`; }
+  function questCard(q) { return `<b style="color:${colorOf(q)}">${marca(q)} ${q.title}</b> <small>(${TYPE[q.type].n})</small><br>${q.txt}<br>${q.steps.map((st, i) => '▫️ ' + stepTxt(st, i, q)).join('<br>')}<br><small>Recompensa: ${rewardTxt(q)}</small>`; }
 
   // conversa: entrega e oferece missões; "Outros assuntos" volta ao diálogo normal do NPC
   function talk(n, base) {
@@ -167,7 +168,7 @@ const Quests = (() => {
     if (!turn.length && !offers.length && !(n.hidden && pending.length)) return false;
     const opts = [];
     for (const q of turn) opts.push({ label: `✅ Entregar: ${q.title}`, fn: () => { finish(q); setTimeout(() => talk(n, base) || null, 50); } });
-    for (const q of offers) opts.push({ label: `${TYPE[q.type].dot} ${q.title}`, fn: () => { dialog(`💬 ${n.name}`, questCard(q), [{ label: 'Aceitar', fn: () => accept(q) }, { label: 'Agora não' }]); return true; } });
+    for (const q of offers) opts.push({ label: `${marca(q)} ${q.title}`, fn: () => { dialog(`💬 ${n.name}`, questCard(q), [{ label: 'Aceitar', fn: () => accept(q) }, { label: 'Agora não' }]); return true; } });
     if (base) opts.push({ label: 'Outros assuntos', fn: () => { setTimeout(base, 30); } });
     opts.push({ label: 'Tchau' });
     const intro = n.voz ? n.voz.fala[turn.length || pending.length || Object.keys(S().done).some(id => byId[id] && byId[id].giver === n.name) ? 1 : 0] : turn.length ? `Você voltou, <b>${P.name}</b>!` : `Olá, <b>${P.name}</b>. Tenho um pedido.`;   /* 📖 os personagens do livro falam como no livro */
@@ -242,7 +243,7 @@ const Quests = (() => {
   // itens pedidos pelas missões aceitas (aba 📜 da mochila)
   function needItems() { const o = {}; for (const id of Object.keys(S().act)) { const q = byId[id]; if (q) q.steps.forEach(st => { if (st.item) o[st.item] = 1; }); } return o; }
   function onKill(m) {
-    for (const id in S().act) { const q = byId[id]; if (!q) continue; const st = q.steps.find(s => s.kill === m.type); if (st) { const a = S().act[id]; a.k[m.type] = (a.k[m.type] || 0) + 1; if (ready(q) && !a.avisou) { a.avisou = 1; log(`${TYPE[q.type].dot} <b style="color:${colorOf(q)}">${q.title}</b>: objetivo cumprido! ${q.board ? 'Volte ao Quadro de Caça.' : 'Volte a ' + (q.to || q.giver) + '.'}`, 'gold'); } } }
+    for (const id in S().act) { const q = byId[id]; if (!q) continue; const st = q.steps.find(s => s.kill === m.type); if (st) { const a = S().act[id]; a.k[m.type] = (a.k[m.type] || 0) + 1; if (ready(q) && !a.avisou) { a.avisou = 1; log(`${marca(q)} <b style="color:${colorOf(q)}">${q.title}</b>: objetivo cumprido! ${q.board ? 'Volte ao Quadro de Caça.' : 'Volte a ' + (q.to || q.giver) + '.'}`, 'gold'); } } }
   }
   // painel: até 3 missões, a principal primeiro
   // linha única: título + o que falta (para caber mais missões no canto da tela)
@@ -250,7 +251,7 @@ const Quests = (() => {
     let tail;
     if (ready(q)) tail = '✅'; else if (!q.steps.length) tail = '💬';
     else { const i = Math.max(0, q.steps.findIndex((st, k) => prog(q, k) < need(st))); tail = `<b>${prog(q, i)}/${need(q.steps[i])}</b>`; }
-    return `<div class="qi${q.id === focusId() ? ' focus' : ''}" data-q="${q.id}"><b style="color:${colorOf(q)}">${TYPE[q.type].dot} ${q.title}</b> ${tail}</div>`;
+    return `<div class="qi${q.id === focusId() ? ' focus' : ''}" data-q="${q.id}"><b style="color:${colorOf(q)}">${marca(q)} ${q.title}</b> ${tail}</div>`;
   }
   // missão que a seta segue: a escolhida pelo jogador (tocando no quadro) ou, se não houver, a principal
   function focusId() {
@@ -259,7 +260,7 @@ const Quests = (() => {
     const m = act.map(id => byId[id]).filter(Boolean); const q = m.find(q => q.type === 'principal') || m[0];
     return q ? q.id : null;
   }
-  // diário: ativas (seguir), disponíveis (a seta leva até quem dá a missão) e quantas já concluiu
+  // diário: a janela é do diario.js (25/12); aqui ficam as contas e o que acontece ao tocar
   // 📜 a seta leva até a FRENTE do quadro (pedido do Rone: parar bem na frente para já apertar o botão de conversa)
   const frenteQuadro = b => ({ x: b.x, z: b.z + 1.6, quadro: b });
   const placeOf = (x, z) => { try { return ZONES[zoneOf(x, z)].name; } catch (e) { return ''; } };
@@ -270,17 +271,11 @@ const Quests = (() => {
   // missões novas (que você ainda não pegou nem viu no diário): o 📜 mostra "!"
   const novas = () => Q.filter(q => (q.type === 'principal' || q.type === 'secundaria' || q.type === 'capitulo') && available(q) && giverPos(q));
   function novasCount() { const v = S().vistas || {}; return novas().filter(q => !v[q.id]).length; }
-  function journal() {
-    const act = Object.keys(S().act).map(id => byId[id]).filter(Boolean);
-    // contratos de caça somem do diário quando o limite do dia já foi usado (antes apareciam e o quadro dizia "amanhã")
-    const avail = Q.filter(q => q.type !== 'oculta' && available(q) && !(q.type === 'caca' && cacasUsadas(q.board) >= LIM_CACA));
+  function journal(op) {
     const sv = S(); sv.vistas = sv.vistas || {}; const novo = new Set(novas().filter(q => !sv.vistas[q.id]).map(q => q.id)); for (const id of novo) sv.vistas[id] = 1;
-    const done = Object.keys(S().done).length;
-    const opts = [];
-    for (const q of act) opts.push({ label: `🧭 ${TYPE[q.type].dot} ${q.title} — ${ready(q) ? 'pronta para entregar' : 'em andamento'}`, fn: () => { follow(q.id); if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = null; $('quest').dataset.h = ''; andar(); } });
-    for (const q of avail) { const g = giverPos(q); if (!g) continue; opts.push({ label: `${novo.has(q.id) ? '🆕 ' : ''}${TYPE[q.type].dot} ${q.title} — pegar com ${g.name}`, fn: () => { if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = { ...g, qt: q.title, qc: colorOf(q) }; Audio8.sfx('click'); log(`🧭 A seta leva até <b>${g.name}</b> para pegar <b style="color:${colorOf(q)}">${q.title}</b>.`, 'sys'); $('quest').dataset.h = ''; andar(); } }); }
-    opts.push({ label: 'Fechar' });
-    dialog('📖 Diário de Missões', `<small>🟡 principal · 🔵 secundária · 🟢 caça · 🟣 oculta</small><br>${act.length} ativa(s) · ${avail.length} disponível(is) · ${done} concluída(s).<br><small>🟢 Caça: <b>${LIM_CACA} contratos por dia em cada quadro</b> (são ${Object.keys(BOARDS).length} cidades com quadro). Os quadros que já deram os ${LIM_CACA} de hoje somem da lista.</small><br><small>Toque numa disponível e a seta leva até quem dá a missão.</small>`, opts);
+    Diario.abrir({ Q, byId, S, prog, need, ready, stepTxt, available, giverPos, colorOf, LIM: LIM_CACA, usadas: cacasUsadas, BOARDS, CITY_N,
+      segue: q => { follow(q.id); if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = null; $('quest').dataset.h = ''; andar(); },
+      busca: q => { if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } const g = giverPos(q); if (!g) return; P.qGo = { ...g, qt: q.title, qc: colorOf(q) }; Audio8.sfx('click'); log(`🧭 A seta leva até <b>${g.name}</b> para pegar <b style="color:${colorOf(q)}">${q.title}</b>.`, 'sys'); $('quest').dataset.h = ''; andar(); } }, { novo, ...(op || {}) });
   }
   /* missão de Capítulo: quem abre os Capítulos é a Cronista Ilda, no Limiar */
   function vaiCap(q) { const C = typeof Capitulos !== 'undefined' && Capitulos.CAP.find(c => c.k === q.cap); log(`🟠 <b style="color:${colorOf(q)}">${q.title}</b> é no <b>Capítulo ${C ? C.rom + ' · ' + C.nome : 'do Livro'}</b>: fale com a <b>Cronista Ilda</b>, no Limiar.`, 'gold'); if (typeof zoneOf === 'function' && !inTower(P.z) && typeof Central !== 'undefined' && Central.ir) Central.ir(); }
@@ -293,8 +288,8 @@ const Quests = (() => {
     const all = Object.keys(S().act).map(id => byId[id]).filter(Boolean), main = all.filter(q => q.type === 'principal'), rest = all.filter(q => q.type !== 'principal').reverse();
     const ord = main.concat(rest), fq = ord.find(q => q.id === focusId()), act = (fq ? [fq, ...ord.filter(q => q !== fq)] : ord).slice(0, compact ? 1 : 4), more = all.length - act.length;
     const G = P.qGo && P.qGo.qt ? P.qGo : null, pegar = G ? `<div class="qi focus" data-qgo="1"><b style="color:${G.qc || 'var(--gold)'}">Pegar: ${G.qt}</b><br>com ${G.name}</div>` : '';
-    if (!act.length) return `<div class="wt">📜 Missões${typeof AUTO !== 'undefined' && AUTO.on ? ' <small>🚶 andando</small>' : ''}</div><div class="wb">${pegar}<div class="qi qmore">${G ? 'Ver o diário' : 'Nenhuma ativa · toque para ver as disponíveis'}</div></div>`;
-    return `<div class="wt">📜 Missões${typeof AUTO !== 'undefined' && AUTO.on ? ' <small>🚶 andando</small>' : ' <small>📖 diário</small>'}</div><div class="wb">` + pegar + act.map(q => q !== fq && act.length > 2 ? compact(q) : `<div class="qi${q.id === focusId() && !G ? ' focus' : ''}" data-q="${q.id}"><b style="color:${colorOf(q)}">${TYPE[q.type].dot} ${q.title}</b><br>${ready(q) ? `✅ Volte a ${q.board ? 'o Quadro de Caça' : (q.to || q.giver)}` : q.steps.length ? q.steps.map((st, i) => `${stepTxt(st, i, q)} <b>${prog(q, i)}/${need(st)}</b>`).join('<br>') : `Fale com ${q.to || q.giver}`}</div>`).join('') + (more > 0 ? `<div class="qi qmore">+${more} ${more > 1 ? 'missões' : 'missão'} </div>` : '') + `</div>`;
+    if (!act.length) return `<div class="wt"><img class="q-ic" src="${window.GAME_BASE || ''}arte/ui/btn_missoes2.webp" alt=""> Missões${typeof AUTO !== 'undefined' && AUTO.on ? ' <small>andando</small>' : ''}</div><div class="wb">${pegar}<div class="qi qmore">${G ? 'Ver o diário' : 'Nenhuma ativa · toque para ver as disponíveis'}</div></div>`;
+    return `<div class="wt"><img class="q-ic" src="${window.GAME_BASE || ''}arte/ui/btn_missoes2.webp" alt=""> Missões${typeof AUTO !== 'undefined' && AUTO.on ? ' <small>andando</small>' : ' <small>diário</small>'}</div><div class="wb">` + pegar + act.map(q => q !== fq && act.length > 2 ? compact(q) : `<div class="qi${q.id === focusId() && !G ? ' focus' : ''}" data-q="${q.id}"><b style="color:${colorOf(q)}">${marca(q)} ${q.title}</b><br>${ready(q) ? `✅ Volte a ${q.board ? 'o Quadro de Caça' : (q.to || q.giver)}` : q.steps.length ? q.steps.map((st, i) => `${stepTxt(st, i, q)} <b>${prog(q, i)}/${need(st)}</b>`).join('<br>') : `Fale com ${q.to || q.giver}`}</div>`).join('') + (more > 0 ? `<div class="qi qmore">+${more} ${more > 1 ? 'missões' : 'missão'} </div>` : '') + `</div>`;
   }
   // destino da seta: missão principal ativa (ou a primeira)
   // destino em outra região (painel de MVP, missão, qualquer "ir até"): vai passagem por passagem.
@@ -472,7 +467,7 @@ const Quests = (() => {
     gerarDepois();
     for (const s of SECRETS) if (s.glint) s.glint.visible = !opened()[s.id] && Math.hypot(s.x - P.x, s.z - P.z) < 22;
     for (const id in S().act) { const q = byId[id]; if (!q) continue; if (q.steps.some(st => st.reach === 'topo') && inTower(P.z) && Tower.floor === TOP && !S().act[id].r) { S().act[id].r = 1; log(`🟡 Você chegou ao topo. Volte ao <b>${q.giver}</b>.`, 'gold'); } }
-    for (const id in S().act) { const q = byId[id]; if (!q) continue; const a = S().act[id], n = q.steps.filter(t => Array.isArray(t.reach)).length; if (!n) continue; q.steps.forEach((st, i) => { if (!Array.isArray(st.reach) || prog(q, i) || Math.hypot(P.x - st.reach[0], P.z - st.reach[1]) >= st.reach[2]) return; if (n > 1) (a.rs = a.rs || {})[i] = 1; else a.r = 1; Audio8.sfx('level'); const falta = q.steps.filter((t, k) => Array.isArray(t.reach) && !prog(q, k)).length; if (st.acha) dialog('📖 ' + q.title, st.acha, [{ label: falta ? `Continuar (faltam ${falta})` : 'Continuar' }]); log(`${TYPE[q.type].dot} <b>${q.title}</b>: ${falta ? `achou! Faltam <b>${falta}</b>.` : ready(q) ? `você chegou! Volte a ${q.to || q.giver}.` : 'você chegou!'}`, 'gold'); if (ready(q)) a.avisou = 1; }); }
+    for (const id in S().act) { const q = byId[id]; if (!q) continue; const a = S().act[id], n = q.steps.filter(t => Array.isArray(t.reach)).length; if (!n) continue; q.steps.forEach((st, i) => { if (!Array.isArray(st.reach) || prog(q, i) || Math.hypot(P.x - st.reach[0], P.z - st.reach[1]) >= st.reach[2]) return; if (n > 1) (a.rs = a.rs || {})[i] = 1; else a.r = 1; Audio8.sfx('level'); const falta = q.steps.filter((t, k) => Array.isArray(t.reach) && !prog(q, k)).length; if (st.acha) dialog('📖 ' + q.title, st.acha, [{ label: falta ? `Continuar (faltam ${falta})` : 'Continuar' }]); log(`${marca(q)} <b>${q.title}</b>: ${falta ? `achou! Faltam <b>${falta}</b>.` : ready(q) ? `você chegou! Volte a ${q.to || q.giver}.` : 'você chegou!'}`, 'gold'); if (ready(q)) a.avisou = 1; }); }
   }
   // saves antigos: converte a missão da Mestra Odete (P.quest) e já começa a próxima
   function migrate() {

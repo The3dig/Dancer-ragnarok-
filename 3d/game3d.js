@@ -455,6 +455,12 @@ window.Tela = (() => {
   }
   setInterval(confere, 350); addEventListener('orientationchange', () => { passo = 0; ult = Date.now(); }); return T;
 })();
+/* 📱 Android: a barra do sistema volta quando a pessoa puxa a cortina (para gravar a tela, por exemplo) e ficava como uma faixa branca em cima do jogo
+   (vídeos do Ludi, 25/12). O toque seguinte pede a tela inteira de novo. Desligar: localStorage.telaAndroid = '0' */
+if (/Android/.test(navigator.userAgent)) { let ult = 0; addEventListener('pointerup', () => {
+  if (document.fullscreenElement || !document.fullscreenEnabled || typeof running === 'undefined' || !running || innerWidth < innerHeight || Date.now() - ult < 8000) return; const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return;
+  let nao = false; try { nao = localStorage.getItem('telaAndroid') === '0'; } catch (e) { } if (nao || Math.min(screen.width, screen.height) - innerHeight < 10) return; ult = Date.now(); try { const r = document.documentElement.requestFullscreen({ navigationUI: 'hide' }); if (r && r.catch) r.catch(() => { }); } catch (e) { }
+}, true); }
 /* recarregar o jogo: no app do iPhone uma visita nova à página (em vez do reload) evita que ele herde a medida errada */
 window.recarregar = () => { if (/iPhone|iPad|iPod/.test(navigator.userAgent)) { const u = new URL(location.href); u.searchParams.set('r', Date.now().toString(36)); location.replace(u.href); setTimeout(() => location.reload(), 2500); } else location.reload(); };
 setInterval(consertaDeitado, 1000); addEventListener('pageshow', () => setTimeout(consertaDeitado, 300)); addEventListener('orientationchange', () => setTimeout(consertaDeitado, 500));
@@ -1847,7 +1853,7 @@ function log(html, cls = '') {
   const el = document.createElement('div'); el.className = 'line ' + cls; el.innerHTML = html;
   const c = $('chat'), noFim = !c.classList.contains('grande') || c.scrollHeight - c.scrollTop - c.clientHeight < 40; c.appendChild(el); while (c.children.length > 250) c.removeChild(c.firstChild); if (noFim) c.scrollTop = c.scrollHeight;   // aberto e lendo as antigas: não pula para o fim
 }
-function banner(txt) { const b = $('banner'); b.textContent = txt; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
+function banner(txt) { const b = $('banner'); b.textContent = txt; if (typeof pintaEmojis === 'function') pintaEmojis(b); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
 function judge(txt, cls) { const j = $('judge'); j.textContent = txt; j.className = cls; void j.offsetWidth; j.classList.add('pop'); }
 
 // ---------------------------------------------------------------- ritmo
@@ -3754,7 +3760,7 @@ function dialog(title, text, opts) {
   // ✕ no canto: fecha na hora, sem rolar até o "Fechar" (se a janela tem "Fechar"/"Sair", faz o mesmo que ele)
   d.querySelector('.wt .x').onclick = () => { Audio8.sfx('click'); const f = [...o.children].find(b => /^(Fechar|Sair)\b/.test(b.dataset.l || '')); if (f) f.click(); else closeDialog(); };
   (opts || [{ label: 'Fechar' }]).forEach(op => {
-    const b = document.createElement('button'); b.dataset.l = String(op.label || '').trim(); if (op.html || /<img class="ico-in"/.test(op.label)) b.innerHTML = op.html || op.label; else b.textContent = op.label;   /* só vira HTML quando traz o ícone pintado de um item (icoTxt) */
+    const b = document.createElement('button'); b.dataset.l = String(op.label || '').trim(); if (op.html || /<img class="(ico-in|q-ic)/.test(op.label)) b.innerHTML = op.html || op.label; else b.textContent = op.label;   /* só vira HTML quando traz o ícone pintado de um item (icoTxt) */
     b.onclick = () => { Audio8.sfx('click'); const keep = op.fn && op.fn(); if (!keep) closeDialog(); };
     o.appendChild(b);
   });

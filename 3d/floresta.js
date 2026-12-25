@@ -76,34 +76,8 @@ const Floresta = (() => {
   const ctex = (w, hh, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; draw(c.getContext('2d'), w, hh); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
   const GLOW = ctex(64, 64, g => { const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.5)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
   const brilho = (x, y, z, cor, s, op = 0.5) => { const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: cor, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: op, toneMapped: false })); m.position.set(x, y, z); m.scale.setScalar(s); G.add(m); return m; };
-  const casca = PM('casca.jpg', [2, 3], 0x8a7c70, { emissive: 0x0c0a0c }), osso = new THREE.MeshLambertMaterial({ color: 0xa89e88 });
-  // raiz de verdade (20/11, o Rone achou as antigas "muito zoadas": eram tubos brancos e grossos por igual, pareciam bananas no escuro)
-  const raizM = PM('casca.jpg', [1, 1], 0xb8a88e, { emissive: 0x14120f });   // 24/12: "como ossos expostos"
-  // tubo que afina: grosso em r0 no começo, fino em r1 na ponta (e afina também no começo se meio=true)
-  function raizTubo(pts, r0, r1, seg = 16, rad = 7, meio = false, sem = 1) {
-    const c = new THREE.CatmullRomCurve3(pts), g = new THREE.TubeGeometry(c, seg, 1, rad), pos = g.attributes.position, uv = g.attributes.uv, P = new THREE.Vector3(), V = new THREE.Vector3();
-    const L = c.getLength();
-    for (let i = 0; i <= seg; i++) {
-      const t = i / seg; c.getPointAt(t, P);
-      let r = meio ? r1 + (r0 - r1) * Math.pow(Math.sin(t * Math.PI), 0.7) : r0 + (r1 - r0) * Math.pow(t, 0.7);
-      r *= 1 + 0.22 * Math.max(0, Math.sin(t * 9 + sem * 3.1)) * Math.sin(t * 23 + sem);      // nós e caroços ao longo da raiz
-      for (let j = 0; j <= rad; j++) {
-        const k = i * (rad + 1) + j, irr = 0.8 + 0.35 * (0.5 + 0.5 * Math.sin(j * 2.3 + i * 1.7 + sem * 5.3));
-        V.fromBufferAttribute(pos, k).sub(P).multiplyScalar(r * irr); V.y *= 0.62; V.add(P); pos.setXYZ(k, V.x, V.y, V.z);
-        uv.setXY(k, uv.getX(k) * L / 1.4, uv.getY(k));
-      }
-    }
-    g.computeVertexNormals(); return g;
-  }
-  const cristalM = new THREE.MeshLambertMaterial({ color: 0x2a1840, emissive: 0x3a1460, emissiveIntensity: 0.9, flatShading: true });
+  const casca = PM('casca.jpg', [2, 3], 0x8a7c70, { emissive: 0x0c0a0c });
   const pedraM = PM('pedra.jpg', [1, 1], 0x9890a0), pedraE = PM('pedra.jpg', [1, 1], 0x6a6474), brancoM = PM('pedra.jpg', [1, 1], 0xe8e6f0);
-  // junta várias peças numa geometria só (posição e normal)
-  function juntar(lista) {
-    const gs = lista.map(([geo, m4]) => { const g = (geo.index ? geo.toNonIndexed() : geo.clone()); g.applyMatrix4(m4); return g; });
-    const n = gs.reduce((t, g) => t + g.attributes.position.count, 0), pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), temUv = gs.every(g => g.attributes.uv), uvs = temUv ? new Float32Array(n * 2) : null;
-    let i = 0; for (const g of gs) { pos.set(g.attributes.position.array, i * 3); nor.set(g.attributes.normal.array, i * 3); if (temUv) uvs.set(g.attributes.uv.array, i * 2); i += g.attributes.position.count; g.dispose(); }
-    const out = new THREE.BufferGeometry(); out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); if (temUv) out.setAttribute('uv', new THREE.BufferAttribute(uvs, 2)); out.computeBoundingSphere(); return out;
-  }
   const M4 = (x, y, z, rx = 0, ry = 0, rz = 0, s = 1) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(s, s, s));
 
   // ---------------------------------------------------------------- chão
@@ -118,61 +92,23 @@ const Floresta = (() => {
     G.add(fatias(new THREE.Mesh(geo, window.TERRAIN_MAT || new THREE.MeshLambertMaterial({ vertexColors: true })), 6, 4));   /* o chão em pedaços: game3d.js */
   })();
 
-  // ---------------------------------------------------------------- árvores colossais, mortas, com cristais e raízes de osso
+  // ---------------------------------------------------------------- as árvores antigas: altas, de casca marrom, sem nenhuma folha
+  /* 25/12: voltou o desenho de antes da reforma (o Rone: "era a única coisa que eu gostava de verdade do jogo antigo"), com relevo e raiz da mesma casca
+     (floresta_morta.js, antiga()). De perto a árvore é inteira, com as raízes; de longe é uma foto: antes as raízes de todas eram desenhadas o tempo todo */
   (function arvores() {
-    // uma árvore: tronco que afina, galhos tortos subindo, sem nenhuma folha
-    const partes = [], raizes = [], crist = [];
-    const tronco = new THREE.LatheGeometry([[1.5, 0], [1.1, 0.8], [0.85, 3], [0.7, 7], [0.5, 11], [0.32, 14], [0.12, 16]].map(([r, y]) => new THREE.Vector2(r, y)), 9);
-    partes.push([tronco, new THREE.Matrix4()]);
-    const galho = (y, a, incl, L, r) => { const g = new THREE.CylinderGeometry(r * 0.35, r, L, 6); g.translate(0, L / 2, 0); partes.push([g, M4(0, y, 0, 0, a, incl)]); return { y, a, incl, L }; };
-    const gs = [galho(7, 0.3, 0.9, 6, 0.32), galho(9, 2.4, 0.8, 5.5, 0.28), galho(11, 4.3, 0.95, 5, 0.24), galho(12.5, 1.4, 0.6, 4, 0.18), galho(13.5, 3.5, 0.7, 3.5, 0.15), galho(5, 5.4, 1.15, 4, 0.26)];
-    for (const gg of gs) {                                                       // galhinhos nas pontas
-      const e = new THREE.Euler(0, gg.a, gg.incl), d = new THREE.Vector3(0, gg.L, 0).applyEuler(e);
-      for (const s of [-0.6, 0.7]) { const g = new THREE.CylinderGeometry(0.03, 0.09, 2.2, 5); g.translate(0, 1.1, 0); partes.push([g, M4(d.x * 0.85, gg.y + d.y * 0.85, d.z * 0.85, 0, gg.a + s, gg.incl * 0.6 + s * 0.4)]); }
-    }
-    // raízes (20/11): cada árvore tem um dos 8 jeitos, com 3 a 8 raízes de tamanho, grossura e caminho diferentes;
-    // algumas se dividem em duas, outras fazem um arco e voltam para a terra, e as pontas sempre entram no chão
-    const VAR_R = 8, raizVar = [];
-    for (let v = 0; v < VAR_R; v++) {
-      let sd = 77 + v * 1013; const rnd = (a = 0, b = 1) => { sd = (sd * 16807) % 2147483647; return a + (sd / 2147483647) * (b - a); };
-      const lst = [], n = Math.floor(rnd(3, 9));
-      let ang = rnd(0, TAU);
-      for (let k = 0; k < n; k++) {
-        ang += TAU / n * rnd(0.55, 1.45);
-        const L = rnd(1.6, k % 3 === 0 ? 5.8 : 3.8), r0 = rnd(0.32, 0.8) * (0.6 + L / 9), alto = rnd(0.8, 1.7), arco = rnd() < 0.35 ? rnd(0.25, 0.6) : rnd(0, 0.15);
-        const w1 = rnd(0.2, 0.55), w2 = rnd(-3, 3), pts = [];
-        for (let i = 0; i <= 8; i++) {
-          const t = i / 8, r = 0.55 + t * L, aa = ang + Math.sin(t * 3.4 + w2) * w1 * t;
-          pts.push(new THREE.Vector3(Math.sin(aa) * r, alto * Math.pow(1 - t, 2.6) + arco * Math.sin(t * Math.PI) + 0.25 - t * 0.6, Math.cos(aa) * r));
-        }
-        lst.push([raizTubo(pts, r0, 0.03, 20, 7, false, v * 9 + k), new THREE.Matrix4()]);
-        if (L > 2.6 && rnd() < 0.55) {                                           // a raiz se divide
-          const t0 = rnd(0.3, 0.55), p0 = pts[Math.round(t0 * 8)], lado = rnd() < 0.5 ? -1 : 1, a2 = ang + lado * rnd(0.45, 0.9), L2 = L * rnd(0.35, 0.6), q = [];
-          for (let i = 0; i <= 5; i++) { const t = i / 5; q.push(new THREE.Vector3(p0.x + Math.sin(a2) * L2 * t, p0.y * (1 - t) + 0.15 * Math.sin(t * Math.PI) - t * 0.35, p0.z + Math.cos(a2) * L2 * t)); }
-          lst.push([raizTubo(q, r0 * 0.45, 0.025, 12, 6, false, v * 9 + k + 50), new THREE.Matrix4()]);
-        }
-      }
-      raizVar.push(juntar(lst));
-    }
-    const cr = new THREE.OctahedronGeometry(0.5, 0); cr.scale(0.6, 1.8, 0.6);
-    [[0.95, 2.2, 0.2], [0.8, 4.5, 2.6], [0.75, 6, 4.4], [1.0, 1.4, 5.2]].forEach(([r, y, a], k) => { for (let j = 0; j < 3; j++) crist.push([cr, M4(Math.sin(a + j * 0.25) * r, y + j * 0.3, Math.cos(a + j * 0.25) * r, (j - 1) * 0.5, a, (j - 1) * 0.4, 0.7 + j * 0.25)]); });
-    const geoT = juntar(partes), geoC = juntar(crist);
     const lista = [];
     for (let i = 0; i < 6000 && lista.length < (TOUCH ? 140 : 210); i++) {
       const x = rand(B.x0 + 10, B.x0 + B.w - 10), z = rand(MONTE + 6, B.z0 + B.h - 10);
       if (dRoad(x, z) < 5 || Math.hypot(x - CLAR.x, z - CLAR.z) < 18 || Math.hypot(x - GUARD.x, z - GUARD.z) < 19 || Math.hypot(x - FGATE.x, z - FGATE.z) < 12 || Math.hypot(x - FGATE_V.x, z - FGATE_V.z) < 12 || Math.abs(x - WALL.x) < 14 && z < WALL.z + 12 || lista.some(o => Math.hypot(o.x - x, o.z - z) < 6.5)) continue;
       lista.push({ x, z, s: rand(1.0, 1.7), r: rand(0, TAU), c: false });   // sem os cristais roxos no tronco (o Rone achou feio)
     }
-    const NV = 4; for (const o of lista) { o.y = h(o.x, o.z) - 0.35; o.e = 'colossal'; o.v = Math.floor(rand(0, NV)); o.k = o.s * 0.86; o.ry = o.r; }
+    for (const o of lista) { o.y = h(o.x, o.z) - 0.22 * o.s; o.e = 'antiga'; o.v = Math.floor(rand(0, FlorMorta.VAR_ANT)); o.k = o.s * 0.94; o.ry = o.r; }
     const mk = (geo, mat, l) => { const im = new THREE.InstancedMesh(geo, mat, l.length); im.castShadow = !TOUCH; im.frustumCulled = false; l.forEach((o, i) => im.setMatrixAt(i, M4(o.x, h(o.x, o.z) - 0.3, o.z, rand(-0.05, 0.05), o.r, rand(-0.05, 0.05), o.s))); G.add(im); return im; };
-    Bosque.mata(lista, { cena: G, perto: TOUCH ? 40 : 64 });   /* 24/12: as colossais do bosque.js (de longe viram foto) */
-    raizVar.forEach((g, v) => { const l = lista.filter((o, i) => i % VAR_R === v); if (l.length) mk(g, raizM, l); });
+    Bosque.mata(lista, { cena: G, perto: TOUCH ? (typeof MODO_LEVE !== 'undefined' && MODO_LEVE ? 18 : 32) : 60 });
     lista.forEach(o => addOb(o.x, o.z, 1.3 * o.s)); ARVS.push(...lista);
     // ossos e raízes soltas pelo chão
     // raiz solta: sai da terra, faz uma curva baixa e volta para a terra (as pontas ficam enterradas)
-    const solts = [0, 1, 2, 3].map(v => { let sd = 991 + v * 577; const rnd = (a = 0, b = 1) => { sd = (sd * 16807) % 2147483647; return a + (sd / 2147483647) * (b - a); };
-      const L = rnd(2.2, 4.2), pts = []; for (let i = 0; i <= 5; i++) { const t = i / 5; pts.push(new THREE.Vector3(-L + 2 * L * t, 0.05 + rnd(0.15, 0.45) * Math.sin(t * Math.PI), rnd(-0.6, 0.6))); }
-      return raizTubo(pts, rnd(0.16, 0.3), 0.03, 16, 6, true, v + 30); });
+    const solts = [0, 1, 2, 3].map(FlorMorta.raizSolta), raizM = FlorMorta.matCasca();
     const ls = []; for (let i = 0; i < 200 && ls.length < 50; i++) { const x = rand(B.x0 + 10, B.x0 + B.w - 10), z = rand(MONTE + 6, B.z0 + B.h - 10); if (dRoad(x, z) > 4 && Math.hypot(x - CLAR.x, z - CLAR.z) > 16) ls.push({ x, z, s: rand(0.7, 1.4), r: rand(0, TAU) }); }
     solts.forEach((g, v) => { const l = ls.filter((o, i) => i % 4 === v); if (l.length) mk(g, raizM, l); });
   })();
@@ -192,8 +128,8 @@ const Floresta = (() => {
     const luz = new LuzP(0x9ad8ff, 1.3, 26); luz.position.set(fx, y + 2, fz); G.add(luz);
     // troncos para sentar e a árvore de Lira (morta, com uma fita amarrada)
     for (const [dx, dz, r] of [[-3, 5, 0.4], [3.4, 5.6, -0.5], [0, 7, 1.57]]) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.38, 2.4, 8).rotateZ(Math.PI / 2), casca); t.position.set(fx + dx, y + 0.35, fz + dz - 3); t.rotation.y = r; ARQ.add(t); }
-    /* 24/12: a árvore dela é uma colossal pequena, com a fita vermelha dando a volta no tronco e a ponta solta no vento */
-    const lx = CLAR.x - 7.4, lz = CLAR.z - 6.4, LV = [{ x: lx, y: y - 0.25, z: lz, k: 0.58, ry: 0.8, e: 'colossal', v: 0 }]; addOb(lx, lz, 1.0);
+    /* 24/12: a árvore dela é uma antiga pequena, com a fita vermelha dando a volta no tronco e a ponta solta no vento */
+    const lx = CLAR.x - 7.4, lz = CLAR.z - 6.4, LV = [{ x: lx, y: y - 0.25, z: lz, k: 0.52, ry: 0.8, e: 'antiga', v: 1 }]; addOb(lx, lz, 1.0);
     const fitaM = new THREE.MeshLambertMaterial({ color: 0xc8283c, emissive: 0x3a060c, side: THREE.DoubleSide }), vt = [], ix = []; for (let i = 0; i <= 26; i++) { const t = i / 26, a = t * 7.4, r = 0.60 - t * 0.04; vt.push(lx + Math.sin(a) * r, y + 1.5 + t * 0.9, lz + Math.cos(a) * r, lx + Math.sin(a) * r, y + 1.68 + t * 0.9, lz + Math.cos(a) * r); if (i < 26) ix.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }
     const vg = new THREE.BufferGeometry(); vg.setAttribute('position', new THREE.Float32BufferAttribute(vt, 3)); vg.setIndex(ix); vg.computeVertexNormals(); G.add(new THREE.Mesh(vg, fitaM));
     const solta = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.18, 14, 1).translate(0.75, 0, 0), fitaM.clone()); solta.material.onBeforeCompile = sh => { sh.uniforms.uV = Bosque.VENTO; sh.vertexShader = 'uniform float uV;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n transformed.z += sin(uV * 3.2 - position.x * 4.2) * 0.16 * position.x; transformed.y += -position.x * position.x * 0.24 + sin(uV * 2.3 - position.x * 3.0) * 0.07 * position.x;'); }; solta.position.set(lx + 0.45, y + 2.45, lz + 0.42); solta.rotation.y = -0.7; G.add(solta);
@@ -253,7 +189,8 @@ const Floresta = (() => {
     { let ult = null, k = 0; for (let i = 0; i < 900 && k < 13; i++) { const x = B.x0 + 16 + rd() * (B.w - 32), z = MONTE + 10 + rd() * (B.z0 + B.h - MONTE - 24), d = dRoad(x, z); if (d < 3.4 || d > 4.6 || !livre(x, z, 0.8) || P9.some(p => p.nome === 'marco' && Math.hypot(p.x - x, p.z - z) < 24)) continue; const a = trilha(x, z); poe('marco', k % 3, x, z, -a + (rd() < 0.5 ? 0 : Math.PI), 0.9 + rd() * 0.25, 1, [[0, 0, 0.6]]); k++; } }
     for (let i = 0; i < 14; i++) { const p = lugar(1.4, 5); if (p) poe('pedrasC', 0, p[0], p[1], rd() * 6, 0.8 + rd() * 0.8, 1.4, [[0, 0, 0.6]]); }
     /* soldadas em blocos, feitas quando se entra na floresta */
-    let ob = null; CONSTROI.push(function* () { const F = new Map(), Bl = new Map(); for (const p of P9) { const k = Math.floor(p.x / 48) + ',' + Math.floor(p.z / 48); if (!Bl.has(k)) Bl.set(k, []); Bl.get(k).push(p); } for (const b of [...Bl.values()].sort((a, c) => Math.hypot(a[0].x - P.x, a[0].z - P.z) - Math.hypot(c[0].x - P.x, c[0].z - P.z))) { let cx = 0, cz = 0; for (const p of b) { const c = p.nome + p.v; if (!F.has(c)) { F.set(c, FlorMorta.forma(p.nome, p.v)); yield; } cx += p.x / b.length; cz += p.z / b.length; } const d = new THREE.Matrix4().makeTranslation(-cx, 0, -cz), g = Pintura3D.soldar(b.map(p => [{ geometry: F.get(p.nome + p.v) }, d.clone().multiply(p.m)])); g.computeBoundingSphere(); g.userData.corte = [0.05, 0.12]; const m = new THREE.Mesh(g, Pintura3D.LITM); m.position.set(cx, 0, cz); m.castShadow = !TOUCH; m.receiveShadow = true; G.add(m); yield; } });
+    let ob = null; CONSTROI.push(function* () { const F = new Map(), Bl = new Map(); for (const p of P9) { const k = Math.floor(p.x / 48) + ',' + Math.floor(p.z / 48); if (!Bl.has(k)) Bl.set(k, []); Bl.get(k).push(p); } for (const b of [...Bl.values()].sort((a, c) => Math.hypot(a[0].x - P.x, a[0].z - P.z) - Math.hypot(c[0].x - P.x, c[0].z - P.z))) { let cx = 0, cz = 0; for (const p of b) { const c = p.nome + p.v; if (!F.has(c)) { F.set(c, FlorMorta.forma(p.nome, p.v)); yield; } cx += p.x / b.length; cz += p.z / b.length; } const d = new THREE.Matrix4().makeTranslation(-cx, 0, -cz), g = Pintura3D.soldar(b.map(p => [{ geometry: F.get(p.nome + p.v) }, d.clone().multiply(p.m)])); g.computeBoundingSphere(); g.userData.corte = [0.05, 0.12]; const m = new THREE.Mesh(g, Pintura3D.LITM); m.position.set(cx, 0, cz); m.castShadow = !TOUCH; m.receiveShadow = true; G.add(m); yield; }
+      /* a casca das árvores tombadas é a mesma das de pé */ for (const v of [0, 1]) { const l = P9.filter(p => p.nome === 'tombada' && p.v === v); if (!l.length) continue; const im = new THREE.InstancedMesh(FlorMorta.tombadaCasca(v), FlorMorta.matCasca(), l.length); l.forEach((p, i) => im.setMatrixAt(i, p.m)); im.frustumCulled = false; im.castShadow = !TOUCH; im.receiveShadow = true; G.add(im); yield; } });
     /* cogumelos no pé das árvores, folhas mortas e capim seco */
     const cop = (geo, mat, L, cor) => { const im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((m, i) => { im.setMatrixAt(i, m); if (cor) im.setColorAt(i, cor(i)); }); im.frustumCulled = false; im.receiveShadow = true; G.add(im); return im; }, CG = [], FO = [], CS = [], tr = [];
     for (const t of ARVS) if (rd() < 0.42) { const a = rd() * 6.28, r = 1.5 * t.s + rd() * 0.5, x = t.x + Math.sin(a) * r, z = t.z + Math.cos(a) * r; CG.push(M4(x, h(x, z) - 0.02, z, 0, rd() * 6, 0, 0.9 + rd() * 0.9)); }
