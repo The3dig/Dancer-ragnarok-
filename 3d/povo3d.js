@@ -192,7 +192,7 @@ const Povo3D = (() => {
   // =====================================================================  vestir pela ficha
   function veste(C) {
     return p => {
-      const PE = C.pele, mP = pele(PE); rosto(p, { pele: PE, olho: C.olho || 0x5a3a22, sobr: C.sobr || (C.cab ? C.cab[1] : 0x3a2a20), fem: C.fem, velho: C.velho, nariz: C.nariz, brabo: C.brabo, boca: C.boca });
+      const PE = C.pele, mP = pele(PE); rosto(p, { pele: PE, olho: C.olho || 0x5a3a22, sobr: C.sobr || (C.cab ? C.cab[1] : 0x3a2a20), fem: C.fem, velho: C.velho, nariz: C.nariz, brabo: C.brabo, boca: C.boca }); if (C.semRosto) p('cabeca', bl, mP, 0, 1.722, .062, .150, .185, .160);   /* a gente da Cidade dos Nomes não tem rosto */
       C.roupa(p, mP, C); if (C.cab) (CAB[C.cab[0]])(p, pano(C.cab[1]), C.cab[2] || {}); if (C.bar) BAR[C.bar[0]](p, pano(C.bar[1]), C.bar[2] || {}); if (C.cha) CHA[C.cha[0]](p, C.cha[1] || {}); if (C.mais) C.mais(p, mP, C);
       if (C.d) IT[C.d[0]](p, 'solto', C.d[2]); if (C.e) IT[C.e[0]](p, 'solto2', C.e[2]);
     };
@@ -340,6 +340,14 @@ const Povo3D = (() => {
   morador('s_estranho', { alt: 1.05, pele: 0xd0c0b4, bar: ['cavanhaque', 0x3a3436], sobr: 0x3a3436, cha: ['capuz', { c: 0x3e3a48 }], roupa: TUN(0x4a4452, { r1: .335, boca: .092, sobre: 0x34303e, sobreAbre: .5, sobreY: .18, cinto: 0x6a4a2c }) });
   morador('s_estranho', { alt: 1.04, pele: MOREN, bar: ['cheia', 0x4a3a30], cab: ['longo', 0x4a3a30, { y: 1.38 }], d: ['cajado', '', { topo: 'nada' }], cha: ['aba', { c: 0x3e4a42, c2: 0x2a302c, aba: .28 }], roupa: CAL(0x7a7462, 0x4a4438, { barra: 1, barraY: .64 }), mais(p) { capa(p, 0x3e4a42, 0x2a302c, { y1: .30, rasga: 1 }); } });
   TIPO.s_velha = TIPO.s_ancia; TIPO.s_bibliotecario = ['Bibliotecário Anselmo']; TIPO.s_morbio = ['Mórbio, o Coveiro'];
+
+  // ================================================================ CAPÍTULOS (livro II). As cores e os cabelos são os do kit do Quadros do Cisma,
+  // para o personagem ser o mesmo nos três jogos (kit-kravenox/personagens); quem não está no kit (a Mulher sem Rosto) segue o livro
+  ficha('Aster', { alt: 1.03, pele: CLARA, olho: 0xf0b030, sobr: 0x2a1a12, cab: ['franja', 0x3a2418], jeito: 'mao', topo: .44, d: ['orbe', '', { c: 0x3a6ae8 }], roupa: ROU.tunica(0x4a4028, { fio: OURO, r1: .33, boca: .080, sobre: 0x3a3220, sobreAbre: .30, sobreY: .10, cinto: 0x2a2014 }), mais(p) { xale(p, 0x3a3220, { larg: .15, alt: .12, abre: .03 }); } });
+  ficha('A Velha do Templo', { alt: .92, fem: 1, velho: 1, pele: CLARA, olho: 0xcfe8f4, sobr: 0xe8e4de, boca: 0xa87a70, cab: ['longo', 0xf0ece6, { y: 1.34 }], curva: .10, jeito: 'reza', topo: .44, cha: ['capuz', { c: 0x5a4c40 }], roupa: ROU.tunica(0x54483c, { fio: LATAO, r1: .345, boca: .104, sobre: 0x443a30, sobreAbre: .34, sobreY: .12 }), mais(p) { for (const s of [-1, 0, 1]) p('peito', placa([[-.010, 0], [.010, 0], [0, .070 - .014 * Math.abs(s)]], .008, .002, 1), OURO, 0, 1.300, .190, 1, 1, 1, 0, 0, -s * .55); } });
+  ficha('O Bibliotecário', { alt: 1.02, pele: CLARA, olho: 0x5a4024, sobr: 0x7a5a30, cab: ['franja', 0x9a7440], jeito: '', topo: .42, d: ['livroA', '', { c: 0x7a2a2a }], roupa: ROU.tunica(0x5a3a24, { fio: OURO, r1: .33, boca: .078, sobre: 0x46301e, sobreAbre: .36, sobreY: .10, cinto: 0x2e1e12 }), mais(p) { oculos(p, OURO, .050); xale(p, 0x46301e, { larg: .14, alt: .11 }); } });
+  ficha('A Mulher sem Rosto', { alt: 1.04, fem: 1, semRosto: 1, pele: 0xe6e0f0, olho: 0xe6e0f0, sobr: 0xe6e0f0, boca: 0xe6e0f0, cab: ['longo', 0x5a4a8a, { y: 1.10 }], jeito: 'flutua', topo: .44, d: ['livroA', '', { c: 0x3a2a7a }], cha: ['veu', { c: 0xd0c8f0, c2: 0x8a78ff, y: .60 }], roupa: ROU.tunica(0x6a5ab0, { fio: metal(0xc8c0ff), r1: .36, boca: .110, sobre: 0x4a3c8c, sobreAbre: .42, sobreY: .12, cinto: metal(0xc8c0ff), desc: 1, funda: .07 }), mais(p) { const LU = B(0xe8e0ff); for (let i = 0; i < 14; i++) { const a = i * 2.4, y = .28 + (i % 7) * .10; p('quadril', OCT, LU, sin(a) * (.38 - y * .12), y, cos(a) * (.35 - y * .12), .009, .016, .009).w = sai; } } });
+  ficha('Liora', { alt: .74, cabecao: 1.14, fem: 1, crianca: 1, pele: CLARA, olho: 0x6a4224, sobr: 0x7a4a26, boca: 0xc07a70, cab: ['longo', 0x9a5a28, { y: 1.12 }], jeito: 'mao', topo: .50, d: ['livro', '', { c: 0x6a4a2a }], roupa: ROU.tunica(0x4a6288, { r1: .355, y1: .08, boca: .098, cinto: 0x3a4c6c, pregas: 9 }), mais(p) { p('cabeca', cl, pano(0xd03a2a), .150, 1.80, .06, .008, .17, .008, .35, 0, -.5); } });
 
   // =====================================================================  quem está perto existe; quem está longe sai da memória
   const chave = n => 'povo_' + n.name, LONGE = TOUCH ? 58 : 80, SAI = LONGE + 34; let vez = 0;

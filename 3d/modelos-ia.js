@@ -33,8 +33,8 @@ const ModelosIA = (() => {
       } catch (e) { console.warn('troca do modelo', e); }
     }
   }
-  setTimeout(() => { for (const k in MAPA) carregar(MAPA[k].arq); }, 600);
-  setInterval(() => { if (Object.keys(lib).length) trocarExistentes(); }, 2000);   // qualquer chefe que ainda esteja com o desenho antigo vira 3D
+  /* 25/12: só baixa (550 KB) e monta quando o chefe está mesmo no mapa; antes era logo na entrada, para todo mundo */
+  setInterval(() => { if (typeof running === 'undefined' || !running || typeof mobs === 'undefined') return; for (const k in MAPA) if (!lib[MAPA[k].arq] && mobs.some(m => m.type === k && !m.dead)) carregar(MAPA[k].arq); if (Object.keys(lib).length) trocarExistentes(); }, 2000);   // qualquer chefe que ainda esteja com o desenho antigo vira 3D
   // vitrine para testar no celular: abra o jogo com #ver-guerreiro no fim do link.
   // Aparece um Guerreiro parado na sua frente, que não ataca, não morre e some sozinho em 3 minutos (só você vê).
   let vitrine = null;

@@ -347,7 +347,7 @@ const Tower = (() => {
     const tx = new THREE.CanvasTexture(c), sm = new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false }); own.push(tx);
     const sign = new THREE.Sprite(sm); sign.scale.set(3.4, 1.25, 1); sign.position.set(0, top ? 5 : 12.5, top ? f.r - 1 : -f.r + 0.5); g.add(sign);
     built = { f, g, own };
-    try { renderer.compile(scene, camera); } catch (e) { }                   // prepara tudo agora, com a tela ainda escura (sem travão depois)
+    VFX.compila([g]);                                                         // prepara o andar agora, com a tela ainda escura (sem travão depois); só ele, não o mundo todo
   }
   function animFloor(dt) {
     const fx = FX[0]; if (!fx) return; Cata3D.U.uT.value = time % 1000;

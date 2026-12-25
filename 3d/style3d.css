@@ -1877,3 +1877,15 @@ body.no-palco #title.t3d.hidden { display: none; } body.no-palco #title .tlogo {
 #intro .in-vids { display: flex; gap: 10px; margin-top: 2px; opacity: 0; animation: inFade 1s ease both 4s; }
 #intro .in-vids button { border: 1px solid rgba(242,200,106,.45); border-radius: 18px; background: rgba(12,8,22,.55); color: #f4e2b4; font: 700 12px 'Nunito', sans-serif; padding: 8px 15px; min-height: 36px; cursor: pointer; }
 @media (max-height: 470px) { #intro { gap: 12px; } #intro .in-vids { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); flex-direction: column; gap: 6px; } #intro .in-vids button { min-height: 34px; padding: 6px 13px; } }
+
+/* 🗣️ quem fala aparece ao lado da conversa (retratos.js, 25/12) */
+#dlg-retrato { position: fixed; z-index: 36; pointer-events: none; display: none; }
+#dialog.com-retrato:not(.hidden) + #dlg-retrato { display: block; }
+#dlg-retrato img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
+#dlg-retrato i { position: absolute; left: -8%; right: -8%; bottom: 0; height: 78%; background: radial-gradient(ellipse at 50% 62%, rgba(242,200,106,.26), rgba(90,60,140,.20) 45%, rgba(0,0,0,0) 70%); }
+#dlg-retrato.entra img { animation: dlgEntra .26s cubic-bezier(.2,.8,.3,1.1) both; } #dlg-retrato.entra i { animation: dlgLuz .5s ease both; }
+@keyframes dlgEntra { from { transform: translateX(-26px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes dlgLuz { from { opacity: 0; } to { opacity: 1; } }
+#dialog.com-retrato { margin-left: min(9vw, 84px); }
+#dialog.com-retrato .wt, #dialog.com-retrato .dtext, #dialog.com-retrato .dopts { padding-left: min(5.4vw, 56px); }
+#dialog.com-retrato .wt { font-size: 1.08em; }

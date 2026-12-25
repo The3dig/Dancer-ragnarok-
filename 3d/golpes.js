@@ -368,6 +368,6 @@ vec3 alvo(float k) { return mix(uCor, mix(vec3(1.), vec3(1., .82, .5), clamp(uCo
     }
   }
   /* monta o shader e as formas antes da primeira luta (senão o celular engasga no primeiro golpe) */
-  function aquece() { const c = new THREE.Scene(), ms = [0, 1].map(g => { const q = new THREE.Mesh(PLANO, material(g)); q.frustumCulled = false; q.userData.g = g; c.add(q); return q; }); try { renderer.compile(c, camera); } catch (e) { } for (const q of ms) { c.remove(q); livres[q.userData.g].push(q); } forma(0, VERMELHO); forma(1, VERMELHO); }
+  function aquece() { const c = new THREE.Scene(), ms = [0, 1].map(g => { const q = new THREE.Mesh(PLANO, material(g)); q.frustumCulled = false; q.userData.g = g; c.add(q); return q; }); VFX.compila(ms); for (const q of ms) { c.remove(q); livres[q.userData.g].push(q); } forma(0, VERMELHO); forma(1, VERMELHO); }
   return { tem: n => !!NOMES[n], SIMBOLOS, TIPOS, fx, luz, broto, solto, brotos, tick, aquece, forma, formaBroto, vivos };
 })();

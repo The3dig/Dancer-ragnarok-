@@ -3462,7 +3462,7 @@ const BigMap = (() => {
     g.fillStyle = '#fff'; g.strokeStyle = '#ff4fa3'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, -5); g.lineTo(3.4, 3.4); g.lineTo(-3.4, 3.4); g.closePath(); g.fill(); g.stroke(); g.restore();
   }
   // prepara o mapa do mundo em segundo plano, um pouco depois que o jogo abre (assim ele abre na hora)
-  setTimeout(function pre() { if (typeof running === 'undefined' || !running) return setTimeout(pre, 3000); if (!fundoMundo) try { fundoMundo = desenharFundo(1600, 900, true); } catch (e) { } }, 12000);
+  /* 25/12: não desenha mais o mapa do mundo 12 s depois de entrar (travava 0,7 s bem no começo do jogo): só quando a pessoa abre o mapa */
   return { rota, show: () => show('mundo'), regiao: () => show(null, null), hide, draw, fundo: (W, H) => desenharFundo(W, H), get open() { return open; } };
 })();
 function entradaDe(t) {
@@ -3932,10 +3932,10 @@ function dialog(title, text, opts) {
     b.onclick = () => { Audio8.sfx('click'); const keep = op.fn && op.fn(); if (!keep) closeDialog(); };
     o.appendChild(b);
   });
-  d.classList.remove('hidden'); dialogOpen = true;
+  d.classList.remove('hidden'); dialogOpen = true; if (typeof Retratos !== 'undefined') Retratos.fala(title);   /* 🗣️ quem fala aparece ao lado */
   for (const k in keys) keys[k] = false;
 }
-function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false; }
+function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false; if (typeof Retratos !== 'undefined') Retratos.some(); }
 function talk(n) {
   P.face = Math.atan2(n.x - P.x, n.z - P.z);
   if (typeof Quests !== 'undefined' && Quests.talk(n, () => talkBase(n))) return;
@@ -4430,10 +4430,10 @@ const naoVisto = () => document.hidden || performance.now() - ultimoDesenho > 50
 let mudo = 0;   // > 0: o que acontece agora é longe de você (luta do grupo a 2 km): sem som
 { const s0 = Audio8.sfx; Audio8.sfx = function () { if (running && (naoVisto() || mudo > 0)) return; return s0.apply(this, arguments); }; }
 function passoJogo(dt) {
-  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Caminho !== 'undefined') Caminho.tick(); if (typeof Deserto !== 'undefined') Deserto.update(dt); if (typeof Ferraria !== 'undefined') Ferraria.update(dt); if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Devorador !== 'undefined') Devorador.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); if (typeof VFX !== 'undefined') VFX.update(dt); animateLyra(dt); updateCamera(dt); if (typeof Nado !== 'undefined') Nado.update(dt); SpriteKit.tick(dt); updateQuestArrow(); watchFps(dt);
+  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Caminho !== 'undefined') Caminho.tick(); if (typeof Deserto !== 'undefined') Deserto.update(dt); if (typeof Ferraria !== 'undefined') Ferraria.update(dt); if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Devorador !== 'undefined') Devorador.update(dt); if (typeof Vozes !== 'undefined' && Vozes) Vozes.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); if (typeof VFX !== 'undefined') VFX.update(dt); animateLyra(dt); updateCamera(dt); if (typeof Nado !== 'undefined') Nado.update(dt); SpriteKit.tick(dt); updateQuestArrow(); watchFps(dt);
 }
 function passoFundo(dt) {
-  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Devorador !== 'undefined') Devorador.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); 
+  update(dt); if (typeof Chefes !== 'undefined') { Chefes.update(dt); Alfas.update(dt); } if (typeof Casa !== 'undefined') Casa.update(dt); if (typeof Comodos !== 'undefined') Comodos.update(dt); if (typeof Castelo !== 'undefined') Castelo.update(dt); for (const k in MASMORRAS) MASMORRAS[k].update(dt); if (typeof Eventos !== 'undefined') Eventos.update(dt); if (typeof Devorador !== 'undefined') Devorador.update(dt); if (typeof Vozes !== 'undefined' && Vozes) Vozes.update(dt); if (typeof Cos !== 'undefined') Cos.update(dt); if (typeof Loja !== 'undefined') Loja.update(dt); if (typeof PvP !== 'undefined') PvP.update(dt); evoCard(dt); bossBar(dt); wingTick(dt); railTick(dt); 
 }
 (() => { try {
   const w = new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'], { type: 'text/javascript' })));

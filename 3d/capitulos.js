@@ -228,6 +228,7 @@ const Capitulos = (() => {
       const W = mg.canvas.width, H = mg.canvas.height, s = Math.min(W, H) / (2 * R + 6), cx = W / 2, cz = H / 2;
       mg.fillStyle = C.ceu[0]; mg.fillRect(0, 0, W, H); mg.strokeStyle = C.css; mg.lineWidth = 2; mg.beginPath(); mg.arc(cx, cz, R * s, 0, TAU); mg.stroke();
       for (const m of meus(S)) { mg.fillStyle = m.chefe ? '#ffd040' : '#ff6060'; mg.beginPath(); mg.arc(cx + (m.x - S.M.x) * s, cz + (m.z - S.M.z) * s, m.chefe ? 4.5 : 2.5, 0, TAU); mg.fill(); }
+      if (typeof Vozes !== 'undefined' && Vozes) Vozes.minimapa(mg, S, s, cx, cz);   /* 📖 o personagem do livro e as pistas da missão */
       mg.fillStyle = '#7ad8ff'; mg.fillRect(cx - 3, cz + (R - 3) * s - 3, 6, 6);
       mg.fillStyle = '#fff'; mg.beginPath(); mg.arc(cx + (P.x - S.M.x) * s, cz + (P.z - S.M.z) * s, 3.5, 0, TAU); mg.fill();
       mg.textAlign = 'center'; mg.fillStyle = C.css; mg.font = 'bold 11px Georgia'; mg.fillText(`📖 Cap. ${C.rom} · ${C.nome}`, W / 2, 14); mg.textAlign = 'left';

@@ -7,13 +7,14 @@
 // =====================================================================
 'use strict';
 const Abertura = (() => {
-  const CHAVE = 'kvx_abertura', VERSAO = '2', de = n => (window.GAME_BASE || '') + 'video/' + n + '.mp4?v=' + VERSAO;
+  const CHAVE = 'kvx_abertura', VERSAO = '2', mao = 'ontouchend' in document, de = n => (window.GAME_BASE || '') + 'video/' + n + (mao ? '_leve' : '') + '.mp4?v=' + VERSAO;   /* no celular vai a versão leve (480p, metade do tamanho) */
   let no = null, pronto = null;
-  const vista = () => { try { return localStorage.getItem(CHAVE) === VERSAO; } catch (e) { return true; } };
+  /* quem já viu uma vez (qualquer versão) não vê de novo sozinho: em 25/12 a troca do vídeo fez todo mundo baixar 9 MB no meio da entrada do jogo */
+  const vista = () => { try { return !!localStorage.getItem(CHAVE); } catch (e) { return true; } };
   const marca = () => { try { localStorage.setItem(CHAVE, VERSAO); } catch (e) { } };
-  function video(n) { const v = document.createElement('video'); v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.disableRemotePlayback = true; v.preload = 'auto'; v.src = de(n); return v; }
-  /* deixa o vídeo baixando enquanto a pessoa ainda está na tela inicial (só quando ele vai mesmo tocar) */
-  function prepara() { if (vista() || pronto || (navigator.connection && navigator.connection.saveData)) return; pronto = video('abertura'); }
+  function video(n) { const v = document.createElement('video'); v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.disableRemotePlayback = true; v.preload = 'metadata'; v.src = de(n); return v; }
+  /* só abre a conexão do vídeo quando a página já terminou de carregar: ele toca enquanto baixa, não precisa vir inteiro antes */
+  function prepara() { if (vista() || pronto || (navigator.connection && navigator.connection.saveData)) return; const vai = () => setTimeout(() => { if (!pronto && !no && !vista()) pronto = video('abertura'); }, 1500); if (document.readyState === 'complete') vai(); else addEventListener('load', vai, { once: true }); }
   /* toca o vídeo por cima de tudo; depois() roda uma vez só, quando ele acaba, é pulado ou não consegue tocar */
   function toca(n, depois) {
     if (no) return; const v = n === 'abertura' && pronto ? pronto : video(n); if (n === 'abertura') pronto = null;

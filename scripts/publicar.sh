@@ -62,7 +62,9 @@ for f in "$RAIZ"/js/*.js; do d="$JOGAR/mmo/js/$(basename "$f")"; if [ -f "$d" ] 
 for f in "$RAIZ"/musica/*.mp4; do d="$JOGAR/mmo/musica/$(basename "$f")"; if [ ! -f "$d" ] || ! cmp -s "$f" "$d"; then cp "$f" "$d"; echo "  copiado: musica/$(basename "$f")"; fi; done
 cp "$RAIZ/artifact.html" "$JOGAR/mmo/index.html"
 cd "$JOGAR"
-M=$(grep -o 'kravenox-mmo-v[0-9]*' mmo/sw.js | head -1 | tr -dc 0-9); sed -i "s/kravenox-mmo-v$M/kravenox-mmo-v$((M+1))/" mmo/sw.js
+M=$(grep -o 'kravenox-mmo-v[0-9]*' mmo/sw.js | head -1 | tr -dc 0-9)
+# impressão digital de cada arquivo: o aparelho só baixa o que mudou (scripts/site/sw_modelo.js; teste: scripts/teste/site.js)
+python3 "$RAIZ/scripts/site/lista.py" "$JOGAR/mmo" "kravenox-mmo-v$((M+1))"
 git add -A && git commit -qm "MMO: $CORPO"
 # o Quadros do Cisma (outra sessão) publica no mesmo repositório: se ele enviou antes, junta e envia de novo (nunca força)
 git push -q 2>/dev/null || { git fetch -q origin "$(git branch --show-current)" && git merge -q --no-edit FETCH_HEAD && git push -q; }

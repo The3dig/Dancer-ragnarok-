@@ -1,0 +1,27 @@
+// =====================================================================
+//  🗣️ Quem fala aparece ao lado da conversa (25/12). O busto de cada NPC é uma foto do modelo dele (scripts/retratos_npc.js);
+//  os personagens do livro usam a mesma figura dos outros jogos do Rone (kit-kravenox/personagens, do Quadros do Cisma).
+//  A janela de conversa (#dialog) é a mesma de sempre: aqui só se põe a figura encostada nela, por cima da beirada da esquerda.
+//    Retratos.de(nome)      endereço da figura, ou null
+//    Retratos.fala(titulo)  chamado por dialog(): "💬 Mestra Odete" → mostra a Mestra Odete
+// =====================================================================
+'use strict';
+const Retratos = (() => {
+  const TEM = {"Mestra Odete":"mestra-odete","Irmã Celina":"irma-celina","Mercador Bento":"mercador-bento","Guarda Tobias":"guarda-tobias","Comandante Varek":"comandante-varek","Mestre Brakus":"mestre-brakus","Estudiosa Ilka":"estudiosa-ilka","Cartomante Zaíra":"cartomante-zaira","Guia de Viagem Lúcio":"guia-de-viagem-lucio","Ludivicki":"ludivicki","Caçadora Ivanna":"cacadora-ivanna","Curandeira Samira":"curandeira-samira","Mercador Farid":"mercador-farid","Guia de Viagem Nadira":"guia-de-viagem-nadira","Anciã Zahra":"ancia-zahra","Rivas":"rivas","Vigia Morvan":"vigia-morvan","Curandeira Ilsa":"curandeira-ilsa","Mercador Dravo":"mercador-dravo","Guia de Viagem Bram":"guia-de-viagem-bram","Imperio":"imperio","Arauto Vex":"arauto-vex","Arlen, o Refugiado":"arlen-o-refugiado","Curandeira Wenna":"curandeira-wenna","Mascate Iara":"mascate-iara","Guia de Viagem Tessa":"guia-de-viagem-tessa","Balhulk":"balhulk","Skye":"skye","Velha Brígida":"velha-brigida","Lira":"lira","Eremita Odila":"eremita-odila","Mascate Corvo":"mascate-corvo","Guia de Viagem Ione":"guia-de-viagem-ione","Andarilho Teodor":"andarilho-teodor","Michel Temmer":"michel-temmer","Mórbio, o Coveiro":"morbio-o-coveiro","Nosferatur":"nosferatur","Curandeira Marisa":"curandeira-marisa","Peixeiro Bené":"peixeiro-bene","Guia de Viagem Davi":"guia-de-viagem-davi","Pescador Zé do Mar":"pescador-ze-do-mar","Faroleira Rosa":"faroleira-rosa","Coveira Maren":"coveira-maren","Curandeira Brisa":"curandeira-brisa","Mascate Osvaldo":"mascate-osvaldo","Guia de Viagem Tália":"guia-de-viagem-talia","Vigia Severo":"vigia-severo","Will Sacer":"will-sacer","Náufraga Ilene":"naufraga-ilene","Curandeira Nádia":"curandeira-nadia","Mascate Teodoro":"mascate-teodoro","Guia de Viagem Elói":"guia-de-viagem-eloi","Vidente Oren":"vidente-oren","Urakin Star":"urakin-star","Guardiã Ondina":"guardia-ondina","Curandeira Iara":"curandeira-iara","Mascate Tobias do Rio":"mascate-tobias-do-rio","Guia de Viagem Caio":"guia-de-viagem-caio","Fazendeira Dália":"fazendeira-dalia","Viajante Perdido":"viajante-perdido","Eco Sussurrante":"eco-sussurrante","Guarda Bertoldo":"guarda-bertoldo","Capitão da Guarda de Auren":"capitao-da-guarda-de-auren","Criada Matilde":"criada-matilde","Cozinheiro Godofredo":"cozinheiro-godofredo","Bibliotecário Anselmo":"bibliotecario-anselmo","Bobo da Corte":"bobo-da-corte","Governanta Clara":"governanta-clara","Mestre de Obras Tibério":"mestre-de-obras-tiberio","Mercador Orlo":"mercador-orlo","Guarda da Cidade":"guarda-da-cidade","Aster":"aster","A Velha do Templo":"a-velha-do-templo","O Bibliotecário":"o-bibliotecario","A Mulher sem Rosto":"a-mulher-sem-rosto","Liora":"liora"};   /* gerado */
+  const APELIDO = { 'Bobo da Corte Pipo': 'Bobo da Corte', 'Fazendeira Dália': 'Fazendeira Dália', 'Encomenda do dia': 'Fazendeira Dália' };   /* título da janela → de quem é a figura */
+  const sem = t => String(t || '').replace(/<[^>]*>/g, '').replace(/^[^\p{L}]+/u, '').trim();
+  const nomeDe = t => { const n = sem(t), k = APELIDO[n] || n; return TEM[k] ? k : null; };
+  const de = nome => { const k = nomeDe(nome); return k ? `${window.GAME_BASE || ''}arte/falas/${TEM[k]}.webp` : null; };
+  let el = null, quem = null, obs = null;
+  function lugar() {   /* encosta a figura na janela: pé na base dela, por cima da beirada da esquerda */
+    const d = document.getElementById('dialog'); if (!el || !quem || !d || d.classList.contains('hidden')) return; const r = d.getBoundingClientRect(), L = Math.min(innerWidth * .27, innerHeight * .62, 300), A = L * 520 / 360; el.style.width = L + 'px'; el.style.height = A + 'px'; el.style.left = Math.max(-L * .12, r.left - L * .74) + 'px'; el.style.top = Math.max(-A * .06, r.bottom - A + 2) + 'px';
+  }
+  function fala(titulo) {
+    const d = document.getElementById('dialog'), k = nomeDe(titulo); if (!d) return; d.classList.toggle('com-retrato', !!k); if (!k) { some(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'dlg-retrato'; el.innerHTML = '<i></i><img alt="">'; d.after(el); addEventListener('resize', lugar); if (typeof ResizeObserver !== 'undefined') { obs = new ResizeObserver(lugar); obs.observe(d); } }
+    const t = d.querySelector('.wt'); if (t && t.firstChild && t.firstChild.nodeType === 3) t.firstChild.nodeValue = sem(t.firstChild.nodeValue);   /* com a figura, o balãozinho do título sobra */
+    if (quem !== k) { quem = k; const im = el.querySelector('img'); im.src = de(k); el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); } lugar(); requestAnimationFrame(lugar);
+  }
+  function some() { quem = null; if (el) el.classList.remove('entra'); }
+  return { de, fala, some, TEM, get quem() { return quem; } };
+})();

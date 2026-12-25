@@ -511,11 +511,13 @@ const VFX = (() => {
       new THREE.Mesh(ARC, mat(T.slash, 0xffffff)), new THREE.Mesh(G.seg, mat(null, 0xffffff)), new THREE.Mesh(G.cone, new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0x333333, shininess: 80, transparent: true, opacity: 0.92 })),
       new THREE.Mesh(G.rock, PM('rocha_clara.jpg', [1, 1], 0xffffff)), new THREE.Mesh(G.arrow, new THREE.MeshBasicMaterial({ color: 0xe8dcc0 })), new THREE.Mesh(G.shard, new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0x333333, shininess: 100 })),
     ];
-    parts2.forEach(o => g.add(o)); scene.add(g);
-    try { renderer.compile(scene, camera); } catch (e) { }
-    scene.remove(g);
+    /* 25/12: uma peça de cada vez, com folga entre elas. Antes compilava a cena INTEIRA (todos os mapas, uns 120 programas a mais) no primeiro
+       segundo de jogo, e o iPhone congelava (o Rone: "sofreu pra começar a jogar") */
+    parts2.forEach((o, i) => setTimeout(() => compila([o]), i * 130));
   }
+  /* prepara só estes objetos, com as luzes e a névoa que o jogo está usando agora */
+  function compila(objs) { try { const S = new THREE.Scene(), L = []; S.fog = scene.fog; scene.traverseVisible(o => { if (o.isLight) L.push(o); }); S.children = [...L, ...objs]; renderer.compile(S, camera); S.children = []; } catch (e) { } }
   /* objeto avulso com vida própria: upd(k, dt); atraso em segundos */
   const peca = (obj, life, upd, atraso) => { if (atraso) setTimeout(() => add(obj, life, upd), atraso * 1000); else add(obj, life, upd); return obj; };
-  return { peca, supremo, pillar, rune, particle, T, spirit, lance, warm, basic, projectile, strike, nova, blast, shoot, drain, dash, buff, heal, summon, arc, flash, wave, update, elem };
+  return { compila, peca, supremo, pillar, rune, particle, T, spirit, lance, warm, basic, projectile, strike, nova, blast, shoot, drain, dash, buff, heal, summon, arc, flash, wave, update, elem };
 })();

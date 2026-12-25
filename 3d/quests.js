@@ -9,6 +9,7 @@ const Quests = (() => {
     secundaria: { n: 'Secundária', c: '#6ab0ff', dot: '🔵' },
     caca: { n: 'Caça', c: '#7dff9a', dot: '🟢' },
     oculta: { n: 'Oculta', c: '#c27aff', dot: '🟣' },
+    capitulo: { n: 'Capítulo', c: '#ffa05a', dot: '🟠' },   /* personagens do livro II, dentro dos Capítulos (vozes.js) */
   };
   // passos: { kill: tipo, n } · { item: id, n } (entregue no fim) · { reach: [x, z, raio] }
   // giver/to = nome do NPC (to = onde entrega; padrão = giver). req = missão anterior. lv = nível mínimo.
@@ -112,7 +113,7 @@ const Quests = (() => {
 
   const S = () => (P.qs = P.qs || { act: {}, done: {} });
   const colorOf = q => TYPE[q.type].c;
-  const prog = (q, i) => { const st = q.steps[i], a = S().act[q.id] || { k: {} }; if (st.kill) return Math.min(st.n, a.k[st.kill] || 0); if (st.item) return Math.min(st.n, P.inv[st.item] || 0); if (st.reach) return a.r ? 1 : 0; return 0; };
+  const prog = (q, i) => { const st = q.steps[i], a = S().act[q.id] || { k: {} }; if (st.kill) return Math.min(st.n, a.k[st.kill] || 0); if (st.item) return Math.min(st.n, P.inv[st.item] || 0); if (st.reach) return a.r || (a.rs && a.rs[i]) ? 1 : 0; return 0; };
   const need = st => st.n || 1;
   const ready = q => S().act[q.id] && q.steps.every((st, i) => prog(q, i) >= need(st));
   const stepTxt = (st, i, q) => {
@@ -122,7 +123,7 @@ const Quests = (() => {
     if (Array.isArray(st.reach)) return st.label || 'Chegue ao local marcado';
     return '';
   };
-  const available = q => !S().act[q.id] && (q.repeat || !S().done[q.id]) && (!q.req || S().done[q.req]) && (!q.lv || P.lv >= q.lv);
+  const available = q => !S().act[q.id] && (q.repeat || !S().done[q.id]) && [].concat(q.req || []).every(r => S().done[r]) && (!q.lv || P.lv >= q.lv);
   const npcByName = n => NPCS.find(o => o.name === n);
 
   // contratos do Quadro de Caça: 2 por dia EM CADA QUADRO (pedido do Rone: antes eram 6 somando todos, e quem
@@ -146,12 +147,12 @@ const Quests = (() => {
     for (const [id, n] of Object.entries(r.items || {})) { P.inv[id] = (P.inv[id] || 0) + n; got.push(`${n}× ${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id}`); }
     Audio8.sfx('coin'); buildHotbar();
     // XP de missão com teto (antes uma missão do Vale dava até 2 níveis): principal até 25% de um nível, secundária 15%, caça 10%
-    const tetoXp = Math.round(xpNeed(P.lv) * (q.type === 'principal' ? 0.25 : q.type === 'caca' ? 0.10 : 0.15)), xpQ = r.xp ? Math.min(r.xp, tetoXp) : 0;
+    const tetoXp = Math.round(xpNeed(P.lv) * (q.type === 'principal' || q.type === 'capitulo' ? 0.25 : q.type === 'caca' ? 0.10 : 0.15)), xpQ = r.xp ? Math.min(r.xp, tetoXp) : 0;
     log(`${TYPE[q.type].dot} <b style="color:${colorOf(q)}">${q.title}</b> concluída! ${xpQ ? '+' + xpQ.toLocaleString('pt-BR') + ' XP' : ''} ${r.zeny ? '+' + r.zeny + ' cr' : ''}${got.length ? ' · ' + got.join(', ') : ''}`, 'gold');
     if (xpQ) gainXp(xpQ);
     if (q.lore) setTimeout(() => dialog(q.type === 'oculta' ? '🟣 Segredo' : '📖 ' + q.title, q.lore), 300);
     // a principal seguinte já fica disponível no mesmo NPC
-    const nx = Q.find(o => o.req === q.id && o.type === 'principal');
+    const nx = Q.find(o => o.req === q.id && (o.type === 'principal' || o.type === 'capitulo'));
     if (nx && available(nx) && nx.giver === (q.to || q.giver)) accept(nx);
     save();
   }
@@ -169,7 +170,7 @@ const Quests = (() => {
     for (const q of offers) opts.push({ label: `${TYPE[q.type].dot} ${q.title}`, fn: () => { dialog(`💬 ${n.name}`, questCard(q), [{ label: 'Aceitar', fn: () => accept(q) }, { label: 'Agora não' }]); return true; } });
     if (base) opts.push({ label: 'Outros assuntos', fn: () => { setTimeout(base, 30); } });
     opts.push({ label: 'Tchau' });
-    const intro = turn.length ? `Você voltou, <b>${P.name}</b>!` : `Olá, <b>${P.name}</b>. Tenho um pedido.`;
+    const intro = n.voz ? n.voz.fala[turn.length || pending.length || Object.keys(S().done).some(id => byId[id] && byId[id].giver === n.name) ? 1 : 0] : turn.length ? `Você voltou, <b>${P.name}</b>!` : `Olá, <b>${P.name}</b>. Tenho um pedido.`;   /* 📖 os personagens do livro falam como no livro */
     dialog(`💬 ${n.name}`, intro + (pending.length ? `<br><small>Em andamento: ${pending.map(q => q.title).join(', ')}</small>` : ''), opts);
     return true;
   }
@@ -267,7 +268,7 @@ const Quests = (() => {
     const n = npcByName(q.giver); return n ? { x: n.x, z: n.z, name: n.name + ' · ' + placeOf(n.x, n.z) } : null;
   }
   // missões novas (que você ainda não pegou nem viu no diário): o 📜 mostra "!"
-  const novas = () => Q.filter(q => (q.type === 'principal' || q.type === 'secundaria') && available(q) && giverPos(q));
+  const novas = () => Q.filter(q => (q.type === 'principal' || q.type === 'secundaria' || q.type === 'capitulo') && available(q) && giverPos(q));
   function novasCount() { const v = S().vistas || {}; return novas().filter(q => !v[q.id]).length; }
   function journal() {
     const act = Object.keys(S().act).map(id => byId[id]).filter(Boolean);
@@ -276,14 +277,16 @@ const Quests = (() => {
     const sv = S(); sv.vistas = sv.vistas || {}; const novo = new Set(novas().filter(q => !sv.vistas[q.id]).map(q => q.id)); for (const id of novo) sv.vistas[id] = 1;
     const done = Object.keys(S().done).length;
     const opts = [];
-    for (const q of act) opts.push({ label: `🧭 ${TYPE[q.type].dot} ${q.title} — ${ready(q) ? 'pronta para entregar' : 'em andamento'}`, fn: () => { follow(q.id); P.qGo = null; $('quest').dataset.h = ''; andar(); } });
-    for (const q of avail) { const g = giverPos(q); if (!g) continue; opts.push({ label: `${novo.has(q.id) ? '🆕 ' : ''}${TYPE[q.type].dot} ${q.title} — pegar com ${g.name}`, fn: () => { P.qGo = { ...g, qt: q.title, qc: colorOf(q) }; Audio8.sfx('click'); log(`🧭 A seta leva até <b>${g.name}</b> para pegar <b style="color:${colorOf(q)}">${q.title}</b>.`, 'sys'); $('quest').dataset.h = ''; andar(); } }); }
+    for (const q of act) opts.push({ label: `🧭 ${TYPE[q.type].dot} ${q.title} — ${ready(q) ? 'pronta para entregar' : 'em andamento'}`, fn: () => { follow(q.id); if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = null; $('quest').dataset.h = ''; andar(); } });
+    for (const q of avail) { const g = giverPos(q); if (!g) continue; opts.push({ label: `${novo.has(q.id) ? '🆕 ' : ''}${TYPE[q.type].dot} ${q.title} — pegar com ${g.name}`, fn: () => { if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = { ...g, qt: q.title, qc: colorOf(q) }; Audio8.sfx('click'); log(`🧭 A seta leva até <b>${g.name}</b> para pegar <b style="color:${colorOf(q)}">${q.title}</b>.`, 'sys'); $('quest').dataset.h = ''; andar(); } }); }
     opts.push({ label: 'Fechar' });
     dialog('📖 Diário de Missões', `<small>🟡 principal · 🔵 secundária · 🟢 caça · 🟣 oculta</small><br>${act.length} ativa(s) · ${avail.length} disponível(is) · ${done} concluída(s).<br><small>🟢 Caça: <b>${LIM_CACA} contratos por dia em cada quadro</b> (são ${Object.keys(BOARDS).length} cidades com quadro). Os quadros que já deram os ${LIM_CACA} de hoje somem da lista.</small><br><small>Toque numa disponível e a seta leva até quem dá a missão.</small>`, opts);
   }
+  /* missão de Capítulo: quem abre os Capítulos é a Cronista Ilda, no Limiar */
+  function vaiCap(q) { const C = typeof Capitulos !== 'undefined' && Capitulos.CAP.find(c => c.k === q.cap); log(`🟠 <b style="color:${colorOf(q)}">${q.title}</b> é no <b>Capítulo ${C ? C.rom + ' · ' + C.nome : 'do Livro'}</b>: fale com a <b>Cronista Ilda</b>, no Limiar.`, 'gold'); if (typeof zoneOf === 'function' && !inTower(P.z) && typeof Central !== 'undefined' && Central.ir) Central.ir(); }
   // escolheu no diário: já sai andando sozinho até lá (antes só mudava a seta e ninguém ia)
   function andar() { if (typeof autoStart === 'function' && !inTower(P.z)) { if (AUTO.on) autoStop(''); autoStart(); } }
-  function follow(id) { if (!byId[id]) return; P.qFocus = id; Audio8.sfx('click'); log(`🧭 Seguindo <b style="color:${colorOf(byId[id])}">${byId[id].title}</b>.`, 'sys'); }
+  function follow(id) { if (!byId[id]) return; P.qFocus = id; { const q = byId[id]; if (q.cap && zoneOf(P.x, P.z) === q.cap) { P.qGo = null; const t = target0(); if (t) { P.qGo = { x: t.x, z: t.z, name: q.title, clique: true }; if (typeof autoStart === 'function') autoStart(true); } } } Audio8.sfx('click'); log(`🧭 Seguindo <b style="color:${colorOf(byId[id])}">${byId[id].title}</b>.`, 'sys'); }
   function readyCount() { return Object.keys(S().act).map(id => byId[id]).filter(q => q && ready(q)).length; }
   function html(compact) {
     // principal primeiro, depois as mais novas (a última aceita aparece sempre); o resto vira "+N"
@@ -310,7 +313,7 @@ const Quests = (() => {
     }
     if (P.qGo) { if (!P.qGo.grave && Math.hypot(P.x - P.qGo.x, P.z - P.qGo.z) < (P.qGo.quadro ? 1.1 : P.qGo.name === 'o ponto marcado' ? 1.3 : 4)) { if (!P.qGo.seguir) log(`🧭 Você chegou: <b>${P.qGo.name}</b>.`, 'sys'); const seg = P.qGo.seguir; P.qGo = null; if (!seg && typeof autoStop === 'function' && typeof AUTO !== 'undefined' && AUTO.on) { autoStop(''); return null; } } else return P.qGo; }
     const act = Object.keys(S().act).map(id => byId[id]).filter(Boolean);
-    const q = byId[focusId()]; if (!q) return null;
+    const q = byId[focusId()]; if (!q || (q.cap && zoneOf(P.x, P.z) !== q.cap)) return null;   /* missão de Capítulo só tem seta dentro dele */
     if (ready(q) || !q.steps.length) { if (q.board) return frenteQuadro(BOARDS[q.board]); const n = npcByName(q.to || q.giver); return n ? { x: n.x, z: n.z } : null; }
     const st = q.steps.find((s, i) => prog(q, i) < need(s));
     if (st && st.kill) { let best = null, bd = 1e9; for (const m of mobs) if (m.type === st.kill) { const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < bd) { bd = d; best = m; } } if (best) return { x: best.x, z: best.z }; const sp = SPAWNS.find(s => s.type === st.kill); if (sp) return sp.at ? { x: sp.at.x, z: sp.at.z } : { x: (sp.area[0] + sp.area[1]) / 2, z: (sp.area[2] + sp.area[3]) / 2 }; if (['larva', 'verme', 'esfera', 'sentinela'].includes(st.kill)) return { x: Tower.door.x, z: Tower.door.z }; }
@@ -322,7 +325,7 @@ const Quests = (() => {
       if (srcs.some(t => ['larva', 'verme', 'esfera', 'sentinela'].includes(t))) return { x: Tower.door.x, z: Tower.door.z };
     }
     if (st && st.reach === 'topo') return { x: Tower.door.x, z: Tower.door.z };
-    if (st && Array.isArray(st.reach)) return { x: st.reach[0], z: st.reach[1] };
+    if (st && Array.isArray(st.reach)) { let b = st.reach; if (q.cap) { let d = 1e9; q.steps.forEach((t, k) => { if (Array.isArray(t.reach) && !prog(q, k)) { const e = Math.hypot(t.reach[0] - P.x, t.reach[1] - P.z); if (e < d) { d = e; b = t.reach; } } }); } return { x: b[0], z: b[1] }; }
     return null;
   }
 
@@ -469,7 +472,7 @@ const Quests = (() => {
     gerarDepois();
     for (const s of SECRETS) if (s.glint) s.glint.visible = !opened()[s.id] && Math.hypot(s.x - P.x, s.z - P.z) < 22;
     for (const id in S().act) { const q = byId[id]; if (!q) continue; if (q.steps.some(st => st.reach === 'topo') && inTower(P.z) && Tower.floor === TOP && !S().act[id].r) { S().act[id].r = 1; log(`🟡 Você chegou ao topo. Volte ao <b>${q.giver}</b>.`, 'gold'); } }
-    for (const id in S().act) { const q = byId[id]; if (!q) continue; const st = q.steps.find(t => Array.isArray(t.reach)); if (st && !S().act[id].r && Math.hypot(P.x - st.reach[0], P.z - st.reach[1]) < st.reach[2]) { S().act[id].r = 1; Audio8.sfx('level'); log(`${TYPE[q.type].dot} <b>${q.title}</b>: você chegou! Volte a ${q.to || q.giver}.`, 'gold'); } }
+    for (const id in S().act) { const q = byId[id]; if (!q) continue; const a = S().act[id], n = q.steps.filter(t => Array.isArray(t.reach)).length; if (!n) continue; q.steps.forEach((st, i) => { if (!Array.isArray(st.reach) || prog(q, i) || Math.hypot(P.x - st.reach[0], P.z - st.reach[1]) >= st.reach[2]) return; if (n > 1) (a.rs = a.rs || {})[i] = 1; else a.r = 1; Audio8.sfx('level'); const falta = q.steps.filter((t, k) => Array.isArray(t.reach) && !prog(q, k)).length; if (st.acha) dialog('📖 ' + q.title, st.acha, [{ label: falta ? `Continuar (faltam ${falta})` : 'Continuar' }]); log(`${TYPE[q.type].dot} <b>${q.title}</b>: ${falta ? `achou! Faltam <b>${falta}</b>.` : ready(q) ? `você chegou! Volte a ${q.to || q.giver}.` : 'você chegou!'}`, 'gold'); if (ready(q)) a.avisou = 1; }); }
   }
   // saves antigos: converte a missão da Mestra Odete (P.quest) e já começa a próxima
   function migrate() {
@@ -481,6 +484,8 @@ const Quests = (() => {
     }
     if (!Object.keys(s.act).some(id => byId[id] && byId[id].type === 'principal')) { const nx = Q.find(q => q.type === 'principal' && available(q)); if (nx) s.act[nx.id] = { k: {} }; }
   }
-  return { _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
+  /* missões que chegam depois, de outros arquivos (vozes.js) */
+  function junta(L) { for (const q of L) if (!byId[q.id]) { Q.push(q); byId[q.id] = q; } }
+  return { junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
 })();
 Quests.build();

@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 25/12
+
+- **⚡ O jogo ficou muito mais leve para abrir**: No celular o jogo preparava o mundo inteiro de uma vez e travava na entrada: **agora prepara só o que está na sua frente**. E quando sair versão nova, ele mostra **Atualizando** e baixa só o que mudou; nas outras vezes abre direto do aparelho, sem gastar internet. Nas conversas, **quem fala aparece ao lado da janela**. E do nível 200 para cima, os **Capítulos do Livro** ganharam cinco personagens com missões: Aster, a Velha do Templo, o Bibliotecário, a Mulher sem Rosto e Liora. Cada um guarda uma **Página do Fim**; junte as cinco.
+
 ## 24/12
 
 - **🌑 A Noite Vermelha: o Primeiro Devorador chegou**: Todo dia às **12h, 17h e 22h** o céu do Reino fica vermelho e **O Primeiro Devorador** pousa num dos mapas, por 20 minutos. Ele é o **mesmo para todo mundo** e se ajusta ao seu nível: do iniciante ao nível 300, todos podem bater juntos e cada um ganha o seu prêmio. Toque nas **três memórias azuis** para abrir a carapaça e dobrar o dano (veja a hora e o lugar no painel de Chefes). E tem mais: o **castelo da guilda** ficou de cara nova por dentro, com vitrais, arsenal, banquete e biblioteca até o teto; os **outros jogadores** aparecem em 3D na hora, correndo de verdade; e a abertura e o trailer ganharam legendas mais calmas de ler.
