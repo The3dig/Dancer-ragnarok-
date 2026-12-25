@@ -47,7 +47,7 @@ html,body{margin:0;height:100%;background:radial-gradient(ellipse at 50% 38%,#2c
 b{display:block;font-size:26px;letter-spacing:2px;color:#f2c86a;text-shadow:0 2px 12px rgba(242,160,60,.45);margin-bottom:6px}p{margin:6px 0 16px;font-size:15px;color:#d8cce8}
 .t{width:min(300px,70vw);height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;margin:0 auto;border:1px solid rgba(242,200,106,.4)}.t i{display:block;height:100%;width:4%;background:linear-gradient(90deg,#c98a2c,#ffe09a);transition:width .25s}small{display:block;margin-top:10px;color:#9a8cb0;font-size:12px}
 </style></head><body><div><b>REINO QUEBRADO</b><p>Atualizando o jogo</p><div class="t"><i></i></div><small>Baixando só o que mudou</small></div><script>
-var s=navigator.serviceWorker,i=document.querySelector('i'),m=document.querySelector('small'),foi=false;function abre(v){if(foi)return;foi=true;if(v){var u=new URL(location.href);u.searchParams.set('jafoi','1');location.replace(u.href)}else location.reload()}
+var s=navigator.serviceWorker,i=document.querySelector('i'),m=document.querySelector('small'),foi=false;function abre(){if(foi)return;foi=true;var u=new URL(location.href);u.searchParams.set('jafoi','1');u.searchParams.set('r',Date.now().toString(36));location.replace(u.href)}
 s.addEventListener('controllerchange',function(){i.style.width='100%';abre(false)});s.addEventListener('message',function(e){var d=e.data||{};if(d.kvx==='baixa'){i.style.width=(d.total?Math.max(4,Math.round(d.feitos/d.total*100)):100)+'%';if(d.total)m.textContent='Baixando só o que mudou: '+d.feitos+' de '+d.total}});
 s.getRegistration().then(function(r){return r?r.update():abre(true)}).catch(function(){abre(true)});setTimeout(function(){abre(true)},45000);
 </script></body></html>`;

@@ -1919,3 +1919,16 @@ body.no-palco #title.t3d.hidden { display: none; } body.no-palco #title .tlogo {
 #bigmap .bm-back { display: inline-flex; align-items: center; gap: 6px; } #bigmap .bm-back img { width: 20px; height: 20px; border-radius: 5px; }
 @media (max-height: 480px) { #bigmap .bm-in { padding: 4px 8px 5px; } #bigmap .bm-t { margin-bottom: 3px; } #bigmap .bm-n img { width: 22px; height: 22px; } #bigmap .bm-leg { display: none; } #bigmap .bm-list { max-height: calc(100vh - 58px); } }
 body.com-mapa #tutorial, body.com-mapa #btn-sair-dg { display: none !important; }
+
+/* 📱 iPhone com a medida errada (game3d.js, Tela): 'sonda' só dá à página a altura do aparelho; 'cheia' leva tudo até o fim da tela. O transform
+   faz do body a referência do que é position: fixed, então todos os botões e janelas acompanham sem mexer em cada um */
+html.tela-sonda, html.tela-cheia { position: static !important; height: var(--tela) !important; }
+html.tela-sonda body, html.tela-cheia body { position: absolute !important; inset: auto !important; top: 0 !important; left: 0 !important; width: 100% !important; height: var(--tela) !important; }
+html.tela-cheia body { transform: translate(0, 0); } html.tela-cheia #cv3, html.tela-cheia #intro { height: 100% !important; }
+#tela-faixa { position: absolute; left: 0; right: 0; z-index: 600; border: 0; border-top: 1px solid rgba(242,200,106,.6); background: linear-gradient(#3a2a14, #1a120a); color: #ffe6a8; font: 800 15px Nunito, sans-serif; }
+
+/* 🪧 placa do NPC de perto (placas.js) */
+.npc-pl { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; padding: 2px 11px 2px 2px; border-radius: 19px 9px 9px 19px; background: linear-gradient(180deg, rgba(42,27,66,.93), rgba(15,9,28,.93)); border: 1.5px solid #c9973a; box-shadow: 0 2px 7px rgba(0,0,0,.5); white-space: nowrap; transform-origin: 50% 100%; will-change: transform; pointer-events: none; }
+.npc-pl img { flex: none; width: 31px; height: 31px; border-radius: 50%; border: 2px solid var(--c); box-sizing: border-box; background: #17102a; } .npc-pl b { display: block; font: 800 12.5px/1.1 'Cinzel', Georgia, serif; color: #ffe6a8; letter-spacing: .2px; } .npc-pl small { display: block; font: 800 11px/1.15 'Nunito', sans-serif; color: var(--c); }
+#dialog .ico-em { width: 1.5em; height: 1.5em; vertical-align: -.4em; border-radius: 5px; } #dialog .dopts .ico-in { width: 26px; height: 26px; vertical-align: -8px; margin-right: 4px; } #dialog .wt .ico-em { width: 26px; height: 26px; vertical-align: -7px; margin-right: 6px; }
+#dialog .dopts button.com-ico { display: flex; align-items: center; gap: 9px; text-align: left; } #dialog .dopts button.com-ico > img { flex: none; margin: 0 !important; width: 27px !important; height: 27px !important; vertical-align: 0; border-radius: 6px; object-fit: contain; } #dialog .dopts button.com-ico > span { flex: 1; min-width: 0; }

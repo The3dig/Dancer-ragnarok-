@@ -226,9 +226,12 @@ const Catacumba = (() => {
   // Quem está mais perto controla o monstro; nos outros jogos ele só segue a posição. Sem internet, cada um tem os seus.
   const online = () => typeof Net !== 'undefined' && Net.connected && Net.me && typeof Partilha !== 'undefined';
   const pref = k => `dg:cata:*c${k}:`;
+  /* 👁️ 25/12: quem ainda não tem nível entra de VISITA (o Rone, com a Lady no 51: "não consegui nadar pra baixo na catacumba"). Desce, vê o 1º andar, os mortos
+     não o enxergam, ele não bate e não ganha nada; os monstros da visita são só dele (não vão para o servidor) e a grade do 2º andar continua fechada */
+  const visita = () => P.lv < LV[0], naRede = () => online() && !visita();
   function nascer(k, s) {
     const m = spawnMob(s.tipo, null, { x: s.x, z: s.z }); escalar(m, k, !!s.chefe); m.sx = s.x; m.sz = s.z; s.m = m;
-    if (online()) { const id = pref(k) + s.vi + ':' + Math.floor(Date.now() / 30000) + (s.chefe ? ':chefe' : '');   // mesma geração para quem renascer ao mesmo tempo: o servidor fica com um só
+    if (naRede()) { const id = pref(k) + s.vi + ':' + Math.floor(Date.now() / 30000) + (s.chefe ? ':chefe' : '');   // mesma geração para quem renascer ao mesmo tempo: o servidor fica com um só
       m.nid = id; m.dg = 'cata'; m.dono = Net.me; m.nx = m.x; m.nz = m.z;
       Net.send({ t: 'semente+', l: [{ id, type: m.type, max: m.maxHp, hp: m.hp, resp: 3600, x: +m.x.toFixed(2), z: +m.z.toFixed(2) }] }); }
     return m;
@@ -236,7 +239,7 @@ const Catacumba = (() => {
   // monstro que outro jogador fez nascer (chega pelo servidor)
   function criarRemoto(o) {
     const p = String(o.id).split(':'), k = +String(p[2] || '').slice(2), s = (VAGAS[k] || [])[+p[3]];
-    if (o.vivo === false || k !== atual || !s) return null;
+    if (o.vivo === false || k !== atual || !s || visita()) return null;
     if (s.m && !s.m.dead) { if (s.m.nid === o.id) return s.m; if (s.m.nid && s.m.hp < s.m.maxHp) return null;   // o meu já está em luta: fica o meu
       s.m.dead = true; mobs = mobs.filter(x => x !== s.m); scene.remove(s.m.model.g); s.m.lab.remove(); }   // tinha nascido igual no meu jogo: fica o do servidor
     const pr = bloqueia(ANDARES[k], o.x, o.z, 0.4), m = spawnMob(o.type, null, { x: pr ? s.x : o.x, z: pr ? s.z : o.z }); escalar(m, k, !!s.chefe);   /* posição que ficou dentro da parede (mapa antigo): nasce no lugar dele */ m.sx = s.x; m.sz = s.z;
@@ -330,13 +333,12 @@ const Catacumba = (() => {
     const povoar = () => { if (atual !== k) return; for (const s of vagas(k)) { if (s.m && !s.m.dead) continue; if (Math.hypot(s.x - P.x, s.z - P.z) > 14) nascer(k, s); else s.t = time + 20; } };
     vagas(k);
     // online: primeiro pega os monstros que os amigos já têm nesse andar; só depois cria os que faltam
-    if (online()) { Net.send({ t: 'dgver', pref: pref(k) }); setTimeout(povoar, 1500); } else povoar();
-    P.cataFundo = Math.max(P.cataFundo || 0, k + 1);
+    if (naRede()) { Net.send({ t: 'dgver', pref: pref(k) }); setTimeout(povoar, 1500); } else povoar();
+    if (!visita()) P.cataFundo = Math.max(P.cataFundo || 0, k + 1);
     abertura(k);
     log(`💀 <b>${k + 1}º andar das Catacumbas</b> (${NOME_ANDAR[k]}): monstros do <b>nível ${LV[k]}</b>, força <b>${MULT(k)}×</b>. ${k < N - 1 ? 'A escada para baixo fica no ponto mais longe da entrada (<b>' + lado(LAB[k].F) + '</b>, o ponto verde no minimapa), guardada pelo <b>Guardião do Ossuário</b>.' : 'No salão do trono espera o <b>Rei das Catacumbas</b>. Atrás dele, a <b>Porta Final</b>.'}`, 'gold');
   }
   function entrar() {
-    if (P.lv < LV[0]) { log(`💀 As Catacumbas são para o <b>nível ${LV[0]}</b> em diante. Lá embaixo os mortos não perdoam.`, 'bad'); Audio8.sfx('miss'); return; }
     if (entrando) return; entrando = 1; if (P.qGo && P.qGo.name === 'a entrada do Ossário') P.qGo = null; if (typeof autoStop === 'function') autoStop(''); if (typeof fecharJanelas === 'function') fecharJanelas(null);
     // 🌊 mergulho (como a entrada das necrópoles do Lineage): a tela fica azul, sobem bolhas e você aparece no salão do Porteiro
     const v = document.createElement('div'); v.id = 'cata-mergulho';
@@ -355,6 +357,7 @@ const Catacumba = (() => {
     const f = inTower(P.z) ? floorAt(P.x, P.z) : null;
     if (f && f.lim) { limiarUpdate(dt); return; } else if (limG && limG.visible) { limG.visible = false; sky.visible = true; Cata3D.U.uCau.value = 0; scene.fog.near = FOG0[0]; scene.fog.far = FOG0[1]; }
     const aqui = f && f.cata ? f.andar : -1;
+    P.visita = aqui >= 0 && visita(); if (P.visita) P.protT = Math.max(P.protT || 0, time + .5);   /* game3d.js: monstro não persegue nem fere, e o golpe dele não vale */
     if (aqui < 0) { if (dentro) { dentro = false; scene.fog.near = FOG0[0]; scene.fog.far = FOG0[1]; limparMobs(); desmontar(); atual = -1; luzesApagar(); } return; }
     if (aqui !== atual) { irPara(aqui, 'cima'); return; }   // voltou depois de morrer/recarregar dentro de um andar
     // escuro de catacumba: só as tochas e os fogos verdes iluminam
@@ -538,9 +541,9 @@ const Catacumba = (() => {
   const obrasPoco = ms => { const t0 = performance.now(); while (obraP && performance.now() - t0 < ms) { const r = obraP.next(); if (r.done) { poco = r.value; obraP = null; } } };
   /* as duas águas fundas das Catacumbas (nado.js) */
   if (typeof Nado !== 'undefined') {
-    const w = q => [LIM.x + ENT.x + q[0], q[1], LIM.z + ENT.z + q[2], q[3], q[4]]; let avisoLv = 0;
+    const w = q => [LIM.x + ENT.x + q[0], q[1], LIM.z + ENT.z + q[2], q[3], q[4]];
     Nado.aguas.push({ sup: POCO.SUP, folego: 42, dentro: (x, z) => { const px = x - LIM.x - ENT.x, pz = z - LIM.z - ENT.z; return px * px + pz * pz < 330 && POCO.chao(px, pz) !== null; }, fundo: (x, z) => POCO.chao(x - LIM.x - ENT.x, z - LIM.z - ENT.z) ?? 0,
-      tampa: (x, z, y, ny) => { if (P.lv < LV[0] && ny < -10.5) { if (time > avisoLv) { avisoLv = time + 5; log(`🌊 Uma força fria te empurra de volta para cima. As Catacumbas são para o <b>nível ${LV[0]}</b> em diante.`, 'bad'); } return Math.max(y, -10.5); } return POCO.tampa(x - LIM.x - ENT.x, z - LIM.z - ENT.z, y, ny); },
+      tampa: (x, z, y, ny) => { return POCO.tampa(x - LIM.x - ENT.x, z - LIM.z - ENT.z, y, ny); },
       ar: POCO.AR.map(w), rota: POCO.ROTA.map(w), margem: () => margem() });
     const A0 = ANDARES[0], e = centro(A0, E.i, E.j); Nado.aguas.push({ sup: -0.35, folego: 40, dica: 'Nade até os degraus para sair da água', dentro: (x, z) => atual === 0 && Math.abs(x - e.x) < 6 && z > e.z + 1.2 && z < e.z + 11.5, fundo: (x, z) => A0.ext(x, z), margem: () => { P.x = e.x; P.z = e.z - 1; P.y = 0; P.vy = 0; } });
   }
@@ -580,8 +583,7 @@ const Catacumba = (() => {
     NPCS.push(gLim);
   }
   function perguntaLim() {
-    if (P.lv < LV[0]) { margem(); dialog('🗿 Guardião do Limiar', `A água é escura e fria, viajante. Lá embaixo os mortos não perdoam: as Catacumbas são para o <b>nível ${LV[0]}</b> em diante. Volte quando estiver pronta(o).`, [{ label: 'Entendi' }]); Audio8.sfx('miss'); return; }
-    dialog('🗿 Guardião do Limiar', `Este é o <b>Poço do Ossário</b>. A porta das Catacumbas ficou <b>no fundo</b>, a quarenta metros daqui, desde que a água subiu.<br><br>Desça a escada e <b>mergulhe</b>. Dois pisos desabaram lá dentro: ache o buraco de cada um. As <b>colunas de bolhas</b> enchem os pulmões, e as <b>almas</b> conhecem o caminho: siga as luzes verdes.<br><br>São <b>${N} andares</b>, do <b>nível ${LV[0]} ao ${LV[N - 1]}</b>, cada um mais forte que o outro. Entradas: <b>sem limite</b>.`, [
+    dialog('🗿 Guardião do Limiar', `Este é o <b>Poço do Ossário</b>. A porta das Catacumbas ficou <b>no fundo</b>, a quarenta metros daqui, desde que a água subiu.<br><br>Desça a escada e <b>mergulhe</b>. Dois pisos desabaram lá dentro: ache o buraco de cada um. As <b>colunas de bolhas</b> enchem os pulmões, e as <b>almas</b> conhecem o caminho: siga as luzes verdes.<br><br>São <b>${N} andares</b>, do <b>nível ${LV[0]} ao ${LV[N - 1]}</b>, cada um mais forte que o outro. Entradas: <b>sem limite</b>.${visita() ? `<br><br>👁️ Você está no <b>nível ${P.lv}</b>: por enquanto entra <b>de visita</b> no 1º andar. Os mortos não te enxergam, e você não luta nem ganha nada. A caçada começa no <b>nível ${LV[0]}</b>.` : ''}`, [
       { label: '🌊 Me leve até o fundo (nado sozinho)', fn: () => { P.qGo = { x: LIM.x + ENT.x, z: LIM.z + ENT.z + 8, name: 'a entrada do Ossário', clique: true }; if (typeof autoStart === 'function') autoStart(true); } }, { label: 'Eu mergulho por conta própria' }]);
   }
   function npcCriar() {
@@ -628,8 +630,8 @@ const Catacumba = (() => {
   function perguntaPorteiro() {
     dialog('🗿 Porteiro de Pedra', `<i>As duas estátuas abrem os olhos. A pedra fala…</i><br><br>
       Este é o <b>Ossário Proibido</b>. Eu guardo esta passagem há mais tempo do que o Reino tem nome. Ninguém passa sem a minha permissão.<br><br>
-      Lá dentro são <b>${N} andares</b>, cada um mais cruel que o de cima. Os mortos guardam os triângulos: ${triH('tri_amarelo')} comuns, ${triH('tri_verde')} raros e ${triH('tri_vermelho')} raríssimos.<br><br><b>Deseja entrar?</b>`, [
-      { label: '⚔️ Sim, quero entrar!', fn: () => { portao.fechado = false; Audio8.sfx('boom'); banner('🗿 O PORTEIRO DEIXOU PASSAR'); log('🗿 As grades de ferro sobem rangendo. <b>O Ossário está aberto.</b>', 'gold'); } },
+      Lá dentro são <b>${N} andares</b>, cada um mais cruel que o de cima. Os mortos guardam os triângulos: ${triH('tri_amarelo')} comuns, ${triH('tri_verde')} raros e ${triH('tri_vermelho')} raríssimos.<br><br>${visita() ? `<i>"Você ainda não tem força para eles, nem eles olhos para você."</i> No <b>nível ${P.lv}</b> dá para <b>visitar o 1º andar</b>: os mortos não te enxergam, e você não luta nem ganha nada. A caçada começa no <b>nível ${LV[0]}</b>.<br><br>` : ''}<b>Deseja entrar?</b>`, [
+      { label: visita() ? '👁️ Sim, quero visitar!' : '⚔️ Sim, quero entrar!', fn: () => { portao.fechado = false; Audio8.sfx('boom'); banner(visita() ? '👁️ VISITA ÀS CATACUMBAS' : '🗿 O PORTEIRO DEIXOU PASSAR'); log('🗿 As grades de ferro sobem rangendo. <b>O Ossário está aberto.</b>', 'gold'); } },
       { label: '☀️ Ainda não (voltar para a superfície)', fn: () => { portao.fechado = false; sair(); } }]);
   }
   function falar(n) {

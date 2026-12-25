@@ -15,7 +15,9 @@ fs.mkdirSync(FOTOS, { recursive: true });
 const passo = m => { if (process.env.PASSOS) console.log('passo:', m); };
 async function abrir({ hash = '', celular = true, classe = null } = {}) {
   const b = await chromium.launch(process.env.PORTA || process.env.DEPURA ? { args: ['--remote-debugging-port=' + (process.env.PORTA || process.env.DEPURA)] } : {});   /* PORTA: deixa outros scripts conversarem com este jogo (vivo.js) */
-  const ctx = await b.newContext(celular ? { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 } } : { viewport: { width: 1280, height: 720 } });
+  /* TELA=1: iPhone com o app da Tela de Início medindo 59 pontos a menos (a faixa preta) */
+  const ctx = await b.newContext(process.env.TELA ? { ...devices['iPhone 13 landscape'], viewport: { width: 932, height: 371 }, screen: { width: 430, height: 932 } } : celular ? { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 } } : { viewport: { width: 1280, height: 720 } });
+  if (process.env.TELA) await ctx.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { get: () => true }); });
   await ctx.addInitScript(() => { window.VITRINE_MS = 6000; try { localStorage.setItem('kvx_abertura', '2'); } catch (e) { } });   /* a placa de vídeo do teste é de mentira (lenta): quase não desenha a abertura enquanto carrega */
   if (process.env.LEVE) await ctx.addInitScript(() => { try { localStorage.setItem('modoLeve', '1'); } catch (e) { } });   /* LEVE=1: o jogo no modo leve (celular fraco) */
   /* TROCA='catacumbas.js=/caminho/antigo.js': serve outro arquivo no lugar de um do jogo (para comparar antes e depois) */

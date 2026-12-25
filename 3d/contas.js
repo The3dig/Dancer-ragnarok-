@@ -125,6 +125,6 @@ const Contas = (() => {
     }
   });
   // trocar de personagem durante o jogo: salva e volta à escolha
-  function trocar() { save(); Nuvem.enviar(slot, true).finally(() => location.reload()); }
+  function trocar() { save(); Nuvem.enviar(slot, true).finally(() => (window.recarregar || (() => location.reload()))()); }
   return { trocar, get slot() { return slot; } };
 })();

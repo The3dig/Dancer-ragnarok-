@@ -206,7 +206,7 @@ const Comodos = (() => {
   }
   let buscando = null;
   setInterval(() => { if (!buscando || typeof running === 'undefined' || !running) return; if (qtd(buscando.id) >= buscando.n) { const I = ITEMS[buscando.id] || {}; log(`✅ Você já tem <b>${fmt(buscando.n)} ${I.ic || ''} ${I.name || buscando.id}</b>! Volte ao Livro dos Móveis para fazer.`, 'gold'); if (typeof banner === 'function') banner(`✅ ${String(I.name || '').toUpperCase()} COMPLETO`); Audio8.sfx('level'); buscando = null; } }, 2000);
-  const botoesBuscar = mat => Object.entries(mat).filter(([id, n]) => qtd(id) < n).map(([id, n]) => ({ label: `🧭 Ir buscar ${it(id).ic} ${it(id).name} (faltam ${fmt(n - qtd(id))} · ${fonte(id)})`, fn: () => { irBuscar(id, n); } }));
+  const botoesBuscar = mat => Object.entries(mat).filter(([id, n]) => qtd(id) < n).map(([id, n]) => ({ label: `🧭 Ir buscar ${icoTxt(id)} ${it(id).name} (faltam ${fmt(n - qtd(id))} · ${fonte(id)})`, fn: () => { irBuscar(id, n); } }));
   const matTxt = mat => Object.entries(mat).map(([id, n]) => { const t = qtd(id), ok = t >= n; return `${ok ? '✅' : '❌'} <b>${it(id).ic} ${it(id).name}</b>: tem <b>${fmt(t)}</b> de ${fmt(n)}${ok ? '' : ` · <b style="color:#ff9a8a">faltam ${fmt(n - t)}</b>`} <small>(🎒 ${fmt(naMochila(id))} · 📦 ${fmt(noBau(id))} · ${fonte(id)})</small>`; }).join('<br>');
   const faltaTxt = (cr, mat) => { const f = []; if (P.zeny < cr) f.push(`${fmt(cr - P.zeny)} cr`); for (const [id, n] of Object.entries(mat)) if (qtd(id) < n) f.push(`${fmt(n - qtd(id))} ${it(id).name}`); return f.length ? 'falta: ' + f.join(', ') : 'já dá para fazer!'; };
   const pref = () => S().pref === 'bau' ? 'bau' : 'mochila';

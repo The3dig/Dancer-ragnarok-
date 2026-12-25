@@ -47,7 +47,7 @@ renderer.domElement.addEventListener('webglcontextlost', e => {
   d.innerHTML = '<div><b>🔄 A imagem do jogo travou</b><br>O celular ficou sem memória de vídeo. Seu progresso está salvo.<br>Voltando em instantes, com o <b>🐢 Modo leve</b> ligado.</div>';
   document.body.appendChild(d);
   try { if (typeof save === 'function') save(); } catch (er) { }
-  setTimeout(() => location.reload(), 2500);
+  setTimeout(() => (window.recarregar || (() => location.reload()))(), 2500);
 }, false);
 // tamanho real da área visível: no iPhone (Safari e app do Claude) a moldura pode
 // crescer para caber num canvas antigo após girar a tela; por isso o canvas segue
@@ -56,7 +56,7 @@ let VW = innerWidth, VH = innerHeight;
 function measure() {
   const de = document.documentElement, vv = window.visualViewport;
   VW = Math.max(1, Math.round(Math.min(de.clientWidth || innerWidth, vv ? vv.width : 1e9, innerWidth)));
-  VH = Math.max(1, Math.round(Math.min(de.clientHeight || innerHeight, vv ? vv.height : 1e9, innerHeight)));
+  VH = Math.max(1, Math.round(Math.min(de.clientHeight || innerHeight, vv ? vv.height : 1e9, innerHeight))); if (window.Tela && Tela.cheia) VH = Tela.cheia;
 }
 measure();
 renderer.setSize(VW, VH, false);
@@ -425,6 +425,38 @@ function consertaDeitado() {
   const m = document.querySelector('meta[name=viewport]'); if (!m) return;
   const c = m.content.replace(/, *height=device-height/, ''); m.content = c + ', height=device-height'; setTimeout(() => { m.content = c; lastFit = ''; fitScreen(); }, 60);
 }
+/* 📱 faixa preta embaixo no iPhone (cinco prints do Rone, 25/12). Aberto pela Tela de Início, o iOS às vezes recarrega o jogo descontando da
+   altura a barra do relógio (59 pontos), que deitado nem existe. O certo é a tela inteira do aparelho (screen). Primeiro o jogo cutuca o iOS de
+   cinco jeitos para ele medir de novo; se nenhum resolver, põe um botão na própria faixa: se a pessoa consegue ver e tocar ali, dá para usar
+   aquele pedaço, e a tela toda passa a ir até o fim (fica lembrado para a próxima vez) */
+window.Tela = (() => {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), app = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches, meta = () => document.querySelector('meta[name=viewport]'), M0 = meta() ? meta().content : '', T = { cheia: 0, nota: [], get falta() { return falta(); } }; let passo = 0, ult = 0, bom = 0, faixa = null;
+  const altura = () => innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+  function falta() { if (!ios || !app()) return 0; const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return 0; const largo = innerWidth > innerHeight ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height); if (Math.abs(innerWidth - largo) > 4) return 0; const f = altura() - innerHeight; return f > 8 && f < 130 ? f : 0; }
+  const mede = () => { lastFit = ''; fitScreen(); }, troca = (c, ms) => { const m = meta(); if (!m) return; m.content = c; setTimeout(() => { m.content = M0; setTimeout(mede, 60); }, ms); };
+  const CUTUCA = [
+    () => troca(M0.replace('viewport-fit=cover', 'viewport-fit=contain'), 70),
+    () => troca(M0 + ', height=' + altura(), 90),
+    () => { const m = meta(), n = document.createElement('meta'); n.name = 'viewport'; n.content = M0; if (m) m.remove(); document.head.appendChild(n); setTimeout(mede, 90); },
+    () => { const e = document.documentElement; e.style.setProperty('position', 'static', 'important'); e.style.height = altura() + 'px'; scrollTo(0, 1); setTimeout(() => { scrollTo(0, 0); e.style.removeProperty('position'); e.style.height = ''; mede(); }, 110); },
+    () => troca('width=' + innerWidth + ', initial-scale=1, maximum-scale=1, viewport-fit=cover', 130),
+  ];
+  function estica(H) { T.cheia = H; const e = document.documentElement; e.style.setProperty('--tela', (H || 0) + 'px'); e.classList.toggle('tela-cheia', !!H); if (faixa) { faixa.remove(); faixa = null; } mede(); dispatchEvent(new Event('resize')); }
+  function poeFaixa(f) {
+    if (faixa) { faixa.style.top = innerHeight + 'px'; faixa.style.height = f + 'px'; return; } document.documentElement.style.setProperty('--tela', altura() + 'px'); document.documentElement.classList.add('tela-sonda');   /* a página passa a ter a altura inteira, só para a faixa poder aparecer */
+    faixa = document.createElement('button'); faixa.id = 'tela-faixa'; faixa.type = 'button'; faixa.textContent = 'Toque aqui para usar a tela inteira'; faixa.style.top = innerHeight + 'px'; faixa.style.height = f + 'px';
+    faixa.addEventListener('pointerdown', ev => { ev.preventDefault(); ev.stopPropagation(); try { localStorage.setItem('telaInteira', '1'); } catch (e) { } T.nota.push('faixa tocada'); document.documentElement.classList.remove('tela-sonda'); estica(altura()); }); document.body.appendChild(faixa);
+  }
+  function confere() {
+    const f = falta(); if (f) bom = 0; else { if (!bom) bom = Date.now(); if (T.cheia) estica(0); if (faixa) { faixa.remove(); faixa = null; document.documentElement.classList.remove('tela-sonda'); } if (passo && Date.now() - bom > 2000) { T.nota.push(`certo depois do jeito ${passo}`); passo = 0; } return; }
+    if (T.cheia) { if (T.cheia !== altura()) estica(altura()); return; } let ja = false; try { ja = localStorage.getItem('telaInteira') === '1'; } catch (e) { }
+    if (passo < CUTUCA.length) { if (Date.now() - ult < 650) return; ult = Date.now(); T.nota.push(`falta ${f}, jeito ${passo + 1}`); try { CUTUCA[passo](); } catch (e) { } passo++; return; }
+    if (ja) return estica(altura()); if (Date.now() - ult > 900) poeFaixa(f);
+  }
+  setInterval(confere, 350); addEventListener('orientationchange', () => { passo = 0; ult = Date.now(); }); return T;
+})();
+/* recarregar o jogo: no app do iPhone uma visita nova à página (em vez do reload) evita que ele herde a medida errada */
+window.recarregar = () => { if (/iPhone|iPad|iPod/.test(navigator.userAgent)) { const u = new URL(location.href); u.searchParams.set('r', Date.now().toString(36)); location.replace(u.href); setTimeout(() => location.reload(), 2500); } else location.reload(); };
 setInterval(consertaDeitado, 1000); addEventListener('pageshow', () => setTimeout(consertaDeitado, 300)); addEventListener('orientationchange', () => setTimeout(consertaDeitado, 500));
 addEventListener('pageshow', () => { lastFit = ''; fitScreen(); setTimeout(() => { lastFit = ''; fitScreen(); }, 600); });   // voltou/recarregou: mede de novo
 
@@ -1838,6 +1870,7 @@ function applyRhythm(r) {
 function dmgMob(m, base, crit, magic, color) {
   if (m.dead) return 0;
   if (m.isPeer) return PvP.hit(m, base, crit);
+  if (P.visita) { floater(m.x, groundY(m.x, m.z) + 1, m.z, 'Visita', 'miss'); if (time > (dmgMob.av || 0)) { dmgMob.av = time + 8; log('👁️ Você está <b>de visita</b>: os mortos não te enxergam e os seus golpes atravessam. A caçada nas Catacumbas começa no nível 110.', 'sys'); } P.caca = null; return 0; }
   if (m.invul) { floater(m.x, groundY(m.x, m.z) + 1, m.z, 'Imune', 'miss'); return 0; }      // Verme debaixo da terra
   // 🛡️ pedido do Balhuk: puxava o bicho para fora, ele parava no limite e morria de longe sem reagir.
   // Bicho voltando para casa não toma dano (desvia), como nos MMOs: quando chega, está curado.
@@ -2742,7 +2775,7 @@ function updateMob(m, dt) {
   else if (m.stun > 0) m.stun -= dt;
   else {
     const dP = Math.hypot(m.x - P.x, m.z - P.z);
-    if (m.state !== 'chase' && m.state !== 'return' && m.d.aggro && dP < m.d.aggro && !P.dead) { m.state = 'chase'; Som.bicho(m, 'ataca'); }   /* voltando para casa não volta a perseguir: antes ia e voltava no mesmo quadro, ficava parado com 'Desviou' sem fim (Rone 08/12) */
+    if (m.state !== 'chase' && m.state !== 'return' && m.d.aggro && dP < m.d.aggro && !P.dead && !P.visita) { m.state = 'chase'; Som.bicho(m, 'ataca'); }   /* voltando para casa não volta a perseguir: antes ia e voltava no mesmo quadro, ficava parado com 'Desviou' sem fim (Rone 08/12) */
     const reach = m.d.boss ? 4.2 : 1.6;
     if (m.state === 'chase') {
       // longe demais de casa: volta (e se cura um pouco). Na Torre o salão é fechado: ninguém foge, ninguém se cura.
@@ -3709,8 +3742,6 @@ function toggleSkills() {
 /* 24/12: cartão-postal redondo de cada cidade, a foto do lugar de verdade (scripts/selos_cidades.js). Antes era uma barraca solta no meio da tela e não dava para saber que cidade era (print do Rone) */
 const ARTE_CIDADE = { solmira: 'a capital do Reino', kharum: 'o oásis das Areias Rubras', cidadela: 'na beira da fenda', acampamento: 'a caminho de Valdora', clareira: 'o coração da Floresta Morta', praia: 'a vila dos pescadores', vigilia: 'antes do Vale dos Mortos', refugio: 'acima da Cidade Submersa', margem: 'no Rio das Memórias' };
 const seloCidade = z => (window.GAME_BASE || '') + 'arte/ui/selo_' + z + '.webp';
-const ARTE_LOJA = { solmira: 'mista', kharum: 'tapetes', cidadela: 'ferreiro', acampamento: 'pao', clareira: 'pocoes', praia: 'peixe', vigilia: 'cartomante', refugio: 'joias', margem: 'ceramica' };
-function arteSrc(n) { return (window.GAME_BASE || '') + 'arte/cenario/' + n + '.webp'; }
 function cartazCidade(z) {
   const n = ARTE_CIDADE[z]; if (!n) return;
   let c = document.getElementById('cartaz'); if (!c) { c = document.createElement('div'); c.id = 'cartaz'; document.body.appendChild(c); }
@@ -3721,13 +3752,13 @@ function dialog(title, text, opts) {
   d.innerHTML = `<div class="wt">${title}<button class="x" aria-label="Fechar">✕</button></div><div class="dtext">${text}</div><div class="dopts"></div>`;
   const o = d.querySelector('.dopts');
   // ✕ no canto: fecha na hora, sem rolar até o "Fechar" (se a janela tem "Fechar"/"Sair", faz o mesmo que ele)
-  d.querySelector('.wt .x').onclick = () => { Audio8.sfx('click'); const f = [...o.children].find(b => /^(Fechar|Sair)\b/.test(b.textContent.trim())); if (f) f.click(); else closeDialog(); };
+  d.querySelector('.wt .x').onclick = () => { Audio8.sfx('click'); const f = [...o.children].find(b => /^(Fechar|Sair)\b/.test(b.dataset.l || '')); if (f) f.click(); else closeDialog(); };
   (opts || [{ label: 'Fechar' }]).forEach(op => {
-    const b = document.createElement('button'); if (op.html) b.innerHTML = op.html; else b.textContent = op.label;
+    const b = document.createElement('button'); b.dataset.l = String(op.label || '').trim(); if (op.html || /<img class="ico-in"/.test(op.label)) b.innerHTML = op.html || op.label; else b.textContent = op.label;   /* só vira HTML quando traz o ícone pintado de um item (icoTxt) */
     b.onclick = () => { Audio8.sfx('click'); const keep = op.fn && op.fn(); if (!keep) closeDialog(); };
     o.appendChild(b);
   });
-  d.classList.remove('hidden'); dialogOpen = true; if (typeof Retratos !== 'undefined') Retratos.fala(title);   /* 🗣️ quem fala aparece ao lado */
+  d.classList.remove('hidden'); dialogOpen = true; if (typeof Retratos !== 'undefined') Retratos.fala(title);   /* 🗣️ quem fala aparece ao lado */ if (typeof pintaEmojis === 'function') { pintaEmojis(d); for (const b of o.children) { const i = b.firstChild; if (!i || i.tagName !== 'IMG' || b.querySelector('.ds-op')) continue; const s = document.createElement('span'); while (i.nextSibling) s.appendChild(i.nextSibling); b.appendChild(s); b.classList.add('com-ico'); } }   /* o ícone de um lado e o texto do outro, mesmo em duas linhas */
   for (const k in keys) keys[k] = false;
 }
 function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false; if (typeof Retratos !== 'undefined') Retratos.some(); }
@@ -3745,13 +3776,13 @@ function talkBase(n) {
         { label: '✚ Curar (grátis)', fn: () => { P.hp = stats.maxHp(); P.sp = stats.maxSp(); Audio8.sfx('heal'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0xcfe8ff, 25, 3, 1); log(`${n.name} restaurou seu HP e SP.`, 'item'); } },
         { label: 'Até logo' }]); break;
     case 'shop': {
-      const shop = () => dialog(nm, `${ARTE_LOJA[zoneOf(n.x, n.z)] ? `<img class="arte-topo" src="${arteSrc('barraca_' + ARTE_LOJA[zoneOf(n.x, n.z)])}" alt="">` : ''}${bv}, <b>${eu}</b>! Poções fresquinhas.<br><small>Coroas: <b>${P.zeny} cr</b> · 🧪 ${P.inv.red} · 💧 ${P.inv.blue}</small>`, [
-        { label: `🧪 Poção Vermelha — 25 cr cada · escolher quantidade (tem ${P.inv.red || 0})`, fn: () => { qty('red', shop); return true; } },
-        { label: `💧 Poção Azul — 90 cr cada · escolher quantidade (tem ${P.inv.blue || 0})`, fn: () => { qty('blue', shop); return true; } },
+      const shop = () => dialog(nm, `${bv}, <b>${eu}</b>! Poções fresquinhas.<br><small>Coroas: <b>${P.zeny} cr</b> · ${icoTxt('red')} ${P.inv.red} · ${icoTxt('blue')} ${P.inv.blue}</small>`, [
+        { label: `${icoTxt('red')} Poção Vermelha — 25 cr cada · escolher quantidade (tem ${P.inv.red || 0})`, fn: () => { qty('red', shop); return true; } },
+        { label: `${icoTxt('blue')} Poção Azul — 90 cr cada · escolher quantidade (tem ${P.inv.blue || 0})`, fn: () => { qty('blue', shop); return true; } },
         { label: `🪶 Pena da Fênix — ${ITEMS.pena_fenix ? ITEMS.pena_fenix.price.toLocaleString('pt-BR') : 2500} cr cada (levanta um amigo caído) · tem ${P.inv.pena_fenix || 0}`, fn: () => { qty('pena_fenix', shop); return true; } },
         { label: `🪰 Asa de Mosca — 300 cr cada (salto no mesmo mapa) · tem ${P.inv.asa_mosca || 0}`, fn: () => { qty('asa_mosca', shop); return true; } },
         { label: `🦋 Asa de Borboleta — 900 cr cada (volta à cidade) · tem ${P.inv.asa_borboleta || 0}`, fn: () => { qty('asa_borboleta', shop); return true; } },
-        { label: `❤️‍🩹 Poções maiores (Nv 40, 60 e 80)…`, fn: () => { const big = () => dialog(nm, `Poções para quem já foi longe. Curam uma parte da vida ou do SP <b>máximo</b>.<br><small>Dica: na 🎒 mochila, <b>10 poções</b> de um tamanho se <b>fundem</b> em 1 do tamanho seguinte. Coroas: <b>${P.zeny.toLocaleString('pt-BR')} cr</b></small>`, [...['red_m', 'blue_m', 'red_g', 'blue_g', 'red_x', 'blue_x'].map(id => ({ label: `${ITEMS[id].ic} ${ITEMS[id].name} (${Math.round(ITEMS[id].pct * 100)}% ${ITEMS[id].rec === 'hp' ? 'HP' : 'SP'}, Nv ${ITEMS[id].lvMin}+) — ${ITEMS[id].price.toLocaleString('pt-BR')} cr · tem ${P.inv[id] || 0}`, fn: () => { qty(id, big); return true; } })), { label: '← Voltar', fn: () => { shop(); return true; } }]); big(); return true; } },
+        { label: `❤️‍🩹 Poções maiores (Nv 40, 60 e 80)…`, fn: () => { const big = () => dialog(nm, `Poções para quem já foi longe. Curam uma parte da vida ou do SP <b>máximo</b>.<br><small>Dica: na 🎒 mochila, <b>10 poções</b> de um tamanho se <b>fundem</b> em 1 do tamanho seguinte. Coroas: <b>${P.zeny.toLocaleString('pt-BR')} cr</b></small>`, [...['red_m', 'blue_m', 'red_g', 'blue_g', 'red_x', 'blue_x'].map(id => ({ label: `${icoTxt(id)} ${ITEMS[id].name} (${Math.round(ITEMS[id].pct * 100)}% ${ITEMS[id].rec === 'hp' ? 'HP' : 'SP'}, Nv ${ITEMS[id].lvMin}+) — ${ITEMS[id].price.toLocaleString('pt-BR')} cr · tem ${P.inv[id] || 0}`, fn: () => { qty(id, big); return true; } })), { label: '← Voltar', fn: () => { shop(); return true; } }]); big(); return true; } },
         { label: `♻️ Resets (habilidades e atributos) — ${ITEMS.reset_hab.price.toLocaleString('pt-BR')} cr`, fn: () => { const lj = () => dialog('♻️ Resets', `Todo mundo tem <b>${RESET_GRATIS} resets grátis</b> de habilidades e ${RESET_GRATIS} de atributos (botão ♻️ nas janelas). Depois disso, só com estes itens.<br><small>Grátis: 📜 ${resetGratisRestam('hab')} · 🔄 ${resetGratisRestam('atr')} · Coroas: <b>${P.zeny.toLocaleString('pt-BR')} cr</b></small>`, [
           { label: `📜 Pergaminho do Esquecimento (habilidades) — ${ITEMS.reset_hab.price.toLocaleString('pt-BR')} cr · tem ${P.inv.reset_hab || 0}`, fn: () => { buy('reset_hab', 1); lj(); return true; } },
           { label: `🔄 Pedra do Recomeço (atributos) — ${ITEMS.reset_atr.price.toLocaleString('pt-BR')} cr · tem ${P.inv.reset_atr || 0}`, fn: () => { buy('reset_atr', 1); lj(); return true; } },
@@ -4260,7 +4291,7 @@ function loop(now) {
   } else if (running) {
     passoJogo(dt); lastLogic = performance.now();
     sky.position.copy(camera.position); draw(); ultimoDesenho = performance.now();
-    updateLabels(); updateHUD(); drawBeat(); drawMinimap(); if (BigMap.open) BigMap.draw();
+    updateLabels(); if (typeof Placas !== 'undefined') Placas.segue(); updateHUD(); drawBeat(); drawMinimap(); if (BigMap.open) BigMap.draw();
   } else {
     // vitrine na tela de título
     /* 22/12: enquanto os modelos carregam, a paisagem fica parada e quase não é desenhada: o aparelho inteiro

@@ -139,7 +139,7 @@ const Eventos = (() => {
   }
   function tirarOrlo() { if (orlo) { scene.remove(orlo.g); orlo = null; } }
   function loja() {
-    const opts = LOJA.map(([id, n, preco, lim]) => { const ja = comprou[id] || 0; return { label: `${ITEMS[id].ic} ${n}× ${ITEMS[id].name} — ${preco.toLocaleString('pt-BR')} cr${ja >= lim ? ' · esgotado' : ` · ${lim - ja} restam`}`, fn: () => {
+    const opts = LOJA.map(([id, n, preco, lim]) => { const ja = comprou[id] || 0; return { label: `${icoTxt(id)} ${n}× ${ITEMS[id].name} — ${preco.toLocaleString('pt-BR')} cr${ja >= lim ? ' · esgotado' : ` · ${lim - ja} restam`}`, fn: () => {
       if (ja >= lim) { log('🧳 Esse acabou. Volte no próximo Mercador Raro.', 'bad'); return true; }
       if (P.zeny < preco) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); return true; }
       P.zeny -= preco; P.inv[id] = (P.inv[id] || 0) + n; comprou[id] = ja + 1; Audio8.sfx('coin'); log(`🧳 Você comprou <b>${n}× ${ITEMS[id].ic} ${ITEMS[id].name}</b> do Mercador Orlo.`, 'gold'); try { save(); } catch (er) { } loja(); return true; } }; });

@@ -405,7 +405,7 @@ const Fendas = (() => {
   function trocar(zona, voltar) {
     const F = MASMORRAS[zona]; if (!F) return; const C = F.C, tem = (P.inv.frag_fenda || 0);
     dialog(`🌀 Troca de Fragmentos do Vazio`, `Cada corrida no ${C.nome} dá <b>${C.bau.frag} 🌀 Fragmentos do Vazio</b> no baú do chefe (e às vezes os monstros soltam um). Junte <b>${C.troca.custo}</b> para trocar por uma peça daqui. Você tem <b>${tem}</b>.`, [
-      ...C.troca.pecas.filter(id => ITEMS[id]).map(id => { const I = ITEMS[id]; return { label: `${tem >= C.troca.custo ? '🔁' : '🔒'} ${I.ic} ${I.name} — ${C.troca.custo} 🌀`, fn: () => {
+      ...C.troca.pecas.filter(id => ITEMS[id]).map(id => { const I = ITEMS[id]; return { label: `${tem >= C.troca.custo ? '🔁' : '🔒'} ${icoTxt(id)} ${I.name} — ${C.troca.custo} 🌀`, fn: () => {
         if ((P.inv.frag_fenda || 0) < C.troca.custo) { log(`🌀 Faltam <b>${C.troca.custo - (P.inv.frag_fenda || 0)}</b> Fragmentos do Vazio.`, 'bad'); Audio8.sfx('miss'); return true; }
         P.inv.frag_fenda -= C.troca.custo; P.inv[id] = (P.inv[id] || 0) + 1; try { save(); } catch (e) { } Audio8.sfx('level'); log(`🌀 Você trocou ${C.troca.custo} Fragmentos do Vazio por <b>${I.name}</b>.`, 'gold'); } }; }),
       { label: 'Voltar', fn: () => { if (voltar) voltar(); return true; } }]);

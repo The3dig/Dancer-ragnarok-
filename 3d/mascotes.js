@@ -92,22 +92,14 @@ const Mascotes = (() => {
   let quintal = null, moradores = [];
   function montarQuintal() {
     const g = new THREE.Group(); scene.add(g); quintal = g;
-    const madeira = new THREE.MeshLambertMaterial({ color: 0x8a6238 }), y = (x, z) => groundY(x, z);
-    const poste = (x, z) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 1.2, 6), madeira); p.position.set(x, y(x, z) + 0.6, z); g.add(p); };
-    const trave = (x0, z0, x1, z1) => { const L = Math.hypot(x1 - x0, z1 - z0), b = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.1, L), madeira); b.position.set((x0 + x1) / 2, y((x0 + x1) / 2, (z0 + z1) / 2) + 0.75, (z0 + z1) / 2); b.rotation.y = Math.atan2(x1 - x0, z1 - z0); g.add(b); };
-    const lado = (x0, z0, x1, z1, porteira) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.ceil(L / 2);
-      for (let i = 0; i <= n; i++) { const k = i / n; if (porteira && k > 0.4 && k < 0.6) continue; poste(x0 + (x1 - x0) * k, z0 + (z1 - z0) * k); }
-      if (porteira) { trave(x0, z0, x0 + (x1 - x0) * 0.4, z0 + (z1 - z0) * 0.4); trave(x0 + (x1 - x0) * 0.6, z0 + (z1 - z0) * 0.6, x1, z1); } else trave(x0, z0, x1, z1); };
+    /* 25/12: cerca, casinhas e placa do ateliê do Sítio (sitio3d.js); a cerca segura o herói, menos na porteira */
+    const L = [], y = (x, z) => groundY(x, z), lado = (x0, z0, x1, z1, porteira) => { Sitio3D.cerca(L, x0, z0, x1, z1, porteira ? 0.12 : 0); const D = Math.hypot(x1 - x0, z1 - z0); for (let d = 0; d <= D; d += 0.6) { const k = d / D; if (!porteira || Math.abs(k - 0.5) > 0.11) addOb(x0 + (x1 - x0) * k, z0 + (z1 - z0) * k, 0.3); } };
     lado(Q.x0, Q.z0, Q.x1, Q.z0, true); lado(Q.x1, Q.z0, Q.x1, Q.z1); lado(Q.x1, Q.z1, Q.x0, Q.z1); lado(Q.x0, Q.z1, Q.x0, Q.z0);
-    // placa
-    const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#6a4a2a'; x.fillRect(0, 0, 256, 96); x.strokeStyle = '#3a2410'; x.lineWidth = 6; x.strokeRect(3, 3, 250, 90);
-    x.fillStyle = '#ffe9a8'; x.font = 'bold 30px Georgia'; x.textAlign = 'center'; x.fillText('🐾 Quintal dos', 128, 42); x.fillText('Mascotes', 128, 80);
-    const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding;
-    const pl = new THREE.Sprite(new THREE.SpriteMaterial({ map: tx })); pl.position.set(PLACA.x, y(PLACA.x, PLACA.z) + 1.6, PLACA.z); pl.scale.set(1.9, 0.72, 1); g.add(pl);   // placa que se lê de qualquer lado
-    poste(PLACA.x - 0.7, PLACA.z); poste(PLACA.x + 0.7, PLACA.z);
-    // casinhas e cocho
-    for (const [hx, hz] of [[Q.x1 - 1.8, Q.z1 - 1.8], [Q.x0 + 1.8, Q.z1 - 1.8]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1, 1.2), madeira); b.position.set(hx, y(hx, hz) + 0.5, hz); g.add(b);
-      const tl = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.8, 4), new THREE.MeshLambertMaterial({ color: 0xa0402a })); tl.position.set(hx, y(hx, hz) + 1.4, hz); tl.rotation.y = Math.PI / 4; g.add(tl); }
+    [[Q.x1 - 1.8, Q.z1 - 1.8], [Q.x0 + 1.8, Q.z1 - 1.8]].forEach(([hx, hz], i) => { L.push(['casinha', i, hx, y(hx, hz), hz, Math.PI + (i ? -0.5 : 0.5), 1.05]); addOb(hx, hz, 0.8); }); L.push(['placa', 0, PLACA.x, y(PLACA.x, PLACA.z), PLACA.z, 0]); Sitio3D.pecas(L);
+    /* o nome, entalhado na tábua dos dois lados */
+    const c = document.createElement('canvas'); c.width = 512; c.height = 200; const x = c.getContext('2d'); x.textAlign = 'center'; x.lineJoin = 'round'; for (const [t, fy, fs] of [['Quintal dos', 82, 58], ['Mascotes', 156, 74]]) { x.font = `800 ${fs}px Cinzel, Georgia, serif`; x.lineWidth = 9; x.strokeStyle = '#2a160a'; x.strokeText(t, 256, fy); x.fillStyle = '#ffe6a8'; x.fillText(t, 256, fy); }
+    for (const s of [-1, 1]) { x.fillStyle = '#ffe6a8'; const px = 256 + s * 218, py = 62; x.beginPath(); x.ellipse(px, py + 14, 15, 12, 0, 0, 7); x.fill(); for (const [a, b] of [[-17, -2], [-6, -13], [7, -13], [18, -2]]) { x.beginPath(); x.ellipse(px + a, py + b, 5.5, 7.5, 0, 0, 7); x.fill(); } }
+    const tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; const mt = new THREE.MeshLambertMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }); for (const s of [0, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.94, 0.76), mt); m.position.set(PLACA.x, y(PLACA.x, PLACA.z) + 1.12, PLACA.z + (s ? -0.055 : 0.055)); m.rotation.y = s * Math.PI; g.add(m); }
   }
   function montarMoradores() {
     for (const o of moradores) scene.remove(o.g); moradores = [];

@@ -410,53 +410,8 @@ const Vida = (() => {
   const PEN = { x0: F.x - 12, x1: F.x + 2, z0: F.z + 4, z1: F.z + 13 };
 
   // construção do Sítio: canteiros de terra com borda de tábuas e plantas em cartões desenhados
-  const woodM = PM('madeira.jpg', [1, 0.2], new THREE.Color(1.25, 1.1, 0.95));
   const soilM = PM('terra.jpg', [1, 1], new THREE.Color(1.75, 1.55, 1.4)), wetM = PM('terra.jpg', [1, 1], new THREE.Color(1.05, 0.9, 0.8));
-  // textura de cada planta em cada fase (0 broto, 1 crescendo, 2 madura)
-  function cropTex(crop, stage) {
-    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
-    let sd = 11 + stage * 7 + crop.length * 13; const rn = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
-    const leaf = (x, y, len, ang, w, col) => { g.save(); g.translate(x, y); g.rotate(ang); g.fillStyle = col; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(w, -len * 0.5, 0, -len); g.quadraticCurveTo(-w, -len * 0.5, 0, 0); g.fill(); g.restore(); };
-    const greens = ['#4f7a2a', '#5e8a32', '#6b9a3a', '#3f6a22'];
-    const H = stage === 0 ? 34 : stage === 1 ? 70 : 100;
-    if (crop === 'trigo' && stage === 2) {
-      for (let k = 0; k < 14; k++) {
-        const x0 = 14 + rn() * 100, top = 128 - H + rn() * 20, lean = (rn() - 0.5) * 16, hue = 40 + rn() * 8;
-        g.strokeStyle = `hsl(${hue},45%,42%)`; g.lineWidth = 2; g.beginPath(); g.moveTo(x0, 128); g.quadraticCurveTo(x0, 80, x0 + lean, top + 26); g.stroke();
-        for (let j = 0; j < 7; j++) { g.fillStyle = `hsl(${hue},${62 + rn() * 12}%,${54 + rn() * 10}%)`; g.beginPath(); g.ellipse(x0 + lean + (j % 2 ? 2.5 : -2.5), top + 26 - j * 4.5, 2.2, 4.2, j % 2 ? 0.5 : -0.5, 0, 6.3); g.fill(); }
-      }
-    } else {
-      const n = stage === 0 ? 5 : 9;
-      for (let k = 0; k < n; k++) leaf(64 + (rn() - 0.5) * (stage ? 80 : 40), 128, H * (0.6 + rn() * 0.4), (rn() - 0.5) * 1.1, crop === 'cenoura' ? 4 : 7, greens[k % 4]);
-      if (crop === 'cenoura' && stage >= 1) {                     // folhagem rendada da cenoura
-        g.strokeStyle = '#5f9a34'; g.lineWidth = 1.2;
-        for (let k = 0; k < 18; k++) { const x0 = 40 + rn() * 48, a = (rn() - 0.5) * 1.4, l = H * (0.5 + rn() * 0.5); g.beginPath(); g.moveTo(x0, 124); g.lineTo(x0 + Math.sin(a) * l, 124 - Math.cos(a) * l); g.stroke(); }
-        if (stage === 2) for (let k = 0; k < 4; k++) { const x0 = 34 + k * 20 + rn() * 6; g.fillStyle = '#e07a24'; g.beginPath(); g.moveTo(x0 - 7, 116); g.lineTo(x0 + 7, 116); g.lineTo(x0, 128); g.fill(); g.fillStyle = '#f39a3c'; g.fillRect(x0 - 6, 115, 12, 3); }
-      }
-      if (crop === 'flor' && stage === 2) for (let k = 0; k < 6; k++) {   // flores rosadas abertas
-        const x = 24 + rn() * 80, y = 128 - H + 10 + rn() * 36;
-        g.strokeStyle = '#4f7a2a'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rn() - 0.5) * 10, 128); g.stroke();
-        for (let pt = 0; pt < 5; pt++) { const a = pt / 5 * 6.28; g.fillStyle = pt % 2 ? '#f08ac8' : '#e46fb6'; g.beginPath(); g.ellipse(x + Math.cos(a) * 5, y + Math.sin(a) * 5, 5, 3.2, a, 0, 6.3); g.fill(); }
-        g.fillStyle = '#ffe070'; g.beginPath(); g.arc(x, y, 2.6, 0, 6.3); g.fill();
-      }
-      if (crop === 'trigo' && stage === 1) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(190,170,60,.25)'; g.fillRect(0, 0, 128, 128); }
-    }
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
-  }
-  const cropMats = {};
-  const cropMat = (crop, stage) => {
-    const k = crop + stage; if (cropMats[k]) return cropMats[k];
-    const m = new THREE.MeshLambertMaterial({ map: cropTex(crop, stage), alphaTest: 0.4, side: THREE.DoubleSide });
-    m.onBeforeCompile = sh => {
-      sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 geometryNormal = normal;');
-      sh.uniforms.uTime = windU;
-      sh.vertexShader = 'uniform float uTime;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = position; float h = max(position.y, 0.0); vec4 wp = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0); transformed.x += sin(uTime * 2.0 + wp.x * 0.7 + wp.z * 0.5) * 0.12 * h * h;');
-    };
-    return (cropMats[k] = m);
-  };
-  const cropGeo = cardGeo([[0, 0.5, 0, 0, 0, 1.1, 1, -0.55, true], [0, 0.5, 0, Math.PI / 2, 0, 1.1, 1, -0.55, true]]);
   // canteiro: terra em montinho com sulcos (uma peça só), cercado por troncos roliços com estacas nos cantos
-  const sitioG = new THREE.Group(); scene.add(sitioG);
   const leiraGeo = (() => {
     const g = new THREE.PlaneGeometry(3.5, 3.5, 14, 14).rotateX(-Math.PI / 2), ps = g.attributes.position;
     for (let i = 0; i < ps.count; i++) {
@@ -465,69 +420,30 @@ const Vida = (() => {
     }
     g.computeVertexNormals(); return g;
   })();
-  const tora = new THREE.CylinderGeometry(0.13, 0.14, 3.75, 9).rotateZ(Math.PI / 2), estaca = new THREE.CylinderGeometry(0.07, 0.09, 0.62, 7);
+  /* 🌾 25/12: tudo o que fica parado no Sítio vem do sitio3d.js (borda dos canteiros, cerca, cocho, espantalho, galinheiro, poço, moinho) e só é montado quando alguém chega perto */
+  const PECAS = [];
   for (const p of PLOTS) {
     const y = groundY(p.x, p.z);
-    p.soil = new THREE.Mesh(leiraGeo, soilM); p.soil.position.set(p.x, y + 0.05, p.z); p.soil.receiveShadow = true; scene.add(p.soil);
-    p.ridges = [];
-    for (const [dx, dz, ry] of [[0, -1.82, 0], [0, 1.82, 0], [-1.82, 0, Math.PI / 2], [1.82, 0, Math.PI / 2]]) { const b = new THREE.Mesh(tora, woodM); b.position.set(p.x + dx, y + 0.12, p.z + dz); b.rotation.y = ry; sitioG.add(b); }
-    for (const [dx, dz] of [[-1.82, -1.82], [1.82, -1.82], [-1.82, 1.82], [1.82, 1.82]]) { const e = new THREE.Mesh(estaca, woodM); e.position.set(p.x + dx, y + 0.28, p.z + dz); sitioG.add(e); }
+    p.soil = new THREE.Mesh(leiraGeo, soilM); p.soil.position.set(p.x, y + 0.05, p.z); p.soil.receiveShadow = true; scene.add(p.soil); PECAS.push(['borda', 0, p.x, y, p.z]);
     p.g = new THREE.Group(); p.g.position.set(p.x, y + 0.2, p.z); scene.add(p.g);
-    p.stalks = [];
-    for (let i = 0; i < 9; i++) {
-      const m = new THREE.Mesh(cropGeo, cropMat('trigo', 0));
-      m.position.set((i % 3 - 1) * 1.0 + Math.sin(i * 7.1) * 0.12, 0, (Math.floor(i / 3) - 1) * 1.05); m.rotation.y = i * 1.3; p.g.add(m); p.stalks.push(m);
-    }
-    p.mark = null; p.markT = '';
+    p.planta = null; p.fase = ''; p.mark = null; p.markT = '';
   }
-  // cerca do curral: postes roliços com ponta, travessas de galho (um pouco tortas)
-  const postG = new THREE.CylinderGeometry(0.1, 0.12, 1.15, 8), pontaG = new THREE.ConeGeometry(0.1, 0.2, 8), railG = new THREE.CylinderGeometry(0.055, 0.06, 1, 7).rotateZ(Math.PI / 2);
+  // cerca do curral: segura o personagem (menos no portão); o desenho é do sitio3d.js
   const fenceLine = (ax, az, bx, bz, gap) => {
-    const len = Math.hypot(bx - ax, bz - az), n = Math.round(len / 1.6);
-    // a cerca agora segura o personagem (antes dava para atravessar): obstáculos ao longo dela, menos no portão
+    const len = Math.hypot(bx - ax, bz - az);
     for (let d = 0; d <= len; d += 0.6) { const t = d / len; if (gap && Math.abs(t - 0.5) < 0.12) continue; addOb(ax + (bx - ax) * t, az + (bz - az) * t, 0.3); }
-    for (let i = 0; i <= n; i++) {
-      const t = i / n, x = ax + (bx - ax) * t, z = az + (bz - az) * t;
-      if (gap && Math.abs(t - 0.5) < 0.14) continue;
-      const m = new THREE.Mesh(postG, woodM); m.position.set(x, groundY(x, z) + 0.5, z); m.rotation.set(Math.sin(i * 3.1) * 0.05, i, Math.cos(i * 2.3) * 0.05); sitioG.add(m);
-      const c = new THREE.Mesh(pontaG, woodM); c.position.set(x, groundY(x, z) + 1.17, z); sitioG.add(c);
-      if (i < n && !(gap && Math.abs(t + 0.5 / n - 0.5) < 0.16)) for (const yy of [0.42, 0.82]) {
-        const r = new THREE.Mesh(railG, woodM); const t2 = (i + 0.5) / n, rx = ax + (bx - ax) * t2, rz = az + (bz - az) * t2;
-        r.position.set(rx, groundY(rx, rz) + yy + Math.sin(i * 5.7 + yy) * 0.03, rz); r.scale.x = len / n + 0.15; r.rotation.set(0, -Math.atan2(bz - az, bx - ax), Math.sin(i * 4.1 + yy * 9) * 0.04); sitioG.add(r);
-      }
-    }
+    Sitio3D.cerca(PECAS, ax, az, bx, bz, gap ? 0.13 : 0);
   };
   fenceLine(PEN.x0, PEN.z0, PEN.x1, PEN.z0, true); fenceLine(PEN.x1, PEN.z0, PEN.x1, PEN.z1); fenceLine(PEN.x1, PEN.z1, PEN.x0, PEN.z1); fenceLine(PEN.x0, PEN.z1, PEN.x0, PEN.z0);
   house(F.x - 17, F.z - 1, Math.PI / 2, 6, 5, null, 'sitio');
-  // fardos de feno, bebedouro, espantalho e caminho de terra
+  // fardos de feno, cocho, espantalho, galinheiro, poço, carrinho, moinho e o caminho de terra
   {
-    const hay = PM('palha.jpg', [2, 1], new THREE.Color(1.7, 1.5, 1.1)), hayEnd = PM('palha.jpg', [1, 1], new THREE.Color(1.5, 1.3, 0.95));
-    const bale = (x, z, ry) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 1.3, 16), [hay, hayEnd, hayEnd]); m.rotation.z = Math.PI / 2; m.rotation.y = ry; m.position.set(x, groundY(x, z) + 0.72, z); m.castShadow = m.receiveShadow = true; scene.add(m); addOb(x, z, 0.9); };
-    bale(F.x - 13.5, F.z + 1.8, 0.2); bale(F.x - 11.8, F.z + 2.2, -0.3); bale(F.x + 4.5, F.z + 15.2, 1.4);
-    const tx = F.x - 5, tz = F.z + 12.2, ty = groundY(tx, tz);                                   // bebedouro no curral
-    {                                                                                            // bebedouro: tronco escavado sobre dois cavaletes
-      const cocho = new THREE.Group(); cocho.position.set(tx, ty, tz); sitioG.add(cocho);
-      const casca = woodM.clone(); casca.side = THREE.DoubleSide;
-      const meia = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 3, 14, 1, true, Math.PI / 2, Math.PI).rotateZ(Math.PI / 2), casca); meia.position.y = 0.72; cocho.add(meia);
-      for (const sx2 of [-1.5, 1.5]) { const tampa = new THREE.Mesh(new THREE.CircleGeometry(0.45, 14, Math.PI, Math.PI).rotateY(Math.PI / 2), casca); tampa.position.set(sx2, 0.72, 0); cocho.add(tampa); }
-      for (const sx2 of [-1.05, 1.05]) for (const k of [-1, 1]) { const pe = new THREE.Mesh(estaca, woodM); pe.scale.set(1, 1.1, 1); pe.position.set(sx2, 0.3, k * 0.22); pe.rotation.x = k * 0.35; cocho.add(pe); }
-      const agua = new THREE.Mesh(new THREE.PlaneGeometry(2.96, 0.78).rotateX(-Math.PI / 2), new THREE.MeshPhongMaterial({ color: 0x3a6a7a, shininess: 90, specular: 0x6090a0 })); agua.position.y = 0.6; cocho.add(agua);
-    }
-    const sx = F.x - 3, sz = F.z - 6.6, sy = groundY(sx, sz), sg = new THREE.Group(); sg.position.set(sx, sy, sz); sg.rotation.y = 0.4; sitioG.add(sg);   // espantalho
-    const pau = (r, h, x, y, z, rz = 0) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, h, 7), woodM); m.position.set(x, y, z); m.rotation.z = rz; sg.add(m); };
-    pau(0.07, 2.5, 0, 1.2, 0); pau(0.05, 1.9, 0, 1.78, 0, Math.PI / 2 + 0.06);
-    const panoM = new THREE.MeshLambertMaterial({ color: 0x7a5a42, side: THREE.DoubleSide }), remendoM = new THREE.MeshLambertMaterial({ color: 0x4a6a8a, side: THREE.DoubleSide });
-    const camisa = new THREE.Mesh(new THREE.LatheGeometry([[0.2, 1.98], [0.3, 1.9], [0.32, 1.6], [0.36, 1.3], [0.44, 1.1]].map(([r, y]) => new THREE.Vector2(r, y - 1.55)), 12), panoM); camisa.scale.z = 0.7; camisa.position.y = 1.55; sg.add(camisa);
-    for (const k of [-1, 1]) {
-      const manga = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.17, 0.6, 9, 1, true).rotateZ(Math.PI / 2), panoM); manga.position.set(k * 0.55, 1.77, 0); sg.add(manga);
-      const palha = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 7).rotateZ(-k * Math.PI / 2), hay); palha.position.set(k * 0.95, 1.77, 0); sg.add(palha);
-    }
-    const remendo = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.18), remendoM); remendo.position.set(0.12, 1.45, 0.24); remendo.rotation.z = 0.2; sg.add(remendo);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 12, 10), PM('palha.jpg', [1, 1], new THREE.Color(1.25, 1.05, 0.8))); head.scale.set(1, 1.12, 0.95); head.position.y = 2.25; sg.add(head);
-    const hat = new THREE.Mesh(new THREE.LatheGeometry([[0.6, 0], [0.55, 0.03], [0.3, 0.06], [0.28, 0.3], [0.12, 0.45], [0.02, 0.48]].map(([r, y]) => new THREE.Vector2(r, y)), 14), hay); hat.position.y = 2.42; hat.rotation.z = 0.12; sg.add(hat);
-    addOb(sx, sz, 0.4);
+    const poe = (n, x, z, ry, r, v = 0, k = 1) => { PECAS.push([n, v, x, groundY(x, z), z, ry, k]); if (r) addOb(x, z, r); };
+    poe('fardo', F.x - 13.5, F.z + 1.8, 0.2, 0.9); poe('fardo', F.x - 11.8, F.z + 2.2, -0.3, 0.9, 1); poe('fardo', F.x + 4.5, F.z + 15.2, 1.4, 0.9, 2);
+    poe('cocho', F.x - 5, F.z + 12.1, 0, 0.8); poe('espantalho', F.x - 3, F.z - 6.6, 0.4, 0.4); poe('galinheiro', F.x + 0.1, F.z + 11.4, -2.5, 1.0); poe('poco', F.x + 10, F.z - 9.4, 0.5, 1.25); poe('carrinho', F.x - 11.7, F.z - 4.3, 2.4, 0.7);
+    Sitio3D.moinho(PECAS, F.x - 15.5, F.z - 12, 0.95); addOb(F.x - 15.5, F.z - 12, 2.6); addOb(F.x - 12.6, F.z - 12.6, 0.7);
+    Sitio3D.pecas(PECAS);
     const path = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 26), PM('terra.jpg', [1, 8], new THREE.Color(1.9, 1.7, 1.5))); path.rotation.x = -Math.PI / 2; path.position.set(F.x + 4.2, groundY(F.x + 4.2, F.z) + 0.04, F.z - 1); path.receiveShadow = true; scene.add(path);
-    fundir(sitioG); decor(sitioG, 30);
   }
   // Fazendeira (NPC)
   {
@@ -538,91 +454,20 @@ const Vida = (() => {
     if (typeof NPC_SPR !== 'undefined') NPC_SPR[n.name] = 'aldea';
   }
 
-  // ---------------------------------------------------------------- animais em pixel art
-  function pix(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; draw((x, y, ww, hh, col) => { g.fillStyle = col; g.fillRect(x, y, ww, hh); }); return c; }
-  // pixel art dos animais: formas simples rasterizadas, com sombreado em faixas (luz de cima/esquerda) e contorno escuro
-  function art(w, h, shapes, outline = '#1c1610') {
-    const cell = new Array(w * h).fill(null);
-    const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
-    for (const S of shapes) {
-      const col = hex(S.c);
-      let x0, y0, x1, y1, inside;
-      if (S.e) { const [cx, cy, rx, ry] = S.e; x0 = cx - rx; x1 = cx + rx; y0 = cy - ry; y1 = cy + ry; inside = (x, y) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1; }
-      else if (S.r) { const [rx, ry, rw, rh] = S.r; x0 = rx; y0 = ry; x1 = rx + rw; y1 = ry + rh; inside = (x, y) => x >= rx && x < rx + rw && y >= ry && y < ry + rh; }
-      else { const P = S.p; x0 = Math.min(...P.map(q => q[0])); x1 = Math.max(...P.map(q => q[0])); y0 = Math.min(...P.map(q => q[1])); y1 = Math.max(...P.map(q => q[1]));
-        inside = (x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > y) !== (P[j][1] > y) && x < (P[j][0] - P[i][0]) * (y - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c; }; }
-      for (let y = Math.max(0, Math.floor(y0)); y <= Math.min(h - 1, Math.ceil(y1)); y++) for (let x = Math.max(0, Math.floor(x0)); x <= Math.min(w - 1, Math.ceil(x1)); x++) {
-        if (!inside(x + 0.5, y + 0.5)) continue;
-        const i = y * w + x; if (S.clip && !cell[i]) continue;
-        let k = 1;
-        if (S.flat !== true) {                                  // faixas de luz: claro no alto/esquerda, escuro embaixo/direita
-          const ny = (y + 0.5 - y0) / Math.max(1, y1 - y0), nx = (x + 0.5 - x0) / Math.max(1, x1 - x0), v = ny * 0.75 + nx * 0.25;
-          k = v < 0.28 ? 1.14 : v < 0.62 ? 1.0 : v < 0.86 ? 0.84 : 0.72;
-          if (S.dith && ((x + y) % 2 === 0) && v > 0.5) k *= 0.93;
-        }
-        cell[i] = col.map(c => Math.max(0, Math.min(255, Math.round(c * k))));
-      }
-    }
-    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), o = hex(outline);
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const i = y * w + x; let v = cell[i];
-      if (!v) { const n = (xx, yy) => xx >= 0 && yy >= 0 && xx < w && yy < h && cell[yy * w + xx]; if (n(x - 1, y) || n(x + 1, y) || n(x, y - 1) || n(x, y + 1)) v = o; else continue; }
-      im.data.set([v[0], v[1], v[2], 255], i * 4);
-    }
-    g.putImageData(im, 0, 0); return c;
+  // ---------------------------------------------------------------- sinais em cima dos canteiros e dos bichos: o ícone pintado do item numa medalha
+  const ICONS = {}, imgIc = {};
+  function icon(id, cor = '#f2c86a') {
+    const k = id + cor; if (!ICONS[k]) { const c = document.createElement('canvas'); c.width = c.height = 96; const x = c.getContext('2d'), tx = new THREE.CanvasTexture(c); tx.encoding = THREE.sRGBEncoding; ICONS[k] = new THREE.SpriteMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false, fog: false });
+      const pinta = im => { x.clearRect(0, 0, 96, 96); x.beginPath(); x.arc(48, 48, 41, 0, 7); x.fillStyle = 'rgba(24,16,34,.86)'; x.fill(); if (im) { x.save(); x.beginPath(); x.arc(48, 48, 39, 0, 7); x.clip(); x.drawImage(im, 12, 12, 72, 72); x.restore(); } x.lineWidth = 7; x.strokeStyle = '#1a0f06'; x.beginPath(); x.arc(48, 48, 42, 0, 7); x.stroke(); x.lineWidth = 4; x.strokeStyle = cor; x.stroke(); tx.needsUpdate = true; }; pinta(null);
+      const im = imgIc[id] || (imgIc[id] = new Image()); im.addEventListener('load', () => pinta(im)); if (!im.src) im.src = (window.GAME_BASE || '') + 'arte/icones/' + id + '.webp'; else if (im.complete && im.naturalWidth) pinta(im); }
+    const s = new THREE.Sprite(ICONS[k]); s.scale.setScalar(0.72); return s;
   }
-  function drawAnimals() {
-    // vaca malhada, de lado (olhando para a direita)
-    SpriteKit.addCanvas('a_vaca', art(64, 46, [
-      { r: [15, 30, 4, 12], c: '#a8a296' }, { r: [41, 30, 4, 12], c: '#a8a296' },                     // pernas do outro lado
-      { r: [15, 41, 4, 2], c: '#2e241c', flat: true }, { r: [41, 41, 4, 2], c: '#2e241c', flat: true },
-      { r: [8, 16, 2, 16], c: '#3a302a', flat: true }, { e: [8.5, 33, 2.2, 2.6], c: '#2a221c' },        // rabo
-      { e: [28, 24, 20, 11], c: '#f2eee4', dith: true },                                                 // corpo
-      { e: [21, 19, 7, 6], c: '#2c2622', clip: true }, { e: [35, 28, 6, 5], c: '#2c2622', clip: true }, { e: [13, 27, 4, 4], c: '#2c2622', clip: true }, { e: [33, 15, 4, 3], c: '#2c2622', clip: true },
-      { e: [35, 34, 5, 3], c: '#eea2aa' },                                                               // úbere
-      { r: [11, 30, 5, 13], c: '#ece6da' }, { r: [37, 30, 5, 13], c: '#ece6da' },                      // pernas da frente
-      { r: [11, 41, 5, 3], c: '#2e241c', flat: true }, { r: [37, 41, 5, 3], c: '#2e241c', flat: true },
-      { p: [[42, 14], [50, 10], [52, 22], [44, 26]], c: '#f2eee4' },                                    // pescoço
-      { e: [53, 16, 7, 6.5], c: '#f2eee4' }, { e: [52, 13, 3.5, 3], c: '#2c2622', clip: true },        // cabeça
-      { e: [58, 21, 4.5, 3.8], c: '#f0b2b2' }, { r: [60, 20, 1, 1], c: '#5a2a2a', flat: true },       // focinho
-      { r: [54, 14, 2, 2], c: '#141010', flat: true }, { r: [54, 14, 1, 1], c: '#ffffff', flat: true }, // olho
-      { e: [46, 11, 4, 2], c: '#e2dccf' }, { p: [[50, 9], [51, 4], [53, 9]], c: '#e8dcc0' }, { p: [[55, 9], [57, 4], [58, 9]], c: '#e8dcc0' },
-    ]));
-    // ovelha de lã fofa (cada tufo é sombreado à parte) e cara escura
-    const wool = [];
-    for (const [x, y, r] of [[12, 20, 6], [18, 15, 6.5], [26, 13, 6.5], [34, 14, 6.5], [40, 18, 6], [10, 27, 6], [17, 28, 6.5], [25, 29, 6.5], [33, 28, 6.5], [40, 25, 6], [21, 21, 7], [30, 21, 7]]) wool.push({ e: [x, y, r, r * 0.92], c: '#efe9dc', dith: true });
-    SpriteKit.addCanvas('a_ovelha', art(56, 42, [
-      { r: [14, 30, 3, 10], c: '#1e1a18' }, { r: [33, 30, 3, 10], c: '#1e1a18' },
-      ...wool,
-      { r: [11, 31, 4, 10], c: '#2e2824' }, { r: [30, 31, 4, 10], c: '#2e2824' },
-      { e: [47, 20, 6, 5.5], c: '#2e2824' }, { e: [51, 23, 3.2, 2.6], c: '#3e3632' },                 // cabeça e focinho
-      { e: [42, 16, 4, 2], c: '#2a2420' }, { e: [44, 13, 4.5, 3.5], c: '#f2ede2' },                   // orelha e topete
-      { r: [48, 18, 2, 2], c: '#e8dcc0', flat: true }, { r: [49, 18, 1, 1], c: '#141010', flat: true },
-    ]));
-    // galinha
-    SpriteKit.addCanvas('a_galinha', art(32, 30, [
-      { r: [12, 21, 1, 6], c: '#d89a20', flat: true }, { r: [17, 21, 1, 6], c: '#e8a828', flat: true }, { r: [10, 27, 4, 1], c: '#d89a20', flat: true }, { r: [16, 27, 4, 1], c: '#e8a828', flat: true },
-      { e: [6, 9, 3.5, 6], c: '#ece6da' }, { e: [9, 8, 3, 6], c: '#f4f0e6' },                          // rabo
-      { e: [14, 16, 9.5, 7], c: '#f6f2ea', dith: true },                                               // corpo
-      { e: [13, 16, 5.5, 3.6], c: '#e2dacb' },                                                         // asa
-      { e: [22, 8, 4.5, 4.5], c: '#f6f2ea' },                                                          // cabeça
-      { e: [21, 3, 1.8, 1.8], c: '#d63a2c' }, { e: [23.5, 2.8, 1.8, 2], c: '#d63a2c' }, { e: [25, 12, 1.3, 2], c: '#d63a2c' },
-      { p: [[26, 7], [30, 8.5], [26, 10]], c: '#f0b020' }, { r: [23, 7, 1, 1], c: '#141010', flat: true },
-    ]));
-  }
-  function iconSprite(txt) {
-    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
-    x.font = '44px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(txt, 32, 34);
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.setScalar(0.7); s.renderOrder = 9; return s;
-  }
-  const ICONS = {};
-  const icon = t => (ICONS[t] = ICONS[t] || iconSprite(t)).clone();
   const live = [];   // animais no mundo
-  // jeito de andar: velocidade, passada, ritmo do passo e altura do pulinho, e como abaixa a cabeça para comer
-  const ANDAR = { galinha: { vel: 1.5, passo: 3, freq: 16, amp: 0.16, bica: 9, cabeca: 0.5 }, ovelha: { vel: 0.75, passo: 4, freq: 8, amp: 0.09, bica: 2.2, cabeca: 0.25 }, vaca: { vel: 0.6, passo: 5, freq: 6, amp: 0.05, bica: 1.6, cabeca: 0.2 } };
+  // jeito de andar: velocidade e até onde vai de cada vez (os passos e o pastar são do sitio3d.js)
+  const ANDAR = { galinha: { vel: 1.1, passo: 3 }, ovelha: { vel: 0.75, passo: 4 }, vaca: { vel: 0.7, passo: 5 } };
   function spawnAnimal(a) {
     const A = ANIMALS[a.k], g = new THREE.Group(); scene.add(g);
-    const act = SpriteKit.actor({ kind: 'one', img: 'a_' + a.k }, { h: A.h, faceRight: true });
+    const act = Sitio3D.ator(a.k, A.h, live.filter(q => q.a.k === a.k).length);
     g.add(act.root);
     const x = rand(PEN.x0 + 1.5, PEN.x1 - 1.5), z = rand(PEN.z0 + 1.5, PEN.z1 - 1.5);
     const o = { a, A, g, act, x, z, tx: x, tz: z, face: rand(0, TAU), t: rand(0, 3), mark: null, markT: '' };
@@ -669,7 +514,7 @@ const Vida = (() => {
     log(`Recolheu ${n}× <b>${it(o.A.prod).name}</b>.`, 'item');
   }
   function plantMenu(i) {
-    const opts = Object.entries(CROPS).map(([c, C]) => ({ label: `${it(c).ic} ${it(c).name} — ${C.min} min (tem ${P.inv[C.seed] || 0} sementes)`, fn: () => { plant(i, c); } }));
+    const opts = Object.entries(CROPS).map(([c, C]) => ({ label: `${icoTxt(c)} ${it(c).name} — ${C.min} min (tem ${P.inv[C.seed] || 0} sementes)`, fn: () => { plant(i, c); } }));
     opts.push({ label: 'Cancelar' });
     dialog('🌱 Canteiro ' + (i + 1), 'O que plantar aqui? Cada semente rende 1 a 3 unidades.', opts);
   }
@@ -737,7 +582,7 @@ const Vida = (() => {
       { label: `🌾 Ração ×10 — ${it('racao').price * 10} cr (tem ${P.inv.racao || 0})`, fn: () => { buyIt('racao', 10, it('racao').price); seeds(); return true; } },
       { label: '← Voltar', fn: () => { menu(); return true; } }]);
     const animals = () => dialog('Comprar animais', `Cada animal, alimentado, produz sozinho. <small>Coroas: <b>${P.zeny} cr</b></small>`, [
-      ...Object.entries(ANIMALS).map(([k, A]) => ({ label: `${A.name} — ${A.price} cr (dá ${it(A.prod).ic} ${it(A.prod).name})`, fn: () => {
+      ...Object.entries(ANIMALS).map(([k, A]) => ({ label: `${A.name} — ${A.price} cr (dá ${icoTxt(A.prod)} ${it(A.prod).name})`, fn: () => {
         MAX_ANIMALS = MAX_ANIMALS_BASE + 2 * nivC();
         if (st.animals.length >= MAX_ANIMALS) { log('O curral está cheio.', 'bad'); }
         else if (P.zeny >= A.price) { P.zeny -= A.price; const a = { k, fed: 0 }; st.animals.push(a); spawnAnimal(a); save(); Audio8.sfx('coin'); log(`Comprou uma <b>${A.name}</b>. Ela está no curral.`, 'gold'); }
@@ -748,7 +593,7 @@ const Vida = (() => {
       const o = order();
       if (o.done) return dialog('Encomenda do dia', 'Já entregou a de hoje. Volte amanhã: cada dia é um pedido diferente.', [{ label: '← Voltar', fn: () => { menu(); return true; } }]);
       dialog('Encomenda do dia', `Preciso de <b>${o.n}× ${it(o.id).ic} ${it(o.id).name}</b> para a cidade. Pago <b>${o.pay} cr</b> e ensino um pouco do ofício (+${o.xp} XP).<br><small>Você tem ${P.inv[o.id] || 0}.</small>`, [
-        { label: `Entregar ${o.n} ${it(o.id).ic}`, fn: () => {
+        { label: `Entregar ${o.n} ${icoTxt(o.id)}`, fn: () => {
           if (!has(o.id, o.n)) { log(`Falta ${it(o.id).name}.`, 'bad'); Audio8.sfx('miss'); orderMenu(); return true; }
           add(o.id, -o.n); P.zeny += o.pay; st.order.done = true; save(); gainXp(o.xp); Audio8.sfx('level'); banner('Encomenda entregue!'); log(`📦 Encomenda entregue: <b>+${o.pay} cr</b>, +${o.xp} XP.`, 'gold'); menu(); return true; } },
         { label: '← Voltar', fn: () => { menu(); return true; } }]);
@@ -760,7 +605,7 @@ const Vida = (() => {
   }
   function gearShop() {
     const sh = () => dialog('⚔️ Equipamentos', `Equipe pela 🎒 mochila. Refino e forja: <b>Ferreiro Doran</b>, perto da praça. <small>Coroas: <b>${P.zeny} cr</b></small>`, [
-      ...Object.keys(GEAR).filter(id => GEAR[id][3]).map(id => ({ label: `${it(id).ic} ${it(id).name} — ${it(id).price} cr (${modTxt(it(id).mods)})`, fn: () => { if (buyIt(id, 1, it(id).price)) log(`Comprou <b>${it(id).name}</b>. Equipe pela mochila 🎒.`, 'item'); sh(); return true; } })),
+      ...Object.keys(GEAR).filter(id => GEAR[id][3]).map(id => ({ label: `${icoTxt(id)} ${it(id).name} — ${it(id).price} cr (${modTxt(it(id).mods)})`, fn: () => { if (buyIt(id, 1, it(id).price)) log(`Comprou <b>${it(id).name}</b>. Equipe pela mochila 🎒.`, 'item'); sh(); return true; } })),
       { label: 'Sair' }]);
     sh();
   }
@@ -807,7 +652,7 @@ const Vida = (() => {
   function forge() {
     const opts = FORGE.map(r => {
       const ok = P.zeny >= r.z && Object.entries(r.need).every(([id, n]) => has(id, n));
-      return { label: `${ok ? '✅' : '▫️'} ${it(r.out).ic} ${it(r.out).name} — ${needTxt(r)}`, fn: () => {
+      return { label: `${ok ? '✅' : '▫️'} ${icoTxt(r.out)} ${it(r.out).name} — ${needTxt(r)}`, fn: () => {
         if (!ok) { const falta = Object.entries(r.need).filter(([id, n]) => !has(id, n)).map(([id, n]) => `${n - (P.inv[id] || 0)} ${it(id).ic} ${it(id).name}`); log(falta.length ? `Falta: ${falta.join(', ')}.` : 'Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); forge(); return true; }
         for (const [id, n] of Object.entries(r.need)) add(id, -n);
         P.zeny -= r.z; add(r.out, 1); Audio8.sfx('anvil'); burst(new THREE.Vector3(P.x, P.y + 1.2, P.z), 0xff9040, 30, 4, 0.8);
@@ -877,7 +722,7 @@ const Vida = (() => {
     dialog('⚗️ Oficina do Doran', `Esses pedaços de bicho que você junta têm valor, sim. Eu derreto, curto e transformo. Cada material vale <b>o dobro</b> do que o Mercador paga, em <b>pontos de ofício</b>.<br><small>Na mochila: <b>${lista.reduce((a, id) => a + P.inv[id], 0).toLocaleString('pt-BR')}</b> materiais de monstro (valem ${valor.toLocaleString('pt-BR')} pontos) · Seus pontos: <b>${pts.toLocaleString('pt-BR')}</b><br>Materiais de forja, de evolução e de chefe não entram: eles têm uso próprio.</small>`, [
       { label: '⚗️ Entregar todos os materiais de monstro', fn: () => { entregar(0); oficina(voltar); return true; } },
       { label: '⚗️ Entregar o excesso (guarda 10 de cada, para as receitas)', fn: () => { entregar(10); oficina(voltar); return true; } },
-      ...LOJA_OF.map(([id, n, custo]) => ({ label: `${it(id).ic} ${n > 1 ? n + '× ' : ''}${it(id).name} — ${custo.toLocaleString('pt-BR')} pontos${pts < custo ? ' 🔒' : ''}`, fn: () => {
+      ...LOJA_OF.map(([id, n, custo]) => ({ label: `${icoTxt(id)} ${n > 1 ? n + '× ' : ''}${it(id).name} — ${custo.toLocaleString('pt-BR')} pontos${pts < custo ? ' 🔒' : ''}`, fn: () => {
         if ((P.oficina || 0) < custo) { log('⚗️ Pontos de ofício insuficientes. Entregue mais materiais de monstro.', 'bad'); Audio8.sfx('miss'); return true; }
         P.oficina -= custo; P.inv[id] = (P.inv[id] || 0) + n; Audio8.sfx('coin'); if (typeof buildHotbar === 'function') buildHotbar();
         log(`⚗️ A Oficina fez <b>${n}× ${it(id).ic} ${it(id).name}</b> (−${custo.toLocaleString('pt-BR')} pontos).`, 'item'); try { save(); } catch (e) { } oficina(voltar); return true; } })),
@@ -895,10 +740,10 @@ const Vida = (() => {
     if (eq.some(id => refOf(id) >= REF_QUEBRA && refOf(id) < REF_MAX)) opts.push({ label: usarSelo ? `🔰 Selo da Forja: LIGADO (tem ${selos}) — a peça não quebra` : `▫️ Selo da Forja: desligado (tem ${selos}) — toque para usar`, fn: () => { if (!usarSelo && !selos) { log('Você não tem 🔰 <b>Selo da Forja Eterna</b>. Ele cai do <b>Capataz da Mina</b>, no fim da Mina da Forja.', 'bad'); Audio8.sfx('miss'); } else usarSelo = !usarSelo; refine(); return true; } });
     for (const id of eq) {
       const r = refOf(id);
-      if (r >= REF_MAX) { opts.push({ label: `${it(id).ic} +${r} ${it(id).name} — refino máximo`, fn: () => { refine(); return true; } }); continue; }
+      if (r >= REF_MAX) { opts.push({ label: `${icoTxt(id)} +${r} ${it(id).name} — refino máximo`, fn: () => { refine(); return true; } }); continue; }
       const [z, ch, n] = REF[r], mat = matRef(id), arrisca = r >= REF_QUEBRA;
       const risco = arrisca ? (usarSelo ? ' · 🔰 protegida' : ' · ⚠️ se falhar, QUEBRA') : r >= 4 ? ' · se falhar, volta 1' : '';
-      opts.push({ label: `${it(id).ic} ${nameOf(id)} → +${r + 1} — ${n} ${it(mat).ic} + ${z.toLocaleString('pt-BR')} cr · ${Math.round(ch * 100)}%${risco}`, fn: () => {
+      opts.push({ label: `${icoTxt(id)} ${nameOf(id)} → +${r + 1} — ${n} ${icoTxt(mat)} + ${z.toLocaleString('pt-BR')} cr · ${Math.round(ch * 100)}%${risco}`, fn: () => {
         if (P.zeny < z) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); refine(); return true; }
         if ((P.inv[mat] || 0) < n) { log(`Falta material: precisa de <b>${n} ${it(mat).ic} ${it(mat).name}</b> (você tem ${P.inv[mat] || 0}). Ele cai na <b>⛏️ Mina da Forja</b> (fale com o Doran para descer).`, 'bad'); Audio8.sfx('miss'); refine(); return true; }
         const selo = arrisca && usarSelo && (P.inv.selo_forja || 0) > 0;
@@ -941,10 +786,10 @@ const Vida = (() => {
     const tem = id => P.inv[id] || 0, opts = [];
     for (const id of eq) {
       const s = despOf(id);
-      if (s >= DESP_MAX) { opts.push({ label: `${it(id).ic} ${nameOf(id)} — despertar máximo`, fn: () => { despertar(); return true; } }); continue; }
+      if (s >= DESP_MAX) { opts.push({ label: `${icoTxt(id)} ${nameOf(id)} — despertar máximo`, fn: () => { despertar(); return true; } }); continue; }
       const [fr, nu, la, z, ch] = DESP[s];
       const custo = [fr && `${fr} 🔺`, nu && `${nu} 🌑`, la && `${la} 🩸`].filter(Boolean).join(' + ');
-      opts.push({ label: `${it(id).ic} ${nameOf(id)} → ★${s + 1} — ${custo} + ${z.toLocaleString('pt-BR')} cr · ${Math.round(ch * 100)}%`, fn: () => {
+      opts.push({ label: `${icoTxt(id)} ${nameOf(id)} → ★${s + 1} — ${custo} + ${z.toLocaleString('pt-BR')} cr · ${Math.round(ch * 100)}%`, fn: () => {
         if (P.zeny < z) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); despertar(); return true; }
         const falta = [[fr, 'frag_cisma', 'na Torre do Cisma (guardiões e andares altos)'], [nu, 'nucleo_abismo', 'no Abismo do Cisma'], [la, 'lagrima_soberano', 'só do Primeiro Silêncio, no topo da Torre (sábado, 20h)']].find(([n, m]) => tem(m) < n);
         if (falta) { log(`Falta <b>${falta[0]} ${it(falta[1]).ic} ${it(falta[1]).name}</b> (você tem ${tem(falta[1])}). Cai ${falta[2]}.`, 'bad'); Audio8.sfx('miss'); despertar(); return true; }
@@ -1201,7 +1046,7 @@ const Vida = (() => {
     if (!tr || !pr) { tr = null; dialog('🤝 Troca', 'A troca foi encerrada.'); return; }
     const their = (pr.s.tr && pr.s.tr.to === Net.me && pr.s.tr.id === tr.id) ? pr.s.tr : null;
     const opts = [];
-    for (const id of Object.keys(P.inv).filter(id => P.inv[id] > (tr.give[id] || 0) && ITEMS[id] && !ITEMS[id].preso)) opts.push({ label: `+1 ${it(id).ic} ${it(id).name}`, fn: () => { tr.give[id] = (tr.give[id] || 0) + 1; tr.ok = false; tradeWin(); return true; } });
+    for (const id of Object.keys(P.inv).filter(id => P.inv[id] > (tr.give[id] || 0) && ITEMS[id] && !ITEMS[id].preso)) opts.push({ label: `+1 ${icoTxt(id)} ${it(id).name}`, fn: () => { tr.give[id] = (tr.give[id] || 0) + 1; tr.ok = false; tradeWin(); return true; } });
     if (P.zeny >= (tr.give.z || 0) + 50) opts.push({ label: '+50 cr', fn: () => { tr.give.z = (tr.give.z || 0) + 50; tr.ok = false; tradeWin(); return true; } });
     opts.push({ label: 'Limpar minha oferta', fn: () => { tr.give = {}; tr.ok = false; tradeWin(); return true; } });
     opts.push({ label: tr.ok ? '⏳ Esperando o outro confirmar…' : '✅ Confirmar troca', fn: () => { if (their) tr.ok = keyOf(tr.give, their.give); tradeWin(); return true; } });
@@ -1246,7 +1091,7 @@ const Vida = (() => {
   function stallSetup(sel = {}) {
     if (!online()) return soloMsg();
     const mult = [0.8, 1, 1.5][stallMode], price = id => Math.max(1, Math.round(it(id).price * mult));
-    const opts = Object.keys(P.inv).filter(id => P.inv[id] > (sel[id] || 0) && ITEMS[id] && !ITEMS[id].preso).map(id => ({ label: `+1 ${it(id).ic} ${it(id).name} (${price(id)} cr)`, fn: () => { sel[id] = (sel[id] || 0) + 1; stallSetup(sel); return true; } }));
+    const opts = Object.keys(P.inv).filter(id => P.inv[id] > (sel[id] || 0) && ITEMS[id] && !ITEMS[id].preso).map(id => ({ label: `+1 ${icoTxt(id)} ${it(id).name} (${price(id)} cr)`, fn: () => { sel[id] = (sel[id] || 0) + 1; stallSetup(sel); return true; } }));
     opts.push({ label: `Preço: ${['barato (80%)', 'normal', 'caro (150%)'][stallMode]} — mudar`, fn: () => { stallMode = (stallMode + 1) % 3; stallSetup(sel); return true; } });
     opts.push({ label: '🏪 Abrir banca', fn: () => {
       const items = Object.entries(sel).filter(([, n]) => n > 0).map(([id, n]) => [id, n, price(id)]);
@@ -1266,7 +1111,7 @@ const Vida = (() => {
   function viewStall(r) {
     const bk = r.s.bk; if (!bk) return;
     dialog(`🏪 ${bk.t}`, `<small>Suas coroas: <b>${P.zeny} cr</b></small>`, [
-      ...bk.it.filter(([, n]) => n > 0).map(([id, n, p], i) => ({ label: `${it(id).ic} ${it(id).name} (${n}) — ${p} cr`, fn: () => {
+      ...bk.it.filter(([, n]) => n > 0).map(([id, n, p], i) => ({ label: `${icoTxt(id)} ${it(id).name} (${n}) — ${p} cr`, fn: () => {
         if (P.zeny < p) { log('Coroas insuficientes!', 'bad'); return true; }
         P.zeny -= p; const q = { to: r.peer, id: Math.random().toString(36).slice(2, 9), it: id, p, at: now() };
         st.pend.push(q); buyReq.push(q); buyReq = buyReq.slice(-6); save();
@@ -1566,22 +1411,22 @@ const Vida = (() => {
   function update(dt) {
     if ((limpaT -= dt) <= 0) { limpaT = 2; try { limparRefino(); } catch (e) { } }
     tAcc += dt;
-    const nearFarm = Math.hypot(P.x - F.x, P.z - F.z) < 70;
+    Sitio3D.update(dt); const nearFarm = Math.hypot(P.x - F.x, P.z - F.z) < 70;
     for (const p of PLOTS) p.g.visible = nearFarm;
     if (nearFarm && tAcc > 0.25) {
       tAcc = 0;
       PLOTS.forEach((p, i) => {
         const s = st.plots[i];
         const wet = !!(s && s.w && cropLeft(s) > 0), sm = wet ? wetM : soilM;
-        if (p.soil.material !== sm) { p.soil.material = sm; p.ridges.forEach(r => r.material = sm); }
-        const ready = !!s && cropLeft(s) <= 0, want = ready ? it(s.c).ic : '';
-        if (want !== p.markT) { if (p.mark) p.g.remove(p.mark); p.mark = want ? icon(want) : null; if (p.mark) p.g.add(p.mark); p.markT = want; }
+        if (p.soil.material !== sm) { p.soil.material = sm; }
+        const ready = !!s && cropLeft(s) <= 0, want = ready ? s.c : '';
+        if (want !== p.markT) { if (p.mark) p.g.remove(p.mark); p.mark = want ? icon(want, '#7dff8a') : null; if (p.mark) p.g.add(p.mark); p.markT = want; }
         if (p.mark) p.mark.position.y = 1.9 + Math.sin(time * 3 + i) * 0.1;
-        if (!s) { p.stalks.forEach(m => m.visible = false); return; }
-        const C = CROPS[s.c], k = Math.min(1, 1 - cropLeft(s) / (C.min * MIN)), stage = ready ? 2 : k < 0.4 ? 0 : 1, mat = cropMat(s.c, stage);
-        p.stalks.forEach((m, j) => {
-          m.visible = true; m.material = mat; m.scale.setScalar((stage === 0 ? 0.55 : 0.7) + k * 0.45 + Math.sin(j * 3.7) * 0.06);
-        });
+        if (!s) { if (p.planta) p.planta.visible = false; return; }
+        const C = CROPS[s.c], k = Math.min(1, 1 - cropLeft(s) / (C.min * MIN)), stage = ready ? 2 : k < 0.4 ? 0 : 1, fase = s.c + stage;
+        if (!p.planta) { p.planta = new THREE.Mesh(Sitio3D.lavoura(s.c, stage), Pintura3D.LITM); p.planta.receiveShadow = true; p.g.add(p.planta); p.fase = fase; }
+        if (p.fase !== fase) { p.fase = fase; p.planta.geometry = Sitio3D.lavoura(s.c, stage); p.planta.userData.g0 = null; }
+        const q = stage === 2 ? 1 : 0.72 + (stage ? (k - 0.4) / 0.6 : k / 0.4) * 0.38; p.planta.visible = true; p.planta.scale.set(q, q, q); p.planta.rotation.set(Math.sin(time * 1.3 + i) * 0.02, 0, Math.sin(time * 1.1 + i * 2) * 0.022);
       });
     }
     for (const o of live) {
@@ -1605,10 +1450,10 @@ const Vida = (() => {
       for (const q of live) if (q !== o) { const sx = o.x - q.x, sz = o.z - q.z, sd = Math.hypot(sx, sz), min = (o.A.h + q.A.h) * 0.45; if (sd > 0.01 && sd < min) { o.x += sx / sd * (min - sd) * dt * 2; o.z += sz / sd * (min - sd) * dt * 2; } }
       o.x = Math.max(PEN.x0 + 0.8, Math.min(PEN.x1 - 0.8, o.x)); o.z = Math.max(PEN.z0 + 0.8, Math.min(PEN.z1 - 0.8, o.z));
       o.g.position.set(o.x, groundY(o.x, o.z), o.z);
-      const bica = o.est === 'pasta' ? Math.max(0, Math.sin(time * J.bica + o.x)) * J.cabeca : 0;          // abaixa a cabeça para comer / ciscar
-      o.act.update(dt, { face: o.face, moving: o.v > 0.12, freq: J.freq, amp: J.amp * Math.min(1, o.v / J.vel + 0.2), atk: bica });
-      const want = !o.a.fed ? '🍽️' : prodLeft(o.a) <= 0 ? it(o.A.prod).ic : '';
-      if (want !== o.markT) { if (o.mark) o.g.remove(o.mark); o.mark = want ? icon(want) : null; if (o.mark) { o.mark.position.y = o.A.h + 0.5; o.g.add(o.mark); } o.markT = want; }
+      for (const [qx, qz, qr] of [[F.x + 0.1, F.z + 11.4, 1.3], [F.x - 5.8, F.z + 12.1, 0.9], [F.x - 4.2, F.z + 12.1, 0.9]]) { const ex = o.x - qx, ez = o.z - qz, ed = Math.hypot(ex, ez), em = qr + o.A.h * 0.3; if (ed > 0.01 && ed < em) { o.x += ex / ed * (em - ed) * dt * 4; o.z += ez / ed * (em - ed) * dt * 4; } }   /* dá a volta no galinheiro e no cocho */
+      o.act.update(dt, { face: o.face, v: o.v, vel: J.vel, est: o.est });
+      const want = !o.a.fed ? 'racao' : prodLeft(o.a) <= 0 ? o.A.prod : '';
+      if (want !== o.markT) { if (o.mark) o.g.remove(o.mark); o.mark = want ? icon(want, want === 'racao' ? '#ff7a5a' : '#7dff8a') : null; if (o.mark) { o.mark.position.y = o.A.h + 0.5; o.g.add(o.mark); } o.markT = want; }
       if (o.mark) o.mark.position.y = o.A.h + 0.5 + Math.sin(time * 3) * 0.08;
     }
   }
@@ -1625,7 +1470,6 @@ const Vida = (() => {
   let inited = false;
   function init() {
     if (inited) return; inited = true;
-    drawAnimals();
     for (const a of st.animals) spawnAnimal(a);
     // banca e compras pendentes de uma sessão anterior voltam para a mochila
     if (st.stall) closeStall('Sua banca anterior foi fechada; os itens voltaram para a mochila.');
@@ -1660,7 +1504,7 @@ const Vida = (() => {
     const inv = Object.keys(P.inv).filter(id => P.inv[id] > 0 && ITEMS[id] && !eq.includes(id));
     const ord = id => { const I = ITEMS[id]; return (I.kind === 'equip' ? 0 : I.kind === 'carta' ? 1 : 2) * 10 - (I.rar || 0); };
     const lista = [...eq.map(id => [id, true]), ...inv.sort((a, b) => ord(a) - ord(b)).map(id => [id, false])].slice(0, 40);
-    const opts = lista.map(([id, usando]) => { const I = ITEMS[id]; return { label: `${I.ic} ${I.name}${usando ? ' (equipado)' : P.inv[id] > 1 ? ' ×' + P.inv[id] : ''}`, fn: () => { fn(id); } }; });
+    const opts = lista.map(([id, usando]) => { const I = ITEMS[id]; return { label: `${icoTxt(id)} ${I.name}${usando ? ' (equipado)' : P.inv[id] > 1 ? ' ×' + P.inv[id] : ''}`, fn: () => { fn(id); } }; });
     opts.push({ label: 'Cancelar' });
     dialog('🎒 Mostrar um item no chat', 'Escolha o item: ele aparece na mensagem e quem tocar no nome vê a ficha completa.', opts);
   }
