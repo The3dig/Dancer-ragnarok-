@@ -57,8 +57,8 @@ const Bosque = (() => {
     const m = new THREE.MeshLambertMaterial({ map: tex, alphaTest: op.corte || .4, side: THREE.DoubleSide, vertexColors: op.cor !== false });
     m.onBeforeCompile = sh => { sh.uniforms.uV = VENTO; sh.uniforms.uSol = SOL; sh.uniforms.uNoi = Pintura3D.NOITE; Pintura3D.verHeroi(sh);
       sh.vertexShader = 'uniform float uV; varying float vSobe;\n' + sh.vertexShader.replace('#include <begin_vertex>', V_VENTO((op.forca == null ? 1 : op.forca).toFixed(2), op.inst !== false));
-      /* folha colada na câmera some em pontinhos: não tapa a tela */
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '{ float dc = length(vViewPosition), hp = fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453); if (dc < 1.6 + hp * 3.2) discard; }\n#include <map_fragment>');
+      /* folha colada na câmera some (recorte limpo, sem pontinhos): não tapa a tela */
+      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', '{ float dc = length(vViewPosition); if (dc < 2.8) discard; sombraV = min(sombraV, mix(.5, 1., smoothstep(2.8, 4.8, dc))); }\n#include <map_fragment>');
       sh.fragmentShader = 'uniform vec3 uSol; uniform float uNoi; varying float vSobe;\n' + sh.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 geometryNormal = normal;')
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n { vec3 sv = normalize((viewMatrix * vec4(uSol, 0.0)).xyz); float tr = pow(clamp(dot(-normalize(vViewPosition), -sv) * -1.0, 0.0, 1.0), 3.0); totalEmissiveRadiance += (diffuseColor.rgb * ${(op.sombra == null ? .16 : op.sombra).toFixed(2)} * vec3(0.92, 1.0, 0.86) + diffuseColor.rgb * vec3(1.0, 0.95, 0.5) * tr * 0.55) * (1.0 - 0.88 * uNoi); }`); };
     m.customProgramCacheKey = () => 'folhagem' + (op.forca == null ? 1 : op.forca) + (op.inst !== false) + (op.sombra == null ? .16 : op.sombra); return m;

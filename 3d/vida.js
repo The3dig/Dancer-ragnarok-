@@ -888,13 +888,13 @@ const Vida = (() => {
   function invWin() {
     let w = $('invwin');
     if (!w) {
-      w = document.createElement('div'); w.id = 'invwin'; w.className = 'win hidden'; $('hud').appendChild(w);
-      w.addEventListener('click', e => { const t = e.target.closest('[data-a]'); if (!t) return; Audio8.sfx('click'); act(t.dataset.a, t.dataset.v); });
+      w = document.createElement('div'); w.id = 'invwin'; w.className = 'win hidden'; document.body.appendChild(w);
+      w.addEventListener('click', e => { if (e.target === w) return closeInv(); const t = e.target.closest('[data-a]'); if (!t) return; Audio8.sfx('click'); act(t.dataset.a, t.dataset.v); });
     }
     return w;
   }
   function migrateEquip() { P.equip = P.equip || {}; if (P.equip.acessorio) { const id = P.equip.acessorio; delete P.equip.acessorio; (ITEMS[id] && ITEMS[id].slot === 'anel' ? (P.equip.anel1 = id) : (P.equip.colar = id)); } }
-  function bag() { migrateEquip(); $('statwin').classList.add('hidden'); $('skillwin').classList.add('hidden'); if (dialogOpen) closeDialog(); sel = null; renderInv(); invWin().classList.remove('hidden'); }
+  function bag() { migrateEquip(); $('statwin').classList.add('hidden'); $('skillwin').classList.add('hidden'); if (dialogOpen) closeDialog(); sel = null; Mochila.limpa(); renderInv(); invWin().classList.remove('hidden'); }
   function closeInv() { invWin().classList.add('hidden'); }
   // ---------------- comparar equipamento com o que está em uso
   const W = { pow: 1, def: 1.3, hp: 0.12, sp: 0.08, crit: 250, spd: 180 };
@@ -936,72 +936,24 @@ const Vida = (() => {
     const sc2 = o => { let v = 0; for (const k in o) v += o[k] * (W[k] || 0); return v; }, sa = sc2(a), sb = sc2(b), verdict = !cur ? '<b class="up">Espaço vazio: equipe!</b>' : sa > sb + 0.01 ? '<b class="up">▲ Melhor que a sua</b>' : sa < sb - 0.01 ? '<b class="down">▼ Pior que a sua</b>' : '<b>= Igual à sua</b>';
     return `<div class="cmp">${verdict}<table><tr><th></th><th>${cur ? it(cur).ic + ' Em uso' : 'Em uso'}</th><th>${it(id).ic} Esta</th><th></th></tr>${rows}</table>${cur ? `<small>Comparando com: ${nameOf(cur)}</small>` : ''}${comSet ? '<br><small>🔗 Já conta o <b>bônus de conjunto</b> que você ganha ou perde com a troca.</small>' : ''}</div>`;
   }
-  function renderInv() {
-    P.equip = P.equip || {};
-    const C = CLASSES[P.cls], spr = C.sprite ? (C.sprite.kind === 'dir' ? C.sprite.base + '_down_0' : C.sprite.base + '_down_0') : null;
-    const f3 = typeof Formas !== 'undefined' && Formas.tem(P.cls) ? `${Formas.URL0}${P.cls}/${Formas.n2(Math.max(1, typeof Degraus !== 'undefined' ? Degraus.fase() : 1))}_foto.webp` : '';   /* 25/12: o herói em 3D, na evolução dele (era o desenho em pixel) */
-    const img = f3 ? `<img class="doll-img d3" src="${f3}" alt="">` : spr && window.SPR && SPR[spr] ? `<img class="doll-img" src="data:image/png;base64,${SPR[spr]}">` : '';
-    const slots = Object.entries(SLOTS).map(([sl, nm]) => { const id = P.equip[sl]; return `<div class="eslot${id ? ' on r' + (it(id).rar || 0) + (acordado(id) ? '' : ' alto') : ''}${sel === 'eq:' + sl ? ' sel' : ''}" data-a="eq" data-v="${sl}"><span class="ei">${id ? (typeof Icones !== 'undefined' ? Icones.html(id) : it(id).ic) : uiIc('slot_' + ({ anel1: 'joia', anel2: 'joia', colar: 'joia' }[sl] || sl), 'ui-ic slot-vazio')}</span><span><small>${nm}${P.cards && P.cards[sl] ? ' 🃏' : ''}</small><br>${id ? nameOf(id) : '<i>vazio</i>'}</span></div>`; }).join('');
-    const allIds = Object.keys(P.inv).filter(id => P.inv[id] > 0 && ITEMS[id]);
-    const tabF = (TABS.find(t => t[0] === tab) || TABS[0])[3], ids = allIds.filter(id => tabF(ITEMS[id], id));
-    const tabsHtml = `<div class="itabs">${TABS.map(([k, ic, nm, f]) => { const n = allIds.filter(id => f(ITEMS[id], id)).length; return `<div class="itab${tab === k ? ' on' : ''}" data-a="tab" data-v="${k}"><span>${UI_TAB[k] ? uiIc(UI_TAB[k]) : ic}</span><small>${nm}</small>${k !== 'tudo' && n ? `<b>${n}</b>` : ''}</div>`; }).join('')}</div>`;
-    const cells = ids.map(id => `<div class="icell${sel === id ? ' sel' : ''}${ITEMS[id].kind === 'equip' ? ' eq r' + ITEMS[id].rar + (acordado(id) ? '' : ' alto') : ''}" data-a="sel" data-v="${id}" title="${it(id).name}">${typeof Icones !== 'undefined' ? Icones.html(id) : `<span>${it(id).ic}</span>`}<b>${P.inv[id]}</b>${better(id) ? '<em class="better">▲</em>' : ''}</div>`).join('') || `<i class="empty">${tab === 'tudo' ? 'Vazia. Derrote monstros para juntar materiais.' : tab === 'missao' ? 'Nenhum item pedido pelas suas missões.' : 'Nada nesta aba.'}</i>`;
-    let det = '<small>Toque num item para ver de perto.</small>', view = '';
-    const slotName = sl => sl === 'anel' ? 'Anel' : SLOTS[sl] || 'Peça';
-    const mobImg = t => { const k = typeof SPR_MOBS !== 'undefined' && SPR_MOBS[t] && SPR_MOBS[t].img; const b = k && SPR[k] ? SPR[k] : t === 'kravenox' && SPR.k_down_0 ? SPR.k_down_0 : null; return b ? `<img src="data:image/png;base64,${b}">` : `<span class="nopic">${iconeMob(t)}</span>`; };
-    // carta desenhada: moldura dourada, retrato do monstro, bônus e onde encaixa
-    /* 22/12: a carta grande usa a moldura e o retrato pintados; o nome fica na plaquinha */
-    const cardArt = (I, id) => { const cid = id || Object.keys(ITEMS).find(k => ITEMS[k] === I), c = typeof Icones !== 'undefined' && cid ? Icones.carta(cid, 'grande') : null;
-      return `<div class="carta-g">${c || ''}<b class="cg-t${I.name.length > 26 ? ' longo' : ''}">${I.name.replace(/^Fusão: .*/, 'Fusão').replace(/^Carta (da |de Mestre: |de |do |Arcana: )?/, '').replace(/ (Forte|Invocada|Suprema)$/, '')}</b><span class="cg-b">${cTxt(I)}</span></div>`; };
-    const bigArt = (I, id) => I.kind === 'carta' ? cardArt(I, id) : `<div class="ibig r${I.kind === 'equip' ? I.rar : 'x'}">${typeof Icones !== 'undefined' && id ? Icones.html(id, 'big') : `<span>${I.ic}</span>`}</div>`;
-    if (sel && sel.startsWith('eq:')) {
-      const sl = sel.slice(3), id = P.equip[sl], cd = P.cards && P.cards[sl];
-      if (id) {
-        const I = it(id);
-        view = `<div class="iview"><div class="iv-art">${bigArt(I, id)}${cd ? `<div class="iv-mini">${cardArt(it(cd), cd)}</div>` : ''}</div><div class="iv-txt">
-          <b class="iv-n" style="color:${RARITY[I.rar || 0].c}">${nameOf(id)}</b><small>${RARITY[I.rar || 0].n} · ${slotName(sl.startsWith('anel') ? 'anel' : sl)} · ${acordado(id) ? `Nv ${nivelItem(id)} · equipado` : `<b style="color:#ff6a5a">Nv ${nivelItem(id)}: adormecido (sem bônus até o nível ${nivelItem(id)})</b>`}</small>
-          <p>${modTxt(I.mods)}${cresceTxt(I)}${refOf(id) ? `<br>🔨 Refino +${refOf(id)}: +${refOf(id) * 10}% de dano, defesa e HP` : ''}${I.set ? `<br>🔗 ${SETS[I.set].name} (${setTxt(I.set)})${setPoder(I.set)}` : ''}${cd ? `<br>🃏 ${it(cd).name}: ${cTxt(it(cd))}${it(cd).efeito ? `<br>✨ ${it(cd).efeito}` : ''}` : `<br><small>🃏 Espaço de carta vazio</small>`}</p>
-          <div class="ibtn"><button data-a="unequip" data-v="${sl}">Tirar</button>${cartasPara(sl).length ? `<button data-a="cardlist" data-v="${sl}">🃏 ${cd ? 'Trocar' : 'Encaixar'} carta (${cartasPara(sl).length})</button>` : ''}${cd ? `<button data-a="uncard" data-v="${sl}">Tirar carta</button>` : ''}<button data-a="unsel">Fechar</button></div>
-          ${cardPick === sl ? `<div class="clist"><b>🃏 Cartas que cabem em ${slotName(sl.startsWith('anel') ? 'anel' : sl)}</b>${cartasPara(sl).map(c => `<button data-a="cardpick" data-v="${c}">${it(c).name} <small>×${P.inv[c]}</small><br><em>${cTxt(it(c))}</em>${it(c).efeito ? `<br><em>✨ ${it(c).efeito}</em>` : ''}</button>`).join('')}<button data-a="cardlist" data-v="">← Voltar</button></div>` : ''}</div></div>`;
-      } else det = `<small>${SLOTS[sl]} vazio. Equipe algo da mochila.</small>`;
-    } else if (sel && P.inv[sel] > 0) {
-      const I = ITEMS[sel], btns = [];
-      if (I.kind === 'equip') btns.push(`<button data-a="equip" data-v="${sel}">Equipar</button>`);
-      if (I.kind === 'equip' && !I.preso && !I.desafio) btns.push(`<button data-a="desmontar" data-v="${sel}">⚒️ Desmontar (${poDe(sel)} ⚙️)</button>`);
-      if (I.kind === 'equip' && !I.preso && !I.desafio && P.inv[sel] > 1) btns.push(`<button data-a="desmontartodos" data-v="${sel}">⚒️ Desmontar todos (${(poBase(sel) * P.inv[sel]).toLocaleString('pt-BR')} ⚙️)</button>`);
-      if (I.sell > 0 && I.use !== 'pot') btns.push(`<button data-a="sell1" data-v="${sel}">💰 Vender 1 (${I.sell} cr)</button>`);
-      if (I.sell > 0 && P.inv[sel] > 1 && I.use !== 'pot') btns.push(`<button data-a="sellall" data-v="${sel}">💰 Vender todos (${(I.sell * P.inv[sel]).toLocaleString('pt-BR')} cr)</button>`);
-      if (I.kind !== 'montaria') btns.push(`<button data-a="trash" data-v="${sel}" class="${trashArm === sel ? 'danger' : ''}">${trashArm === sel ? '⚠️ Toque de novo para destruir' : '🗑️ Destruir'}</button>`);
-      if (I.funde && P.inv[sel] >= 10) { const N = it(I.funde); btns.push(`<button data-a="fundir" data-v="${sel}">⚗️ Fundir 10 → 1 ${N.ic} ${N.name}</button>`); if (P.inv[sel] >= 20) btns.push(`<button data-a="fundirtodas" data-v="${sel}">⚗️ Fundir todas (${Math.floor(P.inv[sel] / 10) * 10} → ${Math.floor(P.inv[sel] / 10)})</button>`); }
-      if (I.kind === 'montaria' && typeof Ninho !== 'undefined' && Ninho) btns.push(`<button data-a="ninho">Ninho · nível ${Ninho.nivel()}</button>`);
-      if (I.kind !== 'equip' && I.kind !== 'carta' && I.kind !== 'ninho' && I.kind !== 'montaria') btns.push(`<button data-a="ondecai" data-v="${sel}">${uiIc('ic_lanterna')} Onde cai?</button>`);
-      if (I.use || I.heal) { btns.push(`<button data-a="use" data-v="${sel}">Usar</button>`); const on = naBarra('i:' + sel); btns.push(`<button data-a="hot" data-v="${sel}">${on ? '✖ Tirar do atalho' : '📌 Pôr no atalho'}</button>`); }
-      let extra = '';
-      if (I.kind === 'carta') {
-        const ok = Object.keys(SLOTS).filter(sl => P.equip[sl] && (sl === I.cslot || (I.cslot === 'anel' && sl.startsWith('anel'))));
-        ok.forEach(sl => btns.push(`<button data-a="card" data-v="${sl}">🃏 Encaixar em ${it(P.equip[sl]).name}</button>`));
-        if (!ok.length) extra = `<br><small>Equipe ${I.cslot === 'arma' ? 'uma arma' : I.cslot === 'anel' ? 'um anel' : I.cslot === 'botas' ? 'botas' : I.cslot === 'luvas' ? 'luvas' : 'um ' + slotName(I.cslot).toLowerCase()} para encaixar esta carta.</small>`;
-      }
-      const txt = I.kind === 'equip' ? `${acordado(sel) ? `Nv ${nivelItem(sel)}` : `<b style="color:#ff6a5a">Nv ${nivelItem(sel)}</b>`} · ${RARITY[I.rar].n} · ${slotName(I.slot)}${I.set ? ` · 🔗 ${SETS[I.set].name}` : ''} · vende por ${I.sell} cr${cresceTxt(I)}${compareHtml(sel)}`
-        : I.kind === 'carta' ? `${I.mestre ? `<b style="color:#ffe9a0">Carta de Mestre</b> · ${I.onde}<br><i>“${I.frase}”</i>` : I.fusao ? 'Carta fundida pela Cartomante Zaíra' : 'Carta de monstro · rara'}<p>${cTxt(I)}${I.efeito ? `<br>✨ <b style="color:#ffb640">${I.efeito}</b>` : ''}<br>Encaixa em: <b>${slotName(I.cslot)}</b>${extra}<br><small>A carta vale enquanto houver uma peça no espaço.</small></p>`
-        : I.kind === 'ninho' ? `Para o ninho da Valtrion<p><i>“${I.desc}”</i><br><small>Entregue no Ninho (toque na Valtrion, na mochila) ou com o Balhulk.</small></p>` : I.kind === 'montaria' ? `Montaria lendária · nível ${typeof Ninho !== 'undefined' && Ninho ? Ninho.nivel() : 1}<p>Montado: <b>+${Math.round(((typeof Ninho !== 'undefined' && Ninho ? Ninho.vel() : 1.25) - 1) * 100)}% de velocidade</b>. Montado não luta: ao atacar ou usar habilidade, você desce sozinho. Toque em <b>Usar</b> (ou ponha no atalho) para montar e descer. Não entra nas masmorras, na Arena nem na Guerra.</p>` : I.heal ? `Comida<p>Cura ${Math.round(I.heal * 100)}% do HP</p>` : I.use ? `Poção<p>${I.rec ? `Recupera <b>${Math.round(I.pct * 100)}%</b> do ${I.rec === 'hp' ? 'HP' : 'SP'} máximo${I.lvMin ? ` · a partir do <b>Nv ${I.lvMin}</b>${P.lv < I.lvMin ? ' 🔒' : ''}` : ''}` : `Recupera ${sel === 'blue' ? 'SP' : 'HP'}`}${I.funde ? `<br><small>⚗️ 10 desta se fundem em 1 ${it(I.funde).name} (Nv ${it(I.funde).lvMin}+).</small>` : ''}</p>` : `${I.ajuda ? I.ajuda : I.kind === 'semente' ? 'Semente: plante no Sítio' : I.kind === 'colheita' ? 'Produção do Sítio' : 'Material de monstro: o Ferreiro Doran usa para forjar'}<p><small>Vende por ${I.sell} cr</small></p>`;
-      view = `<div class="iview"><div class="iv-art">${bigArt(I, sel)}</div><div class="iv-txt"><b class="iv-n" style="color:${I.kind === 'equip' ? RARITY[I.rar].c : I.kind === 'carta' ? '#ffb640' : '#f0e6d0'}">${I.name}</b> <small>×${P.inv[sel]}</small><small>${txt}</small>
-        <div class="ibtn">${btns.join('')}<button data-a="unsel">Fechar</button></div></div></div>`;
-    }
-    const mag = CLASSES[P.cls].magic;
-    invWin().innerHTML = `<div class="wt">🎒 Mochila <small>· ${P.zeny} cr</small><span class="x" data-a="close">×</span></div>
-      <div class="invb">
-        <div class="doll"><div class="doll-fig">${img}<div class="doll-n">${P.name}<br><small>${typeof tierName === 'function' ? tierName() : className(P.cls, P.gender)} · Nv ${P.lv}</small><div class="dstat">${mag ? 'MATQ ' + stats.matk() : 'ATQ ' + stats.atk()} · DEF ${stats.def()} · HP ${stats.maxHp()}</div></div></div><div class="eslots">${slots}</div>${typeof Reliquias !== 'undefined' ? Reliquias.faixa() : ''}
-          ${Object.entries(setCount()).map(([st, n]) => { const B = setBonus(st, n); return `<div class="dset ${B ? 'on' : ''}">${SETS[st].name}: ${n}/${SETS[st].pecas || 4}${B ? ' ✅ ' + modTxt(B) : ''}</div>`; }).join('')}</div>
-        <div class="invr"><div class="invc"><div class="igrid">${cells}</div><div class="idet">${det}</div>
-          <div class="ibtn foot"><button data-a="ondecai">${uiIc('ic_lanterna')} Onde cai?</button><button data-a="trade">${uiIc('btn_trocar')} Trocar</button><button data-a="stall">${uiIc('btn_banca')} ${st.stall ? 'Fechar banca' : 'Abrir banca'}</button></div></div>${tabsHtml}</div>${view}
-      </div>`;
+  /* 26/12: a tela é da mochila.js (tela cheia); daqui vai tudo de que ela precisa */
+  function textoItem(I, id) {
+    if (I.heal) return `<p>Comida. Cura <b>${Math.round(I.heal * 100)}%</b> da vida.</p>`;
+    if (I.use) return `<p>${I.rec ? `Recupera <b>${Math.round(I.pct * 100)}%</b> ${I.rec === 'hp' ? 'da vida' : 'do SP'}${I.lvMin ? `, do nível <b>${I.lvMin}</b> em diante` : ''}.` : I.ajuda || I.desc || (id === 'blue' ? 'Recupera SP.' : id === 'red' ? 'Recupera vida.' : 'Toque em Usar.')}</p>${I.funde ? `<p class="mo-nt">Dez desta se fundem em uma ${it(I.funde).name} (do nível ${it(I.funde).lvMin} em diante).</p>` : ''}`;
+    return `<p>${I.ajuda ? I.ajuda : I.desc ? I.desc : I.kind === 'semente' ? 'Semente: plante no Sítio.' : I.kind === 'colheita' ? 'Produção do Sítio.' : 'Material de monstro: o Ferreiro Doran usa para forjar.'}</p>`;
   }
+  const MOCH = { SLOTS, SETS, RARITY, TABS, MODN, W, it, refOf, despOf, nameOf, nivelItem, acordado, modTxt, cTxt, cresceTxt, setBonus, setCount, effMods, rival, setDelta, better, podeUsar, poDe, poBase, gear, textoItem, naBarra: e => naBarra(e), get sel() { return sel; }, get tab() { return tab; }, get trashArm() { return trashArm; }, get banca() { return !!st.stall; } };
+  function renderInv() { Mochila.desenha(invWin(), MOCH); }
+  /* quebrar ou vender coisa boa pede um segundo toque (antes um toque sem querer acabava com a peça) */
+  const valioso = id => { const I = ITEMS[id]; return !!I && (I.kind === 'equip' ? (I.rar || 0) >= 3 || refOf(id) > 0 || despOf(id) > 0 : I.kind === 'carta' ? !!(I.mestre || I.fusao || (I.tier || 1) >= 3 || (MOBDEF[I.mob] && (MOBDEF[I.mob].boss || MOBDEF[I.mob].mini))) : false); };
+  const pedeDois = (a, v) => a === 'trash' || (['desmontar', 'desmontartodos', 'sell1', 'sellall'].includes(a) && valioso(v));
   function act(a, v) {
     if (a === 'close') return closeInv();
-    if (a === 'sel') sel = sel === v ? null : v;
+    if (a === 'sel') sel = sel === v ? (Mochila.cabe ? 'eq:' + Mochila.cabe : null) : v;
     if (a === 'unsel') sel = null;
-    if (a !== 'trash') trashArm = null;
+    if (a === 'limpa') { Mochila.limpa(); sel = null; }
+    if (a === 'conj') sel = sel === 'set:' + v ? null : 'set:' + v;
+    if (pedeDois(a, v)) { if (trashArm !== a + ':' + v) { trashArm = a + ':' + v; renderInv(); return; } } trashArm = null;
     if (a === 'desmontar' && P.inv[v] > 0) { const n = poDe(v); P.inv[v]--; P.inv.po_forja = (P.inv.po_forja || 0) + n; /* o refino de quem não sobrou mais nenhuma sai no limparRefino (antes apagava também o da peça igual que estava vestida) */ Audio8.sfx('hit'); log(`⚒️ Você desmontou <b>${it(v).name}</b> e ganhou <b>${n} ⚙️ Pó de Forja</b>. Com ele o Ferreiro Doran faz uma peça nova.`, 'item'); if (!P.inv[v]) sel = null; }
     if ((a === 'fundir' || a === 'fundirtodas') && it(v).funde && P.inv[v] >= 10) {
       const k = a === 'fundir' ? 1 : Math.floor(P.inv[v] / 10), N = it(it(v).funde);
@@ -1011,14 +963,14 @@ const Vida = (() => {
     }
     if (a === 'desmontartodos' && P.inv[v] > 0) { const q = P.inv[v], n = poBase(v) * q; P.inv[v] = 0; P.inv.po_forja = (P.inv.po_forja || 0) + n; Audio8.sfx('anvil'); log(`⚒️ Você desmontou <b>${q}× ${it(v).name}</b> de uma vez e ganhou <b>${n} ⚙️ Pó de Forja</b>.`, 'item'); sel = null; }
     if (a === 'sell1' || a === 'sellall') { const n = a === 'sell1' ? 1 : P.inv[v], z = ITEMS[v].sell * n; P.inv[v] -= n; P.zeny += z; Audio8.sfx('coin'); log(`💰 Vendeu ${n}× <b>${it(v).name}</b> por <b>${z.toLocaleString('pt-BR')} cr</b>.`, 'gold'); if (!P.inv[v]) sel = null; buildHotbar(); }
-    if (a === 'trash') { if (trashArm !== v) trashArm = v; else { const n = P.inv[v]; P.inv[v] = 0; trashArm = null; sel = null; Audio8.sfx('miss'); log(`🗑️ Destruiu ${n}× <b>${it(v).name}</b>.`, 'sys'); buildHotbar(); } }
+    if (a === 'trash') { const n = P.inv[v]; P.inv[v] = 0; sel = null; Audio8.sfx('miss'); log(`🗑️ Destruiu ${n}× <b>${it(v).name}</b>.`, 'sys'); buildHotbar(); }
     if (a === 'hot') {                                   // põe/tira o item da barra de atalhos
       const r = barToggle('i:' + v, () => renderInv());
       if (r === true) log(`📌 <b>${it(v).name}</b> foi para a barra de atalhos.`, 'item'); else if (r === false) log(`✖ <b>${it(v).name}</b> saiu da barra de atalhos.`, 'sys'); else { renderInv(); return; }
       buildHotbar();
     }
-    if (a === 'tab') { tab = v; sel = null; }
-    if (a === 'eq') sel = 'eq:' + v;
+    if (a === 'tab') { tab = v; sel = null; Mochila.limpa(); }
+    if (a === 'eq') { if (sel === 'eq:' + v) { sel = null; Mochila.limpa(); } else sel = 'eq:' + v; }
     if (a === 'equip' && !podeUsar(v, true)) { renderInv(); return; }
     if (a === 'equip') { let sl = ITEMS[v].slot; P.equip = P.equip || {}; if (sl === 'anel') sl = !P.equip.anel1 ? 'anel1' : !P.equip.anel2 ? 'anel2' : (score(P.equip.anel1) <= score(P.equip.anel2) ? 'anel1' : 'anel2');   /* troca o anel mais fraco, o mesmo da comparação (pedido do Balhuk) */ if (P.equip[sl]) add(P.equip[sl], 1); add(v, -1); P.equip[sl] = v; Audio8.sfx('equipa'); log(`Equipou <b>${it(v).name}</b>.`, 'item'); sel = 'eq:' + sl; }
     if (a === 'unequip') { const id = P.equip[v]; if (id) { add(id, 1); P.equip[v] = null; log(`Tirou <b>${it(id).name}</b>.`, 'sys'); } }

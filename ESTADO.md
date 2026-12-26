@@ -12,8 +12,8 @@
 
 ## FILA (pedidos do Rone de 26/12, nesta ordem; ele pediu "uma requisição por vez pra não se perder")
 Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são dele.
-1. **Mochila em tela cheia:** parte dos equipamentos refeita e botões da carta e da peça no estilo novo ("as opções ainda estão do jeito velho e dá uma reformulada na parte de equip, pode aumentar a tela e pegar ela toda").
-   `renderInv` em `3d/vida.js`. Já deixar lugar para Marcar (Manual), Leiloar e Quebrar.
+1. **Telas de missão no estilo novo e revisão do AUTO** (o Rone, com vídeo: "os table de missão ainda estão no estilo antigo e dá uma revisada no auto também"): quadro de missões do lado da tela, Tarefas, quadro de caçadas, conversas de missão, e a janela da caça
+   automática. O Diário de Missões já é novo. Conferir também o comportamento do AUTO (o que ele escolhe, quando para).
 2. **Manual do Caçador:** "um manual onde a pessoa pesquisa as cartas e os equipamentos baseados nos lvl, tipo do 20 ao 40 melhores equipes são [...] aparece 3 ou 4 tipos e aí a pessoa marca quem dropa e vai caçar [...] dropei a bota vou atrás da
    capa, quem derruba a carta? opa, marca". Para cada peça: o monstro, o nível, o mapa e o botão que leva até lá (masmorra, Capítulo, Fenda e evento: levar à porta certa e dizer quando acontece). O que está marcado aparece na tela enquanto caça.
    **Selo de dificuldade** pela chance de verdade: normal, semirrara, rara, difícil, extradifícil, quase impossível, impossível, mais que impossível. Base pronta: `Mascotes.ondeAchar`, `irPara`, `ondeCai`.
@@ -29,6 +29,13 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
 8. **Tela de escolher o personagem:** ao tocar em cada um, ele ataca (ao vivo em 3D, combinado no lugar de vídeo gravado) e do lado aparecem a história dele e a do lado (Luz ou Escuridão), para a pessoa decidir.
 9. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
 10. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
+
+## Feito em 26/12: mochila em tela cheia, fim dos pontinhos e tarefas das evoluções (v557)
+- **`3d/mochila.js`** (`Mochila.desenha`): o herói com os oito espaços, a grade em ordem e a ficha do que está escolhido. Tocar num espaço mostra só o que cabe nele; tocar num conjunto mostra o que falta e quem solta (`ORIGEM` = conjuntos que não caem de monstro
+  comum; vai servir para o Manual). Quebrar ou vender coisa valiosa pede dois toques (`valioso`/`pedeDois` em `vida.js`). O `act()` do `vida.js` continua fazendo tudo; `SERVE` diz para que serve cada material especial.
+- **Pontinhos** ("olha os brilhinhos chatos", com vídeo): a janela de ver o herói atrás das coisas e o que encosta na câmera se desmanchavam em ruído. Agora o recorte é limpo com a beirada escura (`F_VER` em `pintura3d.js`, folhas em `bosque.js`).
+  `userData.inteiro` = peça que nunca se recorta (os livros da Biblioteca).
+- **Evoluções:** cada tarefa diz onde é, de que nível, e tem o seu botão Ir (o Lud achou que o Gigante do Vazio só estava na masmorra do 300; ele é da Cidade das Cinzas, nível 200). O `txt` da tarefa é a chave do progresso: nunca mudar o texto.
 
 ## Feito em 26/12: equipamentos e cartas medidos e equilibrados (v556)
 - O Rone: "já revisou todos os equipes e viu o que estava errado ou menor?" e "equips e cartas têm que ser bem revisadas pra equilibrar bem as coisas". **Tudo só soma: ninguém perdeu número.**
