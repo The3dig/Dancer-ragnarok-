@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2a1d52">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-title" content="Reino Quebrado">
+<title>Reino Quebrado Online</title>
+<!-- cartão que aparece quando o link é mandado no WhatsApp, Instagram, Discord... (a imagem precisa do endereço inteiro) -->
+<meta name="description" content="RPG online do universo do livro Reino Quebrado. Seis heróis, dois lados, dez evoluções. De que lado você vai ficar? Joga no celular e no computador, direto no navegador.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Reino Quebrado Online">
+<meta property="og:title" content="Reino Quebrado Online: de que lado você vai ficar?">
+<meta property="og:description" content="Escuridão ou Luz. Seis heróis, dez evoluções e um mundo inteiro partido. Joga no celular e no computador, direto no navegador.">
+<meta property="og:url" content="https://the3dig.github.io/kravenox-jogar/mmo/">
+<meta property="og:image" content="https://the3dig.github.io/kravenox-jogar/mmo/3d/arte/ui/capa_redes.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="3d/style3d.css">
+</head>
+<body>
+<!-- cobre a tela antiga (criar personagem) enquanto os scripts carregam; contas.js tira quando a abertura nova entra -->
+<div id="carregando"><div class="cg-logo"><small>Crônicas do</small><b>Reino Quebrado</b><span>ONLINE</span></div><div class="cg-barra"><i></i></div><p>Carregando o reino…</p></div>
+<script>setTimeout(function () { var c = document.getElementById('carregando'); if (c) c.remove(); }, 45000);   // se algo der errado, não prende a tela</script>
+<div id="labels"><div id="pname" class="pname"></div><div id="mybubble" class="bubble hidden"></div></div>
+
+<div id="hud" class="hidden">
+  <div id="status" class="win">
+    <div class="wt"><span id="st-name">Lyra</span></div>
+    <div class="wb">
+      <div id="st-lv">Dançarina · Nv 1</div>
+      <div class="bar"><span class="lb">HP</span><div class="track"><div id="hpbar" class="fill hp"></div><em id="hptxt"></em></div></div>
+      <div class="bar"><span class="lb">SP</span><div class="track"><div id="spbar" class="fill sp"></div><em id="sptxt"></em></div></div>
+      <div class="bar"><span class="lb">XP</span><div class="track thin"><div id="xpbar" class="fill xp"></div><em id="xptxt"></em></div></div>
+      <div class="zeny">💰 <b id="zeny">0</b> cr</div>
+      <div id="buffs"></div>
+    </div>
+  </div>
+  <div id="quest" class="win"></div>
+  <div id="menu">
+    <button id="btn-stat" title="Atributos (C)">📊</button>
+    <button id="btn-skill" title="Habilidades (K)">📜</button>
+    <button id="btn-chat" title="Conversar (Enter)">💬</button>
+    <button id="btn-sit" title="Sentar (X)">🧘</button>
+    <button id="btn-music" title="Música (M)">🎵</button>
+    <button id="btn-help" title="Ajuda (H)">❓</button>
+  </div>
+  <div id="mapbox"><canvas id="minimap" width="180" height="108"></canvas><div id="zonename"></div><div id="online">👤 Solo</div></div>
+  <div id="combo"></div>
+  <div id="judge"></div>
+  <div id="prompt" class="hidden"></div>
+  <div id="chat" class="win"></div>
+  <div id="bottom">
+    <canvas id="beatcv" width="300" height="40"></canvas>
+    <div id="hotbar"></div>
+  </div>
+  <div id="chatbox" class="hidden"><div id="chat-hist"></div><div class="chat-linha"><button id="chat-canal" title="Para quem vai a mensagem">🌍 Mundo</button><button id="chat-item" title="Mostrar um item">🎒</button><input id="chat-in" maxlength="80" placeholder="Mensagem para o mundo todo…" autocomplete="off"><button id="chat-send">Enviar</button><button id="chat-x" title="Fechar">✕</button></div></div>
+  <div id="statwin" class="win hidden"></div>
+  <div id="skillwin" class="win hidden"></div>
+  <div id="dialog" class="win hidden"></div>
+  <div id="banner"></div>
+  <div id="touch" class="hidden">
+    <div id="joy"><div id="knob"></div></div>
+    <div id="tbtns">
+      <button id="t-talk" class="hidden">💬</button>
+      <button id="t-dash">💨</button>
+      <button id="t-jump">⤴</button>
+      <button id="t-atk">⚔️</button>
+    </div>
+  </div>
+</div>
+
+<div id="rotate"><div class="rbox"><div class="ricon">📱</div><b>Vire o celular de lado</b><span>O Reino Quebrado só roda com o celular deitado.</span><span>Não girou? A <b style="font:inherit;color:#f2c86a">trava de rotação</b> está ligada: puxe a Central de Controle (canto de cima, à direita) e toque no cadeado 🔒.</span></div></div>
+
+<div id="title" class="t3d">
+  <div class="tlogo">
+    <h1>Reino Quebrado Online</h1>
+    <p class="sub">MMORPG de mundo aberto · heróis do livro · universo Kravenox</p>
+  </div>
+  <div class="create win">
+    <div class="cbody">
+      <div id="c-info" class="cinfo"></div>
+    </div>
+    <div class="tbtns">
+      <input id="name-in" maxlength="16" placeholder="Seu apelido" value="" autocomplete="off" aria-label="Apelido">
+      <button id="btn-new">✨ Novo Jogo</button>
+      <button id="btn-cont">▶ Continuar</button>
+    </div>
+    <p class="hint"><a href="#" onclick="MaisJogos.mostrar();return false" style="font-weight:800">🎮 Mais jogos</a> · <a href="2d.html">Jogar a versão 2D original</a> · <span class="ver">versão 26/12 · 417</span></p>
+  </div>
+</div>
+
+<script src="3d/lib/three.min.js"></script>
+<script src="3d/lib/gltf-loader.js"></script>
+<script src="js/compat.js"></script>
+<script src="3d/som/musicas.js"></script>
+<script src="js/audio.js"></script>
+<script src="3d/som/banco.js"></script>
+<script src="3d/som/ceu.js"></script>
+<script src="3d/som.js"></script>
+<script src="3d/musica.js"></script>
+<script src="3d/classes.js"></script>
+<script src="3d/sprites.js"></script>
+<script src="3d/sprites-extra.js"></script>
+<script src="3d/spritekit.js"></script>
+<script>window.GAME_BASE = "3d/";</script>
+<script src="3d/modelkit.js"></script>
+<script src="3d/avatar.js"></script>
+<script src="3d/andar.js"></script>
+<script src="3d/formas.js"></script>
+<script src="3d/pintura3d.js"></script>
+<script src="3d/modelos3d.js"></script>
+<script src="3d/monstros3d.js"></script>
+<script src="3d/chefes3d.js"></script>
+<script src="3d/golpes.js"></script>
+<script src="3d/cenas.js"></script>
+<script src="3d/casas3d.js"></script>
+<script src="3d/bosque.js"></script>
+<script src="3d/props.js"></script>
+<script src="3d/cisma_pecas.js"></script>
+<script src="3d/moveis3d.js"></script>
+<script src="3d/modelos-ia.js"></script>
+<script src="3d/brasoes.js"></script>
+<script src="3d/retratos.js"></script>
+<script src="3d/placas.js"></script>
+<script src="3d/game3d.js"></script>
+<script src="3d/campos.js"></script>
+<script src="3d/caminho.js"></script>
+<script src="3d/mundo_dados.js"></script>
+<script src="3d/mapas.js"></script>
+<script src="3d/efeitos.js"></script>
+<script src="3d/kravenox.js"></script>
+<script src="3d/tower.js"></script>
+<script src="3d/cisma.js"></script>
+<script src="3d/neblina.js"></script>
+<script src="3d/portais.js"></script>
+<script src="3d/valdora_cinzas.js"></script>
+<script src="3d/valdora.js"></script>
+<script src="3d/templo_raiz.js"></script>
+<script src="3d/floresta_morta.js"></script>
+<script src="3d/floresta.js"></script>
+<script src="3d/icones.js"></script>
+<script src="3d/sitio3d.js"></script>
+<script src="3d/mochila.js"></script>
+<script src="3d/manual.js"></script>
+<script src="3d/leilao.js"></script>
+<script src="3d/vida.js"></script>
+<script src="3d/casa_decor.js"></script>
+<script src="3d/casa.js"></script>
+<script src="3d/comodos.js"></script>
+<script src="3d/livros-txt.js"></script>
+<script src="3d/livros.js"></script>
+<script src="3d/biblioteca.js"></script>
+<script src="3d/livro_vida.js"></script>
+<script src="3d/castelo_pecas.js"></script>
+<script src="3d/castelo.js"></script>
+<script src="3d/jogadores.js"></script>
+<script src="3d/anuncio.js"></script>
+<script src="3d/solmira_pecas.js"></script>
+<script src="3d/solmira.js"></script>
+<script src="3d/pregoeiro.js"></script>
+<script src="3d/cidades.js"></script>
+<script src="3d/festas.js"></script>
+<script src="3d/conversas.js"></script>
+<script src="3d/minas.js"></script>
+<script src="3d/cartas.js"></script>
+<script src="3d/templo.js"></script>
+<script src="3d/ranking.js"></script>
+<script src="3d/desempenho.js"></script>
+<script src="3d/tarefas.js"></script>
+<script src="3d/faccoes.js"></script>
+<script src="3d/tutorial.js"></script>
+<script src="3d/eventos.js"></script>
+<script src="3d/devorador.js"></script>
+<script src="3d/trajes.js"></script>
+<script src="3d/arena.js"></script>
+<script src="3d/guerra.js"></script>
+<script src="3d/vr.js"></script>
+<script src="3d/forja.js"></script>
+<script src="3d/ferraria.js"></script>
+<script src="3d/deserto.js"></script>
+<script src="3d/cosmeticos.js"></script>
+<script src="3d/pvp.js"></script>
+<script src="3d/evolucao.js"></script>
+<script src="3d/renascer.js"></script>
+<script src="3d/chefes.js"></script>
+<script src="3d/diario.js"></script>
+<script src="3d/quadro.js"></script>
+<script src="3d/quests.js"></script>
+<script src="3d/desafios.js"></script>
+<script src="3d/mascotes.js"></script>
+<script src="3d/presenca.js"></script>
+<script src="3d/jornada.js"></script>
+<script src="3d/praia_pecas.js"></script>
+<script src="3d/praia.js"></script>
+<script src="3d/vale_mortos.js"></script>
+<script src="3d/vale.js"></script>
+<script src="3d/cidade_submersa.js"></script>
+<script src="3d/cidade.js"></script>
+<script src="3d/rio_memorias.js"></script>
+<script src="3d/memorias.js"></script>
+<script src="3d/nuvem.js"></script>
+<script src="3d/avisos.js"></script>
+<script src="3d/maisjogos.js"></script>
+<script src="3d/encolher.js"></script>
+<script src="3d/controle.js"></script>
+<script src="3d/palco.js"></script>
+<script src="3d/abertura.js"></script>
+<script src="3d/contas.js"></script>
+<script src="3d/net.js"></script>
+<script src="3d/bots.js"></script>
+<script src="3d/aniversario.js"></script>
+<script src="3d/partilha.js"></script>
+<script src="3d/mvp.js"></script>
+<script src="3d/ressurreicao.js"></script>
+<script src="3d/guilda.js"></script>
+<script src="3d/grupo.js"></script>
+<script src="3d/verme.js"></script>
+<script src="3d/barra.js"></script>
+<script src="3d/auto.js"></script>
+<script src="3d/valtrion.js"></script>
+<script src="3d/gorro.js"></script>
+<script src="3d/chapeus_formas.js"></script>
+<script src="3d/chapeus.js"></script>
+<script src="3d/montaria.js"></script>
+<script src="3d/cata_pecas.js"></script>
+<script src="3d/cata_formas.js"></script>
+<script src="3d/cata_celas.js"></script>
+<script src="3d/cata_andar.js"></script>
+<script src="3d/masmorras_pecas.js"></script>
+<script src="3d/templo_pecas.js"></script>
+<script src="3d/torre_pecas.js"></script>
+<script src="3d/limiar_pecas.js"></script>
+<script src="3d/limiar_ilha.js"></script>
+<script src="3d/gente3d.js"></script>
+<script src="3d/povo3d.js"></script>
+<script src="3d/arena_pecas.js"></script>
+<script src="3d/fendas_pecas.js"></script>
+<script src="3d/cata_poco.js"></script>
+<script src="3d/nado.js"></script>
+<script src="3d/catacumbas.js"></script>
+<script src="3d/fendas.js"></script>
+<script src="3d/jogos.js"></script>
+<script src="3d/capitulos_cena.js"></script>
+<script src="3d/capitulos.js"></script>
+<script src="3d/criaturas.js"></script>
+<script src="3d/central.js"></script>
+<script src="3d/som/vozes.js"></script>
+<script src="3d/guardiao_limiar.js"></script>
+<script src="3d/ceu_vivo.js"></script>
+<script src="3d/vozes.js"></script>
+<script src="3d/formas_cena.js"></script>
+<script src="3d/degraus.js"></script>
+<script src="3d/poderes.js"></script>
+<script src="3d/reliquias.js"></script>
+<script src="3d/niveis.js"></script>
+<script src="3d/arena_faccoes.js"></script>
+<script src="3d/arsenal.js"></script>
+<script src="3d/linhagem.js"></script>
+<script src="3d/cartas_poder.js"></script>
+<script src="3d/ninho.js"></script>
+<script src="3d/loja.js"></script>
+<script src="3d/offline.js"></script>
+<script src="3d/arte-icones.js"></script>
+<script>
+/* tira do endereço as marcas de quem acabou de atualizar ou recarregar */
+if (/[?&](jafoi|r)=/.test(location.search)) { const u = new URL(location.href); u.searchParams.delete('jafoi'); u.searchParams.delete('r'); history.replaceState(null, '', u.pathname + u.search + u.hash); }
+if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor)
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
+    r.update();
+    // no iPhone o app fica dias aberto em segundo plano: procura versão nova a cada 5 min e sempre que você volta para ele
+    setInterval(() => r.update().catch(() => {}), 5 * 60e3);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); });
+  }).catch(() => {});
+// versão nova instalada: recarrega se ainda estiver na tela inicial; no meio do jogo, avisa
+const __tinhaSW = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;   // na 1ª visita não recarrega
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => {
+  if (window.__recarregou || !__tinhaSW || document.getElementById('name-in') === document.activeElement) return; window.__recarregou = true;
+  if (typeof running !== 'undefined' && running) {
+    /* no meio do jogo NÃO reinicia sozinho (Rone 06/12: sumiu o aviso com o ícone 🔄 ao lado do mapa): o aviso de versão nova (avisos.js) mostra o anúncio e o ícone, e a pessoa atualiza quando quiser */
+    window.__recarregou = false; if (typeof VersaoNova === 'function') VersaoNova(); return;
+  } else (window.recarregar || (() => location.reload()))();
+});
+</script>
+</body>
+</html>

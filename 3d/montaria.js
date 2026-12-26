@@ -1,0 +1,98 @@
+// =====================================================================
+//  🐦 Montarias. A primeira (e por enquanto única) é VALTRION, a Ave de Guerra Celeste,
+//  prêmio secreto da aventura do Balhulk (ideia do Rone: o Balhulk era cavaleiro de crítico
+//  no Ragnarok e montava um peco peco; aqui é uma criatura nossa, original, em homenagem).
+//  A escultura (penas, asas em leque, armadura, sela e cauda) fica em valtrion.js, feita no ateliê (24/12).
+//  Montado: +25% de velocidade. Montado não ataca: ao atacar ou usar habilidade, desce sozinho.
+//  Não entra nas masmorras, na Arena nem na Guerra. Os outros jogadores veem a montaria.
+// =====================================================================
+'use strict';
+const Montaria = (() => {
+  const ID = 'valtrion', SELA = 2.02, VEL = 1.25;
+  if (typeof ITEMS !== 'undefined') ITEMS[ID] = { name: 'Valtrion, a Ave de Guerra', ic: '🐦', kind: 'montaria', use: 'montaria', sell: 0, price: 0, desc: 'Montaria: +25% de velocidade. Montado não dá para lutar.' };
+  const BLOQ = ['minas', 'cripta', 'eco', 'arena', 'forte', 'fsinos', 'fcinzas', 'ftrono'];   // 🌀 também nas Fendas do Vazio
+
+  // ---------------- a ave: escultura e movimento em valtrion.js; aqui ficam a sombra, o estandarte, o rastro e o som
+  const M = {};
+  function mats() {
+    if (M.estandarte) return M;
+    M.sombra = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false }); M.disco = new THREE.CircleGeometry(1, 24).rotateX(-Math.PI / 2);
+    // estandarte: o brasão do cavaleiro (escudo com espada) desenhado
+    const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d'); g.scale(2, 2);
+    g.fillStyle = '#a8182a'; g.fillRect(0, 0, 64, 128); g.fillStyle = '#7a0e1c'; g.fillRect(0, 0, 6, 128); g.fillRect(58, 0, 6, 128); g.fillStyle = '#e8b84a'; g.fillRect(6, 0, 2, 128); g.fillRect(56, 0, 2, 128);
+    g.fillStyle = '#e8b84a'; g.beginPath(); g.moveTo(32, 30); g.lineTo(50, 38); g.lineTo(48, 62); g.lineTo(32, 76); g.lineTo(16, 62); g.lineTo(14, 38); g.closePath(); g.fill();
+    g.fillStyle = '#1b2a5a'; g.fillRect(30, 36, 4, 34); g.fillRect(22, 46, 20, 4); g.fillStyle = '#8ae8ff'; g.beginPath(); g.arc(32, 41, 3, 0, 6.3); g.fill();
+    g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.moveTo(0, 108); g.lineTo(32, 128); g.lineTo(64, 108); g.lineTo(64, 128); g.lineTo(0, 128); g.fill();
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+    M.estandarte = new THREE.MeshLambertMaterial({ map: t, side: THREE.DoubleSide, transparent: true, alphaTest: 0.5 }); M.pano = new THREE.PlaneGeometry(0.46, 0.92, 4, 6).translate(-0.23, -0.46, 0); return M;
+  }
+  const nivelMeu = () => typeof Ninho !== 'undefined' && Ninho ? Math.max(1, Ninho.nivel()) : 1;
+  function criar(n = 1) {
+    mats(); const X = typeof Ninho !== 'undefined' && Ninho ? Ninho.PAL[n] : null, o = Valtrion3D.criar(X || undefined); o.n = n; o.X = X;
+    if (TOUCH) { const d = new THREE.Mesh(M.disco, M.sombra); d.position.set(0, 0.03, -0.1); d.scale.set(0.8, 1, 1.35); o.raiz.add(d); o.sk.castShadow = false; o.disco = d; }
+    o.bandeira = new THREE.Mesh(M.pano, M.estandarte); o.bandeira.position.set(-0.352, 3.40 - o.base, -0.73); o.O.corpo.add(o.bandeira); return o;
+  }
+
+  // ---------------- animação (parada, andando, correndo)
+  const P_TRAIL = new THREE.Vector3();
+  function animar(o, dt, mov, vel) {
+    if (o.disco) o.disco.visible = !(o.alto > .12);
+    o.t += dt; const t = o.t, corre = (mov ? Math.min(1, vel / 6) : 0) * (1 - (o.alto || 0)); o.fase += dt * (mov ? 7 + vel * 1.1 : 0); const f = o.fase;
+    Valtrion3D.animar(o, dt, mov, vel); o.bandeira.rotation.y = Math.PI / 2 + Math.sin(t * 3 + f) * (0.12 + corre * 0.25);
+    { const p = o.raiz.getWorldPosition(P_TRAIL); Pintura3D.detalhe(o.sk, Math.hypot(p.x - camera.position.x, p.z - camera.position.z), 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight); }
+    // rastro: penas douradas e brilho nos passos (só quando corre e só para quem está perto)
+    if (mov && typeof VFX !== 'undefined' && Math.random() < dt * 9 * corre) {
+      o.raiz.updateMatrixWorld(); P_TRAIL.set(0, 1.4, -1.6).applyMatrix4(o.raiz.matrixWorld);
+      VFX.particle(P_TRAIL.clone(), Math.random() < 0.5 ? (o.X ? o.X.luz : 0x9ae0ff) : (o.X ? o.X.pena : 0xffd060), { map: VFX.T.feather, size: 0.35 + .02 * (o.n || 1), speed: 0.8, g: 1.5, life: 0.9, spin: true });
+    }
+    if (mov && !(o.alto > .3) && typeof VFX !== 'undefined') {
+      const passo = Math.floor(f / Math.PI); if (passo !== o.passo) { o.passo = passo; const p = o.pernas[passo % 2]; p.pe.updateMatrixWorld(); p.pe.getWorldPosition(P_TRAIL); VFX.wave(P_TRAIL.x, P_TRAIL.z, 0.45, 0xffd060, 0.45); patada(o, passo); }
+    }
+  }
+
+  /* som da ave (24/12: o Ludi reclamou do passo dela): pata macia (só uma das duas se ouve), pena de leve e um pio raro */
+  let pioT = 12; function patada(o, passo) {
+    if (typeof Som === 'undefined') return; const eu = o === minha, x = o.raiz.position.x + (o.raiz.parent && o.raiz.parent !== scene ? o.raiz.parent.position.x : 0), z = o.raiz.position.z + (o.raiz.parent && o.raiz.parent !== scene ? o.raiz.parent.position.z : 0), q = eu ? {} : { x, z, alcance: 16, perto: 5 };
+    if (passo % 2 === 0) Som.toca('mt_passo', { ...q, vol: 0.24 * (eu ? 1 : 0.6), tom: passo % 4 ? 1.06 : 0.97, treme: 0.08, folga: 0.12, eco: 0.35 });   /* só uma das patas: as duas viravam um tremor */
+    if (eu && passo % 10 === 0) Som.toca('mt_pena', { vol: 0.13, folga: 0.5, eco: 0.3 }); if (eu && time > pioT) { pioT = time + 26 + Math.random() * 30; Som.toca('mt_pia', { vol: 0.34, treme: 0.1, eco: 0.9 }); }
+  }
+
+  // ---------------- o seu personagem
+  let minha = null, avisoT = 0;
+  const tem = () => !!(P.inv && P.inv[ID] > 0);
+  const podeAqui = () => { const z = typeof zoneOf === 'function' ? zoneOf(P.x, P.z) : ''; const fa = typeof floorAt === 'function' && inTower(P.z) ? floorAt(P.x, P.z) : null; if (fa && fa.lim) return true;   /* no Limiar (Central das Masmorras) pode montar (Rone 06/12) */
+    return !BLOQ.includes(z) && !(typeof inTower === 'function' && inTower(P.z) && !['torre', 'topo', 'abismo', 'abfundo'].includes(z)); };
+  function subir(calado) {
+    if (!tem() || P.dead) return;
+    if (!podeAqui()) { log('🐦 A Valtrion não entra aqui (masmorras, Arena e Guerra).', 'bad'); Audio8.sfx('miss'); return; }
+    P.montado = true; P.sit = false; Som.toca('mt_sobe', { vol: 0.7, treme: 0.04 });
+    if (typeof VFX !== 'undefined') { VFX.flash(new THREE.Vector3(P.x, P.y + 1.4, P.z), 0x9ae0ff, 4, 0.4); VFX.wave(P.x, P.z, 2.6, 0xffd060, 0.6); for (let i = 0; i < 16; i++) VFX.particle(new THREE.Vector3(P.x, P.y + 1.2, P.z), i % 2 ? 0x9ae0ff : 0xffd060, { map: VFX.T.feather, size: 0.4, speed: 4, g: 2, life: 1, spin: true }); }
+    if (!P.montouVez && !calado) { P.montouVez = 1; log('🐦 Você montou na <b>Valtrion</b>! <b>+25% de velocidade</b>. Montado não dá para lutar: ao atacar, você desce sozinho.', 'gold'); }
+  }
+  /* luta: desceu para lutar; do nível 5 em diante ela segue em frente e atropela */
+  function descer(msg, luta) { if (!P.montado) return; if (luta && typeof Ninho !== 'undefined' && Ninho) Ninho.carga(); P.montado = false; Som.toca('mt_pena', { vol: 0.8 }); if (msg) log(msg, 'sys'); }
+  function alternar() { if (P.montado) descer(); else subir(); }
+  function update(dt) {
+    if (P.montado && (!tem() || P.dead || !podeAqui())) descer(P.dead ? null : '🐦 Você desceu da Valtrion (ela não entra aqui).');
+    if (P.montado) {
+      if (minha && minha.n !== nivelMeu()) renova(); if (!minha) { minha = criar(nivelMeu()); scene.add(minha.raiz); minha.ux = P.x; minha.uz = P.z; }
+      { const d = Math.hypot(P.x - minha.ux, P.z - minha.uz); minha.ux = P.x; minha.uz = P.z; if (d > 0 && d < 3 && typeof Ninho !== 'undefined' && Ninho) Ninho.andou(d); }
+      minha.raiz.visible = true; minha.raiz.position.set(P.x, P.y, P.z); const Z = typeof Ninho !== 'undefined' && Ninho ? Ninho.N : null; minha.raiz.rotation.set(0, P.face, Z ? Z.rol * Z.k : 0, 'YXZ'); minha.alto = Z ? Z.k : 0; minha.bf = Z ? Z.fase : 0; minha.bk = Z ? Z.bate : 0; minha.vy = Z ? Z.vy : 0;
+      animar(minha, dt, P.moving, P.moving ? stats.speed() : 0);
+    } else if (minha) minha.raiz.visible = false;
+  }
+  function renova() { if (minha) { scene.remove(minha.raiz); minha = null; } }
+  const mult = () => (P.montado ? (typeof Ninho !== 'undefined' && Ninho ? Ninho.vel() : VEL) : 1);
+  const pres = () => (P.montado ? { mt: ID, ...(nivelMeu() > 1 ? { ml: nivelMeu() } : {}) } : {});
+  // ---------------- os outros jogadores (net.js chama a cada quadro)
+  function remoto(r, s, mov, dt) {
+    if (s.mt && s.st !== 'd') {
+      const nr = Math.max(1, Math.min(10, +s.ml || 1)); if (r.mont && r.mont.n !== nr) { r.g.remove(r.mont.raiz); r.mont = null; } if (!r.mont) { r.mont = criar(nr); r.g.add(r.mont.raiz); }
+      r.mont.raiz.visible = true; const v = mov ? (r.vel = Math.hypot(r.tx - r.x, r.tz - r.z) / Math.max(dt, 0.016)) : 0; { const o = r.mont, h = nr >= 10 && s.y !== undefined ? s.y - groundY(s.x, s.z) : 0; o.alto = (o.alto || 0) + ((h > 1.6 ? 1 : 0) - (o.alto || 0)) * Math.min(1, dt * 3); o.bk = .55; o.bf = (o.bf || 0) + dt * 5.6; } animar(r.mont, dt, mov, Math.min(9, v || 6));
+      return true;
+    }
+    if (r.mont) r.mont.raiz.visible = false;
+    return false;
+  }
+  return { ID, SELA, criar, animar, renova, subir, descer, alternar, update, mult, pres, remoto, tem, podeAqui };
+})();

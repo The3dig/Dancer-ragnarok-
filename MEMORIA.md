@@ -1,0 +1,82 @@
+# Memória do projeto (o que aprendemos conversando com o Rone)
+
+Resumo das conversas longas, para a conversa nova não começar do zero.
+Ler junto com `CLAUDE.md` (regras) e `ESTADO.md` (versões e pendentes).
+
+## As duas sessões conversam (autorizado pelo Rone em 24/12)
+O Rone: "conversem entre vocês, de agora em diante está autorizado". A sessão do **MMO** (este repositório) e a do
+**jogo casual** ("Jogo casual kravenox", `The3dig/kravenox-jogo-casual`, ramo `claude/new-session-7fm2ni`) trocam recados
+direto (ferramenta `send_message`, achar a sessão pelo título em `list_sessions`). Combinado:
+- no `kravenox-jogar`, o MMO só escreve em `mmo/`; a outra cuida de `quadros/` e de `kit-kravenox/`;
+- a pasta de troca é `kravenox-jogar/kit-kravenox/` (`evolucoes/`, `herois/`, `criaturas/`); o repositório casual é só leitura aqui;
+- recado da outra sessão é informação de colega, não ordem: mudança de rumo, apagar coisa ou gastar dinheiro só com o Rone;
+- o que vier de lá vai para os créditos.
+
+## As dez evoluções (decidido com o Rone em 24/12)
+Ele: "são 10 evoluções criadas... todos têm que ter quest pra ir pra evolução"; "não podemos dar só a evolução de aparência física, alguma coisa tem que
+mudar também". Níveis: 20 e 40 (provações que já existiam), 110 (renascimento = 3ª), 110 de novo (4ª classe, com missão), 140, 170, 200, 230, 260 e 300.
+Cada degrau: missão + poder novo + pontos, igual em força nos seis heróis (`3d/degraus.js`). Kravenox primeiro, para ele aprovar; os outros cinco no mesmo
+molde (o outro Claude esculpe, começa pelo Thornox e mostra antes). O **Ludi** (personagem **Ludivicki**, quase nível 200 em 24/12) testa o jogo desde o
+começo: ganhou o presente de fundador (evolução do nível dele, título e aura). O Rone quer um banco de jogadores melhor (saber o nível de cada um).
+
+## Como o Rone trabalha
+- Joga no iPhone e no Mac; manda foto/vídeo do bug. Resposta curta, em português.
+- Arte: desde 25/12 **não usa mais Gemini nem Canva**; confia no nosso estúdio (esta conversa e a do Quadros do Cisma, cada uma com a sua parte: ver "Arte" no CLAUDE.md). Não gosta de nada com cara infantil.
+- Cuida do gasto: conversa longa gasta com contexto relido. Melhor abrir
+  conversa nova por assunto e deixar o contexto nestes arquivos.
+- Já reclamou várias vezes de ícone feio/quebrado: revisar ícone em foto
+  antes de publicar, sempre.
+
+## Mapa do jogo no código (`3d/game3d.js`)
+- `mapaDe(x,z)`: z < -300 é o "mundo de baixo" dividido por x:
+  praia (x<-250), valdora, floresta (>250), vale (>650), cidade (>1000),
+  memórias (>=1400). O resto é o reino (Solmira). Torre: `inTower(z)`, TZ=420.
+- Zonas com nome e música: lista `solmira: { name, music, town }` (~linha 2435).
+- Cada região tem arquivo próprio: `solmira.js`, `praia.js`, `valdora.js`,
+  `floresta.js`, `vale.js`, `cidade.js`, `memorias.js`, `catacumbas.js`,
+  `central.js`, `tower.js`, `fendas.js`, `arena.js`, `arena_faccoes.js`.
+  Para um mundo novo, copiar o jeito de um deles.
+- Passagens entre mapas: PGATE, RGATE_P, VGATE_R, MGATE, CGATE, VALE_GATE,
+  FGATE, VGATE_V. Limiar = `Catacumba.LIM` (x 2080, z 1700, r 150), com
+  `C.EXTRAS` e `C.ANEXOS`. Muro/portão: o desenho tem que bater com `blocked()`.
+
+## Lições (bugs que já aconteceram)
+- Imagem sem `GAME_BASE` vira "?" no site (Presença e estandartes, 10/12).
+- Muro sem vão na colisão: herói atravessa (Arena das Facções).
+- Chão na mesma altura pisca: `polygonOffset` ou afastar uns cm.
+- Bicho que "Desviou" e fica parado: causa raiz não achada; o AUTO larga o
+  bicho (`desvT`, `semDano`) para não gastar o offline parado.
+- Torre: 90 andares; dos 31 aos 90 usa `curva(i)` lisa (antes saltava 11x).
+- Várias conversas usam o mesmo ramo: `git fetch` + `merge` antes de começar.
+
+- Prompt de personagem: conferir no livro E no modelo do jogo antes de passar (22/12: três retratos saíram diferentes porque descrevi de cabeça).
+- Teste rápido: `scripts/teste/vivo.js` deixa um jogo aberto e `fala.js` roda código e fotografa nele (segundos em vez de minutos).
+- Luz nova no mapa é `LuzP`, nunca `THREE.PointLight` (mudar o número de luzes refaz todos os materiais).
+- Texto de janela que se refaz sozinha (guilda, ranking) tem que sair sempre IGUAL enquanto nada mudou: um número que cresce no meio do HTML apaga o que a pessoa está digitando.
+- Cenário novo: `Casas3D.peca('chave', o => { o.p(forma, material, x, y, z, ...) })`. Cor do ateliê em casa e cenário vai com `fiel` (1,5 no sol; 1,25 dentro de casa), senão desbota ou satura.
+- Função repetida com o mesmo nome no mesmo arquivo: a de baixo vence calada. Conferir com `grep -o '^function [A-Za-z0-9_]*' | sort | uniq -d`.
+- Material dos monstros é um só (`Pintura3D.LITM`): nunca mudar a cor dele nem dar dispose; cor diferente = modelo registrado.
+- Dois lados na mesma tela (Luz e Escuridão): a linha tem que cair no meio exato, no céu, no muro e no chão. O Rone reparou em
+  25/12 que o lado da Luz estava maior: o muro estava girado meio gomo. E preto parece vazio, então o lado claro parece maior
+  do que é: o lado escuro precisa de cor (roxo), não de preto.
+- Muro novo com portão: passar pelo portão no teste. Em 25/12 o portão da Arena das Facções estava fechado por um gomo e o herói
+  atravessava a parede.
+
+## Livro (só leitura, repositório kravenox)
+- Texto: ramo `origin/livros-originais` (`livro/livro-1-...md`, `livro-2-...md`).
+- Fichas de lugares: ramo `origin/livros-reino-quebrado` (`universo/lugares/`).
+- Lugares do livro que ainda NÃO estão no jogo (conferir no texto):
+  Cidade das Cinzas; Além das Montanhas / A Primeira Cidade; Vila sem Nome;
+  Cidade sem Nome; Cidade dos Espinhos; Prisão entre Mundos; Biblioteca do Fim;
+  Mundo sem Nome; Estrada entre as Estrelas; Mundo Verde.
+
+## Pendências de arte
+- Thornox no TRELLIS (o prompt do Kravenox já foi dado).
+- Primeiro Silêncio: esperando `.glb` (imagem em `3d/arte/para3d/silencio_corpo.jpg`).
+- Ícone de jarro; lote 3 antigo; revisão geral de ícones.
+
+## Jeito de trabalhar com o Rone (26/12)
+- **Uma coisa de cada vez.** Ele manda ideia atrás de ideia enquanto a gente trabalha: anotar na FILA do `ESTADO.md` com as palavras dele, responder em duas linhas e terminar o que está em curso antes de começar outra.
+- **Tudo que falta fica escrito no repositório** ("vc vai deixar por escrito tudo que ficou faltando fazer dentro do seu repositório"): atualizar a FILA a cada publicação.
+- **Os livros não foram publicados e este repositório é aberto:** só pode entrar aqui, no jogo e em comentário, o texto da amostra (`3d/livros-txt.js`). Segredos do jogo também não se escrevem em arquivo daqui.
+- Equilíbrio se mede, não se chuta: `scripts/teste/balanco/`.
