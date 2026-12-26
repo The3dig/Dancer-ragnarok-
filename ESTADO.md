@@ -17,15 +17,21 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
    sua. As missões da história que davam peça de região dão a do herói. As peças de região param de cair quando a faixa entra (`APOSENTA`); as que os jogadores têm continuam.
    **Para ligar uma faixa:** pôr os ícones (`<pre><faixa>_<espaço>`, ex. `krav20_arma`) em `3d/arte/icones` com o `scripts/icones/recebe.py`, juntar os nomes na lista do `3d/arte-icones.js` e escrever a faixa em `PRONTAS`. Testar sem arte: abrir com `#linhagem=20,40,60,85` (só em localhost).
    Medido: só com as 3 peças da história o herói já bate mais que com o conjunto de região de hoje; o conjunto cheio, de 1,4 a 2,7 vezes. A amostra de 6 capacetes está com a outra conversa: **falta o Rone aprovar** para ela esculpir as 42 da faixa 20 (depois 40, 60 e 85; os nomes estão no `linhagem.js`).
-2. **Leilão no pregoeiro com preço já definido pelo jogo:** "tô com itens da Mãe, coloco pra vender no pregoeiro pra outra pessoa comprar". Precisa do servidor. Com poucos jogadores, o Reino também põe e compra lotes. Cuidado com item duplicado.
-3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
-4. **Heróis parelhos:** com o mesmo equipamento, no nível 200, o Kravenox causa ~40 vezes o dano do Thornox (os reforços dele multiplicam por 43; os dos outros, de 3 a 22). Só somar aos outros. "Dois personagens, 1 de luz e 1 da escuridão, têm que ser meio
+2. **Missões secundárias que dão equipamento**, todas listadas no Manual.
+3. **Heróis parelhos:** com o mesmo equipamento, no nível 200, o Kravenox causa ~40 vezes o dano do Thornox (os reforços dele multiplicam por 43; os dos outros, de 3 a 22). Só somar aos outros. "Dois personagens, 1 de luz e 1 da escuridão, têm que ser meio
    suporte" e "tem que ter [solo], pois jogar solo também". E do 75 ao 105 o bicho comum cai em menos de 1 s com qualquer equipamento.
-5. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
+4. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
    DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.
-6. **Tela de escolher o personagem:** ao tocar em cada um, ele ataca (ao vivo em 3D, combinado no lugar de vídeo gravado) e do lado aparecem a história dele e a do lado (Luz ou Escuridão), para a pessoa decidir.
-7. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
+5. **Tela de escolher o personagem:** ao tocar em cada um, ele ataca (ao vivo em 3D, combinado no lugar de vídeo gravado) e do lado aparecem a história dele e a do lado (Luz ou Escuridão), para a pessoa decidir.
+6. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
 9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
+
+## Feito em 26/12: Leilão do Pregoeiro (v560)
+- O Rone: "vai fortalecer o leilão, com o valor já estipulado; tô com itens da Mãe, coloco para vender no pregoeiro para outra pessoa comprar".
+- **`3d/leilao.js`** (tela) + **rota `/conta/leilao`** no servidor (`servidor/src/index.js`, tabela `leilao`, já publicada). Abre pelo **Pregoeiro Anselmo** (palco em Solmira, `3d/pregoeiro.js`), pela mochila (botão no topo e em cada peça ou carta) e pelo Manual ("No leilão agora").
+- **Preço:** metade do tempo de caça que a peça pede, em coroas do nível dela (`preco()`: `Manual.base` × `zenyNv` × 0,5; carta Forte ×3, Invocada ×8, Suprema ×25). 5% ficam com o pregoeiro. Lote dura 7 dias e volta. No máximo 10 por personagem. Prêmio de desafio e peça presa não entram.
+- **Lotes da casa:** seis por dia, iguais para todos (sorteio pela data), 25% mais caros, um por pessoa.
+- **Nada some nem duplica:** o que saiu da mochila fica em `P.leilao.env` até o servidor confirmar, a compra em `P.leilao.pag`, e cada entrega é marcada em `P.leilao.rec`. Testado com a internet caindo na ida e na volta (18 casos no jogo, 23 no servidor).
 
 ## Feito em 26/12: Manual do Caçador (v559)
 - **`3d/manual.js`** (botão do livro na barra de cima, e "Quem solta" / "Onde cai?" da mochila): faixas de nível à esquerda, até 4 conjuntos (ou armas e joias, ou cartas) no meio, a página do escolhido à direita. O conjunto que é **só do herói** aparece sempre.

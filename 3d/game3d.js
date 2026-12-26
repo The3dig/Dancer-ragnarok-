@@ -1501,6 +1501,7 @@ const NPCS = [
   { id: 'guerra', name: 'Comandante Varek', x: VIL.x + 8, z: VIL.z - 15.5, look: [0x3a3a4a, 0x8a2a2a, 'helm'] },   // Guerra de Guildas (guerra.js)
   { id: 'arena', name: 'Mestre Brakus', x: VIL.x + 15, z: VIL.z - 9, look: [0x8a3a2a, 0x3a2a1a, 'helm'] },   // na frente do portão da Arena (arena.js)
   { id: 'templo', name: 'Estudiosa Ilka', x: VIL.x + 10, z: VIL.z - 10, look: [0x4a6a8a, 0x2a2a3a, 'cap'] },   // na frente da entrada do Templo (templo.js)
+  { id: 'leilao', name: 'Pregoeiro Anselmo', x: VIL.x - 17.4, z: VIL.z + 6.4, raio: 4, alto: .36, look: [0x7a1828, 0x2a1a0a, 'cap'] },   // no palco do leilão (pregoeiro.js), a oeste da fonte
   { id: 'cartas', name: 'Cartomante Zaíra', x: VIL.x - 10.9, z: VIL.z + 9.4, look: [0x5a2a7a, 0x1a1030, 'veil'] },   // na frente da tenda dela (cartas.js)
   { id: 'warp', city: 'solmira', name: 'Guia de Viagem Lúcio', x: VIL.x - 2, z: VIL.z + 13, look: [0x3a5a8a, 0x2a1a0a, 'cap'] },
   { id: 'warp', city: 'kharum', name: 'Guia de Viagem Nadira', x: OAS.x - 20, z: OAS.z - 12, look: [0xb5651d, 0x1a1a1a, 'veil'] },
@@ -3870,6 +3871,7 @@ function talkBase(n) {
     case 'farm': P.farmSeen = 1; Vida.talkFarm(eu); break;
     case 'smith': Vida.smith(eu); break;
     case 'cartas': if (typeof Cartas !== 'undefined') Cartas.npc(eu); break;
+    case 'leilao': if (typeof Leilao !== 'undefined') dialog('💬 Pregoeiro Anselmo', `Dou-lhe uma! Ah, <b>${eu}</b>, chegou na hora. Aqui cada peça tem o seu preço, e quem diz sou eu: quanto mais difícil de conseguir, mais ela vale.<br><br>Traga o que você não usa e leve o que está procurando. Não precisa ficar aqui esperando: vendeu, as coroas vão atrás de você.`, [{ label: 'Ver os lotes', fn: () => { Leilao.abre(); } }, { label: 'Pôr uma peça à venda', fn: () => { Leilao.abre({ aba: 'vender' }); } }, { label: 'Meus lotes', fn: () => { Leilao.abre({ aba: 'meus' }); } }, { label: 'Até mais' }]); break;
     case 'templo': if (typeof Templo !== 'undefined') Templo.npc(eu); break;
     case 'cata': if (typeof Catacumba !== 'undefined') Catacumba.npc(n); break;
     case 'cataLim': if (typeof Catacumba !== 'undefined') Catacumba.perguntaLim(); break;
@@ -4196,7 +4198,7 @@ function save() {
   if (!running) return;
   const keep = ['degrau', 'prova', 'formaMin', 'fundador', 'encanto', 'loja', 'offline', 'ptsExtra', 'ptsRen', 'ciclo', 'renasceu', 'cataTroca', 'cataFundo', 'cataZerou', 'dgSemana', 'ecoOuro', 'forjaSemAnim', 'tarefas', 'festa', 'bars', 'barIdx', 'usouSkill', 'dicaSkill', 'dicaSkill2', 'grupoLider', 'dueloBars', 'tempo', 'resetUsos', 'mortes', 'bestCard', 'presenca', 'pets', 'petAtivo', 'grupo', 'botsGrupo', 'grRec', 'dsfFoco', 'kvxDmg', 'vermeDmg', 'vermeCiclo', 'vermeKills', 'abismoCp', 'abismoBest', 'casaSeen', 'cidadeSeen', 'florestaSeen', 'praiaSeen', 'valdoraSeen', 'valeSeen', 'nosfe', 'pesca', 'statV', 'dsf', 'bar', 'towerCp', 'towerBest', 'qs', 'qFocus', 'evoMini', 'ui', 'hot', 'qGo', 'grave', 'graves', 'casa', 'cos', 'flag', 'pvpOn', 'pkCount', 'alfaKills', 'fb', 'fbDone', 'fieldKills', 'cards', 'refine', 'warps', 'secrets', 'tier', 'evo', 'bestiary', 'equip', 'qSeen', 'farmSeen', 'skillLv', 'skillPts', 'kvxWeek', 'kvxKills', 'title', 'name', 'race', 'cls', 'gender', 'hair', 'skin', 'dex', 'luk', 'lv', 'xp', 'zeny', 'statPts', 'str', 'agi', 'vit', 'int', 'hp', 'sp', 'inv', 'x', 'z', 'face', 'home', 'quest', 'qcount', 'best',
     /* 25/12: estas nunca tinham entrado na lista e se perdiam a cada entrada (as ★ do Despertar, desde 22/11; os trajes, os pontos da Oficina, o Livro das Regiões...) */
-    'ave', 'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'manual', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso', 'rel', 'relEq', 'relNova', 'asc'];
+    'ave', 'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'manual', 'leilao', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso', 'rel', 'relEq', 'relNova', 'asc'];
   const src = P._duelo ? { ...P, ...P._duelo } : P;   // ⚖️ no Duelo da Guilda salva o personagem de verdade, não o igualado
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.fromEntries(keep.map(k => [k, src[k]])))); } catch (e) { }
 }
@@ -4206,7 +4208,7 @@ setInterval(save, 8000); addEventListener('beforeunload', save);
 function start(fromSave) {
   if (typeof Palco !== 'undefined') Palco.fecha();
   Audio8.init(); registrarEnfeites();
-  for (const n of NPCS) if (n.g) n.g.position.y = groundY(n.x, n.z);          // os mapas de fora (Floresta, Praia) carregam depois dos NPCs
+  for (const n of NPCS) if (n.g) n.g.position.y = groundY(n.x, n.z) + (n.alto || 0);          // os mapas de fora (Floresta, Praia) carregam depois dos NPCs
   $('title').classList.add('hidden'); $('hud').classList.remove('hidden'); camera.clearViewOffset();
   if (fromSave) {
     const s = loadSave();

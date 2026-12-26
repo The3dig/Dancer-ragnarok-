@@ -991,6 +991,7 @@ const Vida = (() => {
     if (a === 'ninho') { closeInv(); return Ninho.abre(); }
     if (a === 'relicario') { closeInv(); return Reliquias.abrir(); }
     if (a === 'trade') { closeInv(); return tradePick(); }
+    if (a === 'leilao') { closeInv(); return Leilao.abre(v ? { vende: v } : {}); }
     if (a === 'ondecai') { closeInv(); return Manual.abre(v ? { item: v } : { busca: true }); }
     if (a === 'stall') { closeInv(); return st.stall ? closeStall() : stallSetup(); }
     P.hp = Math.min(P.hp, stats.maxHp()); P.sp = Math.min(P.sp, stats.maxSp());
@@ -1206,7 +1207,7 @@ const Vida = (() => {
     if (I.kind === 'carta') { log(`🎉🃏 Você pegou a <b style="color:#ffb640">${I.name}</b>! (${cTxt(I)}) Encaixe pela mochila.`, 'item'); banner('🃏 ' + I.name); Audio8.sfx('level'); return true; }
     if (I.kind === 'equip') {
       log(`${I.rar >= 2 ? '🎉 ' : ''}Você pegou <b style="color:${RARITY[I.rar].c}">[${RARITY[I.rar].n}] ${I.ic} ${I.name}</b>!`, 'item');
-      if (I.linha && I.cls !== P.cls) { log(`🧵 Esta peça é de <b>${typeof className === 'function' ? className(I.cls, P.gender) : (CLASSES[I.cls].name.f || I.cls)}</b>. Venda para outro jogador ou quebre na mochila: os Retalhos viram uma peça sua no Ferreiro Doran.`, 'sys'); Audio8.sfx('pick'); return true; }
+      if (I.linha && I.cls !== P.cls) { log(`🧵 Esta peça é ${I.cls === 'kravenox' || I.cls === 'thornox' ? 'do' : 'da'} <b>${typeof className === 'function' ? className(I.cls, P.gender) : (CLASSES[I.cls].name.f || I.cls)}</b>. Venda para outro jogador ou quebre na mochila: os Retalhos viram uma peça sua no Ferreiro Doran.`, 'sys'); Audio8.sfx('pick'); return true; }
       if (I.rar >= 2) { banner(`${RARITY[I.rar].n}: ${I.name}`); Audio8.sfx('level'); }
       return true;
     }

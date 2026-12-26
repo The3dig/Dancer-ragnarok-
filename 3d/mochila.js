@@ -117,6 +117,7 @@ const Mochila = (() => {
       if (I.use || I.heal || I.spH) { const on = C.naBarra('i:' + id); T.push(az('hot', id, 'ic_alfinete', on ? 'Tirar do atalho' : 'Pôr no atalho')); }
     }
     if (I.sell > 0 && I.use !== 'pot') { T.push(az('sell1', id, 'ic_moedas', n > 1 ? 'Vender 1' : 'Vender', num(I.sell))); if (n > 1) T.push(az('sellall', id, 'ic_moedas', 'Vender todas', num(I.sell * n))); }
+    if (typeof Leilao !== 'undefined' && Leilao.pode(id)) T.push(az('leilao', id, 'ic_balanca', 'Leilão', num(Leilao.preco(id))));
     if (I.kind !== 'ninho' && I.kind !== 'montaria') T.push(az('ondecai', id, 'ic_lanterna', 'Quem solta'));
     if (I.kind !== 'montaria') T.push(az('trash', id, 'ic_proibido', 'Destruir', '', 'mal'));
     return ficha(arte, cab, corpo, A.join('') + `<div class="mo-azs">${T.join('')}</div>`);
@@ -141,7 +142,7 @@ const Mochila = (() => {
     const g = w.querySelector('.mo-gr'), d = w.querySelector('.mo-dr'), y = g ? g.scrollTop : 0, dy = d && w.dataset.sel === String(C.sel) ? d.scrollTop : 0, ch = C.tab + '|' + cabe, mesma = w.dataset.ch === ch; w.classList.add('mo'); w.dataset.ch = ch; w.dataset.sel = String(C.sel);
     const lado = !C.sel ? resumo() : C.sel.startsWith('eq:') ? vestida(C.sel.slice(3)) : C.sel.startsWith('set:') ? conjunto(C.sel.slice(4)) : P.inv[C.sel] > 0 ? guardada(C.sel) : resumo();
     w.innerHTML = `<div class="mo-b"><header><h2>Mochila</h2><span class="mo-cr">${ic('ic_moedas')}<b>${num(P.zeny)}</b></span><span class="mo-k"></span>
-      <button data-a="ondecai">${ic('ic_lanterna')}<span>Onde cai?</span></button><button data-a="trade">${ic('btn_trocar')}<span>Trocar</span></button><button data-a="stall">${ic('btn_banca')}<span>${C.banca ? 'Fechar banca' : 'Abrir banca'}</span></button><button class="mo-x" data-a="close" aria-label="Fechar">✕</button></header>
+      <button data-a="leilao">${ic('ic_balanca')}<span>Leilão</span></button><button data-a="ondecai">${ic('ic_lanterna')}<span>Onde cai?</span></button><button data-a="trade">${ic('btn_trocar')}<span>Trocar</span></button><button data-a="stall">${ic('btn_banca')}<span>${C.banca ? 'Fechar banca' : 'Abrir banca'}</span></button><button class="mo-x" data-a="close" aria-label="Fechar">✕</button></header>
       <div class="mo-m">${heroi()}${grade()}${lado}</div></div>`;
     const g2 = w.querySelector('.mo-gr'), d2 = w.querySelector('.mo-dr'); if (g2 && mesma) g2.scrollTop = y; if (d2) d2.scrollTop = dy;
   }

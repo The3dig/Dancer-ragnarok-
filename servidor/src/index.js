@@ -126,6 +126,10 @@ export class Contas {
       CREATE TABLE IF NOT EXISTS faccao_res (ciclo INTEGER PRIMARY KEY, vencedor TEXT, quando INTEGER);`);
     this.sql.exec("CREATE TABLE IF NOT EXISTS offline (usuario TEXT, vaga INTEGER, inicio INTEGER, dia TEXT, usado REAL, PRIMARY KEY (usuario, vaga))");   // 🌙 caça offline: hora de saída e segundos usados no dia (hora do servidor)   // quem derrubou o Kravenox em cada semana
     // ranking das masmorras, da Torre e da Cratera: o melhor tempo (menor) e o maior dano de cada personagem
+    /* 🔨 leilão (26/12, pedido do Rone): estado = aberto, vendido ou voltou. comp_ok e vend_ok viram 1 quando o jogo de cada lado confirma que recebeu
+       (o item, as coroas ou a devolução), então nada se perde se a internet cair no meio e nada é entregue duas vezes */
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS leilao (id INTEGER PRIMARY KEY AUTOINCREMENT, chave TEXT UNIQUE, item TEXT, preco INTEGER, estado TEXT, posto INTEGER, vend_u TEXT, vend_v INTEGER, vend_n TEXT, vend_ok INTEGER DEFAULT 0, comp_u TEXT, comp_v INTEGER, comp_n TEXT, comp_ok INTEGER DEFAULT 0, vendido INTEGER);
+      CREATE INDEX IF NOT EXISTS leilao_e ON leilao (estado, posto); CREATE INDEX IF NOT EXISTS leilao_v ON leilao (vend_u, vend_v, estado); CREATE INDEX IF NOT EXISTS leilao_c ON leilao (comp_u, comp_v, comp_ok);`);
     this.sql.exec("CREATE TABLE IF NOT EXISTS guerra (semana TEXT PRIMARY KEY, gid TEXT, sigla TEXT, quando INTEGER)");   // 🏰 guilda que venceu cada Guerra de Guildas
     this.sql.exec("CREATE TABLE IF NOT EXISTS ranking (cat TEXT, usuario TEXT, vaga INTEGER, nome TEXT, tempo REAL, dano INTEGER, quando INTEGER, PRIMARY KEY (cat, usuario, vaga))");
     // nível de dificuldade (1 a 5) em que foi feito o melhor tempo e o maior dano: nível mais alto vale mais
@@ -288,6 +292,61 @@ export class Contas {
     return json({ erro: "ação desconhecida" }, 404);
   }
 
+  // ---------------- 🔨 leilão do pregoeiro: o jogo define o preço, o servidor guarda o lote e o dinheiro
+  leilao(req, usuario, p, b, url) {
+    const LOTES = 10, DIAS = 7, TAXA = 0.05, agora = Date.now(), acao = p[0] || "lista", get = req.method === "GET", vaga = Number(get ? url.searchParams.get("vaga") : b.vaga);
+    if (!(vaga >= 0 && vaga < 3)) return json({ erro: "vaga inválida" }, 400);
+    if (!this.leilaoT || agora - this.leilaoT > 10 * 60e3) {       // de 10 em 10 minutos: o que passou do prazo volta para o dono, e o que já acabou há um mês sai da tabela
+      this.leilaoT = agora; this.sql.exec("UPDATE leilao SET estado = 'voltou' WHERE estado = 'aberto' AND posto < ?", agora - DIAS * 86400e3);
+      this.sql.exec("DELETE FROM leilao WHERE posto < ? AND vend_ok = 1 AND (estado = 'voltou' OR comp_ok = 1)", agora - 37 * 86400e3);
+    }
+    const nome = () => { const r = this.um("SELECT nome FROM jogadores WHERE usuario = ? AND vaga = ?", usuario, vaga) || this.um("SELECT nome FROM nomes WHERE usuario = ? AND vaga = ?", usuario, vaga); return r ? r.nome : "?"; };
+    const recebe = (v) => Math.floor(v * (1 - TAXA));
+    if (acao === "lista" && get) {
+      const l = this.sql.exec("SELECT id, item, preco, posto, vend_n AS nome, vend_u, vend_v FROM leilao WHERE estado = 'aberto' ORDER BY posto DESC LIMIT 600").toArray();
+      return json({ agora, dias: DIAS, taxa: TAXA, max: LOTES, lotes: l.map((o) => ({ id: o.id, item: o.item, preco: o.preco, posto: o.posto, nome: o.nome, ...(o.vend_u === usuario && o.vend_v === vaga ? { meu: 1 } : {}) })) });
+    }
+    if (acao === "meu" && get) {
+      const vend = this.sql.exec("SELECT id, item, preco, estado, posto, comp_n AS nome, vendido, vend_ok AS ok FROM leilao WHERE vend_u = ? AND vend_v = ? ORDER BY COALESCE(vendido, posto) DESC LIMIT 60", usuario, vaga).toArray();
+      const comp = this.sql.exec("SELECT id, item, preco, vend_n AS nome, vendido, comp_ok AS ok FROM leilao WHERE comp_u = ? AND comp_v = ? ORDER BY vendido DESC LIMIT 30", usuario, vaga).toArray(), entregas = [];
+      for (const o of comp) if (!o.ok) entregas.push({ id: o.id, tipo: "compra", item: o.item, preco: o.preco, nome: o.nome });
+      for (const o of vend) if (!o.ok) { if (o.estado === "vendido") entregas.push({ id: o.id, tipo: "venda", item: o.item, coroas: recebe(o.preco), nome: o.nome }); else if (o.estado === "voltou") entregas.push({ id: o.id, tipo: "volta", item: o.item }); }
+      return json({ agora, entregas, vendas: vend, compras: comp });
+    }
+    if (get) return json({ erro: "ação desconhecida" }, 404);
+    if (acao === "por") {
+      const chave = String(b.chave || ""), item = String(b.item || ""), preco = Math.round(Number(b.preco) || 0);
+      if (!/^[a-z0-9]{12,40}$/.test(chave) || !/^[A-Za-z0-9_]{2,120}$/.test(item) || !(preco >= 1 && preco <= 100000000)) return json({ erro: "lote inválido" }, 400);
+      const ja = this.um("SELECT id, vend_u FROM leilao WHERE chave = ?", chave); if (ja) return ja.vend_u === usuario ? json({ ok: true, id: ja.id }) : json({ erro: "lote inválido" }, 400);   // o mesmo pedido repetido não vira dois lotes
+      if (this.um("SELECT COUNT(*) AS n FROM leilao WHERE vend_u = ? AND vend_v = ? AND estado = 'aberto'", usuario, vaga).n >= LOTES) return json({ erro: `Você já tem ${LOTES} lotes no leilão. Espere vender ou retire um.` }, 409);
+      this.sql.exec("INSERT INTO leilao (chave, item, preco, estado, posto, vend_u, vend_v, vend_n) VALUES (?, ?, ?, 'aberto', ?, ?, ?, ?)", chave, item, preco, agora, usuario, vaga, nome());
+      return json({ ok: true, id: this.um("SELECT id FROM leilao WHERE chave = ?", chave).id });
+    }
+    if (acao === "comprar") {
+      const id = Number(b.id) || 0, o = this.um("SELECT * FROM leilao WHERE id = ?", id);
+      if (o && o.estado === "vendido" && o.comp_u === usuario && o.comp_v === vaga) return json({ ok: true, id, item: o.item, preco: o.preco });   // resposta que se perdeu: a compra já é sua
+      if (!o || o.estado !== "aberto") return json({ erro: "Este lote já foi vendido ou retirado." }, 409);
+      if (o.vend_u === usuario && o.vend_v === vaga) return json({ erro: "Este lote é seu." }, 400);
+      if (Math.round(Number(b.preco) || 0) !== o.preco) return json({ erro: "O preço mudou. Abra o leilão de novo." }, 409);
+      this.sql.exec("UPDATE leilao SET estado = 'vendido', comp_u = ?, comp_v = ?, comp_n = ?, vendido = ? WHERE id = ? AND estado = 'aberto'", usuario, vaga, nome(), agora, id);
+      return json({ ok: true, id, item: o.item, preco: o.preco });
+    }
+    if (acao === "retirar") {
+      const id = Number(b.id) || 0, o = this.um("SELECT estado, vend_u, vend_v FROM leilao WHERE id = ?", id);
+      if (!o || o.vend_u !== usuario || o.vend_v !== vaga) return json({ erro: "Este lote não é seu." }, 400);
+      if (o.estado === "vendido") return json({ erro: "Tarde demais: já foi vendido." }, 409);
+      this.sql.exec("UPDATE leilao SET estado = 'voltou' WHERE id = ? AND estado = 'aberto'", id); return json({ ok: true, id });
+    }
+    if (acao === "recebi") {
+      for (const [tipo, id] of (Array.isArray(b.l) ? b.l : []).slice(0, 100)) {
+        if (tipo === "compra") this.sql.exec("UPDATE leilao SET comp_ok = 1 WHERE id = ? AND comp_u = ? AND comp_v = ?", Number(id) || 0, usuario, vaga);
+        else this.sql.exec("UPDATE leilao SET vend_ok = 1 WHERE id = ? AND vend_u = ? AND vend_v = ? AND estado <> 'aberto'", Number(id) || 0, usuario, vaga);
+      }
+      return json({ ok: true });
+    }
+    return json({ erro: "ação desconhecida" }, 404);
+  }
+
   async fetch(req) {
     const url = new URL(req.url);
     const p = url.pathname.split("/").filter(Boolean).slice(1);     // depois de /conta
@@ -332,6 +391,8 @@ export class Contas {
         if (req.method === "DELETE") {
           this.sql.exec("DELETE FROM vagas WHERE usuario = ? AND vaga = ?", usuario, i);
           this.sql.exec("DELETE FROM nomes WHERE usuario = ? AND vaga = ?", usuario, i);
+          /* 🔨 leilão: o lote aberto do personagem apagado sai; o que ele tinha a receber não passa para quem nascer na mesma vaga */
+          this.sql.exec("DELETE FROM leilao WHERE vend_u = ? AND vend_v = ? AND estado = 'aberto'", usuario, i); this.sql.exec("UPDATE leilao SET vend_ok = 1 WHERE vend_u = ? AND vend_v = ?", usuario, i); this.sql.exec("UPDATE leilao SET comp_ok = 1 WHERE comp_u = ? AND comp_v = ?", usuario, i);
           this.sql.exec("DELETE FROM jogadores WHERE usuario = ? AND vaga = ?", usuario, i); this.fichas.delete(usuario + "|" + i); this.cacheNiveis = null;
           return json({ ok: true });
         }
@@ -356,6 +417,7 @@ export class Contas {
         return json({ ok: true, resta: resta(o.usado), agora });
       }
       if (p[0] === "guilda") return this.guilda(req, usuario, p.slice(1), await corpo());
+      if (p[0] === "leilao") return this.leilao(req, usuario, p.slice(1), req.method === "GET" ? {} : await corpo(), url);
       if (p[0] === "equip" && req.method === "GET") {                 // 🗡️ ver os equipamentos de outro personagem pelo nome (painel de MVP, pedido do Rone 04/12)
         const nm = String(url.searchParams.get("nome") || "").trim().toLowerCase().slice(0, 24), r = nm && this.um("SELECT usuario, vaga FROM nomes WHERE nome = ?", nm);
         const v = r && this.um("SELECT jogo FROM vagas WHERE usuario = ? AND vaga = ?", r.usuario, r.vaga);
