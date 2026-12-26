@@ -38,21 +38,30 @@ const Gorro = (() => {
     const alvo = [-.10 * anda + Math.sin(q.t * 1.7) * .025 + anda * Math.sin(q.t * 11) * .09, Math.sin(q.t * 1.3) * .03 + anda * Math.sin(q.t * 5.5) * .07 - Math.max(-.6, Math.min(.6, gira * 3))];
     for (const i of [0, 1]) { q.v[i] += ((alvo[i] - q.bal[i]) * 90 - q.v[i] * 9) * d; q.bal[i] += q.v[i] * d; } q.p.rotation.set(q.bal[0], q.bal[1] * .6, q.bal[1]); q.b.rotation.set(-q.bal[0] * 1.6, 0, -q.bal[1] * 1.8);
   }
-  const tira = a => { if (a.gorro) { a.gorro.g.removeFromParent(); a.gorro = null; } };
+  const tira = a => { if (a.gorro) { a.gorro.g.removeFromParent(); a.gorro = null; } if (a.coroa) { a.coroa.m.geometry = a.coroa.G; a.coroa = null; } };
+  /* 26/12: a coroa que flutua em cima do Thornox sai enquanto ele usa chapéu (as faces presas só na cabeça ficam de fora) */
+  function semCoroa(a, B, cls) {
+    const m = B.malhas[1]; if (cls !== 'thornox' || a.coroa || !m) return; const G = m.geometry;
+    if (!G.userData.sem) { const h = m.skeleton.bones.findIndex(b => b.name === 'cabeca'), si = G.attributes.skinIndex, sw = G.attributes.skinWeight, I = G.index.array, F = [], cab = i => (si.getX(i) === h ? sw.getX(i) : 0) + (si.getY(i) === h ? sw.getY(i) : 0) + (si.getZ(i) === h ? sw.getZ(i) : 0) + (si.getW(i) === h ? sw.getW(i) : 0) > .5; for (let i = 0; i < I.length; i += 3) if (!cab(I[i])) F.push(I[i], I[i + 1], I[i + 2]); const g = new THREE.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(F); G.userData.sem = g; }
+    a.coroa = { m, G }; m.geometry = G.userData.sem;
+  }
 
+  /* 26/12: além do gorro de Natal, qualquer chapéu do jogo (chapeus.js). O gorro cai para trás e de lado; o elmo assenta reto */
+  const nova = (tipo, cls) => tipo === 'natal' ? Object.assign(peca(), { tipo }) : typeof Chapeus !== 'undefined' ? Chapeus.peca(tipo, cls) : null;
+  const lugar = (tipo, cls) => { const [y, z, r, rx] = CABECA[cls]; return tipo === 'natal' ? [y, z, r, rx, -.06] : [y, z, r, rx * .3, 0]; };
   // ---------------- vestir: no modelo (preso no osso da cabeça) ou em cima da foto dos outros jogadores
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _p = V(0, 0, 0), _e = new THREE.Euler();
   function no3d(a, tipo, B, cls, dt, st) {
-    if (!tipo || !CABECA[cls] || a.semGorro) return tira(a);
-    if (!a.gorro) { const m = B.malhas[0], i = m.skeleton.bones.findIndex(b => b.name === 'cabeca'); if (i < 0) return; const [y, z, r, rx] = CABECA[cls], q = a.gorro = peca(), L = new THREE.Group(); _m.compose(_p.set(0, y, z), _q.setFromEuler(_e.set(rx, 0, -.06)), V(r, r, r)); _m.premultiply(m.skeleton.boneInverses[i]); _m.decompose(L.position, L.quaternion, L.scale); L.add(q.g); m.skeleton.bones[i].add(L); q.g = L; }
-    balanca(a.gorro, dt, st);
+    if (!tipo || !CABECA[cls] || a.semGorro) return tira(a); if (a.gorro && a.gorro.tipo !== tipo) tira(a);
+    if (!a.gorro) { const m = B.malhas[0], i = m.skeleton.bones.findIndex(b => b.name === 'cabeca'); if (i < 0) return; const [y, z, r, rx, rz] = lugar(tipo, cls), q = nova(tipo, cls); if (!q) return; a.gorro = q; const L = new THREE.Group(); _m.compose(_p.set(0, y, z), _q.setFromEuler(_e.set(rx, 0, rz)), V(r, r, r)); _m.premultiply(m.skeleton.boneInverses[i]); _m.decompose(L.position, L.quaternion, L.scale); L.add(q.g); m.skeleton.bones[i].add(L); q.g = L; semCoroa(a, B, cls); }
+    (a.gorro.anda || balanca)(a.gorro, dt, st);
   }
   /* a foto foi tirada por uma câmera quase deitada, de uma das 8 direções (d): a peça é virada do mesmo jeito e acompanha o plano da foto */
   const FOTOQ = []; function daFoto(d, DIR) { if (!FOTOQ[d]) { const an = d / DIR * PI * 2, c = new THREE.Object3D(); c.position.set(Math.sin(an) * 8, 1.35, Math.cos(an) * 8); const cam = new THREE.OrthographicCamera(); cam.position.copy(c.position); cam.lookAt(0, 0, 0); FOTOQ[d] = cam.quaternion.clone().invert(); } return FOTOQ[d]; }
   function naFoto(a, tipo, cls, root, tam, d, DIR, dt, st) {
-    if (!tipo || !CABECA[cls]) return tira(a); const [y, z, r, rx] = CABECA[cls];
-    if (!a.gorro) { const q = a.gorro = peca(), L = new THREE.Group(), C = new THREE.Group(); C.position.set(0, y, z); C.rotation.set(rx, 0, -.06); C.scale.setScalar(r); C.add(q.g); L.add(C); root.add(L); q.g = L; }
-    const q = a.gorro; root.getWorldQuaternion(_q2).invert(); q.g.quaternion.copy(_q2).multiply(camera.quaternion).multiply(daFoto(d, DIR)); q.g.scale.setScalar(tam); q.g.position.set(0, (st.jump || 0) - (st.sit ? .22 : 0), 0); q.g.visible = !st.dead && (st.fade ?? 1) > .5; balanca(q, dt, st);
+    if (!tipo || !CABECA[cls]) return tira(a); if (a.gorro && a.gorro.tipo !== tipo) tira(a);
+    if (!a.gorro) { const [y, z, r, rx, rz] = lugar(tipo, cls), q = nova(tipo, cls); if (!q) return; a.gorro = q; const L = new THREE.Group(), C = new THREE.Group(); C.position.set(0, y, z); C.rotation.set(rx, 0, rz); C.scale.setScalar(r); C.add(q.g); L.add(C); root.add(L); q.g = L; }
+    const q = a.gorro; root.getWorldQuaternion(_q2).invert(); q.g.quaternion.copy(_q2).multiply(camera.quaternion).multiply(daFoto(d, DIR)); q.g.scale.setScalar(tam); q.g.position.set(0, (st.jump || 0) - (st.sit ? .22 : 0), 0); q.g.visible = !st.dead && (st.fade ?? 1) > .5 && (!TOUCH || Math.abs(camera.position.x - root.getWorldPosition(_p).x) + Math.abs(camera.position.z - _p.z) < 30); (q.anda || balanca)(q, dt, st);
   }
 
   // ---------------- a caixa de presente

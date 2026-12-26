@@ -110,6 +110,8 @@ const Bots = (() => {
   const MAXG = 6, EU = { eu: true, x: 0, z: 0 };
   const grp = () => (P.botsGrupo = Array.isArray(P.botsGrupo) ? P.botsGrupo.filter(i => ROL[i]) : []);
   const noGrupo = i => grp().includes(i);
+  /* 26/12: uns seis em cada dez usam chapéu, escolhido entre os que o nível deles alcança */
+  function chapeuDe(r) { if (typeof Chapeus === 'undefined' || typeof Vida === 'undefined' || hash(r.b.i, 'chp') % 10 > 5) return null; const lv = nivel(r.b), L = Chapeus.lista().filter(id => Chapeus.tem3d(id) && !ITEMS[id].cls && !ITEMS[id].desafio && Vida.nivelItem(id) <= lv); return L.length ? L[hash(r.b.i, 'ch2') % L.length] : null; }
   const lvEf = b => Math.min(nivel(b), (P.lv || 1) + 10);              // no grupo bate no máximo como 10 níveis acima de você
   const fora = () => inTower(P.z) || privado(P.x, P.z);                  // Torre, masmorras, Catacumbas, Sítio e casa: espera lá fora
   const hpMax = b => Math.round((80 + nivel(b) * 17) * ((CLASSES[b.cls] || {}).hp || 1) * 1.3);
@@ -233,7 +235,7 @@ const Bots = (() => {
       r.atkT = Math.max(0, r.atkT - dt);
       { const px = r.x - P.x, pz = r.z - P.z, pd = Math.hypot(px, pz) || 0.01; if (pd < 3) { r.x = P.x + px / pd * 3; r.z = P.z + pz / pd * 3; } }   /* não fica em cima de você (tampava a câmera) */
       r.g.position.set(r.x, typeof pisoY === 'function' ? pisoY(r.x, r.z) : groundY(r.x, r.z), r.z); r.g.rotation.y = r.f;
-      if (r.L.sprite) r.L.sprite.update(dt, { face: r.f, moving, jump: 0, atk: r.atkT / 0.3, dead: false, sit: sit && !moving });
+      if (r.L.sprite) r.L.sprite.update(dt, { face: r.f, moving, jump: 0, atk: r.atkT / 0.3, dead: false, sit: sit && !moving, gorro: r.chapeu === undefined ? r.chapeu = chapeuDe(r) : r.chapeu });
       else if (r.L.model) {
         const C = CLASSES[r.look.cls] || CLASSES.dancarina;
         let anim = moving ? 'Run' : sit ? 'Interact' : (C.ranged || C.weapon === 'ribbon' ? 'Idle' : 'Idle_Sword'), once = false;

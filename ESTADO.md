@@ -17,15 +17,23 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
    sua. As missões da história que davam peça de região dão a do herói. As peças de região param de cair quando a faixa entra (`APOSENTA`); as que os jogadores têm continuam.
    **Para ligar uma faixa:** pôr os ícones (`<pre><faixa>_<espaço>`, ex. `krav20_arma`) em `3d/arte/icones` com o `scripts/icones/recebe.py`, juntar os nomes na lista do `3d/arte-icones.js` e escrever a faixa em `PRONTAS`. Testar sem arte: abrir com `#linhagem=20,40,60,85` (só em localhost).
    Medido: só com as 3 peças da história o herói já bate mais que com o conjunto de região de hoje; o conjunto cheio, de 1,4 a 2,7 vezes. A amostra de 6 capacetes está com a outra conversa: **falta o Rone aprovar** para ela esculpir as 42 da faixa 20 (depois 40, 60 e 85; os nomes estão no `linhagem.js`).
-2. **Chapéus que mudam a aparência e o Livro de Chapéus** (o Rone, 26/12, vendo a amostra dos capacetes: "alguma chance desses hat lindos quando equipados mudar a aparência, no Rag os hat são cobiçados por causa disso: aparência, pontos por ter desbloqueado no livro,
-   pontos por ter arquivado no livro e deixar como aparência"). Quatro coisas: o capacete vestido aparece no herói (para ele e para os outros); desbloquear no livro (conseguir pela 1ª vez) dá pontos; arquivar (entregar a peça ao livro) dá mais pontos; e o arquivado pode ser usado
-   só como aparência, por cima de qualquer capacete. Precisa do modelo 3D de cada chapéu (a outra conversa esculpe no Blender e pode exportar).
+2. **Chapéus:** o sistema está no ar (v562); falta pôr os modelos que a outra conversa vai entregar (thor20, lyra20, sera20, erya20, mae20 e nove antigos): copiar o .glb para `3d/arte/chapeus/` e pôr o nome na lista `GLB` do `3d/chapeus.js`.
 3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
 4. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
    DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.
 5. **Tela de escolher o personagem:** ao tocar em cada um, ele ataca (ao vivo em 3D, combinado no lugar de vídeo gravado) e do lado aparecem a história dele e a do lado (Luz ou Escuridão), para a pessoa decidir.
 6. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
+7. **Loja de Visuais no estilo novo** (achado em 26/12 fazendo o Livro de Chapéus): a janela de auras, rastros e títulos ainda usa emoji grande e fundo antigo.
 9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
+
+## Feito em 26/12: chapéus que mudam a aparência e o Livro de Chapéus (v562)
+O Rone, vendo a amostra dos seis capacetes: "alguma chance desses hat lindos quando equipados mudar a aparência [...] pontos por ter desbloqueado no livro, pontos por ter arquivado no livro e deixar como aparência".
+- **Vestiu, aparece** na cabeça do herói, nas dez formas, para ele, para os outros jogadores, na mochila e na tela de escolher o personagem. O encaixe é o do gorro de Natal (`3d/gorro.js`, tabela `CABECA`). A coroa que flutua no Thornox sai enquanto ele usa chapéu.
+- **Livro de Chapéus** (`3d/chapeus.js`; abre pela mochila, pela ficha do capacete e pelo Manual): o herói ao vivo experimenta qualquer chapéu, até o que ainda não tem. Desbloquear dá 5 a 50 pontos pela raridade; guardar a peça no Livro dá o dobro, e o guardado vira aparência por cima do capacete vestido.
+  Dá para tirar do Livro quando quiser (o refino fica). Pontos sobem o nível: +1% de ataque, magia e vida por nível, até 12, e quatro títulos (níveis 3, 6, 9 e 12). Guardado em `P.chap = { d, a, v, n }`.
+- **Esculturas:** 22 feitas aqui (`3d/chapeus_formas.js`, medida: raio 1 = volta da cabeça; dois tipos de cabeça, gente e fera; rosto sempre livre) e os `.glb` da outra conversa em `3d/arte/chapeus/`. Chapéu de herói só aparece no dono.
+- Jogadores simulados (`bots.js`) usam chapéu conforme o nível. No celular, com o Livro aberto o mundo atrás não é desenhado.
+- Teste: 14 casos de uso com cliques, sem erro. Não testado em iPhone e Android de verdade.
 
 ## Feito em 26/12: heróis parelhos (v561)
 - Medido no simulador (`scripts/teste/balanco/run_h.txt`, dano por segundo contra um alvo, equipamento igual). No nível 200, antes: Kravenox 17,8 mi, Seraphyne 4,5 mi, Lyra 3 mi, Mãe 1,4 mi, Erya 1,1 mi, Thornox 400 mil (44 vezes). Depois: 17,5 · 9,2 · 5,7 · 7,1 · 10,7 · 7,4. Em todos os

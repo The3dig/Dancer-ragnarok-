@@ -104,7 +104,7 @@ const Cos = (() => {
   }
   function update(dt) {
     if (!running || typeof VFX === 'undefined') return;
-    const st = S(); if (typeof Gorro !== 'undefined') { Gorro.update(dt); if (!P.dead && gorro() && !inTower(P.z)) Gorro.neve(dt); }
+    const st = S(); if (typeof Chapeus !== 'undefined') Chapeus.update(dt); if (typeof Gorro !== 'undefined') { Gorro.update(dt); if (!P.dead && gorro() && !inTower(P.z)) Gorro.neve(dt); }
     // mascote
     const pk = '';   /* 04/12 (Rone: "tira esse bicho mal feito seguindo a gente"): os mascotes da loja eram desenho em pé no mundo, fora do padrão de arte; saíram */
     if (pk !== petKey) {

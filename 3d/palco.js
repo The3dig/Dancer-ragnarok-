@@ -171,7 +171,7 @@ const Palco = (() => {
 
   // ---------------------------------------------------------------- vagas da conta
   let lista = [];
-  function vagas(l) { lista = l; abre('vagas'); limpaGente(); rot = null; azA = -PI / 2; l.forEach((s, i) => { if (s && CLASSES[s.cls]) { const q = poe(s.cls, Degraus.fase(s)); q.vaga = i; q.gorro = typeof Cos !== 'undefined' && Cos.gorroDe ? Cos.gorroDe(s) : null; q.face = q.faceA = azA + (1 - i) * .16; q.br = .8; } }); livre(); medeT = 0; }
+  function vagas(l) { lista = l; abre('vagas'); limpaGente(); rot = null; azA = -PI / 2; l.forEach((s, i) => { if (s && CLASSES[s.cls]) { const q = poe(s.cls, Degraus.fase(s)); q.vaga = i; q.gorro = typeof Chapeus !== 'undefined' ? Chapeus.de(s) : null; q.face = q.faceA = azA + (1 - i) * .16; q.br = .8; } }); livre(); medeT = 0; }
   /* cada boneco fica em cima do cartão dele */
   function etiquetas() {
     const cs = document.querySelectorAll('#slots .sl-card'), tg = Math.tan(camera.fov * PI / 360), m = 2 * tg * dist / VH; for (const q of gente) { const c = cs[q.vaga]; if (!c) continue; const r = c.getBoundingClientRect(), dx = (r.left + r.width / 2 - (livreR.x0 + livreR.x1) / 2) * m; q.z = dx; q.x = -abs(dx) * .06; }

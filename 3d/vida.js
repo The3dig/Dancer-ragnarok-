@@ -992,6 +992,7 @@ const Vida = (() => {
     if (a === 'relicario') { closeInv(); return Reliquias.abrir(); }
     if (a === 'trade') { closeInv(); return tradePick(); }
     if (a === 'leilao') { closeInv(); return Leilao.abre(v ? { vende: v } : {}); }
+    if (a === 'chapeus') { closeInv(); return Chapeus.abre(v ? { id: v } : {}); }
     if (a === 'ondecai') { closeInv(); return Manual.abre(v ? { item: v } : { busca: true }); }
     if (a === 'stall') { closeInv(); return st.stall ? closeStall() : stallSetup(); }
     P.hp = Math.min(P.hp, stats.maxHp()); P.sp = Math.min(P.sp, stats.maxSp());
