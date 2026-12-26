@@ -44,7 +44,7 @@ const Comodos = (() => {
   const M = (id, nome, ic, cr, mat, conf, tipo, x, z, r = 0, cor = 0x8a5a3a) => ({ id, nome, ic, cr, mat, conf, tipo, x, z, r, cor });
   const MOVEIS = {
     quarto: [M('q_cama', 'Cama de Dossel', '🛏️', 20000, { la: 30, raiz: 60 }, 30, 'dossel', -3.6, -5.2, 0, 0x7a1a2a), M('q_tapete', 'Tapete Bordado', '🟥', 8000, { la: 40, fio: 20 }, 12, 'tapete', 0, 0, 0, 0x6a1a3a), M('q_armario', 'Guarda-Roupa', '🚪', 12000, { raiz: 80, casca: 40 }, 15, 'armario', 4.2, -6.75, 0, 0x5a3a24), M('q_penteadeira', 'Penteadeira com Espelho', '🪞', 15000, { cristal: 20, raiz: 40 }, 15, 'penteadeira', 6.75, 4, -Math.PI / 2, 0x8a5a3a), M('q_lustre', 'Lustre de Velas', '🕯️', 18000, { lasca: 20, gosma: 60 }, 18, 'lustre', 0, 0, 0, 0xd9a63a)],
-    biblio: [M('b_estante1', 'Estante Alta', '📚', 30000, { fio: 60, raiz: 100 }, 20, 'estante', -3.4, -6.9, 0, 0x4a2a1a), M('b_estante2', 'Estante de Grimórios', '📕', 40000, { fio: 80, cristal: 40 }, 25, 'estante', 3.4, -6.9, 0, 0x3a1a2a), M('b_mesa', 'Mesa de Leitura', '🕮', 25000, { raiz: 60, po_eco: 80 }, 18, 'mesaleitura', 0, -1.5, 0, 0x5a3a24), M('b_globo', 'Globo do Reino', '🌐', 35000, { cristal: 60, areia_rubra: 60 }, 22, 'globo', -5, 2.5, 0, 0x2a6aa8), M('b_cristal', 'Cristal de Estudo', '💠', 50000, { cristal_puro: 4, cristal: 80 }, 30, 'cristal', 5, 2.5, 0, 0x7ae0ff)],
+    biblio: [M('b_estante1', 'Estante Alta', '📚', 30000, { fio: 60, raiz: 100 }, 20, 'estanteAlta', -4.62, -7.07, 0, 0x4e2e1c), M('b_estante2', 'Estante de Grimórios', '📕', 40000, { fio: 80, cristal: 40 }, 25, 'estanteGrim', 4.62, -7.07, 0, 0x452436), M('b_mesa', 'Mesa de Leitura', '🕮', 25000, { raiz: 60, po_eco: 80 }, 18, 'mesaleitura', 0, -5.1, 0, 0x5a3a24), M('b_globo', 'Globo do Reino', '🌐', 35000, { cristal: 60, areia_rubra: 60 }, 22, 'globo', -5.1, 5.1, 0, 0x2a6aa8), M('b_cristal', 'Cristal de Estudo', '💠', 50000, { cristal_puro: 4, cristal: 80 }, 30, 'cristal', 5.1, 5.1, 0, 0x7ae0ff)],
     trofeus: [M('t_armadura', 'Armadura em Pé', '🛡️', 60000, { lasca: 150, escama: 60 }, 30, 'armadura', -5.5, -5.5, 0, 0x9aa8c0), M('t_vitrine', 'Vitrine de Troféus', '🏆', 70000, { cristal: 100, lasca: 80 }, 32, 'vitrine', 0, -6.7, 0, 0xd9a63a), M('t_cabeca', 'Cabeça de Fera', '🐗', 50000, { presa: 80, escama: 80 }, 25, 'cabeca', 5, -7.2, 0, 0x6a4a3a), M('t_espadas', 'Espadas Cruzadas', '⚔️', 55000, { lasca: 100, nucleo_ferro: 3 }, 28, 'espadas', -7.2, 4, Math.PI / 2, 0xdfe6f0), M('t_estandarte', 'Estandartes de Guerra', '🚩', 45000, { fio: 100, veu: 60 }, 22, 'estandartes', 7.1, 4, -Math.PI / 2, 0xa8182a)],
     cozinha: [M('c_fogao', 'Fogão a Lenha', '🔥', 90000, { fibra: 150, cinza: 100 }, 35, 'fogao', -4.6, -6.5, 0, 0x5a5a5a), M('c_mesa', 'Mesa do Banquete', '🍗', 80000, { fibra: 120, raiz: 200 }, 32, 'banquete', 0, 0, 0, 0x6a4a2a), M('c_barris', 'Barris da Adega', '🍷', 70000, { seiva: 150, casca: 150 }, 28, 'barris', 4.6, -6, 0, 0x6a3a1a), M('c_prateleira', 'Prateleira de Potes', '🏺', 60000, { pele_cinza: 100, gosma: 200 }, 25, 'prateleira', -7.05, 3.7, Math.PI / 2, 0x8a6a4a), M('c_caldeirao', 'Caldeirão Borbulhante', '🫕', 100000, { brasa: 120, seiva: 100 }, 38, 'caldeirao', 4.5, 3, 0, 0x3a3a3a)],
     atelie: [M('a_bigorna', 'Bigorna Mestra', '⚒️', 140000, { brasao: 150, aco_valdora: 6 }, 40, 'bigorna', -4.5, -4.5, 0, 0x5a5a66), M('a_bancada', 'Bancada de Ferramentas', '🛠️', 120000, { placa_vazio: 150, fibra: 150 }, 35, 'bancada', 1.6, -6.7, 0, 0x6a4a2a), M('a_tear', 'Tear de Tapeçaria', '🧵', 110000, { fio: 200, la: 80 }, 32, 'tear', 5.9, -3.8, -Math.PI / 2, 0x8a5a3a), M('a_manequim', 'Manequim de Armaduras', '🧍', 100000, { estilhaco: 150, brasao: 100 }, 30, 'armadura', -6, 3, Math.PI / 2, 0xb08a3a), M('a_forno', 'Forno de Vidro', '🏺', 150000, { brasa: 200, cristal: 150 }, 42, 'fogao', 6.5, 4.5, -Math.PI / 2, 0x7a3a2a)],
@@ -58,6 +58,7 @@ const Comodos = (() => {
     for (const k in MOVEIS) for (const m of MOVEIS[k]) if (c.mob[m.id]) n += m.conf;
     return n;
   }
+  const naSala = R => (/^(Biblioteca|Sala|Cozinha)/.test(R.nome) ? 'na ' : 'no ') + R.nome;   /* na Biblioteca, no Quarto */
   const CONF_MAX = VELHOS + Object.values(MOVEIS).flat().reduce((a, m) => a + m.conf, 0);
   // bônus do "🏠 Descansado" (1 hora depois de sair de casa)
   const bonusDe = cf => ({ xp: Math.min(0.30, cf * 0.0002 * 1.5), drop: Math.min(0.15, cf * 0.0001), cr: Math.min(0.20, cf * 0.00012) });
@@ -67,24 +68,25 @@ const Comodos = (() => {
   // ---------------- os cômodos no mundo (um ao lado do outro, a oeste da casa)
   const ROOMS = SALAS.map((s, k) => ({ ...s, k, f: CASA_SALAS[k], g: null, objs: {} }));
   const PH = (c, e = 0) => new THREE.MeshPhongMaterial({ color: c, emissive: e, shininess: 80 }), B = c => new THREE.MeshBasicMaterial({ color: c, toneMapped: false });
-  // 🚪 porta de verdade (pedido do Rone: "a porta não aparece / está zuada"): moldura de madeira com arco, portal enfumaçado
-  // que gira por dentro e a placa com o nome do cômodo do outro lado
-  const FUMO = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); const g = x.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(255,240,200,1)'); g.addColorStop(0.45, 'rgba(240,190,110,.85)'); g.addColorStop(1, 'rgba(120,70,160,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
-    for (let k = 0; k < 40; k++) { x.fillStyle = `rgba(255,255,255,${0.05 + Math.random() * 0.12})`; x.beginPath(); x.arc(64 + (Math.random() - 0.5) * 90, 64 + (Math.random() - 0.5) * 90, 6 + Math.random() * 16, 0, 7); x.fill(); } const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; })();
-  const portais = [], VAO = new THREE.Shape(); VAO.moveTo(-1.2, 0); VAO.lineTo(1.2, 0); VAO.lineTo(1.2, 3.1); VAO.absarc(0, 3.1, 1.2, 0, Math.PI, false); VAO.closePath();   /* o vão da porta, com arco */
-  const vaoG = new THREE.ShapeGeometry(VAO, 10); { const q = vaoG.attributes.position, uv = vaoG.attributes.uv; for (let i = 0; i < q.count; i++) uv.setXY(i, q.getX(i) / 4.4 + 0.5, q.getY(i) / 4.4); }
-  function portaMat() { const t = FUMO.clone(); t.center.set(0.5, 0.5); t.needsUpdate = true; return new THREE.MeshBasicMaterial({ map: t, color: 0xffe6b0, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }); }
+  // 🚪 porta de verdade (pedido do Rone: "a porta não aparece / está zuada"): moldura de madeira com arco, placa com o nome do
+  // cômodo do outro lado e, desde 26/12, um corredor de verdade atrás dela (moveis3d.js), no lugar da placa de luz bege
+  const soleiras = [];
+  function placaNome(txt, w, h, cor = '#ffd860') { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const q = c.getContext('2d'), H2 = c.height; const g = q.createLinearGradient(0, 0, 0, H2); g.addColorStop(0, '#4a3320'); g.addColorStop(1, '#2a1c10'); q.fillStyle = g; q.fillRect(0, 0, 512, H2); q.strokeStyle = '#d9a63a'; q.lineWidth = 6; q.strokeRect(4, 4, 504, H2 - 8); q.lineWidth = 1.5; q.strokeRect(12, 12, 488, H2 - 24); q.fillStyle = cor; q.textAlign = 'center'; q.textBaseline = 'middle'; let f = 44; do q.font = `bold ${f}px Cinzel, Georgia, serif`; while (q.measureText(txt).width > 460 && --f > 16); q.fillText(txt, 256, H2 / 2 + 2);
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); }
   function portaBonita(par, x, y, z, ry, nome) {
     const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; par.add(g);
     g.add(Moveis3D.peca('arcoPorta'));
-    for (const k of [0, 1]) { const m = new THREE.Mesh(vaoG, portaMat()); m.position.set(0, 0.02, 0.02 + k * 0.03); m.userData.k = k; g.add(m); portais.push(m); }
-    if (nome) { const c = document.createElement('canvas'); c.width = 512; c.height = 96; const q = c.getContext('2d'); q.fillStyle = '#3a2a18'; q.fillRect(0, 0, 512, 96); q.strokeStyle = '#d9a63a'; q.lineWidth = 6; q.strokeRect(3, 3, 506, 90); q.fillStyle = '#ffd860'; q.font = 'bold 40px Georgia'; q.textAlign = 'center'; q.fillText(nome, 256, 62);
-      const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; const pl = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.5), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); pl.position.set(0, 4.85, 0.05); g.add(pl); }
+    /* soleira: um brilho no chão mostra que ali se passa */
+    const so = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soleiraTex(), color: 0xffd890, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); so.position.set(0, 0.045, 0.55); g.add(so); soleiras.push(so); g.userData.soleira = so;
+    if (nome) { const pl = placaNome(nome, 2.6, 0.5); pl.position.set(0, 4.92, 0.06); g.add(pl); g.userData.placa = pl; }
     return g;
   }
+  let _sol = null; function soleiraTex() { if (_sol) return _sol; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return (_sol = new THREE.CanvasTexture(c)); }
+  /* a porta fechada em arco (ainda não há cômodo do outro lado) */
+  function portaoFechado(par, x, z, ry) { const m = Moveis3D.peca('portaoArco'); m.position.set(x, 0, z); m.rotation.y = ry; par.add(m); return m; }
   const ESTILO = {
     quarto: { parede: 0xe2cdb0, lambri: 0x7a4a34, cortina: 0x8a2438, oculos: [[0, -1.4]] },
-    biblio: { parede: 0x6e5a80, lambri: 0x5a3a28, cortina: 0x4a3078, vigaC: 0x4a2e1e, oculos: [[0, 0]] },
+    biblio: { parede: 0x6e5a80, lambri: 0x5a3a28, vigaC: 0x4a2e1e, portas: [[1, 0, 1.62, 1], [3, 0, 1.62, 1], [2, 0, 1.62, 1]], jan: [], limpa: true, vigas: [-.5, .5], passadeira: 0x4a1a5e },   /* as paredes são estantes: biblioteca.js */
     trofeus: { parede: 0x9a564a, lambri: 0x5e3a26, cortina: 0x2a2a34, chao: 'xadrez', piso: 0x5a4636, piso2: 0xa8957c },
     cozinha: { parede: 0xe8d4b0, lambri: 0x8a6240, cortina: 0xc8803a, chao: 'xadrez', piso: 0x9a5a3e, piso2: 0xd8c4a0 },
     atelie: { parede: 0xc8b48e, lambri: 0x76583a, cortina: 0x4a6a58 },
@@ -95,21 +97,19 @@ const Comodos = (() => {
   function montarSala(R) {
     if (R.g) return; const f = R.f, g = new THREE.Group(); g.position.set(f.x, f.y, f.z); g.visible = false; scene.add(g); R.g = g;
     // o cômodo inteiro numa peça só (moveis3d.js): piso, lambri, enxaimel, vigas, janelas; cada um com o seu jeito
-    const E = ESTILO[R.id]; g.add(Casas3D.peca('sala_' + R.id, o => Moveis3D.sala(o, H, { parede: R.parede, piso: R.piso, portas: [[1, 0, 1.62], [3, 0, 1.62]], jan: [[2, -3.6], [2, 3.6]], ...E }), { luz: .2, fiel: 1.25 }));
-    for (const x of [-3.6, 3.6]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.8), janelaMat(R.id === 'observ')); w.position.set(x, 2.3, H - 0.26); w.rotation.y = Math.PI; g.add(w); }
+    const E = ESTILO[R.id]; g.add(Casas3D.peca('sala_' + R.id, o => { Moveis3D.sala(o, H, { parede: R.parede, piso: R.piso, portas: [...(SALAS[R.k + 1] ? [[1, 0, 1.62, 1]] : []), [3, 0, 1.62, 1]], jan: [[2, -3.6], [2, 3.6]], ...E }); if (CasaDecor.SALA[R.id]) CasaDecor.SALA[R.id](o); }, { luz: .2, fiel: 1.25 }));   /* as peças de apoio (casa_decor.js) vão na mesma malha */
+    for (const [x, z, r] of CasaDecor.OBS[R.id] || []) addOb(f.x + x, f.z + z, r); if (R.id === 'observ') { R.relogio = CasaDecor.relogio(g); CasaDecor.medalhao(g); }
+    if (R.id !== 'biblio') for (const x of [-3.6, 3.6]) { const w = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.8), janelaMat(R.id === 'observ')); w.position.set(x, 2.3, H - 0.26); w.rotation.y = Math.PI; g.add(w); }
     // placa com o nome
-    const c = document.createElement('canvas'); c.width = 512; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#3a2a18'; x.fillRect(0, 0, 512, 96); x.strokeStyle = '#d9a63a'; x.lineWidth = 6; x.strokeRect(3, 3, 506, 90); x.fillStyle = '#ffd860'; x.font = 'bold 44px Georgia'; x.textAlign = 'center'; x.fillText(R.ic + ' ' + R.nome, 256, 64);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const pl = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.64), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); pl.position.set(0, 4.75, -H + 0.62); g.add(pl);
+    { const pl = placaNome(R.nome, 3.4, 0.64); pl.position.set(0, 4.75, -H + 0.62); g.add(pl); R.placaNome = pl; }
     R.lustre = tetoCasa(g, H, R.id === 'observ' ? 0x3a3a6a : 0xa0704a);
-    const luz = new LuzP(R.id === 'observ' ? 0xa0b0ff : 0xffd8a0, 1.8, 28); luz.position.set(0, 4.4, 0); g.add(luz);
-    // portas de luz: leste (volta) e oeste (próximo cômodo)
-    const kk = ROOMS.indexOf(R), prox = SALAS[kk + 1];
-    R.portaL = portaBonita(g, H - 0.32, 0, 0, -Math.PI / 2, kk === 0 ? '🏠 Sala' : `${SALAS[kk - 1].ic} ${SALAS[kk - 1].nome}`);
-    R.portaO = portaBonita(g, -H + 0.32, 0, 0, Math.PI / 2, prox ? `${prox.ic} ${prox.nome}` : '');
-    { const pf = new THREE.Group(); pf.position.set(-H, 0, 0); g.add(pf); R.portaFechada = pf;            // fecha o vão quando ainda não há próximo cômodo
-      const t = Casas3D.peca('portaFechada', o => Casas3D.porta(o, Casas3D.FAM[1], { w: 1.9, h: 3, degrau: false })); t.position.x = 0.26; t.rotation.y = Math.PI / 2; pf.add(t); }
+    const luz = new LuzP(R.id === 'observ' ? 0xa0b0ff : 0xffd8a0, 1.8, 28); luz.position.set(0, 4.4, 0); g.add(luz); R.luz = luz;
+    // portas: leste (volta) e oeste (próximo cômodo; enquanto ele não existe, a porta fica fechada)
+    const kk = R.k, prox = SALAS[kk + 1];
+    R.portaL = portaBonita(g, H - 0.32, 0, 0, -Math.PI / 2, kk === 0 ? 'Sala da casa' : SALAS[kk - 1].nome);
+    if (prox) { R.portaO = portaBonita(g, -H + 0.32, 0, 0, Math.PI / 2, prox.nome); R.portaFechada = portaoFechado(g, -H + 0.12, 0, Math.PI / 2); }
     mobiliar(R);
-    if (R.id === 'biblio' && typeof Livros !== 'undefined') { Livros.pulpito(g, 0, 5, Math.PI); addOb(f.x, f.z + 5, 0.6); Livros.ponto(f.x, f.z + 5, () => g.visible); }   // 📚 os dois livros de verdade (pedido do Rone)
+    if (R.id === 'biblio') Biblioteca.monta(R);   // 📚 os dois livros de verdade, no centro (pedidos do Rone: 27/11 e 26/12)
   }
   // [x, z, raio] de cada parte do móvel, no lugar dele: antes dava para atravessar tudo
   const COLIDE = { dossel: [[0, -0.9, 1.35], [0, 0.9, 1.35]], armario: [[-0.6, 0, 0.6], [0.6, 0, 0.6]], penteadeira: [[-0.4, 0, 0.55], [0.4, 0, 0.55], [0, 0.95, 0.35]], estante: [[-0.75, 0, 0.5], [0.75, 0, 0.5]], mesaleitura: [[-0.6, 0, 0.8], [0.6, 0, 0.8]], globo: [[0, 0, 0.75]], cristal: [[0, 0, 0.65]], armadura: [[0, 0, 0.6]],
@@ -124,6 +124,8 @@ const Comodos = (() => {
   // ---------------- construtores: a forma vem de moveis3d.js; aqui entra só o que se mexe (a 'animação dos móveis' está no laço)
   const poe = (p, tipo, x, y, z, ...r) => { const m = Moveis3D.peca(tipo, ...r); m.position.set(x, y, z); p.add(m); return m; };
   const CONSTR = {
+    estanteAlta(p, c) { Biblioteca.estante(p, c, 5.2, 5.15, 31, 0, 0, 0); },
+    estanteGrim(p, c) { Biblioteca.estante(p, c, 5.2, 5.15, 33, 0, 0, 0); const g = Biblioteca.grimorios(); p.add(g); p.userData.grim = g; },
     lustre(p, c) { poe(p, 'lustre', 0, 0, 0, c); p.userData.brilha = true; },
     globo(p) { poe(p, 'globo', 0, 0, 0); const s = new THREE.Mesh(new THREE.SphereGeometry(0.56, 24, 16), globoMat()); s.position.y = 1.5; s.rotation.order = 'ZXY'; s.rotation.z = 0.35; p.add(s); p.userData.gira = s; },
     cristal(p, c) { poe(p, 'cristal', 0, 0, 0, c); const s = poe(p, 'cristalG', 0, 1.75, 0, c); p.userData.gira = s; p.userData.flutua = s; },
@@ -155,11 +157,17 @@ const Comodos = (() => {
   // ---------------- portas entre os cômodos
   // a sala da casa ganha uma porta no lado oeste quando o 1º cômodo existe
   let portaCasa = null;
-  function montarPortaCasa() { if (portaCasa) return; portaCasa = portaBonita(scene, CASA.x - H + 0.32, CASA.y || 0, CASA.z - 0.5, Math.PI / 2, `${SALAS[0].ic} ${SALAS[0].nome}`); }
-  const tem = k => !!S().salas[SALAS[k].id];
+  function montarPortaCasa() {
+    if (!portaCasa) { portaCasa = portaBonita(scene, CASA.x - H + 0.32, CASA.y || 0, CASA.z - 0.5, Math.PI / 2, ''); portaCasa.userData.fechada = portaoFechado(portaCasa, 0, -0.2, 0); }
+    const u = portaCasa.userData, ha = tem(0); if (u.ha === ha) return; u.ha = ha; u.fechada.visible = !ha; u.soleira.visible = ha; if (u.placa) portaCasa.remove(u.placa); u.placa = placaNome(ha ? SALAS[0].nome : 'Obras: fale com o Tibério', 2.6, 0.5); u.placa.position.set(0, 4.92, 0.06); portaCasa.add(u.placa);
+  }
+  const tem = k => !!(SALAS[k] && S().salas[SALAS[k].id]);
   let armada = true, chegou = null;
-  function ir(x, z, face) { P.x = x; P.z = z; P.y = 0; P.face = face; P.vy = 0; camS.x = x; camS.z = z; camS.yaw = face + Math.PI; Audio8.sfx('warp'); armada = false; chegou = { x, z }; }
-  function salaAqui() { if (!inTower(P.z)) return -2; if (Math.hypot(P.x - CASA.x, P.z - CASA.z) < 12) return -1; return ROOMS.findIndex(R => Math.hypot(P.x - R.f.x, P.z - R.f.z) < 12); }
+  /* passa para o outro lado: a tela escurece um instante (como quem atravessa a porta), a madeira range e a câmera já nasce atrás do herói */
+  let veu = null; function escurece() { if (!veu) { veu = document.createElement('div'); veu.style.cssText = 'position:fixed;inset:0;background:#0a0604;pointer-events:none;z-index:40;opacity:0'; document.body.appendChild(veu); } veu.style.transition = 'none'; veu.style.opacity = 1; void veu.offsetWidth; veu.style.transition = 'opacity .42s ease-out'; veu.style.opacity = 0; }
+  function ir(x, z, face) { escurece(); P.x = x; P.z = z; P.y = 0; P.face = face; P.vy = 0; camS.x = x; camS.z = z; camS.yaw = face + Math.PI; camS.cur = undefined; if (typeof Som !== 'undefined' && Som.toca) { Som.toca('a_range', { vol: 0.55, bus: 'amb', treme: 0.1 }); Som.toca('madeira', { vol: 0.35, atraso: 0.12, bus: 'amb' }); } armada = false; chegou = { x, z }; }
+  /* -1 sala, 0 a 7 cômodo, 100 o cômodo do Vigia; -2 lá fora, -3 na Torre ou numa masmorra (26/12: dava -1, e sair da Torre também dava o "Descansado") */
+  function salaAqui() { if (!inTower(P.z)) return -2; if (Math.hypot(P.x - CASA.x, P.z - CASA.z) < 12) return -1; const k = ROOMS.findIndex(R => Math.hypot(P.x - R.f.x, P.z - R.f.z) < 12); return k >= 0 ? k : Math.hypot(P.x - CASA_SEG.x, P.z - CASA_SEG.z) < 13 ? 100 : -3; }
 
   // ---------------- governanta (varre a sala, anda de canto a canto)
   const gov = { g: new THREE.Group(), act: null, x: CASA.x + 2, z: CASA.z + 2, tx: CASA.x + 2, tz: CASA.z + 2, t: 0, face: 0, varre: 0 };
@@ -169,10 +177,10 @@ const Comodos = (() => {
   const obra = { g: new THREE.Group(), act: null, x: FARM.x - 11.5, z: FARM.z - 5 };
   obra.g.position.set(obra.x, groundY(obra.x, obra.z), obra.z); scene.add(obra.g);
   {
-    const c = document.createElement('canvas'); c.width = 256; c.height = 96; const x = c.getContext('2d'); x.fillStyle = '#3a2a18'; x.fillRect(0, 0, 256, 96); x.strokeStyle = '#d9a63a'; x.lineWidth = 6; x.strokeRect(3, 3, 250, 90); x.fillStyle = '#ffd860'; x.font = 'bold 34px Georgia'; x.textAlign = 'center'; x.fillText('🏗️ OBRAS', 128, 60);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 0.55), new THREE.MeshBasicMaterial({ map: t, toneMapped: false, side: THREE.DoubleSide })); pl.position.set(1.2, 1.6, 0); obra.g.add(pl);
-    const poste = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.4, 0.1), new THREE.MeshLambertMaterial({ color: 0x5a3a24 })); poste.position.set(1.2, 0.7, 0); obra.g.add(poste);
-    for (const [dx, dz, h] of [[-0.9, -1.4, 0.5], [0.7, -1.6, 0.35]])   /* tábuas atrás dele (na frente parecia que ele estava dentro de uma caixa) */ { const tb = new THREE.Mesh(new THREE.BoxGeometry(1.2, h, 0.4), PM('madeira.jpg', [1, 1], new THREE.Color(1.2, 1, 0.8))); tb.position.set(dx, h / 2, dz); obra.g.add(tb); }   // pilha de tábuas
+    /* 26/12: o canto de trabalho dele (cavalete, tábuas empilhadas, tijolos, caixa de ferramentas) e a placa entalhada; antes eram duas caixas e um papel */
+    obra.g.add(Casas3D.peca('cantoObras', CasaDecor.obras, { luz: .18, fiel: 1.3 }));
+    for (const v of [0, Math.PI]) { const pl = placaNome('Mestre de Obras', 1.62, 0.42); pl.position.set(1.55 + (v ? 0 : 0), 1.86, v ? -0.075 : 0.075); pl.rotation.y = v; obra.g.add(pl); }
+    for (const [x, z, r] of [[-1.5, -1.75, .7], [-0.4, -1.9, .6], [1.55, 0, .25], [1.5, -2.1, .55]]) addOb(obra.x + x, obra.z + z, r);
     addOb(obra.x, obra.z, 0.8);
   }
   let pronto = false;
@@ -180,7 +188,8 @@ const Comodos = (() => {
     if (pronto || typeof SpriteKit === 'undefined' || !SpriteKit.ready) return; pronto = true;
     gov.act = SpriteKit.actor({ kind: 'dir', base: 's_senhora', nome: 'Governanta Clara' }); gov.g.add(gov.act.root);
     obra.act = SpriteKit.actor({ kind: 'dir', base: 's_aldeao', nome: 'Mestre de Obras Tibério' }); obra.g.add(obra.act.root);
-    const vass = new THREE.Group(); const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 6), new THREE.MeshLambertMaterial({ color: 0x8a5a3a })); cabo.position.y = 0.7; vass.add(cabo); const cerda = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.4, 8), new THREE.MeshLambertMaterial({ color: 0xd8b860 })); cerda.position.y = 0.1; vass.add(cerda); vass.position.set(0.45, 0, 0.2); gov.g.add(vass); gov.vass = vass;
+    /* a vassoura é do mesmo material da Clara: some junto quando ela passa na frente da câmera (antes ficava sozinha no ar) */
+    const vass = Casas3D.peca('vassoura', o => { const { LISO, PANO, cil6 } = Moveis3D.util, { torno } = Pintura3D; o.p(cil6, LISO(0x9a6a42), 0, .82, 0, .026, 1.3, .026); o.p(torno([[0, 0], [.21, 0], [.19, .1], [.12, .28], [.05, .38], [0, .4]], 12), PANO(0xd8b45c), 0, 0, 0, 1, 1, .62); for (const y of [.2, .3]) o.p(new THREE.TorusGeometry(y > .25 ? .1 : .155, .014, 5, 14), LISO(0x8a2a2a), 0, y, 0, 1, .62, 1, Math.PI / 2); }, { luz: .24, fiel: 1.3 }); vass.position.set(0.45, 0, 0.2); gov.g.add(vass); gov.vass = vass;
   }
 
   // ---------------- conversa: Mestre de Obras
@@ -251,12 +260,12 @@ const Comodos = (() => {
   function moveis(R) {
     dialog(`${R.ic} ${R.nome}`, `Cada móvel dá conforto (e fica lindo!). <small>Coroas: <b>${P.zeny.toLocaleString('pt-BR')} cr</b></small>`, [
       ...MOVEIS[R.id].map(m => { const feito = S().mob[m.id], ok = !feito && P.zeny >= m.cr && podeMat(m.mat);
-        return { label: `${feito ? '✅' : ok ? '🔨' : '🔒'} ${m.ic} ${m.nome} · +${m.conf} conforto${feito ? ' · feito' : ` · ${faltaTxt(m.cr, m.mat)}`}`, fn: () => {
+        return { label: m.nome, html: cartao(m.id, m.nome, CONSTR[m.tipo] ? p => (FOTO1[m.tipo] || CONSTR[m.tipo])(p, m.cor) : null, feito ? 'tem' : comoEsta(m.cr, m.mat), feito ? `Fica ${naSala(R)}.` : custoTxt(m.cr, m.mat), m.conf), fn: () => {
           if (feito) { moveis(R); return true; }
           dialog(`${m.ic} ${m.nome}`, `+${m.conf} de conforto<br>${P.zeny >= m.cr ? '✅' : '❌'} <b>💰 Coroas</b>: tem <b>${fmt(P.zeny)}</b> de ${fmt(m.cr)}<br>${matTxt(m.mat)}<br><small>A mochila e o baú da casa contam juntos.</small>`, [
             { label: ok ? '🔨 Fazer' : '🔒 Falta material ou coroas', fn: () => { if (!ok) { Audio8.sfx('miss'); moveis(R); return true; }
               P.zeny -= m.cr; tirarMat(m.mat); S().mob[m.id] = 1; montarSala(R); mobiliar(R); Audio8.sfx('anvil');
-              log(`🏠 <b>${m.nome}</b> está na ${R.nome}! Conforto agora: <b>${conforto()}</b>.`, 'gold'); try { save(); } catch (e) { } completos(); moveis(R); return true; } },
+              log(`🏠 <b>${m.nome}</b> está ${naSala(R)}! Conforto agora: <b>${conforto()}</b>.`, 'gold'); try { save(); } catch (e) { } completos(); moveis(R); return true; } },
             ...botoesBuscar(m.mat),
             optPref(() => moveis(R)),
             { label: '← Voltar', fn: () => { moveis(R); return true; } }]);
@@ -276,7 +285,7 @@ const Comodos = (() => {
   function placa(R) {
     const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#ffe7a0'); gr.addColorStop(1, '#b0781a'); x.fillStyle = gr; x.fillRect(0, 0, 256, 128);
     x.strokeStyle = '#5a3a10'; x.lineWidth = 6; x.strokeRect(5, 5, 246, 118); x.fillStyle = '#3a2208'; x.font = 'bold 20px Georgia'; x.textAlign = 'center'; x.fillText('★ CÔMODO COMPLETO ★', 128, 48); x.font = 'bold 24px Georgia'; x.fillText(R.nome, 128, 90);
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), new THREE.MeshPhongMaterial({ map: t, shininess: 90, emissive: 0x2a1800 })); m.position.set(-3.2, 2.4, -H + 0.3); R.g.add(m); R.placa = m;
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9), new THREE.MeshPhongMaterial({ map: t, shininess: 90, emissive: 0x2a1800 })); if (R.id === 'biblio') { m.scale.setScalar(0.62); m.position.set(-1.62, 3.1, -H + 0.3); } else m.position.set(-3.2, 2.4, -H + 0.3); R.g.add(m); R.placa = m;
   }
   // ---------------- 📖 Livro dos Móveis (pedido do Rone: "a gente tem mania de colecionador")
   // cada linha é um cômodo; linha completa = ★, +1 ponto de atributo e placa dourada
@@ -308,11 +317,15 @@ const Comodos = (() => {
     p.traverse(o => { if (o.geometry && o.material !== Pintura3D.LITM) o.geometry.dispose(); });   /* as formas do ateliê são divididas com a casa */ clones.forEach(m => m.dispose());
     return (FOTO[chave] = c.toDataURL());
   }
+  /* linha de um móvel nas listas (Reformas e Governanta): a foto dele, o nome, o que custa e em que pé está */
+  function cartao(chave, nome, montar, estado, sub, conf) { const u = montar ? fotoMovel(chave, montar) : ''; return `<span class="mv-op ${estado}">${u ? `<img class="ico-in" src="${u}" alt="">` : '<img class="ico-in" alt="">'}<span><b>${nome}</b>${conf ? `<em>+${conf} de conforto</em>` : ''}<small>${sub}</small></span><i>${estado === 'tem' ? 'já está na casa' : estado === 'pode' ? 'dá para fazer' : estado === 'coroas' ? 'faltam coroas' : 'falta material'}</i></span>`; }
+  const comoEsta = (cr, mat) => !podeMat(mat) ? 'falta' : P.zeny >= cr ? 'pode' : 'coroas';
+  const custoTxt = (cr, mat) => `<u class="${P.zeny >= cr ? '' : 'nao'}">${fmt(cr)} coroas</u>` + Object.entries(mat).map(([id, n]) => ` <u class="${qtd(id) >= n ? '' : 'nao'}">${typeof icoTxt === 'function' ? icoTxt(id) : ''} ${fmt(Math.min(qtd(id), n))}/${fmt(n)} ${it(id).name}</u>`).join('');
   // lista de todos os móveis do livro: sala da casa + os 8 cômodos
   function itensLivro() {
     const c = S(), sala = typeof Casa !== 'undefined' && Casa.MOVEIS ? Casa.MOVEIS : {}, B = (typeof Casa !== 'undefined' && Casa.BUILD) || {};
     const linhas = [{ id: 'sala', ic: '🏠', nome: 'Sala da casa', trancada: false, its: Object.entries(sala).map(([k, [nome, ic, cr, mat]]) => ({ chave: 'sala_' + k, nome, ic, cr, mat, conf: 6, tem: !!(c.mov || {})[k], montar: B[k] ? p => ((Casa.FOTO || {})[k] || B[k])(p) : null, onde: 'na Sala da casa (Reformas, na bancada)', fazer: () => typeof Casa !== 'undefined' && Casa.fazer && Casa.fazer(k) })) }];
-    for (const R of ROOMS) linhas.push({ id: R.id, ic: R.ic, nome: R.nome, trancada: !c.salas[R.id], its: MOVEIS[R.id].map(m => ({ chave: m.id, nome: m.nome, ic: m.ic, cr: m.cr, mat: m.mat, conf: m.conf, tem: !!c.mob[m.id], montar: CONSTR[m.tipo] ? p => (FOTO1[m.tipo] || CONSTR[m.tipo])(p, m.cor) : null, onde: `no ${R.nome} (com a Governanta Clara)`, fazer: () => { if (S().mob[m.id] || !c.salas[R.id] || P.zeny < m.cr || !podeMat(m.mat)) return false; P.zeny -= m.cr; tirarMat(m.mat); S().mob[m.id] = 1; montarSala(R); mobiliar(R); Audio8.sfx('anvil'); log(`🏠 <b>${m.nome}</b> está no lugar dele no ${R.nome}! Conforto agora: <b>${conforto()}</b>.`, 'gold'); try { save(); } catch (e) { } completos(); return true; } })) });
+    for (const R of ROOMS) linhas.push({ id: R.id, ic: R.ic, nome: R.nome, trancada: !c.salas[R.id], its: MOVEIS[R.id].map(m => ({ chave: m.id, nome: m.nome, ic: m.ic, cr: m.cr, mat: m.mat, conf: m.conf, tem: !!c.mob[m.id], montar: CONSTR[m.tipo] ? p => (FOTO1[m.tipo] || CONSTR[m.tipo])(p, m.cor) : null, onde: `${naSala(R)} (com a Governanta Clara)`, fazer: () => { if (S().mob[m.id] || !c.salas[R.id] || P.zeny < m.cr || !podeMat(m.mat)) return false; P.zeny -= m.cr; tirarMat(m.mat); S().mob[m.id] = 1; montarSala(R); mobiliar(R); Audio8.sfx('anvil'); log(`🏠 <b>${m.nome}</b> está no lugar dele, ${naSala(R)}! Conforto agora: <b>${conforto()}</b>.`, 'gold'); try { save(); } catch (e) { } completos(); return true; } })) });
     return linhas;
   }
   function livro() {
@@ -339,6 +352,13 @@ const Comodos = (() => {
   // botão no ☰ Mais
   function botaoLivro() { const m = $('menu'); if (!m || $('btn-moveis')) return; const b = document.createElement('button'); b.id = 'btn-moveis'; b.title = 'Livro dos Móveis'; b.textContent = '📖'; b.style.display = 'none'; b.onclick = () => { Audio8.sfx('click'); livro(); }; m.appendChild(b); }
   setInterval(botaoLivro, 2000);
+  /* quais corredores estão abertos (a parede e a câmera usam: casaFora, em game3d.js) */
+  let abertas = '';
+  function abrePortas(aqui) {
+    if (aqui < -1) return; if (aqui === -1) montarPortaCasa(); const R = ROOMS[aqui], ch = aqui + '|' + SALAS.map((q, k) => +tem(k)).join('') + (R && R.portaFechada ? 1 : 0); if (ch === abertas) return; abertas = ch;
+    CASA.portas = tem(0) ? [[1, -0.5]] : []; for (const r of ROOMS) r.f.portas = [[3, 0], ...(SALAS[r.k + 1] && tem(r.k + 1) ? [[1, 0]] : []), ...(r.f.extra || [])];
+    if (R && R.portaO) { const ha = tem(aqui + 1); R.portaFechada.visible = !ha; R.portaO.userData.soleira.visible = ha; }
+  }
   // ---------------- laço
   let dentroAntes = false;
   let iniciou = false;
@@ -346,7 +366,7 @@ const Comodos = (() => {
     if (!iniciou && running) { iniciou = true; init(); }
     prepararSprites();
     const aqui = salaAqui();
-    if (aqui >= 0 && aqui !== update.ultima) { montarSala(ROOMS[aqui]); mobiliar(ROOMS[aqui]); if (S().ok && S().ok[ROOMS[aqui].id] && !ROOMS[aqui].placa) placa(ROOMS[aqui]); } update.ultima = aqui;
+    if (ROOMS[aqui] && aqui !== update.ultima) { montarSala(ROOMS[aqui]); mobiliar(ROOMS[aqui]); if (S().ok && S().ok[ROOMS[aqui].id] && !ROOMS[aqui].placa) placa(ROOMS[aqui]); } update.ultima = aqui;
     for (const R of ROOMS) if (R.g) R.g.visible = aqui === R.k;
     if (portaCasa) portaCasa.visible = aqui === -1;
     // bônus: saiu de casa → 1 hora Descansado
@@ -367,25 +387,29 @@ const Comodos = (() => {
     }
     if (obra.act) obra.act.update(dt, { face: Math.hypot(P.x - obra.x, P.z - obra.z) < 7 ? Math.atan2(P.x - obra.x, P.z - obra.z) : 0, moving: false });
     // animação dos móveis do cômodo onde você está
-    if (aqui >= 0) for (const p of Object.values(ROOMS[aqui].objs)) { const u = p.userData; if (u.gira) u.gira.rotation.y += dt * 0.6; if (u.flutua) u.flutua.position.y = 1.85 + Math.sin(time * 2) * 0.1; if (u.fogo) u.fogo.material.color.setHSL(0.07, 1, 0.5 + Math.sin(time * 12) * 0.08); if (u.bolha) u.bolha.scale.setScalar(1 + Math.sin(time * 6) * 0.04); if (u.agua) u.agua.material.emissive.setHSL(0.55, 0.6, 0.1 + Math.sin(time * 2) * 0.04); if (u.borb) for (const o of u.borb) { const a = time * 1.5 + o.a * 1.1; o.b.position.set(Math.cos(a) * 0.6, 1.2 + Math.sin(a * 1.7) * 0.6, Math.sin(a) * 0.6); o.b.rotation.y = a; o.b.scale.x = 0.5 + Math.abs(Math.sin(time * 18 + o.a)); } }
-    for (const m of portais) { m.material.map.rotation += dt * (m.userData.k ? -0.5 : 0.35); m.material.opacity = 0.75 + Math.sin(time * 2 + m.userData.k) * 0.2; }
+    if (typeof Biblioteca !== 'undefined') Biblioteca.update(dt, aqui); if (ROOMS[aqui] && ROOMS[aqui].relogio) ROOMS[aqui].relogio.userData.bate();
+    if (ROOMS[aqui]) for (const p of Object.values(ROOMS[aqui].objs)) { const u = p.userData; if (u.grim) u.grim.userData.pulsa(time); if (u.gira) u.gira.rotation.y += dt * 0.6; if (u.flutua) u.flutua.position.y = 1.85 + Math.sin(time * 2) * 0.1; if (u.fogo) u.fogo.material.color.setHSL(0.07, 1, 0.5 + Math.sin(time * 12) * 0.08); if (u.bolha) u.bolha.scale.setScalar(1 + Math.sin(time * 6) * 0.04); if (u.agua) u.agua.material.emissive.setHSL(0.55, 0.6, 0.1 + Math.sin(time * 2) * 0.04); if (u.borb) for (const o of u.borb) { const a = time * 1.5 + o.a * 1.1; o.b.position.set(Math.cos(a) * 0.6, 1.2 + Math.sin(a * 1.7) * 0.6, Math.sin(a) * 0.6); o.b.rotation.y = a; o.b.scale.x = 0.5 + Math.abs(Math.sin(time * 18 + o.a)); } }
+    if (aqui >= -1) for (const m of soleiras) m.material.opacity = 0.34 + Math.sin(time * 2.4) * 0.14;
     // portas
+    abrePortas(aqui);
     if (P.dead) return;
     if (aqui < -1) { armada = true; return; }
-    const perto = (x, z) => Math.hypot(P.x - x, P.z - z) < 1.3;
-    if (!armada) { if (!chegou || Math.hypot(P.x - chegou.x, P.z - chegou.z) > 1.5) armada = true; return; }      // só usa outra porta depois de sair de perto de onde chegou
-    if (aqui === -1) { if (tem(0) && perto(CASA.x - H + 0.6, CASA.z - 0.5)) { montarSala(ROOMS[0]); const f = ROOMS[0].f; ir(f.x + H - 1.6, f.z, -Math.PI / 2); } return; }
-    const R = ROOMS[aqui];
-    if (perto(R.f.x + H - 0.6, R.f.z)) { if (aqui === 0) ir(CASA.x - H + 1.8, CASA.z - 0.5, Math.PI / 2); else { const f = ROOMS[aqui - 1].f; ir(f.x - H + 1.6, f.z, Math.PI / 2); } }
-    else if (perto(R.f.x - H + 0.6, R.f.z) && tem(aqui + 1) && ROOMS[aqui + 1]) { montarSala(ROOMS[aqui + 1]); const f = ROOMS[aqui + 1].f; ir(f.x + H - 1.6, f.z, -Math.PI / 2); }
-    if (R.portaO) R.portaO.visible = !!ROOMS[aqui + 1] && tem(aqui + 1);
-    if (R.portaFechada) R.portaFechada.visible = !(R.portaO && R.portaO.visible);
+    /* atravessa quem entra no corredor (até a porta do fundo) */
+    const lado = (f, k, c) => { const ao = k === 0 ? f.z - P.z : k === 1 ? f.x - P.x : k === 2 ? P.z - f.z : P.x - f.x, de = (k % 2 ? P.z - f.z : P.x - f.x) - c; return ao > 8.5 && Math.abs(de) < 1.2; };
+    if (!armada) { if (!chegou || Math.hypot(P.x - chegou.x, P.z - chegou.z) > 0.6) armada = true; return; }
+    if (aqui === -1) { if (tem(0) && lado(CASA, 1, -0.5)) { montarSala(ROOMS[0]); const f = ROOMS[0].f; ir(f.x + H - 1.2, f.z, -Math.PI / 2); } return; }
+    { const q = Biblioteca.passa(aqui); if (q) { ir(...q); return; } }
+    const R = ROOMS[aqui]; if (!R) return;
+    if (lado(R.f, 3, 0)) { if (aqui === 0) ir(CASA.x - H + 1.2, CASA.z - 0.5, Math.PI / 2); else { const f = ROOMS[aqui - 1].f; montarSala(ROOMS[aqui - 1]); ir(f.x - H + 1.2, f.z, Math.PI / 2); } }
+    else if (ROOMS[aqui + 1] && tem(aqui + 1) && lado(R.f, 1, 0)) { montarSala(ROOMS[aqui + 1]); const f = ROOMS[aqui + 1].f; ir(f.x + H - 1.2, f.z, -Math.PI / 2); }
   }
   function nearest() {
+    const bq = typeof Biblioteca !== 'undefined' && Biblioteca.nearest(); if (bq) return bq;
     if (!inTower(P.z)) { if (Math.hypot(P.x - obra.x, P.z - obra.z) < 3) return { label: '🏗️ Falar com o Mestre de Obras', fn: () => obras() }; return null; }
     if (salaAqui() === -1 && gov.g.visible && Math.hypot(P.x - gov.x, P.z - gov.z) < 2.6) return { label: '🧹 Falar com a Governanta', fn: () => governanta() };
     return null;
   }
-  function init() { if (tem(0)) montarPortaCasa();   /* cada cômodo é montado quando você entra nele */ completos(); if (P.larAte > Date.now() && typeof addBuff === 'function') addBuff('lar', Math.round((P.larAte - Date.now()) / 1000), {}, '🏠'); }
-  return { faltaTxt, fonte, update, nearest, bonus, conforto, init, completos, livro, verMovel, qtd, podeMat, tirarMat, matTxt, optPref, SALAS, MOVEIS };
+  function init() { abrePortas(-1);   /* cada cômodo é montado quando você entra nele */ completos(); if (P.larAte > Date.now() && typeof addBuff === 'function') addBuff('lar', Math.round((P.larAte - Date.now()) / 1000), {}, '🏠'); }
+  const portas = () => { abertas = ''; abrePortas(salaAqui()); };
+  return { cartao, custoTxt, comoEsta, portas, faltaTxt, fonte, update, nearest, bonus, conforto, init, completos, livro, verMovel, qtd, podeMat, tirarMat, matTxt, optPref, SALAS, MOVEIS };
 })();

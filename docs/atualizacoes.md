@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 26/12
+
+- **📚 A casa do Sítio refeita, com os dois livros no centro da Biblioteca**: Cada cômodo da casa ganhou **corredor de verdade**, porta, peças novas e o seu próprio centro, e agora dá para andar **até os cantos**. Na **Biblioteca Arcana**, com estantes até o teto, os **dois livros do Reino Quebrado** flutuam sob a luz: são os **76 capítulos que deram a história a este mundo**. Chegue perto para ler os primeiros. O **baú** e as **Reformas** também mudaram, com a foto de cada móvel. E o bônus **Descansado** vale só para quem sai de casa.
+
 ## 25/12
 
 - **O Ninho de Valtrion**: As aves de guerra eram **dez**. Nove caíram no Cisma, e a Valtrion é a última. Agora ela pode **lembrar das irmãs e crescer**: do nível 1 ao 10, com outra plumagem, outra cor e um poder a cada nível. É uma jornada **longa**, para quem já passou do **nível 200**: cada irmã deixou alguma coisa num canto diferente do Reino. Comece pelo **Balhulk**, em Valdora, ou toque na Valtrion dentro da mochila. E no nível 10? Ninguém sabe. Nem o Balhulk.

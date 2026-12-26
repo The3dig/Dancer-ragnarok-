@@ -1,6 +1,6 @@
 # Estado do jogo (atualizar ao fim de cada trabalho)
 
-Última atualização: 25/12/2026.
+Última atualização: 26/12/2026.
 
 ## Versões publicadas
 
@@ -9,6 +9,19 @@
 - Último aviso em `3d/avisos.js`: **n347**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 26/12: a casa do Sítio inteira, e a Biblioteca (v555)
+- O Rone: "já revisou a casa do nosso sítio? vou lá provocar", "dê um destaque à biblioteca, lá está a peça mais rara do jogo" (**os dois livros dele, 76 capítulos**), "só o vigia sabe quantos cômodos são".
+- **Área de andar:** `casaFora()` em `game3d.js` (sala quadrada + corredores; antes era um círculo, com "vidro" nos cantos). `f.portas = [[lado, posição]]`, `f.meia`, `f.alt`. A câmera usa a mesma conta.
+- **Passagens:** corredor de verdade no `Moveis3D.sala` (porta com 4º valor), porta em arco fechada quando o cômodo não existe, véu escuro e madeira rangendo ao atravessar. Com a câmera no corredor,
+  o recorte em volta do herói abre (`uHeroi.w` até 3,4).
+- **`3d/casa_decor.js`:** peças de apoio de cada cômodo (na mesma malha das paredes), relógio dos astros (hora de verdade), medalhão, canto do Mestre de Obras, caminho de pedras.
+- **`3d/biblioteca.js`:** estantes até o teto, altar, livros que se viram para quem chega, vitral, claraboia. Em volta do altar, a primeira frase do Prefácio.
+- **SEGREDO (não divulgar):** perguntar ao Vigia Morvan quantos cômodos tem a casa; na estante do meio da parede sul, "livro sem nome". Cômodo a mais (`CASA_SEG`) com o livro do jogador (`3d/livro_vida.js`), título "Quem Contou Um a Mais".
+- **Os livros não foram publicados e este repositório é aberto:** no jogo só entra texto da amostra (`livros-txt.js`). Nada de citar outros capítulos, nem em comentário.
+- Baú, Reformas e listas de móveis com a foto de cada um (`Comodos.cartao`). O "Descansado" vale só ao sair de casa (antes sair da Torre também dava).
+- Servidor: apagadas as 281 contas dos testes automáticos (e as 2 guildas delas), com o sim do Rone. Ficaram as 10 contas de gente.
+- Testar: pôr `P.casa.salas`/`P.casa.mob` e ir a `CASA_SALAS[k]`; `Biblioteca.puxa()` abre a estante; `LivroVida.abrir()`.
 
 ## Feito em 25/12: equipamentos novos LIGADOS (v547)
 - As 69 peças vieram esculpidas da outra conversa (`kit-kravenox/equipamentos/512`; originais em `3d/arte/originais/equipamentos/`; `scripts/icones/recebe.py` corta e

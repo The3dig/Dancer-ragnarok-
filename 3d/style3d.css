@@ -1976,3 +1976,22 @@ body.touch:not(.pc) #status, body.touch:not(.pc) #quest, body.touch:not(.pc) #ch
 /* 25/12: o desenho sumia da barra quando a habilidade recarregava, faltava SP ou estava trancada (o filtro na etiqueta sem tamanho encolhia a imagem para zero). A etiqueta agora ocupa a casa inteira */
 #hotbar .slot .ic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: inherit; }
 #hotbar .slot.sknova.recarga .ic { filter: grayscale(.45) brightness(.55); opacity: 1; } #hotbar .slot.sknova.nosp:not(.locked) .ic { opacity: 1; }
+
+/* ---------------- 26/12: casa do Sítio. Baú com fundo firme e dois quadros; lista de móveis com a foto de cada um */
+#hud #bauwin { top: max(8px, env(safe-area-inset-top)); width: min(880px, calc(100vw - 210px)); max-height: calc(100% - 16px); z-index: 34; font-size: 13px; background: linear-gradient(180deg, #211a2ef7, #15101ffa); border-color: rgba(242,200,106,.42); -webkit-backdrop-filter: none; backdrop-filter: none; }
+#bauwin .wt { padding: 7px 8px 7px 16px; font-size: 16px; } #bauwin .wt b { font: inherit; }
+#bauwin .wt .x { margin-left: auto; width: 38px; height: 34px; padding: 0; border-radius: 10px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.09); color: #fff; font: 800 15px Nunito, sans-serif; }
+#bauwin .itabs { padding: 8px 12px 2px; } #bauwin .itab small { font-size: 11.5px; }
+#bauwin .bau-b { gap: 12px; padding: 8px 12px; } #bauwin .bau-c { background: rgba(0,0,0,.26); border: 1px solid rgba(255,255,255,.09); border-radius: 12px; padding: 7px 8px 8px; }
+#bauwin .bau-c h4 { display: flex; align-items: center; gap: 7px; margin: 0 2px 6px; font-size: 13px; } #bauwin .bau-c h4 i { font: 800 11px Nunito, sans-serif; color: #1c1426; background: #f2c86a; border-radius: 9px; padding: 1px 8px; }
+#bauwin .bau-c .igrid { align-content: start; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 5px; padding: 1px; } #bauwin .bau-c .icell { aspect-ratio: 1; min-width: 0; width: auto; height: auto; }
+#bauwin .bau-c .empty { grid-column: 1 / -1; padding: 14px 4px; text-align: center; opacity: .55; }
+#bauwin .idet { margin: 0 12px; padding: 7px 10px; border-radius: 10px; background: rgba(242,200,106,.07); min-height: 0; } #bauwin .foot { padding: 8px 12px 4px; } #bauwin .foot { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; } #bauwin .foot button { flex: none; } #bauwin .foot .bau-n { flex: 1; min-width: 180px; padding: 0 0 0 6px; font-size: 11.5px; line-height: 1.3; }
+#bauwin .idet { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; } #bauwin .idet .bau-det { flex: 1 1 200px; } #bauwin .idet .ibtn { flex: none; margin: 0; } #bauwin .idet > small { flex: 1; }
+@media (max-height: 470px) { #bauwin .wt { padding: 4px 6px 4px 14px; } #bauwin .itabs { padding-top: 5px; } #bauwin .bau-b { padding: 5px 10px; } #bauwin .idet { padding: 5px 9px; margin: 0 10px; } #bauwin .foot { padding: 5px 10px 7px; } }
+@media (max-width: 720px) { #hud #bauwin { width: 94vw; } }
+#dialog .dopts button:has(.mv-op) { padding: 6px 10px 6px 6px; }
+.mv-op { display: flex; align-items: center; gap: 11px; text-align: left; width: 100%; } .mv-op > img.ico-in { flex: none; width: 54px !important; height: 54px !important; margin: 0 !important; border-radius: 10px; object-fit: contain; background: radial-gradient(circle at 50% 38%, #4a3e5c, #1c1628 78%); box-shadow: inset 0 0 0 1px rgba(242,200,106,.3); }
+.mv-op > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .mv-op b { font-weight: 800; font-size: 14px; } .mv-op em { font-style: normal; font-size: 11.5px; color: #e6c47a; } .mv-op small { font-size: 12px; line-height: 1.45; opacity: .95; display: flex; flex-wrap: wrap; gap: 0 9px; } .mv-op u { text-decoration: none; color: #b9e6b4; white-space: nowrap; } .mv-op u.nao { color: #ffb4a4; } .mv-op u img { width: 17px !important; height: 17px !important; vertical-align: -4px; margin: 0 2px 0 0 !important; }
+.mv-op > i { flex: none; font: 800 11px Nunito, sans-serif; padding: 3px 9px; border-radius: 10px; background: rgba(255,255,255,.1); color: #cfc6dc; } .mv-op.pode > i { background: #f2c86a; color: #2a1a08; } .mv-op.tem > i { background: rgba(110,200,120,.2); color: #a8e8ae; } .mv-op.coroas > i { background: rgba(242,200,106,.18); color: #f6d88e; } .mv-op.falta > img.ico-in { filter: saturate(.55) brightness(.82); }
+.lv-capa small.lv-cap { color: #f2c86a; opacity: 1; font-weight: 800; margin-top: 2px; }

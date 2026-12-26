@@ -75,8 +75,8 @@ const Pintura3D = (() => {
   /* 23/12: o que fica entre a câmera e o herói se desmancha num círculo em volta dele (folhagem, casa, muro).
      uHeroi: posição do herói vista da câmera; w = 0 desliga. Usar em material com vViewPosition (Lambert, Phong) */
   const HEROI = { value: new THREE.Vector4(0, 0, -10, 0) }, CIMA = { value: new THREE.Vector3(0, 1, 0) };   /* CIMA: para onde é "para cima" na vista da câmera; o chão e o tapete não se desmancham */
-  const F_VER = `if (uHeroi.w > 0.) { vec3 vH = -vViewPosition; float tH = clamp(dot(vH, uHeroi.xyz) / max(.01, dot(uHeroi.xyz, uHeroi.xyz)), 0., 1.), dH = length(vH - tH * uHeroi.xyz), rH = .55 + 1.75 * tH, sH = (1. - tH) * length(uHeroi.xyz);
-      if (sH > .5 && dH < rH && dot(vH - uHeroi.xyz, uCima) > -.7) { float kH = max(smoothstep(rH * .78, rH, dH), 1. - smoothstep(.5, 1.1, sH)); if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) >= kH) discard; } }`;
+  const F_VER = `if (uHeroi.w > 0.) { vec3 vH = -vViewPosition; float tH = clamp(dot(vH, uHeroi.xyz) / max(.01, dot(uHeroi.xyz, uHeroi.xyz)), 0., 1.), dH = length(vH - tH * uHeroi.xyz), rH = (.55 + 1.75 * tH) * max(1., uHeroi.w), sH = (1. - tH) * length(uHeroi.xyz);
+      if (sH > .5 && dH < rH && dot(vH - uHeroi.xyz, uCima) > -.7 - .13 * (max(1., uHeroi.w) - 1.)) { float kH = max(smoothstep(rH * .78, rH, dH), 1. - smoothstep(.5, 1.1, sH)); if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) >= kH) discard; } }`;
   const verHeroi = sh => { sh.uniforms.uHeroi = HEROI; sh.uniforms.uCima = CIMA; sh.fragmentShader = 'uniform vec4 uHeroi; uniform vec3 uCima;\n' + sh.fragmentShader.replace('#include <map_fragment>', '{ float dcV = length(vViewPosition); if (dcV < 0.7 + 1.5 * fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453)) discard; }\n' + F_VER + '\n#include <map_fragment>'); };   /* o que encosta na câmera também some em pontinhos */
   function acabV(sh) {
     sh.uniforms.uDet = { value: DET }; sh.uniforms.uNoite = NOITE;

@@ -212,8 +212,12 @@ const draw = () => { if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsU
 const _ncS = new THREE.Sphere(), _vpA = new THREE.Vector3(), _vpB = new THREE.Vector3(); let vpT = 0;
 /* 23/12: casa, muro ou barraca entre a câmera e o herói: troca para o material que se desmancha em volta dele. Seis vezes por
    segundo, só contas; poucas peças trocam. Folhagem já nasce com isso (upNormals) */
+let vpAb = 1;
 function verPorTras(dt) {
-  camera.updateMatrixWorld(); const H = Pintura3D.HEROI.value; _vpA.set(P.x, P.y + 1.1, P.z); _vpB.copy(_vpA).applyMatrix4(camera.matrixWorldInverse); H.set(_vpB.x, _vpB.y, _vpB.z, running && !P.dead ? 1 : 0); Pintura3D.CIMA.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
+  camera.updateMatrixWorld(); const H = Pintura3D.HEROI.value; _vpA.set(P.x, P.y + 1.1, P.z); _vpB.copy(_vpA).applyMatrix4(camera.matrixWorldInverse); 
+  /* na casa, com a câmera dentro do corredor da porta, o recorte em volta do herói abre bem mais: a parede não tapa a sala */
+  let ab = 1; if (inTower(P.z)) { const f = floorAt(camera.position.x, camera.position.z); if (f && f.casa && Math.max(Math.abs(camera.position.x - f.x), Math.abs(camera.position.z - f.z)) > (f.meia || 7.1) - .3) ab = 3.4; } vpAb += (ab - vpAb) * Math.min(1, dt * 9);
+  H.set(_vpB.x, _vpB.y, _vpB.z, running && !P.dead ? vpAb : 0); Pintura3D.CIMA.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
   if ((vpT -= dt) > 0) return; vpT = 0.16; const c = camera.position, dx = _vpA.x - c.x, dy = _vpA.y - c.y, dz = _vpA.z - c.z, L = dx * dx + dy * dy + dz * dz || 1, { LITM, LITC, CENARIO } = Pintura3D;
   for (const o of CENARIO) { const g = o.geometry; if (!g.boundingSphere) continue; _ncS.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); const q = _ncS.center, t = Math.max(0, Math.min(1, ((q.x - c.x) * dx + (q.y - c.y) * dy + (q.z - c.z) * dz) / L)), d = Math.hypot(q.x - c.x - dx * t, q.y - c.y - dy * t, q.z - c.z - dz * t), m = d < _ncS.radius + 1.5 ? LITC : LITM; if (o.material !== m) o.material = m; }
 }
@@ -684,6 +688,16 @@ function pontoRampa(f, tipo, p) { const th = (tipo === 'sobe' ? RAMPA.sobe : RAM
 const inTower = z => z > 300;
 const CASA = { i: 'casa', casa: true, x: 520, z: TZ, y: 0, r: 8 };
 const CASA_SALAS = Array.from({ length: 8 }, (_, k) => ({ i: 'casa' + (k + 1), casa: true, sala: k + 1, x: 520 - 30 * (k + 1), z: TZ, y: 0, r: 8 }));   // cômodos da casa (comodos.js), a oeste da sala            // interior da casa do Sítio (fora do mapa, como a Torre)
+const CASA_SEG = { i: 'casa9', casa: true, sala: 9, x: 460, z: TZ + 30, y: 0, r: 8, meia: 4.5, portas: [] };   // o cômodo que só o Vigia conta (biblioteca.js)
+/* a casa por dentro é quadrada e cada porta tem um corredor; portas: [[lado, posição]], lado 0 norte (-z), 1 oeste (-x), 2 sul (+z), 3 leste (+x).
+   26/12: antes a área de andar (e a da câmera) era um círculo, e os cantos tinham um "vidro" a 2 metros da parede */
+CASA.portas = []; for (const f of CASA_SALAS) f.portas = [];
+function casaFora(f, x, z, r) {
+  const dx = x - f.x, dz = z - f.z, M = f.meia || 7.1, L = M - r; if (Math.abs(dx) <= L && Math.abs(dz) <= L) return false;
+  for (const [k, c] of f.portas) { const ao = k === 0 ? -dz : k === 1 ? -dx : k === 2 ? dz : dx, de = (k % 2 ? dz : dx) - c; if (ao > 0 && ao < M + 3.5 - r && Math.abs(de) < 1.16 - r * 0.9) return false; }
+  return true;
+}
+const casaTeto = (f, x, z) => Math.max(Math.abs(x - f.x), Math.abs(z - f.z)) > (f.meia || 7.1) ? 4.2 : (f.alt || (typeof ALT_CASA !== 'undefined' ? ALT_CASA : 6.2)) - 0.5;   /* o corredor é mais baixo que a sala */
 const MINA = { i: 'mina', mina: true, zona: 'minas', x: 720, z: TZ, y: 0, r: 24 };           // Mina da Forja (minas.js): caverna dos materiais de refino, fora do mapa
 const CRIPTA = { i: 'cripta', mina: true, zona: 'cripta', x: 800, z: TZ, y: 0, r: 24 };       // Cripta das Cartas (cartas.js): fragmentos e Cartas Arcanas, fora do mapa
 const MASMORRAS = {};
@@ -698,6 +712,7 @@ function floorAt(x, z) {
   if (f && Math.hypot(x - f.x, z - f.z) < f.r + 6) return f;
   if (Math.hypot(x - CASA.x, z - CASA.z) < CASA.r + 6) return CASA;
   if (Math.abs(z - TZ) < 20 && x < 500 && x > 250) for (const R of CASA_SALAS) if (Math.hypot(x - R.x, z - R.z) < R.r + 6) return R;
+  if (Math.hypot(x - CASA_SEG.x, z - CASA_SEG.z) < CASA_SEG.r + 6) return CASA_SEG;
   if (Math.hypot(x - MINA.x, z - MINA.z) < MINA.r + 6) return MINA;
   if (Math.hypot(x - CRIPTA.x, z - CRIPTA.z) < CRIPTA.r + 6) return CRIPTA;
   for (const S of TEMPLO) if (Math.abs(x - S.x) < 20 && Math.abs(z - S.z) < 20) return S;
@@ -988,7 +1003,7 @@ function pontoLivre(x, z) {
   return { x, z };
 }
 function blocked(x, z, r = 0.45) {
-  if (inTower(z)) { const f = floorAt(x, z); if (f && f.templo && typeof Templo !== 'undefined') return Templo.bloqueia(f, x, z, r); if (f && f.cata) return Catacumba.bloqueia(f, x, z, r); if (!f || Math.hypot(x - f.x, z - f.z) > f.r - (f.casa ? 1 : 0.5) - r || (typeof Tower !== 'undefined' && Tower.selada(f, x, z))) return true; const l = OB.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL)); if (l) for (const o of l) if (Math.hypot(x - o.x, z - o.z) < o.r + r) return true; return false; }
+  if (inTower(z)) { const f = floorAt(x, z); if (f && f.templo && typeof Templo !== 'undefined') return Templo.bloqueia(f, x, z, r); if (f && f.cata) return Catacumba.bloqueia(f, x, z, r); if (!f || (f.casa ? casaFora(f, x, z, r) : Math.hypot(x - f.x, z - f.z) > f.r - 0.5 - r) || (typeof Tower !== 'undefined' && Tower.selada(f, x, z))) return true; const l = OB.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL)); if (l) for (const o of l) if (Math.hypot(x - o.x, z - o.z) < o.r + r) return true; return false; }
   if (z < -300 && x >= 1400) { if (!MEM_OUT || MEM_OUT(x, z, r)) return true; }
   else if (z < -300 && x > 1000) { if (!CID_OUT || CID_OUT(x, z, r)) return true; }
   else if (z < -300 && x > 650) { if (!VALE_OUT || VALE_OUT(x, z, r)) return true; }
@@ -2605,6 +2620,7 @@ function update(dt) {
   { const k = inFlo(P.x, P.z) && typeof Floresta !== 'undefined' && Floresta.escuro ? Floresta.escuro(P.x, P.z) : 0, n = 1 - 0.55 * DAY.night;
     if (k > 0) { floFog = true; sun.intensity *= 1 - 0.68 * k * n; sun.color.lerp(FRIO_SOL, 0.8 * k); hemi.intensity *= 1 - 0.4 * k * n; hemi.color.lerp(FRIO_CEU, 0.75 * k); scene.fog.near = lerp(FOG_N, 8, k); scene.fog.far = lerp(FOG_F, TOUCH ? 74 : 92, k); }
     else if (floFog) { floFog = false; scene.fog.near = FOG_N; scene.fog.far = FOG_F; } }
+  if (typeof Biblioteca !== 'undefined') Biblioteca.luz(hemi, sun);
   if (typeof Devorador !== 'undefined') Devorador.ceu(skyMat.uniforms, hemi, sun);   /* 🌑 Noite Vermelha */
   if (typeof Props !== 'undefined' && Props.setNight) Props.setNight(DAY.night);
   mountains.material.color.copy(skyMat.uniforms.horizon.value).multiplyScalar(1 - 0.45 * dark).lerp(MOUNT_C, 0.10 * (1 - des)).lerp(SERRA_DESERTO, 0.16 * des * (1 - dark) * (1 - DAY.night)); mountains.scale.y = 1 - 0.6 * des * (1 - dark);   /* no deserto o fundo é serra avermelhada na poeira, não um paredão marrom */
@@ -2980,7 +2996,7 @@ function updateCamera(dt) {
     if (templo && z < -813.5 && (templo(x, z, 0.12) || y > (Math.hypot(x - FHALL.x, z - FHALL.z) < 14.5 ? 11 : 4.6))) { want = Math.max(1.6, longe * (k - 1) / 16); break; }
     const l = OB.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL));
     if (l && y < groundY(x, z) + 5 && !(inTower(P.z) && zoneOf(P.x, P.z) === 'castelo') && l.some(o => o.r > 2 && Math.hypot(x - o.x, z - o.z) < o.r + 0.8)) { want = Math.max(2.2, longe * (k - 1) / 16); break; }
-    if (inTower(camS.z) && zoneOf(camS.x, camS.z) !== 'castelo') { const fc = floorAt(x, z); if (!fc || (!fc.cata && Math.hypot(x - fc.x, z - fc.z) > fc.r - (fc.casa ? 1 : 0.4)) || (fc.casa && typeof ALT_CASA !== 'undefined' && y > (fc.y || 0) + ALT_CASA - 0.5)) {   // na casa a câmera fica embaixo do teto
+    if (inTower(camS.z) && zoneOf(camS.x, camS.z) !== 'castelo') { const fc = floorAt(x, z); if (!fc || (fc.casa ? casaFora(fc, x, z, 0.15) || y > (fc.y || 0) + casaTeto(fc, x, z) : !fc.cata && Math.hypot(x - fc.x, z - fc.z) > fc.r - 0.4)) {   // na casa a câmera fica embaixo do teto
       want = Math.max(1.4, longe * (k - 1) / 16); break; } }
     if (typeof Castelo !== 'undefined' && Castelo.camFora(x, z, y)) { want = Math.max(1.6, longe * (k - 1) / 16); break; }
     if (z > 1500 && typeof Catacumba !== 'undefined' && Catacumba.camFora(x, z, y)) { want = Math.max(1.6, longe * (k - 1) / 16); break; }   // 💀 nas Catacumbas a câmera não entra na parede nem no teto   // 🏰 dentro do castelo a câmera não atravessa parede nem teto   // só a parede da Torre aproxima a câmera (corrimão e pilar não)
@@ -3782,6 +3798,7 @@ function cartazCidade(z) {
   c.innerHTML = `<img src="${seloCidade(z)}" alt=""><div><b>${ZONES[z].name}</b><small>${n}</small></div>`; c.classList.remove('show'); void c.offsetWidth; c.classList.add('show');
 }
 function dialog(title, text, opts) {
+  if (typeof Biblioteca !== 'undefined') opts = Biblioteca.vigia(title, opts);
   const d = $('dialog'); delete d.dataset.ped;
   d.innerHTML = `<div class="wt">${title}<button class="x" aria-label="Fechar">✕</button></div><div class="dtext">${text}</div><div class="dopts"></div>`;
   const o = d.querySelector('.dopts');

@@ -10,9 +10,9 @@ const Livros = (() => {
   const esc = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
   // ---------------- capa desenhada (canvas)
   const CAPA = {};
-  function capaTex(k) {
-    if (CAPA[k]) return CAPA[k];
-    const B = LIVROS_TXT[k], C = CORES[k], c = document.createElement('canvas'); c.width = 256; c.height = 384; const x = c.getContext('2d');
+  function capaTex(k, q = 1) {   /* q: quantas vezes maior (os livros grandes da Biblioteca usam 3) */
+    const ch = k + 'x' + q; if (CAPA[ch]) return CAPA[ch];
+    const B = LIVROS_TXT[k], C = CORES[k], c = document.createElement('canvas'); c.width = 256 * q; c.height = 384 * q; const x = c.getContext('2d'); x.scale(q, q);
     const g = x.createLinearGradient(0, 0, 256, 384); g.addColorStop(0, C.capa); g.addColorStop(1, '#0a0608'); x.fillStyle = g; x.fillRect(0, 0, 256, 384);
     for (let i = 0; i < 500; i++) { x.fillStyle = `rgba(0,0,0,${Math.random() * 0.12})`; x.fillRect(Math.random() * 256, Math.random() * 384, 2, 2); }   // couro
     x.strokeStyle = C.borda; x.lineWidth = 6; x.strokeRect(12, 12, 232, 360); x.lineWidth = 2; x.strokeRect(22, 22, 212, 340);
@@ -24,7 +24,7 @@ const Livros = (() => {
     x.fillStyle = C.tinta; x.font = 'italic 17px Georgia, serif'; x.fillText(B.sub, 128, k ? 300 : 290);
     x.font = '14px Georgia, serif'; x.fillText('Rone Ignacio da Silva', 128, 346);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
-    return (CAPA[k] = t);
+    return (CAPA[ch] = t);
   }
   // ---------------- o púlpito: pé de madeira torneado, tampo inclinado e os dois livros com a capa para cima
   function pulpito(par, x, z, ry = 0, esc2 = 1) {
@@ -45,14 +45,14 @@ const Livros = (() => {
   }
   // ---------------- onde estão (para o "tocar para ler")
   const PONTOS = [];
-  function ponto(x, z, ativo) { PONTOS.push({ x, z, ativo }); }
+  function ponto(x, z, ativo, raio = 2.4) { PONTOS.push({ x, z, ativo, raio }); }
   function nearest() {
-    for (const p of PONTOS) if ((!p.ativo || p.ativo()) && Math.hypot(P.x - p.x, P.z - p.z) < 2.4) return { label: '📚 Ler os livros do Reino Quebrado', fn: () => estante() };
+    for (const p of PONTOS) if ((!p.ativo || p.ativo()) && Math.hypot(P.x - p.x, P.z - p.z) < p.raio) return { label: '📚 Ler os livros do Reino Quebrado', fn: () => estante() };
     return null;
   }
   // ---------------- leitura
   function estante() {
-    dialog('📚 Os livros do Reino Quebrado', `<div class="lv-dois">${LIVROS_TXT.map((B, k) => `<div class="lv-capa" onclick="Livros.abrir(${k})"><img src="${capaTex(k).image.toDataURL()}"><b>${esc(B.titulo)}</b><small>${esc(B.sub)}</small></div>`).join('')}</div><small>A história deste mundo, escrita por Rone Ignacio da Silva. Aqui ficam os primeiros capítulos de cada livro.</small>`,
+    dialog('📚 Os livros do Reino Quebrado', `<div class="lv-dois">${LIVROS_TXT.map((B, k) => `<div class="lv-capa" onclick="Livros.abrir(${k})"><img src="${capaTex(k).image.toDataURL()}"><b>${esc(B.titulo)}</b><small>${esc(B.sub)}</small><small class="lv-cap">${[35, 41][k]} capítulos</small></div>`).join('')}</div><small>A história que deu origem a este mundo, em <b>76 capítulos</b>, escrita por <b>Rone Ignacio da Silva</b>. Aqui ficam os primeiros de cada livro.</small>`,
       [...LIVROS_TXT.map((B, k) => ({ label: `📖 ${B.titulo} — ${B.sub}`, fn: () => { abrir(k); return true; } })), { label: 'Fechar' }]);
   }
   function abrir(k) {
@@ -67,5 +67,5 @@ const Livros = (() => {
       [...(B.caps[i + 1] ? [{ label: `Próximo: ${B.caps[i + 1].t} →`, fn: () => { ler(k, i + 1); return true; } }] : []), ...(i > 0 ? [{ label: `← ${B.caps[i - 1].t}`, fn: () => { ler(k, i - 1); return true; } }] : []), { label: '📖 Sumário', fn: () => { abrir(k); return true; } }, { label: 'Fechar' }]);
     const d = document.querySelector('#dialog .dtext'); if (d) d.scrollTop = 0; const dl = document.getElementById('dialog'); if (dl) dl.scrollTop = 0;
   }
-  return { pulpito, ponto, nearest, abrir, ler, estante };
+  return { pulpito, ponto, nearest, abrir, ler, estante, capaTex };
 })();
