@@ -41,7 +41,7 @@ const AutoCaca = (() => {
   /* já vem escolhido: os mesmos da última caçada, se estiverem por perto; senão, os que têm a ver com o seu nível */
   const serve = t => { const d = (MOBDEF[t].lv || 1) - P.lv; return d <= 10 && d >= -20; };   /* nem forte demais, nem fraco demais para dar XP */
   const naCidade = () => typeof naCidadeXZ === 'function' ? naCidadeXZ(P.x, P.z) : !!(ZONES[zoneOf(P.x, P.z)] || {}).town;
-  function escolhe() { const C = cfg(), T = pertoTipos(); C.bichos = C.bichos.filter(t => T[t]); if (C.bichos.length) return; const u = (C.ult || []).filter(t => T[t]); C.bichos = u.length ? u : Object.keys(T).filter(t => !ehChefe(T[t]) && serve(t)); }
+  function escolhe() { const C = cfg(), T = pertoTipos(); C.bichos = C.bichos.filter(t => T[t]); if (C.bichos.length) return; const M = typeof Manual !== 'undefined' ? Manual.marcados.map(m => m.t).filter(t => T[t]) : [], u = M.length ? M : (C.ult || []).filter(t => T[t]); C.bichos = u.length ? u : Object.keys(T).filter(t => !ehChefe(T[t]) && serve(t)); }
   function abrir() {
     if (!win) {
       win = document.createElement('div'); win.id = 'autowin'; win.className = 'win hidden at'; document.body.appendChild(win);
@@ -104,6 +104,19 @@ const AutoCaca = (() => {
     on = true; centro = { x: P.x, z: P.z }; mortes0 = P.kills || 0; t0 = Date.now(); P.caca = null;
     log(`🤖 <b>Caça automática</b> ligada: ${[...C.bichos.map(t => MOBDEF[t].name), ...(C.chefes ? ['chefes que aparecerem'] : [])].join(', ')}. Mexa o personagem para parar.`, 'gold'); marcar();
   }
+  /* 26/12: o Manual do Caçador manda: vai até onde o bicho mora e, chegando, a caça automática começa nele. Mexer o personagem cancela */
+  let missao = null;
+  const perto = (t, r) => mobs.some(m => m.type === t && !m.dead && Math.hypot(m.x - P.x, m.z - P.z) < r);
+  function cacar(t) {
+    if (P.dead || !MOBDEF[t]) return; if (on) parar(''); missao = { t, at: Date.now(), parado: 0 };
+    if (!inTower(P.z) && perto(t, 45)) return chegou(); const o = Mascotes.ondeVive(t); if (o.x == null) { missao = null; return; } Mascotes.irPara(o.x, o.z, MOBDEF[t].name);
+  }
+  function chegou() { const t = missao.t, C = cfg(); missao = null; if (typeof AUTO !== 'undefined' && AUTO.on) autoStop(''); P.qGo = null; C.bichos = [t]; comecar(); }
+  function vigiaMissao() {
+    if (!missao || on) return; if (P.dead || mexeu()) { missao = null; return; } if (dialogOpen || naCidade()) return;
+    const andando = typeof AUTO !== 'undefined' && AUTO.on; if (perto(missao.t, andando ? 16 : 45)) return chegou();
+    if (!andando && !P.qGo && (missao.parado = missao.parado || Date.now()) && Date.now() - missao.parado > 25000) missao = null;   /* chegou e não nasceu nenhum em 25 s: deixa a pessoa decidir */
+  }
   function parar(msg) {
     if (!on) return; on = false; P.caca = null; centro = null; marcar();
     // parou: zera a escolha dos bichos e esquece o ponto de caça (pedido do Rone: a Ludi foi para a Floresta e o
@@ -136,6 +149,7 @@ const AutoCaca = (() => {
     const p = Caminho.maisPerto(P.x, P.z, lista, (lider ? 12 : C.raio) * 1.6 + 25); if (p) return p.o; best.inalcancavel = time; return null;
   }
   function tick() {
+    if (missao && running) vigiaMissao();
     if (!on || !running) return;
     if (P.dead) { parar('🤖 Você caiu. Caça automática parada.'); return; }
     if (mexeu()) { parar('🤖 Você assumiu o controle.'); return; }
@@ -203,5 +217,5 @@ const AutoCaca = (() => {
     b.addEventListener('pointerdown', ir); tb.appendChild(b); marcar();
   }
   setInterval(() => { botao(); botaoToque(); }, 2000); botao(); botaoToque();
-  return { abrir, comecar, parar, _tick: tick, sessao: () => ({ kills: (P.kills || 0) - mortes0, seg: on ? (Date.now() - t0) / 1000 : 0, bichos: [...cfg().bichos] }), get on() { return on; } };
+  return { cacar, abrir, comecar, parar, _tick: tick, sessao: () => ({ kills: (P.kills || 0) - mortes0, seg: on ? (Date.now() - t0) / 1000 : 0, bichos: [...cfg().bichos] }), get on() { return on; } };
 })();

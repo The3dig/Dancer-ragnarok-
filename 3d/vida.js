@@ -987,7 +987,7 @@ const Vida = (() => {
     if (a === 'ninho') { closeInv(); return Ninho.abre(); }
     if (a === 'relicario') { closeInv(); return Reliquias.abrir(); }
     if (a === 'trade') { closeInv(); return tradePick(); }
-    if (a === 'ondecai') { closeInv(); return v ? Mascotes.ondeCai(v) : Mascotes.busca(); }
+    if (a === 'ondecai') { closeInv(); return Manual.abre(v ? { item: v } : { busca: true }); }
     if (a === 'stall') { closeInv(); return st.stall ? closeStall() : stallSetup(); }
     P.hp = Math.min(P.hp, stats.maxHp()); P.sp = Math.min(P.sp, stats.maxSp());
     renderInv();
@@ -1491,5 +1491,7 @@ const Vida = (() => {
     opts.push({ label: 'Cancelar' });
     dialog('🎒 Mostrar um item no chat', 'Escolha o item: ele aparece na mensagem e quem tocar no nome vê a ficha completa.', opts);
   }
-  return { SETS, modTxt, cTxt, setCount, nivelItem, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
+  /* o Manual do Caçador mostra a receita do ferreiro junto de quem solta */
+  const receitaDe = id => { const r = FORGE.find(q => q.out === id); return r ? Object.entries(r.need).map(([m, n]) => `${n} ${it(m).name}`).join(', ') + ` e ${r.z.toLocaleString('pt-BR')} coroas` : null; };
+  return { receitaDe, SETS, modTxt, cTxt, setCount, nivelItem, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
 })();

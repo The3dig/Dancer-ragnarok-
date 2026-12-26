@@ -12,21 +12,26 @@
 
 ## FILA (pedidos do Rone de 26/12, nesta ordem; ele pediu "uma requisição por vez pra não se perder")
 Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são dele.
-1. **Manual do Caçador:** "um manual onde a pessoa pesquisa as cartas e os equipamentos baseados nos lvl, tipo do 20 ao 40 melhores equipes são [...] aparece 3 ou 4 tipos e aí a pessoa marca quem dropa e vai caçar [...] dropei a bota vou atrás da
-   capa, quem derruba a carta? opa, marca". Para cada peça: o monstro, o nível, o mapa e o botão que leva até lá (masmorra, Capítulo, Fenda e evento: levar à porta certa e dizer quando acontece). O que está marcado aparece na tela enquanto caça.
-   **Selo de dificuldade** pela chance de verdade: normal, semirrara, rara, difícil, extradifícil, quase impossível, impossível, mais que impossível. Base pronta: `Mascotes.ondeAchar`, `irPara`, `ondeCai`.
-2. **Equipamento só de cada herói do nível 20 em diante** (até o 20 serve para todos). Regras dele: "não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"; peça de outro herói "ou é isso [vender]
+1. **Equipamento só de cada herói do nível 20 em diante** (até o 20 serve para todos). Regras dele: "não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"; peça de outro herói "ou é isso [vender]
    ou quebra o equipamento". O que os jogadores já têm continua servindo para todos (o Lud não perde nada). Arte: a outra conversa (`session_01A5vC2GycAwiX8NJWgogXA5`) já recebeu a faixa 1 (nível 20 a 40, 42 peças, ids `krav20_capacete`,
    `thor20_`, `lyra20_`, `sera20_`, `erya20_`, `mae20_`) e vai mandar primeiro **6 capacetes de amostra para o Rone aprovar**. Depois, faixas 40, 60 e 85. As 27 peças genéricas pedidas antes estão pausadas.
-3. **Leilão no pregoeiro com preço já definido pelo jogo:** "tô com itens da Mãe, coloco pra vender no pregoeiro pra outra pessoa comprar". Precisa do servidor. Com poucos jogadores, o Reino também põe e compra lotes. Cuidado com item duplicado.
-4. **Missões secundárias que dão equipamento**, todas listadas no Manual.
-5. **Heróis parelhos:** com o mesmo equipamento, no nível 200, o Kravenox causa ~40 vezes o dano do Thornox (os reforços dele multiplicam por 43; os dos outros, de 3 a 22). Só somar aos outros. "Dois personagens, 1 de luz e 1 da escuridão, têm que ser meio
+2. **Leilão no pregoeiro com preço já definido pelo jogo:** "tô com itens da Mãe, coloco pra vender no pregoeiro pra outra pessoa comprar". Precisa do servidor. Com poucos jogadores, o Reino também põe e compra lotes. Cuidado com item duplicado.
+3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
+4. **Heróis parelhos:** com o mesmo equipamento, no nível 200, o Kravenox causa ~40 vezes o dano do Thornox (os reforços dele multiplicam por 43; os dos outros, de 3 a 22). Só somar aos outros. "Dois personagens, 1 de luz e 1 da escuridão, têm que ser meio
    suporte" e "tem que ter [solo], pois jogar solo também". E do 75 ao 105 o bicho comum cai em menos de 1 s com qualquer equipamento.
-6. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
+5. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
    DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.
-7. **Tela de escolher o personagem:** ao tocar em cada um, ele ataca (ao vivo em 3D, combinado no lugar de vídeo gravado) e do lado aparecem a história dele e a do lado (Luz ou Escuridão), para a pessoa decidir.
-8. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
+6. **Tela de escolher o personagem:** ao tocar em cada um, ele ataca (ao vivo em 3D, combinado no lugar de vídeo gravado) e do lado aparecem a história dele e a do lado (Luz ou Escuridão), para a pessoa decidir.
+7. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
 9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
+
+## Feito em 26/12: Manual do Caçador (v559)
+- **`3d/manual.js`** (botão do livro na barra de cima, e "Quem solta" / "Onde cai?" da mochila): faixas de nível à esquerda, até 4 conjuntos (ou armas e joias, ou cartas) no meio, a página do escolhido à direita. O conjunto que é **só do herói** aparece sempre.
+- **Selo de dificuldade** (`SELOS`): Normal, Semirrara, Rara, Difícil, Extradifícil, Quase impossível, Impossível, Mais que impossível. Sai da chance de verdade (com os bônus de queda da pessoa) em "abates"; chefe conta o tempo que leva para voltar (`pausa`, `ESPERA`).
+  O que cai em lugar fechado (Fendas, Catacumbas, cartas de Mestre) está em `EXTRA`/`LVF`; se mexer na chance lá, mexer aqui. O que não cai de bicho: `ESP` (selo e explicação) e `Mochila.origem`.
+- **Marcar (até 3):** `P.manual.L` = {id, t (bicho), n0 (abatidos ao marcar), tinha}. Fica na tela embaixo dos ícones da esquerda, e o bicho marcado ganha uma mira no nome. Quando cai, avisa e oferece a próxima peça do conjunto.
+- **Ir caçar:** `AutoCaca.cacar(tipo)`: anda até onde o bicho mora e liga a caça automática nele ao chegar; mexer cancela.
+- Peça nova (as de cada herói, próxima da fila) entra sozinha no Manual: basta estar em `ITEMS`, com `set`/`cls`, e na tabela de quedas.
 
 ## Feito em 26/12: Quadro de Caça, pedidos de missão e AUTO novos (v558)
 - O Rone, com vídeo: "os table de missão ainda estão no estilo antigo e dá uma revisada no auto também".

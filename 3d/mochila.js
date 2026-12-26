@@ -195,5 +195,5 @@ const Mochila = (() => {
     }
     @media (max-width: 780px) { .mo-m { grid-template-columns: 214px minmax(0, 1fr) 240px; --s: 44px; } .mo-b header button span { display: none; } .mo-b header button { padding: 0 7px; } }`;
   document.head.appendChild(css);
-  return { desenha, limpa: () => { cabe = null; }, get cabe() { return cabe; }, set cabe(v) { cabe = v; } };
+  return { origem, SERVE, desenha, limpa: () => { cabe = null; }, get cabe() { return cabe; }, set cabe(v) { cabe = v; } };
 })();
