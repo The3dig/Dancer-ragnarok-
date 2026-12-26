@@ -1677,7 +1677,7 @@ const P = {
 };
 const CLS = () => CLASSES[P.cls] || CLASSES.dancarina;
 let SKILLS = [];
-function refreshSkills() { SKILLS = [...CLS().skills, ...((typeof TIER_SKILLS !== 'undefined' && TIER_SKILLS[P.cls]) || []), ...((typeof EXTRA_SKILLS !== 'undefined' && EXTRA_SKILLS[P.cls]) || [])].map((s, i) => ({ ...s, key: String(i + 1) })); }
+function refreshSkills() { SKILLS = [...CLS().skills, ...((typeof TIER_SKILLS !== 'undefined' && TIER_SKILLS[P.cls]) || []), ...((typeof EXTRA_SKILLS !== 'undefined' && EXTRA_SKILLS[P.cls]) || [])].map((s, i) => ({ ...s, key: String(i + 1), ...(s.mult && CLS().magic ? { magic: true } : {}) })); }   /* 26/12: golpe de mago é sempre de magia (cinco da Erya e um do Thornox batiam com o ataque físico, que neles é quase nada) */
 // passivas: soma de cada bônus × nível aprendido (sempre ligado)
 function pas(k) { let v = (typeof Renascer !== 'undefined' && (k === 'hp' || k === 'sp')) ? Renascer.bonus(k) : 0; for (const s of SKILLS) if (s.type === 'passiva' && s.pas && s.pas[k] && tierOk(s)) v += s.pas[k] * ((P.skillLv && P.skillLv[s.id]) || 0); return v; }
 const tierOk = s => s.fase ? typeof Degraus !== 'undefined' && Degraus.fase() >= s.fase : (s.tier || 0) <= (P.tier || 0);

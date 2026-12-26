@@ -244,7 +244,7 @@ const Degraus = (() => {
   function update(dt) { if (prev && time > prev.ate) { prev = null; rebuildAvatar(); } if (S.cargas < 2 && time > (S.recarga || 0)) { S.cargas++; S.recarga = time + 1.5; } P.planaT = Math.max(0, (P.planaT || 0) - dt); }
 
   // ---------------- o golpe do último degrau entra na árvore de habilidades de cada herói
-  for (const [cls, h] of Object.entries(H)) if (typeof EXTRA_SKILLS !== 'undefined') (EXTRA_SKILLS[cls] = EXTRA_SKILLS[cls] || []).push({ id: 'soberano_' + cls, name: h.golpe[0], icon: h.golpe[1], tier: 3, fase: 10, lv: 300, sp: 120, cd: 60, type: 'nova', r: 13, mult: 16, stun: 2.5, magic: ['lyra', 'seraphyne', 'erya'].includes(cls), color: h.golpe[2], soberano: true, desc: h.golpe[3] + ' Só na última forma.' });
+  for (const [cls, h] of Object.entries(H)) if (typeof EXTRA_SKILLS !== 'undefined') (EXTRA_SKILLS[cls] = EXTRA_SKILLS[cls] || []).push({ id: 'soberano_' + cls, name: h.golpe[0], icon: h.golpe[1], tier: 3, fase: 10, lv: 300, sp: 120, cd: 60, type: 'nova', r: 13, mult: 16, stun: 2.5, magic: !!CLASSES[cls].magic, color: h.golpe[2], soberano: true, desc: h.golpe[3] + ' Só na última forma.' });
 
   // ---------------- encaixe no Vigia Morvan, no aviso ⭐ e na contagem de abates (evolucao.js e renascer.js)
   { const t0 = Evo.talk, c0 = Evo.card, g0 = Evo.target, k0 = Evo.onKill; talkClasse = t0; Evo.talk = n => talk(n) || t0(n); Evo.card = () => card() || c0(); const m0 = Evo.mark; Evo.mark = () => { const c = card(); return c ? c.k === 'done' ? '?:#c27aff' : c.k === 'go' ? '!:#c27aff' : '!:#8a7aa8' : m0(); }; Evo.onKill = m => { k0(m); onKill(m); };

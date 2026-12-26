@@ -17,14 +17,25 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
    sua. As missões da história que davam peça de região dão a do herói. As peças de região param de cair quando a faixa entra (`APOSENTA`); as que os jogadores têm continuam.
    **Para ligar uma faixa:** pôr os ícones (`<pre><faixa>_<espaço>`, ex. `krav20_arma`) em `3d/arte/icones` com o `scripts/icones/recebe.py`, juntar os nomes na lista do `3d/arte-icones.js` e escrever a faixa em `PRONTAS`. Testar sem arte: abrir com `#linhagem=20,40,60,85` (só em localhost).
    Medido: só com as 3 peças da história o herói já bate mais que com o conjunto de região de hoje; o conjunto cheio, de 1,4 a 2,7 vezes. A amostra de 6 capacetes está com a outra conversa: **falta o Rone aprovar** para ela esculpir as 42 da faixa 20 (depois 40, 60 e 85; os nomes estão no `linhagem.js`).
-2. **Missões secundárias que dão equipamento**, todas listadas no Manual.
-3. **Heróis parelhos:** com o mesmo equipamento, no nível 200, o Kravenox causa ~40 vezes o dano do Thornox (os reforços dele multiplicam por 43; os dos outros, de 3 a 22). Só somar aos outros. "Dois personagens, 1 de luz e 1 da escuridão, têm que ser meio
-   suporte" e "tem que ter [solo], pois jogar solo também". E do 75 ao 105 o bicho comum cai em menos de 1 s com qualquer equipamento.
+2. **Chapéus que mudam a aparência e o Livro de Chapéus** (o Rone, 26/12, vendo a amostra dos capacetes: "alguma chance desses hat lindos quando equipados mudar a aparência, no Rag os hat são cobiçados por causa disso: aparência, pontos por ter desbloqueado no livro,
+   pontos por ter arquivado no livro e deixar como aparência"). Quatro coisas: o capacete vestido aparece no herói (para ele e para os outros); desbloquear no livro (conseguir pela 1ª vez) dá pontos; arquivar (entregar a peça ao livro) dá mais pontos; e o arquivado pode ser usado
+   só como aparência, por cima de qualquer capacete. Precisa do modelo 3D de cada chapéu (a outra conversa esculpe no Blender e pode exportar).
+3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
 4. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
    DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.
 5. **Tela de escolher o personagem:** ao tocar em cada um, ele ataca (ao vivo em 3D, combinado no lugar de vídeo gravado) e do lado aparecem a história dele e a do lado (Luz ou Escuridão), para a pessoa decidir.
 6. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
 9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
+
+## Feito em 26/12: heróis parelhos (v561)
+- Medido no simulador (`scripts/teste/balanco/run_h.txt`, dano por segundo contra um alvo, equipamento igual). No nível 200, antes: Kravenox 17,8 mi, Seraphyne 4,5 mi, Lyra 3 mi, Mãe 1,4 mi, Erya 1,1 mi, Thornox 400 mil (44 vezes). Depois: 17,5 · 9,2 · 5,7 · 7,1 · 10,7 · 7,4. Em todos os
+  níveis a distância ficou entre 1,8 e 3,2 vezes. **O Kravenox não mudou** (o Lud não perde nada): os outros cinco subiram, nos reforços da 3ª e 4ª classe e em alguns golpes; os textos foram corrigidos junto.
+- **Causa:** os reforços de ataque se multiplicam entre si (os quatro do Kravenox dão 43 vezes, os do Thornox davam 3).
+- **Defeito achado:** cinco golpes da Erya e o golpe supremo do Thornox usavam o ataque físico (num mago, quase zero), e a Marca Livre dela aumentava o ataque errado. O `refreshSkills` agora marca todo golpe de mago como magia.
+- **Suporte:** Lyra (Luz) e Mãe (Escuridão) passam 30% do reforço de ataque para o amigo do grupo, os outros 15%, no ataque que o amigo usa (`noAmigo`, `grupo.js`). Antes passava inteiro e se multiplicava.
+- **PvP:** em um segundo o jogador perde no máximo um terço da vida (`segura`, `pvp.js`).
+- **O simulador estava errado:** não contava habilidade instantânea (corte, nova, explosão). Consertado no `sim3`/`sim4`; as medições de cartas e conjuntos feitas antes valem como comparação, não como número absoluto.
+- Ideia para depois: do 85 em diante o bicho comum cai em menos de 1 s para todos; talvez dar mais vida a eles.
 
 ## Feito em 26/12: Leilão do Pregoeiro (v560)
 - O Rone: "vai fortalecer o leilão, com o valor já estipulado; tô com itens da Mãe, coloco para vender no pregoeiro para outra pessoa comprar".

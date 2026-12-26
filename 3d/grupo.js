@@ -110,6 +110,9 @@ const Grupo = (() => {
   // quem mata sorteia cada item entre quem é do grupo, está perto e tem nível parecido (inclusive ele mesmo)
   // ---------------- suporte: cura e proteção valem para o grupo perto (até 15 m)
   // (Lyra, Thornox, Erya, Mãe e as outras curas/proteções; o Modo Fúria e buffs com lado ruim ficam só para quem usou)
+  /* 26/12: os reforços de ataque se multiplicam uns pelos outros. No amigo vale uma parte, e serve para o ataque que ele usa (físico ou magia):
+     30% do reforço quando quem dá é de suporte (Lyra, na Luz, e Mãe, na Escuridão), 15% dos outros. Defesa, cura e regeneração passam inteiras */
+  function noAmigo(mods, cls) { const sup = cls === 'lyra' || cls === 'mae', k = sup ? .3 : .15, teto = sup ? .6 : .3, m = { ...mods }, f = Math.max(m.atk || 1, m.matk || 1); if (f > 1) m.atk = m.matk = 1 + Math.min(teto, (f - 1) * k); if (m.aspd > 1) m.aspd = 1 + Math.min(teto / 2, (m.aspd - 1) * k); if (m.crit > 0) m.crit *= .5; return m; }
   function apoio(s) {
     if (!gp() || !online() || !membros().length) return;
     const ok = s.type === 'heal' || (s.type === 'buff' && !s.fury && !Object.values(s.mods || {}).some(v => v < 0) && !(s.mods && s.mods.poison));
@@ -241,7 +244,7 @@ const Grupo = (() => {
       for (const a of (r.s.ga || [])) {
         if (!a || apoioVisto.has(a.k)) continue; apoioVisto.add(a.k); if (apoioVisto.size > 200) apoioVisto = new Set([...apoioVisto].slice(-100));
         if (a.t === 'heal' && a.pct > 0) { const v = Math.round(stats.maxHp() * Math.min(0.6, a.pct)); P.hp = Math.min(stats.maxHp(), P.hp + v); floater(P.x, P.y + 2.4, P.z, '+' + v, 'heal'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x8affb0, 16, 2, 0.6); }
-        if (a.t === 'buff' && a.mods && typeof addBuff === 'function') { addBuff(a.id + '_g', Math.min(60, a.dur || 20), a.mods, a.ic); if (a.pct) P.hp = Math.min(stats.maxHp(), P.hp + stats.maxHp() * Math.min(0.3, a.pct)); }
+        if (a.t === 'buff' && a.mods && typeof addBuff === 'function') { addBuff(a.id + '_g', Math.min(60, a.dur || 20), noAmigo(a.mods, r.s.look && r.s.look.cls), a.ic); if (a.pct) P.hp = Math.min(stats.maxHp(), P.hp + stats.maxHp() * Math.min(0.3, a.pct)); }
         log(`👥 ${esc(r.n)} usou <b>${esc(a.ic)} ${esc(a.nome)}</b> em você.`, 'sys');
       }
     }
