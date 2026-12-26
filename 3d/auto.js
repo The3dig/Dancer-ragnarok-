@@ -9,7 +9,9 @@
 const AutoCaca = (() => {
   const RAIO = 30;                                                        // caça até 30 m do ponto onde começou
   let on = false, centro = null, potT = 0, skT = 0, mortes0 = 0, t0 = 0, win = null;
-  const cfg = () => { const c = (P.autoCfg = P.autoCfg || { bichos: [], skills: [], hp: 50, sp: 30, parar: 20 }); if (!c.raio) c.raio = RAIO; return c; };
+  const cfg = () => { const c = (P.autoCfg = P.autoCfg || { bichos: [], skills: [], hp: 50, sp: 30, parar: 20 }); if (!c.raio) c.raio = RAIO;
+    /* 26/12: guarda as DESLIGADAS. Antes guardava as ligadas e começava vazio: quem não marcasse nada caçava só no ataque normal, e habilidade nova nunca entrava */
+    if (!c.fora) c.fora = c.skills && c.skills.length ? ativas().map(q => q.s.id).filter(id => !c.skills.includes(id)) : []; return c; };
   // 👑 pedido do grupo (Ludivicky, 10/12: "vai colocar o Boss no atk automático?"): chefe, mini, MVP e chefe do mundo
   const ehChefe = m => !!(m.d.boss || m.d.mini || m.d.field || m.d.world);
   const meuProtetor = m => m.d.facLado && typeof Faccoes !== 'undefined' && Faccoes.lado() === m.d.facLado;   // ⚔️ o protetor do seu lado na Arena das Facções não apanha
@@ -32,53 +34,64 @@ const AutoCaca = (() => {
     return c;
   };
 
-  // ---------------- janela de configuração
+  // ---------------- a janela (26/12: refeita em tela cheia, o Rone: "dá uma revisada no auto também")
+  let aba = 'cacar';
+  const G0 = () => window.GAME_BASE || '', ui = n => `<img src="${G0()}arte/ui/${n}.webp" alt="">`, num = n => Math.round(n).toLocaleString('pt-BR');
+  const ALCANCE = [[20, 'Aqui perto'], [40, 'Em volta'], [90, 'Longe'], [200, 'Mapa todo']];
+  /* já vem escolhido: os mesmos da última caçada, se estiverem por perto; senão, os que têm a ver com o seu nível */
+  const serve = t => { const d = (MOBDEF[t].lv || 1) - P.lv; return d <= 10 && d >= -20; };   /* nem forte demais, nem fraco demais para dar XP */
+  const naCidade = () => typeof naCidadeXZ === 'function' ? naCidadeXZ(P.x, P.z) : !!(ZONES[zoneOf(P.x, P.z)] || {}).town;
+  function escolhe() { const C = cfg(), T = pertoTipos(); C.bichos = C.bichos.filter(t => T[t]); if (C.bichos.length) return; const u = (C.ult || []).filter(t => T[t]); C.bichos = u.length ? u : Object.keys(T).filter(t => !ehChefe(T[t]) && serve(t)); }
   function abrir() {
     if (!win) {
-      win = document.createElement('div'); win.id = 'autowin'; win.className = 'win hidden'; $('hud').appendChild(win);
+      win = document.createElement('div'); win.id = 'autowin'; win.className = 'win hidden at'; document.body.appendChild(win);
       win.addEventListener('click', e => {
+        if (e.target === win) { win.classList.add('hidden'); return; }
         const t = e.target.closest('[data-a]'); if (!t) return; Audio8.sfx('click'); const C = cfg(), a = t.dataset.a, v = t.dataset.v;
         if (a === 'x') { win.classList.add('hidden'); return; }
+        if (a === 'aba') aba = v;
         if (a === 'bicho') { const k = C.bichos.indexOf(v); if (k >= 0) C.bichos.splice(k, 1); else C.bichos.push(v); }
-        if (a === 'skill') { const k = C.skills.indexOf(v); if (k >= 0) C.skills.splice(k, 1); else C.skills.push(v); }
+        if (a === 'skill') { const k = C.fora.indexOf(v); if (k >= 0) C.fora.splice(k, 1); else C.fora.push(v); }
         if (a === 'hp' || a === 'sp' || a === 'parar' || a === 'cura') C[a] = Math.max(0, Math.min(90, (C[a] ?? 50) + (+v)));
-        if (a === 'raio') C.raio = Math.max(10, Math.min(200, C.raio + (+v)));
+        if (a === 'raio') C.raio = +v;
         if (a === 'chefes') C.chefes = !C.chefes;
-        if (a === 'todos') C.bichos = Object.keys(pertoTipos());
-        if (a === 'ir') { win.classList.add('hidden'); comecar(); return; }
+        if (a === 'todos') { const T = pertoTipos(), L = Object.keys(T).filter(k => !ehChefe(T[k])); C.bichos = L.every(k => C.bichos.includes(k)) ? [] : L; }
+        if (a === 'vai') { win.classList.add('hidden'); const s = sugere()[+v]; if (s) s.ir(); return; }
+        if (a === 'ir') { comecar(); if (on) win.classList.add('hidden'); else render(); return; }
         if (a === 'parar_ja') { parar('🤖 Caça automática parada.'); }
         if (typeof Offline !== 'undefined' && Offline.acaoAuto(a, v) && win.classList.contains('hidden')) return;
         render();
       });
     }
-    if (dialogOpen) closeDialog();
+    if (dialogOpen) closeDialog(); if (typeof fecharJanelas === 'function') fecharJanelas('autowin'); if (!on) escolhe();
     render(); win.classList.remove('hidden');
+  }
+  /* onde caçar no seu nível, para quem abre longe dos bichos */
+  function sugere() {
+    if (P.lv >= 200) return [{ n: 'Capítulos do Livro', s: 'do nível 200 ao 300, no Limiar', i: ui('ic_livro'), ir: () => { if (typeof Capitulos !== 'undefined' && Capitulos.painel) Capitulos.painel(0); } }, { n: 'Catacumbas do Ossário', s: 'nível 110 a 140, no Limiar', i: ui('ic_caveira'), ir: () => Central.ir() }];
+    if (P.lv >= 108) return [{ n: 'Catacumbas do Ossário', s: 'nível 110 a 140, no Limiar', i: ui('ic_caveira'), ir: () => Central.ir() }, { n: 'Torre do Cisma', s: 'andares altos, até o nível 151', i: ui('dg_torre'), ir: () => { P.qGo = { x: Tower.door.x, z: Tower.door.z, name: 'a Torre do Cisma' }; if (typeof autoStart === 'function') autoStart(); } }];
+    if (typeof Mascotes === 'undefined' || !Mascotes.ondeVive) return [];
+    return Object.entries(MOBDEF).filter(([t, D]) => !ehChefe({ d: D }) && !D.alfa && !D.objeto && D.lv && Math.abs(D.lv - P.lv) <= 9 && !/^(jb_|alfa_|fd_|cata|cap_)/.test(t)).map(([t, D]) => ({ t, D, o: Mascotes.ondeVive(t) })).filter(q => q.o.x != null).sort((a, b) => Math.abs(a.D.lv - P.lv) - Math.abs(b.D.lv - P.lv)).slice(0, 4)
+      .map(q => ({ n: q.D.name, s: `Nv ${q.D.lv} · ${q.o.txt}`, i: `<img src="${Icones.retrato(q.t) || G0() + 'arte/ui/ic_lobo.webp'}" alt="">`, ir: () => Mascotes.irPara(q.o.x, q.o.z, q.D.name) }));
   }
   function render() {
     const C = cfg(), perto = pertoTipos(); if (!on) C.bichos = C.bichos.filter(t => perto[t]);   // só os bichos daqui (nada de bicho de outro mapa)
-    const tipos = [...new Set([...Object.keys(perto), ...C.bichos.filter(t => MOBDEF[t])])].sort((a, b) => MOBDEF[a].lv - MOBDEF[b].lv);
-    const sk = ativas(), hpP = pocao('hp'), spP = pocao('sp');
-    const btn = (a, v, txt, on2) => `<button data-a="${a}" data-v="${v}" class="${on2 ? 'on' : ''}">${txt}</button>`;
-    const rolou = win.scrollTop, lb = win.querySelector('.au-bichos'), rolouB = lb ? lb.scrollTop : 0;
-    win.innerHTML = `<div class="wt">🤖 Caça automática<span class="x" data-a="x">×</span></div><div class="au-b">
-      ${on ? `<div class="au-st">▶️ Caçando… <b>${P.kills - mortes0}</b> abatidos em ${Math.floor((Date.now() - t0) / 60000)} min ${btn('parar_ja', '', '⏹ Parar', false)}</div>` : ''}
-      <h4>1. Até onde ele vai</h4>
-      <div class="au-p">📏 Caçar até ${btn('raio', -10, '−', false)} <b>${C.raio} m</b> ${btn('raio', 10, '+', false)} de onde você começar <small>(perto: fica no lugar · longe: anda pelo mapa)</small></div>
-      <h4>2. Quais bichos <small>(os que estão por perto)</small> ${tipos.length ? btn('todos', '', 'todos', false) : ''}</h4>
-      <div class="au-l au-bichos">${tipos.length ? tipos.map(t => btn('bicho', t, `${MOBDEF[t].name} <small>Nv ${MOBDEF[t].lv}${perto[t] ? ' · ' + perto[t].n : ''}</small>`, C.bichos.includes(t))).join('') : '<small>Nenhum bicho por perto. Vá até o mapa de caça e abra de novo.</small>'}</div>
-      <div class="au-p">${btn('chefes', '', `${typeof uiIc === 'function' ? uiIc('ic_coroa', 'bs-ic') : '👑'} Atacar chefes ${C.chefes ? 'ligado' : 'desligado'}`, C.chefes)} <small>chefes, MVP, guardiões e chefes do mundo que aparecerem até ${C.raio} m${C.chefes ? '. Ele vai neles primeiro: leve poção.' : ''}</small></div>
-      <h4>3. Habilidades que ele usa <small>(as marcadas, sempre que puder)</small></h4>
-      <div class="au-l">${sk.length ? sk.map(({ s }) => btn('skill', s.id, `${s.icon} ${s.name}`, C.skills.includes(s.id))).join('') : '<small>Nenhuma habilidade aprendida ainda.</small>'}</div>
-      <h4>4. Poções</h4>
-      <div class="au-p">❤️ Tomar poção de vida abaixo de ${btn('hp', -10, '−', false)} <b>${C.hp}%</b> ${btn('hp', 10, '+', false)} <small>${hpP ? `usa ${ITEMS[hpP].ic} ${ITEMS[hpP].name} (${P.inv[hpP]})` : '⚠️ sem poção de vida!'}</small></div>
-      <div class="au-p">💧 Tomar poção de SP abaixo de ${btn('sp', -10, '−', false)} <b>${C.sp}%</b> ${btn('sp', 10, '+', false)} <small>${spP ? `usa ${ITEMS[spP].ic} ${ITEMS[spP].name} (${P.inv[spP]})` : 'sem poção de SP'}</small></div>
-      <div class="au-p">💚 Usar <b>habilidade de cura</b> abaixo de ${btn('cura', -10, '−', false)} <b>${C.cura ?? 50}%</b> ${btn('cura', 10, '+', false)} <small>${curas().length ? curas().map(({ s }) => s.icon + ' ' + s.name).join(', ') : 'você ainda não tem habilidade de cura'}${(C.cura ?? 50) === 0 ? ' · desligado' : ''}</small></div>
-      <div class="au-p">🛑 Parar se a vida ficar abaixo de ${btn('parar', -5, '−', false)} <b>${C.parar}%</b> ${btn('parar', 5, '+', false)} <small>sem poção de vida</small></div>
-      <p class="au-dica"><small>Ele caça até ${C.raio} m de onde você começar e se defende de quem atacar. Mexa o personagem para parar. A cura de habilidade (se marcada) é usada quando a vida cai.</small></p>
-      ${on ? '' : btn('ir', '', '▶️ Começar a caçar aqui', false)}
-      ${typeof Offline !== 'undefined' ? Offline.htmlAuto(btn) : ''}</div>`;
-    win.scrollTop = rolou; { const l2 = win.querySelector('.au-bichos'); if (l2) l2.scrollTop = rolouB; }
+    const tipos = [...new Set([...Object.keys(perto), ...C.bichos.filter(t => MOBDEF[t])])].filter(t => !ehChefe({ d: MOBDEF[t] })).sort((a, b) => MOBDEF[a].lv - MOBDEF[b].lv), sk = naOrdem(), hpP = pocao('hp'), spP = pocao('sp');
+    const btn = (a, v, txt, on2) => `<button data-a="${a}" data-v="${v}" class="${on2 ? 'on' : ''}">${txt}</button>`, y = [...win.querySelectorAll('[data-rola]')].map(q => q.scrollTop);
+    const bicho = t => { const D = MOBDEF[t], d = D.lv - P.lv; return `<button class="at-c${C.bichos.includes(t) ? ' on' : ''}" data-a="bicho" data-v="${t}"><img src="${(typeof Icones !== 'undefined' && Icones.retrato(t)) || G0() + 'arte/ui/ic_lobo.webp'}" alt=""><em class="${d > 10 ? 'duro' : d < -15 ? 'facil' : ''}">Nv ${D.lv}</em><b>${D.name}</b>${perto[t] ? `<small>${perto[t].n} por perto</small>` : ''}</button>`; };
+    const cuida = (a, ic, t, p, extra) => `<li>${ic}<span>${t}${extra ? `<small>${extra}</small>` : ''}</span><button data-a="${a}" data-v="-${p}">−</button><b>${C[a] ?? 50}%</b><button data-a="${a}" data-v="${p}">+</button></li>`;
+    const poc = (id, ic) => id ? Icones.html(id) : ui(ic), S = sugere(), seg = on ? (Date.now() - t0) / 1000 : 0, km = P.kills - mortes0;
+    const cidade = naCidade(), fraco = !on && !tipos.some(serve), onde = cidade || fraco ? `<div class="at-nada"${cidade ? ' data-rola' : ''}><p>${cidade ? 'Na cidade não dá para caçar.' : tipos.length ? 'Os bichos daqui são de outro nível.' : 'Nenhum bicho por perto.'} <b>Onde caçar no nível ${P.lv}:</b></p>${S.map((q, i) => `<button data-a="vai" data-v="${i}">${q.i}<span><b>${q.n}</b><small>${q.s}</small></span><i>Ir</i></button>`).join('')}</div>` : '';
+    const lista = tipos.length && !cidade ? `<div class="at-bx" data-rola${onde ? ' style="flex: 0 1 auto"' : ''}>${tipos.map(bicho).join('')}<button class="at-c chefe${C.chefes ? ' on' : ''}" data-a="chefes">${ui('ic_coroa')}<b>Chefes também</b><small>${C.chefes ? 'ligado' : 'desligado'}</small></button></div>${onde}` : onde;;
+    win.innerHTML = `<div class="at-b"><header><h2>Caça automática</h2><nav>${btn('aba', 'cacar', 'Caçar agora', aba === 'cacar')}${typeof Offline !== 'undefined' ? btn('aba', 'off', 'Com o jogo fechado', aba === 'off') : ''}</nav><button class="at-x" data-a="x" aria-label="Fechar">✕</button></header>
+      ${aba === 'off' && typeof Offline !== 'undefined' ? `<div class="at-off" data-rola>${Offline.htmlAuto(btn)}</div>` : `<div class="at-m"><section><h3>O que caçar${tipos.length && !cidade ? btn('todos', '', tipos.every(t => C.bichos.includes(t)) ? 'Nenhum' : 'Todos', false) : ''}</h3>${lista}
+        <h3>Até onde <small>de onde você começar</small></h3><div class="at-sg">${ALCANCE.map(([r, n], i) => btn('raio', r, `${n}<small>${r} m</small>`, C.raio === r || (C.raio > (i ? ALCANCE[i - 1][0] : 0) && C.raio < r))).join('')}</div></section>
+        <aside data-rola><h3>Habilidades <small>reforços primeiro, depois a mais forte</small></h3><div class="at-sk">${sk.length ? sk.map(({ s }) => `<button class="${C.fora.includes(s.id) ? '' : 'on'}" data-a="skill" data-v="${s.id}" title="${s.name}">${skIco(s)}<small>${s.name}</small></button>`).join('') : '<small>Nenhuma aprendida ainda.</small>'}</div>
+        <h3>Cuidados</h3><ul>${cuida('hp', poc(hpP, 'st_hp'), 'Poção de vida abaixo de', 10, hpP ? `usa ${ITEMS[hpP].name} (${num(P.inv[hpP])})` : '<u>você está sem poção de vida</u>')}${cuida('sp', poc(spP, 'st_sp'), 'Poção de SP abaixo de', 10, spP ? `usa ${ITEMS[spP].name} (${num(P.inv[spP])})` : '<u>você está sem poção de SP</u>')}${curas().length ? cuida('cura', ui('ic_faisca'), 'Curar com habilidade abaixo de', 10, '') : ''}${cuida('parar', ui('ic_proibido'), 'Sem poção, parar abaixo de', 5, '')}</ul></aside></div>`}
+      <footer${aba === 'off' ? ' style="display:none"' : ''}>${on ? `<span class="at-vivo">Caçando há <b>${Math.floor(seg / 60)} min</b> · <b>${num(km)}</b> abatidos${seg > 60 ? ` · <b>${num(km / seg * 3600)}</b> por hora` : ''}</span><button class="at-vai parar" data-a="parar_ja">Parar de caçar</button>` : `<span>Mexa o personagem para parar quando quiser. Ele se defende de quem atacar.</span><button class="at-vai" data-a="ir"${(C.bichos.length || C.chefes) && !cidade ? '' : ' disabled'}>Começar a caçar aqui</button>`}</footer></div>`;
+    win.querySelectorAll('[data-rola]').forEach((q, i) => { if (y[i]) q.scrollTop = y[i]; });
   }
+  setInterval(() => { if (on && win && !win.classList.contains('hidden') && aba === 'cacar') render(); }, 5000);
 
   // ---------------- caçando
   function comecar() {
@@ -95,7 +108,7 @@ const AutoCaca = (() => {
     if (!on) return; on = false; P.caca = null; centro = null; marcar();
     // parou: zera a escolha dos bichos e esquece o ponto de caça (pedido do Rone: a Ludi foi para a Floresta e o
     // personagem saiu andando atrás dos bichos do deserto, da caçada anterior, e travou no caminho)
-    cfg().bichos = []; if (P.qGo && P.qGo.name === 'o ponto de caça') P.qGo = null;
+    { const C = cfg(); if (C.bichos.length) C.ult = C.bichos.slice(); C.bichos = []; } if (P.qGo && P.qGo.name === 'o ponto de caça') P.qGo = null;
     if (msg) log(`${msg} <small>(${(P.kills || 0) - mortes0} abatidos)</small>`, 'sys');
     if (win && !win.classList.contains('hidden')) render();
   }
@@ -153,7 +166,7 @@ const AutoCaca = (() => {
     if (time - skT > 0.35) {
       skT = time; const m = P.caca, dist = Math.hypot(m.x - P.x, m.z - P.z);
       for (const { s, i } of naOrdem()) {
-        if (!C.skills.includes(s.id) || (P.cds[s.id] || 0) > 0) continue;
+        if (C.fora.includes(s.id) || (P.cds[s.id] || 0) > 0) continue;
         const sc = typeof scaleSkill === 'function' ? scaleSkill(s, P.skillLv[s.id]) : s; if (P.sp < (sc.sp || 0)) continue;
         if (s.type === 'buff' && P.buffs[s.id]) continue;
         if (s.type === 'heal' && hp > 60) continue;
@@ -166,6 +179,20 @@ const AutoCaca = (() => {
     }
   }
   setInterval(tick, 100);
+  const css = document.createElement('style'); css.textContent = `
+    #autowin.at { position: fixed; inset: 0; z-index: 95; transform: none; width: auto; max-width: none; max-height: none; height: auto; margin: 0; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(6,3,12,.7); padding: max(7px, env(safe-area-inset-top)) max(9px, env(safe-area-inset-right)) max(7px, env(safe-area-inset-bottom)) max(9px, env(safe-area-inset-left)); font: 600 13.5px/1.3 'Nunito', sans-serif; color: #f4ead2; } #autowin.at.hidden { display: none; } #autowin.at * { box-sizing: border-box; } #autowin.at button { font-family: inherit; color: inherit; cursor: pointer; margin: 0; -webkit-tap-highlight-color: transparent; }
+    .at-b { width: min(1120px, 100%); height: min(700px, 100%); display: flex; flex-direction: column; border: 2px solid #b98a3a; border-radius: 16px; overflow: hidden; background: radial-gradient(120% 90% at 18% 0%, #22302a, #0f1412 70%); box-shadow: 0 24px 70px rgba(0,0,0,.7); } .at-b header { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 18px; background: linear-gradient(180deg, #24452f, #14261b); border-bottom: 1.5px solid #b98a3a; } .at-b h2 { margin: 0; font: 800 21px Cinzel, Georgia, serif; color: #ffe0a0; text-shadow: 0 2px 6px #000; } .at-b nav { flex: 1; display: flex; gap: 7px; justify-content: flex-end; } .at-b nav button { padding: 6px 15px; border-radius: 15px; border: 1px solid rgba(217,170,72,.45); background: rgba(0,0,0,.28); font-weight: 800; font-size: 12.5px; } .at-b nav .on { background: linear-gradient(180deg, rgba(242,200,106,.4), rgba(242,200,106,.14)); border-color: #f2c86a; color: #ffe6ac; } .at-b .at-x { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #b98a3a; background: rgba(0,0,0,.35); color: #ffd77a; font-size: 15px; font-weight: 800; padding: 0; }
+    .at-m { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 400px; } .at-m section { min-height: 0; display: flex; flex-direction: column; padding: 10px 14px 12px; gap: 7px; } .at-m aside { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 14px 12px; background: rgba(0,0,0,.28); border-left: 1px solid rgba(217,170,72,.3); display: flex; flex-direction: column; gap: 8px; } .at-m h3 { flex: none; display: flex; align-items: center; gap: 9px; margin: 0; font: 700 15px Cinzel, Georgia, serif; color: #ffd98a; } .at-m h3 small { font: 600 11.5px 'Nunito', sans-serif; color: #a9bdb0; } .at-m h3 button { margin-left: auto !important; padding: 3px 14px; border-radius: 11px; border: 1px solid rgba(217,170,72,.5); background: rgba(0,0,0,.3); font: 800 12px 'Nunito', sans-serif; }
+    #autowin.at .at-m h3 button { font-family: 'Nunito', sans-serif; }
+    .at-bx { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 9px; align-content: start; padding: 2px; } .at-c { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 0 5px 7px; border-radius: 13px; border: 1.5px solid rgba(255,255,255,.12); background: rgba(0,0,0,.34); overflow: hidden; opacity: .72; } .at-c img { width: calc(100% + 10px); height: 82px; object-fit: cover; object-position: 50% 22%; filter: grayscale(.75) brightness(.75); margin: 0 -5px 4px; } .at-c b { font-size: 12.5px; line-height: 1.12; text-align: center; } .at-c small { font-size: 11px; color: #a9bdb0; } .at-c em { position: absolute; right: 5px; top: 5px; padding: 0 8px; border-radius: 9px; font-style: normal; font-size: 11px; font-weight: 800; background: rgba(10,16,12,.82); color: #ffe9b0; } .at-c em.duro { background: #8e2118; color: #fff; } .at-c em.facil { background: #37464f; color: #cfe0ea; } .at-c.on { opacity: 1; border-color: #7dff9a; background: rgba(50,130,74,.3); box-shadow: 0 0 12px rgba(110,255,150,.28); } .at-c.on img { filter: none; } .at-c.on::after { content: '✔'; position: absolute; left: 6px; top: 5px; width: 20px; height: 20px; border-radius: 50%; background: #3d9a5a; color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; } .at-c.chefe img { object-fit: contain; padding: 12px; }
+    .at-sg { flex: none; display: flex; gap: 6px; } .at-sg button { flex: 1; padding: 6px 4px; border-radius: 11px; border: 1.5px solid rgba(255,255,255,.12); background: rgba(0,0,0,.32); font-weight: 800; font-size: 12.5px; line-height: 1.12; } .at-sg small { display: block; font-size: 10.5px; color: #a9bdb0; } .at-sg .on { border-color: #7dff9a; background: rgba(50,130,74,.34); }
+    .at-nada { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; } .at-nada p { margin: 0; color: #cfe0d4; } .at-nada button { display: flex; align-items: center; gap: 11px; padding: 5px 12px 5px 6px; border-radius: 12px; border: 1px solid rgba(217,170,72,.42); background: rgba(0,0,0,.34); text-align: left; } .at-nada img { width: 46px; height: 46px; object-fit: cover; object-position: 50% 22%; border-radius: 9px; } .at-nada span { flex: 1; } .at-nada b { display: block; font-size: 14px; } .at-nada small { color: #ffd98a; font-size: 12px; } .at-nada i { font-style: normal; font-weight: 800; padding: 5px 17px; border-radius: 13px; background: linear-gradient(180deg, #f6cf74, #c98a2c); color: #2b1604; } .at-nada p b { display: inline; color: #ffe0a0; }
+    .at-sk { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 7px; } .at-sk button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 5px 2px 4px; border-radius: 11px; border: 1.5px solid rgba(255,255,255,.1); background: rgba(0,0,0,.3); opacity: .5; } .at-sk button > img, .at-sk button > span { width: 40px !important; height: 40px !important; filter: grayscale(1); border-radius: 9px; } .at-sk small { font-size: 9.5px; line-height: 1.05; text-align: center; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; } .at-sk .on { opacity: 1; border-color: rgba(125,255,154,.65); background: rgba(50,130,74,.22); } .at-sk .on > img, .at-sk .on > span { filter: none; }
+    .at-m ul { list-style: none; margin: 0; padding: 2px 10px; border-radius: 12px; background: rgba(0,0,0,.3); } .at-m li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid rgba(255,255,255,.07); } .at-m li:first-child { border: 0; } .at-m li img { width: 30px; height: 30px; object-fit: contain; border-radius: 6px; } .at-m li span { flex: 1; line-height: 1.15; } .at-m li small { display: block; font-size: 11px; color: #a9bdb0; } .at-m li u { text-decoration: none; color: #ff9d8c; } .at-m li b { width: 42px; text-align: center; font-size: 15px; color: #ffe0a0; } .at-m li button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgba(217,170,72,.55); background: rgba(0,0,0,.35); font-size: 18px; font-weight: 800; line-height: 1; padding: 0; }
+    .at-b footer { flex: none; display: flex; align-items: center; gap: 14px; padding: 8px 14px 10px; background: rgba(0,0,0,.32); border-top: 1px solid rgba(217,170,72,.3); } .at-b footer span { flex: 1; font-size: 12.5px; color: #b9cabf; } .at-vivo b { color: #9af0b0; } .at-b .at-vai { min-height: 42px; padding: 6px 30px; border-radius: 13px; border: 1.5px solid #ffe6a8; background: linear-gradient(180deg, #f6cf74, #c98a2c); color: #2b1604; font: 800 16px 'Nunito', sans-serif; box-shadow: 0 4px 12px rgba(0,0,0,.4); } .at-b .at-vai.parar { border-color: #ffb4a6; background: linear-gradient(180deg, #c2473c, #7a201a); color: #fff; } .at-b .at-vai[disabled] { filter: grayscale(.9) brightness(.65); }
+    .at-off { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 18px; display: flex; flex-direction: column; gap: 9px; } .at-off h4 { margin: 0; font: 700 17px Cinzel, Georgia, serif; color: #ffd98a; } .at-off h4 small { font: 600 12.5px 'Nunito', sans-serif; color: #cfc6ff; } .at-off .au-off { display: flex; flex-direction: column; gap: 10px; padding: 0; border: 0; background: none; font-size: 14px; } .at-off .lj-faixa { margin: 0; padding-top: 0; height: 150px; border-radius: 14px; } .at-off .au-l { display: flex; flex-wrap: wrap; gap: 8px; } .at-off button { padding: 9px 18px; border-radius: 12px; border: 1.5px solid #a99bff; background: linear-gradient(180deg, #5b4cb8, #352a78); color: #fff; font-weight: 800; font-size: 14px; }
+    @media (max-height: 520px) { .at-b header { padding: 4px 7px 4px 14px; } .at-b h2 { font-size: 17px; } .at-b nav button { padding: 4px 12px; font-size: 11.5px; } .at-b .at-x { width: 30px; height: 30px; } .at-m { grid-template-columns: minmax(0, 1fr) 352px; } .at-m section, .at-m aside { padding: 7px 10px 8px; gap: 5px; } .at-m h3 { font-size: 13.5px; } .at-m h3 small { font-size: 10.5px; } .at-bx { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; } .at-c img { height: 56px; } .at-c b { font-size: 11px; } .at-c small { font-size: 10px; } .at-c.chefe img { padding: 8px; } .at-sg button { padding: 4px 2px; font-size: 11.5px; } .at-sg small { font-size: 9.5px; } .at-sk { grid-template-columns: repeat(auto-fill, minmax(41px, 1fr)); gap: 5px; } .at-sk button > img, .at-sk button > span { width: 32px !important; height: 32px !important; } .at-sk small { display: none; } .at-sk button { padding: 4px; } .at-m li { padding: 3px 0; font-size: 12px; } .at-m li img { width: 24px; height: 24px; } .at-m li button { width: 28px; height: 28px; } .at-m li small { font-size: 10px; } .at-m li b { font-size: 13.5px; width: 38px; } .at-b footer { padding: 5px 11px 6px; } .at-b footer span { font-size: 11.5px; } .at-b .at-vai { min-height: 34px; font-size: 14px; padding: 4px 24px; } .at-off { padding: 8px 14px; } .at-off .lj-faixa { height: 100px; } .at-nada img { width: 36px; height: 36px; } }`;
+  document.head.appendChild(css);
   // botão 🤖 na barra de cima
   function botao() { const m = $('menu'); if (!m || $('btn-auto')) return; const b = document.createElement('button'); b.id = 'btn-auto'; b.title = 'Caça automática'; b.textContent = '🤖'; b.onclick = () => { Audio8.sfx('click'); abrir(); }; m.insertBefore(b, $('btn-grupo') || $('btn-help')); }
   // botão redondo "AUTO" ao lado do ataque (celular); no PC fica no ☰ Mais

@@ -776,20 +776,6 @@ body.na-forja #hud, body.na-forja #labels, body.na-forja #alvo-hud { visibility:
 #bestwin .lr-bar { height: 6px; background: #2a2036; border-radius: 3px; margin: 5px 0; overflow: hidden; }
 #bestwin .lr-bar i { display: block; height: 100%; background: linear-gradient(90deg, #d8a840, #ffe080); }
 /* 🤖 caça automática (auto.js) */
-#autowin { position: absolute; left: 50%; top: calc(52px + env(safe-area-inset-top)); transform: translateX(-50%); width: min(560px, 94vw); max-height: calc(100% - 60px); overflow-y: auto; z-index: 34; }
-#autowin .wt { display: flex; align-items: center; position: sticky; top: 0; z-index: 2; background: #1d1830; }   /* fundo cheio: rolando, o texto passava por trás do título */
-#autowin .wt .x { margin-left: auto; cursor: pointer; font-size: 20px; padding: 0 8px; }
-#autowin .au-b { padding: 6px 12px 12px; }
-#autowin h4 { margin: 10px 0 6px; color: var(--gold); font-size: 13px; display: flex; gap: 8px; align-items: center; }
-#autowin .au-l { display: flex; flex-wrap: wrap; gap: 6px; }
-#autowin .au-bichos { max-height: 132px; overflow-y: auto; overscroll-behavior: contain; align-content: flex-start; }   /* altura fixa: a lista crescendo não empurra os botões */
-#autowin .au-off { padding: 8px; border: 1px solid #8a7cff; border-radius: 10px; background: rgba(120,100,255,.12); display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
-#autowin .au-off button[data-a="off_ligar"] { padding: 9px; font-size: 14px; background: rgba(120,100,255,.35); border-color: #8a7cff; }
-#autowin button { background: var(--glass2); color: var(--txt); border: 1px solid var(--line); border-radius: 9px; padding: 5px 9px; font: 700 12px inherit; cursor: pointer; }
-#autowin button.on { background: rgba(93,224,122,.25); border-color: #5de07a; }
-#autowin .au-p { margin: 6px 0; font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-#autowin button[data-a="ir"] { display: block; width: 100%; margin-top: 10px; padding: 10px; font-size: 15px; background: rgba(93,224,122,.3); border-color: #5de07a; }
-#autowin .au-st { padding: 8px; border: 1px solid #5de07a; border-radius: 10px; margin-top: 6px; display: flex; gap: 10px; align-items: center; justify-content: space-between; }
 #menu #btn-auto.on { box-shadow: 0 0 0 2px #5de07a, 0 0 10px rgba(93,224,122,.8); }
 #dialog .rk-bloco { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
 #dialog .rk-t { color: var(--gold); }
@@ -1286,7 +1272,6 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 /* 🌙 arte da Caça offline (Rone) */
 .lj-faixa.off { border-color: rgba(110,170,255,.55); box-shadow: 0 0 18px rgba(80,150,255,.25); }
 .lj-faixa.off > div > b { color: #d8ecff; text-shadow: 0 0 8px #3d8bff, 0 1px 2px #000; }
-#autowin .au-off .lj-faixa { margin: 0; padding-top: 0; height: 96px; }
 #celebra.cb-offline .cb-q { box-shadow: 0 0 60px rgba(80,150,255,.4); }
 #celebra.cb-offline .cb-top { left: 6%; right: 46%; top: 5%; height: 12%; justify-content: flex-start; color: #e8f2ff; font-size: 3.6cqw; text-shadow: 0 0 1.2cqw #3d8bff, 0 .3cqw .4cqw #000, 0 0 .5cqw #000; }
 #celebra.cb-offline .cb-bot { left: 0; right: 0; top: auto; bottom: 0; height: 22%; padding-top: 3cqw; background: linear-gradient(transparent, rgba(4,8,20,.9) 45%); }
@@ -1995,3 +1980,6 @@ body.touch:not(.pc) #status, body.touch:not(.pc) #quest, body.touch:not(.pc) #ch
 .mv-op > span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .mv-op b { font-weight: 800; font-size: 14px; } .mv-op em { font-style: normal; font-size: 11.5px; color: #e6c47a; } .mv-op small { font-size: 12px; line-height: 1.45; opacity: .95; display: flex; flex-wrap: wrap; gap: 0 9px; } .mv-op u { text-decoration: none; color: #b9e6b4; white-space: nowrap; } .mv-op u.nao { color: #ffb4a4; } .mv-op u img { width: 17px !important; height: 17px !important; vertical-align: -4px; margin: 0 2px 0 0 !important; }
 .mv-op > i { flex: none; font: 800 11px Nunito, sans-serif; padding: 3px 9px; border-radius: 10px; background: rgba(255,255,255,.1); color: #cfc6dc; } .mv-op.pode > i { background: #f2c86a; color: #2a1a08; } .mv-op.tem > i { background: rgba(110,200,120,.2); color: #a8e8ae; } .mv-op.coroas > i { background: rgba(242,200,106,.18); color: #f6d88e; } .mv-op.falta > img.ico-in { filter: saturate(.55) brightness(.82); }
 .lv-capa small.lv-cap { color: #f2c86a; opacity: 1; font-weight: 800; margin-top: 2px; }
+
+/* 26/12: os pedidos de missão na conversa (quests.js) */
+.qo { display: flex; align-items: center; gap: 10px; text-align: left; } .qo img { width: 30px; height: 30px; border-radius: 7px; object-fit: contain; } .qo b { display: block; color: #ffe0a0; font-size: 14.5px; line-height: 1.15; } .qo small { display: block; color: #cbbfd8; font-size: 12px; } .qo.pronta b { color: #a6f5b4; }

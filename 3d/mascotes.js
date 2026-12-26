@@ -216,5 +216,5 @@ const Mascotes = (() => {
     };
     inp.value = q || ''; inp.oninput = mostra; mostra(); setTimeout(() => inp.focus(), 50);
   }
-  return { capturar, bonus, update, nearest, painel, livro, bonusDe, txtBonus, ondeAchar, irPara, busca, ondeCai };
+  return { capturar, bonus, update, nearest, painel, livro, bonusDe, txtBonus, ondeAchar, ondeVive, irPara, busca, ondeCai };
 })();

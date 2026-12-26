@@ -12,23 +12,28 @@
 
 ## FILA (pedidos do Rone de 26/12, nesta ordem; ele pediu "uma requisição por vez pra não se perder")
 Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são dele.
-1. **Telas de missão no estilo novo e revisão do AUTO** (o Rone, com vídeo: "os table de missão ainda estão no estilo antigo e dá uma revisada no auto também"): quadro de missões do lado da tela, Tarefas, quadro de caçadas, conversas de missão, e a janela da caça
-   automática. O Diário de Missões já é novo. Conferir também o comportamento do AUTO (o que ele escolhe, quando para).
-2. **Manual do Caçador:** "um manual onde a pessoa pesquisa as cartas e os equipamentos baseados nos lvl, tipo do 20 ao 40 melhores equipes são [...] aparece 3 ou 4 tipos e aí a pessoa marca quem dropa e vai caçar [...] dropei a bota vou atrás da
+1. **Manual do Caçador:** "um manual onde a pessoa pesquisa as cartas e os equipamentos baseados nos lvl, tipo do 20 ao 40 melhores equipes são [...] aparece 3 ou 4 tipos e aí a pessoa marca quem dropa e vai caçar [...] dropei a bota vou atrás da
    capa, quem derruba a carta? opa, marca". Para cada peça: o monstro, o nível, o mapa e o botão que leva até lá (masmorra, Capítulo, Fenda e evento: levar à porta certa e dizer quando acontece). O que está marcado aparece na tela enquanto caça.
    **Selo de dificuldade** pela chance de verdade: normal, semirrara, rara, difícil, extradifícil, quase impossível, impossível, mais que impossível. Base pronta: `Mascotes.ondeAchar`, `irPara`, `ondeCai`.
-3. **Equipamento só de cada herói do nível 20 em diante** (até o 20 serve para todos). Regras dele: "não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"; peça de outro herói "ou é isso [vender]
+2. **Equipamento só de cada herói do nível 20 em diante** (até o 20 serve para todos). Regras dele: "não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"; peça de outro herói "ou é isso [vender]
    ou quebra o equipamento". O que os jogadores já têm continua servindo para todos (o Lud não perde nada). Arte: a outra conversa (`session_01A5vC2GycAwiX8NJWgogXA5`) já recebeu a faixa 1 (nível 20 a 40, 42 peças, ids `krav20_capacete`,
    `thor20_`, `lyra20_`, `sera20_`, `erya20_`, `mae20_`) e vai mandar primeiro **6 capacetes de amostra para o Rone aprovar**. Depois, faixas 40, 60 e 85. As 27 peças genéricas pedidas antes estão pausadas.
-4. **Leilão no pregoeiro com preço já definido pelo jogo:** "tô com itens da Mãe, coloco pra vender no pregoeiro pra outra pessoa comprar". Precisa do servidor. Com poucos jogadores, o Reino também põe e compra lotes. Cuidado com item duplicado.
-5. **Missões secundárias que dão equipamento**, todas listadas no Manual.
-6. **Heróis parelhos:** com o mesmo equipamento, no nível 200, o Kravenox causa ~40 vezes o dano do Thornox (os reforços dele multiplicam por 43; os dos outros, de 3 a 22). Só somar aos outros. "Dois personagens, 1 de luz e 1 da escuridão, têm que ser meio
+3. **Leilão no pregoeiro com preço já definido pelo jogo:** "tô com itens da Mãe, coloco pra vender no pregoeiro pra outra pessoa comprar". Precisa do servidor. Com poucos jogadores, o Reino também põe e compra lotes. Cuidado com item duplicado.
+4. **Missões secundárias que dão equipamento**, todas listadas no Manual.
+5. **Heróis parelhos:** com o mesmo equipamento, no nível 200, o Kravenox causa ~40 vezes o dano do Thornox (os reforços dele multiplicam por 43; os dos outros, de 3 a 22). Só somar aos outros. "Dois personagens, 1 de luz e 1 da escuridão, têm que ser meio
    suporte" e "tem que ter [solo], pois jogar solo também". E do 75 ao 105 o bicho comum cai em menos de 1 s com qualquer equipamento.
-7. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
+6. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
    DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.
-8. **Tela de escolher o personagem:** ao tocar em cada um, ele ataca (ao vivo em 3D, combinado no lugar de vídeo gravado) e do lado aparecem a história dele e a do lado (Luz ou Escuridão), para a pessoa decidir.
-9. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
-10. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
+7. **Tela de escolher o personagem:** ao tocar em cada um, ele ataca (ao vivo em 3D, combinado no lugar de vídeo gravado) e do lado aparecem a história dele e a do lado (Luz ou Escuridão), para a pessoa decidir.
+8. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
+9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
+
+## Feito em 26/12: Quadro de Caça, pedidos de missão e AUTO novos (v558)
+- O Rone, com vídeo: "os table de missão ainda estão no estilo antigo e dá uma revisada no auto também".
+- **`3d/quadro.js`:** `Quadro.abre(api, cidade)` = mural com um cartaz por contrato (retrato do bicho, prêmio, Pegar, Ir caçar, Receber) e viagem para o quadro das outras cidades; `Quadro.pedido(...)` = a folha do morador. As contas continuam no `quests.js`
+  (`API()` serve o Diário e o Quadro).
+- **AUTO (`3d/auto.js`):** janela em tela cheia. As habilidades vêm **todas ligadas** (`autoCfg.fora` guarda só as desligadas; antes começava vazio e a pessoa caçava no soco sem saber, e habilidade nova nunca entrava). Lembra os bichos da última caçada (`ult`),
+  já escolhe os do seu nível, e na cidade (ou entre bichos fracos) sugere onde caçar no seu nível, com botão Ir (`sugere`).
 
 ## Feito em 26/12: mochila em tela cheia, fim dos pontinhos e tarefas das evoluções (v557)
 - **`3d/mochila.js`** (`Mochila.desenha`): o herói com os oito espaços, a grade em ordem e a ficha do que está escolhido. Tocar num espaço mostra só o que cabe nele; tocar num conjunto mostra o que falta e quem solta (`ORIGEM` = conjuntos que não caem de monstro

@@ -118,7 +118,7 @@ const Quests = (() => {
   const need = st => st.n || 1;
   const ready = q => S().act[q.id] && q.steps.every((st, i) => prog(q, i) >= need(st));
   const stepTxt = (st, i, q) => {
-    if (st.kill) return `Derrote ${st.n} ${MOBDEF[st.kill] ? MOBDEF[st.kill].name : st.kill}`;
+    if (st.kill) return `Derrote ${st.n > 1 ? st.n + '× ' : ''}${MOBDEF[st.kill] ? MOBDEF[st.kill].name : st.kill}`;
     if (st.item) return `Traga ${st.n}× ${ITEMS[st.item] ? ITEMS[st.item].name : st.item}`;
     if (st.reach === 'topo') return 'Chegue ao topo da Torre do Cisma (90 andares)';
     if (Array.isArray(st.reach)) return st.label || 'Chegue ao local marcado';
@@ -158,7 +158,6 @@ const Quests = (() => {
     save();
   }
   function rewardTxt(q) { const r = q.rw || {}; return [r.xp ? r.xp + ' XP' : '', r.zeny ? r.zeny + ' cr' : '', ...Object.entries(r.items || {}).map(([id, n]) => `${n}× ${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id}`)].filter(Boolean).join(' · '); }
-  function questCard(q) { return `<b style="color:${colorOf(q)}">${marca(q)} ${q.title}</b> <small>(${TYPE[q.type].n})</small><br>${q.txt}<br>${q.steps.map((st, i) => '▫️ ' + stepTxt(st, i, q)).join('<br>')}<br><small>Recompensa: ${rewardTxt(q)}</small>`; }
 
   // conversa: entrega e oferece missões; "Outros assuntos" volta ao diálogo normal do NPC
   function talk(n, base) {
@@ -167,8 +166,8 @@ const Quests = (() => {
     const pending = toHere.filter(q => !ready(q));
     if (!turn.length && !offers.length && !(n.hidden && pending.length)) return false;
     const opts = [];
-    for (const q of turn) opts.push({ label: `✅ Entregar: ${q.title}`, fn: () => { finish(q); setTimeout(() => talk(n, base) || null, 50); } });
-    for (const q of offers) opts.push({ label: `${marca(q)} ${q.title}`, fn: () => { dialog(`💬 ${n.name}`, questCard(q), [{ label: 'Aceitar', fn: () => accept(q) }, { label: 'Agora não' }]); return true; } });
+    for (const q of turn) opts.push({ label: `✅ Entregar: ${q.title}`, html: `<span class="qo pronta"><img src="${window.GAME_BASE || ''}arte/ui/ic_selo.webp" alt=""><span><b>Entregar: ${q.title}</b><small>${rewardTxt(q)}</small></span></span>`, fn: () => { finish(q); setTimeout(() => talk(n, base) || null, 50); } });
+    for (const q of offers) opts.push({ label: `${marca(q)} ${q.title}`, html: `<span class="qo"><img src="${window.GAME_BASE || ''}arte/ui/${(Diario.TIPO[q.type] || ['', 'btn_missoes2'])[1]}.webp" alt=""><span><b>${q.title}</b><small>${(Diario.TIPO[q.type] || ['Missão'])[0]}${q.steps[0] ? ' · ' + stepTxt(q.steps[0], 0, q) : ''}</small></span></span>`, fn: () => { Quadro.pedido(API(), q, n.name, () => accept(q)); return true; } });
     if (base) opts.push({ label: 'Outros assuntos', fn: () => { setTimeout(base, 30); } });
     opts.push({ label: 'Tchau' });
     const intro = n.voz ? n.voz.fala[turn.length || pending.length || Object.keys(S().done).some(id => byId[id] && byId[id].giver === n.name) ? 1 : 0] : turn.length ? `Você voltou, <b>${P.name}</b>!` : `Olá, <b>${P.name}</b>. Tenho um pedido.`;   /* 📖 os personagens do livro falam como no livro */
@@ -176,18 +175,8 @@ const Quests = (() => {
     return true;
   }
   function boardTalk(city) {
-    const qs = Q.filter(q => q.board === city), opts = [];
-    for (const q of qs) {
-      if (S().act[q.id] && ready(q)) opts.push({ label: `✅ Receber: ${q.title}`, fn: () => { finish(q); setTimeout(() => boardTalk(city), 50); } });
-      else if (S().act[q.id]) opts.push({ label: `⏳ ${q.title} (${prog(q, 0)}/${q.steps[0].n})`, fn: () => true });
-      else if (cacasUsadas(city) >= LIM_CACA) opts.push({ label: `🔒 ${q.title} — amanhã (ou em outro quadro)`, fn: () => true });
-      else opts.push({ label: `🟢 ${q.title} — ${rewardTxt(q)}`, fn: () => { accept(q); setTimeout(() => boardTalk(city), 50); } });
-    }
     P.warps = P.warps || {}; P.warps[city] = 1;            // memória de viagem: só leva a cidades já visitadas
-    opts.push({ label: '🧭 Viagem rápida', fn: () => { travel(city); return true; } });
-    opts.push({ label: 'Fechar' });
-    const u = cacasUsadas(city), outros = quadrosAbertos().filter(c => c !== city).map(c => CITY_N[c]);
-    dialog('📋 Quadro de Caça · ' + CITY_N[city], `Contratos de caça desta cidade. <b>Cada quadro dá ${LIM_CACA} contratos por dia</b>: para fazer mais, viaje e pegue nos quadros das <b>outras cidades</b>.<br><small>Aqui hoje: <b>${u} de ${LIM_CACA}</b>${u >= LIM_CACA ? ' · este quadro abre de novo amanhã' : ''}${outros.length ? `<br>Ainda com contratos hoje: ${outros.join(', ')}` : ''}</small>`, opts);
+    Quadro.abre(API(), city);                               /* 26/12: o mural com cartazes (quadro.js) */
   }
   const CITY_N = { solmira: 'Vila de Solmira', kharum: 'Oásis de Kharum', cidadela: 'Cidadela do Cisma', acampamento: 'Acampamento de Valdora', clareira: 'Clareira de Lira', praia: 'Praia de Cômodo', vigilia: 'Vigília do Vale', refugio: 'Refúgio Suspenso', margem: 'Margem das Memórias' };
   /* 🛡️ brasão de cada cidade na viagem rápida (Rone 22/12: "não dá pra saber a cidade ali"): desenhado aqui mesmo,
@@ -219,12 +208,14 @@ const Quests = (() => {
     else if (simb === 'lua') { x.beginPath(); x.arc(cx + 4, cy - 12, 20, 0, TAU); x.fill(); x.fillStyle = cor; x.beginPath(); x.arc(cx + 14, cy - 18, 17, 0, TAU); x.fill(); x.lineWidth = 5; for (const dy of [16, 30]) { x.beginPath(); for (let k = 0; k <= 40; k++) { const px = cx - 30 + k * 60 / 40, py = cy + dy + Math.sin(k / 40 * TAU) * 4; k ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } }
     return (BRASAO_CACHE[c] = cv.toDataURL());
   }
+  function viaja(c) {
+    if (P.zeny < 50) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); return false; }
+    P.zeny -= 50; const b = BOARDS[c]; P.x = b.x + 2.5; P.z = b.z + 2.5; P.y = groundY(P.x, P.z); P.vy = 0;
+    Audio8.sfx('buff'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x80c0ff, 30, 4, 0.9); log(`🧭 Você viajou para <b>${CITY_N[c]}</b>.`, 'sys'); return true;
+  }
   function travel(from) {
     const opts = Object.keys(BOARDS).filter(c => c !== from).map(c => P.warps[c]
-      ? { label: `🧭 ${CITY_N[c]} — 50 cr`, html: `<img class="dest-ic brasao" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${CITY_N[c]}</b><small>🪙 50 coroas</small></span>`, fn: () => {
-          if (P.zeny < 50) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); return; }
-          P.zeny -= 50; const b = BOARDS[c]; P.x = b.x + 2.5; P.z = b.z + 2.5; P.y = groundY(P.x, P.z); P.vy = 0;
-          Audio8.sfx('buff'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x80c0ff, 30, 4, 0.9); log(`🧭 Você viajou para <b>${CITY_N[c]}</b>.`, 'sys'); } }
+      ? { label: `🧭 ${CITY_N[c]} — 50 cr`, html: `<img class="dest-ic brasao" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${CITY_N[c]}</b><small>🪙 50 coroas</small></span>`, fn: () => { viaja(c); } }
       : { label: `🔒 ${CITY_N[c]} — fale com o Guia de lá uma vez`, html: `<img class="dest-ic brasao off" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${CITY_N[c]}</b><small>🔒 fale com o Guia de lá uma vez</small></span>`, fn: () => { travel(from); return true; } });
     if (typeof Central !== 'undefined' && Central) opts.unshift({ label: '🌀 Central das Masmorras (Limiar) — grátis', fn: () => { closeDialog(); Central.ir(); } });   /* Templo, Cripta, Arena e Catacumbas num lugar só (04/12) */
     opts.push({ label: 'Fechar' });
@@ -273,10 +264,13 @@ const Quests = (() => {
   function novasCount() { const v = S().vistas || {}; return novas().filter(q => !v[q.id]).length; }
   function journal(op) {
     const sv = S(); sv.vistas = sv.vistas || {}; const novo = new Set(novas().filter(q => !sv.vistas[q.id]).map(q => q.id)); for (const id of novo) sv.vistas[id] = 1;
-    Diario.abrir({ Q, byId, S, prog, need, ready, stepTxt, available, giverPos, colorOf, LIM: LIM_CACA, usadas: cacasUsadas, BOARDS, CITY_N,
-      segue: q => { follow(q.id); if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = null; $('quest').dataset.h = ''; andar(); },
-      busca: q => { if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } const g = giverPos(q); if (!g) return; P.qGo = { ...g, qt: q.title, qc: colorOf(q) }; Audio8.sfx('click'); log(`🧭 A seta leva até <b>${g.name}</b> para pegar <b style="color:${colorOf(q)}">${q.title}</b>.`, 'sys'); $('quest').dataset.h = ''; andar(); } }, { novo, ...(op || {}) });
+    Diario.abrir(API(), { novo, ...(op || {}) });
   }
+  /* o que o Diário e o Quadro de Caça (quadro.js) precisam saber */
+  const API = () => ({ Q, byId, S, prog, need, ready, stepTxt, available, giverPos, colorOf, LIM: LIM_CACA, usadas: cacasUsadas, BOARDS, CITY_N,
+      segue: q => { follow(q.id); if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = null; $('quest').dataset.h = ''; andar(); },
+      busca: q => { if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } const g = giverPos(q); if (!g) return; P.qGo = { ...g, qt: q.title, qc: colorOf(q) }; Audio8.sfx('click'); log(`🧭 A seta leva até <b>${g.name}</b> para pegar <b style="color:${colorOf(q)}">${q.title}</b>.`, 'sys'); $('quest').dataset.h = ''; andar(); },
+      pega: q => accept(q), recebe: q => finish(q), selo: c => brasaoCidade(c), viaja: c => viaja(c) });
   /* missão de Capítulo: quem abre os Capítulos é a Cronista Ilda, no Limiar */
   function vaiCap(q) { const C = typeof Capitulos !== 'undefined' && Capitulos.CAP.find(c => c.k === q.cap); log(`🟠 <b style="color:${colorOf(q)}">${q.title}</b> é no <b>Capítulo ${C ? C.rom + ' · ' + C.nome : 'do Livro'}</b>: fale com a <b>Cronista Ilda</b>, no Limiar.`, 'gold'); if (typeof zoneOf === 'function' && !inTower(P.z) && typeof Central !== 'undefined' && Central.ir) Central.ir(); }
   // escolheu no diário: já sai andando sozinho até lá (antes só mudava a seta e ninguém ia)

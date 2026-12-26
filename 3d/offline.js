@@ -154,14 +154,14 @@ const Offline = (() => {
   // ---------------- parte do 🤖 AUTO
   function htmlAuto(btn) {
     const o = S();
-    if (!direito()) return `<h4>5. 🌙 Caça offline <small>(com o jogo fechado)</small></h4>
+    if (!direito()) return `<h4>Caça offline <small>com o jogo fechado</small></h4>
       <div class="au-off">${faixa('Caça offline', '')}<small>Feche o jogo e o personagem continua caçando aqui por até ${MAX_H} h por dia. A compra vale 30 dias. Quando voltar, você recebe os bichos, o XP, as coroas e os itens.</small>
       <div class="au-l">${PLANOS.map(pl => btn('off_comprar', pl.id, `🌙 ${pl.dias} dias · ${pl.diam} 💎`, false)).join('')}</div>
       <small>Você tem ${fmt((P.loja && P.loja.diam) || 0)} 💎.</small></div>`;
     const C = P.autoCfg || {}, tipos = (C.bichos || []).filter(t => MOBDEF[t]), r = tipos.length ? ritmo(tipos) : null;
-    return `<h4>5. 🌙 Caça offline <small>(liberada: mais ${diasRestam()} dia(s) · hoje restam ${hms(restaHoje())})</small></h4>
+    return `<h4>Caça offline <small>liberada por mais ${diasRestam()} dia(s) · hoje restam ${hms(restaHoje())}</small></h4>
       <div class="au-off">${faixa('Caça offline', o.ligado ? '✅ Ligada' : '')}${o.ligado ? `<div>✅ <b>Ligada.</b> Pode fechar o jogo: ele continua caçando por até ${hms(restaHoje())} (hoje). ${btn('off_desl', '', 'Desligar', false)}</div>`
-        : `${btn('off_ligar', '', '🌙 Ficar offline caçando aqui', false)}<small>${r ? `Ritmo: uns <b>${fmt(3600 / r * EF)}</b> bichos por hora${S().ritmo[chave(tipos)] ? ' (medido na sua caça)' : ' (estimado; caçando uns minutos com o AUTO ele mede o seu ritmo de verdade)'}.` : 'Escolha os bichos lá em cima.'}</small>`}
+        : `${btn('off_ligar', '', '🌙 Ficar offline caçando aqui', false)}<small>${r ? `Ritmo: uns <b>${fmt(3600 / r * EF)}</b> bichos por hora${S().ritmo[chave(tipos)] ? ' (medido na sua caça)' : ' (estimado; caçando uns minutos com o AUTO ele mede o seu ritmo de verdade)'}.` : 'Escolha os bichos em “Caçar agora”.'}</small>`}
       ${diasRestam() <= 3 ? `<div class="au-l">${PLANOS.map(pl => btn('off_comprar', pl.id, `Renovar +${pl.dias} dias · ${pl.diam} 💎`, false)).join('')}</div>` : ''}</div>`;
   }
   function acaoAuto(a, v) {
