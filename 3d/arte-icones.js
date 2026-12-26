@@ -44,6 +44,7 @@ const ARTE_ICONES = [
   'foice_sepulcral', 'frag_fenda', 'garras_devoto', 'garras_fome', 'grevas_ceu_partido', 'grevas_escadaria', 'grevas_sentinela_vazio', 'grevas_sepulcrais', 'grilhoes_entre', 'lamina_elo', 'lamina_montanha', 'lamina_muda',
   'lamina_rei_vazio', 'lamina_sem_historia', 'luvas_tinta', 'manoplas_cinzas_vivas', 'manoplas_sepulcrais', 'manto_ceu', 'manto_paginas', 'maos_calam', 'maos_escolhem', 'maos_estrela', 'memoria_engolida', 'pagina_livro',
   'passos_estrada', 'passos_nada', 'passos_sem_eco', 'pena_fim', 'pingente_porta', 'presa_noite', 'relicario_sepulcral', 'relogio_estante', 'sino_sem_badalo',   // esculpidos em 25/12 (kit-kravenox/equipamentos)
+  'osso_oco', 'pluma_acorrentada', 'pena_espinho', 'pena_tinta', 'cinza_ninho', 'pena_breu', 'pena_estelar', 'lembranca_ninho', 'pena_sem_nome',   // o ninho da Valtrion (kit-kravenox/materiais)
   // </ids>
 ];
 function aplicarArteIcones() {

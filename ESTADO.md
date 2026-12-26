@@ -24,7 +24,7 @@
 3. **Céu vivo: NO AR (v552)** (`3d/ceu_vivo.js`, sons em `scripts/som/ceu.py` → `som/ceu.bin`, que só desce na primeira cena). Cenas: rasante (dragão passa por cima e cospe
    fogo; sem lugar vazio, o jato sai no ar), cacada (dragão contra horda de gárgulas), briga (grifo e águia), bando, ronda (noite). A primeira vem uns 70 s depois de chegar a um mapa
    aberto; depois, pelo relógio (`CADA` = 150 s, chance 62%). `olha()` levanta a câmera e larga se a pessoa mexer. Testar: `CeuVivo.cena('cacada')`.
-   **Evolução da ave** (`3d/ninho.js`): PRONTA e fora do `index.html` (há um comentário no lugar) até chegarem os nove materiais em `kit-kravenox/materiais/`.
+   Evolução da ave: ver a seção abaixo.
 4. Ícones das habilidades: PRONTOS nos seis heróis (v550). Habilidade nova: cena em `scripts/icones/hab_<heroi>.js`, `roda_cinema.js` (384, 6 passadas) e `fecha_heroi.py`.
 5. Relíquias: NO AR desde a v551.
 
@@ -50,11 +50,15 @@
 - **Gigante do Vazio**: o corpo cresce junto com o desenho (o herói lutava dentro da perna), a câmera recua para chefe colossal, a dor pisca (ele
   passava a luta rosa e branco). No celular, sem vidro borrado nos painéis. **Barra**: o desenho da habilidade não some mais na recarga nem sem SP.
 
-## Guardado para depois de tudo (ideia do Rone, 25/12)
-- **Evolução da ave (montaria), do nível 1 ao 10; no 10 ela voa.** Nas palavras dele: "tem que ser quest a partir do lvl 200 e itens que
-  dropam em lugares especiais e muitos itens e ser bem difícil de conseguir; a cada lvl a ave te dá status até que quando chegar no lvl
-  máximo ela voa". E depois: "tem que ser bem difícil até em quantidade, tipo 1000 de cada, e pra levar muito tempo mesmo, e é **surpresa** o que
-  ela faz". Então: ~1000 de cada item, e o voo NÃO aparece em aviso, guia, tela nem texto de missão (no máximo uma pista misteriosa). Pensar junto: o que acontece ao voar por cima de muro e cidade, o AUTO, a câmera e quem está no celular.
+## Feito em 26/12: a evolução da ave (v553)
+- `3d/ninho.js`, tela "O Ninho de Valtrion" (Valtrion na mochila, ou o Balhulk em Valdora). Do nível 1 ao 10, a partir do nível 200 do herói. História: as aves de guerra
+  eram dez, nove caíram no Cisma; cada nível recupera o que restou de uma irmã, no lugar onde ela caiu (Ossário, Capítulos I a V, Fendas, Abismo, Rio das Memórias). Cada passo:
+  1000 do material da irmã (só cai lá e só para quem está no passo), 1000 de dois materiais de um mapa antigo, uma prova e coroas. Entrega aos poucos; crescer é com o Balhulk.
+- Cada nível muda cor, crista e cauda (`Ninho.PAL` e `valtrion.js`), dá bônus permanente (`T[n].p`) e +2% de velocidade montado. Nível 5: Carga (ao descer para lutar, ela atropela).
+- **Nível 10 (SURPRESA do Rone: nunca escrever em aviso, guia, tela, missão nem conversa pública): ela VOA.** Segurar pular sobe, segurar atacar desce (Espaço e C no
+  teclado). `ar()` no `ninho.js`, chamado no `updatePlayer`; `P.noAr` desliga portal, bicho, NPC e golpe; não pousa em casa, árvore nem água; o AUTO decola sozinho em
+  viagem de mais de 90 m, vai reto, pousa no alvo ou na passagem e segue a pé. Os outros jogadores veem (campo `ml` e altura). Não entra em masmorra.
+- Testar: `P.inv.valtrion = 1; P.ave = { n: 10, d: {} }`, montar e segurar o pulo.
 
 ## Feito em 25/12: o que o jogo salva (`save()` em `3d/game3d.js`)
 - **Defeito antigo achado e corrigido:** as ★ do Despertar (desde 22/11), os trajes conquistados, os pontos da Oficina, o Livro das Regiões, o tutorial, os recordes e prêmios do dia dos jogos, a configuração do AUTO e mais alguns nunca entravam na lista `keep` do `save()` e sumiam a cada entrada. **Toda chave nova que for gravada em `P` e precisar durar tem que entrar nessa lista** (conferir com um grep de `P.nome =`).

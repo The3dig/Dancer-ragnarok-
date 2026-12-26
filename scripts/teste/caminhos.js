@@ -19,7 +19,7 @@ const MAPAS = {
 };
 const dentro = async ([nome, M]) => {
       const espera = ms => new Promise(f => setTimeout(f, ms)), R = { nome }; dialogOpen = false; if (!window.__semDesenho) { window.__semDesenho = renderer.render.bind(renderer); renderer.render = () => {}; }   /* não desenha: só a lógica */
-      P.lv = 250; const poe = (x, z) => { P.x = x; P.z = z; P.y = groundY(x, z); P.vy = 0; camS.x = x; camS.z = z; camS.y = P.y; P.caca = null; P.qGo = null; }; const cura = () => { dialogOpen = false; /* janela que abre sozinha (presença, aviso) para o herói e o teste ficava preso para sempre */ P.hp = stats.maxHp() = Math.max(P.maxHp || 0, 9e6); P.hp = stats.maxHp(); P.dead = false; P.sp = stats.maxSp(); };
+      P.lv = 250; const poe = (x, z) => { P.x = x; P.z = z; P.y = groundY(x, z); P.vy = 0; camS.x = x; camS.z = z; camS.y = P.y; P.caca = null; P.qGo = null; }; const cura = () => { dialogOpen = false; /* janela que abre sozinha (presença, aviso) para o herói e o teste ficava preso para sempre */ P.hp = P.maxHp = Math.max(P.maxHp || 0, 9e6); P.hp = stats.maxHp(); P.dead = false; P.sp = stats.maxSp(); };
       poe(...M.ini); await espera(900);
       /* 1. chão alcançável, com a mesma folga do AUTO (0,5 m, grade de 1 m) */
       const vis = new Set(), k = (a, c) => a * 100000 + c, f0 = [Math.floor(M.ini[0]), Math.floor(M.ini[1])], fila = [f0]; vis.add(k(...f0)); const lim = { reino: 420 }[nome] || 330;
