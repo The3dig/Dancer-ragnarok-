@@ -12,7 +12,7 @@ const Criaturas3D = (() => {
   const BASE = (window.GAME_BASE || '') + 'arte/criaturas/', PI = Math.PI;
   /* gira p e n em volta de um ponto: eixo x (a), y (b) ou z (c) */
   const GLSL = `
-    uniform float uT, uPasso, uMv, uGolpe, uCai;
+    uniform float uT, uPasso, uMv, uGolpe, uCai, uFala;
     void rx(inout vec3 p, inout vec3 n, vec3 o, float a){ float s = sin(a), c = cos(a); p -= o; p = vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c) + o; n = vec3(n.x, n.y * c - n.z * s, n.y * s + n.z * c); }
     void ry(inout vec3 p, inout vec3 n, vec3 o, float a){ float s = sin(a), c = cos(a); p -= o; p = vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c) + o; n = vec3(n.x * c + n.z * s, n.y, -n.x * s + n.z * c); }
     void rz(inout vec3 p, inout vec3 n, vec3 o, float a){ float s = sin(a), c = cos(a); p -= o; p = vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z) + o; n = vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z); }
@@ -32,6 +32,19 @@ const Criaturas3D = (() => {
       float dr = ld > 0. ? 1. : .35; rx(p, n, vec3(ld * 2.2, 5.0, 0.), br * dr * (-.62 * uGolpe));
       float cb = smoothstep(4.55, 4.9, p.y) * smoothstep(1.5, 1.1, ab); ry(p, n, vec3(0.), cb * sin(uT * .55) * .16); rx(p, n, vec3(0., 4.7, 0.), cb * (.22 * uGolpe));
       p.x += sin(uT * .7) * .16 * k * k; p.z += (sin(uT * .5) * .10 + uGolpe * 1.25) * k * k; p.y -= uGolpe * .55 * k; p += n * sin(uT * 1.4) * .02 * smoothstep(1., 3., p.y);` },
+    /* o Guardião do Limiar (guardiao_limiar.js), um portal com corpo de gente: o queixo abre com a voz (uFala), a cabeça olha para baixo, as mãos
+       ficam no chão e o braço direito se ergue e aponta (uGolpe). As regiões foram medidas por quem esculpiu (GUARDIAO-E-CEU.md) */
+    guardiao: { h: 14, borda: [.40, .34, .86], ac: 1.15, luz: 1.75, mexe: `
+      float ab = abs(p.x), ld = sign(p.x), lim = 3.95 + .2 * (6.8 - p.y);
+      float capa = (p.z < -1.2 ? 1. : 0.) * (1. - smoothstep(lim, lim + .2, ab) * step(4.5, p.y));
+      float br = smoothstep(2.95, 3.2, ab) * smoothstep(7.05, 6.5, p.y) * (1. - capa) * max(step(4.3, p.y), step(.6, p.z)) * step(2., p.y);
+      float co = (p.z < -.85 && p.z > -2. && p.y > 9.6 && ab < 2.55) ? 1. : 0., cb = max(smoothstep(1.75, 1.45, ab) * smoothstep(9., 9.3, p.y) * step(-2.2, p.z), co), solta = step(12.9, p.y) * step(ab, 1.15) * co;
+      float qx = step(ab, .70) * smoothstep(10.02, 9.96, p.y) * step(9.2, p.y) * step(-.78, p.z);
+      rx(p, n, vec3(0., 9.95, -.6), qx * .36 * uFala); p.y += solta * (.10 + .09 * sin(uT * 1.1));
+      rx(p, n, vec3(0., 9.3, -.9), cb * (.15 + .025 * sin(uT * .8) + .05 * uFala)); ry(p, n, vec3(0., 9.3, -.9), cb * (.10 * sin(uT * .43) + .16 * uGolpe));
+      float dr = ld < 0. ? 1. : .10; rx(p, n, vec3(ld * 4., 7., -1.), br * (.50 + .025 * sin(uT * .9 + ld) - 1.22 * dr * uGolpe));
+      float mt = capa * smoothstep(9.2, 1.2, p.y) * step(p.z, -1.3); p.z += (sin(uT * 1.15 + p.y * .7 + p.x * .5) * .16 - .10) * mt; p.x += sin(uT * .9 + p.y * .9) * .10 * mt;
+      p += n * sin(uT * .95) * .022 * smoothstep(4.2, 7., p.y);` },
     /* marcha pesada; a capa voa; o braço da espada (lado direito da figura) desce no golpe */
     semrosto: { h: 4.45, borda: [.40, .20, .72], ac: .95, mexe: `
       float ld = sign(p.x), fr = smoothstep(-.42, -.12, p.z), pn = smoothstep(2.15, 1.55, p.y) * fr * step(abs(p.x), 1.);
@@ -147,7 +160,7 @@ const Criaturas3D = (() => {
         .replace('#include <output_fragment>', '{ float fr = 1. - saturate(abs(dot(normalize(vViewPosition), normalize(normal)))); outgoingLight += uBorda * pow(fr, 3.6) * .24; outgoingLight += vec3(.85, .30, .22) * uDor * (.30 + fr); }\n#include <output_fragment>'); };
     m.customProgramCacheKey = () => 'criatura' + nome; return m;
   }
-  const novoU = (D, V = {}) => ({ uTom: { value: new THREE.Vector3(...(V.tom || [1, 1, 1])) }, uBri: { value: new THREE.Vector3(...(V.bri || [1, 1, 1])) }, uSat: { value: V.sat ?? (D.comum ? 1.05 : .82) }, uT: { value: 0 }, uPasso: { value: 0 }, uMv: { value: 0 }, uGolpe: { value: 0 }, uCai: { value: 0 }, uPulso: { value: 1 }, uDor: { value: 0 }, uBorda: { value: new THREE.Color(...(V.borda || D.borda)) } });
+  const novoU = (D, V = {}) => ({ uTom: { value: new THREE.Vector3(...(V.tom || [1, 1, 1])) }, uBri: { value: new THREE.Vector3(...(V.bri || [1, 1, 1])) }, uSat: { value: V.sat ?? (D.comum ? 1.05 : .82) }, uT: { value: 0 }, uPasso: { value: 0 }, uMv: { value: 0 }, uGolpe: { value: 0 }, uCai: { value: 0 }, uFala: { value: 0 }, uPulso: { value: 1 }, uDor: { value: 0 }, uBorda: { value: new THREE.Color(...(V.borda || D.borda)) } });
 
   // ---------------- pendurar no bicho: r.g, r.h e r.anim, como os outros modelos (modelos3d.js)
   function pendura(nome, type, r, H, antigo, V = {}) {

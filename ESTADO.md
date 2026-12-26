@@ -19,13 +19,12 @@
 - **Regra do Rone (25/12): não usar Gemini nem Canva.** Ver "Arte" no CLAUDE.md.
 
 ## Fila (pedidos do Rone em 25/12, nesta ordem)
-1. **Guardião do Limiar** (`3d/guardiao_limiar.js`): NO AR desde a v548, com o corpo do Gigante em pedra clara como provisório. Falta só trocar a
-   figura quando a outra conversa entregar `guardiao.glb` (rodar `scripts/criaturas.py`, criar `F.guardiao` em `3d/criaturas.js` com o `mexe`
-   dele e pôr `FIG = 'guardiao'`). A voz: `scripts/som/voz_guardiao.py` (falas cruas em `scripts/som/vozes/`).
+1. Guardião do Limiar: PRONTO (v552), com a escultura própria (`F.guardiao` em `3d/criaturas.js`: queixo na fala, braço que aponta). A voz: `scripts/som/voz_guardiao.py`.
 2. Cartas refeitas: NO AR desde a v549 (ver a seção abaixo).
-3. **Céu vivo** (`3d/ceu_vivo.js`, sons em `scripts/som/ceu.py`): sistema PRONTO e desligado (`ligado = false`) até chegarem as esculturas da outra conversa
-   (`dragao`, `grifo`, `aguia`, `gargula` em `arte/criaturas/`). Cenas: rasante, cacada, briga, bando, ronda; testar com `CeuVivo.cena('rasante')`. A câmera do jogo quase não
-   mostra o céu, então `olha()` levanta o olhar por uns segundos e larga se a pessoa mexer.
+3. **Céu vivo: NO AR (v552)** (`3d/ceu_vivo.js`, sons em `scripts/som/ceu.py` → `som/ceu.bin`, que só desce na primeira cena). Cenas: rasante (dragão passa por cima e cospe
+   fogo; sem lugar vazio, o jato sai no ar), cacada (dragão contra horda de gárgulas), briga (grifo e águia), bando, ronda (noite). A primeira vem uns 70 s depois de chegar a um mapa
+   aberto; depois, pelo relógio (`CADA` = 150 s, chance 62%). `olha()` levanta a câmera e larga se a pessoa mexer. Testar: `CeuVivo.cena('cacada')`.
+   **Evolução da ave** (`3d/ninho.js`): PRONTA e fora do `index.html` (há um comentário no lugar) até chegarem os nove materiais em `kit-kravenox/materiais/`.
 4. Ícones das habilidades: PRONTOS nos seis heróis (v550). Habilidade nova: cena em `scripts/icones/hab_<heroi>.js`, `roda_cinema.js` (384, 6 passadas) e `fecha_heroi.py`.
 5. Relíquias: NO AR desde a v551.
 

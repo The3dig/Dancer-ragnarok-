@@ -11,7 +11,7 @@
 'use strict';
 const GuardiaoLimiar = (() => {
   if (typeof Catacumba === 'undefined' || typeof Central === 'undefined' || !Central || typeof Criaturas3D === 'undefined') return null;
-  const LIM = Catacumba.LIM, POS = { x: -13, z: -13 }, ALTO = 19, FIG = 'gigante', $ = id => document.getElementById(id), lerp = (a, b, k) => a + (b - a) * k, suave = k => k * k * (3 - 2 * k), G0 = window.GAME_BASE || '';
+  const LIM = Catacumba.LIM, POS = { x: -10, z: -6.5 }, ALTO = 17, FIG = 'guardiao', $ = id => document.getElementById(id), lerp = (a, b, k) => a + (b - a) * k, suave = k => k * k * (3 - 2 * k), G0 = window.GAME_BASE || '';
   const FALA = { entra: ['Sou o Guardião do Limiar.', 'O que querem aqui?', 'Escolham o seu caminho.'], volta: ['Outra vez, você.', 'Escolha a sua porta.'], vai: ['Então, vá.'], fica: ['O Limiar observa.'] };
   let pai = null, c = null, vistoEm = -1e9, luz = null, el = null;
 
@@ -38,7 +38,7 @@ const GuardiaoLimiar = (() => {
   function comeca(curto) {
     if (c) tira(); if (typeof autoStop === 'function') autoStop(''); if (typeof closeDialog === 'function' && dialogOpen) closeDialog(); P.qGo = null; vistoEm = performance.now();
     c = { t: 0, fase: 'sobe', dur: curto ? 1.05 : 2.05, curto, cam: { pitch: camS.pitch, dist: camS.dist, yaw: camS.yaw }, k: 0, golpe: 0, m: null, falou: false, menu: false }; camS.yaw = Math.round((camS.yaw || 0) / 6.2832) * 6.2832; P.face = Math.PI - .38;
-    Criaturas3D.carrega(FIG).then(X => { if (!c || c.m) return; const D = Criaturas3D.F[FIG], u = Criaturas3D.novoU(D, FIG === 'gigante' ? { tom: [1.75, 1.62, 1.78], bri: [.45, 1.0, 1.7], sat: .22, borda: [.50, .55, 1.0] } : {}), /* provisório até a escultura dele chegar: o corpo do Gigante em pedra clara e luz azul */ m = new THREE.Mesh(X.geo, Criaturas3D.material(FIG, X, u)); m.scale.setScalar(ALTO / D.h); m.frustumCulled = false; m.castShadow = !TOUCH; m.position.set(POS.x, -ALTO, POS.z); m.rotation.y = Math.atan2(P.x - LIM.x - POS.x, P.z - LIM.z - POS.z) * .8; pai.add(m); c.m = m; c.u = u; }).catch(() => { });
+    Criaturas3D.carrega(FIG).then(X => { if (!c || c.m) return; const D = Criaturas3D.F[FIG], u = Criaturas3D.novoU(D, { sat: 1.05 }), m = new THREE.Mesh(X.geo, Criaturas3D.material(FIG, X, u)); m.scale.setScalar(ALTO / D.h); m.frustumCulled = false; m.castShadow = !TOUCH; m.position.set(POS.x, -ALTO, POS.z); m.rotation.y = Math.atan2(P.x - LIM.x - POS.x, P.z - LIM.z - POS.z) * .8; pai.add(m); c.m = m; c.u = u; }).catch(() => { });
     if (!luz && typeof LuzP !== 'undefined') { luz = new LuzP(0x9a7aff, 0, 46); pai.add(luz); } if (luz) luz.position.set(POS.x + 3, 8, POS.z + 8);
     if (typeof Som !== 'undefined') Som.toca('r_pedra', { x: LIM.x + POS.x, z: LIM.z + POS.z, vol: .9, tom: .72, dono: 1, alcance: 80, perto: 30 }); TREMOR = Math.max(TREMOR, curto ? .35 : .9); nevoa(TOUCH ? 14 : 24, 1.5);
     try { Golpes.luz('circulo', { x: LIM.x + POS.x, y: .12, z: LIM.z + POS.z, h: 17, cor: 0x8a5aff, life: 2.6 }); Golpes.luz('fenda', { x: LIM.x + POS.x, y: .1, z: LIM.z + POS.z, h: 15, cor: 0x7a4aff, life: 2.4, p: [12, .2, 1] }); } catch (e) { }

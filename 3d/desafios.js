@@ -252,6 +252,7 @@ const Desafios = (() => {
   // ---------------- conversa
   function talk(n, direto) {
     const M0 = MESTRES[n.dsf]; if (!M0) return;
+    if (n.dsf === 'balhulk' && !direto && !n.remoto && typeof Ninho !== 'undefined' && Ninho && Montaria.tem()) return Ninho.fala(() => talk(n, 'desafios'));   /* 🪹 quem já tem a ave: a conversa é sobre ela */
     if (M0.saga && !direto) { dialog(`💬 ${M0.nome}`, M0.fala, [{ label: '🏆 Desafios', fn: () => { talk(n, 'desafios'); return true; } }, { label: M0.sagaNome, fn: () => { talk({ ...n, dsf: M0.saga }, 'saga'); return true; } }, { label: 'Até mais' }]); return; }
     const M = M0;
     const s = S();

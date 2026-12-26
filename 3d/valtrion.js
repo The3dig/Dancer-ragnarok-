@@ -47,9 +47,11 @@ const Valtrion3D = (() => {
   const pesoCorpo = (x, y, z) => z < .35 || y < 1.9 ? ['corpo', 'p1', 0] : y < 2.22 ? ['corpo', 'p1', liso(1.9, 2.18, y)] : y < 2.52 ? ['p1', 'p2', liso(2.22, 2.48, y)] : y < 2.84 ? ['p2', 'p3', liso(2.52, 2.8, y)] : ['p3', 'cab', liso(2.84, 3.0, y)];
   const pesoCauda = (x, y, z) => z > -1.9 ? ['cauda1', 'cauda2', liso(-1.25, -1.85, z)] : ['cauda2', 'cauda3', liso(-1.95, -2.5, z)];
 
-  function monta(p) {
-    const rd = sorteio(77), DEG = [0xdfe8f4, 0xb8cde8, 0x7fa6d4, 0x447ab8, 0x245796, 0x183d72, 0x102a54].map(c => M(c, { tx: 'pano' })), [prata, , claro, , azul, , noite] = DEG, ouroP = M(0xd0982e, { tx: 'pano' }), ouro = M(0xd49e34, { tx: 'metal', metalness: .8, roughness: .35 }), bronze = M(0x7a4c16, { tx: 'metal', metalness: .7 }), aco = M(0x35588c, { tx: 'metal', metalness: .8 }), chifre = M(0x5a3a18, { tx: 'lisa' });
-    const cristal = M(0x7fe4ff, { tx: 'gelo', emissive: 0x2fb8ff, emissiveIntensity: .65 }), couro = M(0x6e2f1c, { tx: 'pele' }), tecido = M(0xa3182c, { tx: 'pano' }), casco = M(0x3c3a58, { tx: 'pele' }), bico = M(0xcc902e, { tx: 'lisa' }), garra = M(0xd8a43c, { tx: 'metal', metalness: .6 }), preto = M(0x0a1022, { tx: 'lisa' });
+  /* X: cores do nível dela (Ninho.PAL); a crista e a cauda ganham plumas conforme cresce */
+  const BASE = { n: 1, deg: [0xdfe8f4, 0xb8cde8, 0x7fa6d4, 0x447ab8, 0x245796, 0x183d72, 0x102a54], cri: 0x7fe4ff, luz: 0x2fb8ff, manta: 0xa3182c, aco: 0x35588c, ouro: 0xd49e34, pena: 0xd0982e };
+  const monta = X => p => {
+    const rd = sorteio(77), DEG = X.deg.map(c => M(c, { tx: 'pano', ...(X.n >= 9 ? { emissive: c, emissiveIntensity: X.n >= 10 ? .10 : .04 } : {}) })), [prata, , claro, , azul, , noite] = DEG, ouroP = M(X.pena, { tx: 'pano', ...(X.n >= 5 ? { emissive: X.pena, emissiveIntensity: .04 * X.n } : {}) }), ouro = M(X.ouro, { tx: 'metal', metalness: .8, roughness: .35 }), bronze = M(0x7a4c16, { tx: 'metal', metalness: .7 }), aco = M(X.aco, { tx: 'metal', metalness: .8 }), chifre = M(0x5a3a18, { tx: 'lisa' });
+    const cristal = M(X.cri, { tx: 'gelo', emissive: X.luz, emissiveIntensity: .6 + .07 * X.n }), couro = M(0x6e2f1c, { tx: 'pele' }), tecido = M(X.manta, { tx: 'pano' }), casco = M(0x3c3a58, { tx: 'pele' }), bico = M(0xcc902e, { tx: 'lisa' }), garra = M(0xd8a43c, { tx: 'metal', metalness: .6 }), preto = M(0x0a1022, { tx: 'lisa' });
     const w = (q, f) => { q.w = f; return q; };
     /* pena com ponta: a mesma pena, só do fim, um fio por cima */
     const penaD = (osso, o, d, n, l, larg, curva, mat, ponta, peso, de = .72) => { const q = p(osso, crava(pena(l, larg, curva), o, d, n), mat); if (peso) q.w = peso; if (ponta) { const e = V(...n).normalize().multiplyScalar(.007), r = p(osso, crava(pena(l, larg, curva, de, 1.12), [o[0] + e.x, o[1] + e.y, o[2] + e.z], d, n), ponta); if (peso) r.w = peso; } };
@@ -107,7 +109,7 @@ const Valtrion3D = (() => {
 
     /* ---- cauda: penas curtas na raiz e sete plumas compridas com filete de luz e um olho de cristal na ponta */
     for (let k = 0; k < 9; k++) { const x = (k - 4) * .15; penaD('cauda1', [x * .28, 1.80 - Math.abs(k - 4) * .012, -.86], [x, .06 - Math.abs(x) * .1, -1], [x * .3, 1, .1], .62 - Math.abs(k - 4) * .035, .24, .08, k % 2 ? azul : claro, ouroP); }
-    for (let i = -3; i <= 3; i++) { const m = Math.abs(i), pts = [[.035 * i, 1.79 + m * .006, -.95], [.13 * i, 1.93 - m * .03, -1.55], [.25 * i, 1.72 - m * .07, -2.2], [.37 * i, 1.30 - m * .03, -2.86 + m * .17]], la = t => .085 + .115 * Math.sin(Math.min(1, t * 1.02) * PI * .86) + (t > .8 ? .05 * Math.sin((t - .8) / .2 * PI) : 0);
+    const NC = X.n >= 8 ? 5 : X.n >= 4 ? 4 : 3, CC = 1 + .035 * (X.n - 1); for (let i = -NC; i <= NC; i++) { const m = Math.abs(i), e = 3.4 / (NC + .4), pts = [[.035 * i * e, 1.79 + m * .006, -.95], [.13 * i * e * CC, 1.93 - m * .03, -.95 - .60 * CC], [.25 * i * e * CC, 1.72 - m * .07, -.95 - 1.25 * CC], [.37 * i * e * CC, 1.30 - m * .03, -.95 - (1.91 - m * .17) * CC]], la = t => .085 + .115 * Math.sin(Math.min(1, t * 1.02) * PI * .86) + (t > .8 ? .05 * Math.sin((t - .8) / .2 * PI) : 0);
       w(p('cauda1', fita(pts, t => la(t) * 1.24, 11, -.022, .20), ouroP), pesoCauda); w(p('cauda1', fita(pts, la, 11, 0, .20), m % 2 ? azul : DEG[5]), pesoCauda); w(p('cauda1', fita(pts, t => .014 + .020 * t, 11, .024), cristal), pesoCauda);
       const [x, y, z] = pts[3], fim = V(...pts[3]).sub(V(...pts[2])).normalize(), nn = [0, -fim.z, fim.y]; w(p('cauda1', crava(pena(.34, .27, .02), [x - fim.x * .24, y - fim.y * .24 + .02, z - fim.z * .24], fim.toArray(), nn), ouroP), pesoCauda); w(p('cauda1', crava(pena(.24, .17, .02), [x - fim.x * .19, y - fim.y * .19 + .036, z - fim.z * .19], fim.toArray(), nn), cristal), pesoCauda); }
 
@@ -119,12 +121,12 @@ const Valtrion3D = (() => {
       for (let k = 0; k < 4; k++) penaD('cab', [.10 * s, 3.0 - k * .018, 1.0 - k * .05], [.35 * s, -.55, -.75], [s, .1, .2], .20, .10, .1, k % 2 ? claro : prata, null); }
     p('cab', domo(18, 6), ouro, 0, 3.088, .985, .182, .168, .232, -.10); p('cab', afila([[0, 3.262, .96], [0, 3.225, 1.12], [0, 3.155, 1.235], [0, 3.115, 1.33]], .030, .014, 8, 6), ouro); p('cab', GEO.crystal, cristal, 0, 3.222, 1.150, .16, .22, .16, .7);
     p('cab', afila([[-.178, 3.085, 1.05], [-.165, 3.085, .86], [0, 3.09, .755], [.165, 3.085, .86], [.178, 3.085, 1.05]], .018, .018, 12, 5), bronze);
-    [[0, .92, .62], [.30, .78, .48], [-.30, .78, .48], [.62, .62, .30], [-.62, .62, .30]].forEach(([x, l, y], k) => { penaD('crista', [x * .10, 3.235 - Math.abs(x) * .05, .90], [x * .55, y, -.82], [x * .4, .8, .5], l, .16, .34, k ? azul : cristal, k ? cristal : ouroP, null, .58); });
-  }
+    [[0, .92, .62], [.30, .78, .48], [-.30, .78, .48], [.62, .62, .30], [-.62, .62, .30], ...(X.n >= 3 ? [[.15, 1.02, .78], [-.15, 1.02, .78]] : []), ...(X.n >= 6 ? [[.46, .92, .62], [-.46, .92, .62]] : []), ...(X.n >= 9 ? [[0, 1.28, .92], [.80, .74, .22], [-.80, .74, .22]] : [])].map(([x, l, y]) => [x, l * (1 + .025 * (X.n - 1)), y]).forEach(([x, l, y], k) => { penaD('crista', [x * .10, 3.235 - Math.abs(x) * .05, .90], [x * .55, y, -.82], [x * .4, .8, .5], l, .16, .34, k ? azul : cristal, k ? cristal : ouroP, null, .58); });
+  };
 
   // ---------------- criar e animar
-  function criar() {
-    const K = assar('valtrion', OSSOS, monta, { det: 3.2 }), { sk, O } = esqueleto(K, true), raiz = new THREE.Group(), o = { raiz, sk, O, fase: 0, t: Math.random() * 10, abre: 0, piscaT: 2, corre: 0 };
+  function criar(X = BASE) {
+    const K = assar('valtrion' + (X.n > 1 ? X.n : ''), OSSOS, monta(X), { det: 3.2 }), { sk, O } = esqueleto(K, true), raiz = new THREE.Group(), o = { raiz, sk, O, fase: 0, t: Math.random() * 10, abre: 0, piscaT: 2, corre: 0 };
     raiz.add(sk); raiz.scale.setScalar(1.08); sk.receiveShadow = false; o.pernas = [{ pe: O.pee }, { pe: O.ped }]; o.base = O.corpo.position.y;
     return o;
   }
@@ -143,6 +145,10 @@ const Valtrion3D = (() => {
     /* asas: a dobradiça levanta e os cinco ossos do leque abrem um depois do outro; correndo, batem de leve */
     o.abre = chega(o.abre, mov ? c * (vel > 5 ? 1 : .55) : 0, dt * (mov ? 3.2 : 4.5)); const A = o.abre, bate = S(f * 1.0 + .4) * .16 * A, ajeita = !mov && S(t * .9) > .97 ? S(t * 30) * .05 : 0;
     for (const s of [1, -1]) { const L = s > 0 ? 'e' : 'd'; O['asa' + L].rotation.set(.10 * A, -s * .06 * A, s * (A * 1.80 + bate * 1.6 + ajeita)); O['asa' + L].scale.setScalar(1 + .34 * A); for (let k = 0; k < 5; k++) O['l' + L + k].rotation.x = -(k * .30 + .10) * A * (1 + bate * .25) + S(t * 2.1 + k * .6) * .012; }
+    const Q = o.alto || 0; if (Q > .01) {   /* nível 10: asas inteiras abertas, pernas recolhidas, pescoço e cauda na linha do corpo */
+      const f = o.bf || 0, bt = o.bk || 0, mx = (a, b) => a + (b - a) * Q, bat = S(f) + .2 * S(2 * f), sobe = Math.max(-1, Math.min(1, (o.vy || 0) / 9)); O.corpo.position.y = mx(O.corpo.position.y, o.base - bat * .16 * bt); O.corpo.rotation.x = mx(O.corpo.rotation.x, .16 - sobe * .24); O.corpo.rotation.z *= 1 - Q;
+      for (const s of [1, -1]) { const L = s > 0 ? 'e' : 'd', a = 1.60 + bat * (.10 + .62 * bt); O['asa' + L].rotation.set(mx(O['asa' + L].rotation.x, .16 + .12 * C(f) * bt), mx(O['asa' + L].rotation.y, -s * .10), mx(O['asa' + L].rotation.z, s * a)); O['asa' + L].scale.setScalar(mx(1.0 + .34 * A, 1.72)); for (let k = 0; k < 5; k++) O['l' + L + k].rotation.x = mx(O['l' + L + k].rotation.x, -(.06 + k * .33) - .07 * k * S(f - .9) * bt); O['coxa' + L].rotation.x = mx(O['coxa' + L].rotation.x, .92 + .05 * S(t * 2 + s)); O['tarso' + L].rotation.x = mx(O['tarso' + L].rotation.x, .55); O['pe' + L].rotation.x = mx(O['pe' + L].rotation.x, .7); }
+      O.p1.rotation.x = mx(O.p1.rotation.x, .42); O.p2.rotation.x = mx(O.p2.rotation.x, .20); O.p3.rotation.x = mx(O.p3.rotation.x, -.22); O.cab.rotation.x = mx(O.cab.rotation.x, -.42 + sobe * .2); }
     /* cauda e crista: onda que corre para a ponta; na corrida a cauda levanta e esvoaça */
     O.cauda1.rotation.set(.10 - .20 * c + S(t * 1.4) * .035 + S(f * 2) * .05 * c, S(t * .8) * .07 + S(f) * .06 * c, 0); O.cauda2.rotation.set(.04 - .16 * c + S(t * 1.4 - .9) * .055 + S(f * 2 - .9) * .08 * c, S(t * .8 - .8) * .09 + S(f - .8) * .09 * c, 0); O.cauda3.rotation.set(-.10 * c + S(t * 1.4 - 1.8) * .08 + S(f * 2 - 1.8) * .12 * c, S(t * .8 - 1.6) * .11 + S(f - 1.6) * .11 * c, 0);
     O.crista.rotation.x = -.10 * c + S(t * 2.4) * .05 + S(f * 2 - .6) * .07 * c + g * .2;

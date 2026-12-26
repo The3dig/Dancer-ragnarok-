@@ -140,7 +140,7 @@ const Central = (() => {
     /* a pessoa olha para quem chega; de longe mexe menos vezes por segundo e, bem longe, nem aparece */
     for (const n of pregs) { const dx = lx - n.lx, dz = lz - n.lz, dd = Math.hypot(dx, dz); n.g.visible = dd < 105; if (!n.g.visible) continue; n.ac = (n.ac || 0) + dt; if (dd > 40 && n.ac < .07) continue; const a = n.g.rotation.y, c = Math.cos(a), s = Math.sin(a); n.q.update(Math.min(.1, n.ac), dx * c - dz * s, dx * s + dz * c, Math.hypot(camera.position.x - n.x, camera.position.z - n.z) + .1); n.ac = 0; n.pl.visible = dd < 45; }
     for (const d of DG) {
-      if (!d.g) continue; const dist = Math.hypot(lx - d.x, lz - d.z); if (dist < 170 && d.enf) d.enf.anima(t); if (d.alto) d.alto.visible = dist > 34;
+      if (!d.g) continue; const dist = Math.hypot(lx - d.x, lz - d.z); if (dist < 170 && d.enf) d.enf.anima(t); if (d.alto) d.alto.visible = dist > 34 && !document.body.classList.contains('gl-on');   /* com o Guardião em cena, a placa do alto não passa na frente dele */
       if (dist < 120 && !d.veu.material.uniforms.tJ.value) d.veu.material.uniforms.tJ.value = Portais.janela('dg_' + d.id);   /* a foto de dentro só é baixada quando alguém chega perto */
       /* distância até o vão do portal, nas coordenadas do portal */
       const dx = (lx - d.x) / K, dz = (lz - d.z) / K, c = Math.cos(-d.ry), s = Math.sin(-d.ry), px = dx * c + dz * s, pz = -dx * s + dz * c;

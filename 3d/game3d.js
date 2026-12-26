@@ -334,6 +334,7 @@ function autoDir(dt) {
   if ((AUTO.tgT -= dt) <= 0) { AUTO.tgT = 0.4; AUTO.tg = questTarget(); }
   const T = AUTO.tg;
   if (!T) { autoStop('🚶 Objetivo concluído.'); return null; }
+  if (P.noAr) return null;   /* quem leva é o ninho.js */
   // levar um golpe não para mais a caminhada; só para se a vida ficar baixa (aí é hora de lutar ou tomar poção)
   if (P.hp < stats.maxHp() * 0.3) { autoStop('⚠️ Vida baixa: parou de andar sozinho. Lute ou tome uma poção.'); return null; }   // (era 50%: parava demais no meio da missão)
   const pt = portaPerto(T), W0 = autoWaypoint(pt || T), W = pt && W0.end ? { x: pt.x, z: pt.z } : W0, dx = W.x - P.x, dz = W.z - P.z, d = Math.hypot(dx, dz);
@@ -645,6 +646,7 @@ const MAR_Y = -0.35;   // altura da água do mar da Praia (praia.js e a Serpente
 // Enquanto a caça automática está ligada, nenhum portal/passagem/cratera leva para outro mapa (dá um aviso, no máximo a cada 20 s).
 let portalAvisoT = 0;
 function portalTravado() {
+  if (P.noAr) return true;
   if (typeof AutoCaca === 'undefined' || !AutoCaca.on) return false;
   if (typeof Jogadores !== 'undefined' && Jogadores.seguindo) return false;   // seguindo alguém: vai atrás pelo portal
   if (performance.now() - portalAvisoT > 20000) { portalAvisoT = performance.now(); log('🤖 A caça automática passou por um portal e <b>não entrou</b> (com o AUTO ligado, os portais ficam travados).', 'sys'); }
@@ -1930,6 +1932,7 @@ function killMob(m, o = {}) {
   else scene.remove(m.model.g);
   if (typeof Degraus !== 'undefined') Degraus.caiu(m);
   if (typeof Poderes !== 'undefined' && !o.leech && !m.d.objeto) Poderes.caiu(m);
+  if (typeof Ninho !== 'undefined' && Ninho) Ninho.caiu(m, o);   /* 🪹 o que restou das irmãs da ave */
   if (typeof Reliquias !== 'undefined' && !o.leech && !m.d.objeto) Reliquias.caiu(m, o);   /* 🏺 cada chefe tem a sua relíquia */
   if (typeof Arsenal !== 'undefined' && Arsenal && !o.leech && !m.d.objeto) Arsenal.caiu(m, o);   /* 🔥 Brasas Ancestrais dos chefes */
   if (o.semPremio) return;                                              // morreu na mão de outro jogador
@@ -2216,9 +2219,10 @@ function nearestMob(r, cone = true) {
 function handPos() { const v = new THREE.Vector3(); (L.orb || L.handR).getWorldPosition(v); return v; }
 function attack() {
   if (typeof Nado !== 'undefined' && Nado.ativo) return;   /* na água o botão grande é o de mergulhar */
+  if (P.noAr) return;
   if (P.dead || dialogOpen || P.atkCd > 0) return;
   if (alvoOk() && !P.caca && Math.hypot(P.alvo.x - P.x, P.alvo.z - P.z) > CLS().range + 0.4 + (P.alvo.d.rad ?? (P.alvo.d.boss ? 1.6 : 0))) { P.caca = P.alvo; return; }   // alvo longe: vai até ele
-  if (P.montado && typeof Montaria !== 'undefined') Montaria.descer();          // montado não luta: desce e ataca
+  if (P.montado && typeof Montaria !== 'undefined') Montaria.descer(null, true);          // montado não luta: desce e ataca
   // atacar não para a caminhada até a missão: dá para ir andando e batendo (só para com vida baixa)
   const c = CLS();
   P.atkCd = stats.aspd(); P.attackAnim = 1; P.sit = false; P.atkSeq = (P.atkSeq || 0) + 1;
@@ -2271,8 +2275,8 @@ function nearestN(r, n) {
 }
 function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; setTimeout(() => { try { const s0 = SKILLS[i]; if (s0 && !P.dead && (P.cds[s0.id] || 0) > cd0 + 0.01) { falaMagia(P.x, P.y + 2.9, P.z, s0.icon + ' ' + s0.name); if (typeof Poderes !== 'undefined') Poderes.usou(s0.id); } } catch (e) { } }, 0);   /* só se a habilidade saiu mesmo (começou a recarga) */ P.usouSkill = 1;
   const c = CLS();
-  if (!SKILLS[i] || P.dead || dialogOpen) return;
-  if (P.montado && typeof Montaria !== 'undefined' && SKILLS[i].type !== 'passiva') Montaria.descer();
+  if (!SKILLS[i] || P.dead || dialogOpen || P.noAr) return;
+  if (P.montado && typeof Montaria !== 'undefined' && SKILLS[i].type !== 'passiva') Montaria.descer(null, true);
   if (SKILLS[i].type === 'passiva') { log(`${SKILLS[i].icon} <b>${SKILLS[i].name}</b> é passiva: já vale sozinha, não precisa usar.`, 'sys'); return; }
   const L = P.skillLv[SKILLS[i].id] || 0;
   if (!L) { log(`${SKILLS[i].name} ainda não foi aprendida. Use a árvore de habilidades (${TOUCH ? '📜' : 'K'}).`, 'bad'); return; }
@@ -2693,15 +2697,16 @@ function updatePlayer(dt) {
   const nx = P.x + vx * dt, nz = P.z + vz * dt;
   // já está DENTRO de um lugar bloqueado (beira do rio, empurrão de bicho): deixa sair andando para qualquer lado
   // (antes recusava todo passo e o AUTO da Lady Ingrid travou na margem do rio nos Campos Dourados)
-  if (!P.dead && blocked(P.x, P.z) && (!inTower(P.z) || zoneOf(P.x, P.z) === 'casa' || (typeof Catacumba !== 'undefined' && Catacumba.atual >= 0 && P.y > -0.5))) {   /* em casa também: o móvel novo pode cair em cima de você */ const f = pontoLivre(P.x, P.z); if (f) { P.x += (f.x - P.x) * Math.min(1, dt * 8); P.z += (f.z - P.z) * Math.min(1, dt * 8); } }
+  const alto = typeof Ninho !== 'undefined' && Ninho && Ninho.ar(dt, vx, vz);
+  if (alto) { /* quem manda é o ninho.js */ } else if (!P.dead && blocked(P.x, P.z) && (!inTower(P.z) || zoneOf(P.x, P.z) === 'casa' || (typeof Catacumba !== 'undefined' && Catacumba.atual >= 0 && P.y > -0.5))) {   /* em casa também: o móvel novo pode cair em cima de você */ const f = pontoLivre(P.x, P.z); if (f) { P.x += (f.x - P.x) * Math.min(1, dt * 8); P.z += (f.z - P.z) * Math.min(1, dt * 8); } }
   else { if (!blocked(nx, P.z)) P.x = nx; if (!blocked(P.x, nz)) P.z = nz; }
   const gy = pisoY(P.x, P.z);
-  if (typeof Nado !== 'undefined' && Nado.passo(dt, vx, vz)) { /* água funda: quem manda é o nado (nado.js) */ } else {
+  if (alto) { } else if (typeof Nado !== 'undefined' && Nado.passo(dt, vx, vz)) { /* água funda: quem manda é o nado (nado.js) */ } else {
   P.vy -= 20 * dt; P.y += P.vy * dt;
   if (P.y <= gy) { P.y = gy; P.vy = 0; P.onGround = true; } else P.onGround = P.y - gy < 0.05; }
   if (Object.keys(P.buffs).length && Math.random() < 0.2) burst(new THREE.Vector3(P.x, P.y + rand(0.3, 1.5), P.z), CLS().colors.accent, 1, 0.8, 0.5);
 
-  for (const d of drops) if (d.t > DROP_ESPERA && Math.hypot(d.x - P.x, d.z - P.z) < 1.3) {
+  for (const d of drops) if (!P.noAr && d.t > DROP_ESPERA && Math.hypot(d.x - P.x, d.z - P.z) < 1.3) {
     d.taken = true; scene.remove(d.m);
     if (d.id === 'zeny') { P.zeny += d.n; Audio8.sfx('coin'); floater(d.x, P.y + 1.5, d.z, `+${d.n} cr`, 'zeny'); }
     else { P.inv[d.id] = (P.inv[d.id] || 0) + d.n; if (typeof d.id === 'string' && d.id.startsWith('mestre_') && typeof CartasPoder !== 'undefined' && CartasPoder) CartasPoder.ganhou(d.id); Audio8.sfx((ITEMS[d.id].rar || 0) >= 3 || /^carta_/.test(d.id) ? 'raro' : 'pick'); floater(P.x, P.y + 2.2 + (pegouN++ % 3) * 0.45, P.z, `+${ITEMS[d.id].ic || '📦'} ${ITEMS[d.id].name}`, 'item'); if (!(typeof Vida !== 'undefined' && Vida.pickMsg(d.id, d.n))) log(`Você pegou <b>${ITEMS[d.id].name}</b>.`, 'item'); buildHotbar(); }
@@ -2710,7 +2715,7 @@ function updatePlayer(dt) {
   checkGrave();
 
   nearNpc = null;
-  for (const n of NPCS) if (Math.hypot(n.x - P.x, n.z - P.z) < (n.raio || 3)) nearNpc = n;
+  if (!P.noAr) for (const n of NPCS) if (Math.hypot(n.x - P.x, n.z - P.z) < (n.raio || 3)) nearNpc = n;
   // quadro de caça mais perto que o NPC: fica com o quadro (antes o NPC do lado "roubava" o toque)
   if (nearNpc && typeof Quests !== 'undefined' && Quests.quadroPerto && Quests.quadroPerto() < Math.hypot(nearNpc.x - P.x, nearNpc.z - P.z)) nearNpc = null;
   const pr = $('prompt');
@@ -2801,7 +2806,7 @@ function updateMob(m, dt) {
   else if (m.stun > 0) m.stun -= dt;
   else {
     const dP = Math.hypot(m.x - P.x, m.z - P.z);
-    if (m.state !== 'chase' && m.state !== 'return' && m.d.aggro && dP < m.d.aggro && !P.dead && !P.visita) { m.state = 'chase'; Som.bicho(m, 'ataca'); }   /* voltando para casa não volta a perseguir: antes ia e voltava no mesmo quadro, ficava parado com 'Desviou' sem fim (Rone 08/12) */
+    if (m.state !== 'chase' && m.state !== 'return' && m.d.aggro && dP < m.d.aggro && !P.dead && !P.visita && !P.noAr) { m.state = 'chase'; Som.bicho(m, 'ataca'); }   /* voltando para casa não volta a perseguir: antes ia e voltava no mesmo quadro, ficava parado com 'Desviou' sem fim (Rone 08/12) */
     const reach = (m.d.boss ? 4.2 : 1.6) + (m.esc ? m.d.rad : 0);
     if (m.state === 'chase') {
       // longe demais de casa: volta (e se cura um pouco). Na Torre o salão é fechado: ninguém foge, ninguém se cura.
@@ -2964,8 +2969,8 @@ function updateCamera(dt) {
   // a câmera nunca gira sozinha: só quem joga vira a câmera (antes ela se alinhava nas escadarias da Torre e trocava a direção do joystick)
   /* 25/12: chefe colossal (mais de 8 m) em luta: a câmera recua e sobe aos poucos, para caber o bicho e o herói */
   if ((camS.colT = (camS.colT || 0) - dt) <= 0) { camS.colT = 0.4; camS.colA = !big && mobs.some(m => !m.dead && m.state === 'chase' && ((m.model && m.model.h) || 0) * (m.esc || 1) > 8 && Math.hypot(m.x - P.x, m.z - P.z) < 26) ? 1 : 0; }
-  camS.col = lerp(camS.col || 0, camS.colA || 0, Math.min(1, dt * 1.2)); const longe = camS.dist * (1 + 0.95 * camS.col);
-  const tx = P.x, ty = P.y + (big ? 4.5 : 1.3) + 3 * camS.col, tz = P.z;
+  camS.col = lerp(camS.col || 0, camS.colA || 0, Math.min(1, dt * 1.2)); const alt10 = typeof Ninho !== 'undefined' && Ninho ? Ninho.N.k : 0, longe = camS.dist * (1 + 0.95 * camS.col + 0.55 * alt10);
+  const tx = P.x, ty = P.y + (big ? 4.5 : 1.3) + 3 * camS.col + 1.4 * alt10, tz = P.z;
   camS.x = lerp(camS.x, tx, Math.min(1, dt * 10)); camS.y = lerp(camS.y, ty + (camS.sobe || 0), Math.min(1, dt * 10));   /* sobe: a cena da evolução baixa a mira para o herói ficar mais alto na tela */ camS.z = lerp(camS.z, tz, Math.min(1, dt * 10));
   // aproxima a câmera quando uma árvore/casa fica entre ela e o personagem
   const dx = Math.sin(camS.yaw) * Math.cos(camS.pitch), dy = Math.sin(camS.pitch), dz = Math.cos(camS.yaw) * Math.cos(camS.pitch);
@@ -4168,7 +4173,7 @@ function save() {
   if (!running) return;
   const keep = ['degrau', 'prova', 'formaMin', 'fundador', 'encanto', 'loja', 'offline', 'ptsExtra', 'ptsRen', 'ciclo', 'renasceu', 'cataTroca', 'cataFundo', 'cataZerou', 'dgSemana', 'ecoOuro', 'forjaSemAnim', 'tarefas', 'festa', 'bars', 'barIdx', 'usouSkill', 'dicaSkill', 'dicaSkill2', 'grupoLider', 'dueloBars', 'tempo', 'resetUsos', 'mortes', 'bestCard', 'presenca', 'pets', 'petAtivo', 'grupo', 'botsGrupo', 'grRec', 'dsfFoco', 'kvxDmg', 'vermeDmg', 'vermeCiclo', 'vermeKills', 'abismoCp', 'abismoBest', 'casaSeen', 'cidadeSeen', 'florestaSeen', 'praiaSeen', 'valdoraSeen', 'valeSeen', 'nosfe', 'pesca', 'statV', 'dsf', 'bar', 'towerCp', 'towerBest', 'qs', 'qFocus', 'evoMini', 'ui', 'hot', 'qGo', 'grave', 'graves', 'casa', 'cos', 'flag', 'pvpOn', 'pkCount', 'alfaKills', 'fb', 'fbDone', 'fieldKills', 'cards', 'refine', 'warps', 'secrets', 'tier', 'evo', 'bestiary', 'equip', 'qSeen', 'farmSeen', 'skillLv', 'skillPts', 'kvxWeek', 'kvxKills', 'title', 'name', 'race', 'cls', 'gender', 'hair', 'skin', 'dex', 'luk', 'lv', 'xp', 'zeny', 'statPts', 'str', 'agi', 'vit', 'int', 'hp', 'sp', 'inv', 'x', 'z', 'face', 'home', 'quest', 'qcount', 'best',
     /* 25/12: estas nunca tinham entrado na lista e se perdiam a cada entrada (as ★ do Despertar, desde 22/11; os trajes, os pontos da Oficina, o Livro das Regiões...) */
-    'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso', 'rel', 'relEq', 'relNova', 'asc'];
+    'ave', 'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso', 'rel', 'relEq', 'relNova', 'asc'];
   const src = P._duelo ? { ...P, ...P._duelo } : P;   // ⚖️ no Duelo da Guilda salva o personagem de verdade, não o igualado
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(Object.fromEntries(keep.map(k => [k, src[k]])))); } catch (e) { }
 }
