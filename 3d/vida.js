@@ -656,6 +656,8 @@ const Vida = (() => {
     { out: 'couraca_cidade', need: { placa_submersa: 16, estilhaco_vivo: 12, cristal_tres: 2 }, z: 32000 },
     { out: 'lamina_raiz', need: { raiz_fonte: 2, cristal_tres: 3, cristal_memoria: 2 }, z: 60000 },
   ].filter(r => ITEMS[r.out]);
+  /* peça de região que virou linhagem (linhagem.js) sai da forja */
+  addEventListener('load', () => { if (typeof Linhagem !== 'undefined' && Linhagem) for (let i = FORGE.length - 1; i >= 0; i--) if (Linhagem.fora.has(FORGE[i].out)) FORGE.splice(i, 1); });
   const needTxt = r => Object.entries(r.need).map(([id, n]) => `${n} ${it(id).ic}`).join(' + ') + ` + ${r.z} cr`;
   function forge() {
     const opts = FORGE.map(r => {
@@ -673,7 +675,7 @@ const Vida = (() => {
   const poBase = id => [2, 5, 12, 30, 80, 200, 300][ITEMS[id].rar || 0];                        // cópias sem refino (desmontar todos)
   const poDe = id => { const I = ITEMS[id]; return [2, 5, 12, 30, 80, 200, 300][I.rar || 0] + refOf(id) * 5; };
   function refazer() {
-    const pool = r => Object.keys(ITEMS).filter(k => { const I = ITEMS[k]; return I.kind === 'equip' && I.rar === r && !I.desafio && !I.preso && !['soberano', 'amigos', 'campeao'].includes(I.set) && !['lamina_verme', 'couraca_verme', 'anel_ninho'].includes(k); });
+    const pool = r => Object.keys(ITEMS).filter(k => { const I = ITEMS[k]; return I.kind === 'equip' && I.rar === r && !I.desafio && !I.preso && !I.linha && !(typeof Linhagem !== 'undefined' && Linhagem && Linhagem.fora.has(k)) && !['soberano', 'amigos', 'campeao'].includes(I.set) && !['lamina_verme', 'couraca_verme', 'anel_ninho'].includes(k); });
     const OP = [[1, 'rara', 40, 5000], [2, 'épica', 120, 20000], [3, 'lendária', 400, 60000]];
     const opts = OP.map(([r, nome, po, cr]) => ({ label: `🎲 Peça ${nome} sorteada — ${po} ⚙️ + ${cr.toLocaleString('pt-BR')} cr`, fn: () => {
       if ((P.inv.po_forja || 0) < po || P.zeny < cr) { log(`Falta material: precisa de ${po} ⚙️ Pó de Forja e ${cr.toLocaleString('pt-BR')} cr (você tem ${P.inv.po_forja || 0} ⚙️).`, 'bad'); return true; }
@@ -710,6 +712,7 @@ const Vida = (() => {
       { label: typeof Minas !== 'undefined' && Minas.corridaDoGrupo() ? `👥 Descer à Mina com o seu grupo (${Minas.corridaDoGrupo().nome} já começou)` : '👥 Mina da Forja em grupo (2 a 6: mais difícil, saque bem maior)', fn: () => { if (typeof Minas !== 'undefined') Minas.entrar('grupo'); } },
       { label: '🏆 Ranking da Mina da Forja', fn: () => { Ranking.mostrar('minas', () => smith(eu)); return true; } },
       { label: '⚒️ Forjar equipamento', fn: () => { forge(); return true; } },
+      ...(typeof Linhagem !== 'undefined' && Linhagem && Linhagem.PRONTAS.length ? [{ label: '🧵 Costurar Retalhos: uma peça da linhagem do seu herói', fn: () => { Linhagem.forja(() => smith(eu)); return true; } }] : []),
       { label: '♻️ Refazer com Pó de Forja (peça nova sorteada)', fn: () => { refazer(); return true; } },
       { label: `⚗️ Oficina: trocar materiais de monstro · ${(P.oficina || 0).toLocaleString('pt-BR')} pontos`, fn: () => { oficina(() => smith(eu)); return true; } },
       { label: 'Até mais' }]);
@@ -954,6 +957,7 @@ const Vida = (() => {
     if (a === 'limpa') { Mochila.limpa(); sel = null; }
     if (a === 'conj') sel = sel === 'set:' + v ? null : 'set:' + v;
     if (pedeDois(a, v)) { if (trashArm !== a + ':' + v) { trashArm = a + ':' + v; renderInv(); return; } } trashArm = null;
+    if ((a === 'desmontar' || a === 'desmontartodos') && P.inv[v] > 0 && typeof Linhagem !== 'undefined' && Linhagem && Linhagem.retalhos(v)) { const q = Linhagem.retalhos(v) * (a === 'desmontar' ? 1 : P.inv[v]); add('retalho', q); log(`🧵 Saíram <b>${q} Retalho${q > 1 ? 's' : ''} de Linhagem</b>. O Ferreiro Doran junta e faz uma peça sua.`, 'gold'); }
     if (a === 'desmontar' && P.inv[v] > 0) { const n = poDe(v); P.inv[v]--; P.inv.po_forja = (P.inv.po_forja || 0) + n; /* o refino de quem não sobrou mais nenhuma sai no limparRefino (antes apagava também o da peça igual que estava vestida) */ Audio8.sfx('hit'); log(`⚒️ Você desmontou <b>${it(v).name}</b> e ganhou <b>${n} ⚙️ Pó de Forja</b>. Com ele o Ferreiro Doran faz uma peça nova.`, 'item'); if (!P.inv[v]) sel = null; }
     if ((a === 'fundir' || a === 'fundirtodas') && it(v).funde && P.inv[v] >= 10) {
       const k = a === 'fundir' ? 1 : Math.floor(P.inv[v] / 10), N = it(it(v).funde);
@@ -1202,6 +1206,7 @@ const Vida = (() => {
     if (I.kind === 'carta') { log(`🎉🃏 Você pegou a <b style="color:#ffb640">${I.name}</b>! (${cTxt(I)}) Encaixe pela mochila.`, 'item'); banner('🃏 ' + I.name); Audio8.sfx('level'); return true; }
     if (I.kind === 'equip') {
       log(`${I.rar >= 2 ? '🎉 ' : ''}Você pegou <b style="color:${RARITY[I.rar].c}">[${RARITY[I.rar].n}] ${I.ic} ${I.name}</b>!`, 'item');
+      if (I.linha && I.cls !== P.cls) { log(`🧵 Esta peça é de <b>${typeof className === 'function' ? className(I.cls, P.gender) : (CLASSES[I.cls].name.f || I.cls)}</b>. Venda para outro jogador ou quebre na mochila: os Retalhos viram uma peça sua no Ferreiro Doran.`, 'sys'); Audio8.sfx('pick'); return true; }
       if (I.rar >= 2) { banner(`${RARITY[I.rar].n}: ${I.name}`); Audio8.sfx('level'); }
       return true;
     }

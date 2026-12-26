@@ -348,6 +348,6 @@ const Desafios = (() => {
   function danoKvx(v) { const s = S(); s.kvx = s.kvx || {}; for (const d of TODOS) if (d.pede.p && d.pede.p.kvx && !s.feito[d.id] && (!d.req || s.feito[d.req])) s.kvx[d.id] = (s.kvx[d.id] || ((d.id === 'n7' && s.kvxN) || 0)) + v; }
   // 🎯 item raro que uma etapa aberta (destravada e não concluída) ainda pede: cai em dobro (pedido do Rone: "difícil cair esses itens")
   function falta(id) { const s = S(); return TODOS.some(d => d.pede.i && d.pede.i[id] && !s.feito[d.id] && (!d.req || s.feito[d.req]) && (P.inv[id] || 0) < d.pede.i[id]); }
-  const premioDe = id => { const d = TODOS.find(q => q.da && q.da.it && q.da.it[id] && !q.segredo); return d ? { t: d.t, mestre: d.mestre } : null; };
+  const premioDe = id => { const d = TODOS.find(q => q.da && !q.segredo && ((q.da.e || []).includes(id) || (q.da.it || {})[id])); return d ? { t: d.t, mestre: d.mestre } : null; };
   return { premioDe, falta, painel, abrirFoco, talk, mark, onKill, repor, danoKvx, amigos, amigosAviso, AMIGOS, MESTRES, S };
 })();

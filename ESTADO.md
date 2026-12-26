@@ -12,9 +12,11 @@
 
 ## FILA (pedidos do Rone de 26/12, nesta ordem; ele pediu "uma requisição por vez pra não se perder")
 Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são dele.
-1. **Equipamento só de cada herói do nível 20 em diante** (até o 20 serve para todos). Regras dele: "não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"; peça de outro herói "ou é isso [vender]
-   ou quebra o equipamento". O que os jogadores já têm continua servindo para todos (o Lud não perde nada). Arte: a outra conversa (`session_01A5vC2GycAwiX8NJWgogXA5`) já recebeu a faixa 1 (nível 20 a 40, 42 peças, ids `krav20_capacete`,
-   `thor20_`, `lyra20_`, `sera20_`, `erya20_`, `mae20_`) e vai mandar primeiro **6 capacetes de amostra para o Rone aprovar**. Depois, faixas 40, 60 e 85. As 27 peças genéricas pedidas antes estão pausadas.
+1. **Equipamento só de cada herói do nível 20 em diante** ("não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"). **CÓDIGO PRONTO e testado (26/12), DESLIGADO, esperando a arte:** `3d/linhagem.js`,
+   quatro faixas (20, 40, 60, 85) × 6 heróis × 7 peças = 168, cada uma de um bicho só (a arma, do chefe), nome e frase próprios, e um efeito por herói (breu, aurora, cantiga, pena, broto, colo) no `poderes.js`. Quebrar a peça de outro herói dá Retalhos e o Doran costura uma
+   sua. As missões da história que davam peça de região dão a do herói. As peças de região param de cair quando a faixa entra (`APOSENTA`); as que os jogadores têm continuam.
+   **Para ligar uma faixa:** pôr os ícones (`<pre><faixa>_<espaço>`, ex. `krav20_arma`) em `3d/arte/icones` com o `scripts/icones/recebe.py`, juntar os nomes na lista do `3d/arte-icones.js` e escrever a faixa em `PRONTAS`. Testar sem arte: abrir com `#linhagem=20,40,60,85` (só em localhost).
+   Medido: só com as 3 peças da história o herói já bate mais que com o conjunto de região de hoje; o conjunto cheio, de 1,4 a 2,7 vezes. A amostra de 6 capacetes está com a outra conversa: **falta o Rone aprovar** para ela esculpir as 42 da faixa 20 (depois 40, 60 e 85; os nomes estão no `linhagem.js`).
 2. **Leilão no pregoeiro com preço já definido pelo jogo:** "tô com itens da Mãe, coloco pra vender no pregoeiro pra outra pessoa comprar". Precisa do servidor. Com poucos jogadores, o Reino também põe e compra lotes. Cuidado com item duplicado.
 3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
 4. **Heróis parelhos:** com o mesmo equipamento, no nível 200, o Kravenox causa ~40 vezes o dano do Thornox (os reforços dele multiplicam por 43; os dos outros, de 3 a 22). Só somar aos outros. "Dois personagens, 1 de luz e 1 da escuridão, têm que ser meio
