@@ -1699,7 +1699,11 @@ const stats = {
   cdMul: () => Math.max(0.6, 1 - P.dex * 0.003 - P.int * 0.001) * (typeof Poderes !== 'undefined' ? 1 - Poderes.v('recarga') : 1),
   speed: () => 6.2 * bmul('speed') * (typeof Degraus !== 'undefined' ? Degraus.vel() : 1) * (1 + gearB('spd') + (typeof Poderes !== 'undefined' ? Poderes.v('vel') : 0)) * (typeof Montaria !== 'undefined' ? Montaria.mult() : 1),
   flee: () => Math.min(0.6, 0.03 + P.agi * 0.011 + P.luk * 0.003 + pas('flee')),
-  crit: () => Math.min(0.75, CLS().crit + P.luk * 0.004 + badd('crit') + gearB('crit')),
+  critBruto: () => CLS().crit + P.luk * 0.004 + badd('crit') + gearB('crit'),
+  crit: () => Math.min(0.75, stats.critBruto()),
+  /* 26/12: o crítico para em 75%, e do nível 110 em diante o equipamento já passa disso: a sobra era jogada fora (e carta de crítico não fazia nada).
+     Agora cada 1% que passa do teto vira 0,3% de dano no golpe crítico */
+  critSobra: () => Math.max(0, stats.critBruto() - 0.75) * 0.3,
 };
 // nível máximo 300 (era 200 até 11/12; o Rone subiu junto com as Fendas do Vazio). Como no Ragnarok, cada nível pesa bem mais que o anterior
 const LV_MAX = 300;
@@ -1911,7 +1915,7 @@ function dmgMob(m, base, crit, magic, color) {
   if (typeof Degraus !== 'undefined') base = Degraus.dano(m, base);   /* 👣 poderes das evoluções (degraus.js) */
   if (typeof Poderes !== 'undefined') base = Poderes.dano(m, base);   /* ⚡ relíquias, conjuntos e cartas fundidas (poderes.js) */
   let dmg = Math.max(1, Math.round(base * (1 + Math.min(2, gapLv * 0.04)) * rand(0.9, 1.1) - m.d.def * (magic ? 0.4 : 1) * (typeof Poderes !== 'undefined' ? 1 - Poderes.v('perfura') : 1)));
-  if (crit) dmg = Math.round(dmg * (1.8 + (typeof Poderes !== 'undefined' ? Poderes.v('critDano') : 0)));
+  if (crit) dmg = Math.round(dmg * (1.8 + stats.critSobra() + (typeof Poderes !== 'undefined' ? Poderes.v('critDano') : 0)));
   if (m.d.facLado && typeof Faccoes !== 'undefined' && Faccoes.lado() === m.d.facLado) { floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, 'É o seu protetor!', 'miss'); return 0; }   /* ⚔️ ninguém bate no protetor do próprio lado */
   if (m.type === 'kravenox') dmg = Math.max(1, Math.round(dmg * Kvx.escudo()));
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') dmg = Math.max(1, Math.round(dmg * Verme.escudo()));   // o Verme tem o mesmo escudo   // Escudo do Cisma: com pouca gente na arena ele quase não sente
@@ -1935,7 +1939,9 @@ function dmgMob(m, base, crit, magic, color) {
   if (m.hp <= 0) killMob(m);
   return dmg;
 }
-function poison(m, dps, t) { if (!m.dead) m.dot = { dps, t, acc: 0 }; }
+/* 26/12: cada golpe novo zerava o relógio, e quem batia mais de uma vez por segundo nunca queimava nem envenenava ninguém.
+   Agora o relógio continua de onde estava e vale a queimadura mais forte */
+function poison(m, dps, t) { if (m.dead) return; const o = m.dot && m.dot.t > 0 ? m.dot : null; m.dot = { dps: Math.max(dps, o ? o.dps : 0), t: Math.max(t, o ? o.t : 0), acc: o ? o.acc : 0 }; }
 function killMob(m, o = {}) {
   m.dead = true; mobs = mobs.filter(o => o !== m);
   burst(new THREE.Vector3(m.x, groundY(m.x, m.z) + 0.6, m.z), m.d.boss ? 0xffcf40 : 0xffe0f0, m.d.boss ? 70 : 18, m.d.boss ? 9 : 4, 0.9);
@@ -3623,7 +3629,7 @@ function renderStats() {
         ${num('⚔️', 'Ataque', fmtN(stats.atk()), 'dano físico')}${num('✨', 'Ataque mágico', fmtN(stats.matk()), 'dano de magia')}
         ${num('🛡️', 'Defesa', fmtN(stats.def()), 'diminui o dano que você leva')}${num('❤️', 'Vida máxima', fmtN(hpM))}
         ${num('💧', 'SP máximo', fmtN(spM))}${num('⚡', 'Ataques por segundo', ataques.toFixed(2).replace('.', ','))}
-        ${num('💥', 'Dano por segundo (normal)', fmtN(danoBase * ataques), 'ataque normal sem crítico nem habilidade')}${num('🎯', 'Crítico', pct(stats.crit()))}
+        ${num('💥', 'Dano por segundo (normal)', fmtN(danoBase * ataques), 'ataque normal sem crítico nem habilidade')}${num('🎯', 'Crítico', pct(stats.crit()) + (stats.critSobra() > 0 ? ` <small>+${pct(stats.critSobra())} no golpe</small>` : ''), stats.critSobra() > 0 ? 'o crítico para em 75%; o que passa disso vira dano no golpe crítico' : 'chance de o golpe sair muito mais forte')}
         ${num('💨', 'Esquiva', pct(stats.flee()))}${num('🏃', 'Velocidade', stats.speed().toFixed(1).replace('.', ',') + ' m/s')}
         ${num('📏', 'Alcance', CLS().range.toFixed(1).replace('.', ',') + ' m')}${num('🩸', 'Roubo de vida', pct(pas('roubo')))}
         ${num('🃏', 'Dano extra (cartas e guilda)', pct(gBon('dano')))}${num('💗', 'Vida extra (cartas e guilda)', pct(gBon('hp')))}

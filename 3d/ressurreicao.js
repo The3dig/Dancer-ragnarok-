@@ -41,5 +41,6 @@ const Res = (() => {
       burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0xfff6c0, 50, 3, 1.3); break;
     }
   }, 300);
-  return { espera, usar, pres };
+  const alguem = () => peersPerto(10).some(o => o.s && o.s.st === 'd');   /* 26/12: para o automático saber se há quem levantar */
+  return { espera, usar, pres, alguem };
 })();

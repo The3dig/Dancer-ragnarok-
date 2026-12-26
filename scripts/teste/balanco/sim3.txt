@@ -1,0 +1,11 @@
+const S = window.SIM;
+S.mede = (type, over = {}, seg = 14, quente = 5) => {
+  dialogOpen = false; P.x = -30; P.z = 60; P.y = groundY(P.x, P.z); P.qGo = null; P.cds = {}; P.buffs = {}; if (typeof Poderes !== 'undefined') Poderes.muda();
+  const ids = SKILLS.filter(s => s.type !== 'passiva' && P.skillLv[s.id] > 0).map(s => s.id); P.autoCfg = { bichos: [type], skills: ids, hp: 0, sp: 0, parar: 0, cura: 0, raio: 30 }; if (!AutoCaca.on) { P.autoCfg = { bichos: [type], skills: ids, hp: 0, sp: 0, parar: 0, cura: 0, raio: 30 }; AutoCaca.comecar(); }
+  for (const o of mobs.slice()) { o.dead = true; try { scene.remove(o.model.g); o.lab.remove(); } catch (e) { } } mobs = []; respawnQ.length = 0;
+  const HP = 1e15, m = spawnMob(type, null, { x: P.x + 3, z: P.z + 1 }); m.noRespawn = true; m.d = { ...m.d, ...over, hp: HP, xp: 0, drops: [], zeny: [0, 0] }; m.hp = m.maxHp = HP; P.caca = m; m.state = 'chase'; let t = 0, dm = 0, h0 = HP, atk = 0, na = 0, golpe = 0, ng = 0;
+  while (t < quente + seg) { if (dialogOpen) { try { closeDialog(); } catch (e) { } dialogOpen = false; } const mh = stats.maxHp(); P.hp = mh; P.sp = stats.maxSp(); P.dead = false; if (m.hp < HP * .9) m.hp = HP; const h = m.hp; passoJogo(.05); t += .05; if (t > quente) { golpe += Math.max(0, h - m.hp); if (P.hp < mh) { dm += mh - P.hp; ng++; } atk += Math.max(stats.atk(), CLS().magic ? stats.matk() : 0); na++; } P.dead = false; if (!AutoCaca.on) { P.autoCfg = { bichos: [type], skills: ids, hp: 0, sp: 0, parar: 0, cura: 0, raio: 30 }; AutoCaca.comecar(); } AutoCaca._tick(); P.caca = m; m.semDano = 0; m.state = 'chase'; if (Math.hypot(m.x - P.x, m.z - P.z) > 8) { m.x = P.x + 3; m.z = P.z; } }
+  m.dead = true; scene.remove(m.model.g); m.lab.remove(); mobs = [];
+  return { dps: golpe / seg, leva: dm / seg, golpes: ng, atk: atk / na, def: stats.def(), vida: stats.maxHp() };
+};
+return 'ok';

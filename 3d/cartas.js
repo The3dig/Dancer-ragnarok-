@@ -70,11 +70,11 @@ const Cartas = (() => {
       return dialog('🃏 Montar carta de monstro', `Para qual peça é a carta? Cada carta pede <b>muitos</b> fragmentos (carta de chefe, o triplo). Ela sai <b>Simples</b>, e às vezes <b>Forte, Invocada ou Suprema</b>.<br><small>Você tem <b>${frag()} 🧩</b>.</small>`, opts);
     }
     const lista = todas.filter(id => ITEMS[id].cslot === slot).sort((a, b) => precoMontar(a) - precoMontar(b));
-    const opts = lista.map(id => { const n = precoMontar(id); return { label: `${ITEMS[id].name} — ${modTxt(ITEMS[id].mods)} · ${n.toLocaleString('pt-BR')} 🧩${frag() >= n ? '' : ' 🔒'}`, fn: () => {
+    const opts = lista.map(id => { const n = precoMontar(id); return { label: `${ITEMS[id].name} — ${(Vida.cTxt ? Vida.cTxt(ITEMS[id]) : modTxt(ITEMS[id].mods))} · ${n.toLocaleString('pt-BR')} 🧩${frag() >= n ? '' : ' 🔒'}`, fn: () => {
       if (frag() < n) { log(`Faltam <b>${(n - frag()).toLocaleString('pt-BR')} 🧩 Fragmentos Arcanos</b> para a <b>${ITEMS[id].name}</b>. Eles caem na Cripta das Cartas.`, 'bad'); Audio8.sfx('miss'); montar(slot); return true; }
       P.inv.frag_carta -= n; const saiu = typeof Vida !== 'undefined' && Vida.tierCarta ? Vida.tierCarta(id) : id; P.inv[saiu] = (P.inv[saiu] || 0) + 1;
       Audio8.sfx('level'); burst(new THREE.Vector3(P.x, P.y + 1.4, P.z), 0xb080ff, 36, 3, 1); if (saiu !== id) banner(`🃏 ${ITEMS[saiu].name}!`);
-      log(`🃏 A Cartomante Zaíra montou a <b style="color:#c89aff">${ITEMS[saiu].name}</b> (${modTxt(ITEMS[saiu].mods)}). Encaixe pela mochila: toque na peça que você está usando.`, 'gold');
+      log(`🃏 A Cartomante Zaíra montou a <b style="color:#c89aff">${ITEMS[saiu].name}</b> (${(Vida.cTxt ? Vida.cTxt(ITEMS[saiu]) : modTxt(ITEMS[saiu].mods))}). Encaixe pela mochila: toque na peça que você está usando.`, 'gold');
       try { save(); } catch (e) { } montar(slot); return true; } }; });
     opts.push({ label: '← Outras peças', fn: () => { montar(); return true; } });
     dialog(`🃏 Cartas para ${SLOT_NOME[slot]}`, `Você tem <b>${frag()} 🧩</b>.`, opts);

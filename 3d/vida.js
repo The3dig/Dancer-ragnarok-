@@ -212,7 +212,10 @@ const Vida = (() => {
   { const LM = typeof LV_MAX !== 'undefined' ? LV_MAX : 200; for (const id of ['elmo_gigante_cinzas', 'couraca_brasas', 'manoplas_cinzas_vivas']) ITEMS[id].lvReq = Math.min(200, LM); ITEMS.lamina_rei_vazio.lvReq = Math.min(300, LM); }
   const SLOTS = { arma: 'Arma', capacete: 'Capacete', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel1: 'Anel', anel2: 'Anel', colar: 'Colar' };
   const MODN = { pow: 'Dano', def: 'Defesa', hp: 'HP', sp: 'SP', crit: 'Crítico', spd: 'Velocidade' };
+  /* a carta muda conforme quem usa (cartas_poder.js): para o mago, o crítico dela vira dano das magias */
+  const cMods = I => (typeof CartasPoder !== 'undefined' && CartasPoder && CartasPoder.modsDe && I && I.kind === 'carta' ? CartasPoder.modsDe(I) : I && I.mods) || {};
   const modTxt = m => Object.entries(m || {}).map(([k, v]) => `${MODN[k]} +${['crit', 'spd'].includes(k) ? Math.round(v * 100) + '%' : v}`).join(' · ');
+  const cTxt = I => { if (!I || I.kind !== 'carta') return modTxt(I && I.mods); const t = modTxt(cMods(I)), p = typeof CartasPoder !== 'undefined' && CartasPoder && CartasPoder.poderDe ? CartasPoder.poderDe(I) : null, m = p && p.magia ? `Magia +${(Math.round(p.magia * 1000) / 10).toLocaleString('pt-BR')}%` : ''; return [t, m].filter(Boolean).join(' · '); };   /* os números da carta para quem está jogando */
   for (const [id, [name, ic, sell, price, kind, extra]] of Object.entries(NEW)) ITEMS[id] = { name, ic, sell, price: price || sell * 2, kind, ...(extra || {}) };
   const it = id => ITEMS[id] || { name: id, ic: '❔', sell: 0, price: 0 };
   const has = (id, n = 1) => (P.inv[id] || 0) >= n;
@@ -374,7 +377,7 @@ const Vida = (() => {
   const refOf = id => (P.refine && P.refine[id]) || 0;
   const despOf = id => (P.desp && P.desp[id]) || 0;
   const nameOf = id => (refOf(id) ? '+' + refOf(id) + ' ' : '') + it(id).name + (despOf(id) ? ' ★' + (despOf(id) > 1 ? despOf(id) : '') : '') + (P.asc && P.asc[id] ? ' ✦' + P.asc[id] : '');   /* ★ em número (dez estrelas não cabiam) e ✦ da Ascensão (arsenal.js) */
-  const fAsc = id => typeof Arsenal !== 'undefined' && Arsenal ? Arsenal.fator(id) : 1;
+  const fAsc = (id, k) => typeof Arsenal !== 'undefined' && Arsenal ? Arsenal.fator(id, k) : 1;
   // ---------------- Despertar ★ (1 a 10): cada estrela soma 8% de TODOS os atributos da peça (no ★10, +80%).
   // Materiais só da Torre (🔺), do Abismo (🌑) e do Kravenox (🩸): a Torre, o Abismo e o chefe semanal sempre valem a pena.
   // [fragmentos, núcleos, lágrimas, coroas, chance]; se falhar, perde os materiais mas a peça fica como estava (não quebra).
@@ -856,12 +859,13 @@ const Vida = (() => {
     return (NVC[id] = n);
   }
   const acordado = id => nivelItem(id) <= (P.lv || 1);
+  const cresceTxt = I => I.cresce ? `<br>📈 A força desta peça <b>cresce com você</b>, até o nível ${I.cresce}` : '';   /* 26/12 */
   function setCount() { const c = {}; for (const sl in (P.equip || {})) { const I = ITEMS[P.equip[sl]]; if (I && I.set && acordado(P.equip[sl])) c[I.set] = (c[I.set] || 0) + 1; } return c; }
   /* o bônus do conjunto sobe com a média da Ascensão das peças dele que estão vestidas */
   const fSet = st => { let a = 0, n = 0; for (const id of Object.values(P.equip || {})) if (id && ITEMS[id] && ITEMS[id].set === st && acordado(id)) { a += fAsc(id); n++; } return n ? a / n : 1; };
   const gear = k => {
-    let v = 0; for (const sl in (P.equip || {})) { const id = P.equip[sl]; if (id && ITEMS[id] && ITEMS[id].mods && acordado(id)) v += (ITEMS[id].mods[k] || 0) * (['pow', 'def', 'hp'].includes(k) ? (1 + 0.1 * refOf(id)) * fAsc(id) : 1) * (1 + 0.08 * despOf(id)); }   // refino + ascensão ✦ + despertar ★
-    for (const sl in (P.cards || {})) { const c = P.cards[sl]; if (c && P.equip && P.equip[sl] && acordado(P.equip[sl]) && ITEMS[c]) v += ITEMS[c].mods[k] || 0; }   // carta só vale com peça no espaço
+    let v = 0; for (const sl in (P.equip || {})) { const id = P.equip[sl]; if (id && ITEMS[id] && ITEMS[id].mods && acordado(id)) v += (ITEMS[id].mods[k] || 0) * (['pow', 'def', 'hp'].includes(k) ? (1 + 0.1 * refOf(id)) * fAsc(id, k) : 1) * (1 + 0.08 * despOf(id)); }   // refino + ascensão ✦ + despertar ★
+    for (const sl in (P.cards || {})) { const c = P.cards[sl]; if (c && P.equip && P.equip[sl] && acordado(P.equip[sl]) && ITEMS[c]) v += cMods(ITEMS[c])[k] || 0; }   // carta só vale com peça no espaço
     if (encantoAtivo()) v += P.encanto.mods[k] || 0;   // 🔮 encantamento temporário
     if (k === 'pow' || k === 'def' || k === 'hp' || k === 'sp') v = Math.round(v);
     const sc = setCount(); for (const st in sc) { const B = setBonus(st, sc[st]); if (B && B[k]) v += ['pow', 'def', 'hp'].includes(k) ? Math.round(B[k] * fSet(st)) : B[k]; }
@@ -894,7 +898,7 @@ const Vida = (() => {
   function closeInv() { invWin().classList.add('hidden'); }
   // ---------------- comparar equipamento com o que está em uso
   const W = { pow: 1, def: 1.3, hp: 0.12, sp: 0.08, crit: 250, spd: 180 };
-  const effMods = id => { const I = it(id), r = refOf(id), d = 1 + 0.08 * despOf(id), o = {}; for (const k in I.mods || {}) o[k] = (I.mods[k] || 0) * (['pow', 'def', 'hp'].includes(k) ? (1 + 0.1 * r) * fAsc(id) : 1) * d; return o; };   /* 25/12: a comparação esquecia as ★ */
+  const effMods = id => { const I = it(id), r = refOf(id), d = 1 + 0.08 * despOf(id), o = {}; for (const k in I.mods || {}) o[k] = (I.mods[k] || 0) * (['pow', 'def', 'hp'].includes(k) ? (1 + 0.1 * r) * fAsc(id, k) : 1) * d; return o; };   /* 25/12: a comparação esquecia as ★ */
   const score = id => { if (!id) return 0; const m = effMods(id); let v = 0; for (const k in m) v += m[k] * (W[k] || 0); return v; };
   // peça em uso que seria trocada (anel: o pior dos dois, ou um espaço vazio)
   function rival(id) {
@@ -948,7 +952,7 @@ const Vida = (() => {
     // carta desenhada: moldura dourada, retrato do monstro, bônus e onde encaixa
     /* 22/12: a carta grande usa a moldura e o retrato pintados; o nome fica na plaquinha */
     const cardArt = (I, id) => { const cid = id || Object.keys(ITEMS).find(k => ITEMS[k] === I), c = typeof Icones !== 'undefined' && cid ? Icones.carta(cid, 'grande') : null;
-      return `<div class="carta-g">${c || ''}<b class="cg-t${I.name.length > 26 ? ' longo' : ''}">${I.name.replace(/^Fusão: .*/, 'Fusão').replace(/^Carta (da |de Mestre: |de |do |Arcana: )?/, '').replace(/ (Forte|Invocada|Suprema)$/, '')}</b><span class="cg-b">${modTxt(I.mods)}</span></div>`; };
+      return `<div class="carta-g">${c || ''}<b class="cg-t${I.name.length > 26 ? ' longo' : ''}">${I.name.replace(/^Fusão: .*/, 'Fusão').replace(/^Carta (da |de Mestre: |de |do |Arcana: )?/, '').replace(/ (Forte|Invocada|Suprema)$/, '')}</b><span class="cg-b">${cTxt(I)}</span></div>`; };
     const bigArt = (I, id) => I.kind === 'carta' ? cardArt(I, id) : `<div class="ibig r${I.kind === 'equip' ? I.rar : 'x'}">${typeof Icones !== 'undefined' && id ? Icones.html(id, 'big') : `<span>${I.ic}</span>`}</div>`;
     if (sel && sel.startsWith('eq:')) {
       const sl = sel.slice(3), id = P.equip[sl], cd = P.cards && P.cards[sl];
@@ -956,9 +960,9 @@ const Vida = (() => {
         const I = it(id);
         view = `<div class="iview"><div class="iv-art">${bigArt(I, id)}${cd ? `<div class="iv-mini">${cardArt(it(cd), cd)}</div>` : ''}</div><div class="iv-txt">
           <b class="iv-n" style="color:${RARITY[I.rar || 0].c}">${nameOf(id)}</b><small>${RARITY[I.rar || 0].n} · ${slotName(sl.startsWith('anel') ? 'anel' : sl)} · ${acordado(id) ? `Nv ${nivelItem(id)} · equipado` : `<b style="color:#ff6a5a">Nv ${nivelItem(id)}: adormecido (sem bônus até o nível ${nivelItem(id)})</b>`}</small>
-          <p>${modTxt(I.mods)}${refOf(id) ? `<br>🔨 Refino +${refOf(id)}: +${refOf(id) * 10}% de dano, defesa e HP` : ''}${I.set ? `<br>🔗 ${SETS[I.set].name} (${setTxt(I.set)})${setPoder(I.set)}` : ''}${cd ? `<br>🃏 ${it(cd).name}: ${modTxt(it(cd).mods)}${it(cd).efeito ? `<br>✨ ${it(cd).efeito}` : ''}` : `<br><small>🃏 Espaço de carta vazio</small>`}</p>
+          <p>${modTxt(I.mods)}${cresceTxt(I)}${refOf(id) ? `<br>🔨 Refino +${refOf(id)}: +${refOf(id) * 10}% de dano, defesa e HP` : ''}${I.set ? `<br>🔗 ${SETS[I.set].name} (${setTxt(I.set)})${setPoder(I.set)}` : ''}${cd ? `<br>🃏 ${it(cd).name}: ${cTxt(it(cd))}${it(cd).efeito ? `<br>✨ ${it(cd).efeito}` : ''}` : `<br><small>🃏 Espaço de carta vazio</small>`}</p>
           <div class="ibtn"><button data-a="unequip" data-v="${sl}">Tirar</button>${cartasPara(sl).length ? `<button data-a="cardlist" data-v="${sl}">🃏 ${cd ? 'Trocar' : 'Encaixar'} carta (${cartasPara(sl).length})</button>` : ''}${cd ? `<button data-a="uncard" data-v="${sl}">Tirar carta</button>` : ''}<button data-a="unsel">Fechar</button></div>
-          ${cardPick === sl ? `<div class="clist"><b>🃏 Cartas que cabem em ${slotName(sl.startsWith('anel') ? 'anel' : sl)}</b>${cartasPara(sl).map(c => `<button data-a="cardpick" data-v="${c}">${it(c).name} <small>×${P.inv[c]}</small><br><em>${modTxt(it(c).mods)}</em>${it(c).efeito ? `<br><em>✨ ${it(c).efeito}</em>` : ''}</button>`).join('')}<button data-a="cardlist" data-v="">← Voltar</button></div>` : ''}</div></div>`;
+          ${cardPick === sl ? `<div class="clist"><b>🃏 Cartas que cabem em ${slotName(sl.startsWith('anel') ? 'anel' : sl)}</b>${cartasPara(sl).map(c => `<button data-a="cardpick" data-v="${c}">${it(c).name} <small>×${P.inv[c]}</small><br><em>${cTxt(it(c))}</em>${it(c).efeito ? `<br><em>✨ ${it(c).efeito}</em>` : ''}</button>`).join('')}<button data-a="cardlist" data-v="">← Voltar</button></div>` : ''}</div></div>`;
       } else det = `<small>${SLOTS[sl]} vazio. Equipe algo da mochila.</small>`;
     } else if (sel && P.inv[sel] > 0) {
       const I = ITEMS[sel], btns = [];
@@ -978,8 +982,8 @@ const Vida = (() => {
         ok.forEach(sl => btns.push(`<button data-a="card" data-v="${sl}">🃏 Encaixar em ${it(P.equip[sl]).name}</button>`));
         if (!ok.length) extra = `<br><small>Equipe ${I.cslot === 'arma' ? 'uma arma' : I.cslot === 'anel' ? 'um anel' : I.cslot === 'botas' ? 'botas' : I.cslot === 'luvas' ? 'luvas' : 'um ' + slotName(I.cslot).toLowerCase()} para encaixar esta carta.</small>`;
       }
-      const txt = I.kind === 'equip' ? `${acordado(sel) ? `Nv ${nivelItem(sel)}` : `<b style="color:#ff6a5a">Nv ${nivelItem(sel)}</b>`} · ${RARITY[I.rar].n} · ${slotName(I.slot)}${I.set ? ` · 🔗 ${SETS[I.set].name}` : ''} · vende por ${I.sell} cr${compareHtml(sel)}`
-        : I.kind === 'carta' ? `${I.mestre ? `<b style="color:#ffe9a0">Carta de Mestre</b> · ${I.onde}<br><i>“${I.frase}”</i>` : I.fusao ? 'Carta fundida pela Cartomante Zaíra' : 'Carta de monstro · rara'}<p>${modTxt(I.mods)}${I.efeito ? `<br>✨ <b style="color:#ffb640">${I.efeito}</b>` : ''}<br>Encaixa em: <b>${slotName(I.cslot)}</b>${extra}<br><small>A carta vale enquanto houver uma peça no espaço.</small></p>`
+      const txt = I.kind === 'equip' ? `${acordado(sel) ? `Nv ${nivelItem(sel)}` : `<b style="color:#ff6a5a">Nv ${nivelItem(sel)}</b>`} · ${RARITY[I.rar].n} · ${slotName(I.slot)}${I.set ? ` · 🔗 ${SETS[I.set].name}` : ''} · vende por ${I.sell} cr${cresceTxt(I)}${compareHtml(sel)}`
+        : I.kind === 'carta' ? `${I.mestre ? `<b style="color:#ffe9a0">Carta de Mestre</b> · ${I.onde}<br><i>“${I.frase}”</i>` : I.fusao ? 'Carta fundida pela Cartomante Zaíra' : 'Carta de monstro · rara'}<p>${cTxt(I)}${I.efeito ? `<br>✨ <b style="color:#ffb640">${I.efeito}</b>` : ''}<br>Encaixa em: <b>${slotName(I.cslot)}</b>${extra}<br><small>A carta vale enquanto houver uma peça no espaço.</small></p>`
         : I.kind === 'ninho' ? `Para o ninho da Valtrion<p><i>“${I.desc}”</i><br><small>Entregue no Ninho (toque na Valtrion, na mochila) ou com o Balhulk.</small></p>` : I.kind === 'montaria' ? `Montaria lendária · nível ${typeof Ninho !== 'undefined' && Ninho ? Ninho.nivel() : 1}<p>Montado: <b>+${Math.round(((typeof Ninho !== 'undefined' && Ninho ? Ninho.vel() : 1.25) - 1) * 100)}% de velocidade</b>. Montado não luta: ao atacar ou usar habilidade, você desce sozinho. Toque em <b>Usar</b> (ou ponha no atalho) para montar e descer. Não entra nas masmorras, na Arena nem na Guerra.</p>` : I.heal ? `Comida<p>Cura ${Math.round(I.heal * 100)}% do HP</p>` : I.use ? `Poção<p>${I.rec ? `Recupera <b>${Math.round(I.pct * 100)}%</b> do ${I.rec === 'hp' ? 'HP' : 'SP'} máximo${I.lvMin ? ` · a partir do <b>Nv ${I.lvMin}</b>${P.lv < I.lvMin ? ' 🔒' : ''}` : ''}` : `Recupera ${sel === 'blue' ? 'SP' : 'HP'}`}${I.funde ? `<br><small>⚗️ 10 desta se fundem em 1 ${it(I.funde).name} (Nv ${it(I.funde).lvMin}+).</small>` : ''}</p>` : `${I.ajuda ? I.ajuda : I.kind === 'semente' ? 'Semente: plante no Sítio' : I.kind === 'colheita' ? 'Produção do Sítio' : 'Material de monstro: o Ferreiro Doran usa para forjar'}<p><small>Vende por ${I.sell} cr</small></p>`;
       view = `<div class="iview"><div class="iv-art">${bigArt(I, sel)}</div><div class="iv-txt"><b class="iv-n" style="color:${I.kind === 'equip' ? RARITY[I.rar].c : I.kind === 'carta' ? '#ffb640' : '#f0e6d0'}">${I.name}</b> <small>×${P.inv[sel]}</small><small>${txt}</small>
         <div class="ibtn">${btns.join('')}<button data-a="unsel">Fechar</button></div></div></div>`;
@@ -1243,7 +1247,7 @@ const Vida = (() => {
   }
   function pickMsg(id, n) {
     const I = it(id);
-    if (I.kind === 'carta') { log(`🎉🃏 Você pegou a <b style="color:#ffb640">${I.name}</b>! (${modTxt(I.mods)}) Encaixe pela mochila.`, 'item'); banner('🃏 ' + I.name); Audio8.sfx('level'); return true; }
+    if (I.kind === 'carta') { log(`🎉🃏 Você pegou a <b style="color:#ffb640">${I.name}</b>! (${cTxt(I)}) Encaixe pela mochila.`, 'item'); banner('🃏 ' + I.name); Audio8.sfx('level'); return true; }
     if (I.kind === 'equip') {
       log(`${I.rar >= 2 ? '🎉 ' : ''}Você pegou <b style="color:${RARITY[I.rar].c}">[${RARITY[I.rar].n}] ${I.ic} ${I.name}</b>!`, 'item');
       if (I.rar >= 2) { banner(`${RARITY[I.rar].n}: ${I.name}`); Audio8.sfx('level'); }
@@ -1516,7 +1520,7 @@ const Vida = (() => {
     const linhas = [];
     if (I.kind === 'equip') {
       linhas.push(`Nv ${nivelItem(id)} · ${RARITY[I.rar || 0].n} · ${I.slot === 'anel' ? 'Anel' : SLOTS[I.slot] || I.slot}`);
-      if (I.mods) linhas.push(`<b>${modTxt(I.mods)}</b>`);
+      if (I.mods) linhas.push(`<b>${cTxt(I)}</b>${cresceTxt(I)}${I.kind === 'carta' && I.efeito ? `<br>✨ ${I.efeito}` : ''}`);
       if (I.set && SETS[I.set]) linhas.push(`🔗 ${SETS[I.set].name} (${SETS[I.set].pecas || '?'} peças)`);
     } else if (I.desc) linhas.push(I.desc);
     if (I.desafio) linhas.push(I.preso ? '🔒 Só de quem fez a aventura do amigo: não troca nem vende.' : '🏆 Só se ganha num desafio.');
@@ -1535,5 +1539,5 @@ const Vida = (() => {
     opts.push({ label: 'Cancelar' });
     dialog('🎒 Mostrar um item no chat', 'Escolha o item: ele aparece na mensagem e quem tocar no nome vê a ficha completa.', opts);
   }
-  return { SETS, modTxt, setCount, nivelItem, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
+  return { SETS, modTxt, cTxt, setCount, nivelItem, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
 })();

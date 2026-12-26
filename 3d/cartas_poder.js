@@ -14,49 +14,66 @@ const CartasPoder = (() => {
   const G0 = window.GAME_BASE || '';
   // ---------------- o poder de cada carta no nível Simples
   const PODER = {
-    pompom: { sede: .008, hp: .02 }, zunzum: { roubo: .004 }, fungolino: { prende: .025 }, besouro: { critDano: .07 }, serpe: { fase: .025 }, larva: { hp: .04 }, verme: { reduz: .02 }, vermeDentes: { execucao: .10 },
-    esfera: { spregen: .004 }, caranguejo: { c_agua: .12, cr: .05 }, sentinela: { c_vazio: .10 }, esferica: { escudo: .05 }, guardiao: { chefe: .06, reduzChefe: .03 }, medusa: { gelo: .03, c_agua: .06 }, raizNegra: { c_planta: .12, r_planta: .06 },
-    ecoCinza: { c_espirito: .10, r_espirito: .05 }, tartaruga: { reflexo: .8, reduz: .01 }, larvaCinza: { fogo: .12 }, serpenteOnda: { c_verme: .12, vel: .02 }, sentinelaMuralha: { r_vazio: .07, reduz: .01 }, reiCaranguejo: { reflexo: 1.5, escudo: .06 },
-    servoPrimeiro: { furia: .15 }, carrasco: { execucao: .22 }, larvaPernalta: { vel: .035, c_inseto: .08 }, raizOssuda: { c_osso: .13, prende: .015 }, larvaCristal: { recarga: .03 }, larvaAntiga: { cheio: .10 }, memoria: { xp: .04 }, maoPalida: { prende: .035, c_osso: .06 },
-    guardiaoBranco: { escudo: .12 }, sussurro: { fase: .035, r_espirito: .05 }, damaSemOlhos: { critDano: .12 }, sombraVale: { noite: .08 }, guardaOssos: { c_humano: .13 }, raizSuspensa: { c_planta: .10, sede: .008 }, primeiroGuardiao: { segura: .20, hp: .04 },
-    cristalVivo: { c_pedra: .13, reflexo: .5 }, ecoCidade: { eco: .04 }, sentinelaSubmersa: { c_agua: .10, perfura: .06 }, larvaAbismo: { explode: .5 }, memoriaAfogada: { reescreve: .03 }, sombraFonte: { recarga: .06, spregen: .008 }, lumeErrante: { drop: .04, cr: .06 },
-    raizRio: { pocao: .15, regen: .001 }, soldadoMemoria: { grupo: .03, r_humano: .06 }, vermeColosso: { explode: 1.2, hp: .05 }, guardaEspinhos: { espinhos: .25 }, guardiaoBrancoRio: { reduzChefe: .08, escudo: .06 }, kravenox: { cala: .9, baixa: .08 }, devorador1: { roubo: .015, execucao: .15 },
+    pompom: { sede: .008, hp: .02 }, zunzum: { roubo: .004 }, fungolino: { prende: .025 }, besouro: { critDano: .07 }, serpe: { fase: .025 }, larva: { hp: .04 }, verme: { reduz: .03 }, vermeDentes: { execucao: .10 },
+    esfera: { spregen: .004 }, caranguejo: { c_agua: .12, cr: .05 }, sentinela: { c_vazio: .10 }, esferica: { escudo: .05 }, guardiao: { chefe: .06, reduzChefe: .03 }, medusa: { gelo: .04, c_agua: .08 }, raizNegra: { c_planta: .12, r_planta: .06 },
+    ecoCinza: { c_espirito: .10, r_espirito: .05 }, tartaruga: { reflexo: .8, reduz: .01 }, larvaCinza: { fogo: .12 }, serpenteOnda: { c_verme: .12, vel: .02 }, sentinelaMuralha: { r_vazio: .07, reduz: .025 }, reiCaranguejo: { reflexo: 1.5, escudo: .06 },
+    servoPrimeiro: { furia: .15 }, carrasco: { execucao: .22 }, larvaPernalta: { vel: .035, c_inseto: .08 }, raizOssuda: { c_osso: .13, prende: .015 }, larvaCristal: { recarga: .045 }, larvaAntiga: { cheio: .15 }, memoria: { xp: .04 }, maoPalida: { prende: .035, c_osso: .11 },
+    guardiaoBranco: { escudo: .12 }, sussurro: { fase: .04, r_espirito: .08 }, damaSemOlhos: { critDano: .12 }, sombraVale: { noite: .12 }, guardaOssos: { c_humano: .13 }, raizSuspensa: { c_planta: .10, sede: .008 }, primeiroGuardiao: { segura: .20, hp: .04 },
+    cristalVivo: { c_pedra: .13, reflexo: .5 }, ecoCidade: { eco: .04 }, sentinelaSubmersa: { c_agua: .10, perfura: .06 }, larvaAbismo: { explode: .8 }, memoriaAfogada: { reescreve: .06 }, sombraFonte: { recarga: .08, spregen: .008 }, lumeErrante: { drop: .04, cr: .06 },
+    raizRio: { pocao: .15, regen: .003 }, soldadoMemoria: { grupo: .05, r_humano: .08 }, vermeColosso: { explode: 1.2, hp: .05 }, guardaEspinhos: { espinhos: .25 }, guardiaoBrancoRio: { reduzChefe: .08, escudo: .06 }, kravenox: { cala: .9, baixa: .08 }, devorador1: { roubo: .015, execucao: .15 },
     larvaMae: { hp: .05, explode: .8 }, larvaFogo: { fogo: .30, explode: .6 }, raizPetra: { r_pedra: .10, prende: .05 }, cristalizado: { gelo: .06, reduz: .025 },
-    cap_cprisao_elo: { corrente: .35 }, cap_cprisao_prisioneiro: { baixa: .10, fase: .015 }, cap_cprisao_sentinela: { prende: .04, reduz: .015 }, cap_cprisao_sussurro: { c_espirito: .14 }, cap_cprisao_chefe: { vel: .05, eco: .08 },
+    cap_cprisao_elo: { corrente: .35 }, cap_cprisao_prisioneiro: { baixa: .18, fase: .03 }, cap_cprisao_sentinela: { prende: .04, reduz: .03 }, cap_cprisao_sussurro: { c_espirito: .14 }, cap_cprisao_chefe: { vel: .05, eco: .08 },
     cap_cespinhos_estatua: { c_pedra: .10, cheio: .08 }, cap_cespinhos_devoto: { reflexo: 1.0, hp: .03 }, cap_cespinhos_guardatemplo: { r_humano: .08, reduz: .015 }, cap_cespinhos_espinho: { espinhos: .35, critDano: .05 }, cap_cespinhos_chefe: { espinhos: .8, reflexo: 2 },
-    cap_cbiblio_livro: { xp: .06, spregen: .004 }, cap_cbiblio_tinta: { recarga: .035, c_inseto: .06 }, cap_cbiblio_pagina: { reescreve: .04 }, cap_cbiblio_corredor: { vel: .03, r_pedra: .08 }, cap_cbiblio_chefe: { reescreve: .09, recarga: .06 },
+    cap_cbiblio_livro: { xp: .06, spregen: .004, r_espirito: .06 }, cap_cbiblio_tinta: { recarga: .035, c_inseto: .06 }, cap_cbiblio_pagina: { reescreve: .07 }, cap_cbiblio_corredor: { vel: .03, r_pedra: .10, reduz: .015 }, cap_cbiblio_chefe: { reescreve: .09, recarga: .06 },
     cap_cestrada_semrosto: { caos: .18 }, cap_cestrada_espelho: { reflexo: 1.6, fase: .015 }, cap_cestrada_estrela: { estrelas: .35 }, cap_cestrada_vigia: { critDano: .10, perfura: .05 }, cap_cestrada_chefe: { estrelas: .9, critDano: .10 },
     cap_csemnome_porta: { fase: .04, vel: .02 }, cap_csemnome_possib: { caos: .14, reescreve: .025 }, cap_csemnome_ecosem: { eco: .06 }, cap_csemnome_sombrasem: { noite: .06, c_vazio: .10 }, cap_csemnome_chefe: { dano: .07, perfura: .12 }, cap_caos: { caos: .40, eco: .06 },
   };
-  const AVULSA = { carta_campeao: { chefe: .05 }, arcana_eclipse: { critDano: .16, noite: .08 }, arcana_olho: { perfura: .14 }, arcana_vazio: { reduz: .05, escudo: .08 }, arcana_maos: { recarga: .06 }, arcana_vento: { vel: .05, fase: .04 }, arcana_pacto: { roubo: .012 }, arcana_estrela: { estrelas: .6 }, arcana_essencia: { hp: .06, regen: .002 } };
+  /* 26/12 (o Rone: "equips e cartas têm que ser bem revisadas para equilibrar"): medidas uma a uma no simulador. Estas quase não mudavam
+     nada, mesmo na versão Suprema: ganharam um número a mais (o do nível Simples; Forte 1,45x, Invocada 1,95x, Suprema 2,6x) */
+  const MAIS = {
+    fungolino: { pow: 4 }, esfera: { pow: 5 }, medusa: { pow: 5 }, serpe: { def: 5, hp: 60 }, verme: { hp: 90 }, larvaCristal: { pow: 16 }, larvaAntiga: { pow: 18 }, maoPalida: { pow: 16 }, sussurro: { hp: 340 }, sombraVale: { pow: 16 },
+    larvaAbismo: { pow: 22 }, memoriaAfogada: { pow: 24 }, sombraFonte: { pow: 46 }, raizRio: { hp: 620 }, soldadoMemoria: { hp: 640 }, kravenox: { pow: 45 },
+    cap_cprisao_prisioneiro: { hp: 1500 }, cap_cprisao_sentinela: { def: 48, hp: 900 }, cap_cprisao_chefe: { pow: 95 }, cap_cbiblio_pagina: { pow: 100 }, cap_cbiblio_corredor: { def: 55, hp: 1300 }, cap_cbiblio_livro: { hp: 1700 },
+    cap_cbiblio_tinta: { pow: 95 }, cap_cestrada_chefe: { pow: 120 }, cap_cespinhos_espinho: { pow: 85 },
+  }, MAIS_AV = { arcana_vento: { def: 30, hp: 900 }, arcana_estrela: { pow: 34 }, arcana_olho: { hp: 500, pow: 30 }, arcana_maos: { pow: 24 } };
+  const AVULSA = { carta_campeao: { chefe: .05 }, arcana_eclipse: { critDano: .16, noite: .08 }, arcana_olho: { perfura: .14 }, arcana_vazio: { reduz: .05, escudo: .08 }, arcana_maos: { recarga: .10 }, arcana_vento: { vel: .05, fase: .08 }, arcana_pacto: { roubo: .012 }, arcana_estrela: { estrelas: .6 }, arcana_essencia: { hp: .06, regen: .002 } };
   const NIVEL = { 1: 1, 2: 1.4, 3: 1.9, 4: 2.6 }, vezes = (p, k) => Object.fromEntries(Object.entries(p).map(([q, v]) => [q, Math.round(v * k * 1000) / 1000])), PC = new Set(['crit', 'spd']);
+  /* 26/12 (o Rone: "eu sou mago, pra que eu quero crítico? é só tinha carta de crítico"): a carta muda conforme quem usa. Na mão de um mago, o crítico
+     dela vira dano das magias (80% do número) e o dano do golpe crítico também (48%). Conta: com 45 a 75% de crítico, o crítico rende de .57 a .79 por ponto e o dano crítico .33 a .47,
+     então a troca nunca tira nada; e multiplica à parte (não se dilui na soma dos outros poderes) */
+  const mago = () => { try { return !!CLS().magic; } catch (e) { return false; } };
+  const modsDe = I => { if (!mago() || !I.mods || !I.mods.crit) return I.mods; const { crit, ...o } = I.mods; return o; };
+  const poderDe = I => { const c = mago() ? (I.mods && I.mods.crit || 0) : 0, d = mago() ? (I.poder && I.poder.critDano || 0) : 0; if (!c && !d) return I.poder; const { critDano, ...o } = I.poder || {}; return { magia: Math.round((c * .8 + d * .48) * 1000) / 1000, ...o }; };
   const lista = ['', '_t2', '_t3', '_t4'];
   /* carta sem poder na tabela (bicho novo de outro arquivo): forte contra o povo dela */
   const padrao = t => ({ ['c_' + Poderes.povoDe(t)]: .08 });
-  function poe(id, p, k = 1) { const I = ITEMS[id]; if (!I) return; I.poder = vezes(p, k); I.efeito = [I.danoX ? `+${Math.round(I.danoX * 100)}% de todo o dano` : '', Poderes.txt(I.poder)].filter(Boolean).join('. '); }
+  /* o texto é feito na hora de mostrar: os poderes que crescem com o nível aparecem com o número de agora */
+  const vivo = I => Object.defineProperty(I, 'efeito', { enumerable: true, configurable: true, get: () => [I.danoX ? `+${Math.round(I.danoX * 100)}% de todo o dano` : '', Poderes.txt(poderDe(I))].filter(q => q && q !== '.').join('. ') });
+  function poe(id, p, k = 1) { const I = ITEMS[id]; if (!I) return; I.poder = vezes(p, k); vivo(I); }
   for (const id of Object.keys(ITEMS)) {
     const I = ITEMS[id]; if (I.kind !== 'carta' || I.tier || !I.mob || !MOBDEF[I.mob]) continue; const lv = MOBDEF[I.mob].lv || 1, p = PODER[I.mob] || padrao(I.mob), cresce = (q, i) => 1 + lv / (q === 'pow' ? 160 : 350) * [1, .8, .6, .45][i];   /* cresce menos nos níveis altos da carta: nenhuma passa de uma arma do mesmo nível */
-    lista.forEach((s, i) => { const J = ITEMS[id + s]; if (!J) return; J.mods = Object.fromEntries(Object.entries(J.mods).map(([q, v]) => [q, PC.has(q) ? v : Math.round(v * cresce(q, i))])); poe(id + s, p, NIVEL[i + 1]); });
+    lista.forEach((s, i) => { const J = ITEMS[id + s]; if (!J) return; J.mods = Object.fromEntries(Object.entries(J.mods).map(([q, v]) => [q, PC.has(q) ? v : Math.round(v * cresce(q, i))])); poe(id + s, p, NIVEL[i + 1]); for (const [q, v] of Object.entries(MAIS[I.mob] || {})) J.mods[q] = (J.mods[q] || 0) + Math.round(v * [1, 1.45, 1.95, 2.6][i]); });
   }
+  for (const [id, o] of Object.entries(MAIS_AV)) if (ITEMS[id]) { ITEMS[id].mods = { ...ITEMS[id].mods }; for (const q in o) ITEMS[id].mods[q] = (ITEMS[id].mods[q] || 0) + o[q]; }
   for (const [id, p] of Object.entries(AVULSA)) lista.forEach((s, i) => poe(id + s, p, NIVEL[i + 1]));
 
   // ---------------- 👑 as cartas de Mestre: [nome, espaço, números, poder, mestre, onde, frase, chance]
   const MESTRES = {
-    mestre_sino: ['O Sétimo Sino', 'capacete', { def: 95, hp: 2200, crit: .06 }, { cala: 2.6, chefe: .12 }, 'fd_guardiao_sino', 'baú do Campanário do Vazio', 'Seis sinos avisaram. O sétimo não avisa.', .003],
-    mestre_gigante: ['O Coração do Gigante', 'armadura', { def: 190, hp: 5200 }, { hp: .14, reduz: .08, escudo: .18 }, 'fd_gigante', 'baú da Cidade das Cinzas', 'Ainda bate, devagar, no escuro da sua mão.', .003],
-    mestre_rei: ['O Trono Vazio', 'colar', { pow: 180, hp: 2200, sp: 900 }, { dano: .14, roubo: .02, perfura: .22 }, 'fd_rei', 'baú do Trono do Rei do Vazio', 'Ninguém senta nele. É por isso que ele reina.', .003],
-    mestre_catarei: ['O Rei que Não Descansa', 'luvas', { pow: 130, hp: 2400, crit: .08 }, { segura: .6, sede: .05, c_osso: .3 }, 'cataRei', 'Rei das Catacumbas, no 10º andar', 'Enterraram o rei. Esqueceram de avisar o rei.', .002],
+    mestre_sino: ['O Sétimo Sino', 'capacete', { def: 95, hp: 4200, crit: .06, pow: 150 }, { cala: 2.6, chefe: .25, dano: .08 }, 'fd_guardiao_sino', 'baú do Campanário do Vazio', 'Seis sinos avisaram. O sétimo não avisa.', .003],
+    mestre_gigante: ['O Coração do Gigante', 'armadura', { def: 190, hp: 5200 }, { hp: .18, reduz: .12, escudo: .25, chefe: .08 }, 'fd_gigante', 'baú da Cidade das Cinzas', 'Ainda bate, devagar, no escuro da sua mão.', .003],
+    mestre_rei: ['O Trono Vazio', 'colar', { pow: 180, hp: 2200, sp: 900 }, { dano: .22, roubo: .02, perfura: .22 }, 'fd_rei', 'baú do Trono do Rei do Vazio', 'Ninguém senta nele. É por isso que ele reina.', .003],
+    mestre_catarei: ['O Rei que Não Descansa', 'luvas', { pow: 130, hp: 2400, crit: .08 }, { segura: .6, sede: .05, c_osso: .3, dano: .12 }, 'cataRei', 'Rei das Catacumbas, no 10º andar', 'Enterraram o rei. Esqueceram de avisar o rei.', .002],
     mestre_silencio: ['Antes da Primeira Palavra', 'arma', { pow: 310, crit: .14 }, { cala: 3, critDano: .30 }, 'kravenox', 'o Primeiro Silêncio, aos sábados', 'Antes de tudo ter nome, já havia isto.', .02],
-    mestre_devorador: ['O Céu Devorado', 'capacete', { def: 90, hp: 1900, pow: 95 }, { roubo: .03, explode: 2.6 }, 'devorador1', 'a Noite Vermelha', 'Onde ele mordeu, o céu nunca mais fechou.', .003],
-    mestre_verme: ['O que Dorme sob a Areia', 'botas', { def: 110, hp: 3000, spd: .06 }, { multidao: .05, reduz: .07, c_verme: .3 }, 'vermeColosso', 'o Verme Colossal', 'A duna que se mexe não é duna.', .02],
-    mestre_asas: ['Seis Asas', 'botas', { def: 80, hp: 1700, spd: .12 }, { vel: .10, fase: .12, eco: .10 }, 'cap_cprisao_chefe', 'chefe do Capítulo I', 'Duas para voar, duas para esconder, duas para lembrar.', .0005],
-    mestre_livro: ['O Livro Vazio', 'luvas', { pow: 140, def: 85, hp: 1500 }, { espinhos: 1.8, reflexo: 4 }, 'cap_cespinhos_chefe', 'chefe do Capítulo II', 'Quem abre não lê nada. Quem fecha não esquece.', .0005],
-    mestre_tinta: ['A Última Gota de Tinta', 'colar', { pow: 150, sp: 1800, hp: 1500 }, { recarga: .14, reescreve: .20 }, 'cap_cbiblio_chefe', 'chefe do Capítulo III', 'Guarde bem: com ela ainda dá para mudar o fim.', .0005],
-    mestre_ultimo: ['O Rei do Último Mundo', 'arma', { pow: 330, crit: .10 }, { estrelas: 2.4, critDano: .22 }, 'cap_cestrada_chefe', 'chefe do Capítulo IV', 'O mundo dele acabou. A coroa, não.', .0005],
-    mestre_naoescrito: ['A Página que Ninguém Escreveu', 'anel', { pow: 150, hp: 2400, def: 70 }, { dano: .12, hp: .12, drop: .15 }, 'cap_csemnome_chefe', 'chefe do Capítulo V', 'Em branco. Por enquanto.', .0005],
+    mestre_devorador: ['O Céu Devorado', 'capacete', { def: 90, hp: 3200, pow: 210 }, { roubo: .03, explode: 2.6, dano: .12, execucao: .30 }, 'devorador1', 'a Noite Vermelha', 'Onde ele mordeu, o céu nunca mais fechou.', .003],
+    mestre_verme: ['O que Dorme sob a Areia', 'botas', { def: 110, hp: 3000, spd: .06 }, { multidao: .08, reduz: .10, c_verme: .3, dano: .06 }, 'vermeColosso', 'o Verme Colossal', 'A duna que se mexe não é duna.', .02],
+    mestre_asas: ['Seis Asas', 'botas', { def: 80, hp: 3200, spd: .12, pow: 120 }, { vel: .10, fase: .12, eco: .20, dano: .08 }, 'cap_cprisao_chefe', 'chefe do Capítulo I', 'Duas para voar, duas para esconder, duas para lembrar.', .0005],
+    mestre_livro: ['O Livro Vazio', 'luvas', { pow: 160, def: 85, hp: 3000 }, { espinhos: 1.8, reflexo: 4, critDano: .35, dano: .04 }, 'cap_cespinhos_chefe', 'chefe do Capítulo II', 'Quem abre não lê nada. Quem fecha não esquece.', .0005],
+    mestre_tinta: ['A Última Gota de Tinta', 'colar', { pow: 150, sp: 1800, hp: 1500 }, { recarga: .14, reescreve: .20, dano: .20 }, 'cap_cbiblio_chefe', 'chefe do Capítulo III', 'Guarde bem: com ela ainda dá para mudar o fim.', .0005],
+    mestre_ultimo: ['O Rei do Último Mundo', 'arma', { pow: 330, crit: .10 }, { estrelas: 2.4, critDano: .32 }, 'cap_cestrada_chefe', 'chefe do Capítulo IV', 'O mundo dele acabou. A coroa, não.', .0005],
+    mestre_naoescrito: ['A Página que Ninguém Escreveu', 'anel', { pow: 150, hp: 2400, def: 70 }, { dano: .20, hp: .15, drop: .15 }, 'cap_csemnome_chefe', 'chefe do Capítulo V', 'Em branco. Por enquanto.', .0005],
     mestre_caos: ['Caos, sem Forma', 'anel', { pow: 170, crit: .16 }, { caos: 1.1, eco: .18 }, 'cap_caos', 'Caos, nos Capítulos', 'Ele perguntou que forma você queria. Você não respondeu a tempo.', .004],
   };
-  for (const [id, [nome, cslot, mods, poder, mob, onde, frase]] of Object.entries(MESTRES)) ITEMS[id] = { name: `Carta de Mestre: ${nome}`, ic: '🃏', kind: 'carta', mestre: true, cslot, mods, mob, poder, efeito: Poderes.txt(poder), frase, onde, rar: 6, sell: 250000, price: 0 };
+  for (const [id, [nome, cslot, mods, poder, mob, onde, frase]] of Object.entries(MESTRES)) ITEMS[id] = { name: `Carta de Mestre: ${nome}`, ic: '🃏', kind: 'carta', mestre: true, cslot, mods, mob, poder, frase, onde, rar: 6, sell: 250000, price: 0 }, vivo(ITEMS[id]);
   const chanceM = id => MESTRES[id][7], RECADO = id => `“${ITEMS[id].frase}”`;
   /* quem tira uma de mestre aparece para todo mundo */
   function ganhou(id) { const I = ITEMS[id]; if (!I) return; banner('CARTA DE MESTRE'); Audio8.sfx('raro'); setTimeout(() => Audio8.sfx('level'), 700); log(`👑 <b style="color:#ffe9a0">${I.name}</b>! <i>${RECADO(id)}</i><br>${I.efeito}`, 'gold'); if (typeof Anuncio !== 'undefined') Anuncio.global({ ic: '🃏', cor: 'ouro', tag: 'CARTA DE MESTRE', titulo: `${P.name} tirou ${I.name.replace('Carta de Mestre: ', '')}!`, sub: `${I.onde}. É das cartas mais raras do Reino.` }); if (typeof VFX !== 'undefined') VFX.pillar(P.x, P.z, 1.6, 12, 0xffe9a0, 1.6, true, .9); try { save(); } catch (e) { } }
@@ -69,12 +86,12 @@ const CartasPoder = (() => {
     const m = /^cf_(.+)__(.+)$/.exec(id); if (!m) return undefined; const A = Object.prototype.hasOwnProperty.call(ITEMS, m[1]) && ITEMS[m[1]], B = Object.prototype.hasOwnProperty.call(ITEMS, m[2]) && ITEMS[m[2]]; if (!A || !B || !comum(m[1]) || !comum(m[2])) return undefined;
     const junta = (a, b) => { const o = {}; for (const q of [a || {}, b || {}]) for (const k in q) o[k] = Math.round(((o[k] || 0) + q[k] * TETO) * 1000) / 1000; for (const k in o) if (['pow', 'def', 'hp', 'sp'].includes(k)) o[k] = Math.round(o[k]); return o; }, poder = junta(A.poder, B.poder), curto = I => I.name.replace(/^Carta (Arcana: |d[aoe]s? )/, '');
     const I = { name: `Fusão: ${curto(A)} e ${curto(B)}`, ic: '🃏', kind: 'carta', fusao: [m[1], m[2]], cslot: A.cslot, mods: junta(A.mods, B.mods), poder, danoX: Math.round(((A.danoX || 0) + (B.danoX || 0)) * TETO * 100) / 100 || undefined, mob: A.mob, arte: A.arte, tier: Math.min(nivel(m[1]), nivel(m[2])), rar: 5, sell: (A.sell || 0) + (B.sell || 0), price: 0 };
-    I.efeito = [I.danoX ? `+${Math.round(I.danoX * 100)}% de todo o dano` : '', Poderes.txt(poder)].filter(Boolean).join('. '); ITEMS[id] = I; return I;
+    vivo(I); ITEMS[id] = I; return I;
   }
   try { Object.setPrototypeOf(ITEMS, new Proxy({}, { get(_, k) { return typeof k === 'string' && k.startsWith('cf_') ? cria(k) : undefined; } })); } catch (e) { }
 
   // ---------------- as cartas encaixadas dão o poder delas
-  Poderes.FONTES.push(() => { const o = {}; for (const sl in (P.cards || {})) { const c = P.cards[sl], eq = P.equip && P.equip[sl]; if (!c || !eq || Vida.nivelItem(eq) > P.lv) continue; const I = ITEMS[c]; if (I && I.poder) for (const k in I.poder) o[k] = (o[k] || 0) + I.poder[k]; } return o; });
+  Poderes.FONTES.push(() => { const o = {}; for (const sl in (P.cards || {})) { const c = P.cards[sl], eq = P.equip && P.equip[sl]; if (!c || !eq || Vida.nivelItem(eq) > P.lv) continue; const I = ITEMS[c], p = I && poderDe(I); if (p) for (const k in p) o[k] = (o[k] || 0) + p[k]; } return o; });
 
   // ---------------- a mesa da Zaíra
   const f = n => n.toLocaleString('pt-BR'), frag = () => P.inv.frag_carta || 0, ico = id => typeof Icones !== 'undefined' ? `<span class="cp-i">${Icones.html(id)}</span>` : '', minhas = () => Object.keys(P.inv).filter(id => P.inv[id] > 0 && ITEMS[id] && ITEMS[id].kind === 'carta');
@@ -97,7 +114,7 @@ const CartasPoder = (() => {
   }
   function confirma(volta, a, b, n) {
     const id = `cf_${a}__${b}`, I = ITEMS[id]; if (!I) return duas(volta);
-    dialog('Cartomante Zaíra', `<div class="cp-h">${ico(id)}<span class="cp-t"><b>${I.name}</b><small>Encaixa em ${I.cslot} · ${Vida.modTxt(I.mods)}</small></span></div><br>✨ ${I.efeito}<br><br><small><b>${ITEMS[a].name}</b> e <b>${ITEMS[b].name}</b> somem para sempre, e ${f(n)} Fragmentos Arcanos também. Não dá para desfazer.</small>`, [
+    dialog('Cartomante Zaíra', `<div class="cp-h">${ico(id)}<span class="cp-t"><b>${I.name}</b><small>Encaixa em ${I.cslot} · ${Vida.cTxt(I)}</small></span></div><br>✨ ${I.efeito}<br><br><small><b>${ITEMS[a].name}</b> e <b>${ITEMS[b].name}</b> somem para sempre, e ${f(n)} Fragmentos Arcanos também. Não dá para desfazer.</small>`, [
       { label: `Fundir agora (${f(n)} fragmentos)`, fn: () => { if (frag() < n) { Audio8.sfx('miss'); log(`🃏 Faltam <b>${f(n - frag())} Fragmentos Arcanos</b>.`, 'bad'); duas(volta, a); return true; } if (!(P.inv[a] > 0) || !(P.inv[b] > 0)) { duas(volta); return true; } P.inv.frag_carta -= n; P.inv[a]--; P.inv[b]--; P.inv[id] = (P.inv[id] || 0) + 1; festa(id); mesa(volta); return true; } }, { label: '← Escolher outra', fn: () => { duas(volta, a); return true; } }]);
   }
   function festa(id) { Audio8.sfx('raro'); banner('FUSÃO'); log(`⚗️ Nasceu <b>${ITEMS[id].name}</b>. ${ITEMS[id].efeito}`, 'gold'); if (typeof burst === 'function') burst(new THREE.Vector3(P.x, P.y + 1.4, P.z), 0xc89aff, 46, 5, 1.1); try { save(); } catch (e) { } }
@@ -109,5 +126,5 @@ const CartasPoder = (() => {
     .ico-carta.c-mestre::after { content: ''; position: absolute; inset: 3% 5%; z-index: 4; pointer-events: none; border-radius: 6%; mix-blend-mode: color-dodge; opacity: .55; background: linear-gradient(115deg, transparent 18%, rgba(255,90,140,.55) 32%, rgba(255,210,90,.6) 42%, rgba(110,255,170,.5) 52%, rgba(90,170,255,.6) 62%, rgba(200,110,255,.55) 72%, transparent 86%); background-size: 260% 100%; background-position: 40% 0; }
     .carta-g .ico-carta.c-mestre::after { animation: cpholo 4.5s ease-in-out infinite alternate; } @keyframes cpholo { from { background-position: 100% 0; } to { background-position: 0 0; } } .ico-carta.c-fusao::before { background-image: url(${G0}arte/ui/carta_arcana.webp); filter: hue-rotate(-60deg) saturate(1.25); } .ico-carta.c-fusao { padding: 19% 13.9% 34%; } .ico-carta .icc-2 { position: absolute; inset: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); } .ico-carta .icc-2 img { width: 100%; height: 100%; object-fit: cover; }`;
   document.head.appendChild(css);
-  return { PODER, MESTRES, tenta, ganhou, mesa, cria };
+  return { modsDe, poderDe, PODER, MESTRES, tenta, ganhou, mesa, cria };
 })();

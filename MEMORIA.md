@@ -74,3 +74,9 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - Thornox no TRELLIS (o prompt do Kravenox já foi dado).
 - Primeiro Silêncio: esperando `.glb` (imagem em `3d/arte/para3d/silencio_corpo.jpg`).
 - Ícone de jarro; lote 3 antigo; revisão geral de ícones.
+
+## Jeito de trabalhar com o Rone (26/12)
+- **Uma coisa de cada vez.** Ele manda ideia atrás de ideia enquanto a gente trabalha: anotar na FILA do `ESTADO.md` com as palavras dele, responder em duas linhas e terminar o que está em curso antes de começar outra.
+- **Tudo que falta fica escrito no repositório** ("vc vai deixar por escrito tudo que ficou faltando fazer dentro do seu repositório"): atualizar a FILA a cada publicação.
+- **Os livros não foram publicados e este repositório é aberto:** só pode entrar aqui, no jogo e em comentário, o texto da amostra (`3d/livros-txt.js`). Segredos do jogo também não se escrevem em arquivo daqui.
+- Equilíbrio se mede, não se chuta: `scripts/teste/balanco/`.

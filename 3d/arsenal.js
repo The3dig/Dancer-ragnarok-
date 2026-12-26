@@ -37,13 +37,13 @@ const Arsenal = (() => {
     espinhos: { nome: 'Conjunto dos Espinhos Antigos', lv: 220, rar: 6, cap: 'cespinhos', jeito: { def: 1.2, hp: 1.08, pow: .97 }, pecas: [['lamina_montanha', 'Espinho da Montanha'], ['coroa_templo', 'Coroa do Templo Antigo'], ['couraca_estatua', 'Couraça da Estátua que Pisca'], ['garras_devoto', 'Garras do Devoto'], ['grevas_escadaria', 'Grevas da Escadaria'], ['anel_simbolo', 'Anel do Símbolo'], ['colar_livro_vazio', 'Colar do Livro Vazio']],
       poder: [[5, { reflexo: 1.2 }], [7, { reflexo: 2.4, espinhos: 1 }]] },
     biblioteca: { nome: 'Conjunto da Biblioteca do Fim', lv: 240, rar: 6, cap: 'cbiblio', jeito: { sp: 1.6, pow: 1.02 }, pecas: [['pena_fim', 'Pena que Escreve o Fim'], ['capuz_leitor', 'Capuz do Leitor'], ['manto_paginas', 'Manto das Páginas Soltas'], ['luvas_tinta', 'Luvas Manchadas de Tinta'], ['botas_corredor', 'Botas do Corredor sem Fim'], ['anel_marcador', 'Anel do Marcador'], ['relogio_estante', 'Relógio da Última Estante']],
-      poder: [[5, { recarga: .06 }], [7, { recarga: .1, reescreve: .15 }]] },
+      poder: [[5, { recarga: .08 }], [7, { recarga: .15, reescreve: .25, dano: .05 }]] },
     ultimo: { nome: 'Conjunto do Último Mundo', lv: 260, rar: 6, cap: 'cestrada', jeito: { pow: 1.07, def: .95 }, pecas: [['cetro_ultimo', 'Cetro do Último Mundo'], ['elmo_semrosto', 'Elmo dos Sem-Rosto'], ['manto_ceu', 'Manto do Céu Noturno'], ['maos_estrela', 'Mãos de Estrela Caída'], ['passos_estrada', 'Passos da Estrada Alta'], ['anel_orbita', 'Anel da Órbita'], ['espelho_portador', 'Espelho do Portador']],
       poder: [[5, { critDano: .15 }], [7, { critDano: .3, estrelas: 1.3 }]] },
     naoescrito: { nome: 'Conjunto Não Escrito', lv: 280, rar: 6, cap: 'csemnome', jeito: { pow: 1.04, hp: 1.04 }, pecas: [['lamina_sem_historia', 'Lâmina sem História'], ['elmo_escolha', 'Elmo da Primeira Escolha'], ['couraca_branco', 'Couraça em Branco'], ['maos_escolhem', 'Mãos que Escolhem'], ['botas_primeiro_passo', 'Botas do Primeiro Passo'], ['anel_sem_nome', 'Anel sem Nome'], ['pingente_porta', 'Pingente da Porta Errante']],
       poder: [[5, { dano: .06 }], [7, { dano: .12, segura: .5 }]] },
     silencio: { nome: 'Conjunto do Primeiro Silêncio', lv: 160, rar: 5, jeito: { pow: 1.05 }, pecas: [['lamina_muda', 'Lâmina Muda'], ['elmo_sem_boca', 'Elmo sem Boca'], ['couraca_primeira_noite', 'Couraça da Primeira Noite'], ['maos_calam', 'Mãos que Calam'], ['passos_sem_eco', 'Passos sem Eco'], ['anel_intervalo', 'Anel do Intervalo'], ['sino_sem_badalo', 'Sino sem Badalo']],
-      poder: [[5, { chefe: .08 }], [7, { chefe: .14, cala: .8 }]] },
+      poder: [[5, { chefe: .08 }], [7, { chefe: .14, cala: 1.6 }]] },
     noitev: { nome: 'Conjunto da Noite Vermelha', lv: 1, cresce: true, rar: 4, jeito: { pow: 1.03, def: .92 }, pecas: [['presa_noite', 'Presa da Noite Vermelha'], ['elmo_eclipse', 'Elmo do Céu Rubro'], ['carapaca_devorada', 'Carapaça Devorada'], ['garras_fome', 'Garras da Fome'], ['grevas_ceu_partido', 'Grevas do Céu Partido'], ['anel_lua_rubra', 'Anel da Lua Rubra'], ['memoria_engolida', 'Memória Engolida']],
       poder: [[5, { roubo: .008 }], [7, { roubo: .015, baixa: .2 }]] },
   };
@@ -55,11 +55,11 @@ const Arsenal = (() => {
     const k = forca(C.lv); DO_SET[st] = C.pecas.map(p => p[0]);
     C.pecas.forEach(([id, nome], i) => {
       const slot = TIPOS[i], I = ITEMS[id] = { name: nome, ic: ICO[slot], kind: 'equip', slot, rar: C.rar, set: st, price: 0, sell: C.rar >= 6 ? 90000 : C.rar === 5 ? 60000 : 15000, lvReq: C.lv, arsenal: true };
-      if (C.cresce) { let lv = -1, m = null; Object.defineProperty(I, 'mods', { enumerable: true, get() { const L = Math.max(1, P.lv || 1); if (L !== lv) { lv = L; m = molda(slot, forca(L) * .94, C.jeito); for (const q in FIXO) if (m[q]) m[q] = Math.round(m[q] * Math.min(1, .25 + L / 130) * 100) / 100; } return m; } }); I.cresce = true; }
+      if (C.cresce) { let lv = -1, m = null; Object.defineProperty(I, 'mods', { enumerable: true, get() { const L = Math.max(1, P.lv || 1); if (L !== lv) { lv = L; m = molda(slot, forca(L) * .94, C.jeito); for (const q in FIXO) if (m[q]) m[q] = Math.round(m[q] * Math.min(1, .25 + L / 130) * 100) / 100; } return m; } }); I.cresce = 300; }
       else I.mods = molda(slot, k, C.jeito);
     });
     const B = (p, d, h, c, s, sp) => ({ pow: Math.round(p * k), def: Math.round(d * k), hp: Math.round(h * k), ...(c ? { crit: c } : {}), ...(s ? { spd: s } : {}), ...(sp ? { sp: Math.round(sp * k) } : {}) });
-    const T = [[3, B(60, 50, 800, .05)], [5, B(120, 100, 1800, .1, .06)], [7, B(190, 150, 2900, .17, .13, 350)]];
+    const T = [[3, B(80, 62, 1050, .05)], [5, B(165, 130, 2400, .1, .06)], [7, B(270, 205, 3900, .17, .13, 450)]];   /* 26/12: +40%: completar um conjunto do 125 em diante valia menos que completar o do Ossário (110) */
     SETS[st] = { name: C.nome, pecas: 7, tiers: T };
     if (C.cresce) SETS[st].tiers = T.map(([q, b]) => [q, new Proxy(b, { get: (o, x) => typeof o[x] !== 'number' ? o[x] : FIXO[x] ? Math.round(o[x] * Math.min(1, .25 + (P.lv || 1) / 130) * 100) / 100 : Math.round(o[x] / k * forca(P.lv || 1) * .94) })]);
   }
@@ -73,12 +73,15 @@ const Arsenal = (() => {
   // ---------------- o Conjunto do Vazio (Fendas) pede nível 200 e 300 em quatro peças: ficou fraco para o nível delas, então sobe
   const sobe = (id, m) => { if (ITEMS[id]) { const a = ITEMS[id].mods; for (const k in m) a[k] = Math.max(a[k] || 0, m[k]); } };
   sobe('elmo_gigante_cinzas', molda('capacete', 1.6)); sobe('couraca_brasas', molda('armadura', 1.6)); sobe('manoplas_cinzas_vivas', molda('luvas', 1.6)); sobe('lamina_rei_vazio', molda('arma', 2.65));
-  if (SETS.vazio) SETS.vazio.tiers = [[3, { pow: 85, def: 72, hp: 1150, crit: .06 }], [5, { pow: 180, def: 150, hp: 2750, crit: .11, spd: .07 }], [7, { pow: 310, def: 240, hp: 4700, crit: .19, spd: .14, sp: 520 }]];
+  if (SETS.sepulcro) SETS.sepulcro.tiers = [[3, { pow: 80, def: 62, hp: 1050, crit: .05 }], [5, { pow: 180, def: 140, hp: 2600, crit: .1, spd: .06 }], [7, { pow: 330, def: 235, hp: 4300, crit: .17, spd: .13, sp: 480 }]];   /* 26/12: era menos que o Ossário, que vem antes dele */
+  if (SETS.vazio) SETS.vazio.tiers = [[3, { pow: 130, def: 100, hp: 1700, crit: .06 }], [5, { pow: 280, def: 220, hp: 4000, crit: .11, spd: .07 }], [7, { pow: 520, def: 390, hp: 7300, crit: .19, spd: .14, sp: 760 }]];
 
   // ---------------- o poder de cada conjunto que já existia (de graça para quem já usa)
   const PODER = {
-    couro: [[4, { pocao: .1 }]], areias: [[4, { vel: .02 }]], sentinela: [[4, { reduz: .02 }]], cisma: [[4, { critDano: .06 }]], valdora: [[4, { reduz: .03 }]], floresta: [[4, { regen: .002 }]], vale: [[4, { spregen: .006 }]], cidade: [[4, { escudo: .05 }]], memorias: [[4, { xp: .04 }]],
-    campeao: [[4, { reduz: .05, chefe: .04 }]], soberano: [[4, { chefe: .08 }]], primordial: [[3, { critDano: .1 }], [5, { critDano: .22, hp: .05 }]], sepulcro: [[5, { sede: .015 }], [7, { sede: .03, chefe: .05 }]], vazio: [[5, { perfura: .12 }], [7, { perfura: .3, eco: .08 }]],
+    /* 26/12: o conjunto de cada região é forte contra os bichos dela */
+    couro: [[4, { pocao: .1, c_inseto: .06 }]], areias: [[4, { vel: .02, c_inseto: .08 }]], sentinela: [[4, { reduz: .02, c_humano: .08 }]], cisma: [[4, { critDano: .06 }]], valdora: [[4, { reduz: .03, c_humano: .08, c_espirito: .08 }]], floresta: [[4, { regen: .004, c_inseto: .08, c_planta: .08 }]],
+    vale: [[4, { spregen: .006, c_espirito: .10, c_osso: .10 }]], cidade: [[4, { escudo: .05, c_vazio: .10, c_agua: .10 }]], memorias: [[4, { xp: .04, c_humano: .10, c_espirito: .10 }]],
+    campeao: [[4, { reduz: .05, chefe: .04 }]], soberano: [[4, { chefe: .08 }]], primordial: [[3, { critDano: .1 }], [5, { critDano: .22, hp: .05 }]], sepulcro: [[5, { sede: .015 }], [7, { sede: .03, chefe: .05, c_osso: .12, c_humano: .08 }]], vazio: [[5, { perfura: .12 }], [7, { perfura: .3, eco: .08 }]],
     amigos: [[4, { xp: .03, drop: .03 }], [8, { xp: .06, drop: .06, grupo: .04, reduz: .05 }]], eclipse: [[2, { dano: .06, critDano: .1 }]],
   };
   for (const [st, C] of Object.entries(NOVOS)) PODER[st] = C.poder;
@@ -96,6 +99,21 @@ const Arsenal = (() => {
   for (const [st, C] of Object.entries(NOVOS)) if (C.cap) for (const t in MOBDEF) { const D = MOBDEF[t]; if (D.capitulo !== C.cap || !D.drops) continue; const chefe = !!D.mini; for (const id of DO_SET[st]) D.drops.push([id, chefe ? .035 : .0006]); D.drops.push(['pagina_livro', chefe ? 1 : .11]); if (chefe) { for (let i = 0; i < 7; i++) D.drops.push(['pagina_livro', 1]); D.drops.push(['brasa_ancestral', .7]); } }
   { const D = MOBDEF.cap_caos; if (D && D.drops) { for (const [st, C] of Object.entries(NOVOS)) if (C.cap) for (const id of DO_SET[st]) D.drops.push([id, .012]); for (let i = 0; i < 16; i++) D.drops.push(['pagina_livro', 1]); for (let i = 0; i < 3; i++) D.drops.push(['brasa_ancestral', 1]); } }
   const tem = id => (P.inv[id] || 0) > 0 || Object.values(P.equip || {}).includes(id);
+  // ---------------- 26/12: a geral dos equipamentos antigos (o Rone: "viu o que estava errado ou menor?")
+  /* 1) Três peças do chefe do topo da Torre pediam nível 157 com força de nível 37 (o chefe subiu de nível e levou o pedido
+        junto): voltam a valer do 37 em diante e crescem com o jogador até o 157.
+     2) Peça antiga com menos que a força do nível dela sobe até a régua. Nenhuma perde nada; crítico e velocidade ficam iguais.
+        A Ascensão continua contando pelos números de antes (ANTES): senão a peça ascendida e as irmãs dela perderiam força.
+     Medir de novo: ver a seção "Equipamentos" do ESTADO.md */
+  const JUSTO = .94, REGIDOS = ['pow', 'def', 'hp', 'sp'], ANTES = {}, VOLTA = { arma_cisma: [37, 157], anel_kravenox: [37, 157], marca: [37, 157] };
+  function geral() {
+    const mudou = []; for (const [id, I] of Object.entries(ITEMS)) {
+      const M = MOLDE[I.slot]; if (I.kind !== 'equip' || !M || I.cresce || I.arsenal || I.justo) continue; I.justo = true;
+      if (VOLTA[id]) { const [de, ate] = VOLTA[id], base = { ...I.mods }; let lv = -1, m = null; I.lvReq = de; I.cresce = ate; Object.defineProperty(I, 'mods', { enumerable: true, get() { const L = Math.max(de, Math.min(ate, P.lv || 1)); if (L !== lv) { lv = L; m = { ...base }; for (const q of REGIDOS) if (M[q]) m[q] = Math.max(base[q] || 0, Math.round(M[q] * forca(L) * JUSTO)); } return m; } }); mudou.push([id, base, 'cresce']); continue; }
+      const k = forca(Vida.nivelItem(id)) * JUSTO, antes = { ...I.mods }; let sobe = false; for (const q of REGIDOS) if (M[q]) { const v = Math.round(M[q] * k); if (v > (I.mods[q] || 0)) { I.mods[q] = v; sobe = true; } } if (sobe) { ANTES[id] = antes; mudou.push([id, antes, Vida.nivelItem(id)]); }
+    } geral.mudou = mudou; return mudou;
+  }
+  addEventListener('load', geral);   /* depois de todos os arquivos: o nível de cada peça depende de quem a solta */
   function da(id, n = 1) { P.inv[id] = (P.inv[id] || 0) + n; }
   /* uma peça do conjunto, de preferência uma que ainda falta */
   function peca(st, de) { if (!DO_SET[st]) return null; const L = DO_SET[st], f = L.filter(id => !tem(id)), id = (f.length ? f : L)[Math.floor(Math.random() * (f.length || L.length))], I = ITEMS[id], R = Vida.RARITY[I.rar]; da(id); banner(I.name); Audio8.sfx('raro'); log(`🎉 ${de}: <b style="color:${R.c}">[${R.n}] ${I.name}</b>! <small>${SETS[st].name}${f.length > 1 ? `, faltam ${f.length - 1}` : f.length ? ', completo!' : ''}.</small>`, 'gold'); return id; }
@@ -113,7 +131,7 @@ const Arsenal = (() => {
   const PESO = { pow: 1, def: .8, hp: .08 }, nota = m => { let v = 0; for (const k in PESO) v += (m[k] || 0) * PESO[k]; return v; }, REL = {};
   function relacao(id) {   /* 1 = Sepulcral. Peça de conjunto usa a média do conjunto (as diferenças entre as peças dele ficam) */
     const I = ITEMS[id], ch = I.set || id; if (REL[ch] !== undefined) return REL[ch]; const L = I.set ? Object.keys(ITEMS).filter(q => ITEMS[q].kind === 'equip' && ITEMS[q].set === I.set) : [id]; let a = 0, b = 0;
-    for (const q of L) { a += nota(ITEMS[q].mods); b += nota(MOLDE[ITEMS[q].slot] || MOLDE.anel); } return (REL[ch] = Math.max(.01, a / b));
+    for (const q of L) { a += nota(ANTES[q] || ITEMS[q].mods); b += nota(MOLDE[ITEMS[q].slot] || MOLDE.anel); } return (REL[ch] = Math.max(.01, a / b));
   }
   const ALVOS = [140, 180, 220, 260, 300], ASC = {
     amigos: ['fragmento_dourado', [2, 3, 5, 8, 12]], soberano: ['lagrima_soberano', [1, 1, 2, 3, 4]], primordial: ['quitina_colossal', [1, 2, 3, 4, 5]], campeao: ['nucleo_abismo', [6, 10, 16, 24, 34]], sepulcro: ['tri_vermelho', [20, 35, 55, 80, 120]], vazio: ['frag_fenda', [4, 7, 11, 16, 24]], silencio: ['lagrima_soberano', [1, 1, 2, 3, 4]], eclipse: ['lagrima_soberano', [1, 1, 2, 3, 4]],
@@ -121,7 +139,11 @@ const Arsenal = (() => {
   const BR = [2, 3, 5, 8, 12], CR = [120000, 300000, 700000, 1500000, 3000000];
   const podeSubir = id => { const I = ITEMS[id]; return !!I && I.kind === 'equip' && (I.rar || 0) >= 4 && !I.cresce; };
   /* a Irmandade Eterna sobe um pouco acima da régua: foi feita com os amigos, tem que ser das melhores */
-  const fator = id => { const a = P.asc && P.asc[id]; if (!a || !podeSubir(id)) return 1; return Math.max(1, forca(a) * (ITEMS[id].set === 'amigos' ? 1.04 : .97) / relacao(id)); };
+  const vezes = (id, a) => Math.max(1, forca(a) * (ITEMS[id].set === 'amigos' ? 1.04 : .97) / relacao(id));
+  /* k = atributo: a peça reforçada em 26/12 vale o maior entre o número novo e o de antes já ascendido */
+  const fator = (id, k) => { const a = P.asc && P.asc[id]; if (!a || !podeSubir(id)) return 1; const f = vezes(id, a), A = k && ANTES[id], m = A && ITEMS[id].mods[k]; return m ? Math.max(1, (A[k] || 0) * f / m) : f; };
+  /* quanto a peça ganha de verdade indo para o nível t (para a lista do Doran) */
+  const ganho = (id, t) => { const m = ITEMS[id].mods, A = ANTES[id] || m, a = P.asc && P.asc[id], v = q => { let s = 0; for (const k in PESO) s += Math.max(m[k] || 0, q ? (A[k] || 0) * vezes(id, q) : 0) * PESO[k]; return s; }; return v(t) / v(a) - 1; };
   const proximo = id => { const a = Math.max((P.asc && P.asc[id]) || 0, Vida.nivelItem(id)); return ALVOS.find(t => t > a && forca(t) * .97 / relacao(id) > 1.02) || 0; };
   const custoAsc = (id, t) => { const i = ALVOS.indexOf(t), I = ITEMS[id], [mat, q] = NOVOS[I.set] && NOVOS[I.set].cap ? ['pagina_livro', [20, 35, 55, 80, 120]] : /^ossario_/.test(I.set || '') ? ASC.sepulcro : ASC[I.set] || ['frag_cisma', [20, 35, 55, 80, 120]]; return { brasa_ancestral: BR[i], [mat]: q[i], cr: CR[i] }; };
   const custoTxt = c => Object.entries(c).map(([k, n]) => k === 'cr' ? `<span class="ar-q${P.zeny >= n ? '' : ' nao'}">${uiIc('ic_moedas', 'ico-in')} ${num(n)}</span>` : `<span class="ar-q${(P.inv[k] || 0) >= n ? '' : ' nao'}">${icoTxt(k)} ${it(k).name} <b>${P.inv[k] || 0}/${n}</b></span>`).join('');
@@ -147,7 +169,7 @@ const Arsenal = (() => {
   function ascender(volta) {
     const L = minhas().filter(podeSubir).map(id => [id, proximo(id)]).filter(([, t]) => t).sort((a, b) => veste(b[0]) - veste(a[0]) || (ITEMS[b[0]].set === 'amigos') - (ITEMS[a[0]].set === 'amigos') || (ref(b[0]) + est(b[0])) - (ref(a[0]) + est(a[0])));
     dialog('Ferreiro Doran', `<i>“Aço bom não envelhece. Envelhece quem esquece dele.”</i><br><br>A <b>Ascensão</b> refaz uma peça sua com a força de um nível maior (<b>140, 180, 220, 260 e 300</b>). Ela guarda o nome, o refino, as ★ e a carta. O bônus do conjunto sobe junto.<br><small>Você tem ${icoTxt('brasa_ancestral')} <b>${P.inv.brasa_ancestral || 0}</b> Brasas Ancestrais. Elas caem dos chefes do nível 100 em diante.</small>`, [
-      ...L.slice(0, 16).map(([id, t]) => { const a = (P.asc && P.asc[id]) || 0, g = Math.round((forca(t) * (ITEMS[id].set === 'amigos' ? 1.04 : .97) / relacao(id) / fator(id) - 1) * 100), lv = P.lv < t; return { label: `Ascensão: ${it(id).name}`, html: `<span class="ar-h">${cara(id)}<span class="ar-t"><b>${it(id).name}</b>${selo(id)}<b class="ar-l up">+${g}%</b><small>${a ? `força do nível ${a}` : `nível ${Vida.nivelItem(id)}`} → <b>força do nível ${t}</b>${lv ? ` · <u>pede você no nível ${t}</u>` : ''}${veste(id) ? ' · vestida' : ''}</small><span class="ar-c">${custoTxt(custoAsc(id, t))}</span></span></span>`,
+      ...L.slice(0, 16).map(([id, t]) => { const a = (P.asc && P.asc[id]) || 0, g = Math.round(ganho(id, t) * 100), lv = P.lv < t; return { label: `Ascensão: ${it(id).name}`, html: `<span class="ar-h">${cara(id)}<span class="ar-t"><b>${it(id).name}</b>${selo(id)}<b class="ar-l up">+${g}%</b><small>${a ? `força do nível ${a}` : `nível ${Vida.nivelItem(id)}`} → <b>força do nível ${t}</b>${lv ? ` · <u>pede você no nível ${t}</u>` : ''}${veste(id) ? ' · vestida' : ''}</small><span class="ar-c">${custoTxt(custoAsc(id, t))}</span></span></span>`,
         fn: () => { if (lv) { Audio8.sfx('miss'); log(`✦ Para esta Ascensão você precisa estar no <b>nível ${t}</b>.`, 'bad'); ascender(volta); return true; } if (!paga(custoAsc(id, t))) { ascender(volta); return true; } P.asc = P.asc || {}; P.asc[id] = t; faisca(); banner(`ASCENSÃO ${t}`); log(`✦ <b>${it(id).name}</b> ascendeu: agora tem a <b>força do nível ${t}</b> (+${g}% de dano, defesa e vida).`, 'gold'); if (typeof Poderes !== 'undefined') Poderes.muda(); try { save(); } catch (e) { } ascender(volta); return true; } }; }),
       ...(L.length ? [] : [{ label: 'Nenhuma peça para ascender. Servem as Míticas, Primordiais e Canônicas.', fn: () => { ascender(volta); return true; } }]),
       { label: '← Voltar', fn: () => { volta(); return true; } }]);
@@ -164,5 +186,5 @@ const Arsenal = (() => {
   const css = document.createElement('style'); css.textContent = `.ar-h { display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; } .ar-h > i { font-style: normal; font-size: 19px; color: #ffd35a; margin: 0 -3px; } .ar-p { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.2); background: rgba(0,0,0,.35); } .ar-p img, .ar-p canvas { width: 38px !important; height: 38px !important; object-fit: contain; } .ar-p.r4 { border-color: #ff5a4a; } .ar-p.r5 { border-color: #3dffd2; } .ar-p.r6 { border-color: #ffe9a0; box-shadow: 0 0 9px rgba(255,233,160,.4); }
     .ar-t { flex: 1; min-width: 0; line-height: 1.25; } .ar-t > b:first-child { margin-right: 7px; } .ar-t small { display: block; opacity: .86; } .ar-t u { text-decoration: none; color: #ff9a8a; } .ar-l { display: inline-block; padding: 0 7px; border-radius: 8px; background: rgba(0,0,0,.35); color: #ffd98a; font-size: .86em; } .ar-l.up { background: #22512e; color: #c4ffd0; margin-left: 5px; } .ar-c { display: flex; flex-wrap: wrap; gap: 4px 9px; margin-top: 3px; } .ar-q { display: inline-flex; align-items: center; gap: 4px; font-size: .86em; color: #bff0c8; } .ar-q.nao { color: #ffb0a0; } .ar-q img { width: 18px !important; height: 18px !important; object-fit: contain; }`;
   document.head.appendChild(css);
-  return { NOVOS, DO_SET, PODER, poderDe, poderTxt, fator, proximo, relacao, forca, molda, caiu, peca, brasas, da, heranca, ascender, troca, tem };
+  return { geral, ANTES, MOLDE, REGUA, NOVOS, DO_SET, PODER, poderDe, poderTxt, fator, proximo, relacao, forca, molda, caiu, peca, brasas, da, heranca, ascender, troca, tem };
 })();

@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 26/12
 
+- **🃏 Equipamentos e cartas: tudo medido e equilibrado**: Cada peça, carta, conjunto e relíquia foi testada em luta de verdade, e **ninguém perdeu nada**. **111 equipamentos** antigos ficaram mais fortes, **25 cartas** ganharam bônus novo e as **cartas de Mestre** voltaram a ser as melhores do jogo. **Magos:** o crítico das cartas agora vira **dano das magias**. O conjunto de cada região ficou **forte contra os bichos dela**. No **AUTO**, o herói usa primeiro os golpes mais fortes e levanta os amigos caídos. E a **queimadura** e o **veneno**, que não machucavam direito, voltaram a doer.
 - **📚 A casa do Sítio refeita, com os dois livros no centro da Biblioteca**: Cada cômodo da casa ganhou **corredor de verdade**, porta, peças novas e o seu próprio centro, e agora dá para andar **até os cantos**. Na **Biblioteca Arcana**, com estantes até o teto, os **dois livros do Reino Quebrado** flutuam sob a luz: são os **76 capítulos que deram a história a este mundo**. Chegue perto para ler os primeiros. O **baú** e as **Reformas** também mudaram, com a foto de cada móvel. E o bônus **Descansado** vale só para quem sai de casa.
 
 ## 25/12

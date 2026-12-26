@@ -15,6 +15,12 @@ const AutoCaca = (() => {
   const meuProtetor = m => m.d.facLado && typeof Faccoes !== 'undefined' && Faccoes.lado() === m.d.facLado;   // ⚔️ o protetor do seu lado na Arena das Facções não apanha
   const curas = () => ativas().filter(({ s }) => s.type === 'heal');   // 💚 pedido do Rone: curar sozinho quando estiver morrendo
   const ativas = () => SKILLS.map((s, i) => ({ s, i })).filter(({ s }) => s.type !== 'passiva' && (P.skillLv[s.id] || 0) > 0 && (typeof tierOk !== 'function' || tierOk(s)));
+  /* 26/12: a vez de cada habilidade no automático: reforço e ajudante primeiro, depois do golpe mais forte para o mais fraco.
+     Antes ia na ordem da lista: as fortes (as últimas) quase nunca saíam, e quem tinha recarga rápida PERDIA dano, porque as
+     fracas voltavam antes e tomavam a vez (medido: até 18% a menos com uma carta de Mestre). */
+  const peso = ({ s }) => { if (!s.mult) return 1e6; const q = scaleSkill(s, P.skillLv[s.id] || 1); return q.mult * (s.hits || 1); };
+  const naoDeu = {};
+  const naOrdem = () => ativas().map(a => [peso(a), a]).sort((a, b) => b[0] - a[0]).map(q => q[1]);
   // a melhor poção que você pode usar agora (a maior liberada para o seu nível)
   function pocao(tipo) {
     const l = tipo === 'hp' ? ['red_x', 'red_g', 'red_m', 'red'] : ['blue_x', 'blue_g', 'blue_m', 'blue'];
@@ -146,14 +152,16 @@ const AutoCaca = (() => {
     // habilidades marcadas: buff quando não está ativo, cura quando a vida cai, ataque quando o alvo está perto
     if (time - skT > 0.35) {
       skT = time; const m = P.caca, dist = Math.hypot(m.x - P.x, m.z - P.z);
-      for (const { s, i } of ativas()) {
+      for (const { s, i } of naOrdem()) {
         if (!C.skills.includes(s.id) || (P.cds[s.id] || 0) > 0) continue;
         const sc = typeof scaleSkill === 'function' ? scaleSkill(s, P.skillLv[s.id]) : s; if (P.sp < (sc.sp || 0)) continue;
         if (s.type === 'buff' && P.buffs[s.id]) continue;
         if (s.type === 'heal' && hp > 60) continue;
+        if (s.type === 'res' && !(typeof Res !== 'undefined' && Res.alguem && Res.alguem())) continue;   /* 26/12: sem amigo caído por perto, passa adiante (antes travava aqui e nenhuma outra habilidade saía) */
+        if (time < (naoDeu[s.id] || 0)) continue;
         const alc = s.type === 'strike' ? CLS().range + 0.8 : s.type === 'nova' ? (s.r || 4) : Math.max(CLS().range, 10);
-        if (!['buff', 'heal'].includes(s.type) && dist > alc) continue;
-        useSkill(i); break;
+        if (!['buff', 'heal', 'res'].includes(s.type) && dist > alc) continue;
+        const antes = P.cds[s.id] || 0; useSkill(i); if ((P.cds[s.id] || 0) > antes) break; naoDeu[s.id] = time + 3;   /* não saiu (sem alvo, sem vida para o pacto...): tenta a próxima e volta nesta daqui a 3 s */
       }
     }
   }

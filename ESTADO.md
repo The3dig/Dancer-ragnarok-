@@ -10,6 +10,40 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## FILA (pedidos do Rone de 26/12, nesta ordem; ele pediu "uma requisição por vez pra não se perder")
+Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são dele.
+1. **Mochila em tela cheia:** parte dos equipamentos refeita e botões da carta e da peça no estilo novo ("as opções ainda estão do jeito velho e dá uma reformulada na parte de equip, pode aumentar a tela e pegar ela toda").
+   `renderInv` em `3d/vida.js`. Já deixar lugar para Marcar (Manual), Leiloar e Quebrar.
+2. **Manual do Caçador:** "um manual onde a pessoa pesquisa as cartas e os equipamentos baseados nos lvl, tipo do 20 ao 40 melhores equipes são [...] aparece 3 ou 4 tipos e aí a pessoa marca quem dropa e vai caçar [...] dropei a bota vou atrás da
+   capa, quem derruba a carta? opa, marca". Para cada peça: o monstro, o nível, o mapa e o botão que leva até lá (masmorra, Capítulo, Fenda e evento: levar à porta certa e dizer quando acontece). O que está marcado aparece na tela enquanto caça.
+   **Selo de dificuldade** pela chance de verdade: normal, semirrara, rara, difícil, extradifícil, quase impossível, impossível, mais que impossível. Base pronta: `Mascotes.ondeAchar`, `irPara`, `ondeCai`.
+3. **Equipamento só de cada herói do nível 20 em diante** (até o 20 serve para todos). Regras dele: "não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"; peça de outro herói "ou é isso [vender]
+   ou quebra o equipamento". O que os jogadores já têm continua servindo para todos (o Lud não perde nada). Arte: a outra conversa (`session_01A5vC2GycAwiX8NJWgogXA5`) já recebeu a faixa 1 (nível 20 a 40, 42 peças, ids `krav20_capacete`,
+   `thor20_`, `lyra20_`, `sera20_`, `erya20_`, `mae20_`) e vai mandar primeiro **6 capacetes de amostra para o Rone aprovar**. Depois, faixas 40, 60 e 85. As 27 peças genéricas pedidas antes estão pausadas.
+4. **Leilão no pregoeiro com preço já definido pelo jogo:** "tô com itens da Mãe, coloco pra vender no pregoeiro pra outra pessoa comprar". Precisa do servidor. Com poucos jogadores, o Reino também põe e compra lotes. Cuidado com item duplicado.
+5. **Missões secundárias que dão equipamento**, todas listadas no Manual.
+6. **Heróis parelhos:** com o mesmo equipamento, no nível 200, o Kravenox causa ~40 vezes o dano do Thornox (os reforços dele multiplicam por 43; os dos outros, de 3 a 22). Só somar aos outros. "Dois personagens, 1 de luz e 1 da escuridão, têm que ser meio
+   suporte" e "tem que ter [solo], pois jogar solo também". E do 75 ao 105 o bicho comum cai em menos de 1 s com qualquer equipamento.
+7. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
+   DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.
+8. **Tela de escolher o personagem:** ao tocar em cada um, ele ataca (ao vivo em 3D, combinado no lugar de vídeo gravado) e do lado aparecem a história dele e a do lado (Luz ou Escuridão), para a pessoa decidir.
+9. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
+10. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
+
+## Feito em 26/12: equipamentos e cartas medidos e equilibrados (v556)
+- O Rone: "já revisou todos os equipes e viu o que estava errado ou menor?" e "equips e cartas têm que ser bem revisadas pra equilibrar bem as coisas". **Tudo só soma: ninguém perdeu número.**
+- **Como medir de novo:** `scripts/teste/balanco/` (LEIAME lá): o herói luta no AUTO de verdade contra um alvo parado, com os mesmos sorteios, e compara com e sem a carta, o conjunto ou a relíquia.
+  Medir sempre com a base ao lado (o jogo muda no meio do teste) e com o relógio de mentira ligado (os golpes à distância dos magos usam `setTimeout`).
+- **Equipamentos (202 peças):** 111 subiram até a força do nível delas (`Arsenal.geral`, guarda os números antigos em `ANTES`; a Ascensão conta pelos antigos, senão a peça ascendida e as irmãs perdiam). Garra do Cisma,
+  Anel do Soberano e Marca dos Quatro Espinhos pediam nível 157 com força de 37: valem do 37 em diante e crescem com o jogador (`cresce`).
+- **Defeitos de regra achados e corrigidos:** (1) AUTO travava em "Ressuscitar" e nenhuma outra habilidade saía (Lyra, Seraphyne, Mãe); (2) AUTO usava as habilidades na ordem da lista, e recarga rápida TIRAVA dano: agora vai do mais
+  forte para o mais fraco (`naOrdem` em `auto.js`), e levanta amigo caído sozinho; (3) crítico acima de 75% era jogado fora: 1% que sobra vira 0,3% no golpe crítico (`stats.critSobra`); (4) `poison()` zerava o relógio a cada golpe e queimadura
+  e veneno nunca machucavam; (5) "ignora a defesa" não mudava nada: também dá dano (`PERFURA`).
+- **Poderes que crescem com o nível** (`CRESCE` em `poderes.js`): queimadura, estrelas, espinhos, explosão, devolver golpe. Calar também aumenta o dano no alvo calado. O texto das cartas é feito na hora de mostrar.
+- **Cartas:** 25 fracas ganharam um número a mais (`MAIS`); as 13 de Mestre voltaram a ser as melhores do espaço delas. A do Caos é a mais forte de propósito (teto de soma 1,5).
+- **Conjuntos:** o de cada região é forte contra os bichos dela; Sepulcral voltou a valer mais que o Ossário; do 125 em diante, +40% no bônus de completar.
+- **Achado, fica para a tarefa dos heróis:** com o mesmo equipamento, no nível 200, o Kravenox causa ~40 vezes o dano do Thornox. E do 75 ao 105 o bicho comum cai em menos de 1 s.
+
 ## Feito em 26/12: a casa do Sítio inteira, e a Biblioteca (v555)
 - O Rone: "já revisou a casa do nosso sítio? vou lá provocar", "dê um destaque à biblioteca, lá está a peça mais rara do jogo" (**os dois livros dele, 76 capítulos**), "só o vigia sabe quantos cômodos são".
 - **Área de andar:** `casaFora()` em `game3d.js` (sala quadrada + corredores; antes era um círculo, com "vidro" nos cantos). `f.portas = [[lado, posição]]`, `f.meia`, `f.alt`. A câmera usa a mesma conta.
@@ -17,11 +51,11 @@
   o recorte em volta do herói abre (`uHeroi.w` até 3,4).
 - **`3d/casa_decor.js`:** peças de apoio de cada cômodo (na mesma malha das paredes), relógio dos astros (hora de verdade), medalhão, canto do Mestre de Obras, caminho de pedras.
 - **`3d/biblioteca.js`:** estantes até o teto, altar, livros que se viram para quem chega, vitral, claraboia. Em volta do altar, a primeira frase do Prefácio.
-- **SEGREDO (não divulgar):** perguntar ao Vigia Morvan quantos cômodos tem a casa; na estante do meio da parede sul, "livro sem nome". Cômodo a mais (`CASA_SEG`) com o livro do jogador (`3d/livro_vida.js`), título "Quem Contou Um a Mais".
+- Há um segredo na casa (não divulgar nem escrever aqui: este repositório é aberto). Ver `CASA_SEG` e `Biblioteca.puxa`.
 - **Os livros não foram publicados e este repositório é aberto:** no jogo só entra texto da amostra (`livros-txt.js`). Nada de citar outros capítulos, nem em comentário.
 - Baú, Reformas e listas de móveis com a foto de cada um (`Comodos.cartao`). O "Descansado" vale só ao sair de casa (antes sair da Torre também dava).
 - Servidor: apagadas as 281 contas dos testes automáticos (e as 2 guildas delas), com o sim do Rone. Ficaram as 10 contas de gente.
-- Testar: pôr `P.casa.salas`/`P.casa.mob` e ir a `CASA_SALAS[k]`; `Biblioteca.puxa()` abre a estante; `LivroVida.abrir()`.
+- Testar: pôr `P.casa.salas`/`P.casa.mob` e ir a `CASA_SALAS[k]`.
 
 ## Feito em 25/12: equipamentos novos LIGADOS (v547)
 - As 69 peças vieram esculpidas da outra conversa (`kit-kravenox/equipamentos/512`; originais em `3d/arte/originais/equipamentos/`; `scripts/icones/recebe.py` corta e
@@ -68,7 +102,7 @@
   eram dez, nove caíram no Cisma; cada nível recupera o que restou de uma irmã, no lugar onde ela caiu (Ossário, Capítulos I a V, Fendas, Abismo, Rio das Memórias). Cada passo:
   1000 do material da irmã (só cai lá e só para quem está no passo), 1000 de dois materiais de um mapa antigo, uma prova e coroas. Entrega aos poucos; crescer é com o Balhulk.
 - Cada nível muda cor, crista e cauda (`Ninho.PAL` e `valtrion.js`), dá bônus permanente (`T[n].p`) e +2% de velocidade montado. Nível 5: Carga (ao descer para lutar, ela atropela).
-- **Nível 10 (SURPRESA do Rone: nunca escrever em aviso, guia, tela, missão nem conversa pública): ela VOA.** Segurar pular sobe, segurar atacar desce (Espaço e C no
+- **Nível 10: SURPRESA do Rone.** Nunca escrever o que é em aviso, guia, tela, missão, conversa pública nem aqui (este repositório é aberto). O código e o jeito de testar estão em `3d/ninho.js` e `3d/montaria.js`.
   teclado). `ar()` no `ninho.js`, chamado no `updatePlayer`; `P.noAr` desliga portal, bicho, NPC e golpe; não pousa em casa, árvore nem água; o AUTO decola sozinho em
   viagem de mais de 90 m, vai reto, pousa no alvo ou na passagem e segue a pé. Os outros jogadores veem (campo `ml` e altura). Não entra em masmorra.
 - Testar: `P.inv.valtrion = 1; P.ave = { n: 10, d: {} }`, montar e segurar o pulo.
