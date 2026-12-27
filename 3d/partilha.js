@@ -22,6 +22,8 @@ const Partilha = (() => {
 
   /* 🌑 O Devorador conta a vida em unidades no servidor e cada jogo converte para o nível de quem luta (devorador.js) */
   const vidaDe = (m, v) => m.fracao ? v / m.fracao : v;
+  /* ⚔️ a invasão da fortaleza do Abismo Carmesim cuida dos seus três (carmesim_invasao.js) */
+  const inv = (t, o) => { if (typeof CarmesimInvasao === 'undefined' || !CarmesimInvasao || !String(o.id).startsWith('dg:cata:*C')) return false; CarmesimInvasao.rede(t, o); return true; };
   function tirar(m) { m.dead = true; mobs = mobs.filter(o => o !== m); scene.remove(m.model.g); m.lab.remove(); }
   function spawnDe(id) { const si = parseInt(id, 10), s = SPAWNS[si]; return s || null; }
   function criar(o) {
@@ -83,8 +85,9 @@ const Partilha = (() => {
         if (Math.hypot(mb.x - x, mb.z - z) > 25) { mb.x = x; mb.z = z; }          // longe demais: pula direto
       }
     });
-    Net.on('hp', m => { const mb = porId().get(m.id); if (mb) { mb.hp = Math.max(vidaDe(mb, m.hp), 1); if (m.hp > 1) mb.morrendo = 0; if (m.by && m.by !== me()) { mb.flash = 0.08; mb.lastHit = time; if (mb.state !== 'chase') mb.state = 'chase'; } } });   // apanhou de outro jogador: o chefe sabe que está em luta
+    Net.on('hp', m => { if (inv('hp', m)) return; const mb = porId().get(m.id); if (mb) { mb.hp = Math.max(vidaDe(mb, m.hp), 1); if (m.hp > 1) mb.morrendo = 0; if (m.by && m.by !== me()) { mb.flash = 0.08; mb.lastHit = time; if (mb.state !== 'chase') mb.state = 'chase'; } } });   // apanhou de outro jogador: o chefe sabe que está em luta
     Net.on('morre', m => {
+      if (inv('morre', m)) return;
       if (String(m.id).startsWith('dg:forte:') && typeof Guerra !== 'undefined') Guerra.coracaoCaiu(m);   // 🏰 o Coração da Fortaleza caiu
       const mb = porId().get(m.id); mortos.set(m.id, mb ? mb.type : mortos.get(m.id));
       if (!mb) return;
@@ -102,7 +105,7 @@ const Partilha = (() => {
       else killMob(mb, { semPremio: true });
       } finally { if (longe && typeof mudo !== 'undefined') mudo--; }
     });
-    Net.on('dono', m => { const loc = porId(); for (const [id, peer] of m.l) { const mb = loc.get(id); if (mb) { mb.dono = peer; if (peer === me()) { mb.state = 'idle'; mb.tx = mb.x; mb.tz = mb.z; } } } });
+    Net.on('dono', m => { const loc = porId(); for (const [id, peer] of m.l) { inv('dono', { id, dono: peer }); const mb = loc.get(id); if (mb) { mb.dono = peer; if (peer === me()) { mb.state = 'idle'; mb.tx = mb.x; mb.tz = mb.z; } } } });
     Net.on('nasce', m => {                                                            // eu controlo: escolho onde ele renasce
       const s = spawnDe(m.id), type = mortos.get(m.id) || (s && s.type); if (!type || !s || porId().get(m.id)) return;   // sem anotação de quem era: o tipo vem do lugar onde nasce
       const mb = spawnMob(type, s.area, s.at); mb.nid = m.id; mb.dono = me(); mb.nx = mb.x; mb.nz = mb.z;
@@ -110,12 +113,12 @@ const Partilha = (() => {
     });
     Net.on('caiu', () => { });
     // resposta do "dgver": os monstros que já estavam na Torre/masmorra quando cheguei
-    Net.on('dgl', m => { const loc = porId(); for (const o of m.l || []) if (o.vivo === false) dgMortos.add(o.id); else if (!loc.get(o.id)) { const mb = criar(o); if (mb) { mb.dono = o.dono; mb.hp = Math.min(mb.maxHp, o.hp != null ? vidaDe(mb, o.hp) : mb.maxHp); } } });
+    Net.on('dgl', m => { const loc = porId(); for (const o of m.l || []) if (inv('cria', o)) continue; else if (o.vivo === false) dgMortos.add(o.id); else if (!loc.get(o.id)) { const mb = criar(o); if (mb) { mb.dono = o.dono; mb.hp = Math.min(mb.maxHp, o.hp != null ? vidaDe(mb, o.hp) : mb.maxHp); } } });
     Net.on('dgfim', m => { for (const mb of mobs.filter(x => x.nid && x.nid.startsWith(m.pref))) tirar(mb); });   // a corrida em grupo acabou
-    Net.on('some', m => { const mb = porId().get(m.id); if (mb) { mortos.set(m.id, mb.type); tirar(mb); } });   // o servidor diz que ele já tinha morrido
+    Net.on('some', m => { if (inv('some', m)) return; const mb = porId().get(m.id); if (mb) { mortos.set(m.id, mb.type); tirar(mb); } });   // o servidor diz que ele já tinha morrido
   }
   // ---------------- o que eu mando
-  function dano(m, v) { Net.send({ t: 'd', id: m.nid, v: m.fracao ? Math.max(1, Math.round(v * m.fracao)) : Math.round(v) }); }
+  function dano(m, v) { if (m.inv) return; /* a invasão conta o golpe do jeito dela */ Net.send({ t: 'd', id: m.nid, v: m.fracao ? Math.max(1, Math.round(v * m.fracao)) : Math.round(v) }); }
   function cura(m) { if (meu(m)) Net.send({ t: 'cura', id: m.nid, hp: Math.round(m.hp * (m.fracao || 1)) }); }
   function update(dt) {
     if (!Net.connected || !Net.me) return;

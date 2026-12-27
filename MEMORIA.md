@@ -141,3 +141,6 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Nome de gente igual ao de uma ficha do `povo3d.js` esconde o boneco** (ele acha que é da cidade). Ficha e placa com nomes diferentes.
 - **Teste de tempo com o navegador lento:** o relógio do jogo anda até três vezes mais devagar. Rodar `passoJogo(.033)` em laço, sem esperar o relógio.
 - **Teste com dois aparelhos sempre:** quem entra primeiro vira dono dos mini-chefes, e o que depende disso (`Chefes.ai`) parece funcionar. Repetir no aparelho que NÃO é dono de nada (`mobs.filter(m => m.d.mini && m.dono === Net.me)` vazio).
+- **`tela()` sem o 4º valor não repete a textura:** num chão grande só aparece o primeiro ladrilho e o resto vira a cor da borda (parecia sombra ou falta de luz).
+- **Luta de muita gente e níveis diferentes:** contar o dano em "braços" (o golpe dividido pelo dano comum do nível), com teto e piso por pessoa, e mandar a soma ao servidor duas vezes por segundo, não a cada golpe.
+- **Câmera dentro de construção:** o jeito do jogo é um `camFora(x, z, y)` consultado em `game3d.js`; não mexer na distância da câmera.

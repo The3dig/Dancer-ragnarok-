@@ -65,6 +65,9 @@ const CenaCarmesim = (() => {
   Modelos3D.registra('cr_arqueiro', { h: 2.3, cav: { ...FARDA, arma: 'nenhuma', elmo: undefined, vive, monta: (p, o) => { Modelos3D.montaCav(p, o); arcoArma(p, o); } } });
   Modelos3D.registra('cr_capitao', { h: 3.1, cav: { ...FARDA, c1: 0x54202a, friso: 0xd8b258, arma: 'alabarda', grande: true, larg: 1.18, espinhos: true, crista: 0xd8152a, vive, monta: (p, o) => { Modelos3D.montaCav(p, o); emblema(p, M(0xd8b258, { metalness: .8, tx: 'metal' }), B(0xff3a48), 0, 1.2, -.36, .34, 0, PI, 'capa'); } } });
 
+  /* o Comandante da invasão (carmesim_invasao.js): o capitão, bem maior, com o ferro escuro e o cristal no peito */
+  Modelos3D.registra('cr_comandante', { h: 4.7, cav: { ...FARDA, c1: 0x2a1016, c2: 0x1c1a22, friso: 0xe0b850, arma: 'alabarda', grande: true, larg: 1.34, espinhos: true, crista: 0xff2a38, monta: (p, o) => { Modelos3D.montaCav(p, o); emblema(p, M(0xe0b850, { metalness: .8, tx: 'metal' }), B(0xff3a48), 0, 1.2, -.36, .4, 0, PI, 'capa'); p('peito', GEO.crystal, B(0xff2a3a), 0, .34, .4, .34, .62, .26); } } });
+
   // ---------------- o molde de uma pose: os pontos do cavaleiro já dobrados, sem ossos
   function congela(tipo, poses) {
     const r = Modelos3D.mob(tipo, { g: new THREE.Group(), mats: [] }, tipo); let sk = null; r.g.traverse(q => { if (q.isSkinnedMesh) sk = q; });
@@ -164,8 +167,9 @@ const CenaCarmesim = (() => {
     for (let k = 0; k < 30; k++) { const a = .35 + rd() * (T2 - .7), r = 84 + rd() * 24, [x, z] = giro(r, a), q = .7 + rd() * 1.5; nor[Math.floor(a / T2 * 4) % 4].p(rocha(k % 9, 1, .3), k % 2 ? m.pd : m.pe, x, q * .35, z, q * 1.3, q, q, 0, rd() * 6, 0); u.ob(x, z, q * 1.05); }
     for (const O of nor) { const ms = O.fim(.16); ms.frustumCulled = true; ms.castShadow = false; g.add(ms); }
     /* o chão: basalto partido por fora, laje da Corporação por dentro */
-    const cha = new THREE.MeshLambertMaterial({ map: u.pedra(8, 0x4a444c, .5, 0x160a10, null, 1), color: 0xffffff }), chb = new THREE.MeshLambertMaterial({ map: laje(), color: 0xffffff }), planta = (geo, k) => { const P = geo.attributes.position, U = geo.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / k, P.getZ(i) / k); return geo; };
-    const c1 = new THREE.Mesh(planta(new THREE.RingGeometry(D.FORA, D.R + 4, 96, 3).rotateX(-PI / 2), 17), cha), c2 = new THREE.Mesh(planta(new THREE.CircleGeometry(D.DENTRO, 72).rotateX(-PI / 2), 9), chb); c1.receiveShadow = c2.receiveShadow = true; g.add(c1, c2);
+    const cha = new THREE.MeshLambertMaterial({ map: u.pedra(8, 0x4a444c, .5, 0x160a10, null, 1), color: 0xffffff }), lj = laje(), chb = new THREE.MeshLambertMaterial({ map: lj, color: 0xffffff }), planta = (geo, k) => { const P = geo.attributes.position, U = geo.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, P.getX(i) / k, P.getZ(i) / k); return geo; };
+    lj.wrapS = lj.wrapT = THREE.RepeatWrapping;   /* sem isto a laje só aparecia no meio, e o pátio ficava preto */
+    const c1 = new THREE.Mesh(planta(new THREE.RingGeometry(D.FORA, D.R + 4, 96, 3).rotateX(-PI / 2), 17), cha), c2 = new THREE.Mesh(planta(new THREE.RingGeometry(.4, D.DENTRO, 72, 9).rotateX(-PI / 2), 9), chb); c1.receiveShadow = c2.receiveShadow = true; g.add(c1, c2);
     /* o poço: paredes que descem até a luz vermelha. A cor já vem pintada nos pontos (não gasta luz) */
     const poco = (r, sinal) => { const nx = 120, ny = 9, P = [], C = [], I = [], alt = 30, a0 = new THREE.Color(0x6a1c22), a1 = new THREE.Color(0xff5030), c = new THREE.Color(), rn = Array.from({ length: (nx + 1) * (ny + 1) }, () => rd());
       for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const q = rn[j * (nx + 1) + i % nx], t = j / ny, a = i / nx * T2, rr = r + (j ? sinal * (-1.2 + q * 3.2 - t * 3) : 0); P.push(Math.sin(a) * rr, -t * alt + (j ? (q - .5) * 3 : 0), Math.cos(a) * rr); c.copy(a0).lerp(a1, Math.pow(t, 1.15)).multiplyScalar(.55 + rn[(j * 31 + i % nx * 7) % rn.length] * .75); C.push(c.r, c.g, c.b); }
@@ -179,7 +183,7 @@ const CenaCarmesim = (() => {
     for (const [r0, r1, inv] of [[D.FORA, D.FORA + 7, 0], [D.DENTRO - 6, D.DENTRO, 1]]) { const geo = new THREE.RingGeometry(r0, r1, 96, 3).rotateX(-PI / 2), P = geo.attributes.position, C = []; for (let i = 0; i < P.count; i++) { const t = (Math.hypot(P.getX(i), P.getZ(i)) - r0) / (r1 - r0), q = inv ? t : 1 - t; C.push(q * q * .62, q * q * .07, q * q * .05); } geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); const o = new THREE.Mesh(geo, luz(0xffffff, .8)); o.material.vertexColors = true; o.material.polygonOffset = true; o.material.polygonOffsetFactor = -2; o.position.y = .02; o.renderOrder = 1; g.add(o); }
   }
   /* laje escura encaixada, com um veio vermelho de vez em quando */
-  const laje = () => tela(512, 512, (x, w, h) => { const rd = sorteio(77), n = 6, q = w / n; x.fillStyle = '#100a10'; x.fillRect(0, 0, w, h); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const v = 62 + rd() * 24, X = i * q + (j % 2 ? q / 2 : 0); for (const dx of [0, -w]) { x.fillStyle = `rgb(${v + 2},${v},${v + 8})`; x.fillRect(X + dx + 2, j * q + 2, q - 4, q - 4); x.fillStyle = 'rgba(255,240,240,.07)'; x.fillRect(X + dx + 2, j * q + 2, q - 4, 3); x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(X + dx + 2, j * q + q - 6, q - 4, 4); } }
+  const laje = () => tela(512, 512, (x, w, h) => { const rd = sorteio(77), n = 6, q = w / n; x.fillStyle = '#100a10'; x.fillRect(0, 0, w, h); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const v = 58 + rd() * 22, X = i * q + (j % 2 ? q / 2 : 0); for (const dx of [0, -w]) { x.fillStyle = `rgb(${v + 2},${v},${v + 8})`; x.fillRect(X + dx + 2, j * q + 2, q - 4, q - 4); x.fillStyle = 'rgba(255,240,240,.07)'; x.fillRect(X + dx + 2, j * q + 2, q - 4, 3); x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(X + dx + 2, j * q + q - 6, q - 4, 4); } }
     for (let k = 0; k < 900; k++) { x.fillStyle = `rgba(${rd() < .5 ? '0,0,0' : '210,190,200'},${.03 + rd() * .06})`; x.fillRect(rd() * w, rd() * h, 2 + rd() * 14, 1 + rd() * 2); } });
 
   /* 2 · o lado de fora: a estrada, as placas, os restos de quem tentou, a ponte */
@@ -229,7 +233,7 @@ const CenaCarmesim = (() => {
     /* a sede da Corporação, atrás do cristal: blocos altos em meia-lua, com janelas acesas */
     const sede = [[PI, 26.5, 11, 25, 7], [PI - .46, 26.5, 9, 20, 7], [PI + .46, 26.5, 9, 20, 7], [PI - .88, 27, 8, 15.5, 6], [PI + .88, 27, 8, 15.5, 6]];
     sede.forEach(([a, r, w, h, d], i) => { const [x, z] = giro(r, a); T.em(x, 0, z, a + PI, 1, () => { T.p(caixa, m.mu, 0, h / 2, 0, w, h, d); T.p(caixa, m.mu2, 0, 1, 0, w + 1, 2, d + 1); for (const y of [h * .36, h * .68, h]) T.p(caixa, m.fe, 0, y, 0, w + .6, .5, d + .6); for (const s of [-1, 0, 1]) { T.p(caixa, m.mu2, s * (w / 2 - .3), h / 2, d / 2, .9, h, .9); if (s) for (let y = 4; y < h - 2; y += 3.1) T.p(caixa, i % 2 ? m.jan : m.rub, s * w * .24, y, d / 2 + .06, w * .14, 1.7, .16); } T.p(pano(w * .3, h * .46, .02, .3, 2, 5), m.ct, 0, h * .93, d / 2 + .55); emblema(T.p, m.pr, m.rub, 0, h * .74, d / 2 + .75, w * .27); garraTopo(T.p, m, h + .4, i ? .75 : 1.1); }); });
-    for (const O of [F, T]) { const ms = O.fim(.4); ms.frustumCulled = true; g.add(ms); }
+    for (const O of [F, T]) { const ms = O.fim(.4); ms.frustumCulled = true; ms.castShadow = false; /* a sombra da muralha escurecia o pátio inteiro */ g.add(ms); }
   }
 
   /* 4 · o cristal negro, remontado e preso */

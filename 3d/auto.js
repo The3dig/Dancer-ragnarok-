@@ -145,7 +145,7 @@ const AutoCaca = (() => {
       if (!ameaca && !quero) continue;
       const sc = dP - (ameaca ? 100 : 0) - (chefe ? 50 : 0); if (sc < bd) { bd = sc; best = m; } if (cam && !ameaca && !chefe) lista.push(m);
     }
-    if (!cam || !best || bd < 0 || linhaLivre(P.x, P.z, best.x, best.z)) return best;
+    if (!cam || !best || bd < 0 || best.inv /* invasão: o alvo fica atrás do escudo, mas dá para bater daqui */ || linhaLivre(P.x, P.z, best.x, best.z)) return best;
     const p = Caminho.maisPerto(P.x, P.z, lista, (lider ? 12 : C.raio) * 1.6 + 25); if (p) return p.o; best.inalcancavel = time; return null;
   }
   function tick() {

@@ -12,14 +12,25 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 440**
-- `sw.js`: dancarina-v590 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v585
+- Tela de entrada: **versão 27/12 · 441**
+- `sw.js`: dancarina-v591 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v586
 - Último aviso em `3d/avisos.js`: **n434**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Pronta e TRANCADA em 27/12: a invasão da fortaleza (versão 27/12 · 441, v586)
+O Rone: "Pra que no final todos possam invadir". O código está no ar, mas nada dele aparece no jogo: `CONF.modo = null` em `3d/carmesim_invasao.js`. **Falta o Rone dizer quando abre** (perguntado no chat em 27/12).
+- **Para abrir**, mudar só o `CONF` e publicar com aviso novo:
+  - dia marcado: `modo: 'dia'` e `dias: [{ dia: 6, h: 20 }]` (toda semana; 0 = domingo) ou `[{ data: '2027-01-02', h: 20, m: 0 }]` (uma vez). Hora de Brasília. Avisa a todos 15, 5 e 1 minuto antes.
+  - juntar gente: `modo: 'gente'` e `minimo: 5`. Com esse tanto de pessoas no Abismo Carmesim, chama o Reino inteiro e começa em 1 minuto.
+- **Como é:** 30 minutos, a mesma vida para todos (mora no servidor, sem mudar o servidor: `dg:cata:*C<hora>:g|p|b:0:chefe`). 1) 160 guardas do chão: a parede da ponte e depois a meia-lua; 2) o portão, com flechas e essência fervendo; 3) o Comandante da Corporação. Caiu, a passagem até o cristal abre por 4 minutos. O cristal pulsa e não quebra (no livro só racha quando Kravenox acorda).
+- **Quanto cada um vale:** a conta é em "braços" (`FORCA`, medida no simulador de `scripts/teste/balanco`): no máximo 1 por segundo por pessoa, no mínimo 0,35 para quem está batendo. A vida acompanha quanta gente está lá, nunca menos que `minimo`. Um sozinho, no máximo dele, levaria 34 minutos: não dá.
+- **Prêmio** (um grande por dia, `P.carm`): coroas e XP como os do Devorador, fragmentos e título « Invasor do Carmesim »; encostar no cristal dá mais 3 Fragmentos do Cisma. Cair não custa nada. O AUTO luta, anda de uma parte para a outra e volta sozinho depois de cair.
+- **Também na 441:** o chão de dentro da fortaleza aparecia preto (a laje não se repetia); agora aparece inteiro.
+- **Testado** com o servidor local: do começo ao fim com 12 jogadores (10 de mentira, por programa), a guarda com 42, os dois jeitos de abrir, chegar atrasado, sair e voltar, cair no AUTO, vencer, perder pelo tempo, a fortaleza fechando com gente dentro; níveis 10, 20, 40, 150 e 200. Com 42 pessoas pesa o mesmo que a Vila de Solmira no mesmo navegador. **Não testado:** 42 pessoas de verdade, iPhone, Mac e Android.
+
 ## Feito em 27/12: a fortaleza do Abismo Carmesim, com 200 guardas (versão 27/12 · 439, v584)
-O Rone: "onde fica o cristal carmesim deveria ser fechado por uns 200 guardas", "É uma grande corporação", "Pra que no final todos possam invadir", "deixa de um jeito meio que intransponível". No ar com o sim dele ("está autorizado tudo"). **Está fechada: a invasão ainda não abriu.**
+O Rone: "onde fica o cristal carmesim deveria ser fechado por uns 200 guardas", "É uma grande corporação", "Pra que no final todos possam invadir", "deixa de um jeito meio que intransponível". No ar com o sim dele ("está autorizado tudo"). **Está fechada: a invasão está pronta e trancada (seção acima).**
 - **Onde:** portal novo no Limiar, na rua do meio, lado leste (96, 4), para todos os níveis. Quem cuida dele é um guarda da própria Corporação. Zona `carmesim`, fora do mapa (x 3800, z 800). **Não é o Abismo par da Torre** (`abismo`, `abfundo`).
 - **O lugar:** o cristal negro do livro I, remontado dos pedaços e preso por garras, no meio de uma muralha; em volta, um abismo aceso; uma ponte só, ao sul. O lado de fora é livre, e ninguém ataca lá.
 - **Os 200 (`POSTOS`, em `3d/carmesim.js`):** 64 na parede de escudos, 12 na ponte, 70 na beira do abismo, 40 arqueiros na muralha, 14 no portão (dois são capitães). Quem pisa na ponte dispara o alarme: a tropa baixa as lanças, os arqueiros atiram onde o chão acende e, depois de 11 s, a chuva cobre a ponte inteira. O dano é uma parte da vida de quem leva: nível 5 e nível 300 caem igual, em menos de 10 s.

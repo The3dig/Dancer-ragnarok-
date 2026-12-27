@@ -198,7 +198,7 @@ const Carmesim = (() => {
   // ---------------- o portal no Limiar e quem cuida dele: um guarda da própria Corporação
   const DG = [{ id: 'carmesim', nome: 'Abismo Carmesim', sub: 'A fortaleza do cristal', lv: 'Todos os níveis', titulo: 'FORTALEZA', lugar: '200 guardas · ninguém passa', x: PORTAL.x, z: PORTAL.z, cor: 0xff3a48, css: '#ff8a8a' }];
   const PREG = { carmesim: { nome: 'Guarda do Portal',
-    fala: eu => S.convite ? S.convite(eu) : `🔴 <b>Pode olhar, ${eu}. Passar, não.</b><br><br>Lá embaixo está o <b>Cristal Carmesim</b>. Ele se partiu, e ${CORP} juntou os pedaços. Agora ele é nosso.<br><br>Tem um abismo em volta, uma ponte só, uma muralha e <b>200 guardas</b>. Já vieram muitos. Sozinho, ninguém chegou nem no portão.<br><br><small>O lado de fora é livre e ninguém te ataca lá. Quem cai na ponte volta para fora com a vida cheia, sem perder nada.</small>`,
+    fala: eu => (S.convite && S.convite(eu)) || `🔴 <b>Pode olhar, ${eu}. Passar, não.</b><br><br>Lá embaixo está o <b>Cristal Carmesim</b>. Ele se partiu, e ${CORP} juntou os pedaços. Agora ele é nosso.<br><br>Tem um abismo em volta, uma ponte só, uma muralha e <b>200 guardas</b>. Já vieram muitos. Sozinho, ninguém chegou nem no portão.<br><br><small>O lado de fora é livre e ninguém te ataca lá. Quem cai na ponte volta para fora com a vida cheia, sem perder nada.</small>`,
     ops: () => [{ label: '🔴 Descer até o Abismo Carmesim', fn: () => entrar() }] } };
   return { DG, PREG, S, M, POSTOS, FRENTE, X0, Z0, D, LINHA, LADO, CHEGA, entrar, sair, dentro, morreu, volta, alarma, calma, ordem, grita, rajada, atira, fere, empurra, recolhe, mim, GUARDA };
 })();
