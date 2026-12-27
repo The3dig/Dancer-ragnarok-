@@ -55,6 +55,7 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - Torre: 90 andares; dos 31 aos 90 usa `curva(i)` lisa (antes saltava 11x).
 - Várias conversas usam o mesmo ramo: `git fetch` + `merge` antes de começar.
 - Salvamento (27/12): quem grava é `save()` + `Nuvem.enviar`; o `_b` de cada salvamento diz de qual versão do servidor ele continua. Nunca gravar `reino-slot-*` por fora disso, e testar qualquer mudança em `nuvem.js` com duas abas e com o servidor caindo.
+- Tipo de item novo (27/12): dizer em que parte da mochila ele mora, em `parte(id)` do `3d/mochila.js`; as abas, a aba Tudo, o baú da casa, a troca e a banca saem todas dali. O Rone quer cada coisa no seu canto (armas, materiais e mascotes separados).
 - Lugar novo onde uma peça pode ficar guardada (Livro, baú, banca): acrescentar no `limparRefino` do `vida.js`, senão o refino e as estrelas somem em 2 segundos.
 - Navegador de verdade na máquina da nuvem, quando o Chromium do Playwright não vem: `apt-get update && apt-get install gir1.2-webkit2-4.1 python3-gi` (WebKit, o motor do iPhone) e `xvfb-run`; o jogo inteiro abre nele com o `scripts/teste/sobe.sh` ligado.
 

@@ -4,7 +4,7 @@
 
 > **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
 > **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
-> **A ponta certa agora é o ramo `claude/project-thread-1uu7zq`** (tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento e o botão de trocar de personagem; sai do `claude/project-thread-3izegw`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
+> **A ponta certa agora é o ramo `claude/mochila-separada-6crfzj`** (tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento, o botão de trocar de personagem e a mochila em partes; sai do `claude/project-thread-1uu7zq`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
@@ -12,11 +12,23 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 435**
-- `sw.js`: dancarina-v585 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v580
-- Último aviso em `3d/avisos.js`: **n430**
+- Tela de entrada: **versão 27/12 · 436**
+- `sw.js`: dancarina-v586 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v581
+- Último aviso em `3d/avisos.js`: **n431**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: a mochila em partes, com aba só de armas (versão 27/12 · 436, v581)
+O Rone, com a foto da mochila no Mac: "Deveria ter separada o de materiais e aromas e pers" (lido como armas e pets; ele ainda não confirmou essa leitura). No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
+- **`3d/mochila.js`, lista `PARTES` e função `parte(id)`:** cada item mora em **uma parte só**: Armas, Roupas (e joias), Cartas, Usáveis, Mascotes (iscas e a Valtrion), Material, Sítio e Missão. Os 726 itens do jogo foram conferidos: nenhum de fora, nenhum em duas. Item novo de tipo desconhecido cai em Material.
+- **Abas:** são as mesmas partes (a antiga Equip. virou Armas e Roupas). A aba Missão continua mostrando também o que as missões pedem agora, sem tirar da parte de cada um. A comida saiu do Sítio e ficou só em Usáveis; a Valtrion saiu de Usáveis e foi para Mascotes.
+- **Aba Tudo:** uma parte embaixo da outra, com ícone, nome e quantos são; o nome fica preso no alto enquanto se rola. Quem toca num espaço do herói vê peças e cartas separadas do mesmo jeito.
+- **Tela estreita (celular e janela pequena):** cinco abas em cima e quatro embaixo, todas à vista.
+- **Baú da casa (`3d/casa.js`):** mesmas abas e partes; "Guardar tudo de…" passou a valer para Mascotes e Missão também. **Trocar e Abrir banca:** a lista vem na mesma ordem. O Leilão já era separado e não mudou.
+- **Ícones** `inv_armas` e `inv_roupas`: `scripts/icones_mochila.py`, com peças que o jogo já tem.
+- **Nada do que as pessoas têm mudou:** é só o jeito de mostrar. Servidor e salvamento não mudaram.
+- **Testado** num WebKit de verdade, no computador, com o servidor local: 1366×700, 844×390, 667×331 e em pé (aparece "Vire o celular"); mochila cheia, quase vazia e vazia; vestir e tirar; guardar e pegar cada parte no baú, com a soma igual no fim. **Não testado:** iPhone e Android de verdade.
+- **Para voltar atrás:** `git checkout f544747 -- 3d/mochila.js 3d/vida.js 3d/casa.js 3d/game3d.js 3d/style3d.css` e publicar (se outro trabalho tiver mexido nesses arquivos depois, desfazer só este commit com `git revert`).
 
 ## Feito em 27/12: trocar de personagem à vista, e o painel ☰ inteiro no celular (versão 27/12 · 435, v580)
 O Rone, jogando no iPhone: "Onde eu saio pra abrir outro jogador" e, quando indiquei a Ajuda, "Sabe que não tem esse botão né". Ele tinha razão.
