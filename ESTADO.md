@@ -10,11 +10,20 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 427**
-- `sw.js`: dancarina-v577 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v572
-- Último aviso em `3d/avisos.js`: **n423**
+- Tela de entrada: **versão 27/12 · 428**
+- `sw.js`: dancarina-v578 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v573
+- Último aviso em `3d/avisos.js`: **n424**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: o Livro de Chapéus dá dois atributos (versão 27/12 · 428, v573)
+O Rone: "quando vc cria um hat ganha algum atributo e quando guarda ganha outro". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo"). Ele ainda pode corrigir a escolha dos atributos.
+- **Ganhar um chapéu dá ATAQUE E MAGIA. Guardar no Livro dá VIDA.** Cada um tem a sua conta, vai até +12% (o teto de antes) e cada chapéu já mostra quanto dá, com uma casa depois da vírgula. Antes os pontos juntos davam os três.
+- **Regra em `3d/chapeus.js`:** pontos por raridade iguais aos de antes (`DES`, `ARQ`) e a mesma escada (`NIV`), lida com o pedaço do nível (`degrau`). Ataque = degrau(3 × pontos de ganhar); vida = degrau(1,5 × pontos de guardar). Com tudo ganho e guardado dá o mesmo de antes.
+- **Ninguém perdeu bônus:** o ataque novo nunca fica abaixo do antigo; na vida, quem já jogava recebeu um crédito gravado uma vez em `P.chap.b`. Conferido em 4.000 livros sorteados: nenhum com menos. Em média, o ataque subiu 1,8 ponto e a vida 0,4.
+- **O nível do Livro continua** (pontos somados), agora só para os quatro títulos (3, 6, 9 e 12). A janela não foi redesenhada: ela vai virar a aba Chapéus do livro único. Para a aba: `Chapeus.ataque()`, `vida()`, `deGanhar(id)`, `deGuardar(id)` e `pc(x)` (o número já em texto).
+- Servidor, contas, chapéus de cada um e títulos ganhos não mudaram. NÃO testado em iPhone e Android de verdade.
+- **Para voltar atrás:** `git checkout 638e64d -- 3d/chapeus.js 3d/manual.js` e publicar (o `P.chap.b` que sobrar não atrapalha).
 
 ## Feito em 27/12: elmos inteiros, iguais à foto, e "ficar sem chapéu" (versão 27/12 · 427, v572)
 O Rone: "o chapéu que está na foto não fica tão parecido na cabeça deles tipo elmo do prisioneiro tinha que fechar a cabeça dele todo elmo do céu rubro também aí a pessoa pode escolher ficar sem". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
@@ -138,7 +147,7 @@ O Rone: "todo item de cabeça aparecesse e que a gente tivesse um livro pra guar
 O Rone, vendo a amostra dos seis capacetes: "alguma chance desses hat lindos quando equipados mudar a aparência [...] pontos por ter desbloqueado no livro, pontos por ter arquivado no livro e deixar como aparência".
 - **Vestiu, aparece** na cabeça do herói, nas dez formas, para ele, para os outros jogadores, na mochila e na tela de escolher o personagem. O encaixe é o do gorro de Natal (`3d/gorro.js`, tabela `CABECA`). A coroa que flutua no Thornox sai enquanto ele usa chapéu.
 - **Livro de Chapéus** (`3d/chapeus.js`; abre pela mochila, pela ficha do capacete e pelo Manual): o herói ao vivo experimenta qualquer chapéu, até o que ainda não tem. Desbloquear dá 5 a 50 pontos pela raridade; guardar a peça no Livro dá o dobro, e o guardado vira aparência por cima do capacete vestido.
-  Dá para tirar do Livro quando quiser (o refino fica). Pontos sobem o nível: +1% de ataque, magia e vida por nível, até 12, e quatro títulos (níveis 3, 6, 9 e 12). Guardado em `P.chap = { d, a, v, n }`.
+  Dá para tirar do Livro quando quiser (o refino fica). Pontos sobem o nível, com quatro títulos (níveis 3, 6, 9 e 12); os bônus mudaram na 428 (acima). Guardado em `P.chap = { d, a, v, va, n, b }`.
 - **Esculturas:** 22 feitas aqui (`3d/chapeus_formas.js`, medida: raio 1 = volta da cabeça; dois tipos de cabeça, gente e fera; rosto sempre livre) e os `.glb` da outra conversa em `3d/arte/chapeus/`. Chapéu de herói só aparece no dono.
 - Jogadores simulados (`bots.js`) usam chapéu conforme o nível. No celular, com o Livro aberto o mundo atrás não é desenhado.
 - Teste: 14 casos de uso com cliques, sem erro. Não testado em iPhone e Android de verdade.

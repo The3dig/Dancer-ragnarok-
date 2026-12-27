@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n424', data: '27/12', im: 'livro_chapeus', t: 'O Livro de Chapéus dá dois atributos', d: '<b>Ganhar</b> um chapéu dá <b>ataque e magia</b>. <b>Guardar</b> no Livro dá <b>vida</b>. Cada chapéu mostra quanto dá, e quem já tinha bônus não perdeu nada. O Livro fica na mochila.' },
     { id: 'n423', data: '27/12', im: 'elmos', t: 'Os elmos ficaram iguais à foto', d: 'Elmo fechado agora <b>fecha a cabeça toda</b>, com os olhos do herói na fresta. Os 30 elmos, capuzes e coroas foram refeitos. Prefere mostrar o rosto? Na mochila, toque em <b>Ficar sem chapéu</b>: o bônus da peça continua.' },
     { id: 'n422', data: '27/12', im: 'lojas', t: '🛍️ As lojas estão de cara nova', d: 'Na <b>Loja do Reino</b> e na <b>Loja de Visuais</b>, cada skin, aura e rastro agora aparece no <b>seu herói</b>, com a sua forma e o seu chapéu. Toque na <b>bota</b> para ver ele correndo e arraste para girar. Os <b>títulos</b> ganharam símbolo próprio. Os preços e tudo o que você já tem continuam iguais.' },
     { id: 'n421', data: '27/12', im: 'mapa', t: '🏷️ Os títulos voltaram a aparecer', d: 'A aba <b>Títulos</b> da Loja de Visuais abre de novo. E o título que você escolher agora aparece <b>embaixo do seu nome</b>, para você e para todo mundo. Sem escolher nenhum, continua o título da sua história.' },
