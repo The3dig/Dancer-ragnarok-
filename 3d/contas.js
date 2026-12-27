@@ -129,6 +129,12 @@ const Contas = (() => {
   async function apagar(i) { await Nuvem.apagar(i); try { localStorage.removeItem(key(i)); localStorage.removeItem('reino-vida-v1-' + i); } catch (e) { } aviso = ''; }
   function voltar() { if (typeof Palco !== 'undefined') Palco.fecha(); slots.classList.add('hidden'); intro.classList.remove('hidden'); }
   // trocar de personagem durante o jogo: salva e volta à escolha
-  function trocar() { save(); Nuvem.enviar(slot, true).finally(() => (window.recarregar || (() => location.reload()))()); }
+  /* 27/12: avisa que está salvando (antes a tela ficava parada, sem dizer nada) e não espera mais de 8 s: se o envio não chegar, a cópia do aparelho sobe na volta (nuvem.js, _b) */
+  let trocando = false;
+  function trocar() {
+    if (trocando) return; trocando = true; document.body.appendChild(el('div', 'trocando', '', `<div>Salvando ${esc(P.name)}…<small>Já abre a tela dos seus heróis.</small></div>`));
+    let foi = false; const vai = () => { if (foi) return; foi = true; (window.recarregar || (() => location.reload()))(); }; setTimeout(vai, 8000);
+    try { save(); } catch (e) { } Nuvem.enviar(slot, true).finally(vai);
+  }
   return { trocar, mostrar: showSlots, jogar: play, usar: useSlot, apagar, voltar, get slot() { return slot; } };
 })();

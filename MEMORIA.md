@@ -122,3 +122,7 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Missão nova que dá peça:** uma linha em `3d/encomendas.js`; o Manual, o Diário e o Livro leem sozinhos. O item pedido tem de cair do bicho pedido na mesma missão.
 - **Aspas e itálico em missão querem dizer frase do livro.** Texto inventado vai sem.
 - **WebKit na nuvem:** sem `python3-gi-cairo` a foto falha calada (`Couldn't find foreign struct converter`).
+
+## Lições de 27/12 (trocar de personagem)
+- Quando o Rone diz que um botão não existe, abrir a tela no tamanho do iPhone deitado antes de explicar o caminho: o botão existia no código, mas ficava cortado fora da tela.
+- Painel novo ou com mais um botão: conferir em 844×390 e 667×331, e deixar rolar (`.win` esconde o que sobra).

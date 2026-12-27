@@ -1377,7 +1377,18 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 #menu #btn-pvp { font-size: 0 !important; background: url(arte/ui/btn_pvp.webp) center / cover no-repeat; padding: 0; }
 #menu #btn-mvp { font-size: 0 !important; background: url(arte/ui/btn_mvp.webp) center / cover no-repeat; padding: 0; }
 #menu #btn-loja { font-size: 0 !important; background: url(arte/ui/btn_loja.webp) center / cover no-repeat !important; padding: 0; }
-#gaveta .gv-grade .gv-ico { width: 44px; height: 44px; border-radius: 8px; background: center / cover no-repeat; }
+#gaveta .gv-ico { width: 44px; height: 44px; border-radius: 8px; background: center / cover no-repeat; flex: none; }
+/* 27/12: trocar de personagem à vista, e o painel inteiro cabendo no celular deitado (a última fila, com a Ajuda, ficava cortada fora da tela) */
+#gaveta { max-height: calc(100% - 64px - env(safe-area-inset-top)); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+#gaveta .gv-heroi { display: flex; align-items: center; gap: 12px; width: calc(100% - 20px); margin: 10px 10px 0; padding: 7px 12px; text-align: left; font-family: inherit; color: var(--txt); background: linear-gradient(180deg, rgba(242,200,106,.26), rgba(242,200,106,.10)); border: 1px solid var(--gold); border-radius: 10px; }
+#gaveta .gv-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; } #gaveta .gv-txt b { font-size: 15px; font-weight: 800; } #gaveta .gv-txt small { font-size: 12px; font-weight: 600; color: var(--mut); }
+#trocando { position: fixed; inset: 0; z-index: 95; display: flex; align-items: center; justify-content: center; background: rgba(6,4,12,.82); color: #f2e6ff; font: 800 18px 'Nunito', sans-serif; text-align: center; padding: 20px; }
+#trocando small { display: block; font-weight: 600; font-size: 14px; color: #c8b8e0; margin-top: 6px; }
+@media (max-height: 470px) {
+  #gaveta { width: min(620px, calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right))); max-height: calc(100% - 60px - env(safe-area-inset-top)); }
+  #gaveta .gv-grade { grid-template-columns: repeat(6, 1fr); gap: 6px; padding: 8px 10px 10px; } #gaveta .gv-grade button { padding: 6px 3px; }
+  #gaveta .gv-heroi { margin-top: 8px; padding: 5px 12px; }
+}
 #menu #btn-mais { font-size: 0 !important; background: url(arte/ui/btn_mais.webp) center / cover no-repeat !important; padding: 0; }
 
 /* janela de habilidades larga, uma coluna por classe, da 1ª à 4ª (pedido do Rone, 04/12) */

@@ -4,7 +4,7 @@
 
 > **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
 > **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
-> **A ponta certa agora é o ramo `claude/project-thread-3izegw`** (tem o livro único, os atributos, a voz dos MVPs e as missões de equipamento; sai do `claude/project-thread-v77573`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
+> **A ponta certa agora é o ramo `claude/project-thread-1uu7zq`** (tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento e o botão de trocar de personagem; sai do `claude/project-thread-3izegw`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
@@ -12,11 +12,21 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 434**
-- `sw.js`: dancarina-v584 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v579
-- Último aviso em `3d/avisos.js`: **n429**
+- Tela de entrada: **versão 27/12 · 435**
+- `sw.js`: dancarina-v585 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v580
+- Último aviso em `3d/avisos.js`: **n430**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: trocar de personagem à vista, e o painel ☰ inteiro no celular (versão 27/12 · 435, v580)
+O Rone, jogando no iPhone: "Onde eu saio pra abrir outro jogador" e, quando indiquei a Ajuda, "Sabe que não tem esse botão né". Ele tinha razão.
+- **O motivo:** no celular deitado, o painel ☰ era mais alto que a tela e não rolava. A última fila (Ajuda e Livro dos Móveis) ficava cortada, e "Trocar de personagem" só existia dentro da Ajuda.
+- **`3d/barra.js`:** "Trocar de personagem" é a primeira coisa do painel, numa faixa só dela (`btn-heroi`, ícone `arte/ui/btn_heroi.webp`, feito aqui por `scripts/icone_trocar.py` com as fotos dos heróis). Continua também na Ajuda. Dentro de masmorra pergunta antes, porque na volta a pessoa aparece do lado de fora.
+- **Painel:** no celular deitado, seis por fila e mais largo: cabe tudo até 331 px de altura, e rola se um dia não couber. Só é refeito quando muda (antes, a cada 1,5 s, piscava os ícones e podia engolir o toque).
+- **`3d/contas.js`, `trocar()`:** mostra "Salvando…" e não espera mais de 8 s pelo servidor (antes ficava até 30 s parado, sem dizer nada). Se o envio não chegar, a cópia do aparelho sobe na volta (`_b`, `nuvem.js`).
+- **O "Minha conta tá dando errados" dele, ao criar personagem:** caminho feito inteiro na tela nova, com conta de nenhuma, uma e duas vagas usadas (cria e entra) e com as três cheias (avisa que é preciso apagar um): **nenhum defeito achado**. A única mensagem do jogo com essa palavra é a da senha: "Usuário ou senha errados." Falta ele dizer se era essa.
+- **Testado** num WebKit de verdade, no computador, com o servidor local: 844×390, 932×371, 667×331 e 1366×700; servidor que não responde (voltou em 8 s, nada se perdeu). **Não testado:** iPhone e Android de verdade.
+- **Para voltar atrás:** `git checkout fbc19a7 -- 3d/barra.js 3d/contas.js 3d/style3d.css` e publicar. Servidor e contas não mudaram.
 
 ## Feito em 27/12: missões que dão equipamento, e a história que parava em "A queda" (versão 27/12 · 434, v579)
 Era o item 3 da FILA. O Rone, em 26/12, no pedido do Manual: "tem que ser aventura o jogo, dropei a bota vou atrás da capa, quem derruba a carta opa marca e aí vai atrás [...] cria quest secundárias que dão equipes mas lembre se tem que o manual com tudo isso pra ela caçar e ler". Em 27/12: "Termina e faz tudo". No ar com o sim dele.
