@@ -216,10 +216,11 @@ let vpAb = 1;
 function verPorTras(dt) {
   camera.updateMatrixWorld(); const H = Pintura3D.HEROI.value; _vpA.set(P.x, P.y + 1.1, P.z); _vpB.copy(_vpA).applyMatrix4(camera.matrixWorldInverse); 
   /* na casa, com a câmera dentro do corredor da porta, o recorte em volta do herói abre bem mais: a parede não tapa a sala */
-  let ab = 1; if (inTower(P.z)) { const f = floorAt(camera.position.x, camera.position.z); if (f && f.casa && Math.max(Math.abs(camera.position.x - f.x), Math.abs(camera.position.z - f.z)) > (f.meia || 7.1) - .3) ab = 3.4; } vpAb += (ab - vpAb) * Math.min(1, dt * 9);
+  let ab = P.montado ? 1.7 : 1;   /* 27/12: montado, o recorte abre mais: a copa da árvore tapava a cabeça da ave e ela parecia cortada */
+  if (inTower(P.z)) { const f = floorAt(camera.position.x, camera.position.z); if (f && f.casa && Math.max(Math.abs(camera.position.x - f.x), Math.abs(camera.position.z - f.z)) > (f.meia || 7.1) - .3) ab = 3.4; } vpAb += (ab - vpAb) * Math.min(1, dt * 9);
   H.set(_vpB.x, _vpB.y, _vpB.z, running && !P.dead ? vpAb : 0); Pintura3D.CIMA.value.set(0, 1, 0).transformDirection(camera.matrixWorldInverse);
   if ((vpT -= dt) > 0) return; vpT = 0.16; const c = camera.position, dx = _vpA.x - c.x, dy = _vpA.y - c.y, dz = _vpA.z - c.z, L = dx * dx + dy * dy + dz * dz || 1, { LITM, LITC, CENARIO } = Pintura3D;
-  for (const o of CENARIO) { const g = o.geometry; if (!g.boundingSphere || o.userData.inteiro) continue; /* inteiro: peça que nunca se recorta (os livros da Biblioteca) */ _ncS.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); const q = _ncS.center, t = Math.max(0, Math.min(1, ((q.x - c.x) * dx + (q.y - c.y) * dy + (q.z - c.z) * dz) / L)), d = Math.hypot(q.x - c.x - dx * t, q.y - c.y - dy * t, q.z - c.z - dz * t), m = d < _ncS.radius + 1.5 ? LITC : LITM; if (o.material !== m) o.material = m; }
+  for (const o of CENARIO) { const g = o.geometry; if (!g.boundingSphere || o.userData.inteiro) continue; /* inteiro: peça que nunca se recorta (os livros da Biblioteca) */ _ncS.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); const q = _ncS.center, t = Math.max(0, Math.min(1, ((q.x - c.x) * dx + (q.y - c.y) * dy + (q.z - c.z) * dz) / L)), d = Math.hypot(q.x - c.x - dx * t, q.y - c.y - dy * t, q.z - c.z - dz * t), m = d < _ncS.radius + 1.5 * (P.montado ? 1.7 : 1) ? LITC : LITM; if (o.material !== m) o.material = m; }
 }
 function nevoaCull() {
   if (!scene.fog || !running) return;

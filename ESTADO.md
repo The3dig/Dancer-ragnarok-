@@ -30,6 +30,13 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
 7. **Loja de Visuais no estilo novo** (achado em 26/12 fazendo o Livro de Chapéus): a janela de auras, rastros e títulos ainda usa emoji grande e fundo antigo.
 9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
 
+## PRONTO em 27/12, NÃO PUBLICADO (espera o sim do Rone): a ave de guerra inteira
+Print do Ludi no Ninho de Valtrion: a sombra da Ossira sem cabeça e sem pés ("Até na sombra tá bugada"). Três causas, todas repetidas e consertadas:
+- **A foto do ninho** (`Ninho.foto`) chama `Montaria.animar`, que escolhe o nível de detalhe pela câmera do MUNDO. Longe do ponto 0,0 do mapa a foto saía na versão de longe, sem as peças miúdas. Agora a ave da foto leva `o.inteira = true` e não simplifica.
+- **A ave dos outros, de longe** (uns 55 m no celular, 80 m no computador), perdia cabeça e pés: o corte padrão do ateliê é 10% da altura. Em `valtrion.js` ela agora usa `corte: [.16, .16]` (7 mil faces de longe, 18 mil de perto).
+- **Montado embaixo de árvore**, a copa tapava a cabeça da ave: o recorte em volta do herói (`verPorTras`, `game3d.js`) era do tamanho de quem está a pé. Montado, abre 1,7 vez.
+- Desenho, cores, bônus, materiais e progresso não mudaram. Conferido no jogo inteiro em simulação, sem navegador: os seis heróis, os dez níveis, parada e correndo, de lado, de frente e de trás. **Não testado** em iPhone ou Android de verdade.
+
 ## Feito em 27/12: tela nova de escolher o personagem (v566, só no login)
 O Rone, depois de testar a prévia no iPhone: "está divino", "Pode implementar". Limite dele: **"Não mexer nada no jogo, isso é tudo no login."** Tudo explicado em `scripts/escolha/LEIAME.md`.
 - **Criar novo:** barra com os seis heróis; tocar no herói e ele ataca; história e 20 habilidades do lado (passar o mouse ou tocar diz o que faz e solta, com o golpe completo); as onze formas (‹ ›); botão **Vídeo** (apresentação de cada herói, ao vivo);

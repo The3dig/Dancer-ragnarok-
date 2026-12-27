@@ -126,7 +126,7 @@ const Valtrion3D = (() => {
 
   // ---------------- criar e animar
   function criar(X = BASE) {
-    const K = assar('valtrion' + (X.n > 1 ? X.n : ''), OSSOS, monta(X), { det: 3.2 }), { sk, O } = esqueleto(K, true), raiz = new THREE.Group(), o = { raiz, sk, O, fase: 0, t: Math.random() * 10, abre: 0, piscaT: 2, corre: 0 };
+    const K = assar('valtrion' + (X.n > 1 ? X.n : ''), OSSOS, monta(X), { det: 3.2, corte: [.16, .16] })   /* corte: de longe somem só as miudezas; com o corte padrão (.36) sumiam a cabeça e os pés */, { sk, O } = esqueleto(K, true), raiz = new THREE.Group(), o = { raiz, sk, O, fase: 0, t: Math.random() * 10, abre: 0, piscaT: 2, corre: 0 };
     raiz.add(sk); raiz.scale.setScalar(1.08); sk.receiveShadow = false; o.pernas = [{ pe: O.pee }, { pe: O.ped }]; o.base = O.corpo.position.y;
     return o;
   }

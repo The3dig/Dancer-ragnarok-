@@ -39,7 +39,7 @@ const Montaria = (() => {
     if (o.disco) o.disco.visible = !(o.alto > .12);
     o.t += dt; const t = o.t, corre = (mov ? Math.min(1, vel / 6) : 0) * (1 - (o.alto || 0)); o.fase += dt * (mov ? 7 + vel * 1.1 : 0); const f = o.fase;
     Valtrion3D.animar(o, dt, mov, vel); o.bandeira.rotation.y = Math.PI / 2 + Math.sin(t * 3 + f) * (0.12 + corre * 0.25);
-    { const p = o.raiz.getWorldPosition(P_TRAIL); Pintura3D.detalhe(o.sk, Math.hypot(p.x - camera.position.x, p.z - camera.position.z), 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight); }
+    if (!o.inteira) { const p = o.raiz.getWorldPosition(P_TRAIL); Pintura3D.detalhe(o.sk, Math.hypot(p.x - camera.position.x, p.z - camera.position.z), 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight); }
     // rastro: penas douradas e brilho nos passos (só quando corre e só para quem está perto)
     if (mov && typeof VFX !== 'undefined' && Math.random() < dt * 9 * corre) {
       o.raiz.updateMatrixWorld(); P_TRAIL.set(0, 1.4, -1.6).applyMatrix4(o.raiz.matrixWorld);
