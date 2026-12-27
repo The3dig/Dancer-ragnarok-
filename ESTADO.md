@@ -3,18 +3,36 @@
 Última atualização: 27/12/2026.
 
 > **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
-> **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Quem tem trabalho não salvo (a conversa do MMO, nos **Atributos claros**: `3d/atributos.js`,
-> `game3d.js`, `grupo.js`): guardar primeiro (`git stash` ou commit), juntar e só então publicar. Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
+> **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
+> **A ponta certa agora é o ramo `claude/project-thread-f2r2ag`** (tem o livro único e os atributos; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem os dois): buscar e juntar esse também.
+> **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
+> (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
 > (sai do seu `claude/new-session-7fm2ni`, que não foi mexido). Juntar esse ramo antes de continuar os capacetes; o aviso completo está no fim de `kit-kravenox/equipamentos/LEIA-ME.md` de lá.
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 430**
-- `sw.js`: dancarina-v580 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v575
-- Último aviso em `3d/avisos.js`: **n425**
+- Tela de entrada: **versão 27/12 · 431**
+- `sw.js`: dancarina-v581 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v576
+- Último aviso em `3d/avisos.js`: **n426**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: Atributos claros, os caminhos prontos de cada herói (versão 27/12 · 431, v576)
+O Rone: "vc vai deixar pré pronto os melhores atributos pros personagens [...] aqui não tá bem claro quais atributos são bons para cada classe e ainda tem que ter variação, algum suporte". Começado pela conversa do MMO em 26/12, parado sem salvar; em 27/12 ele mandou terminar ("Termina"). No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
+- **`3d/atributos.js` (novo) é a janela inteira do botão Atributos** (antes era o `renderStats` do `game3d.js`, que só chama `Atributos.desenha()`). Duas abas: Atributos e Números (os números e a jornada da ficha de antes, com as dez evoluções e a Jornada completa).
+- **Três caminhos por herói:** Ataque, Equilibrado e Resistência (na Lyra e na Mãe, Suporte). Tocar mostra como cada atributo e cada número ficaria, em verde e vermelho; "Usar" refaz tudo; dali em diante cada nível entra sozinho (`update`, a cada 0,8 s). Pesos em `PADRAO` e `SUPORTE`.
+- **Cada atributo diz o que faz para aquele herói** e quanto serve: principal, muito boa, boa, um pouco, quase não serve.
+- **Ninguém muda sem tocar.** A primeira troca é de graça; "Voltar como estava" devolve a distribuição à mão de antes (`P.camAnt`). Depois, trocar tudo usa os 3 resets grátis e a Pedra do Recomeço, como já era; sem eles dá para seguir o caminho só com os pontos novos.
+  À mão continua igual. No Duelo da Guilda os botões não fazem nada. Um aviso convida, uma vez só, quem tem ponto parado; o tutorial fala dos caminhos.
+- **A FORÇA MUDOU, para mais, em todo mundo** (contas em `stats`, `game3d.js`; `casca` também em `pvp.js`): o simulador mostrou que VIT quase não ajudava e que, do nível 110 em diante, o atributo principal valia menos que a DES. Agora cada ponto do principal dá +0,15% de dano;
+  cada ponto de VIT dá +0,5% de vida, -0,2% do dano que leva (até 25%) e +0,3% nas curas, por cima do que já davam. Exemplo: 126 de FOR = +19% de dano; 100 de VIT = +50% de vida e -20% do dano. Monstros e chefes não mudaram: **se ficarem fáceis demais, é aqui que se mexe**.
+  Cura de grupo (`grupo.js`): leva a VIT de quem cura e o teto passou de 60% para 80% da vida.
+- **Medido** (`scripts/teste/balanco/run_a.txt`, níveis 40, 110, 200 e 300): Equilibrado bate de 90 a 100% do Ataque e aguenta uns 45% mais; Resistência e Suporte batem de 76 a 89% e aguentam quase o dobro. Repetido em 27/12 no jogo de hoje, nos níveis 110 e 200, em quatro heróis: igual.
+- **Salvo em** `P.cam`, `P.camV`, `P.camAv` e `P.camAnt` (lista `keep` do `save()`). Servidor e contas não mudaram.
+- **Consertado junto:** fechar a ficha por outra janela deixava a classe `ficha-aberta` presa e o menu de cima sumia; a janela nova não usa essa classe.
+- **Testado** num WebKit de verdade (motor do iPhone, no computador), com o servidor local, 844×390, 740×350 e 1280×760: 15 conferências (escolher, desfazer, resets, pedra, sem reset, à mão, subir de nível, salvar, duelo, os seis heróis do nível 1 ao 300), sair e entrar de novo, dano e cura com monstro de verdade. **Não testado:** iPhone e Android de verdade.
+- **Para voltar atrás:** `git checkout 8cdbcb8 -- 3d/game3d.js 3d/pvp.js 3d/grupo.js 3d/cosmeticos.js 3d/index.html 3d/tutorial.js`, apagar `3d/atributos.js` e publicar. Os pontos de cada um continuam onde estiverem.
 
 ## Feito em 27/12: um livro só, com abas: o Livro do Colecionador (versões 27/12 · 429 e 430, v575)
 O Rone: "os livros deveriam ser reunidos somente em um só"; "não precisa só ser as 6 abas [...] tô dando uma ideia e vc melhora a ideia"; sobre o prêmio, "Vc decide", "Pelo bem do jogo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
@@ -102,8 +120,7 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
 2. ~~Chapéus que não apareciam~~: feito e no ar (27/12, v568), ver "Feito em 27/12: todo item de cabeça aparece". Os cinco de herói do nível 20 já estão na pasta e na lista `GLB` e só entram no jogo quando a faixa 20 da `linhagem.js` for ligada (item 1).
    A dúvida dos dois atributos ("quando vc cria um hat ganha algum atributo e quando guarda ganha outro") foi feita na versão 428: ganhar dá ataque e magia, guardar dá vida.
 3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
-4. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
-   DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.
+4. ~~Atributos claros~~: feito e no ar (27/12, versão 431), ver "Feito em 27/12: Atributos claros".
 5. ~~Tela de escolher o personagem~~: feita (27/12), ver abaixo. Falta o Rone conferir no iPhone, dentro do jogo.
 6. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
 7. ~~Loja de Visuais no estilo novo~~: feita (27/12), junto com a Loja do Reino. Ver "as duas lojas de cara nova".

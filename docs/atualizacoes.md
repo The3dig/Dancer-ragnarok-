@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 27/12
 
+- **Escolha o caminho do seu herói**: O botão **Atributos** tem janela nova. São três caminhos prontos: **Ataque**, **Equilibrado** e **Resistência** (na Lyra e na Mãe, **Suporte**). Toque para ver como fica, e cada nível novo entra sozinho. A primeira troca é de graça e dá para voltar como estava. Quem prefere distribuir à mão continua igual. E todos ficaram mais fortes: **VIT** agora dá mais vida, tira parte do dano e melhora as curas, e o atributo principal dá mais dano.
 - **Um livro só para toda a sua coleção**: O **botão do livro**, na barra de cima, abre o **Livro do Colecionador**: chapéus, pets, armas, armaduras, joias, cartas, relíquias, montaria, materiais e outros itens. Ele mostra o que você já achou, o que falta e **onde cai**. A peça entra sozinha, e cada aba completa dá um **título**. Seus chapéus e pets continuam todos lá.
 - **O Livro de Chapéus dá dois atributos**: **Ganhar** um chapéu dá **ataque e magia**. **Guardar** no Livro dá **vida**. Cada chapéu mostra quanto dá, e quem já tinha bônus não perdeu nada. O Livro fica na mochila.
 - **Os elmos ficaram iguais à foto**: Elmo fechado agora **fecha a cabeça toda**, com os olhos do herói na fresta. Os 30 elmos, capuzes e coroas foram refeitos. Prefere mostrar o rosto? Na mochila, toque em **Ficar sem chapéu**: o bônus da peça continua.

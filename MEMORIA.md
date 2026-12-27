@@ -102,3 +102,10 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Tira ou botão novo dentro de janela de outro arquivo:** usar `div` e classe própria. Um `<nav>` pegou o estilo dos botões da janela dos mascotes.
 - **Item novo entra sozinho no livro.** Se não cai de monstro, precisa de uma linha em `VEM` (`3d/livro.js`) dizendo de onde vem; `scripts/livro/t_livro.js` acusa.
 - **Prêmio de coleção é título, não força** (decidido com o Rone em 27/12). Não pôr bônus em aba nova.
+
+## Lições de 27/12 (Atributos claros)
+- **Trabalho parado de outra conversa sem salvar** dá para recuperar inteiro pelo registro dela (os arquivos que escreveu e os comandos que rodou), sem acordar ninguém. Encaixar no código de hoje, trecho por trecho, nunca colar o arquivo por cima.
+- **Nome de classe de estilo curto se repete:** `.at-` já era do `auto.js` (caça automática) e uma janela apagava a outra. Antes de escolher o prefixo: `grep -n "\.xx-" 3d/*.js 3d/*.css`. O dos atributos é `.atb-`.
+- **A caixa de conversa (`#dialog`) mora dentro do `#hud` (z-index 2):** janela de tela cheia presa no `body` fica na frente dela. Confirmação de dentro da janela tem que ser desenhada na própria janela.
+- **`body.touch #janela` ganha de `#janela.classe`:** regra de tamanho para janela nova precisa das duas formas, senão no celular fica com a largura velha.
+- **Força do herói se mexe só em `stats` (`game3d.js`)** e se mede com `run_a.txt` antes e depois.

@@ -117,7 +117,7 @@ const Grupo = (() => {
     if (!gp() || !online() || !membros().length) return;
     const ok = s.type === 'heal' || (s.type === 'buff' && !s.fury && !Object.values(s.mods || {}).some(v => v < 0) && !(s.mods && s.mods.poison));
     if (!ok) return;
-    apoios.push({ k: Math.random().toString(36).slice(2, 8), id: s.id, nome: s.name, ic: s.icon, t: s.type, pct: s.pct || s.heal || 0, dur: s.dur || 0, mods: s.mods || null, at: Date.now() });
+    apoios.push({ k: Math.random().toString(36).slice(2, 8), id: s.id, nome: s.name, ic: s.icon, t: s.type, pct: (s.pct || s.heal || 0) * stats.cura(), dur: s.dur || 0, mods: s.mods || null, at: Date.now() });
     if (!P.apoioAviso) { P.apoioAviso = 1; log(`👥 <b>${s.name}</b> também vale para quem é do seu grupo e está perto (até 15 m).`, 'sys'); }
   }
   function sortear(m) {
@@ -243,7 +243,7 @@ const Grupo = (() => {
       if (r.s.gp !== gp() || !gp() || Math.hypot(r.x - P.x, r.z - P.z) > 15 || P.dead) continue;
       for (const a of (r.s.ga || [])) {
         if (!a || apoioVisto.has(a.k)) continue; apoioVisto.add(a.k); if (apoioVisto.size > 200) apoioVisto = new Set([...apoioVisto].slice(-100));
-        if (a.t === 'heal' && a.pct > 0) { const v = Math.round(stats.maxHp() * Math.min(0.6, a.pct)); P.hp = Math.min(stats.maxHp(), P.hp + v); floater(P.x, P.y + 2.4, P.z, '+' + v, 'heal'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x8affb0, 16, 2, 0.6); }
+        if (a.t === 'heal' && a.pct > 0) { const v = Math.round(stats.maxHp() * Math.min(0.8, a.pct)); P.hp = Math.min(stats.maxHp(), P.hp + v); floater(P.x, P.y + 2.4, P.z, '+' + v, 'heal'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x8affb0, 16, 2, 0.6); }
         if (a.t === 'buff' && a.mods && typeof addBuff === 'function') { addBuff(a.id + '_g', Math.min(60, a.dur || 20), noAmigo(a.mods, r.s.look && r.s.look.cls), a.ic); if (a.pct) P.hp = Math.min(stats.maxHp(), P.hp + stats.maxHp() * Math.min(0.3, a.pct)); }
         log(`👥 ${esc(r.n)} usou <b>${esc(a.ic)} ${esc(a.nome)}</b> em você.`, 'sys');
       }

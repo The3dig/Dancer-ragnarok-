@@ -1690,11 +1690,18 @@ function badd(k) { let v = ['def', 'crit', 'regen'].includes(k) && typeof pas ==
 const gearB = k => (typeof Vida !== 'undefined' ? Vida.gear(k) : 0) + (typeof Mascotes !== 'undefined' ? Mascotes.bonus(k) : 0);   // equipamentos + mascote que está junto
 // vantagens da guilda (guilda.js): xp, cr, desc, hp, dano, drop
 const gBon = k => (typeof Chapeus !== 'undefined' && running ? Chapeus.bonus(k) : 0) + (k === 'dano' && typeof Renascer !== 'undefined' ? Renascer.bonus('dano') : 0) + (typeof Poderes !== 'undefined' && running ? Poderes.v(k) : 0) + (typeof Vida !== 'undefined' && Vida.cartaBonus && running ? Vida.cartaBonus(k) : 0) + (typeof Guilda !== 'undefined' && running ? (Guilda.bonus()[k] || 0) : 0) + (typeof Guerra !== 'undefined' && running ? Guerra.bonus(k) : 0) + (typeof Comodos !== 'undefined' && running ? Comodos.bonus(k) : 0);   // + 🏠 Descansado (conforto da casa)   // + a Fortaleza (guilda que venceu a guerra)
+/* caminhos de atributos (atributos.js, medido em 26/12, no ar em 27/12): VIT só aumentava 12% da resistência e custava um terço do dano, e do nível 110
+   em diante o atributo principal valia menos que a DES, porque quase tudo vinha do equipamento. Agora cada ponto do principal dá +0,15% de dano e cada
+   ponto de VIT dá +0,5% de vida, -0,2% de dano sofrido e +0,3% de cura, por cima do que já davam. Ninguém perde nada */
+const PRINC = .0015;
 const stats = {
-  atk: () => { const c = CLS(); const main = c.dmg === 'dex' ? P.dex * 2 + P.str * 0.5 : P.str * 2 + P.dex * 0.5; return Math.round((6 + P.lv + main + P.luk * 0.3 + (c.magic ? 0 : gearB('pow'))) * bmul('atk') * (1 + gBon('dano'))); },
-  matk: () => Math.round((6 + P.lv + P.int * 3 + P.dex * 0.3 + (CLS().magic ? gearB('pow') : 0)) * bmul('matk') * (1 + gBon('dano'))),
+  atk: () => { const c = CLS(); const main = c.dmg === 'dex' ? P.dex * 2 + P.str * 0.5 : P.str * 2 + P.dex * 0.5; return Math.round((6 + P.lv + main + P.luk * 0.3 + (c.magic ? 0 : gearB('pow'))) * bmul('atk') * (1 + gBon('dano')) * (c.magic ? 1 : 1 + PRINC * P[c.dmg])); },
+  matk: () => Math.round((6 + P.lv + P.int * 3 + P.dex * 0.3 + (CLS().magic ? gearB('pow') : 0)) * bmul('matk') * (1 + gBon('dano')) * (CLS().magic ? 1 + PRINC * P.int : 1)),
   def: () => Math.floor(P.vit * 0.6) + badd('def') + gearB('def'),
-  maxHp: () => Math.round(((80 + P.vit * 13 + P.lv * 11) * CLS().hp * (1 + 0.12 * (P.tier || 0)) + gearB('hp')) * (1 + gBon('hp')) * (1 + pas('hp'))),
+  maxHp: () => Math.round(((80 + P.vit * 13 + P.lv * 11) * CLS().hp * (1 + 0.12 * (P.tier || 0)) + gearB('hp')) * (1 + gBon('hp')) * (1 + pas('hp')) * (1 + .005 * P.vit)),
+  /* VIT também é casca: tira 0,2% do dano sofrido por ponto, até 25%; e cura melhor quem tem corpo: +0,3% por ponto, em você e no grupo */
+  casca: () => 1 - Math.min(.25, .002 * P.vit),
+  cura: () => 1 + .003 * P.vit,
   maxSp: () => Math.round(((25 + P.int * 7 + P.lv * 3) * CLS().sp + gearB('sp')) * (1 + pas('sp'))),
   aspd: () => Math.max(0.2, CLS().aspd * (1 - P.agi * 0.009 - P.dex * 0.003)) / bmul('aspd') * (typeof Degraus !== 'undefined' ? Degraus.aspd() : 1) * (typeof Poderes !== 'undefined' ? Poderes.aspd() : 1),
   // recarga das habilidades (pedido do Wesley: "tipo a DEX servia pra isso" no Ragnarok): DEX tira 0,3% por ponto, INT 0,1%; no máximo 40% a menos
@@ -2061,7 +2068,7 @@ function hurtPlayer(m, mult = 1) {
   if (Math.random() < (m.type === 'kravenox' || m.servoKvx || m.type === 'vermeColosso' || m.servoVerme ? Math.min(0.15, stats.flee()) : m.d.perfura ? Math.min(0.3, stats.flee()) : stats.flee())) {   /* contra o Kravenox a esquiva quase não salva: fuja dos círculos */ floater(P.x, P.y + 2, P.z, 'Miss', 'miss'); Som.toca('corte', { vol: 0.4, tom: 1.25 }); return; }
   // antes era só "ataque − defesa": com equipamento refinado a defesa passava do ataque dos bichos e cada golpe tirava 1
   // (o Ludi não morria nunca). Agora a defesa corta muito, mas o golpe sempre leva pelo menos 40% do ataque.
-  const bruto = m.d.atk * mult * rand(0.85, 1.15); let dmg = Math.max(1, Math.round(Math.max(bruto - stats.def(), bruto * (m.d.perfura || 0.4))));   // Abismo e Kravenox atravessam mais a defesa
+  const bruto = m.d.atk * mult * rand(0.85, 1.15); let dmg = Math.max(1, Math.round(Math.max(bruto - stats.def(), bruto * (m.d.perfura || 0.4)) * stats.casca()));   // Abismo e Kravenox atravessam mais a defesa
   if (typeof Poderes !== 'undefined') { dmg = Poderes.recebe(m, dmg); if (dmg <= 0) { Poderes.levou(m); return; } }
   P.hp -= dmg; P.hurtT = 0.2; P.sit = false;
   floater(P.x, P.y + 2, P.z, dmg, 'hurt'); Audio8.sfx('ouch'); hurtFlash(dmg / stats.maxHp()); breakCast(); if (typeof Degraus !== 'undefined') Degraus.levou(m, dmg); if (typeof Poderes !== 'undefined') Poderes.levou(m);
@@ -2334,7 +2341,7 @@ function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; s
   switch (s.type) {
     case 'strike':
       VFX.strike(s, tgt); if (!temSom) Som.toca('corte', { vol: 0.5 }); hitOne(tgt, base);
-      if (s.heal) healP(stats.maxHp() * s.heal);
+      if (s.heal) healP(stats.maxHp() * s.heal * stats.cura());
       if (s.plunder) tgt.plundered = time;
       if (s.steal) { const z = irand(5, 12) + tgt.d.lv * 2; P.zeny += z; Audio8.sfx('coin'); floater(P.x, P.y + 2, P.z, `+${z} cr`, 'zeny'); }
       break;
@@ -2342,7 +2349,7 @@ function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; s
       Audio8.sfx(s.mult >= 3 ? 'boom' : 'skill');
       VFX.nova(s);
       nearAt(P.x, P.z, s.r).forEach(m => hitOne(m, base));
-      if (s.heal) healP(stats.maxHp() * s.heal);
+      if (s.heal) healP(stats.maxHp() * s.heal * stats.cura());
       if (s.regen) addBuff(s.id + '_regen', s.regen, { regen: 0.03 }, '💚');
       break;
     case 'blast': {
@@ -2380,13 +2387,13 @@ function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; s
     }
     case 'buff':
       addBuff(s.id, s.dur, s.mods, s.icon); Audio8.sfx('buff'); VFX.buff(s);
-      if (s.heal) { s = { ...s, heal: s.heal * (1 + pas('cura')) }; healP(stats.maxHp() * s.heal); }
+      if (s.heal) { s = { ...s, heal: s.heal * (1 + pas('cura')) }; healP(stats.maxHp() * s.heal * stats.cura()); }
       log(`${s.icon} <b>${s.name}</b> ativo por ${s.dur}s.`, 'gold');
       if (typeof Grupo !== 'undefined') Grupo.apoio(s);              // proteção também no grupo perto
       break;
     case 'heal':
       s = { ...s, pct: s.pct * (1 + pas('cura')) };                   // passivas de cura
-      Audio8.sfx('heal'); healP(stats.maxHp() * s.pct); VFX.heal(s);
+      Audio8.sfx('heal'); healP(stats.maxHp() * s.pct * stats.cura()); VFX.heal(s);
       if (typeof Grupo !== 'undefined') Grupo.apoio(s);              // cura também no grupo perto
       break;
     case 'summon':
@@ -3052,14 +3059,14 @@ function updateLabels() {
     if (el.dataset.meu !== h) { el.dataset.meu = h; el.innerHTML = `<span style="${cor ? 'color:' + cor : ''}">${G.gt ? `<em class="gtag aliada">[${G.gt}]</em> ` : ''}${P.name}</span> <span class="lv">Nv ${P.lv}</span><small>${tierName()}${tit}</small>`; } }
 }
 function updateHUD() {
-  $('btn-stat').classList.toggle('badge', P.statPts > 0); $('btn-skill').classList.toggle('badge', P.skillPts > 0);
+  const pontoLivre = typeof Atributos !== 'undefined' ? Atributos.falta() : P.statPts > 0; $('btn-stat').classList.toggle('badge', pontoLivre); $('btn-skill').classList.toggle('badge', P.skillPts > 0);
   const mh = stats.maxHp(), ms = stats.maxSp(), need = xpNeed(P.lv);
   $('st-name').textContent = P.name;
   $('st-lv').textContent = `${tierName()} · Nv ${P.lv}`;
   $('hpbar').style.width = (P.hp / mh * 100) + '%'; $('spbar').style.width = (P.sp / ms * 100) + '%'; $('xpbar').style.width = (P.xp / need * 100) + '%';
   $('hptxt').textContent = `${Math.ceil(P.hp)} / ${mh}`; $('sptxt').textContent = `${Math.floor(P.sp)} / ${ms}`; $('xptxt').textContent = `${(P.xp / need * 100).toFixed(1)}%`;
   $('zeny').textContent = P.zeny.toLocaleString('pt-BR');
-  $('btn-stat').classList.toggle('alert', P.statPts > 0);
+  $('btn-stat').classList.toggle('alert', pontoLivre);
   $('btn-skill').classList.toggle('alert', SKILLS.some((s, i) => canLearn(i)));
   if (!$('skillwin').classList.contains('hidden')) renderSkills();
   document.querySelectorAll('.slot[data-skill]').forEach(el => {
@@ -3597,60 +3604,8 @@ function fichaCodigo() {   // "impressão digital" do personagem: nome, nível, 
   let h = 2166136261; for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); }
   const x = (h >>> 0).toString(36).toUpperCase().padStart(7, '0'); return x.slice(0, 3) + '-' + x.slice(3, 7);
 }
-function renderStats() {
-  const w = $('statwin'); w.classList.add('ficha'); if (w.parentNode !== document.body) document.body.appendChild(w);   // fora do HUD: cobre a tela toda
-  const need = xpNeed(P.lv), xpPct = P.lv >= LV_MAX ? 100 : Math.min(100, P.xp / need * 100), hpM = stats.maxHp(), spM = stats.maxSp();
-  const barra = (cls, v, max, txt) => `<div class="fc-bar ${cls}"><i style="width:${Math.max(0, Math.min(100, v / max * 100)).toFixed(2)}%"></i><span>${txt}</span></div>`;
-  const tit = typeof Cos !== 'undefined' ? Cos.titulo() : null, gd = typeof Guilda !== 'undefined' && Guilda.info ? Guilda.info() : null;
-  const E = fichaEstilo();
-  const row = k => `<div class="srow"><span class="sl">${STAT_NAMES[k]}</span><b>${P[k]}</b><button data-st="${k}" ${P.statPts >= custoStat(P[k]) ? '' : 'disabled'} title="custa ${custoStat(P[k])} ponto(s)">+${custoStat(P[k]) > 1 ? `<small>${custoStat(P[k])}</small>` : ''}</button><span class="si">${STAT_INFO[k]}<i class="fc-parte"><i style="width:${(P[k] / E.tot * 100).toFixed(1)}%"></i></i></span></div>`;
-  const pct = v => `${(v * 100).toFixed(1).replace('.', ',')}%`;
-  const FIC = { '⚔️': 'st_atk', '✨': 'st_matk', '🛡️': 'st_def', '❤️': 'st_hp', '💧': 'st_sp', '⚡': 'st_aspd', '💥': 'st_dps', '🎯': 'st_crit', '💨': 'st_flee', '🏃': 'st_speed', '📏': 'st_alcance', '🩸': 'st_roubo', '🃏': 'inv_cartas' };   // ícones pintados da ficha (Gemini, 04/12)
-  const num = (ic, nome, v, dica) => `<div class="fc-n" title="${dica || ''}"><small>${FIC[ic] ? uiIc(FIC[ic]) : ic} ${nome}</small><b>${v}</b></div>`;
-  const ataques = 1 / stats.aspd(), mag = CLS().magic, danoBase = mag ? stats.matk() : stats.atk();
-  const b = P.bestiary || {}, tipos = Object.keys(b).filter(t => MOBDEF[t]), mortos = tipos.reduce((a, t) => a + b[t], 0), chefes = tipos.filter(t => MOBDEF[t].boss || MOBDEF[t].mini).reduce((a, t) => a + b[t], 0);
-  const tempo = (() => { const s2 = Math.floor(P.tempo || 0), d = Math.floor(s2 / 86400), h = Math.floor(s2 % 86400 / 3600), m = Math.floor(s2 % 3600 / 60); return d ? `${d}d ${h}h` : h ? `${h}h ${m}min` : `${m}min`; })();
-  const html = `<div class="wt"><button class="fc-voltar" data-close>⬅ Voltar</button><span class="fc-t">📜 Ficha do personagem</span><button class="x" data-close>×</button></div>
-  <div class="fc"><div class="fc-esq">
-    <section class="fc-id">
-      <div class="fc-nome">${P.name}${tit ? ` <em>${tit}</em>` : ''}</div>
-      <div class="fc-sub">${className(P.cls, P.gender)} · <b>Nível ${P.lv}</b>${P.tier ? ` · ${P.tier + 1}ª classe` : ''}${gd ? ` · ${Brasoes.svg(gd.emblema || '🛡️', 16)} ${gd.nome}` : ''}</div>
-      ${typeof Degraus !== 'undefined' ? Degraus.botao() : ''}
-      <div class="fc-xp"><div class="fc-xpt"><b>XP ${P.lv >= LV_MAX ? 'MÁXIMO' : xpPct.toFixed(2).replace('.', ',') + '%'}</b><small>${fmtN(P.xp)} / ${fmtN(need)} · faltam <b>${fmtN(Math.max(0, need - P.xp))}</b> para o nível ${P.lv + 1}</small></div>${barra('xp', xpPct, 100, '')}</div>
-      ${barra('hp', P.hp, hpM, `HP ${fmtN(P.hp)} / ${fmtN(hpM)}`)}
-      ${barra('sp', P.sp, spM, `SP ${fmtN(P.sp)} / ${fmtN(spM)}`)}
-      <div class="fc-cr">💰 <b>${fmtN(P.zeny)}</b> cr · ⏱️ ${tempo} jogando</div>
-    </section>
-    <section class="fc-atr">
-      <h4>Atributos</h4>
-      <div class="pts${P.statPts ? ' tem' : ''}">Pontos para distribuir: <b>${P.statPts}</b>${P.statPts ? ' · toque em <b>+</b>' : ''} ${botaoReset('atr')}</div>
-      <div class="sgrid">${STAT_KEYS.map(row).join('')}</div>
-      <div class="fc-est">🧬 <b>${E.txt}</b><br><small>Código do personagem: <b>${fichaCodigo()}</b> · muda com cada ponto e cada equipamento: nenhum é igual ao outro.</small></div>
-    </section></div>
-    <section class="fc-nums">
-      <h4>Combate</h4>
-      <div class="fc-grid">
-        ${num('⚔️', 'Ataque', fmtN(stats.atk()), 'dano físico')}${num('✨', 'Ataque mágico', fmtN(stats.matk()), 'dano de magia')}
-        ${num('🛡️', 'Defesa', fmtN(stats.def()), 'diminui o dano que você leva')}${num('❤️', 'Vida máxima', fmtN(hpM))}
-        ${num('💧', 'SP máximo', fmtN(spM))}${num('⚡', 'Ataques por segundo', ataques.toFixed(2).replace('.', ','))}
-        ${num('💥', 'Dano por segundo (normal)', fmtN(danoBase * ataques), 'ataque normal sem crítico nem habilidade')}${num('🎯', 'Crítico', pct(stats.crit()) + (stats.critSobra() > 0 ? ` <small>+${pct(stats.critSobra())} no golpe</small>` : ''), stats.critSobra() > 0 ? 'o crítico para em 75%; o que passa disso vira dano no golpe crítico' : 'chance de o golpe sair muito mais forte')}
-        ${num('💨', 'Esquiva', pct(stats.flee()))}${num('🏃', 'Velocidade', stats.speed().toFixed(1).replace('.', ',') + ' m/s')}
-        ${num('📏', 'Alcance', CLS().range.toFixed(1).replace('.', ',') + ' m')}${num('🩸', 'Roubo de vida', pct(pas('roubo')))}
-        ${num('🃏', 'Dano extra (cartas e guilda)', pct(gBon('dano')))}${num('💗', 'Vida extra (cartas e guilda)', pct(gBon('hp')))}
-        ${num('📈', 'XP extra', pct(gBon('xp')))}${num('⭐', 'Pontos extras da casa', fmtN(P.ptsExtra))}
-      </div>
-      <h4>Jornada</h4>
-      <div class="fc-grid">
-        ${num('⚔️', 'Monstros derrotados', fmtN(mortos))}${num('☠️', 'Chefes derrotados', fmtN(chefes))}
-        ${num('📖', 'Espécies no bestiário', fmtN(tipos.length))}${num('🃏', 'Cartas nível 10', fmtN(Object.keys(P.bestCard || {}).length))}
-        ${num('🗼', 'Andar mais alto da Torre', P.towerBest != null ? P.towerBest + 1 + 'º' : '—')}${num('💀', 'Desmaios', fmtN(P.mortes))}
-      </div>
-      ${typeof Jornada !== 'undefined' ? '<button class="fc-jorn" data-jorn>📜 Jornada completa</button>' : ''}
-    </section>
-  </div>`;
-  if (w.dataset.h !== html) { const sc = (w.querySelector('.fc') || {}).scrollTop || 0; w.innerHTML = html; w.dataset.h = html; const f = w.querySelector('.fc'); if (f) f.scrollTop = sc; }
-}
-$('statwin').addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) toggleStats(); if (e.target.closest('[data-reset]')) pedirReset('atr'); if (e.target.closest('[data-jorn]')) { toggleStats(); Jornada.abrir(); } if (e.target.closest('[data-formas]')) { toggleStats(); Degraus.painel(); } });
+function renderStats() { if (typeof Atributos !== 'undefined') Atributos.desenha(); }   /* a janela inteira é do atributos.js (27/12) */
+$('statwin').addEventListener('click', e => { const b = e.target.closest('[data-close]'); if (b) toggleStats(); if (e.target.closest('[data-jorn]')) { toggleStats(); Jornada.abrir(); } if (e.target.closest('[data-formas]')) { toggleStats(); Degraus.painel(); } });
 // ---------------- Reset de atributos e de habilidades (20/11): 3 de graça de cada; depois, só com o item comprado no Mercador (caro)
 const RESET_GRATIS = 3;
 const RESET_INFO = { hab: { nome: 'habilidades', item: 'reset_hab', ic: '📜' }, atr: { nome: 'atributos', item: 'reset_atr', ic: '🔄' } };
@@ -3660,6 +3615,7 @@ function fazerReset(t) {
   if (t === 'atr') {
     const r = CLASSES[P.cls].hero ? {} : (RACES[P.race] || { bonus: {} }).bonus, c = CLASSES[P.cls].bonus || {};
     for (const k of STAT_KEYS) P[k] = Math.max(1, 3 + (r[k] || 0) + (c[k] || 0));
+    P.cam = P.camAnt = null;   /* resetou: quer distribuir à mão (ou escolher outro caminho) */
     P.statPts = ptsTotais(P.lv, P.tier) + (P.ptsExtra || 0) + (P.ptsRen || 0);   // + pontos dos cômodos completos da casa e do renascimento
   } else {
     let tot = 0; for (const id in P.skillLv) tot += P.skillLv[id] || 0;
@@ -3690,7 +3646,7 @@ $('statwin').addEventListener('pointerdown', e => {
 });
 const stopHold = () => { clearTimeout(statHold); statHold = null; };
 addEventListener('pointerup', stopHold); addEventListener('pointercancel', stopHold);
-function toggleStats() { $('skillwin').classList.add('hidden'); $('statwin').classList.toggle('hidden'); document.body.classList.toggle('ficha-aberta', !$('statwin').classList.contains('hidden')); renderStats(); }   // com a ficha aberta os botões de luta continuam por cima
+function toggleStats() { $('skillwin').classList.add('hidden'); $('statwin').classList.toggle('hidden'); if (typeof Atributos !== 'undefined') Atributos.zera(); renderStats(); }
 
 // ---------------------------------------------------------------- árvore de habilidades
 const SK_MAX = 10;                 // cada habilidade vai até o 10; os pontos (1 por nível) não dão para tudo
@@ -4201,7 +4157,7 @@ function save() {
   if (!running || (typeof Nuvem !== 'undefined' && Nuvem.parado)) return;   /* 27/12: a conta entrou em outro lugar: esta aba não grava mais por cima */
   const keep = ['degrau', 'prova', 'formaMin', 'fundador', 'encanto', 'loja', 'offline', 'ptsExtra', 'ptsRen', 'ciclo', 'renasceu', 'cataTroca', 'cataFundo', 'cataZerou', 'dgSemana', 'ecoOuro', 'forjaSemAnim', 'tarefas', 'festa', 'bars', 'barIdx', 'usouSkill', 'dicaSkill', 'dicaSkill2', 'grupoLider', 'dueloBars', 'tempo', 'resetUsos', 'mortes', 'bestCard', 'presenca', 'pets', 'petAtivo', 'grupo', 'botsGrupo', 'grRec', 'dsfFoco', 'kvxDmg', 'vermeDmg', 'vermeCiclo', 'vermeKills', 'abismoCp', 'abismoBest', 'casaSeen', 'cidadeSeen', 'florestaSeen', 'praiaSeen', 'valdoraSeen', 'valeSeen', 'nosfe', 'pesca', 'statV', 'dsf', 'bar', 'towerCp', 'towerBest', 'qs', 'qFocus', 'evoMini', 'ui', 'hot', 'qGo', 'grave', 'graves', 'casa', 'cos', 'flag', 'pvpOn', 'pkCount', 'alfaKills', 'fb', 'fbDone', 'fieldKills', 'cards', 'refine', 'warps', 'secrets', 'tier', 'evo', 'bestiary', 'equip', 'qSeen', 'farmSeen', 'skillLv', 'skillPts', 'kvxWeek', 'kvxKills', 'title', 'name', 'race', 'cls', 'gender', 'hair', 'skin', 'dex', 'luk', 'lv', 'xp', 'zeny', 'statPts', 'str', 'agi', 'vit', 'int', 'hp', 'sp', 'inv', 'x', 'z', 'face', 'home', 'quest', 'qcount', 'best',
     /* 25/12: estas nunca tinham entrado na lista e se perdiam a cada entrada (as ★ do Despertar, desde 22/11; os trajes, os pontos da Oficina, o Livro das Regiões...) */
-    'ave', 'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'manual', 'leilao', 'chap', 'livro', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso', 'rel', 'relEq', 'relNova', 'asc'];
+    'ave', 'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'manual', 'leilao', 'chap', 'livro', 'cam', 'camV', 'camAv', 'camAnt', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso', 'rel', 'relEq', 'relNova', 'asc'];
   const src = P._duelo ? { ...P, ...P._duelo } : P;   // ⚖️ no Duelo da Guilda salva o personagem de verdade, não o igualado
   const o = Object.fromEntries(keep.map(k => [k, src[k]])); if (typeof Nuvem !== 'undefined' && Nuvem.base) o._b = Nuvem.base(+SAVE_KEY.slice(-1));   /* de qual salvamento do servidor este continua (nuvem.js) */
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(o)); } catch (e) { }

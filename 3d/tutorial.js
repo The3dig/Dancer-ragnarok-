@@ -13,7 +13,7 @@ const Tutorial = (() => {
     { txt: () => `Chegue perto de um monstro e toque em <b>⚔️ atacar</b>${TOUCH ? '' : ' (ou clique nele)'}. Derrote 1.`, alvo: 't-atk', ok: () => (P.kills || 0) > T().kills0 },
     { txt: () => 'Abra a <b>🎒 mochila</b>: ali ficam os itens. Toque numa peça para equipar.', alvo: 'btn-bag', ok: () => clicou('btn-bag') },
     { txt: () => 'À direita está o quadro de <b>📜 Missões</b>. Toque numa missão e o herói <b>anda sozinho</b> até ela.', alvo: 'quest', ok: () => typeof AUTO !== 'undefined' && AUTO.on },
-    { txt: () => 'Abra <b>📊 Atributos</b> e distribua seus pontos (força, vida, agilidade...).', alvo: 'btn-stat', ok: () => clicou('btn-stat') },
+    { txt: () => 'Abra <b>📊 Atributos</b> e escolha um caminho: o jogo distribui os pontos por você (ou distribua à mão).', alvo: 'btn-stat', ok: () => clicou('btn-stat') },
     { txt: () => 'Abra <b>📅 Tarefas</b>: 3 por dia, com prêmio. Vale entrar todo dia!', alvo: 'btn-tarefas', ok: () => clicou('btn-tarefas') },
     { txt: () => 'Abra <b>🏰 Masmorras</b>: todas as masmorras do Reino, e o botão <b>Ir até lá</b>.', alvo: 'btn-masmorras', ok: () => clicou('btn-masmorras') },
     { txt: () => 'Abra <b>👥 Grupo</b>: chame amigos para caçar juntos e dividir XP e itens.', alvo: 'btn-grupo', ok: () => clicou('btn-grupo') },

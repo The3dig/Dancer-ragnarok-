@@ -1,0 +1,9 @@
+/* window.__a = { cls: [...], lvs: [...], ws: { nome: 'atq' | 'eq' | 'res' }, n: rodadas }: mede os caminhos de atributos (atributos.js) com a distribuição de verdade do jogo.
+   Devolve [herói, nível, caminho, dano em 9 s, golpes que aguenta, atributos, ataque, recarga, tempo do golpe, crítico, golpes de chefe que aguenta]. Chamar de novo até falta = 0 */
+const S = window.SIM, R = [], t0 = performance.now(), A = window.__a, feito = window.__af = window.__af || {}, LIM = A.lim || 50000;
+for (const cl of A.cls) for (const L of A.lvs) for (const n in A.ws) { const k = cl + L + n; if (feito[k]) continue; if (performance.now() - t0 > LIM) return JSON.stringify({ falta: 1, R: Object.values(feito) });
+  S.heroi(cl, L); const v = Atributos.comeco(); Atributos.gasta(v, ptsTotais(L, P.tier) + (P.renasceu ? 100 : 0) + (P.degrau || 0) * 10, A.ws[n]); Object.assign(P, v);
+  S.monta(L, 2); P.rel = {}; P.relEq = []; S.alvo = S.bicho(L); let d = 0; const NN = A.n || 3; for (let i = 0; i < NN; i++) d += S.carta({}, 9, 17 + i * 211).d / NN;
+  const m = MOBDEF[S.alvo[0]], g0 = Math.max(m.atk - stats.def(), m.atk * .4) * stats.casca(), g = g0 * (1 - stats.flee()), gc = g0 * (1 - Math.min(.3, stats.flee()));
+  feito[k] = [cl, L, n, Math.round(d), +(stats.maxHp() / g).toFixed(1), v, Math.round(CLASSES[cl].magic ? stats.matk() : stats.atk()), +stats.cdMul().toFixed(2), +stats.aspd().toFixed(2), +stats.crit().toFixed(2), +(stats.maxHp() / gc).toFixed(1)]; }
+return JSON.stringify({ falta: 0, R: Object.values(feito) });

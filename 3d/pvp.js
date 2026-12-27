@@ -85,7 +85,7 @@ const PvP = (() => {
   // 🤖 golpe de um bot em mim (ele revida quando apanha e caça PK): mesma conta do golpe de jogador
   function golpeDeBot(nome, id, bruto) {
     if (P.dead || safe(P.x, P.z)) return false;
-    const dmg = segura(Math.max(1, Math.round(bruto - stats.def() * 0.6)));
+    const dmg = segura(Math.max(1, Math.round((bruto - stats.def() * 0.6) * stats.casca())));
     P.hp -= dmg; P.hurtT = 0.2; P.sit = false;
     floater(P.x, P.y + 2, P.z, dmg, 'hurt'); Audio8.sfx('ouch'); hurtFlash(dmg / stats.maxHp()); breakCast();
     if (P.hp <= 0) { P.hp = 0; P.dead = true; P.deadT = 3; P.combo = 0; diedTo({ peer: 'bot' + id, n: nome }, {}); }
@@ -105,7 +105,7 @@ const PvP = (() => {
         if (h.to !== me || (seen.get(r.peer) || 0) >= h.n) continue;
         seen.set(r.peer, h.n);
         if (P.dead || safe(P.x, P.z)) continue;
-        const dmg = segura(Math.max(1, Math.round(h.d - stats.def() * 0.6)));
+        const dmg = segura(Math.max(1, Math.round((h.d - stats.def() * 0.6) * stats.casca())));
         P.hp -= dmg; P.hurtT = 0.2; P.sit = false;
         floater(P.x, P.y + 2, P.z, dmg, 'hurt'); Audio8.sfx('ouch'); hurtFlash(dmg / stats.maxHp()); breakCast();
         if (P.hp <= 0) { P.hp = 0; P.dead = true; P.deadT = 3; P.combo = 0; diedTo(r, s); }
