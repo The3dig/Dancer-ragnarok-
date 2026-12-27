@@ -20,7 +20,9 @@ const Anuncio = (() => {
   }
   // página em tela cheia aberta (Masmorras, Bestiário, Trajes...): o aviso espera e aparece quando ela fechar,
   // em vez de cobrir o topo da página (pedido do Rone)
-  const paginaAberta = () => [...document.querySelectorAll('.mv-topo')].some(e => e.offsetParent !== null);
+  /* 27/12: as janelas em tela cheia (Mochila, Leilão, Livro, lojas) ficam por cima do anúncio: o da versão nova passava escondido atrás delas */
+  const cobre = () => { const p = document.elementFromPoint(innerWidth / 2, innerHeight / 2), w = p && p.closest('.win'); return !!w && +getComputedStyle(w).zIndex > 70; };
+  const paginaAberta = () => [...document.querySelectorAll('.mv-topo')].some(e => e.offsetParent !== null) || cobre();
   let tEsp = null;
   setInterval(() => { if (el && el.classList.contains('on') && el._o && paginaAberta()) { el.classList.remove('on'); clearTimeout(tHide); fila.unshift(el._o); el._o = null; setTimeout(proximo, 450); } }, 500);
   function proximo() {

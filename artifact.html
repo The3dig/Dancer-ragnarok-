@@ -284,8 +284,8 @@ if (/[?&](jafoi|r)=/.test(location.search)) { const u = new URL(location.href); 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor)
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
     r.update();
-    // no iPhone o app fica dias aberto em segundo plano: procura versão nova a cada 5 min e sempre que você volta para ele
-    setInterval(() => r.update().catch(() => {}), 5 * 60e3);
+    // no iPhone o app fica dias aberto em segundo plano: procura versão nova a cada 2 min (27/12; eram 5) e sempre que você volta para ele
+    setInterval(() => r.update().catch(() => {}), 2 * 60e3);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); });
   }).catch(() => {});
 // versão nova instalada: recarrega se ainda estiver na tela inicial; no meio do jogo, avisa
