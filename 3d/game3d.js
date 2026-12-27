@@ -2508,7 +2508,7 @@ const ZONES = {
   abfundo: { name: 'Ninho do Verme Colossal', music: 'q_reiVazio' },
   cidadela: { name: 'Cidadela do Cisma', music: 'c_cidadela', town: true },
   torre: { name: 'Torre do Cisma', music: 'm_torre' },         // épica sombria (scripts/compor_novas.py): o Rone não gostou do doom (torre_doom.mp4, guardado) nem da metal ópera (torre_opera.mp4)
-  topo: { name: 'Topo da Torre do Cisma', music: 'm_torre' },
+  topo: { name: 'Topo da Torre do Cisma', music: 'm_topo' },   // 27/12: era a mesma da Torre (scripts/som/musicas6.py)
   casa: { name: 'Sua Casa', music: 'c_casa' },
   minas: { name: 'Mina da Forja', music: 'm_mina' },
   cripta: { name: 'Cripta das Cartas', music: 'm_cripta' },

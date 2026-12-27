@@ -109,3 +109,10 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **A caixa de conversa (`#dialog`) mora dentro do `#hud` (z-index 2):** janela de tela cheia presa no `body` fica na frente dela. Confirmação de dentro da janela tem que ser desenhada na própria janela.
 - **`body.touch #janela` ganha de `#janela.classe`:** regra de tamanho para janela nova precisa das duas formas, senão no celular fica com a largura velha.
 - **Força do herói se mexe só em `stats` (`game3d.js`)** e se mede com `run_a.txt` antes e depois.
+
+## Lições de 27/12 (vozes dos MVPs e som)
+- **A família do bicho (`Som.familia`) não é só som:** ela decide o bônus "contra larvas", "contra ecos" etc. das cartas e relíquias. Trocar a voz é em `VOZ` (`3d/som.js`).
+- **Chave repetida num objeto (`FORA`): a de baixo vence calada.** Duas correções de 25/12 nunca tinham valido por isso.
+- **Som grande vai num banco à parte** (`som/<banco>.bin`, o quarto dado da linha no `SOM_BANCO`): só desce quando alguém pede. O primeiro pedido devolve falso; pedir antes (`Som.traz`) ou ter um som de reserva.
+- **Ouvir o jogo na máquina da nuvem:** `pulseaudio` com `module-null-sink` e `parec` gravam o som de verdade do WebKit. A música só toca se a janela for `Gtk.Window` (não `OffscreenWindow`), com `WebsitePolicies(autoplay=ALLOW)`, e se o servidor aceitar pedaços (Range), o que o `python3 -m http.server` não faz.
+- **Teste com o navegador lento:** o jogo cala os sons se ficar meio segundo sem desenhar (`naoVisto`); antes de cobrar som, pôr `ultimoDesenho = performance.now()`.

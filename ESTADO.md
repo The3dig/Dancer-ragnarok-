@@ -12,11 +12,22 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 432**
-- `sw.js`: dancarina-v582 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v577
-- Último aviso em `3d/avisos.js`: **n427**
+- Tela de entrada: **versão 27/12 · 433**
+- `sw.js`: dancarina-v583 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v578
+- Último aviso em `3d/avisos.js`: **n428**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: som em todos os lugares (versão 27/12 · 433, v578)
+Era o item 6 da FILA; o Rone: "Termina e faz tudo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
+- **Os 47 lugares, medidos um por um** num WebKit de verdade, com o site publicado servido no computador: em todos a música certa toca, com som saindo, e todas têm volume parecido (de -14,6 a -18,7 LUFS). Só o Topo da Torre repetia a da Torre: ganhou a dele, **"Acima, só o Silêncio"** (`scripts/som/musicas6.py` → `musica/m_topo.mp4`), no tom da Torre, com o Tema dos Irmãos cantado sem a quarta nota, que só aparece quando todos tocam juntos. A Biblioteca já tinha a dela.
+- **Os 113 monstros e chefes** (fora os objetos de bloco): todos têm ataque, dor e morte, e os 29 chefes têm urro de chegada e de morte. Nenhum estava mudo.
+- **16 estavam com a voz de outro bicho**, consertados em `VOZ` (`3d/som.js`): Larva da Essência (rosnava) e Eco Faminto (zumbia), com os Alfas deles; Larva do Abismo, Brasa Errante, Sineiro de Ossos, Guarda dos Espinhos Negros, Leitor de Tinta, Guarda do Corredor, Portador de Espelho, Guardião do Livro Vazio, Sombra de Seis Asas, Estátua do Rei do Último Mundo, e os dois protetores da Arena das Facções, Thornox · Luz e Kravenox · Escuridão (os dois rugiam como o Gigante do Vazio).
+  **Cuidado:** `familia` (`FORA` e `FAM`) também decide bônus de carta, relíquia e equipamento (`Poderes.povoDe`). Voz errada se conserta em `VOZ`, nunca na `FORA`. Nenhum bônus mudou.
+- **Limiar:** a ilha soava como as Catacumbas (gotas, correntes, ossos). Agora tem vento, sussurros, pedrinhas e um sino de longe (`limiar` em `L`). O Fliperama também ganhou a linha dele.
+- **Urro de cada quarto de vida:** se o chefe tinha acabado de gritar, o urro se perdia; agora espera. O golpe que mata não toca mais dor e morte juntos.
+- **Não testado:** iPhone e Android de verdade, e ninguém ouviu a música nova e as vozes com ouvido de gente antes de publicar.
+- **Para voltar atrás:** `git checkout` do commit da versão 432 em `3d/som.js`, `3d/game3d.js` e `3d/som/musicas.js`, e publicar.
 
 ## Feito em 27/12: cada MVP com a sua voz (versão 27/12 · 432, v577)
 O Rone: "agora os Mvp tem barulhos??", "Tipo o q foi feito no limiar"; oferecida uma voz para cada um dos quatro, "Termina e faz tudo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
@@ -133,7 +144,7 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
 3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
 4. ~~Atributos claros~~: feito e no ar (27/12, versão 431), ver "Feito em 27/12: Atributos claros".
 5. ~~Tela de escolher o personagem~~: feita (27/12), ver abaixo. Falta o Rone conferir no iPhone, dentro do jogo.
-6. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
+6. ~~Som em todos os lugares~~: feito e no ar (27/12, versão 433), ver "Feito em 27/12: som em todos os lugares".
 7. ~~Loja de Visuais no estilo novo~~: feita (27/12), junto com a Loja do Reino. Ver "as duas lojas de cara nova".
 9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
 

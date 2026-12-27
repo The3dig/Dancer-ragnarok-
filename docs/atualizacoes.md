@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 27/12
 
+- **Cada bicho com a voz certa**: O **Topo da Torre** ganhou música própria. A **Larva da Essência**, o **Eco Faminto** e mais 14 monstros e chefes agora têm a voz deles, e a ilha do **Limiar** tem o próprio som. Os bônus das suas cartas e peças não mudaram.
 - **Cada MVP tem a sua voz**: A **Larva-Mãe**, a **Raiz Petrificada**, o **Guerreiro Cristalizado** e a **Larva Incendiária** agora têm voz própria: você ouve de longe quando um deles aparece, e o grito avisa quando vem o golpe do círculo vermelho.
 - **Escolha o caminho do seu herói**: O botão **Atributos** tem janela nova. São três caminhos prontos: **Ataque**, **Equilibrado** e **Resistência** (na Lyra e na Mãe, **Suporte**). Toque para ver como fica, e cada nível novo entra sozinho. A primeira troca é de graça e dá para voltar como estava. Quem prefere distribuir à mão continua igual. E todos ficaram mais fortes: **VIT** agora dá mais vida, tira parte do dano e melhora as curas, e o atributo principal dá mais dano.
 - **Um livro só para toda a sua coleção**: O **botão do livro**, na barra de cima, abre o **Livro do Colecionador**: chapéus, pets, armas, armaduras, joias, cartas, relíquias, montaria, materiais e outros itens. Ele mostra o que você já achou, o que falta e **onde cai**. A peça entra sozinha, e cada aba completa dá um **título**. Seus chapéus e pets continuam todos lá.
