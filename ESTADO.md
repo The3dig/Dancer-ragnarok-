@@ -8,9 +8,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 26/12 · 421**
-- `sw.js`: dancarina-v571 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v566
-- Último aviso em `3d/avisos.js`: **n417**
+- Tela de entrada: **versão 27/12 · 422**
+- `sw.js`: dancarina-v572 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v567
+- Último aviso em `3d/avisos.js`: **n418**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -30,7 +30,8 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
 7. **Loja de Visuais no estilo novo** (achado em 26/12 fazendo o Livro de Chapéus): a janela de auras, rastros e títulos ainda usa emoji grande e fundo antigo.
 9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
 
-## PRONTO em 27/12, NÃO PUBLICADO (espera o sim do Rone): a ave de guerra inteira
+## Feito em 27/12: a ave de guerra inteira (v567)
+O Rone, vendo o antes e depois: "pode por no ar tudo que arrumou". Feito pela mesma terceira conversa que fez a tela dos heróis; o ramo `claude/dazzling-curie-x3vig3` já tem tudo (buscar antes de continuar trabalho parado).
 Print do Ludi no Ninho de Valtrion: a sombra da Ossira sem cabeça e sem pés ("Até na sombra tá bugada"). Três causas, todas repetidas e consertadas:
 - **A foto do ninho** (`Ninho.foto`) chama `Montaria.animar`, que escolhe o nível de detalhe pela câmera do MUNDO. Longe do ponto 0,0 do mapa a foto saía na versão de longe, sem as peças miúdas. Agora a ave da foto leva `o.inteira = true` e não simplifica.
 - **A ave dos outros, de longe** (uns 55 m no celular, 80 m no computador), perdia cabeça e pés: o corte padrão do ateliê é 10% da altura. Em `valtrion.js` ela agora usa `corte: [.16, .16]` (7 mil faces de longe, 18 mil de perto).

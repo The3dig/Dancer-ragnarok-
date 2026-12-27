@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 27/12
+
+- **🐦 A ave de guerra aparece inteira**: No **Ninho de Valtrion**, a sombra e a foto das irmãs saíam sem a cabeça e sem os pés. Está consertado. A ave também aparece inteira quando você cavalga **embaixo das árvores** e quando outro jogador passa montado **lá longe**.
+
 ## 26/12
 
 - **✨ Escolha o herói vendo ele lutar**: Ao criar um personagem, toque no herói e ele **ataca na hora**. Do lado ficam a **história** e as **20 habilidades**: toque numa para ver o golpe completo. Cada herói tem também o seu **vídeo**. E, quando você toca num personagem seu, ele comemora antes de entrar no Reino.
