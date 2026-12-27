@@ -140,3 +140,4 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Bicho que não pode entrar em missão, sorteio nem bestiário:** pôr no `MOBDEF` com `enumerable: false`.
 - **Nome de gente igual ao de uma ficha do `povo3d.js` esconde o boneco** (ele acha que é da cidade). Ficha e placa com nomes diferentes.
 - **Teste de tempo com o navegador lento:** o relógio do jogo anda até três vezes mais devagar. Rodar `passoJogo(.033)` em laço, sem esperar o relógio.
+- **Teste com dois aparelhos sempre:** quem entra primeiro vira dono dos mini-chefes, e o que depende disso (`Chefes.ai`) parece funcionar. Repetir no aparelho que NÃO é dono de nada (`mobs.filter(m => m.d.mini && m.dono === Net.me)` vazio).

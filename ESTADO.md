@@ -12,8 +12,8 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 439**
-- `sw.js`: dancarina-v589 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v584
+- Tela de entrada: **versão 27/12 · 440**
+- `sw.js`: dancarina-v590 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v585
 - Último aviso em `3d/avisos.js`: **n434**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
@@ -27,6 +27,7 @@ O Rone: "onde fica o cristal carmesim deveria ser fechado por uns 200 guardas", 
 - **Cair não custa nada:** `morreu` e `volta` devolvem para o lado de fora com a vida cheia, sem perder XP nem sacola.
 - **Peso:** os de perto são cópias da pose (um desenho por pose); os de longe são fotos do próprio guarda, tiradas de 8 lados na entrada, num desenho só. No mesmo navegador de teste: chegada 53 desenhos e 138 mil triângulos, parede de escudos com alarme 51 e 304 mil; Limiar 127 e 296 mil; Solmira 318 e 752 mil.
 - **Arquivos:** `3d/carmesim_cena.js` (cenário, tropa, fachada do portal), `3d/carmesim.js` (regras). Ganchos: `blocked` (`f.bloq`), `onDeath` (`morreu`), `updatePlayer` (`Carmesim.volta`), `auto.js` (`d.guarda`), `central.js`, `guardiao_limiar.js`, `povo3d.js`, `limiar_ilha.js` (a rua do meio só vai até o fim do lado que tem porta).
+- **Acerto na 440 (v585): as flechas.** Os círculos do chão (`Chefes.aviso`) só andavam em quem controla um mini-chefe do mapa (o servidor escolhe quem); para os outros o círculo sumia sem acertar. Agora `aviso(..., true)` põe o círculo numa lista solta, que anda sempre, e a fortaleza usa essa. **O mesmo defeito vale para os golpes de círculo do Devorador e para um dos Capítulos** (chamam `Chefes.aviso` sem o `true`): não mexi, porque muda a dificuldade deles; o Rone decide.
 - **Falta o Rone decidir:** o nome da corporação (está "a Corporação") e quando a invasão abre (dia marcado ou quando juntar gente).
 - **Testado** num WebKit de verdade, no computador, com o servidor local: 844×390 e 1366×700; níveis 5, 150 e 300; avanço e as 29 habilidades contra os escudos; dois jogadores ao mesmo tempo; sair pelo arco e pelo botão; fechar o jogo lá dentro e voltar (acorda na frente do portal); e o chão inteiro conferido ponto a ponto. **Não testado:** iPhone, Mac e Android de verdade.
 - **Para voltar atrás:** tirar as linhas de `carmesim_cena.js` e `carmesim.js` de `3d/index.html` e publicar. O portal some junto. Servidor e contas não mudaram.

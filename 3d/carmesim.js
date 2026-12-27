@@ -99,7 +99,7 @@ const Carmesim = (() => {
   /* rajada: círculos no chão avisam; quem fica dentro leva */
   function rajada(x, z, rad, dur, frac, n) {
     if (z > D.BORDA - 4) return; for (let k = 0; k < n; k++) { const a = Math.random() * TAU, r = Math.sqrt(Math.random()) * rad * .85; atira(x + Math.sin(a) * r, z + Math.cos(a) * r, dur - Math.random() * .1); }
-    if (typeof Chefes !== 'undefined' && Chefes.aviso) Chefes.aviso(X0 + x, Z0 + z, rad, dur, () => { if (typeof Som !== 'undefined') Som.toca('flecha', { x: X0 + x, z: Z0 + z, vol: .7, tom: .9 }); const p = mim(); if (Math.hypot(p.x - x, p.z - z) < rad + .2) fere(frac); });
+    if (typeof Chefes !== 'undefined' && Chefes.aviso) Chefes.aviso(X0 + x, Z0 + z, rad, dur, () => { if (typeof Som !== 'undefined') Som.toca('flecha', { x: X0 + x, z: Z0 + z, vol: .7, tom: .9 }); const p = mim(); if (Math.hypot(p.x - x, p.z - z) < rad + .2) fere(frac); }, true);
   }
 
   // ---------------- alarme: a ordem corre pela tropa como uma onda

@@ -71,7 +71,8 @@ const Chefes = (() => {
   }
   function update(dt) {
     if (!running) return;
-    if (warns.length && time - aiT > .5) for (const w of warns.splice(0)) { scene.remove(w.m); scene.remove(w.fill); }   /* o chefe caiu no meio do golpe: tira o círculo do chão */
+    if (warns.length && time - aiT > .5) for (const w of warns.splice(0)) { scene.remove(w.m); scene.remove(w.fill); }
+    corre(soltos, dt);   /* o chefe caiu no meio do golpe: tira o círculo do chão */
     const s = slotNow(), t = tIn(), { k, B, spot } = plan(s);
     const lutando = cur && !cur.dead && curSlot === s && cur.lastHit && time - cur.lastHit < 30 && t < SLOT - 20e3;   // no meio da luta ele não vai embora (até o fim da janela de 20 min)
     const alive = ((t >= START && t < START + LIFE) || lutando) && P.fbDone !== s;
@@ -127,15 +128,20 @@ const Chefes = (() => {
     const fill = new THREE.Mesh(warnGeo, new THREE.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); fill.position.copy(m.position); fill.position.y += 0.01; scene.add(fill);
     return { m, fill, x, z, rad, t, max: t };
   }
-  const warns = []; let aiT = 0;
-  const aviso = (x, z, rad, t, boom) => { const w = warn(x, z, rad, t); w.boom = boom; warns.push(w); return w; };
+  const warns = [], soltos = []; let aiT = 0;
+  /* soltos (27/12): os que não dependem de chefe nenhum (as flechas da fortaleza carmesim). Os outros só andam em quem controla
+     um mini-chefe do mapa: para quem não controla nenhum, o círculo sumia sem acertar */
+  function corre(L, dt) {
+    for (let i = L.length - 1; i >= 0; i--) {                        // avisos em andamento
+      const w = L[i]; w.t -= dt; const k = 1 - w.t / w.max;
+      w.fill.scale.setScalar(Math.max(0.01, w.rad * 2 * k)); w.m.material.opacity = 0.6 + Math.sin(time * 18) * 0.4;
+      if (w.t <= 0) { scene.remove(w.m); scene.remove(w.fill); L.splice(i, 1); w.boom(); }
+    }
+  }
+  const aviso = (x, z, rad, t, boom, solto) => { const w = warn(x, z, rad, t); w.boom = boom; (solto ? soltos : warns).push(w); return w; };
   function ai(m, dt) {
     aiT = time;
-    for (let i = warns.length - 1; i >= 0; i--) {                        // avisos em andamento
-      const w = warns[i]; w.t -= dt; const k = 1 - w.t / w.max;
-      w.fill.scale.setScalar(Math.max(0.01, w.rad * 2 * k)); w.m.material.opacity = 0.6 + Math.sin(time * 18) * 0.4;
-      if (w.t <= 0) { scene.remove(w.m); scene.remove(w.fill); warns.splice(i, 1); w.boom(); }
-    }
+    corre(warns, dt);
     if (m.dead || m.state !== 'chase' || P.dead) return false;
     m.spT = (m.spT ?? 4) - dt;
     if (m.busy > 0) { m.busy -= dt; m.moving = false; return true; }   // parado preparando o golpe
