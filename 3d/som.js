@@ -87,26 +87,35 @@ const Som = (() => {
      bicho parado perto de você faz a voz dele de vez em quando */
   const GRANDE = m => !!(m.d && (m.d.boss || m.d.mini || m.d.world || m.d.field)), URRO = { fd_gigante: 'r_gigante' }, DAFAM = { vazio: 'r_gigante' };
   const altura = m => ((m.model && m.model.h) || 1.8) * ((m.d && m.d.esc) || 1);
+  /* 27/12 (o Rone: "agora os Mvp tem barulhos??", "Tipo o q foi feito no limiar"): cada chefe de campo tem a voz dele (scripts/som/mvps.py), num banco só dele, que
+     desce quando a pessoa chega perto. Enquanto não chegou (ou sem internet), vale o urro da família. */
+  const MVP = { larvaMae: 'mae', raizPetra: 'raiz', cristalizado: 'cristal', larvaFogo: 'fogo' };
+  function propria(m, q) { const v = MVP[m.type], L = v && SOM_BANCO['mvp_' + v + '_' + q]; if (!L) return ''; if (!extras[L[0][3]]) { traz(L[0][3]); return ''; } return 'mvp_' + v + '_' + q; }
+  /* ele se faz ouvir de longe: um urro quando aparece (ou quando a pessoa entra na região dele) e o chamado de vez em quando, abafado pela distância */
+  function longe(m, d, t) {
+    if (d > 210 || !propria(m, 'urro')) return; if (!m.chegou) { m.chegou = 1; m.longeEm = t + 14 + Math.random() * 8; if (d > 20) toca(propria(m, 'urro'), { x: m.x, z: m.z, vol: 1, alcance: 230, perto: 62, dono: 1, treme: 0.04, bus: 'amb', eco: 1.5 }); return; }
+    if (m.state === 'chase' || d > 110 || t < m.longeEm) return; m.longeEm = t + 13 + Math.random() * 12; toca(propria(m, 'chama'), { x: m.x, z: m.z, vol: 1, alcance: 120, perto: 30, dono: 1, treme: 0.05, bus: 'amb', eco: 1.4 });
+  }
   function urra(m, porque = 've') {
-    if (!m || !m.type || !ctx) return; const f = familia(m.type), nome = URRO[m.type] || DAFAM[f] || 'r_' + f, morte = porque === 'morre', t = ctx.currentTime; if (!morte && m.urrou && t - m.urrou < 2.6) return; m.urrou = t; m.urraEm = t + 9 + Math.random() * 9;
-    const h = altura(m), tom = Math.max(0.74, Math.min(1.3, Math.pow(5.5 / Math.max(1.2, h), 0.24))) * (URRO[m.type] ? 1 : 0.96 + 0.08 * Math.random()), forte = { ve: 1.05, fase: 1.1, golpe: 0.8, solto: 0.62, morre: 1.15 }[porque] || 0.8;
-    toca(morte && nome === 'r_gigante' ? 'r_gigante_morre' : SOM_BANCO[nome] ? nome : 'rugido', { x: m.x, z: m.z, tom: morte && nome !== 'r_gigante' ? tom * 0.82 : tom, vol: forte, alcance: 70, perto: 20, dono: 1, folga: 0.6, treme: 0.05, pri: porque === 'solto' ? 0.2 : porque === 'golpe' ? 0.35 : 0.55 });
+    if (!m || !m.type || !ctx) return; const f = familia(m.type), eu = propria(m, { golpe: 'golpe', morre: 'morre' }[porque] || 'urro'), nome = eu || URRO[m.type] || DAFAM[f] || 'r_' + f, morte = porque === 'morre', t = ctx.currentTime; if (!morte && m.urrou && t - m.urrou < 2.6) return; m.urrou = t; m.urraEm = t + 9 + Math.random() * 9;
+    const h = altura(m), tom = eu ? 0.98 + 0.04 * Math.random() : Math.max(0.74, Math.min(1.3, Math.pow(5.5 / Math.max(1.2, h), 0.24))) * (URRO[m.type] ? 1 : 0.96 + 0.08 * Math.random()), forte = { ve: 1.05, fase: 1.1, golpe: 0.8, solto: 0.62, morre: 1.15 }[porque] || 0.8;
+    toca(morte && nome === 'r_gigante' ? 'r_gigante_morre' : SOM_BANCO[nome] ? nome : 'rugido', { x: m.x, z: m.z, tom: morte && !eu && nome !== 'r_gigante' ? tom * 0.82 : tom, vol: forte, alcance: 70, perto: 20, dono: 1, folga: 0.6, treme: 0.05, pri: porque === 'solto' ? 0.2 : porque === 'golpe' ? 0.35 : 0.55 });
   }
   function bicho(m, acao) {
-    if (!m || !m.type) return; const f = familia(m.type), a = time; if (acao !== 'morre' && m.vozT && a - m.vozT < (acao === 'sofre' ? 1.1 : 0.6)) return; if (acao === 'sofre' && Math.random() < 0.55) return; m.vozT = a;
+    if (!m || !m.type || (acao === 'sofre' && m.hp <= 0)) return; const f = familia(m.type), a = time; if (acao !== 'morre' && m.vozT && a - m.vozT < (acao === 'sofre' ? 1.1 : 0.6)) return; if (acao === 'sofre' && Math.random() < 0.55) return; m.vozT = a;
     const o = { x: m.x, z: m.z, tom: porte(m), vol: acao === 'morre' ? 1 : acao === 'sofre' ? 0.7 : 0.9, alcance: 34, perto: 10, folga: 0.13, bicho: 1 };
-    if (GRANDE(m)) { if (acao === 'morre') { urra(m, 'morre'); return; } if (!m.urrou) { urra(m, 've'); return; } o.vol *= 1.1; }
+    if (GRANDE(m)) { if (acao === 'morre') { urra(m, 'morre'); return; } if (!m.urrou) { urra(m, 've'); return; } o.vol *= 1.1; const eu = propria(m, acao === 'sofre' ? 'dor' : 'ataca'); if (eu) { toca(eu, { ...o, tom: 1, alcance: 46, perto: 14 }); return; } }
     toca('b_' + f + '_' + (acao === 'sofre' && f === 'verme' ? 'ataca' : acao), acao === 'sofre' && f === 'verme' ? { ...o, vol: 0.45, tom: o.tom * 1.25 } : o);
   }
   /* quatro vezes por segundo: quem está perto e parado chama; chefe em luta urra a cada quarto de vida, de vez em quando, e pisa pesado */
   let chamaEm = 0; function vozes() {
     if (typeof mobs === 'undefined' || !ctx) return; const t = ctx.currentTime, perto = []; if (!chamaEm) chamaEm = t + 2;
     for (const m of mobs) {
-      if (!m || m.dead || m.hp <= 0 || !m.d || m.d.objeto) continue; const d = Math.hypot(m.x - P.x, m.z - P.z); if (d > 46) continue;
+      if (!m || m.dead || m.hp <= 0 || !m.d || m.d.objeto) continue; const d = Math.hypot(m.x - P.x, m.z - P.z); if (MVP[m.type]) longe(m, d, t); if (d > 46) continue;
       if (GRANDE(m) && m.state === 'chase') {
         const q = Math.ceil(m.hp / m.maxHp * 4); if (m.quarto === undefined) m.quarto = q; if (q < m.quarto) { m.quarto = q; urra(m, 'fase'); } else if (m.urraEm && t > m.urraEm) urra(m, 'solto');
         if (altura(m) > 5) { const w = Math.hypot(m.x - (m.pgx || m.x), m.z - (m.pgz || m.z)); if (m.pgx === undefined || w > 2.4) { if (m.pgx !== undefined && w < 12) toca('passo_gigante', { x: m.x, z: m.z, vol: 0.75, alcance: 50, perto: 14, folga: 0.35, tom: 0.92 + 0.16 * Math.random(), dono: 1 }); m.pgx = m.x; m.pgz = m.z; } }
-      } else if (d > 3 && d < 24 && m.state !== 'chase') perto.push(m);
+      } else if (d > 3 && d < 24 && m.state !== 'chase' && !MVP[m.type]) perto.push(m);
     }
     if (t < chamaEm) return; chamaEm = t + 2.4 + Math.random() * 4.2; if (!perto.length || /^b_/.test(Audio8.musica || '')) return; const m = perto[Math.floor(Math.random() * perto.length)], f = familia(m.type);
     if (GRANDE(m)) toca(SOM_BANCO[URRO[m.type] || DAFAM[f] || 'r_' + f] ? 'b_' + f + '_chama' : 'rugido', { x: m.x, z: m.z, tom: porte(m) * 0.8, vol: 1, alcance: 44, perto: 12, bus: 'amb', eco: 1.3 }); else toca('b_' + f + '_chama', { x: m.x, z: m.z, tom: porte(m), vol: 0.95, alcance: 27, perto: 9, bus: 'amb', eco: 1.1, treme: 0.14 });
@@ -229,5 +238,5 @@ const Som = (() => {
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && win) win.classList.add('hidden'); });
   /* ouvido debaixo d'água: efeitos e ambiente abafados, música lá longe e o ronco do fundo */
   let abafado = false; function abafa(on) { abafado = on; if (!ctx || !filA) return; const t = ctx.currentTime; filA.frequency.setTargetAtTime(on ? 620 : 20000, t, on ? 0.10 : 0.25); if (Audio8.volume) Audio8.volume(cfg.m * (on ? 0.42 : 1)); const F = camada('fundoagua', rolo('lowpass', 210, 1.1, 0)); F.a.gain.setTargetAtTime(on ? 1.1 : 0, t, 0.4); }
-  return { toca, traz, magia, ataque, HAB, liga, abafa, ambiente, bicho, urra, golpe, painel, volumes, cfg, familia, chao, fontes, LUGARES: L, get pronto() { return !!(ctx && dados); }, get vivas() { return vivas; }, get abertos() { return [bufs.size, guardado]; } };
+  return { toca, traz, MVP, magia, ataque, HAB, liga, abafa, ambiente, bicho, urra, golpe, painel, volumes, cfg, familia, chao, fontes, LUGARES: L, get pronto() { return !!(ctx && dados); }, get vivas() { return vivas; }, get abertos() { return [bufs.size, guardado]; } };
 })();

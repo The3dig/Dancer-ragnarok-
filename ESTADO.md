@@ -4,7 +4,7 @@
 
 > **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
 > **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
-> **A ponta certa agora é o ramo `claude/project-thread-f2r2ag`** (tem o livro único e os atributos; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem os dois): buscar e juntar esse também.
+> **A ponta certa agora é o ramo `claude/project-thread-v77573`** (tem o livro único, os atributos e a voz dos MVPs; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
@@ -12,11 +12,22 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 431**
-- `sw.js`: dancarina-v581 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v576
-- Último aviso em `3d/avisos.js`: **n426**
+- Tela de entrada: **versão 27/12 · 432**
+- `sw.js`: dancarina-v582 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v577
+- Último aviso em `3d/avisos.js`: **n427**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: cada MVP com a sua voz (versão 27/12 · 432, v577)
+O Rone: "agora os Mvp tem barulhos??", "Tipo o q foi feito no limiar"; oferecida uma voz para cada um dos quatro, "Termina e faz tudo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
+- **Antes** os quatro usavam o urro da família, e a Larva-Mãe e a Larva Incendiária tinham o mesmo. **Agora** cada um tem os seus: urro, golpe especial, mordida, dor, chamado e morte (15 sons cada).
+  Larva-Mãe: gemido molhado de quem chama, e os filhotes respondem. Raiz Petrificada: madeira de pedra torcendo em três puxões, com lascas. Guerreiro Cristalizado: um homem preso no cristal, que soluça e grita, com sussurros e o coração batendo. Larva Incendiária: a pressão chia, a chama sai de uma vez e as brasas caem.
+- **Nenhum fala palavra**, de propósito: nem o livro nem o jogo dão fala a eles. A voz de cada um sai do que já existia (as lendas do `reliquias.js` e a Câmara dos Cristais do RPG). Quem fala continua sendo só o Guardião do Limiar.
+- **Quando toca:** ao aparecer, de longe, para quem está na região (até uns 200 m, abafado); parado, chama de vez em quando; no começo da luta, a cada quarto de vida, junto com o círculo vermelho do golpe, na mordida, na dor e na morte.
+- **Arquivos:** `scripts/som/mvps.py` (gera tudo, sem nada baixado) → `3d/som/mvps.js` e um banco por chefe, `3d/som/mvp_*.bin` (320 a 390 KB), que só desce quando a pessoa chega perto dele. Sem internet, vale o urro da família. No `3d/som.js`: `MVP`, `propria`, `longe`. No `3d/chefes.js`: `grita`.
+- **Chefe novo com voz:** uma família de sons no `mvps.py` (`<nome>_urro`, `_golpe`, `_ataca`, `_dor`, `_chama`, `_morre`) e uma linha em `MVP`.
+- **Testado** num WebKit de verdade (motor do iPhone, no computador), com o som gravado: os quatro, de longe até a morte, sem erro e sem estalo medido. **Não testado:** iPhone e Android de verdade, e ninguém ouviu com ouvido de gente antes de publicar.
+- **Para voltar atrás:** `git checkout 38e99b3 -- 3d/som.js 3d/chefes.js 3d/index.html sw.js` e publicar.
 
 ## Feito em 27/12: Atributos claros, os caminhos prontos de cada herói (versão 27/12 · 431, v576)
 O Rone: "vc vai deixar pré pronto os melhores atributos pros personagens [...] aqui não tá bem claro quais atributos são bons para cada classe e ainda tem que ter variação, algum suporte". Começado pela conversa do MMO em 26/12, parado sem salvar; em 27/12 ele mandou terminar ("Termina"). No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").

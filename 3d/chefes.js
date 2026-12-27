@@ -140,11 +140,11 @@ const Chefes = (() => {
     m.spT = (m.spT ?? 4) - dt;
     if (m.busy > 0) { m.busy -= dt; m.moving = false; return true; }   // parado preparando o golpe
     if (m.spT > 0) return false;
-    m.spT = rand(4.5, 7);
+    m.spT = rand(4.5, 7); const grita = () => { if (typeof Som !== 'undefined' && Som.MVP && Som.MVP[m.type]) Som.urra(m, 'golpe'); };   /* 27/12: a voz dele avisa o golpe junto com o círculo */
     const dP = Math.hypot(P.x - m.x, P.z - m.z);
     const fP = inTower(P.z) ? floorAt(P.x, P.z) : null, pRampa = fP && !fP.casa && rampa(fP, P.x, P.z);
     if (dP > 7 && dP < 26 && !pRampa) {                                             // salto: cai em cima de onde você estava
-      const tx = P.x, tz = P.z, w = warn(tx, tz, 4, 1.2); m.busy = 1.25; m.face = Math.atan2(tx - m.x, tz - m.z);
+      const tx = P.x, tz = P.z, w = warn(tx, tz, 4, 1.2); m.busy = 1.25; m.face = Math.atan2(tx - m.x, tz - m.z); grita();
       w.boom = () => { if (m.dead) return;
         // não cai em cima das escadarias da Torre (ficava preso lá em cima, fora do alcance)
         const fT = inTower(tz) ? floorAt(tx, tz) : null, naRampa = fT && !fT.casa && typeof rampa === 'function' && rampa(fT, tx, tz);
@@ -153,7 +153,7 @@ const Chefes = (() => {
         if (Math.hypot(P.x - tx, P.z - tz) < 4) hurtPlayer(m, 1.8); };
       warns.push(w); log(`⚠️ <b>${m.d.name}</b> vai saltar! Saia do círculo vermelho!`, 'bad'); falaMagia(m.x, groundY(m.x, m.z) + (m.model.h || 2) + 0.8, m.z, '💥 Salto Esmagador!');
     } else {                                                             // pancada em volta
-      const w = warn(m.x, m.z, 6.5, 1.1); m.busy = 1.15; falaMagia(m.x, groundY(m.x, m.z) + (m.model.h || 2) + 0.8, m.z, '🌋 Tremor da Terra!');
+      const w = warn(m.x, m.z, 6.5, 1.1); m.busy = 1.15; grita(); falaMagia(m.x, groundY(m.x, m.z) + (m.model.h || 2) + 0.8, m.z, '🌋 Tremor da Terra!');
       w.boom = () => { if (m.dead) return; Audio8.sfx('boom'); ring(m.x, m.z, 6.5, 0xe0a050, 0.6);
         if (typeof VFX !== 'undefined') { VFX.wave(m.x, m.z, 7, 0xffa040, 0.55); VFX.flash(new THREE.Vector3(m.x, groundY(m.x, m.z) + 1, m.z), 0xffa040, 4); }
         if (Math.hypot(P.x - m.x, P.z - m.z) < 6.5) hurtPlayer(m, 2.2); };
