@@ -21,7 +21,8 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
    sua. As missões da história que davam peça de região dão a do herói. As peças de região param de cair quando a faixa entra (`APOSENTA`); as que os jogadores têm continuam.
    **Para ligar uma faixa:** pôr os ícones (`<pre><faixa>_<espaço>`, ex. `krav20_arma`) em `3d/arte/icones` com o `scripts/icones/recebe.py`, juntar os nomes na lista do `3d/arte-icones.js` e escrever a faixa em `PRONTAS`. Testar sem arte: abrir com `#linhagem=20,40,60,85` (só em localhost).
    Medido: só com as 3 peças da história o herói já bate mais que com o conjunto de região de hoje; o conjunto cheio, de 1,4 a 2,7 vezes. A amostra de 6 capacetes está com a outra conversa: **falta o Rone aprovar** para ela esculpir as 42 da faixa 20 (depois 40, 60 e 85; os nomes estão no `linhagem.js`).
-2. **Chapéus:** o sistema está no ar (v562); falta pôr os modelos que a outra conversa vai entregar (thor20, lyra20, sera20, erya20, mae20 e nove antigos): copiar o .glb para `3d/arte/chapeus/` e pôr o nome na lista `GLB` do `3d/chapeus.js`.
+2. **Chapéus: MODELOS PRONTOS, NÃO PUBLICADOS** (27/12, terceira conversa), no ramo `claude/project-thread-9p425r`, esperando o Rone ver. Os nove que não apareciam já vestem nos seis heróis; os cinco de herói do nível 20 já estão na pasta e na lista `GLB` e
+   só entram no jogo quando a faixa 20 da `linhagem.js` for ligada (item 1). Ver "Chapéus que faltavam". Pergunta em aberto com ele: desbloquear e guardar dão o mesmo bônus (pontos do Livro) ou cada um dá um atributo?
 3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
 4. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
    DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.
@@ -65,6 +66,18 @@ O Rone, depois de testar a prévia no iPhone: "está divino", "Pode implementar"
 - **Desligar num passo:** tirar `<script src="escolha/ponte.js"></script>` do `3d/index.html` e publicar.
 - **Testado:** o jogo inteiro na simulação sem navegador (conta nova, 1, 2 e 3 personagens, criar, nome repetido, entrar, voltar, apagar, sair, internet caindo, arquivo que não vem) e a parte de texto e botões num Chrome de verdade (celular deitado, em pé e computador). **Não testado:** 3D da
   versão final num iPhone ou Android de verdade. As histórias dos heróis não foram conferidas com o livro.
+
+## Chapéus que faltavam (27/12; PRONTO, NÃO PUBLICADO)
+O Rone: "todo item de cabeça aparecesse e que a gente tivesse um livro pra guardar"; "consegue continuar de onde pararam lembrando que tudo passa pelas duas conversas". Feito pela terceira conversa, com as regras das duas.
+- **São 30 capacetes no jogo e os 30 aparecem.** Faltavam nove: `elmo_guardiao`, `elmo_sem_boca`, `elmo_gigante_cinzas`, `elmo_eclipse`, `elmo_entre`, `coroa_templo`, `capuz_leitor`, `elmo_semrosto`, `elmo_escolha`. Cada um é a mesma escultura do ícone (oficina da conversa dos
+  desenhos), com a janela do rosto aberta: 2 mil a 2,4 mil faces, 100 a 210 KB, só desce quando alguém usa.
+- **Elmo sem Boca:** a máscara tapa a boca e deixa os olhos livres. Como os irmãos têm a boca mais em cima, são dois arquivos (`elmo_sem_boca.glb` e `elmo_sem_boca_fera.glb`; lista `DOIS` no `chapeus.js`).
+- `chapeus.js` agora respeita o "dois lados" do `.glb` (folhas da Erya, penas da Seraphyne, dentro do capuz).
+- `coroa_sepulcral` continua a feita aqui (`chapeus_formas.js`). `elmo_abismo180` e `elmo_rei300` ainda não existem no jogo: não foram feitos.
+- **Junto neste ramo:** o conserto do gorro de festa e do Livro que voltava (ramo `claude/project-thread-3dco11`).
+- **Teste** (jogo inteiro em simulação, celular e computador): achar na mochila, vestir, aparecer na cabeça, guardar no Livro, usar como aparência, tirar, gravar e voltar; os nove nos seis heróis, sem erro. Formas 1, 2, 3, 6 e 10, foto da mochila, outro jogador e tela do login conferidos em foto.
+  NÃO testado em iPhone e Android de verdade.
+- Oficina: `kravenox-jogar`, ramo `claude/project-thread-9p425r`, `kit-kravenox/equipamentos/3d` e `fonte/capacete_glb.py`.
 
 ## Feito em 26/12: chapéus que mudam a aparência e o Livro de Chapéus (v562)
 O Rone, vendo a amostra dos seis capacetes: "alguma chance desses hat lindos quando equipados mudar a aparência [...] pontos por ter desbloqueado no livro, pontos por ter arquivado no livro e deixar como aparência".
