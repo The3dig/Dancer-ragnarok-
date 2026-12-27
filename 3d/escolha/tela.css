@@ -28,7 +28,7 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 .sozinho #modo { display: none; }
 
 /* ---------- voltar, conta, apagar (27/12) */
-#volta { position: fixed; z-index: 4; left: calc(var(--sL) + clamp(74px, 21vh, 118px)); top: calc(var(--sT) + 5px); width: 44px; height: 44px; display: grid; place-items: center; }
+#volta { position: fixed; z-index: 4; left: calc(var(--sL) + 6px); top: calc(var(--sT) + 5px); width: 44px; height: 44px; display: grid; place-items: center; }
 #volta svg { width: 27px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px #000); }
 #apagar, #conta, #extra { display: none; }
 .entrar #apagar, .entrar #conta, .entrar #extra { display: block; }
@@ -161,6 +161,8 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 @media (max-width: 960px) and (min-aspect-ratio: 5/4) { #escolher i { display: none; } #pe { gap: 8px; padding-left: calc(var(--sL) + 64px); } #formas button { padding: 0 8px; } }
 @media (max-width: 760px) and (min-aspect-ratio: 5/4) { :root { --ic: clamp(30px, 9.8vh, 44px); } #pe { gap: 6px; } #formas button { padding: 0 6px; font-size: 12px; } }
 
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { #volta { left: calc(var(--sL) + clamp(74px, 21vh, 110px)); } }   /* tela baixa: a coluna dos heróis vai até o alto, o voltar fica ao lado dela */
+
 /* ---------- em pé: heróis em cima, palco, ficha embaixo */
 @media (max-aspect-ratio: 5/4) {
   :root { --ic: min(calc((100vw - 32px - 4 * var(--vao)) / 5), 9.4vh, 96px); --vao: clamp(6px, 1.7vw, 12px); --texto: clamp(14px, 2vh, 19px); --ficha: calc(100vw - 32px); --alto: clamp(312px, 45%, 480px); }
@@ -168,7 +170,7 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
   #topo { right: 0; padding: 0 54px; top: calc(var(--sT) + 5px); } #modo button { min-height: 36px; padding: 0 clamp(9px, 3vw, 18px); font-size: clamp(12.5px, 3.6vw, 18px); }
   #som, #volta { top: calc(var(--sT) + 2px); } #volta { left: calc(var(--sL) + 4px); }
   .sozinho #conta { right: 54px; left: 54px; top: calc(var(--sT) + 14px); }
-  .entrar #herois section { display: flex; gap: clamp(14px, 6vw, 60px); } .entrar #herois button { --t: clamp(54px, 15vw, 100px); margin: 0 auto 38px; } .entrar #herois button em { display: block; left: 50%; top: calc(100% + 4px); translate: -50% 0 !important; text-align: center; max-width: 27vw; }
+  .entrar #herois section { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)); justify-content: center; width: 100%; gap: 0; } .entrar #herois button { --t: clamp(54px, 15vw, 100px); margin: 0 auto 38px; } .entrar #herois button em { display: block; left: 50%; top: calc(100% + 4px); translate: -50% 0 !important; text-align: center; max-width: min(31vw, 190px); }
   #herois { left: 0; right: 0; top: calc(var(--sT) + 52px); bottom: auto; display: flex; justify-content: center; gap: clamp(12px, 5vw, 44px); }
   #herois section { grid-template-columns: repeat(3, auto); gap: 2px clamp(4px, 1.6vw, 14px); } #herois h3 { grid-column: 1 / -1; font-size: clamp(12px, 3vw, 15px); }
   #herois button { --t: clamp(44px, 12.8vw, 88px); } #herois button em { display: none; }

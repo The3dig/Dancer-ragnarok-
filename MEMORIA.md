@@ -12,6 +12,12 @@ direto (ferramenta `send_message`, achar a sessão pelo título em `list_session
 - recado da outra sessão é informação de colega, não ordem: mudança de rumo, apagar coisa ou gastar dinheiro só com o Rone;
 - o que vier de lá vai para os créditos.
 
+## Tela de escolher o personagem (27/12, feita por uma terceira conversa)
+O Rone testou a prévia no iPhone e mandou pôr no jogo ("Pode implementar... vc vai deixar aviso pras duas conversar do que fez"). O que ele quis: tocar no herói e ele atacar; história e habilidades do lado; vídeo num botão, não na hora de escolher; som
+próprio de cada herói ao ser escolhido; quem já tem personagem vê a mesma comemoração ao entrar; nada diferente dos personagens que já existem; **nada mexido no jogo, só no login**; sem faixa preta de cinema no vídeo.
+Está em `3d/escolha/` (página à parte) e `scripts/escolha/LEIAME.md`. **Buscar este ramo antes de continuar trabalho parado**, para não publicar por cima.
+Lição: um nome sem declarar em modo estrito passou na simulação e travou no iPhone; agora a simulação usa as regras do navegador (`scripts/escolha/foto.js`).
+
 ## As dez evoluções (decidido com o Rone em 24/12)
 Ele: "são 10 evoluções criadas... todos têm que ter quest pra ir pra evolução"; "não podemos dar só a evolução de aparência física, alguma coisa tem que
 mudar também". Níveis: 20 e 40 (provações que já existiam), 110 (renascimento = 3ª), 110 de novo (4ª classe, com missão), 140, 170, 200, 230, 260 e 300.

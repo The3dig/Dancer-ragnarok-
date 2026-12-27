@@ -1,12 +1,16 @@
 # Estado do jogo (atualizar ao fim de cada trabalho)
 
-Última atualização: 26/12/2026.
+Última atualização: 27/12/2026.
+
+> **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
+> **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Quem tem trabalho não salvo (a conversa do MMO, nos **Atributos claros**: `3d/atributos.js`,
+> `game3d.js`, `grupo.js`): guardar primeiro (`git stash` ou commit), juntar e só então publicar. Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 11/12 · 338**
-- `sw.js`: dancarina-v488 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v478
-- Último aviso em `3d/avisos.js`: **n347**
+- Tela de entrada: **versão 26/12 · 421**
+- `sw.js`: dancarina-v571 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v566
+- Último aviso em `3d/avisos.js`: **n417**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -21,10 +25,24 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
 3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
 4. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
    DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.
-5. **Tela de escolher o personagem:** ao tocar em cada um, ele ataca (ao vivo em 3D, combinado no lugar de vídeo gravado) e do lado aparecem a história dele e a do lado (Luz ou Escuridão), para a pessoa decidir.
+5. ~~Tela de escolher o personagem~~: feita (27/12), ver abaixo. Falta o Rone conferir no iPhone, dentro do jogo.
 6. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
 7. **Loja de Visuais no estilo novo** (achado em 26/12 fazendo o Livro de Chapéus): a janela de auras, rastros e títulos ainda usa emoji grande e fundo antigo.
 9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
+
+## Feito em 27/12: tela nova de escolher o personagem (v566, só no login)
+O Rone, depois de testar a prévia no iPhone: "está divino", "Pode implementar". Limite dele: **"Não mexer nada no jogo, isso é tudo no login."** Tudo explicado em `scripts/escolha/LEIAME.md`.
+- **Criar novo:** barra com os seis heróis; tocar no herói e ele ataca; história e 20 habilidades do lado (passar o mouse ou tocar diz o que faz e solta, com o golpe completo); as onze formas (‹ ›); botão **Vídeo** (apresentação de cada herói, ao vivo);
+  ao escolher, ele comemora e faz o som dele, e aí pede o nome.
+- **Seus personagens:** as três vagas da conta, com forma e chapéu de verdade; tocar em um: a mesma comemoração, e entra. Apagar (dois toques), sair da conta, voltar e Mais jogos continuam.
+- **Como é feita:** uma página à parte (`3d/escolha/index.html`) num quadro por cima do login. `3d/escolha/ponte.js` liga as duas. Os ajustes nos golpes, a câmera e a cena valem só lá dentro: luta, sons, modelos, servidor e contas não mudaram.
+- **A tela antiga ficou inteira** (`3d/palco.js` + `contas.js`) e abre sozinha se o celular for fraco (`leveAuto = fraco`), se um arquivo não vier, se faltar memória ou se o jogo fechar nela. De propósito: `#telaantiga`. Os testes de `scripts/teste` entram por ela.
+- **Arquivos do jogo tocados (pouca coisa):** `3d/contas.js` (abre a tela nova e mostra `mostrar`, `jogar`, `usar`, `apagar`, `voltar`), `3d/game3d.js` (uma linha no `loop`: `window.ESCOLHA`), `3d/index.html` (um `<script>`), `scripts/publicar.sh` (chama o `scripts/escolha/gera.js`).
+  **Não sobrescrever com cópia antiga:** esses quatro, a pasta `3d/escolha/`, `3d/som/heroi.bin` e `scripts/escolha/`.
+- **Mudou habilidade, forma ou ícone?** Nada a fazer: o `publicar.sh` refaz os dados da tela. Mudou o nome de `start`, `nameFree`, `CREATE`, `OLD_TO_HERO`, `Degraus.fase` ou `Chapeus.de`: ajustar a `ponte.js`.
+- **Desligar num passo:** tirar `<script src="escolha/ponte.js"></script>` do `3d/index.html` e publicar.
+- **Testado:** o jogo inteiro na simulação sem navegador (conta nova, 1, 2 e 3 personagens, criar, nome repetido, entrar, voltar, apagar, sair, internet caindo, arquivo que não vem) e a parte de texto e botões num Chrome de verdade (celular deitado, em pé e computador). **Não testado:** 3D da
+  versão final num iPhone ou Android de verdade. As histórias dos heróis não foram conferidas com o livro.
 
 ## Feito em 26/12: chapéus que mudam a aparência e o Livro de Chapéus (v562)
 O Rone, vendo a amostra dos seis capacetes: "alguma chance desses hat lindos quando equipados mudar a aparência [...] pontos por ter desbloqueado no livro, pontos por ter arquivado no livro e deixar como aparência".

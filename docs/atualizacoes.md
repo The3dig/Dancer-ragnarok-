@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 26/12
 
+- **✨ Escolha o herói vendo ele lutar**: Ao criar um personagem, toque no herói e ele **ataca na hora**. Do lado ficam a **história** e as **20 habilidades**: toque numa para ver o golpe completo. Cada herói tem também o seu **vídeo**. E, quando você toca num personagem seu, ele comemora antes de entrar no Reino.
 - **🎩 Seu chapéu agora aparece no herói**: Vista um capacete e ele aparece na sua cabeça, para você e para todo mundo. E nasceu o **Livro de Chapéus** (fica na mochila): cada chapéu conseguido dá pontos, e **guardar** a peça no Livro dá o dobro. O que está guardado você usa **só como aparência**, por cima de qualquer capacete. Os pontos sobem o nível do Livro: mais ataque, magia e vida, e quatro títulos.
 - **⚖️ Os seis heróis ficaram parelhos**: **Thornox, Erya, Mãe, Lyra e Seraphyne** ficaram bem mais fortes, principalmente da 3ª classe em diante, e o Kravenox continua igual. A **Erya** ganhou o que era dela: cinco golpes estavam batendo sem a força da magia. No grupo, a **Lyra** e a **Mãe** passam mais força para os amigos. E no **PvP** ninguém mais cai num golpe só.
 - **🔨 Leilão do Pregoeiro**: O **Pregoeiro Anselmo** montou o palco na praça de Solmira. Ponha à venda as peças e cartas que você não usa: o **preço já é definido** pela dificuldade de conseguir cada uma. Você não precisa ficar no jogo: quando alguém comprar, as coroas chegam sozinhas. Dá para abrir também pela **mochila**, e todo dia há seis **lotes da casa**.
