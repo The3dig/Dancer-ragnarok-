@@ -28,16 +28,16 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 .sozinho #modo { display: none; }
 
 /* ---------- voltar, conta, apagar (27/12) */
-#volta { position: fixed; z-index: 4; left: calc(var(--sL) + 6px); top: calc(var(--sT) + 5px); width: 44px; height: 44px; display: grid; place-items: center; }
+#volta { position: fixed; z-index: 4; left: calc(var(--sL) + clamp(74px, 21vh, 118px)); top: calc(var(--sT) + 5px); width: 44px; height: 44px; display: grid; place-items: center; }
 #volta svg { width: 27px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px #000); }
 #apagar, #conta, #extra { display: none; }
 .entrar #apagar, .entrar #conta, .entrar #extra { display: block; }
-#apagar { align-self: flex-start; min-height: 38px; padding: 0 15px; border-radius: 99px; color: #ffc9c0; box-shadow: inset 0 0 0 1.5px rgb(255 150 130 / .45); font-size: clamp(13px, 3.3vh, 15px); font-weight: 800; text-align: left; }
+#apagar { align-self: flex-start; margin-top: clamp(4px, 2vh, 16px); min-height: 38px; padding: 0 15px; border-radius: 99px; color: #ffc9c0; box-shadow: inset 0 0 0 1.5px rgb(255 150 130 / .45); font-size: clamp(13px, 3.3vh, 15px); font-weight: 800; text-align: left; }
 #apagar.arma { background: #c23a28; color: #fff; box-shadow: none; }
 #conta, #extra { font-size: clamp(12.5px, 3.2vh, 15px); color: var(--fraca); } #conta b { color: var(--tinta); }
 #sair, #jogos { position: relative; color: #fff; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / .4); margin-left: 10px; } #jogos { margin: 0 12px 0 0; }
 #sair::after, #jogos::after { content: ''; position: absolute; inset: -12px -8px; }
-.sozinho #conta { display: block; position: fixed; z-index: 4; left: calc(var(--sL) + 56px); right: calc(var(--ficha) + var(--sR) + 24px); top: calc(var(--sT) + 16px); text-align: center; text-shadow: 0 0 6px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
+.sozinho #conta { display: block; position: fixed; z-index: 4; left: calc(var(--sL) + 130px); right: calc(var(--ficha) + var(--sR) + 24px); top: calc(var(--sT) + 16px); text-align: center; text-shadow: 0 0 6px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
 
 /* ---------- as vagas da conta: nome e nível sempre à vista */
 .entrar #herois section { gap: clamp(9px, 3.4vh, 26px); }
@@ -48,6 +48,7 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 
 /* ---------- ‹ forma ›: passa pelas onze formas */
 #forma { display: flex; align-items: center; gap: 2px; }
+#forma .anda:first-child { margin-left: -7px; }
 .anda { position: relative; width: 26px; height: 26px; display: grid; place-items: center; color: #fff; } .anda::after { content: ''; position: absolute; inset: -9px -5px; }
 .anda svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .anda:disabled { opacity: .28; }
 
@@ -59,7 +60,7 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 #apelido:focus { border-color: var(--luz); } #apelido.err { border-color: #ff7d6b; } #apelido::placeholder { color: #a99dbb; }
 #comecar, #desiste { min-height: 46px; padding: 0 20px; border-radius: 12px; font-weight: 800; font-size: 16px; white-space: nowrap; } #comecar { background: var(--luz); color: #0c0612; } #comecar:disabled { opacity: .6; } #desiste { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .3); }
 #bErro { min-height: 1.4em; color: #ffb3a6; text-align: center; }
-.batizando #topo, .batizando #volta, .batizando #som, .batizando #aviso, .batizando #conta { visibility: hidden; }
+.batizando #topo, .batizando #volta, .batizando #som, .batizando #aviso, .batizando #conta, .batizando #herois, .batizando #ficha, .batizando #pe { visibility: hidden; }
 .indo #topo, .indo #volta, .indo #herois, .indo #ficha, .indo #pe { opacity: .25; transition: opacity .5s; }
 
 /* ---------- heróis */
@@ -165,7 +166,7 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
   :root { --ic: min(calc((100vw - 32px - 4 * var(--vao)) / 5), 9.4vh, 96px); --vao: clamp(6px, 1.7vw, 12px); --texto: clamp(14px, 2vh, 19px); --ficha: calc(100vw - 32px); --alto: clamp(312px, 45%, 480px); }
   #herois::before { inset: 0 0 auto 0; width: auto; height: calc(var(--sT) + 150px); background: linear-gradient(to bottom, rgb(7 4 12 / .80), transparent); }
   #topo { right: 0; padding: 0 54px; top: calc(var(--sT) + 5px); } #modo button { min-height: 36px; padding: 0 clamp(9px, 3vw, 18px); font-size: clamp(12.5px, 3.6vw, 18px); }
-  #som, #volta { top: calc(var(--sT) + 2px); }
+  #som, #volta { top: calc(var(--sT) + 2px); } #volta { left: calc(var(--sL) + 4px); }
   .sozinho #conta { right: 54px; left: 54px; top: calc(var(--sT) + 14px); }
   .entrar #herois section { display: flex; gap: clamp(14px, 6vw, 60px); } .entrar #herois button { --t: clamp(54px, 15vw, 100px); margin: 0 auto 38px; } .entrar #herois button em { display: block; left: 50%; top: calc(100% + 4px); translate: -50% 0 !important; text-align: center; max-width: 27vw; }
   #herois { left: 0; right: 0; top: calc(var(--sT) + 52px); bottom: auto; display: flex; justify-content: center; gap: clamp(12px, 5vw, 44px); }

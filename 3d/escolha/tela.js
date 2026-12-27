@@ -97,11 +97,11 @@
   for (const b of $('modo').children) b.onclick = () => muda2(b.dataset.m);
   /* o som que ele faz ao ser escolhido. O primeiro toque da pessoa ainda pode estar ligando o som do aparelho: tenta de novo por até 3 s */
   let vozN = 0; function voz(h) { const v = ++vozN, t0 = performance.now(), tenta = () => { if (v !== vozN || !ligado || h !== heroi || Filme.on) return; if (Som.toca('voz_' + h, { vol: 1.2, dono: 1, treme: .03, folga: .6, pri: .5, eco: .5 })) return; if (performance.now() - t0 < 3000) setTimeout(tenta, 90); }; tenta(); }
-  $('escolher').onclick = () => { if (modo === 'entrar') { entrar(); return; } acorda(); if (PalcoVivo.trocando || !pronto) { aoChegar = $('escolher').onclick; return; } aoChegar = null; marca(); larga(); PalcoVivo.festeja(() => voz(heroi)); if (livreV() < 0) { dica(); return; } aviso(); clearTimeout(batT); batT = setTimeout(batiza, 1250); };
+  $('escolher').onclick = () => { if (modo === 'entrar') { entrar(); return; } acorda(); if (PalcoVivo.trocando || !pronto) { aoChegar = $('escolher').onclick; clearTimeout(tardou); tardou = setTimeout(() => { if (aoChegar !== $('escolher').onclick || modo !== 'criar' || entrando) return; aoChegar = null; if (livreV() < 0) dica(); else batiza(); }, 1800); return; } clearTimeout(tardou); aoChegar = null; marca(); larga(); PalcoVivo.festeja(() => voz(heroi)); if (livreV() < 0) { dica(); return; } aviso(); clearTimeout(batT); batT = setTimeout(batiza, 1250); };
 
   // ---------------------------------------------------------------- o nome do personagem novo: o servidor confere se está livre, como antes
   let batT = 0, conferindo = false; const bat = $('batismo'), erroB = t => { $('bErro').textContent = t || ''; $('apelido').classList.toggle('err', !!t); };
-  function batiza() { if (modo !== 'criar' || Filme.on || entrando) return; bat.hidden = false; erroB(); document.body.classList.add('batizando'); PAI.digitando(true); $('apelido').focus({ preventScroll: true }); }
+  function batiza() { if (modo !== 'criar' || Filme.on || entrando) return; bat.hidden = false; bat.querySelector('label').textContent = `Seu herói: ${nome(heroi)}. Como vai se chamar?`; erroB(); document.body.classList.add('batizando'); PAI.digitando(true); $('apelido').focus({ preventScroll: true }); }
   function fechaB() { clearTimeout(batT); if (bat.hidden) return; bat.hidden = true; $('apelido').blur(); document.body.classList.remove('batizando'); PAI.digitando(false); scrollTo(0, 0); mede(); }
   $('desiste').onclick = () => { if (!conferindo) fechaB(); };
   bat.addEventListener('submit', async e => {
