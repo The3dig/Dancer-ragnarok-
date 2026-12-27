@@ -106,7 +106,7 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 ## Lições de 27/12 (Atributos claros)
 - **Trabalho parado de outra conversa sem salvar** dá para recuperar inteiro pelo registro dela (os arquivos que escreveu e os comandos que rodou), sem acordar ninguém. Encaixar no código de hoje, trecho por trecho, nunca colar o arquivo por cima.
 - **Nome de classe de estilo curto se repete:** `.at-` já era do `auto.js` (caça automática) e uma janela apagava a outra. Antes de escolher o prefixo: `grep -n "\.xx-" 3d/*.js 3d/*.css`. O dos atributos é `.atb-`.
-- **A caixa de conversa (`#dialog`) mora dentro do `#hud` (z-index 2):** janela de tela cheia presa no `body` fica na frente dela. Confirmação de dentro da janela tem que ser desenhada na própria janela.
+- **A caixa de conversa (`#dialog`) mora dentro do `#hud` (z-index 2)**, mas desde a 436 ela sobe sozinha na frente de qualquer janela (`dialogoNaFrente()`). Tela cheia nova presa no `body`: usar a classe `win` ou pôr o id em `TELAS_CHEIAS` (`game3d.js`), e camada abaixo de 98; janela nova dentro do `#hud`, abaixo de 48.
 - **`body.touch #janela` ganha de `#janela.classe`:** regra de tamanho para janela nova precisa das duas formas, senão no celular fica com a largura velha.
 - **Força do herói se mexe só em `stats` (`game3d.js`)** e se mede com `run_a.txt` antes e depois.
 
@@ -126,3 +126,8 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 ## Lições de 27/12 (trocar de personagem)
 - Quando o Rone diz que um botão não existe, abrir a tela no tamanho do iPhone deitado antes de explicar o caminho: o botão existia no código, mas ficava cortado fora da tela.
 - Painel novo ou com mais um botão: conferir em 844×390 e 667×331, e deixar rolar (`.win` esconde o que sobra).
+
+## Lições de 27/12 (janelas e conversa)
+- **O `#hud` tem zoom** (`barra.js`; perto de 1 no celular, 1,2 a 1,35 no computador). Medir com `getBoundingClientRect` e escrever em `left/top` de algo dentro dele só dá certo dividindo pela régua (`enc-sonda`, 100 px). No celular o erro quase não aparece: testar também em 1440×790.
+- Janela com pergunta: conferir com `document.elementFromPoint` no meio do botão se é ela mesma que recebe o toque; foto sozinha engana.
+- O `vivo.py` não encolhe a janela depois de aberta, só aumenta: para tela menor, abrir outro navegador com `LARG` e `ALT`.

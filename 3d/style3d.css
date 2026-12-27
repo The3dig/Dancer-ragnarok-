@@ -738,7 +738,10 @@ body.na-forja #hud, body.na-forja #labels, body.na-forja #alvo-hud { visibility:
 #tutorial .tx { flex: none; background: rgba(255,255,255,.1); color: #d8c8f0; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 3px 8px; font: 700 11px 'Nunito', sans-serif; }
 .tut-brilho { animation: tutbrilho 1.1s ease-in-out infinite; }
 @keyframes tutbrilho { 50% { box-shadow: 0 0 0 4px #ffd860, 0 0 18px 6px rgba(255,216,96,.8); } }
-#dialog { z-index: 35; }   /* confirmações (ex.: resetar) sempre na frente das janelas (habilidades, atributos...) */
+#dialog { z-index: 48; }   /* perguntas e confirmações sempre na frente das janelas do #hud (habilidades 40, grupo e painel 45, mensagens 46): janela nova aqui dentro fica abaixo de 48 */
+#dialog.sobre { background: rgba(20, 15, 32, .97); box-shadow: 0 0 0 200vmax rgba(5, 3, 10, .55), 0 10px 34px rgba(0,0,0,.7); }   /* com outra janela atrás: fundo cheio e o resto escurece, para não misturar as letras */
+body.dlg-cima #hud { z-index: 98 !important; }   /* tela cheia aberta (mochila 95, leilão 97...): o #hud sobe e só a pergunta aparece (dialogoNaFrente, game3d.js) */
+body.dlg-cima #hud > *:not(#dialog):not(#dlg-retrato) { visibility: hidden !important; }
 /* ☰ barra de cima curta (barra.js) */
 #menu > .na-gaveta { display: none !important; }
 #gaveta { position: absolute; right: calc(8px + env(safe-area-inset-right)); top: calc(56px + env(safe-area-inset-top)); width: min(340px, 86vw); z-index: 45; }
@@ -1849,15 +1852,15 @@ body.no-palco #title.t3d.hidden { display: none; } body.no-palco #title .tlogo {
 @media (max-height: 470px) { #intro { gap: 12px; } #intro .in-vids { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); flex-direction: column; gap: 6px; } #intro .in-vids button { min-height: 34px; padding: 6px 13px; } }
 
 /* 🗣️ quem fala aparece ao lado da conversa (retratos.js, 25/12) */
-#dlg-retrato { position: fixed; z-index: 36; pointer-events: none; display: none; }
-#dialog.com-retrato:not(.hidden) + #dlg-retrato { display: block; }
+#dlg-retrato { position: fixed; z-index: 47; pointer-events: none; display: none; }   /* 47: sempre atrás da janela (48), nunca por cima das letras (27/12, print do Rone) */
+#dialog.com-retrato:not(.hidden) + #dlg-retrato:not(.sem-lugar) { display: block; }
 #dlg-retrato img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 6px 10px rgba(0,0,0,.55)); }
 #dlg-retrato i { position: absolute; left: -8%; right: -8%; bottom: 0; height: 78%; background: radial-gradient(ellipse at 50% 62%, rgba(242,200,106,.26), rgba(90,60,140,.20) 45%, rgba(0,0,0,0) 70%); }
 #dlg-retrato.entra img { animation: dlgEntra .26s cubic-bezier(.2,.8,.3,1.1) both; } #dlg-retrato.entra i { animation: dlgLuz .5s ease both; }
 @keyframes dlgEntra { from { transform: translateX(-26px) scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes dlgLuz { from { opacity: 0; } to { opacity: 1; } }
-#dialog.com-retrato { margin-left: min(9vw, 84px); }
-#dialog.com-retrato .wt, #dialog.com-retrato .dtext, #dialog.com-retrato .dopts { padding-left: min(5.4vw, 56px); }
+#dialog.com-retrato { margin-left: var(--ret-dx, 0px); }   /* quanto a janela anda para a direita para a figura caber ao lado (retratos.js) */
+#dialog.com-retrato .wt, #dialog.com-retrato .dtext, #dialog.com-retrato .dopts { padding-left: 18px; }
 #dialog.com-retrato .wt { font-size: 1.08em; }
 #dialog .wt .dlg-papel { font: 800 12px 'Nunito', sans-serif; letter-spacing: .2px; text-transform: none; margin-left: 10px; padding: 3px 9px; border-radius: 9px; background: rgba(255,255,255,.08); border: 1px solid currentColor; white-space: nowrap; text-shadow: none; }
 /* 🏆 lista dos desafios: um selo de cera no lugar dos emojis */
