@@ -30,7 +30,7 @@ const AutoCaca = (() => {
   }
   const pertoTipos = () => {                                             // chefes do mundo também entram (antes o "O Primeiro Silêncio", o Kravenox da Torre, nunca aparecia)
     const c = {};
-    for (const m of mobs) if (!m.dead && !m.isPeer && !meuProtetor(m) && Math.hypot(m.x - P.x, m.z - P.z) < Math.max(45, (P.autoCfg && P.autoCfg.raio) || 0)) { c[m.type] = c[m.type] || { n: 0, d: m.d }; c[m.type].n++; }
+    for (const m of mobs) if (!m.dead && !m.isPeer && !m.d.guarda && !meuProtetor(m) && Math.hypot(m.x - P.x, m.z - P.z) < Math.max(45, (P.autoCfg && P.autoCfg.raio) || 0)) { c[m.type] = c[m.type] || { n: 0, d: m.d }; c[m.type].n++; }
     return c;
   };
 

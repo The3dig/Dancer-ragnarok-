@@ -270,5 +270,5 @@ const Capitulos = (() => {
     if (typeof Central === 'undefined' || !Central || !Central.porta('capitulos')) return; const C = CAP[i] || CAP[0];
     log(`📖 <b>Capítulo ${C.rom} · ${C.nome}</b> <small>(nível ${C.lv} a ${C.topo})</small>: você vai andando até o portal dos <b>Capítulos do Livro</b>. Chegando lá, escolha o capítulo.`, 'sys');
   }
-  return { DG, PREG, CAP, SALAS, painel, entrar: i => entrar(SALAS[i]), vida, dano, xpDe, _caos: i => abreCaos(SALAS[i]) };
+  return { DG, PREG, CAP, SALAS, painel, pedraTex, brilhoTex, entrar: i => entrar(SALAS[i]), vida, dano, xpDe, _caos: i => abreCaos(SALAS[i]) };
 })();
