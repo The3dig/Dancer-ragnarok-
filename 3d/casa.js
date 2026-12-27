@@ -126,14 +126,7 @@ const Casa = (() => {
   // ---------------- baú (pedido do Rone: com as opções da mochila)
   // abas por tipo, ícones desenhados, detalhes do item, guardar/pegar 1, 10, escolher a quantidade ou tudo,
   // e guardar/pegar TUDO da aba de uma vez. Os dois lados (baú e mochila) usam a mesma aba.
-  const ABAS = [
-    ['tudo', '📦', 'Tudo', () => true],
-    ['equip', '⚔️', 'Equip.', I => I.kind === 'equip'],
-    ['mat', '🪨', 'Material', I => I.kind === 'mat'],
-    ['carta', '🃏', 'Cartas', I => I.kind === 'carta'],
-    ['uso', '🧪', 'Usáveis', I => !!(I.use || I.heal || I.spH)],
-    ['sitio', '🌾', 'Sítio', I => ['semente', 'colheita', 'racao', 'comida'].includes(I.kind)],
-  ];
+  const ABAS = [['tudo', '📦', 'Tudo', () => true], ...Mochila.PARTES.map(([k, e, nm]) => [k, e, nm, (I, id) => Mochila.parte(id) === k])];   /* 27/12: as mesmas partes da mochila */
   let bsel = null, aba = 'tudo', qtd = 1, ultToque = { v: null, t: 0 };
   const filtro = () => ABAS.find(t => t[0] === aba)[3];
   const ordem = (a, b) => { const A = ITEMS[a], B = ITEMS[b], k = I => ({ equip: 0, carta: 1, mat: 3 })[I.kind] ?? 2; return k(A) - k(B) || (B.rar || 0) - (A.rar || 0) || A.name.localeCompare(B.name); };
@@ -185,10 +178,10 @@ const Casa = (() => {
     if (bsel) { const [side, id] = bsel.split(':'), n = side === 'b' ? b[id] || 0 : P.inv[id] || 0, verb = side === 'b' ? 'Pegar' : 'Guardar';
       det = `<div class="bau-det">${ico(id)}<div><b>${it(id).name}</b> <small>×${n.toLocaleString('pt-BR')} ${side === 'b' ? 'no baú' : 'na mochila'}</small><br><small>${detalhe(id)}</small></div></div>
         <div class="ibtn"><button data-a="one">${verb} 1</button>${n > 10 ? `<button data-a="ten">${verb} 10</button>` : ''}${n > 2 ? `<span class="bau-q"><button data-a="q" data-v="-10">−10</button><button data-a="q" data-v="-1">−</button><b>${qtd}</b><button data-a="q" data-v="1">+</button><button data-a="q" data-v="10">+10</button></span><button data-a="qtd">${verb} ${qtd}</button>` : ''}<button data-a="all">${verb} tudo</button></div>`; }
-    const nomeAba = ABAS.find(t => t[0] === aba)[2];
+    const nomeAba = ABAS.find(t => t[0] === aba)[2], partes = (L, f) => aba !== 'tudo' ? L.map(f).join('') : Mochila.emPartes(L).map(([, nome, l]) => `<h5>${nome}<b>${l.length}</b></h5>${l.map(f).join('')}`).join('');
     bauWin().innerHTML = `<div class="wt"><b>Baú da Casa</b><button class="x" data-a="x" aria-label="Fechar">✕</button></div>${abas}
-      <div class="bau-b"><div class="bau-c"><h4>No baú <i>${bi.length}</i></h4><div class="igrid">${bi.map(id => cell('b', id, b[id])).join('') || '<i class="empty">Nada aqui.</i>'}</div></div>
-      <div class="bau-c"><h4>Na mochila <i>${mi.length}</i></h4><div class="igrid">${mi.map(id => cell('m', id, P.inv[id])).join('') || '<i class="empty">Nada aqui.</i>'}</div></div></div>
+      <div class="bau-b"><div class="bau-c"><h4>No baú <i>${bi.length}</i></h4><div class="igrid">${partes(bi, id => cell('b', id, b[id])) || '<i class="empty">Nada aqui.</i>'}</div></div>
+      <div class="bau-c"><h4>Na mochila <i>${mi.length}</i></h4><div class="igrid">${partes(mi, id => cell('m', id, P.inv[id])) || '<i class="empty">Nada aqui.</i>'}</div></div></div>
       <div class="idet">${det}</div>
       <div class="ibtn foot"><button data-a="guardaraba">Guardar tudo${aba === 'tudo' ? '' : ' de ' + nomeAba}</button><button data-a="pegaraba">Pegar tudo${aba === 'tudo' ? '' : ' de ' + nomeAba}</button><button data-a="loot">Guardar a pilhagem</button><small class="bau-n">O que está no baú não cai quando você morre. Só a montaria fica sempre com você.</small></div>`;
   }

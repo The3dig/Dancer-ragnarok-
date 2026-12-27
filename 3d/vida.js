@@ -878,17 +878,8 @@ const Vida = (() => {
   // cartas da mochila que cabem neste espaço (o anel vale para os dois anéis), as mais fortes primeiro
   const forcaCarta = c => { const m = it(c).mods || {}; return (m.pow || 0) + (m.def || 0) + (m.hp || 0) / 10 + (m.sp || 0) / 12 + (m.crit || 0) * 300 + (m.spd || 0) * 300; };
   const cartasPara = sl => Object.keys(P.inv).filter(c => P.inv[c] > 0 && ITEMS[c] && ITEMS[c].kind === 'carta' && (ITEMS[c].cslot === sl || (ITEMS[c].cslot === 'anel' && sl.startsWith('anel')))).sort((a, b) => forcaCarta(b) - forcaCarta(a));
-  // abas da mochila (do lado direito)
-  const TABS = [
-    ['tudo', '🎒', 'Tudo', () => true],
-    ['equip', '⚔️', 'Equip.', I => I.kind === 'equip'],
-    ['mat', '🪨', 'Material', I => I.kind === 'mat'],
-    ['carta', '🃏', 'Cartas', I => I.kind === 'carta'],
-    ['uso', '🧪', 'Usáveis', I => !!(I.use || I.heal || I.spH) && I.kind !== 'isca'],
-    ['mascote', '🐾', 'Mascotes', I => I.kind === 'isca'],
-    ['sitio', '🌾', 'Sítio', I => ['semente', 'colheita', 'racao', 'comida'].includes(I.kind)],
-    ['missao', '📜', 'Missão', (I, id) => I.kind === 'ninho' || typeof Quests !== 'undefined' && Quests.needItems && !!Quests.needItems()[id]],
-  ];
+  // abas da mochila: as partes da mochila.js (27/12), cada item numa só. A Missão junta, sem tirar da parte deles, os itens que as missões pedem agora
+  const TABS = [['tudo', '🎒', 'Tudo', () => true], ...Mochila.PARTES.map(([k, e, nm]) => [k, e, nm, (I, id) => Mochila.parte(id) === k || (k === 'missao' && typeof Quests !== 'undefined' && !!Quests.needItems && !!Quests.needItems()[id])])];
   function invWin() {
     let w = $('invwin');
     if (!w) {
@@ -1038,7 +1029,7 @@ const Vida = (() => {
     if (!tr || !pr) { tr = null; dialog('🤝 Troca', 'A troca foi encerrada.'); return; }
     const their = (pr.s.tr && pr.s.tr.to === Net.me && pr.s.tr.id === tr.id) ? pr.s.tr : null;
     const opts = [];
-    for (const id of Object.keys(P.inv).filter(id => P.inv[id] > (tr.give[id] || 0) && ITEMS[id] && !ITEMS[id].preso)) opts.push({ label: `+1 ${icoTxt(id)} ${it(id).name}`, fn: () => { tr.give[id] = (tr.give[id] || 0) + 1; tr.ok = false; tradeWin(); return true; } });
+    for (const id of Mochila.porParte(Object.keys(P.inv).filter(id => P.inv[id] > (tr.give[id] || 0) && ITEMS[id] && !ITEMS[id].preso))) opts.push({ label: `+1 ${icoTxt(id)} ${it(id).name}`, fn: () => { tr.give[id] = (tr.give[id] || 0) + 1; tr.ok = false; tradeWin(); return true; } });
     if (P.zeny >= (tr.give.z || 0) + 50) opts.push({ label: '+50 cr', fn: () => { tr.give.z = (tr.give.z || 0) + 50; tr.ok = false; tradeWin(); return true; } });
     opts.push({ label: 'Limpar minha oferta', fn: () => { tr.give = {}; tr.ok = false; tradeWin(); return true; } });
     opts.push({ label: tr.ok ? '⏳ Esperando o outro confirmar…' : '✅ Confirmar troca', fn: () => { if (their) tr.ok = keyOf(tr.give, their.give); tradeWin(); return true; } });
@@ -1083,7 +1074,7 @@ const Vida = (() => {
   function stallSetup(sel = {}) {
     if (!online()) return soloMsg();
     const mult = [0.8, 1, 1.5][stallMode], price = id => Math.max(1, Math.round(it(id).price * mult));
-    const opts = Object.keys(P.inv).filter(id => P.inv[id] > (sel[id] || 0) && ITEMS[id] && !ITEMS[id].preso).map(id => ({ label: `+1 ${icoTxt(id)} ${it(id).name} (${price(id)} cr)`, fn: () => { sel[id] = (sel[id] || 0) + 1; stallSetup(sel); return true; } }));
+    const opts = Mochila.porParte(Object.keys(P.inv).filter(id => P.inv[id] > (sel[id] || 0) && ITEMS[id] && !ITEMS[id].preso)).map(id => ({ label: `+1 ${icoTxt(id)} ${it(id).name} (${price(id)} cr)`, fn: () => { sel[id] = (sel[id] || 0) + 1; stallSetup(sel); return true; } }));
     opts.push({ label: `Preço: ${['barato (80%)', 'normal', 'caro (150%)'][stallMode]} — mudar`, fn: () => { stallMode = (stallMode + 1) % 3; stallSetup(sel); return true; } });
     opts.push({ label: '🏪 Abrir banca', fn: () => {
       const items = Object.entries(sel).filter(([, n]) => n > 0).map(([id, n]) => [id, n, price(id)]);
