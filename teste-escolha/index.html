@@ -46,10 +46,10 @@
 <script>
 /* a barra anda a cada arquivo que chega; se algo não abrir, a tela diz o quê */
 { let n = 0; const abrindo = () => !document.getElementById('espera').classList.contains('foi');
-  addEventListener('load', e => { if (e.target.tagName === 'SCRIPT') document.getElementById('eBarra').style.width = Math.min(78, ++n / 23 * 78) + '%'; }, true);
+  addEventListener('load', e => { if (e.target.tagName === 'SCRIPT') document.getElementById('eBarra').style.width = Math.min(78, ++n / 21 * 78) + '%'; }, true);
   const falhou = m => { if (abrindo()) document.getElementById('eTexto').textContent = 'Não abriu neste aparelho. Mande uma foto desta tela para o Claude. (' + m + ')'; };
   addEventListener('error', e => falhou(e.message || 'arquivo ' + String(e.target && e.target.src || '').split('/').pop()), true); addEventListener('unhandledrejection', e => falhou(String(e.reason && e.reason.message || e.reason)));
-  setTimeout(() => { if (abrindo() && n >= 22) document.getElementById('eTexto').textContent = 'A internet está lenta, o herói está chegando'; }, 15000); }
+  setTimeout(() => { if (abrindo() && n >= 21) document.getElementById('eTexto').textContent = 'A internet está lenta, o herói está chegando'; }, 15000); }
 </script>
 <script>window.createImageBitmap = undefined; /* a página publicada só deixa ler imagem embutida pelo caminho comum */</script>
 <script src="j/three.min.js"></script>
