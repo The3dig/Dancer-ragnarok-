@@ -10,11 +10,24 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 428**
-- `sw.js`: dancarina-v578 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v573
-- Último aviso em `3d/avisos.js`: **n424**
+- Tela de entrada: **versão 27/12 · 429**
+- `sw.js`: dancarina-v579 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v574
+- Último aviso em `3d/avisos.js`: **n425**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: um livro só, com abas: o Livro do Colecionador (versão 27/12 · 429, v574)
+O Rone: "os livros deveriam ser reunidos somente em um só"; "não precisa só ser as 6 abas [...] tô dando uma ideia e vc melhora a ideia"; sobre o prêmio, "Vc decide", "Pelo bem do jogo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
+- **`3d/livro.js` (novo), explicado em `scripts/livro/LEIAME.md`.** Dez abas: Chapéus, Pets, Armas, Armaduras (com luvas e botas), Joias, Cartas, Relíquias, Montaria, Materiais e Outros. A página Início mostra quanto falta em cada uma e os últimos achados. São 521 peças.
+- **Abre no botão do livro da barra de cima** (antes abria o Manual). O Manual, o Bestiário, as Regiões e os Móveis ficam na página Início; o Manual ganhou o botão "‹ Livro".
+- **Chapéus e Pets são as janelas de antes**, com a tira das abas do lado. `chapeus.js` e `mascotes.js` não foram mexidos, e ninguém perdeu nada.
+- **A peça entra sozinha** quando a pessoa acha, e fica mesmo se for vendida. Quem já jogava começa com o que tem. A ficha diz onde cai o que falta, com Caçar e Quem solta. A montaria do ninho aparece como "???" até a pessoa ter a ave.
+- **Prêmio: só título, um por aba e um pelo livro inteiro, sem bônus** (decidido em 27/12; a proposta de bônus do Álbum dos pets foi descartada). **Criados para o jogo, não estão no livro:** Chapeleiro do Reino, Guardião do Quintal, Mestre das Armas, Muralha Viva, Olho de Ourives, Baralho Completo, Herdeiro das Relíquias, Senhor dos Ventos, Bolso sem Fundo, Curioso do Reino e Dono do Livro.
+  Quem já tem uma aba completa ganha na hora. O que não dá mais para conseguir não conta. Por isso Chapéus pede 25, e a página deles mostra 30: cinco são só de outros heróis.
+- **Salvo em `P.livro`** (até 2 mil letras). Chapéus, pets, relíquias e montaria continuam onde estavam.
+- **Outros arquivos:** `game3d.js` (`keep` e uma chamada no `draw`), `manual.js` (botão), `index.html` (`<script>`), `cosmeticos.js` (11 linhas em `SIMB`). Servidor e contas não mudaram.
+- **Testado:** 52 conferências no jogo inteiro em simulação (personagem antigo, achado novo, sair e voltar, as 444 fichas, títulos, livro estragado, duelo), o teste da bolsa dos mascotes, e as telas num WebKit de verdade (motor do iPhone, no computador), 844×390 e 1280×760. **Não testado:** iPhone e Android de verdade.
+- **Para voltar atrás:** `git checkout eb319d1 -- 3d/game3d.js 3d/manual.js 3d/index.html 3d/cosmeticos.js`, apagar `3d/livro.js` e publicar. O `P.livro` que sobrar não atrapalha; quem estiver usando um título do livro volta ao da história.
 
 ## Feito em 27/12: o Livro de Chapéus dá dois atributos (versão 27/12 · 428, v573)
 O Rone: "quando vc cria um hat ganha algum atributo e quando guarda ganha outro". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo"). Ele ainda pode corrigir a escolha dos atributos.
@@ -74,7 +87,7 @@ Pedido dele, por print do Ludi: "Pode ter repetidos, pode fazer o álbum de Pet 
   A **aba Missão** mostra o passo inteiro com o que já foi entregue (`Ninho.pedido`): os 36 do Ludi estavam no ninho, por isso a aba dizia "nenhum item". Quantidades, chances e o que já foi entregue não mudaram.
 - **Achado no caminho:** `Capitulos.painel` não existia, e o "Ir caçar" dos bichos dos Capítulos (Manual, caça automática e evoluções) não fazia nada. Agora leva até o portal.
 - **Citação a outro jogo:** saiu do texto da isca e da janela "Atributos novos". Avisos antigos que ainda citam (`avisos_antigos.js`, não mexidos): n345, n301, n245, n181, n165, n68, n60, n25 e n23.
-- **Prêmio do Álbum: SÓ PROPOSTA, desligado, falta ele decidir.** 13 bichos: título "Amigo dos Bichos". 26: +1% de vida. 39: +1% de ataque e magia. 52: +1% de cada e o título "Guardião do Quintal". É do tamanho de dois níveis do Livro de Chapéus.
+- **Prêmio do Álbum: DECIDIDO em 27/12, só o título, no Livro do Colecionador (acima).** A proposta antiga, descartada: 13 bichos: título "Amigo dos Bichos". 26: +1% de vida. 39: +1% de ataque e magia. 52: +1% de cada e o título "Guardião do Quintal". É do tamanho de dois níveis do Livro de Chapéus.
 - **Testado:** o jogo inteiro na simulação (`scripts/mascotes/laboratorio`, celular e computador), o leilão com o servidor local, e as telas num WebKit de verdade (motor do iPhone, no computador) em 844×390 e 1280×760. **Não testado:** iPhone e Android de verdade, e dois jogadores batendo no mesmo bicho.
 - **Para voltar atrás:** publicar de novo os arquivos de `9503784` (`3d/mascotes.js`, `mochila.js`, `vida.js`, `leilao.js`, `manual.js`, `ninho.js`, `central.js`, `capitulos.js`, `catacumbas.js`, `game3d.js`). Se já houver lote `_x5` no leilão, manter o `leilao.js` e o `mascotes.js` novos: a versão antiga não sabe abrir o pacote.
 
@@ -86,7 +99,7 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
    **Para ligar uma faixa:** pôr os ícones (`<pre><faixa>_<espaço>`, ex. `krav20_arma`) em `3d/arte/icones` com o `scripts/icones/recebe.py`, juntar os nomes na lista do `3d/arte-icones.js` e escrever a faixa em `PRONTAS`. Testar sem arte: abrir com `#linhagem=20,40,60,85` (só em localhost).
    Medido: só com as 3 peças da história o herói já bate mais que com o conjunto de região de hoje; o conjunto cheio, de 1,4 a 2,7 vezes. A amostra de 6 capacetes está com a outra conversa: **falta o Rone aprovar** para ela esculpir as 42 da faixa 20 (depois 40, 60 e 85; os nomes estão no `linhagem.js`).
 2. ~~Chapéus que não apareciam~~: feito e no ar (27/12, v568), ver "Feito em 27/12: todo item de cabeça aparece". Os cinco de herói do nível 20 já estão na pasta e na lista `GLB` e só entram no jogo quando a faixa 20 da `linhagem.js` for ligada (item 1).
-   **Pergunta em aberto com ele:** desbloquear e guardar dão o mesmo bônus (pontos do Livro, como hoje) ou cada um dá um atributo diferente ("quando vc cria um hat ganha algum atributo e quando guarda ganha outro")? Não mudar antes da resposta.
+   A dúvida dos dois atributos ("quando vc cria um hat ganha algum atributo e quando guarda ganha outro") foi feita na versão 428: ganhar dá ataque e magia, guardar dá vida.
 3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
 4. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
    DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.

@@ -58,7 +58,10 @@ const Cos = (() => {
   /* símbolo pintado de cada título (3d/arte/ui). Título novo sem linha aqui usa o brasão */
   const SIMB = { andarilho: 'btn_bag', sitiante: 'inv_sitio', cacador: 'btn_best', lenda: 'selo_solmira', sombra: 'ic_noite', flagelo: 'ic_verme', alfa: 'ic_lobo', quebra: 'st_dps', algoz: 'ic_caveira', lanca: 'st_atk', memoria: 'ic_olho_eco', amigo_nosfe: 'ic_lua', amigo_rivas: 'selo_kharum', ponte: 'dg_catacumbas',
     amigo_skye: 'ic_adaga', amigo_temmer: 'inv_equip', amigo_sacer: 'ic_sino', amigo_urakin: 'btn_evo', amigo_ludi: 'slot_luvas', amigo_imperium: 'btn_mvp', amigo_balhulk: 'ic_passaro', fundo: 'ic_galaxia', carrasco: 'dg_arena', comodo: 'ic_anzol', colecionador: 'slot_capacete', cabecafeita: 'slot_capacete', guardachapeus: 'ic_livro', nenhumigual: 'btn_manual',
-    festa50: 'ic_presente', aniv50: 'ic_coroa', leitor_fim: 'ic_livro', fundador: 'btn_recordes', da_historia: 'btn_missoes2' };
+    festa50: 'ic_presente', aniv50: 'ic_coroa', leitor_fim: 'ic_livro', fundador: 'btn_recordes', da_historia: 'btn_missoes2',
+    /* os do Livro do Colecionador (livro.js): o símbolo da aba */
+    livro_chapeus: 'slot_capacete', livro_pets: 'ic_pegada', livro_armas: 'slot_arma', livro_armaduras: 'slot_armadura', livro_joias: 'slot_joia', livro_cartas: 'inv_cartas',
+    livro_reliquias: 'ic_olho_eco', livro_montaria: 'ic_passaro', livro_materiais: 'inv_material', livro_outros: 'inv_usaveis', livro_tudo: 'btn_manual' };
   const HIST = 'da_historia', limpo = t => String(t || '').replace(/^«\s*|\s*»$/g, '');
   let tab = 'aura', sel = null, correndo = null;
   const lista = () => { const st = S(), L = Object.entries(CAT[tab].items).filter(([k, v]) => st.own[key(tab, k)] || tab !== 'gorro' && (v[2] != null || (v[3] || {}).desafio)); if (tab === 'titulo' && P.title) L.unshift([HIST, [`« ${P.title} »`, '', null, {}]]);

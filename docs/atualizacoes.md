@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 27/12
 
+- **Um livro só para toda a sua coleção**: O **botão do livro**, na barra de cima, abre o **Livro do Colecionador**: chapéus, pets, armas, armaduras, joias, cartas, relíquias, montaria, materiais e outros itens. Ele mostra o que você já achou, o que falta e **onde cai**. A peça entra sozinha, e cada aba completa dá um **título**. Seus chapéus e pets continuam todos lá.
 - **O Livro de Chapéus dá dois atributos**: **Ganhar** um chapéu dá **ataque e magia**. **Guardar** no Livro dá **vida**. Cada chapéu mostra quanto dá, e quem já tinha bônus não perdeu nada. O Livro fica na mochila.
 - **Os elmos ficaram iguais à foto**: Elmo fechado agora **fecha a cabeça toda**, com os olhos do herói na fresta. Os 30 elmos, capuzes e coroas foram refeitos. Prefere mostrar o rosto? Na mochila, toque em **Ficar sem chapéu**: o bônus da peça continua.
 - **🛍️ As lojas estão de cara nova**: Na **Loja do Reino** e na **Loja de Visuais**, cada skin, aura e rastro agora aparece no **seu herói**, com a sua forma e o seu chapéu. Toque na **bota** para ver ele correndo e arraste para girar. Os **títulos** ganharam símbolo próprio. Os preços e tudo o que você já tem continuam iguais.

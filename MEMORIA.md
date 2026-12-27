@@ -96,3 +96,9 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Todo dano da pessoa passa por `dmgMob`** (espinhos, insígnias, companheiros também), menos o veneno, que é no `updateMob`. Regra nova de dano entra nos dois.
 - **"Deixar no ninho" tira da mochila.** Tela que conta item de missão tem que somar `P.inv` com o que já foi entregue.
 - **WebKit de verdade no computador:** esperar `document.readyState === 'complete'` antes de tocar em Entrar; antes disso dá "Can't find variable" que não é erro do jogo.
+
+## Lições de 27/12 (Livro do Colecionador)
+- **`MutationObserver` que vê classe:** `classList.add` de uma classe que já está lá também avisa. Quem mexe na janela que está vigiando só mexe se for mudar mesmo, senão trava o jogo num laço sem fim.
+- **Tira ou botão novo dentro de janela de outro arquivo:** usar `div` e classe própria. Um `<nav>` pegou o estilo dos botões da janela dos mascotes.
+- **Item novo entra sozinho no livro.** Se não cai de monstro, precisa de uma linha em `VEM` (`3d/livro.js`) dizendo de onde vem; `scripts/livro/t_livro.js` acusa.
+- **Prêmio de coleção é título, não força** (decidido com o Rone em 27/12). Não pôr bônus em aba nova.
