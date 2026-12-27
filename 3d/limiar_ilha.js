@@ -50,9 +50,9 @@ const LimiarIlha = (() => {
 
   // =====================================================================  ruas e canteiros (medidas a partir do centro da ilha)
   const RUAS = []; let ENT = { x: 0, z: -88 }, PORT = [];
-  const MEIO = () => PORT.some(p => abs(p.z - 4) < 2) ? 82 : 28;   /* 25/12: sem porta no meio (Cofre e Trilha saíram), a rua do meio acaba na travessa */
+  const MEIO = s => PORT.some(p => abs(p.z - 4) < 2 && Math.sign(p.x) === s) ? 82 : 28;   /* 25/12: sem porta no meio (Cofre e Trilha saíram), a rua do meio acaba na travessa. 27/12: vai até o fim só do lado que tem porta (o Abismo Carmesim, a leste) */
   function planta() {   /* [largura, pontos...] */
-    RUAS.length = 0; RUAS.push([15, [0, -66], [0, 108]], [13, [0, 100], [-9, 122], [-34, 134]], [12, [-MEIO(), 4], [MEIO(), 4]], [12, [-82, 64], [82, 64]]); for (const z of [94, 34, -26, -86]) RUAS.push([12, [z === -86 ? -24 : 0, z], [-40, z]], [12, [z === -86 ? 24 : 0, z], [40, z]]);
+    RUAS.length = 0; RUAS.push([15, [0, -66], [0, 108]], [13, [0, 100], [-9, 122], [-34, 134]], [12, [-MEIO(-1), 4], [MEIO(1), 4]], [12, [-82, 64], [82, 64]]); for (const z of [94, 34, -26, -86]) RUAS.push([12, [z === -86 ? -24 : 0, z], [-40, z]], [12, [z === -86 ? 24 : 0, z], [40, z]]);
     RUAS.push([9, [-28, -86], [-28, 94]], [9, [28, -86], [28, 94]]);
   }
   /* desenho do chão: o vermelho vai de 0 a 1 na beira da rua (o corte fica nítido no sombreador) */
@@ -155,7 +155,7 @@ const LimiarIlha = (() => {
     G = pai; ENT = op.ENT; PORT = op.portais; ANEXOS = op.anexos || []; planta(); const LX = op.x, LZ = op.z, r = sorteio(77), Pc = [], F = [], q = new THREE.Quaternion(), e = new THREE.Euler(); pai.add(fazCeu(), chao(), linhas());
     const poe = (n, v, x, z, g = 0, k = 1, y = 0, ob = 0) => { Pc.push([n, v, LX + x, LZ + z, new THREE.Matrix4().compose(new THREE.Vector3(LX + x, y, LZ + z), q.setFromEuler(e.set(0, g, 0)).clone(), new THREE.Vector3(k, k, k))]); if (ob) OBS.push([x, z, ob]); };
     /* lampiões da avenida e das ruas */ const lamp = (x, z, g) => { poe('poste', 0, x, z, g, 1.25, 0, .5); const c = cos(g), s = sin(g); for (const k of [-1, 1]) F.push([x + c * k, 4.42, z - s * k, .50, .74, 0xc48aff, 0], [x + c * k, 4.45, z - s * k, 2.6, 2.6, 0x6a34b8, 3]); };
-    for (const s of [-1, 1]) for (const z of [-58, -40, -12.5, 20.5, 49, 79, 107]) lamp(s * 9.3, z, 0); for (const s of [-1, 1]) for (const x of [36, 62]) for (const z of [-3.6, 11.6, 56.4, 71.6]) if (z > 20 || x < MEIO() + 10) lamp(s * x, z, PI / 2);
+    for (const s of [-1, 1]) for (const z of [-58, -40, -12.5, 20.5, 49, 79, 107]) lamp(s * 9.3, z, 0); for (const s of [-1, 1]) for (const x of [36, 62]) for (const z of [-3.6, 11.6, 56.4, 71.6]) if (z > 20 || x < MEIO(s) + 10) lamp(s * x, z, PI / 2);
     /* canteiros: árvores, bancos, vasos, cristais e ruínas */ const cant = []; for (const s of [-1, 1]) for (const z of [-56, -11, 19, 49, 79]) cant.push([s * 18.3, z]); cant.forEach(([x, z], i) => { poe('arvore', i % 6, x, z, r() * 6, 1.0 + r() * .25, 0, .75); poe('cristal', i % 6, x + (r() - .5) * 9, z + (r() < .5 ? -1 : 1) * (3.4 + r() * 1.2), r() * 6, .55 + r() * .3, 0, .6); });
     for (const [x, z, g] of [[-13.6, -19.5, PI / 2], [13.6, -19.5, -PI / 2], [-13.6, 27.5, PI / 2], [13.6, 27.5, -PI / 2]]) poe('banco', 0, x, z, g, 1.15, 0, 1.2); for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * T2; if (abs(cos(a)) > .2 && abs(sin(a)) > .2) { poe('vaso', i, PRACA.x + sin(a) * 19.6, PRACA.z + cos(a) * 19.6, 0, 1.25, 0, 1.05); } }
     let t = 0; for (let i = 0; i < 900 && t < 44; i++) { const a = r() * T2, d = 52 + r() * 88, x = cos(a) * d, z = sin(a) * d; if (naRua(x, z, 4) || OBS.some(p => Math.hypot(p[0] - x, p[1] - z) < 8.5)) continue; const k = t % 5; if (k < 2) poe('arvore', (t * 5) % 6, x, z, r() * 6, .95 + r() * .55, 0, .8); else if (k === 2) poe('ruina', t % 3, x, z, r() * 6, 1.1 + r() * .5, 0, 2.3); else if (k === 3) poe('cristal', t % 6, x, z, r() * 6, .9 + r() * .8, 0, 1.2); else poe('pedra', t % 4, x, z, r() * 6, 1 + r(), 0, 1.2); t++; }

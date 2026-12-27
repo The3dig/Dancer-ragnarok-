@@ -26,6 +26,8 @@ const Central = (() => {
     ...(typeof Jogos !== 'undefined' && Jogos ? Jogos.DG.map(d => ({ ...d, abrir: () => falar(d.id) })) : []),
     /* 📖 Capítulos do Livro (capitulos.js, Rone 22/12): 5 mapas de caça do Nv 200 ao 300 */
     ...(typeof Capitulos !== 'undefined' && Capitulos ? Capitulos.DG.map(d => ({ ...d, abrir: () => falar(d.id) })) : []),
+    /* 🔴 Abismo Carmesim (carmesim.js, Rone 27/12): a fortaleza dos 200 guardas em volta do cristal */
+    ...(typeof Carmesim !== 'undefined' && Carmesim ? Carmesim.DG.map(d => ({ ...d, abrir: () => falar(d.id) })) : []),
   ].filter(d => !d.id.startsWith('f') || (typeof Fendas !== 'undefined' && Fendas && MASMORRAS[d.id]));
   for (const d of DG) d.ry = d.x < 0 ? Math.PI / 2 : -Math.PI / 2;   /* frente (+z local) virada para o caminho do meio */
   const W = 3.4;   /* meia largura do vão do portal */
@@ -123,6 +125,7 @@ const Central = (() => {
   }
   if (typeof Jogos !== 'undefined' && Jogos) Object.assign(PREG, Jogos.PREG);
   if (typeof Capitulos !== 'undefined' && Capitulos) Object.assign(PREG, Capitulos.PREG);
+  if (typeof Carmesim !== 'undefined' && Carmesim) Object.assign(PREG, Carmesim.PREG);
   /* 24/12: o Marco no meio da praça mostra todas as masmorras; escolheu, o herói vai andando sozinho até a porta */
   function marco(pai) {
     if (typeof NPCS === 'undefined') return; const q = LimiarIlha.PRACA, g = new THREE.Group(), n = { id: 'marco', name: 'Marco do Limiar', raio: 5.2, x: pai.position.x + q.x, z: pai.position.z + q.z - 5.5, g, bangY: 10.6, falar: () => { if (typeof GuardiaoLimiar !== 'undefined' && GuardiaoLimiar) { GuardiaoLimiar.chega('marco', true); return; }   /* 25/12: tocar no Marco chama o Guardião de novo */

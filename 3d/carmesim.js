@@ -183,7 +183,7 @@ const Carmesim = (() => {
   }
   function entrar() {
     if (typeof closeDialog === 'function') closeDialog(); if (typeof autoStop === 'function') autoStop('');
-    P.x = X0; P.z = Z0 + CHEGA; P.y = 0; P.vy = 0; P.face = Math.PI; camS.yaw = 0; camS.pitch = .03; camS.dist = Math.max(camS.dist, TOUCH ? 12 : 13); camS.x = P.x; camS.z = P.z; camS.y = 1.3; P.protT = time + 2; S.leaveT = 1.5; S.armada = false; Audio8.sfx('warp');
+    P.x = X0; P.z = Z0 + CHEGA; P.y = 0; P.vy = 0; P.face = Math.PI; camS.yaw = 0; camS.pitch = .03; camS.dist = Math.max(camS.dist, TOUCH ? 12 : 13); camS.x = P.x; camS.z = P.z; camS.y = 1.3; P.protT = time + 2; camS.sobe = 0; S.leaveT = 1.5; S.armada = false; Audio8.sfx('warp');
     if (S.chegou) { if (S.chegou()) return; }
     banner('🔴 ABISMO CARMESIM');
     log(`🔴 <b>Abismo Carmesim</b><br>O cristal negro voltou a pulsar, e ${CORP} fechou tudo em volta dele: um abismo, uma muralha e <b>200 guardas</b>. Só a ponte leva até lá, e <b>sozinho ninguém passa</b>.<br><small>Do lado de fora ninguém te ataca: pode andar e olhar. Cair na ponte não tira XP nem item.</small>`, 'gold');
@@ -194,7 +194,7 @@ const Carmesim = (() => {
   const api = { update, minimap, entrar, saida: S.saida, morreu }; MASMORRAS[ZN] = api;
 
   // ---------------- o portal no Limiar e quem cuida dele: um guarda da própria Corporação
-  const DG = [{ id: 'carmesim', nome: 'Abismo Carmesim', sub: 'A fortaleza do cristal', lv: 'Todos', titulo: 'FORTALEZA', lugar: '200 guardas · ninguém passa', x: PORTAL.x, z: PORTAL.z, cor: 0xff3a48, css: '#ff8a8a' }];
+  const DG = [{ id: 'carmesim', nome: 'Abismo Carmesim', sub: 'A fortaleza do cristal', lv: 'Todos os níveis', titulo: 'FORTALEZA', lugar: '200 guardas · ninguém passa', x: PORTAL.x, z: PORTAL.z, cor: 0xff3a48, css: '#ff8a8a' }];
   const PREG = { carmesim: { nome: 'Guarda do Portal',
     fala: eu => S.convite ? S.convite(eu) : `🔴 <b>Pode olhar, ${eu}. Passar, não.</b><br><br>Lá embaixo está o <b>Cristal Carmesim</b>. Ele se partiu, e ${CORP} juntou os pedaços. Agora ele é nosso.<br><br>Tem um abismo em volta, uma ponte só, uma muralha e <b>200 guardas</b>. Já vieram muitos. Sozinho, ninguém chegou nem no portão.<br><br><small>O lado de fora é livre e ninguém te ataca lá. Quem cai na ponte volta para fora com a vida cheia, sem perder nada.</small>`,
     ops: () => [{ label: '🔴 Descer até o Abismo Carmesim', fn: () => entrar() }] } };

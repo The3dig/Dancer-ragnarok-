@@ -273,3 +273,22 @@ const CenaCarmesim = (() => {
   }
   return { D, POSES, FOTOS, moldes, fotografa, tropa, emblema, aplica, monta, giro };
 })();
+
+/* 🔴 o portal no Limiar: um pedaço da mesma fortaleza (a moldura, a placa e o véu são os de todos os portais, limiar_pecas.js) */
+if (typeof CenaCarmesim !== 'undefined' && CenaCarmesim && typeof Limiar3D !== 'undefined') {
+  const { M, B, GEO, afila, torno, aro, pano } = Pintura3D, PI = Math.PI, cx = GEO.box, cone = GEO.cone;
+  Limiar3D.OBS.carmesim = [[4.75, .6, 1.15], [4.75, -.6, 1.15]]; Limiar3D.FOGO.carmesim = []; Limiar3D.TOPO.carmesim = 16.4;
+  Limiar3D.FACH.carmesim = (o, r) => {
+    const A = M(0x86829a, { tx: 'bloco' }), P = M(0x716c84, { tx: 'pedra' }), C = M(0x9c97ae, { tx: 'pedra' }), E = M(0x4a4658, { tx: 'pedra' }), FE = M(0x454757, { tx: 'metal' }), PR = M(0xb8becc, { tx: 'metal' }), RU = B(0xff2a3a), CT = M(0xb81428, { tx: 'pano', side: THREE.DoubleSide });
+    Limiar3D.escada(o, [C, P, E], 0xff3a48, r); o.p(Limiar3D.murada([[4.2, 0], [4.2, 10.7], [-4.2, 10.7], [-4.2, 0]], 1.5), A); Limiar3D.moldura(o, [C, P], { g: .62, prof: 1.76, n: 9 }); Limiar3D.contorna(o, RU, .34, .04, .92); Limiar3D.contorna(o, E, .78, .09, .82);
+    o.p(cx, C, 0, 10.8, 0, 8.6, .3, 2.0); for (let i = 0; i < 6; i++) for (const z of [-.72, .72]) o.p(cx, i % 2 ? P : A, -3.25 + i * 1.3, 11.35, z, .78, .8, .42);
+    /* pontas da grade erguida, no alto da passagem */ for (let i = -3; i <= 3; i++) { const y = 8.55 - Math.abs(i) * .28; o.p(cx, FE, i * .5, y, 0, .12, 1.1, .12); o.p(cone, PR, i * .5, y - .72, 0, .13, .4, .13, PI); } o.p(cx, FE, 0, 8.1, 0, 3.4, .12, .16);
+    /* duas torres com as garras e o cristal, iguais às da muralha */
+    for (const s of [-1, 1]) o.em(s * 4.75, 0, 0, 0, 1, () => { o.p(cx, E, 0, .5, 0, 2.7, 1.1, 2.9); o.p(cx, A, 0, 6.2, 0, 2.1, 11.4, 2.3); for (const y of [3.6, 8.2]) o.p(cx, FE, 0, y, 0, 2.24, .24, 2.44); o.p(cx, C, 0, 12.0, 0, 2.6, .5, 2.8); for (const x of [-.85, .85]) for (const z of [-.95, .95]) o.p(cx, P, x, 12.6, z, .7, .75, .7);
+      for (let j = 0; j < 4; j++) { const a = j * PI / 2 + PI / 4, sn = Math.sin(a), c = Math.cos(a); o.p(afila([[sn * .8, 12.2, c * .8], [sn * 1.25, 13.2, c * 1.25], [sn * .85, 14.4, c * .85], [sn * .2, 15.0, c * .2]], .2, .03, 9, 5), FE); } o.p(GEO.crystal, RU, 0, 13.6, 0, 2.0, 3.8, 2.0);
+      for (const z of [-1, 1]) { o.em(0, 0, z * 1.2, z > 0 ? 0 : PI, 1, () => { o.p(pano(1.25, 4.2, .03, .2, 2, 4), CT, 0, 7.9, .1); CenaCarmesim.emblema(o.p, PR, RU, 0, 6.1, .24, .95); o.p(cx, RU, 0, 10.1, .02, .3, 1.5, .08); }); } });
+    for (const z of [-1, 1]) o.em(0, 9.75, z * .98, z > 0 ? 0 : PI, 1, () => CenaCarmesim.emblema(o.p, PR, RU, 0, 0, 0, 1.9));
+    /* corrente grossa de torre a torre */ for (const z of [-1, 1]) Limiar3D.corrente(o, [-3.7, 7.6, z * 1.15], [3.7, 7.6, z * 1.15], -1.4, 26, FE, .13);
+  };
+  if (typeof Gente3D !== 'undefined' && Gente3D.GENTE['povo_Guarda do Portal']) Gente3D.GENTE.carmesim = Gente3D.GENTE['povo_Guarda do Portal'];
+}
