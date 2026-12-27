@@ -72,15 +72,15 @@ const Loja = (() => {
   function pres() { const u = S().usa; return { sk: u && temSkin(u) ? u : null }; }
   // partículas em volta (aura nos pés, rastro ao andar e as asas da Fênix): eu e quem está perto
   let acc = 0, racc = 0;
-  function particulas(dono, id, x, y, z, andando, dt) {
-    const k = SKINS[id]; if (!k || typeof VFX === 'undefined') return;
+  function particulas(dono, id, x, y, z, andando, dt, solta) {   /* solta: a vitrine da loja usa as mesmas contas no palco dela */
+    const k = SKINS[id]; if (!k || typeof VFX === 'undefined') return; solta = solta || VFX.particle;
     dono._skA = (dono._skA || 0) + dt; dono._skR = (dono._skR || 0) + dt;
     if (k.aura && dono._skA > (TOUCH ? 0.1 : 0.06)) { dono._skA = 0; const a = rand(0, TAU), r = rand(0.45, 0.85);
-      VFX.particle(new THREE.Vector3(x + Math.cos(a) * r, y + 0.1, z + Math.sin(a) * r), k.aura[irand(0, 1)], { size: rand(0.16, 0.28), v: new THREE.Vector3(0, rand(0.9, 1.8), 0), drag: 0.5, life: rand(0.6, 1.0), op: 0.85 }); }
+      solta(new THREE.Vector3(x + Math.cos(a) * r, y + 0.1, z + Math.sin(a) * r), k.aura[irand(0, 1)], { size: rand(0.16, 0.28), v: new THREE.Vector3(0, rand(0.9, 1.8), 0), drag: 0.5, life: rand(0.6, 1.0), op: 0.85 }); }
     if (k.rastro && andando && dono._skR > (TOUCH ? 0.08 : 0.045)) { dono._skR = 0;
-      VFX.particle(new THREE.Vector3(x + rand(-0.2, 0.2), y + 0.15, z + rand(-0.2, 0.2)), k.rastro[irand(0, 1)], { map: k.tipo === 'smoke' ? VFX.T.smoke : VFX.T.spark, size: k.tipo === 'smoke' ? 0.55 : 0.24, speed: 0.4, life: rand(0.5, 0.9), grow: k.tipo === 'smoke' ? 1 : 0, spin: true, op: 0.8 }); }
+      solta(new THREE.Vector3(x + rand(-0.2, 0.2), y + 0.15, z + rand(-0.2, 0.2)), k.rastro[irand(0, 1)], { map: k.tipo === 'smoke' ? VFX.T.smoke : VFX.T.spark, size: k.tipo === 'smoke' ? 0.55 : 0.24, speed: 0.4, life: rand(0.5, 0.9), grow: k.tipo === 'smoke' ? 1 : 0, spin: true, op: 0.8 }); }
     if (k.asas && Math.random() < dt * 22) { const sd = Math.random() < 0.5 ? -1 : 1, t2 = Math.random();
-      VFX.particle(new THREE.Vector3(x + sd * (0.35 + t2 * 1.1), y + 1.5 + Math.sin(t2 * 3) * 0.5 - t2 * 0.3, z), k.asas, { size: rand(0.18, 0.32), v: new THREE.Vector3(sd * 0.3, 0.4, 0), drag: 0.6, life: 0.6, op: 0.75 }); }
+      solta(new THREE.Vector3(x + sd * (0.35 + t2 * 1.1), y + 1.5 + Math.sin(t2 * 3) * 0.5 - t2 * 0.3, z), k.asas, { size: rand(0.18, 0.32), v: new THREE.Vector3(sd * 0.3, 0.4, 0), drag: 0.6, life: 0.6, op: 0.75 }); }
   }
   function update(dt) {
     if (typeof running === 'undefined' || !running) return;
@@ -96,18 +96,18 @@ const Loja = (() => {
   // prêmios: [grátis, premium] de cada nível
   function premio(n, prem) {
     if (!prem) {
-      if (n === NIV) return { diam: 60, cr: 200000, ic: '💎', t: '60 💎 + 200 mil coroas' };
-      if (n % 40 === 0) return { diam: 30, ic: '💎', t: '30 💎 Diamantes' };
-      if (n % 10 === 0) return { it: { frag_carta: 3 }, ic: '🧩', t: '3 fragmentos de carta' };
-      if (n % 6 === 0) return { it: { red_g: 5, blue_m: 5 }, ic: '🧪', t: '5 poções grandes de vida e 5 de SP' };
-      return { cr: 6000 + n * 400, ic: '💰', t: `${fmt(6000 + n * 400)} coroas` };
+      if (n === NIV) return { diam: 60, cr: 200000, ic: '💎', im: 'diam_100', t: '60 💎 + 200 mil coroas' };
+      if (n % 40 === 0) return { diam: 30, ic: '💎', im: 'diam_100', t: '30 💎 Diamantes' };
+      if (n % 10 === 0) return { it: { frag_carta: 3 }, ic: '🧩', im: 'icones/frag_carta', t: '3 fragmentos de carta' };
+      if (n % 6 === 0) return { it: { red_g: 5, blue_m: 5 }, ic: '🧪', im: 'icones/red_g', t: '5 poções grandes de vida e 5 de SP' };
+      return { cr: 6000 + n * 400, ic: '💰', im: 'ui/ic_moedas', t: `${fmt(6000 + n * 400)} coroas` };
     }
     if (n === NIV) { const sk = skinDoMes(); return { skin: sk.id, diam: 200, ic: sk.ic, t: `Skin exclusiva ${sk.n} + 200 💎` }; }
-    if (n % 20 === 0) return { diam: 60, ic: '💎', t: '60 💎 Diamantes' };
-    if (n % 12 === 0) return { it: { fragmento_dourado: 2 }, ic: '✴️', t: '2 Fragmentos Dourados' };
-    if (n % 8 === 0) return { it: { tri_vermelho: 10, tri_verde: 20, tri_amarelo: 40 }, ic: '🔺', t: '40 amarelos, 20 verdes e 10 vermelhos' };
-    if (n % 4 === 0) return { it: { frag_carta: 4 }, ic: '🧩', t: '4 fragmentos de carta' };
-    return { cr: 18000 + n * 1000, ic: '💰', t: `${fmt(18000 + n * 1000)} coroas` };
+    if (n % 20 === 0) return { diam: 60, ic: '💎', im: 'diam_100', t: '60 💎 Diamantes' };
+    if (n % 12 === 0) return { it: { fragmento_dourado: 2 }, ic: '✴️', im: 'icones/fragmento_dourado', t: '2 Fragmentos Dourados' };
+    if (n % 8 === 0) return { it: { tri_vermelho: 10, tri_verde: 20, tri_amarelo: 40 }, ic: '🔺', im: 'icones/tri_vermelho', t: '40 amarelos, 20 verdes e 10 vermelhos' };
+    if (n % 4 === 0) return { it: { frag_carta: 4 }, ic: '🧩', im: 'icones/frag_carta', t: '4 fragmentos de carta' };
+    return { cr: 18000 + n * 1000, ic: '💰', im: 'ui/ic_moedas', t: `${fmt(18000 + n * 1000)} coroas` };
   }
   function passe() { const s = S(); if (s.passe.mes !== mesAtual()) s.passe = { mes: mesAtual(), pts: 0, prem: false, pegou: {}, dia: s.passe.dia || '' }; return s.passe; }
   const nivel = () => Math.min(NIV, Math.floor(passe().pts / PTS_NIV));
@@ -183,96 +183,95 @@ const Loja = (() => {
   async function pendentes() { const sv = await play(); if (!sv || !sv.listPurchases) return; try { for (const p of await sv.listPurchases()) if (PRODUTOS[p.itemId] && !S().compras.includes(p.purchaseToken)) { entregar(p.itemId, p.purchaseToken); if (!PRODUTOS[p.itemId].passe && sv.consume) sv.consume(p.purchaseToken).catch(() => { }); } } catch (e) { } }
 
   // ---------------------------------------------------------------- telas
-  // 💎 Loja em tela cheia (pedido do Rone 04/12: "aqui principalmente temos que arrumar"): abas na esquerda, página grande na direita
-  const cab = () => `<div class="lj-topo"><span>💎 <b>${fmt(S().diam)}</b> Diamantes</span><span>🎟️ Passe nível <b>${nivel()}</b>/${NIV}${passe().prem ? ' · <b style="color:#ffd040">Premium</b>' : ''}</span></div>`;
-  const B = () => window.GAME_BASE || '';
-  const hex = c => '#' + (c || 0xffffff).toString(16).padStart(6, '0');
-  let pag = 'inicio', skSel = null, aviso = '';
-  // ícones pintados (regra do Rone: nada de emoji grande nas páginas)
-  const LJIC = { inicio: 'ui/btn_loja', passe: 'ui/ic_carta', skins: 'ui/tj_sol', diam: 'diam_100', offline: 'ui/ic_lua', codigo: 'ui/ic_presente' };
-  const ljIc = id => `<img class="lj-img" src="${B()}arte/${LJIC[id]}.webp" alt="">`;
-  const ABAS = [['inicio', '🏠', 'Início'], ['passe', '🎟️', 'Passe'], ['skins', '🎨', 'Skins'], ['diam', '💎', 'Diamantes'], ['offline', '🌙', 'Offline'], ['codigo', '🎁', 'Código']];
+  // 27/12 (o Ludi: "Não quer mudar essa aparência?"): a loja usa a moldura, o palco e as fotos da vitrine.js. As skins aparecem no herói de
+  // quem está jogando, não em emoji. Preços, compras, passe e códigos são os mesmos de antes.
+  const B = () => window.GAME_BASE || '', im = (n, c = '', x = '') => `<img class="${c}" src="${B()}arte/${n}.webp" alt="" decoding="sync"${x}>`, DI = () => im('diam_100', 'lj-di'), semDi = t => String(t).replace(/💎( Diamantes)?/g, (m, d) => DI() + (d || ''));
+  let pag = 'inicio', skSel = null, aviso = '', correndo = false;
+  const ABAS = [['inicio', 'ui/btn_loja', 'Início'], ['passe', 'ui/btn_skill', 'Passe'], ['skins', 'ui/tj_sol', 'Skins'], ['diam', 'diam_500', 'Diamantes'], ['offline', 'ui/ic_lua', 'Offline'], ['codigo', 'ui/ic_presente', 'Código']];
   const ACOES = {};
-  const bt = (id, txt, fn, cls = '') => { ACOES[id] = fn; return `<button class="lj-bt ${cls}" data-ac="${id}">${txt}</button>`; };
+  const bt = (id, txt, fn, cls = '') => { ACOES[id] = fn; return `<button class="vt-b ${cls}" data-ac="${id}">${txt}</button>`; };
   function janela() {
     let w = document.getElementById('lojawin'); if (w) return w;
-    w = document.createElement('div'); w.id = 'lojawin'; w.className = 'hidden'; document.body.appendChild(w);
+    w = document.createElement('div'); w.id = 'lojawin'; w.className = 'hidden'; document.body.appendChild(w); Vitrine.moldura(w, 'Loja do Reino', 'btn_loja');
+    w.addEventListener('pointerdown', e => e.stopPropagation());
     w.addEventListener('click', e => {
-      const a = e.target.closest('[data-pag]'), ac = e.target.closest('[data-ac]'), pg = e.target.closest('[data-pg]'), sk = e.target.closest('[data-sk]'), pc = e.target.closest('[data-sku]');
-      if (e.target.closest('[data-fechar]')) { Audio8.sfx('click'); return fechar(); }
-      if (a) { Audio8.sfx('click'); pag = a.dataset.pag; aviso = ''; const m = w.querySelector('.lj-pag'); if (m) m.scrollTop = 0; return desenhar(); }
+      if (e.target === w) return fechar(); const q = s => e.target.closest(s), a = q('[data-pag]'), ac = q('[data-ac]'), pg = q('[data-pg]'), sk = q('[data-sk]'), pc = q('[data-sku]');
+      if (q('[data-fechar]')) { Audio8.sfx('click'); return fechar(); }
+      if (q('[data-anda]')) { Audio8.sfx('click'); correndo = !correndo; return palco(); }
+      if (sk) { Audio8.sfx('click'); skSel = sk.dataset.sk; if (pag !== 'skins') { pag = 'skins'; aviso = ''; w.querySelector('.vt-pag').scrollTop = 0; return desenhar(); } for (const c of w.querySelectorAll('.vt-c.sel')) c.classList.remove('sel'); sk.classList.add('sel'); for (const k in ACOES) delete ACOES[k]; return fichaSkin(w); }
+      if (a) { Audio8.sfx('click'); pag = a.dataset.pag; aviso = ''; w.querySelector('.vt-pag').scrollTop = 0; return desenhar(); }
       if (ac && ACOES[ac.dataset.ac]) { Audio8.sfx('click'); ACOES[ac.dataset.ac](); return desenhar(); }
       if (pg) { const k = pg.dataset.pg; if (pegar(+k.slice(1), k[0] === 'p')) desenhar(); return; }
-      if (sk) { Audio8.sfx('click'); skSel = sk.dataset.sk; return desenhar(); }
       if (pc) { Audio8.sfx('click'); comprar(pc.dataset.sku); }
     });
     if (typeof JANELAS !== 'undefined' && !JANELAS.includes('lojawin')) JANELAS.push('lojawin');
     return w;
   }
-  function fechar() { const w = document.getElementById('lojawin'); if (w) w.classList.add('hidden'); }
-  function ir(p) { pag = p; aviso = ''; if (typeof dialogOpen !== 'undefined' && dialogOpen) closeDialog(); const w = janela(); if (typeof fecharJanelas === 'function') fecharJanelas('lojawin'); w.classList.remove('hidden'); delete w.dataset.h; desenhar(); }
+  function fechar() { const w = document.getElementById('lojawin'); if (w) w.classList.add('hidden'); Vitrine.larga(); }
+  function ir(p) { pag = p; aviso = ''; if (typeof dialogOpen !== 'undefined' && dialogOpen) closeDialog(); const w = janela(); if (typeof fecharJanelas === 'function') fecharJanelas('lojawin'); w.classList.remove('hidden'); Vitrine.entra(w); w.querySelector('.vt-pag').scrollTop = 0; desenhar(); }
   function abrir() { ir('inicio'); }
-  function telaPasse() { ir('passe'); } function telaSkins() { ir('skins'); } function telaDiam() { ir('diam'); } function telaOffline() { ir('offline'); } function codigo() { ir('codigo'); }
+  const faixaPasse = () => { const p = passe(); return `<div class="lj-faixa" style="background-image:url('${B()}arte/passe_faixa.webp')"><div><b>Passe Mensal</b><span>Nível <b>${nivel()}</b>/${NIV}</span><em class="${p.prem ? 'pr' : ''}">${p.prem ? 'Premium ativo' : 'Grátis'}</em></div></div>`; };
   function pgInicio() {
-    const p = passe(), n = nivel(), sk = skinDoMes(), s = S(), nSk = Object.keys(s.skins).filter(k => s.skins[k] === 1).length, off = typeof Offline !== 'undefined' && Offline.direito;
-    const card = (pg, ic, t, sub, cls = '') => `<button class="lj-card ${cls}" data-pag="${pg}"><span class="lj-cic">${ic}</span><b>${t}</b><small>${sub}</small></button>`;
-    return `<div class="lj-faixa" style="background-image:url('${B()}arte/passe_faixa.webp')"><div><b>Passe Mensal</b><span>Nível <b>${n}</b>/${NIV}</span><em class="${p.prem ? 'pr' : ''}">${p.prem ? '👑 Premium ativo' : 'Grátis'}</em></div></div>
-      <p class="lj-lei">Tudo aqui é <b>só aparência</b> ou prêmio do passe: <b>ninguém compra força</b>.</p>
+    const p = passe(), n = nivel(), sk = skinDoMes(), s = S(), nSk = Object.keys(s.skins).filter(k => s.skins[k] === 1 && SKINS[k]).length, off = typeof Offline !== 'undefined' && Offline.direito, usa = s.usa && SKINS[s.usa];
+    const card = (pg, ic, t, sub, cls = '') => `<button class="lj-card ${cls}" data-pag="${pg}">${im(ic)}<span><b>${t}</b><small>${sub}</small></span></button>`;
+    return `${faixaPasse()}<p class="vt-r">Tudo aqui é <b>só aparência</b> ou prêmio do passe: <b>ninguém compra força</b>.</p>
+      <div class="lj-ini"><button class="vt-c lj-mes" data-sk="${sk.id}" style="--r:${RAR[4][1]}"><span>${Vitrine.foto({ skin: sk.id })}</span><small>Skin do mês</small><b>${sk.n}</b><div class="vt-pr">${temSkin(sk.id) ? 'Ela é sua' : `Nível ${NIV} do Premium`}</div></button>
       <div class="lj-cards">
-        ${card('passe', ljIc('passe'), 'Passe Mensal', temPremio() ? '❗ <b>Prêmio para pegar</b>' : `Nível ${n}/${NIV}${p.prem ? ' · Premium' : ''}`, temPremio() ? 'alerta' : '')}
-        ${card('skins', ljIc('skins'), 'Skins', `${nSk ? `Você tem ${nSk}` : 'Mude a cor do personagem'}${s.usa && SKINS[s.usa] ? ` · vestindo ${SKINS[s.usa].ic}` : ''}`)}
-        ${card('diam', ljIc('diam'), 'Diamantes', `Você tem <b>${fmt(s.diam)}</b>`)}
-        ${card('offline', ljIc('offline'), 'Caça offline', off ? '✅ Liberada' : '300 💎 por 30 dias')}
-        ${card('codigo', ljIc('codigo'), 'Código de presente', 'Ganhe Diamantes com um código')}
-        ${card('passe', sk.ic, `Skin do mês: ${sk.n}`, `No nível ${NIV} do Passe Premium`, 'mes')}
-      </div>`;
+        ${card('passe', 'ui/btn_skill', 'Passe Mensal', temPremio() ? '<b class="lj-al">Prêmio para pegar</b>' : `Nível ${n}/${NIV}${p.prem ? ' · Premium' : ''}`, temPremio() ? 'alerta' : '')}
+        ${card('skins', 'ui/tj_sol', 'Skins', usa ? `Vestindo ${usa.n}` : nSk ? `Você tem ${nSk}` : 'Mude a cor do seu herói')}
+        ${card('diam', 'diam_500', 'Diamantes', `Você tem ${fmt(s.diam)}`)}
+        ${card('offline', 'ui/ic_lua', 'Caça offline', off ? 'Liberada' : '300 Diamantes por 30 dias')}
+        ${card('codigo', 'ui/ic_presente', 'Código de presente', 'Ganhe Diamantes com um código')}
+      </div></div>`;
   }
   function pgPasse() {
     const p = passe(), n = nivel(), sk = skinDoMes(), fim = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 1), dias = Math.ceil((fim - Date.now()) / 864e5);
     const hj = p.hoje && p.hoje.d === new Date().toDateString() ? p.hoje.pts : 0, pc = n < NIV ? (p.pts - n * PTS_NIV) / PTS_NIV * 100 : 100;
     const cols = Array.from({ length: NIV }, (_, i) => i + 1).map(i => { const g = premio(i, false), pr = premio(i, true), ok = n >= i;
-      const cel = (r, k, prem) => `<div class="lj-c${prem ? ' pr' : ''}${p.pegou[k] ? ' pego' : ok && (!prem || p.prem) ? ' pode' : ''}${prem && !p.prem ? ' tranca' : ''}" data-pg="${k}" title="${r.t}">${r.ic}${p.pegou[k] ? '<em>✔</em>' : prem && !p.prem ? '<em>🔒</em>' : ''}<small>${r.t}</small></div>`;
+      const cel = (r, k, prem) => `<div class="lj-c${prem ? ' pr' : ''}${p.pegou[k] ? ' pego' : ok && (!prem || p.prem) ? ' pode' : ''}${prem && !p.prem ? ' tranca' : ''}" data-pg="${k}" title="${r.t}">${r.skin ? `<span class="lj-cf">${Vitrine.foto({ skin: r.skin })}</span>` : im(r.im, '', ' loading="lazy"')}<small>${r.t.replace(/ 💎/g, ' Diamantes').replace(/Diamantes Diamantes/g, 'Diamantes')}</small>${p.pegou[k] ? '<em>✔</em>' : ''}</div>`;
       return `<div class="lj-col${ok ? ' ok' : ''}${i === n ? ' atual' : ''}"><b>${i}</b>${cel(g, 'g' + i, false)}${cel(pr, 'p' + i, true)}</div>`; }).join('');
-    const prem = p.prem ? '' : bt('premD', S().diam >= PASSE_DIAM ? `⭐ Ativar Premium com ${PASSE_DIAM} 💎` : `⭐ Premium: ${PASSE_DIAM} 💎 (faltam ${PASSE_DIAM - S().diam})`, () => { const s2 = S(); if (s2.diam < PASSE_DIAM) { pag = 'diam'; return; } s2.diam -= PASSE_DIAM; entregar('passe_premium'); }, 'ouro') + bt('premG', `Pela Google Play · ${PRODUTOS.passe_premium.preco}`, () => comprar('passe_premium'));
-    return `<div class="lj-faixa" style="background-image:url('${B()}arte/passe_faixa.webp')"><div><b>Passe Mensal</b><span>Nível <b>${n}</b>/${NIV}</span><em class="${p.prem ? 'pr' : ''}">${p.prem ? '👑 Premium ativo' : 'Grátis'}</em></div></div>
-      <div class="lj-info3"><div><small>Próximo nível</small><b>${n < NIV ? `${fmt(p.pts - n * PTS_NIV)} / ${fmt(PTS_NIV)}` : 'máximo!'}</b><div class="lj-barra"><i style="width:${pc}%"></i></div></div>
-        <div><small>Hoje</small><b>${Math.floor(hj / PTS_NIV)}/5 níveis</b><small>(máximo por dia)</small></div><div><small>Acaba em</small><b>${dias} dia${dias > 1 ? 's' : ''}</b><small>(vira no dia 1º)</small></div></div>
-      <div class="lj-bts">${bt('todos', '🎁 Pegar todos os liberados', () => { let q = 0; for (let i = 1; i <= n; i++) { if (pegar(i, false)) q++; if (p.prem && pegar(i, true)) q++; } if (!q) aviso = 'Nenhum prêmio novo para pegar.'; }, 'ouro')}${prem}</div>
+    const prem = p.prem ? '' : bt('premD', S().diam >= PASSE_DIAM ? `Ativar Premium por ${PASSE_DIAM} ${DI()}` : `Premium: ${PASSE_DIAM} ${DI()} (faltam ${PASSE_DIAM - S().diam})`, () => { const s2 = S(); if (s2.diam < PASSE_DIAM) { pag = 'diam'; return; } s2.diam -= PASSE_DIAM; entregar('passe_premium'); }, 'ouro') + bt('premG', `Pela Google Play · ${PRODUTOS.passe_premium.preco}`, () => comprar('passe_premium'));
+    return `${faixaPasse()}<div class="lj-linha"><div class="lj-info3"><div><small>Próximo nível</small><b>${n < NIV ? `${fmt(p.pts - n * PTS_NIV)} / ${fmt(PTS_NIV)}` : 'máximo!'}</b><div class="lj-barra"><i style="width:${pc}%"></i></div></div>
+        <div><small>Hoje</small><b>${Math.floor(hj / PTS_NIV)}/5 níveis</b><small>máximo por dia</small></div><div><small>Acaba em</small><b>${dias} dia${dias > 1 ? 's' : ''}</b><small>vira no dia 1º</small></div></div>
+      <div class="lj-bts">${bt('todos', 'Pegar todos os liberados', () => { let q = 0; for (let i = 1; i <= n; i++) { if (pegar(i, false)) q++; if (p.prem && pegar(i, true)) q++; } if (!q) aviso = 'Nenhum prêmio novo para pegar.'; }, 'ouro')}${prem}</div></div>
       <div class="lj-trilhas"><div class="lj-rot"><span>Grátis</span><span class="pr">Premium</span></div><div class="lj-passe">${cols}</div></div>
-      <small class="lj-mut">Toque num prêmio que brilha para pegar. No nível ${NIV} do Premium vem a skin exclusiva <b>${sk.ic} ${sk.n}</b> + 200 💎. Pontos: caçar (2 por bicho, 10 alfa, 25 mini, 60 chefe) · 250 por entrar no jogo no dia · Premium ganha 25% a mais.</small>`;
+      <p class="vt-r">Toque num prêmio que brilha para pegar. No nível ${NIV} do Premium vem a skin <b>${sk.n}</b> e mais 200 Diamantes. Pontos: caçar (2 por bicho, 10 alfa, 25 mini, 60 chefe) e 250 por entrar no jogo no dia. O Premium ganha 25% a mais.</p>`;
   }
+  // ---------------- 🎨 skins: cada cartão é a foto do seu herói vestido; o palco mostra ao vivo
+  const ehMinha = id => S().skins[id] === 1;
   function pgSkins() {
-    const s = S(), lista = Object.entries(SKINS).filter(([id, k]) => !k.passe || temSkin(id) || k === skinDoMes());
-    if (!skSel || !SKINS[skSel]) skSel = s.usa && SKINS[s.usa] ? s.usa : lista[0][0];
-    const grade = lista.map(([id, k]) => { const tem = temSkin(id) && s.skins[id] === 1, veste = s.usa === id;
-      return `<button class="lj-sk${id === skSel ? ' sel' : ''}${tem ? ' tem' : ''}" data-sk="${id}" style="--r:${RAR[k.r][1]};--b:${hex(k.brilho)}"><span class="lj-skc">${k.ic}</span><b>${k.n}</b><small>${RAR[k.r][0]}</small><i>${veste ? '👕 Vestida' : tem ? '✅ Sua' : k.passe ? '🎟️ Passe' : `${PRECO[k.r]} 💎`}</i></button>`; }).join('');
-    const k = SKINS[skSel], tem = temSkin(skSel) && s.skins[skSel] === 1, preco = PRECO[k.r];
-    const ef = [k.aura ? '✨ Aura em volta dos pés' : '', k.rastro ? '👣 Rastro ao andar' : '', k.asas ? '🔥 Asas de fogo' : '', k.fx.anim ? '🌈 Cores que mudam o tempo todo' : '', '🌟 Contorno brilhante'].filter(Boolean).map(t => `<li>${t}</li>`).join('');
-    const acoes = tem ? bt('vestir', s.usa === skSel ? '👤 Tirar' : '👕 Vestir', () => { s.usa = s.usa === skSel ? null : skSel; Audio8.sfx('buff'); salvar(); }, 'ouro')
-      : bt('provar', '👀 Provar 20 segundos', () => { clearTimeout(provaT); const id = skSel, ant = s.usa; s.usa = id; s.skins[id] = s.skins[id] || 'prova'; fechar(); log(`👀 Provando <b>${SKINS[id].n}</b> por 20 segundos.`, 'sys'); provaT = setTimeout(() => { if (s.skins[id] === 'prova') delete s.skins[id]; if (s.usa === id) s.usa = ant; log('👀 A prova acabou.', 'sys'); }, 20000); })
-        + (!k.passe ? bt('comprar', s.diam >= preco ? `💎 Comprar por ${preco}` : `💎 Faltam ${preco - s.diam}`, () => { if (s.diam < preco) { pag = 'diam'; return; } s.diam -= preco; s.skins[skSel] = 1; s.usa = skSel; Audio8.sfx('level'); banner(`🎨 ${k.n.toUpperCase()}`); log(`🎨 Você comprou a skin <b>${k.ic} ${k.n}</b> e já está vestindo!`, 'gold'); salvar(); }, 'ouro') : '');
-    return `<p class="lj-lei">A skin muda a cor do seu personagem inteiro e <b>todos veem</b>. As épicas e lendárias têm aura e rastro.</p>
-      <div class="lj-skwrap"><div class="lj-skgrade">${grade}</div>
-        <div class="lj-skdet" style="--r:${RAR[k.r][1]};--b:${hex(k.brilho)}"><div class="lj-skbig">${k.ic}</div><b class="lj-sknm">${k.n}</b><small style="color:${RAR[k.r][1]}">${RAR[k.r][0]}</small>
-          <ul>${ef}</ul><p>${tem ? '✅ Você tem esta skin.' : k.passe ? `Só no <b>Passe Premium</b> deste mês, no nível ${NIV}.` : `Preço: <b>${preco} 💎</b> · você tem ${fmt(s.diam)}`}</p>
-          <div class="lj-bts">${acoes}${s.usa && s.usa !== skSel ? bt('tirar', '👤 Tirar a skin atual', () => { s.usa = null; salvar(); }) : ''}</div></div></div>`;
+    const s = S(), lista = Object.entries(SKINS).filter(([id, k]) => !k.passe || temSkin(id) || k.id === skinDoMes().id); if (!skSel || !SKINS[skSel]) skSel = s.usa && SKINS[s.usa] ? s.usa : lista[0][0];
+    const carta = ([id, k]) => { const tem = ehMinha(id), veste = s.usa === id && temSkin(id); return `<button class="vt-c${id === skSel ? ' sel' : ''}" data-sk="${id}" style="--r:${RAR[k.r][1]}"><span>${Vitrine.foto({ skin: id })}</span><small>${RAR[k.r][0]}</small><b>${k.n}</b><div class="vt-pr${veste ? ' usa' : tem ? ' seu' : ''}">${veste ? 'Vestida' : tem ? 'Sua' : k.passe ? 'No Passe' : PRECO[k.r] + DI()}</div></button>`; };
+    return `<p class="vt-r">A skin muda a cor do seu herói inteiro e <b>todos veem</b>. As épicas e lendárias têm aura e rastro.</p><div class="vt-g">${lista.map(carta).join('')}</div>`;
+  }
+  function palco() { Vitrine.mostra({ skin: skSel, anda: correndo }); }
+  function fichaSkin(w) {
+    const s = S(), k = SKINS[skSel], tem = ehMinha(skSel), preco = PRECO[k.r], veste = s.usa === skSel && temSkin(skSel);
+    const ef = [k.aura ? 'Aura' : '', k.rastro ? 'Rastro' : '', k.asas ? 'Asas de fogo' : '', k.fx.anim ? 'Cores que mudam' : '', k.aura ? '' : 'Contorno brilhante'].filter(Boolean).map(t => `<li>${t}</li>`).join('');
+    const acoes = tem ? bt('vestir', veste ? 'Tirar' : 'Vestir', () => { s.usa = s.usa === skSel ? null : skSel; Audio8.sfx('buff'); salvar(); }, veste ? 'roxo' : 'ouro')
+      : (!k.passe ? bt('comprar', s.diam >= preco ? `Comprar por ${preco} ${DI()}` : `Faltam ${preco - s.diam} ${DI()}`, () => { if (s.diam < preco) { pag = 'diam'; return; } s.diam -= preco; s.skins[skSel] = 1; s.usa = skSel; Audio8.sfx('level'); banner(`🎨 ${k.n.toUpperCase()}`); log(`🎨 Você comprou a skin <b>${k.ic} ${k.n}</b> e já está vestindo!`, 'gold'); salvar(); }, 'ouro') : '')
+        + bt('provar', 'Provar 20 s', () => { clearTimeout(provaT); const id = skSel, ant = s.usa; s.usa = id; s.skins[id] = s.skins[id] || 'prova'; fechar(); log(`👀 Provando <b>${SKINS[id].n}</b> por 20 segundos.`, 'sys'); provaT = setTimeout(() => { if (s.skins[id] === 'prova') delete s.skins[id]; if (s.usa === id) s.usa = ant; log('👀 A prova acabou.', 'sys'); }, 20000); });
+    Vitrine.poe(w, '.vt-nome', Vitrine.nome());
+    Vitrine.poe(w, '.vt-f', `<h3>${k.n}</h3><small style="color:${RAR[k.r][1]}">${RAR[k.r][0]}</small><ul>${ef}</ul>${!tem && k.passe ? `<p>Só no <b>Passe Premium</b> deste mês, no nível ${NIV}.</p>` : ''}<div class="vt-ac">${acoes}${s.usa && s.usa !== skSel && temSkin(s.usa) ? bt('tirar', 'Ficar sem skin', () => { s.usa = null; salvar(); }, 'so-pc') : ''}</div>`);
+    palco();
   }
   function pgDiam() {
     const bonus = { diamantes_500: 50, diamantes_1200: 200 };
     const cards = Object.entries(PRODUTOS).filter(([, p]) => p.d).map(([sku, p], i) => `<button class="lj-pac${i === 2 ? ' top' : ''}" data-sku="${sku}">
       ${bonus[sku] ? `<em>+${bonus[sku]} de bônus</em>` : ''}<img src="${B()}arte/${sku.replace('diamantes_', 'diam_')}.webp" alt="">
-      <b>${fmt(p.d - (bonus[sku] || 0))}</b><span>💎 Diamantes</span><i>${p.preco}</i></button>`).join('');
+      <b>${fmt(p.d - (bonus[sku] || 0))}</b><span>Diamantes</span><i>${p.preco}</i></button>`).join('');
+    const vale = (ic, t, v) => `<div>${im(ic)}<span><small>${t}</small><b>${v}</b></span></div>`;
     return `<div class="lj-pacs grande">${cards}</div>
-      <div class="lj-info3"><div><small>🎨 Skins</small><b>150 a 900 💎</b></div><div><small>🎟️ Passe Premium</small><b>${PASSE_DIAM} 💎</b></div><div><small>🌙 Caça offline</small><b>300 💎</b></div></div>
-      <small class="lj-mut">Os Diamantes são vendidos pela <b>Google Play</b>, no app Android. Ficam na sua conta: comprou no Android, aparecem aqui também. Também dá para ganhar no Passe e com códigos de presente.</small>`;
+      <div class="lj-info3 lj-vale">${vale('ui/tj_sol', 'Skins', '150 a 900')}${vale('ui/btn_skill', 'Passe Premium', PASSE_DIAM)}${vale('ui/ic_lua', 'Caça offline', 300)}</div>
+      <p class="vt-r">Os Diamantes são vendidos pela <b>Google Play</b>, no app Android. Ficam na sua conta: comprou no Android, aparecem aqui também. Também dá para ganhar no Passe e com códigos de presente.</p>`;
   }
   function pgOffline() {
     if (typeof Offline === 'undefined') return '<p>Indisponível.</p>';
-    const ok = Offline.direito, pl = Offline.PLANOS[0], s = S();
-    return `<div class="lj-faixa off" style="background-image:url('${B()}arte/offline_faixa.webp')"><div><b>Caça offline</b><span>${ok ? '✅ Liberada' : `${pl.dias} dias · ${pl.diam} 💎`}</span></div></div>
-      <p class="lj-lei">Feche o jogo e o seu personagem continua caçando por até <b>${Offline.MAX_H} horas por dia</b>. Quando voltar, você recebe os bichos, o XP, as coroas e os itens.</p>
-      <ol class="lj-passos"><li>Vá até um mapa de caça.</li><li>Abra o <b>🤖 AUTO</b> e escolha os bichos.</li><li>Toque em <b>🌙 Ficar offline caçando aqui</b>.</li><li>Pode fechar o jogo. Na volta, pega o que caçou.</li></ol>
-      <div class="lj-bts">${ok ? '' : bt('offC', s.diam >= pl.diam ? `🌙 Liberar por ${pl.dias} dias — ${pl.diam} 💎` : `🌙 ${pl.diam} 💎 (faltam ${pl.diam - s.diam})`, () => { if (s.diam < pl.diam) { pag = 'diam'; return; } fechar(); Offline.comprar(pl); }, 'ouro')}${bt('auto', '🤖 Abrir o AUTO', () => { fechar(); if (typeof AutoCaca !== 'undefined') setTimeout(() => AutoCaca.abrir(), 50); })}</div>`;
+    const ok = Offline.direito, pl = Offline.PLANOS[0], s = S(), passo = (n, t) => `<li><i>${n}</i><span>${t}</span></li>`;
+    return `<div class="lj-faixa off" style="background-image:url('${B()}arte/offline_faixa.webp')"><div><b>Caça offline</b><span>${ok ? 'Liberada' : `${pl.dias} dias por ${pl.diam} Diamantes`}</span></div></div>
+      <p class="vt-r">Feche o jogo e o seu personagem continua caçando por até <b>${Offline.MAX_H} horas por dia</b>. Quando voltar, você recebe os bichos, o XP, as coroas e os itens.</p>
+      <ol class="lj-passos">${passo(1, 'Vá até um mapa de caça.')}${passo(2, 'Abra o <b>AUTO</b> e escolha os bichos.')}${passo(3, 'Toque em <b>Ficar offline caçando aqui</b>.')}${passo(4, 'Pode fechar o jogo. Na volta, pegue o que caçou.')}</ol>
+      <div class="lj-bts">${ok ? '' : bt('offC', s.diam >= pl.diam ? `Liberar por ${pl.dias} dias: ${pl.diam} ${DI()}` : `${pl.diam} ${DI()} (faltam ${pl.diam - s.diam})`, () => { if (s.diam < pl.diam) { pag = 'diam'; return; } fechar(); Offline.comprar(pl); }, 'ouro')}${bt('auto', 'Abrir o AUTO', () => { fechar(); if (typeof AutoCaca !== 'undefined') setTimeout(() => AutoCaca.abrir(), 50); })}</div>`;
   }
   function usarCodigo(txt) {
     const c = String(txt || '').trim().toUpperCase().replace(/\s+/g, ''), C = CODIGOS[c], s = S(); s.codigos = s.codigos || {};
@@ -290,21 +289,20 @@ const Loja = (() => {
     log(`🎁 <b>Código aceito!</b> ${C.t}.`, 'gold'); aviso = '✅ ' + C.t;
   }
   function pgCodigo() {
-    return `<p class="lj-lei">Ganhou um <b>código de presente</b>? Digite aqui. Cada código vale uma vez por personagem.</p>
-      <div class="lj-cod"><input id="lj-cod-in" type="text" maxlength="24" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters">${bt('cod', '🎁 Usar', () => { const i = document.getElementById('lj-cod-in'); usarCodigo(i && i.value); }, 'ouro')}</div>`;
+    return `<div class="lj-pres">${im('ui/ic_presente')}<div><p class="vt-r">Ganhou um <b>código de presente</b>? Digite aqui. Cada código vale uma vez por personagem.</p>
+      <div class="lj-cod"><input id="lj-cod-in" type="text" maxlength="24" placeholder="CÓDIGO" autocomplete="off" autocapitalize="characters">${bt('cod', 'Usar', () => { const i = document.getElementById('lj-cod-in'); usarCodigo(i && i.value); }, 'ouro')}</div></div></div>`;
   }
   function desenhar() {
     const w = janela(); if (w.classList.contains('hidden')) return;
     for (const k in ACOES) delete ACOES[k];
+    const ent = document.getElementById('lj-cod-in'), val = ent ? ent.value : '', pagEl = w.querySelector('.vt-pag'), sc = pagEl.scrollTop, ps = w.querySelector('.lj-passe'), psx = ps ? ps.scrollLeft : null;
     const corpo = { inicio: pgInicio, passe: pgPasse, skins: pgSkins, diam: pgDiam, offline: pgOffline, codigo: pgCodigo }[pag]();
-    const A = ABAS.find(a => a.id === pag || a[0] === pag);
-    const abas = ABAS.map(([id, ic, nm]) => `<button class="lj-aba${id === pag ? ' on' : ''}" data-pag="${id}"><span>${LJIC[id] ? ljIc(id) : ic}</span><small>${nm}</small>${id === 'passe' && temPremio() ? '<em>!</em>' : ''}</button>`).join('');
-    const ent = document.getElementById('lj-cod-in'), val = ent ? ent.value : '';
-    const pagEl = w.querySelector('.lj-pag'), sc = pagEl ? pagEl.scrollTop : 0, ps = w.querySelector('.lj-passe'), psx = ps ? ps.scrollLeft : null;
-    w.innerHTML = `<div class="mv-topo"><b>💎 Loja do Reino · ${A[2]}</b><span class="lj-saldo">💎 <b>${fmt(S().diam)}</b> · 🎟️ Nv <b>${nivel()}</b>/${NIV}${passe().prem ? ' · <b style="color:#ffd040">Premium</b>' : ''}</span><button class="x" data-fechar>✕</button></div>
-      <div class="lj-corpo"><nav class="lj-abas">${abas}</nav><section class="lj-pag">${aviso ? `<div class="lj-aviso">${aviso}</div>` : ''}${corpo}</section></div>`;
-    const e2 = document.getElementById('lj-cod-in'); if (e2) { e2.value = val; e2.addEventListener('keydown', e => { if (e.key === 'Enter') { usarCodigo(e2.value); desenhar(); } e.stopPropagation(); }); }
-    const p2 = w.querySelector('.lj-pag'); if (p2) p2.scrollTop = sc;
+    Vitrine.poe(w, '.vt-saldo', `<span>${im('diam_100')}<b>${fmt(S().diam)}</b></span><span>${im('ui/btn_skill')}<i>Passe <b>${nivel()}</b>/${NIV}${passe().prem ? ' · <b>Premium</b>' : ''}</i></span>`);
+    Vitrine.poe(w, '.vt-abas', ABAS.map(([id, ic, nm]) => `<button class="vt-aba" data-pag="${id}">${im(ic)}<span>${nm}</span>${id === 'passe' && temPremio() ? '<em>!</em>' : ''}</button>`).join('')); for (const b of w.querySelectorAll('.vt-aba')) b.classList.toggle('on', b.dataset.pag === pag);
+    w.querySelector('.vt-m').classList.toggle('tres', pag === 'skins'); Vitrine.poe(w, '.vt-pag', `${aviso ? `<div class="lj-aviso">${semDi(aviso)}</div>` : ''}${corpo}`);
+    if (pag === 'skins') fichaSkin(w); else { correndo = false; Vitrine.larga(); }
+    const e2 = document.getElementById('lj-cod-in'); if (e2 && !e2._k) { e2._k = 1; e2.addEventListener('keydown', e => { if (e.key === 'Enter') { usarCodigo(e2.value); desenhar(); } e.stopPropagation(); }); } if (e2) e2.value = val;
+    pagEl.scrollTop = sc;
     const ps2 = w.querySelector('.lj-passe'); if (ps2) { if (psx != null) ps2.scrollLeft = psx; else { const at = ps2.querySelector('.lj-col.atual') || [...ps2.querySelectorAll('.lj-col.ok')].pop(); if (at) ps2.scrollLeft = Math.max(0, at.offsetLeft - 160); } }
     marcar();
   }
@@ -320,5 +318,5 @@ const Loja = (() => {
   const meu = () => { const u = S().usa; return u && temSkin(u) ? u : null; };
   /* 🎁 link de presente: .../mmo/?presente=CODIGO abre sozinho quando o personagem entra no mundo */
   { let c = null; try { c = new URLSearchParams(location.search).get('presente'); } catch (e) { } if (c) { const k = setInterval(() => { if (typeof running === 'undefined' || !running || dialogOpen || !P.name) return; clearInterval(k); setTimeout(() => { aviso = ''; usarCodigo(c); if (aviso && !aviso.startsWith('✅')) log(aviso, 'bad'); aviso = ''; }, 3500); }, 800); } }
-  return { abrir, celebrar, update, onKill, pontos, pres, fxDe, brilhoDe, meu, SKINS, PRODUTOS, entregar, darDiam(n) { S().diam += n; }, get diam() { return S().diam; } };
+  return { abrir, celebrar, update, particulas, onKill, pontos, pres, fxDe, brilhoDe, meu, SKINS, PRODUTOS, entregar, darDiam(n) { S().diam += n; }, get diam() { return S().diam; } };
 })();

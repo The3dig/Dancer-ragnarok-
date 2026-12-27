@@ -10,22 +10,36 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 424**
-- `sw.js`: dancarina-v574 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v569
-- Último aviso em `3d/avisos.js`: **n420**
+- Tela de entrada: **versão 27/12 · 426**
+- `sw.js`: dancarina-v576 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v571
+- Último aviso em `3d/avisos.js`: **n422**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: as duas lojas de cara nova (versão 27/12 · 426, v571)
+O Ludi, por print da loja de skins com emoji: "Não quer mudar essa aparência?"; depois, com vídeo: "ta bem feinho tudo". O Rone: "Quero Que va arrumando tudo Que to mandando" e "já colocando no ar está autorizado tudo". Era o item 7 da FILA.
+- **`3d/vitrine.js` (novo):** a moldura de madeira e ouro (a do Livro de Chapéus), o palco com o herói ao vivo e as fotos dos cartões. Usam: a **Loja do Reino** (`loja.js`, botão do diamante) e a **Loja de Visuais** (`cosmeticos.js`).
+- **Skins, auras e rastros aparecem no herói de quem está jogando**, com a forma e o chapéu dele. O cartão é uma foto tirada uma vez (240×300, guardada enquanto herói, forma e chapéu forem os mesmos); ao vivo só o palco. A bota faz ele correr no lugar, para ver o rastro; arrastar gira; tocar, ele ataca.
+- **As partículas são as do jogo:** `Loja.particulas` e `Cos.pinga` recebem quem solta (o mundo, `VFX.particle`, ou o palco). Mudou a aura no jogo, muda na loja sozinha.
+- **Títulos:** placas com símbolo pintado (`SIMB` em `cosmeticos.js`; título novo sem linha usa o brasão) e, no palco, o título embaixo do nome como no jogo. O título da história aparece como uma opção.
+- **Início, Passe, Diamantes, Offline e Código** no mesmo estilo; os prêmios do Passe usam os ícones pintados. A skin do mês agora aparece na lista (antes a comparação nunca dava certo e ela sumia para quem não tinha).
+- **Não mudou:** preços, diamantes, coroas, compras, o que cada um tem, passe, códigos, servidor e contas.
+- No celular, com a loja aberta o mundo atrás não é desenhado. Um erro no palco não para o jogo: a loja segue sem ele (`falhou`).
+- A Loja de Visuais saiu de dentro do `#hud`: antes ela ficava invisível se a ficha do personagem tivesse sido fechada por outra janela.
+- **Ganchos:** `draw()` do `game3d.js` (uma chamada, ao lado do Livro e dos Mascotes), `<script>` no `3d/index.html`, lista do `sw.js`, e as regras `.lj-*` do `style3d.css` (as `.cs-*` saíram).
+- **Testado** num WebKit de verdade (motor do iPhone, no computador), 844×390 e 1366×700: 32 conferências com cliques em cada tela (comprar, vestir, tirar, provar, saldo que falta, desafio, título da história, festa, passe, código, offline), sem erro; os seis heróis, com e sem chapéu, em formas entre a 4 e a 10; abrir e fechar várias vezes não aumenta a memória. **Não testado:** iPhone e Android de verdade.
+- **Para voltar atrás:** publicar de novo `3d/loja.js`, `cosmeticos.js`, `style3d.css`, `index.html`, `game3d.js` e `sw.js` de `424ad31` e tirar o `vitrine.js`.
 
 ## Feito em 27/12: a aba Títulos abre e o título escolhido aparece (versão 27/12 · 425, v570)
 O Rone, com vídeo do Ludi: "Os títulos não tão aparecendo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo"). Eram dois defeitos, repetidos num WebKit de verdade e consertados:
 - **A aba não abria:** três títulos entram por `Cos.exclusivo` sem o último dado (`festa50` e `aniv50`, `aniversario.js`; `fundador`, `degraus.js`) e a tela quebrava antes de desenhar. Fechar e abrir a loja também falhava. Agora falta de dado vira `{}`. Peça sem preço e sem desafio só aparece para quem já tem.
 - **O título escolhido nunca aparecia embaixo do próprio nome:** a placa do nome (`game3d.js`) só lia o título da história (`P.title`), e os outros jogadores também viam o da história por cima. Agora vale o escolhido na loja; sem nenhum escolhido, o da história. Uma função só: `Cos.titulo()`, usada na placa, na ficha (que chamava `Cosmeticos`, um nome que não existe) e nos outros jogadores (`net.js`).
-- Preços, moedas, títulos ganhos, servidor e contas não mudaram. A reforma visual das duas lojas vem em seguida (mesma thread).
+- Preços, moedas, títulos ganhos, servidor e contas não mudaram. A reforma visual das duas lojas veio em seguida (acima).
 - **Para voltar atrás:** publicar de novo `3d/cosmeticos.js`, `3d/game3d.js` e `3d/net.js` de `c6b3958`.
 
 ## Feito em 27/12: mascotes de cara nova, Osso Oco e aba Missão (versão 27/12 · 424, v569)
 No ar com o sim do Rone ("Pôr no ar"). O código está no ramo `claude/project-thread-99ca38`; servidor, banco e contas não mudaram.
-**Quem for publicar o MMO: juntar antes o ramo `claude/project-thread-99ca38`** (o `claude/dazzling-curie-x3vig3` ainda está em `9503784`, sem os mascotes). Publicar sem ele põe a versão antiga por cima.
+O `claude/dazzling-curie-x3vig3` já tem os mascotes (avançado na versão 425).
 Pedido dele, por print do Ludi: "Pode ter repetidos, pode fazer o álbum de Pet também, muda o símbolo dos Pet pra cada Pet melhora esse sistema todo pq hoje tá muito bagunçado".
 - **Janela Mascotes** (`3d/mascotes.js`, tecla P, mochila, placa do quintal): **Bolsa** (quem anda com você, quem está no quintal, até 14, e quem descansa; troca de qualquer lugar) e **Álbum** (os 52 que dá para capturar, por região, com lugar, bônus, chance de verdade e o botão que leva até lá). O bicho aparece vivo num palco, como no Livro de Chapéus.
   O livro antigo contava mais de 100 porque incluía blocos, Catacumbas e Capítulos, que não deixam isca. O texto antigo também dava as chances erradas; **as chances do jogo não mudaram**.
@@ -57,7 +71,7 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
    DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.
 5. ~~Tela de escolher o personagem~~: feita (27/12), ver abaixo. Falta o Rone conferir no iPhone, dentro do jogo.
 6. **Som em todos os lugares:** entrar em cada um dos 47 lugares e medir se a música dele toca (no papel, só o Topo da Torre repete a da Torre); conferir som de ataque, dor e morte de cada monstro. Ideia: música própria para a Biblioteca e para o Topo.
-7. **Loja de Visuais no estilo novo** (achado em 26/12 fazendo o Livro de Chapéus): a janela de auras, rastros e títulos ainda usa emoji grande e fundo antigo.
+7. ~~Loja de Visuais no estilo novo~~: feita (27/12), junto com a Loja do Reino. Ver "as duas lojas de cara nova".
 9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
 
 ## Feito em 27/12: o gorro que sumia e o Livro de Chapéus que não ficava salvo (v568)

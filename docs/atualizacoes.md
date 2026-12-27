@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 27/12
 
+- **🛍️ As lojas estão de cara nova**: Na **Loja do Reino** e na **Loja de Visuais**, cada skin, aura e rastro agora aparece no **seu herói**, com a sua forma e o seu chapéu. Toque na **bota** para ver ele correndo e arraste para girar. Os **títulos** ganharam símbolo próprio. Os preços e tudo o que você já tem continuam iguais.
 - **🏷️ Os títulos voltaram a aparecer**: A aba **Títulos** da Loja de Visuais abre de novo. E o título que você escolher agora aparece **embaixo do seu nome**, para você e para todo mundo. Sem escolher nenhum, continua o título da sua história.
 - **🐾 Mascotes de cara nova**: Agora dá para ter **repetidos**, trocar quem anda com você direto da **mochila** e completar o **Álbum** com 52 bichos. Para capturar, use a isca e bata à vontade: os **seus** golpes param antes de ele morrer. As iscas que sobram vão ao **leilão**. E a aba **Missão** mostra o que você já entregou no Ninho e leva até o lugar do que falta.
 - **🎩 Agora todo chapéu aparece no herói**: Mais nove capacetes ganharam forma, do **Elmo do Guardião Eterno** ao **Elmo da Primeira Escolha**: agora **todo item de cabeça** aparece no herói. Consertamos também o **Livro de Chapéus**, que às vezes esvaziava ao sair e voltar e apagava o refino do chapéu guardado. E quem pegou o **Gorro de Natal** acha ele no Livro, em **De festa**: um toque e ele volta para a cabeça.
