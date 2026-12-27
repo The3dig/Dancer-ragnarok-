@@ -33,3 +33,5 @@ const MOBDEF = {}, SPR_MOBS = {}, MAR_Y = 0, inPraia = () => false;
 class LuzP extends THREE.Object3D { constructor() { super(); this.color = new THREE.Color(); this.intensity = 0; } }
 /* os quadros antigos do SpriteKit: só repassa para os golpes novos */
 const SpriteKit = { ready: false, tick: dt => Golpes.tick(dt), fx: (n, o) => Golpes.tem(n) ? Golpes.fx(n, o) : null, actor: () => ({ root: new THREE.Group(), h: 1.8, update() { }, dispose() { } }) };
+/* o banco de sons vem dentro de um .wav (ver monta.js); o som.js do jogo continua pedindo banco.bin */
+{ const f0 = window.fetch.bind(window); window.fetch = (u, o) => /som\/banco\.bin$/.test(String(u && u.url || u)) ? f0('som/banco.wav').then(async r => { if (!r.ok) return r; const b = (await r.arrayBuffer()).slice(48); return { ok: true, status: 200, arrayBuffer: async () => b }; }) : f0(u, o); }
