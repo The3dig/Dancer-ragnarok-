@@ -1,0 +1,15 @@
+const S = window.SIM; const guarda = window.__mobs0 || (window.__mobs0 = mobs.slice());
+S.veste = E => { P.equip = {}; for (const k in E) P.equip[k] = E[k]; };
+S.luta = (type, over = {}, max = 45, n = 3) => {
+  let tt = 0, dm = 0, mortos = 0, dano = 0; dialogOpen = false; P.x = -30; P.z = 60; P.y = groundY(P.x, P.z); P.qGo = null; P.cds = {}; P.buffs = {}; if (typeof Poderes !== 'undefined') Poderes.muda();
+  const ids = SKILLS.filter(s => s.type !== 'passiva' && P.skillLv[s.id] > 0).map(s => s.id); P.autoCfg = { bichos: [type], skills: ids, hp: 0, sp: 0, parar: 0, cura: 0, raio: 30 };
+  if (!AutoCaca.on) { P.autoCfg = { bichos: [type], skills: ids, hp: 0, sp: 0, parar: 0, cura: 0, raio: 30 }; AutoCaca.comecar(); }
+  for (let q = 0; q < n && tt < max; q++) {
+    for (const o of mobs.slice()) { o.dead = true; try { scene.remove(o.model.g); o.lab.remove(); } catch (e) { } } mobs = []; respawnQ.length = 0;
+    const m = spawnMob(type, null, { x: P.x + 3.5, z: P.z + 1 }); m.noRespawn = true; m.d = { ...m.d, ...over, xp: 0, drops: [], zeny: [0, 0] }; m.hp = m.maxHp = m.d.hp; P.caca = m; m.state = 'chase'; let t = 0; const mh = stats.maxHp(); P.hp = mh; P.sp = 1e9;
+    while (!m.dead && tt + t < max) { if (dialogOpen) { try { closeDialog(); } catch (e) { } dialogOpen = false; S.avisos = (S.avisos || 0) + 1; } passoJogo(.05); t += .05; if (P.hp < mh) { dm += mh - P.hp; P.hp = mh; } P.sp = stats.maxSp(); P.dead = false; if (!AutoCaca.on) { P.autoCfg = { bichos: [type], skills: ids, hp: 0, sp: 0, parar: 0, cura: 0, raio: 30 }; AutoCaca.comecar(); } AutoCaca._tick(); if (!m.dead && !P.caca) P.caca = m; }
+    tt += t; if (m.dead) { mortos++; dano += m.maxHp; } else dano += m.maxHp - m.hp;
+  }
+  return { seg: +(mortos ? tt / mortos : tt / Math.max(.001, dano / (over.hp || MOBDEF[type].hp))).toFixed(1), dps: Math.round(dano / tt), levaSeg: Math.round(dm / tt), vida: stats.maxHp(), mortos, atk: Math.max(stats.atk(), CLS().magic ? stats.matk() : 0), def: stats.def(), res: +(stats.maxHp() / Math.max(1, dm / tt)).toFixed(1) };
+};
+return 'ok';

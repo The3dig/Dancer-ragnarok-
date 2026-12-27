@@ -1,0 +1,14 @@
+if (!window.__r0) window.__r0 = renderer.render; renderer.render = () => {}; clearInterval(window.__ud); window.__ud = setInterval(() => { try { ultimoDesenho = performance.now(); } catch (e) { } }, 60);
+window.SIM = (() => {
+  const LV = 5, S = {};
+  const PRIN = { str: { str: 1, vit: .62, dex: .45, agi: .4, luk: .25, int: 0 }, dex: { dex: 1, vit: .6, agi: .45, str: .3, luk: .25, int: 0 }, int: { int: 1, vit: .62, dex: .5, agi: .25, luk: .2, str: 0 } };
+  S.heroi = (cls, lv) => {
+    P.cls = cls; P.lv = lv; P.renasceu = lv >= 110 ? 1 : 0; P.tier = lv >= 110 ? 3 : lv >= 40 ? 2 : lv >= 20 ? 1 : 0; const NVD = [140, 170, 200, 230, 260, 300]; P.degrau = lv >= 110 ? NVD.filter(n => n <= lv).length : 0; P.formaMin = 0; refreshSkills();
+    const C = CLASSES[cls], W = PRIN[C.dmg], A = { str: 1, vit: 1, dex: 1, agi: 1, luk: 1, int: 1 }; let pts = ptsTotais(lv, P.tier) + (P.renasceu ? 100 : 0) + (P.degrau || 0) * 10;
+    for (;;) { const L = Object.keys(W).filter(k => W[k] > 0 && A[k] < 99 && custoStat(A[k]) <= pts).sort((a, b) => A[a] / W[a] - A[b] / W[b]); if (!L.length) break; const k = L[0]; pts -= custoStat(A[k]); A[k]++; } Object.assign(P, A);
+    P.skillLv = {}; let sp = lv + 4; const D = SKILLS.filter(s => tierOk(s) && lv >= s.lv); const mx = Math.min(10, typeof SK_MAX !== 'undefined' ? SK_MAX : 10); for (let r = 0; r < mx; r++) for (const s of D) if (sp > 0) { P.skillLv[s.id] = (P.skillLv[s.id] || 0) + 1; sp--; }
+    P.buffs = {}; P.cds = {}; P.dead = false; P.montado = false; P.god = 0; P.fam = null; return A;
+  };
+  return S;
+})();
+return JSON.stringify([SK_MAX, SIM.heroi('kravenox', 60), P.tier, SKILLS.length, P.skillLv, [stats.atk(), stats.def(), stats.maxHp(), stats.crit().toFixed(2), stats.aspd().toFixed(2)], SIM.heroi('lyra', 200), P.tier, P.degrau, [stats.matk(), stats.def(), stats.maxHp()]]);

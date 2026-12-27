@@ -1,0 +1,189 @@
+/* Tela de escolha do herói (26/12; no jogo desde 27/12). Deitada: heróis à esquerda, palco no meio, ficha à direita. Em pé: tudo empilhado. */
+@property --luz { syntax: '<color>'; inherits: true; initial-value: #ff5a3c; }
+:root { color-scheme: dark; --luz: #ff5a3c; --tinta: #f4ecff; --fraca: #c3b8d2; --noite: #07040c;
+  --sL: env(safe-area-inset-left, 0px); --sR: env(safe-area-inset-right, 0px); --sT: env(safe-area-inset-top, 0px); --sB: env(safe-area-inset-bottom, 0px);
+  --ic: clamp(32px, 10.6vh, 66px); --vao: clamp(4px, 1.4vh, 9px); --ficha: calc(var(--ic) * 5 + var(--vao) * 5 + 56px); --texto: clamp(12px, 3.5vh, 17px); transition: --luz .7s; }
+* { box-sizing: border-box; min-width: 0; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; background: var(--noite); }
+body { font: 700 var(--texto)/1.42 Nunito, system-ui, sans-serif; color: var(--tinta); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--luz); outline-offset: 3px; }
+h1, h2 { font-family: Cinzel, Georgia, serif; }
+[hidden] { display: none !important; }
+
+#tela, #palco { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+#palco { touch-action: none; outline-offset: -6px; }
+#palco.alvo { cursor: pointer; }
+
+/* penumbra atrás do texto, sem caixa */
+#herois::before { content: ''; position: fixed; inset: 0 auto 0 0; z-index: -1; pointer-events: none; width: calc(var(--sL) + 190px); background: linear-gradient(to right, rgb(7 4 12 / .80), transparent); }
+/* a sombra da ficha é o fundo dela mesma e vai até a borda: no iPhone, sombra solta dentro de caixa que rola sai cortada (26/12) */
+
+#topo { position: fixed; top: calc(var(--sT) + 7px); left: 0; right: calc(var(--ficha) + var(--sR) + 24px); text-align: center; pointer-events: none; z-index: 3; }
+#topo h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#modo { display: inline-flex; border-radius: 99px; background: rgb(10 6 17 / .74); padding: 3px; pointer-events: auto; }
+#modo button { min-height: clamp(32px, 9vh, 40px); padding: 0 clamp(12px, 1.5vw, 20px); border-radius: 99px; font: 600 clamp(12.5px, 3.7vh, 17px)/1 Cinzel, serif; color: var(--fraca); white-space: nowrap; }
+#modo button[aria-pressed=true] { background: rgb(255 255 255 / .16); color: #fff; }
+.entrar #notas, .entrar #habs, .entrar #formas, .entrar #video { display: none; } .entrar #hist { font-size: 1.12em; } .entrar #pe { justify-content: center; } .entrar .anda { display: none; }
+.sozinho #modo { display: none; }
+
+/* ---------- voltar, conta, apagar (27/12) */
+#volta { position: fixed; z-index: 4; left: calc(var(--sL) + 6px); top: calc(var(--sT) + 5px); width: 44px; height: 44px; display: grid; place-items: center; }
+#volta svg { width: 27px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px #000); }
+#apagar, #conta, #extra { display: none; }
+.entrar #apagar, .entrar #conta, .entrar #extra { display: block; }
+#apagar { align-self: flex-start; margin-top: clamp(4px, 2vh, 16px); min-height: 38px; padding: 0 15px; border-radius: 99px; color: #ffc9c0; box-shadow: inset 0 0 0 1.5px rgb(255 150 130 / .45); font-size: clamp(13px, 3.3vh, 15px); font-weight: 800; text-align: left; }
+#apagar.arma { background: #c23a28; color: #fff; box-shadow: none; }
+#conta, #extra { font-size: clamp(12.5px, 3.2vh, 15px); color: var(--fraca); } #conta b { color: var(--tinta); }
+#sair, #jogos { position: relative; color: #fff; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / .4); margin-left: 10px; } #jogos { margin: 0 12px 0 0; }
+#sair::after, #jogos::after { content: ''; position: absolute; inset: -12px -8px; }
+.sozinho #conta { display: block; position: fixed; z-index: 4; left: calc(var(--sL) + 130px); right: calc(var(--ficha) + var(--sR) + 24px); top: calc(var(--sT) + 16px); text-align: center; text-shadow: 0 0 6px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
+
+/* ---------- as vagas da conta: nome e nível sempre à vista */
+.entrar #herois section { gap: clamp(9px, 3.4vh, 26px); }
+.entrar #herois button { --t: clamp(46px, 15.5vh, 96px); opacity: .84; }
+.entrar #herois button em, .vazia em { opacity: 1 !important; translate: 0 -50% !important; line-height: 1.2 !important; max-width: 24vw; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+#herois button em small { display: block; font: 700 clamp(11px, 2.7vh, 14px)/1.25 Nunito, sans-serif; color: var(--fraca); }
+.vazia span { display: grid; place-items: center; font: 500 clamp(24px, 7.6vh, 44px)/1 Nunito, sans-serif; color: #fff; } .vazia { --cor: rgb(255 255 255 / .55); --fundo: #35264a; }
+
+/* ---------- ‹ forma ›: passa pelas onze formas */
+#forma { display: flex; align-items: center; gap: 2px; }
+#forma .anda:first-child { margin-left: -7px; }
+.anda { position: relative; width: 26px; height: 26px; display: grid; place-items: center; color: #fff; } .anda::after { content: ''; position: absolute; inset: -9px -5px; }
+.anda svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .anda:disabled { opacity: .28; }
+
+/* ---------- o nome do personagem: em cima, para o teclado não tapar */
+#batismo { position: fixed; z-index: 8; left: 0; right: 0; top: 0; padding: calc(var(--sT) + 14px) calc(var(--sR) + 16px) 16px calc(var(--sL) + 16px); display: grid; justify-items: center; gap: 9px; background: linear-gradient(to bottom, rgb(7 4 12 / .97) 78%, transparent); }
+#batismo label { font: 600 clamp(17px, 4.8vh, 24px)/1.2 Cinzel, serif; }
+#batismo div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(560px, 100%); }
+#apelido { flex: 1 1 200px; min-width: 0; height: 46px; padding: 0 16px; border-radius: 12px; border: 2px solid rgb(255 255 255 / .34); background: rgb(255 255 255 / .09); color: #fff; font: 800 17px/1 Nunito, sans-serif; user-select: text; -webkit-user-select: text; outline: none; }
+#apelido:focus { border-color: var(--luz); } #apelido.err { border-color: #ff7d6b; } #apelido::placeholder { color: #a99dbb; }
+#comecar, #desiste { min-height: 46px; padding: 0 20px; border-radius: 12px; font-weight: 800; font-size: 16px; white-space: nowrap; } #comecar { background: var(--luz); color: #0c0612; } #comecar:disabled { opacity: .6; } #desiste { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .3); }
+#bErro { min-height: 1.4em; color: #ffb3a6; text-align: center; }
+.batizando #topo, .batizando #volta, .batizando #som, .batizando #aviso, .batizando #conta, .batizando #herois, .batizando #ficha, .batizando #pe { visibility: hidden; }
+.indo #topo, .indo #volta, .indo #herois, .indo #ficha, .indo #pe { opacity: .25; transition: opacity .5s; }
+
+/* ---------- heróis */
+#herois { position: fixed; left: calc(var(--sL) + 12px); top: var(--sT); bottom: var(--sB); display: grid; align-content: center; gap: clamp(8px, 2.4vh, 20px); z-index: 2; pointer-events: none; }
+#herois section { display: grid; gap: clamp(3px, .9vh, 8px); }
+#herois h3 { font: 800 clamp(11px, 2.7vh, 14px)/1.2 Nunito, sans-serif; color: var(--cor); text-align: center; text-shadow: 0 0 6px #000; }
+#herois button { pointer-events: auto; --t: clamp(38px, 11.6vh, 78px); position: relative; width: var(--t); height: var(--t); display: block; margin: auto; opacity: .74; transition: opacity .25s, transform .25s; }
+#herois button::before, #herois button span { position: absolute; inset: 0; clip-path: polygon(50% 0, 96% 25%, 96% 75%, 50% 100%, 4% 75%, 4% 25%); }
+#herois button::before { content: ''; background: linear-gradient(160deg, var(--cor), rgb(255 255 255 / .12)); }
+#herois button span { inset: 2px; background: radial-gradient(circle at 50% 30%, var(--fundo), #0b0713 78%); overflow: hidden; }
+#herois img { position: absolute; width: var(--z); left: var(--x); top: var(--y); max-width: none; pointer-events: none; }
+#herois button em { position: absolute; left: calc(100% + 8px); top: 50%; translate: -4px -50%; opacity: 0; font: 600 clamp(12px, 3vh, 17px)/1 Cinzel, serif; white-space: nowrap; text-shadow: 0 0 8px #000, 0 0 2px #000; pointer-events: none; transition: opacity .2s, translate .2s; }
+#herois button[aria-pressed=true] { opacity: 1; transform: scale(1.1); filter: drop-shadow(0 0 9px var(--fundo)); }
+@media (hover: hover) { #herois button:hover { opacity: 1; } #herois button:hover em, #herois button:focus-visible em { opacity: 1; translate: 0 -50%; } }
+
+/* ---------- ficha */
+#ficha { position: fixed; z-index: 2; right: 0; top: 0; bottom: 0; width: calc(var(--ficha) + var(--sR) + 18px + 46px); padding: calc(var(--sT) + 10px) calc(var(--sR) + 18px) calc(var(--sB) + 10px) 46px; background: linear-gradient(to right, transparent, rgb(7 4 12 / .80) 46px, rgb(7 4 12 / .93)); display: flex; flex-direction: column; justify-content: safe center; gap: clamp(5px, 1.7vh, 15px); overflow: hidden auto; scrollbar-width: none; }
+#ficha::-webkit-scrollbar { display: none; }
+.cabeca { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.sub { flex: 1 1 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+#nome { flex: 0 0 100%; padding-right: 40px; font-weight: 800; font-size: clamp(24px, 8vh, 50px); line-height: 1; color: #fff; text-shadow: 0 0 22px var(--luz); }
+#forma { color: var(--luz); font-size: clamp(12px, 3.1vh, 17px); }
+#hist { font-weight: 500; color: #eae1f4; text-wrap: pretty; }
+#lado { flex: none; position: relative; display: flex; align-items: center; gap: 6px; color: var(--cor); font-size: clamp(12px, 3.1vh, 17px); font-weight: 800; }
+#lado::after { content: ''; position: absolute; inset: -12px -8px; }
+#lado svg { width: 1.25em; height: 1.25em; fill: currentColor; flex: none; }
+#lado u { text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / .35); }
+#notas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+#notas dt { font-size: clamp(11px, 2.5vh, 13px); color: var(--fraca); }
+#notas dd { height: 5px; background: rgb(255 255 255 / .16); border-radius: 3px; overflow: hidden; }
+#notas dd i { display: block; height: 100%; background: var(--luz); border-radius: 3px; transition: width .5s; }
+
+#habs { display: grid; gap: var(--vao); }
+#habs section { display: grid; grid-template-columns: 56px repeat(5, var(--ic)); gap: var(--vao); align-items: center; }
+#abas { display: none; }
+#habs h3 { font: 800 clamp(11px, 2.5vh, 13px)/1.15 Nunito, sans-serif; color: var(--fraca); }
+#habs section button { position: relative; width: var(--ic); height: var(--ic); transition: transform .15s; touch-action: none; }
+#habs section button::before { content: ''; position: absolute; inset: 3%; border-radius: 22%; box-shadow: 0 0 0 0 var(--k); opacity: 0; transition: opacity .15s, box-shadow .15s; }
+#habs section i { position: absolute; inset: 0; background-size: 500% 400%; pointer-events: none; }
+#habs button.fim::after { content: ''; position: absolute; inset: 0; border-radius: 22%; border: 2px solid #ffd878; box-shadow: 0 0 9px rgb(255 208 110 / .55); pointer-events: none; }
+#habs button.le::before, #habs button.solta::before { opacity: 1; box-shadow: 0 0 14px 3px var(--k); }
+#habs button.le { transform: scale(1.09); z-index: 1; }
+#habs button.solta { transform: scale(.93); z-index: 1; }
+#habs button.solta i { filter: brightness(1.35); }
+
+/* ---------- o que a habilidade faz: com o mouse, um quadro ao lado do ícone; com o dedo, no lugar da história (não tapa o herói) */
+#fala { position: fixed; z-index: 3; left: var(--fx, 0); top: var(--fy, 0); width: max-content; max-width: var(--fl, 340px); padding: 11px 16px 12px; display: grid; gap: 3px; border-radius: 12px; background: rgb(12 7 20 / .92); box-shadow: 0 0 0 1px var(--k, #fff), 0 8px 30px rgb(0 0 0 / .55); opacity: 0; visibility: hidden; transition: opacity .16s, visibility .16s; pointer-events: none; }
+#fala.on { opacity: 1; visibility: visible; }
+#fala.lugar { width: var(--fl); padding: 0; gap: 1px; background: none; box-shadow: none; border-radius: 0; line-height: 1.32; }
+#fala b { font: 800 1.16em/1.2 Cinzel, serif; color: var(--k2, #fff); }
+#fala small { font-size: .9em; color: var(--fraca); }
+#hist { transition: opacity .16s; } #notas { transition: opacity .16s; } #ficha.lendo #hist, #ficha.lendo #notas { opacity: 0; }
+
+#aviso { position: fixed; z-index: 3; left: var(--ax, 50%); bottom: var(--ab, 70px); translate: -50% 0; width: max-content; max-width: var(--al, 340px); padding: 9px 18px; border-radius: 22px; background: rgb(12 7 20 / .86); text-align: center; text-wrap: balance; opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; pointer-events: none; }
+#aviso.on { opacity: 1; visibility: visible; }
+
+/* ---------- pé do palco */
+#pe { position: fixed; z-index: 2; left: 0; right: calc(var(--ficha) + var(--sR) + 14px); bottom: calc(var(--sB) + 12px); display: flex; justify-content: center; align-items: center; gap: 14px; padding-left: calc(var(--sL) + 70px); pointer-events: none; }
+#pe > * { pointer-events: auto; flex: none; }
+#formas { display: flex; border-radius: 99px; background: rgb(10 6 17 / .74); padding: 3px; }
+#formas button { flex: none; min-height: clamp(34px, 9.6vh, 42px); padding: 0 clamp(9px, 1.25vw, 15px); border-radius: 99px; font-size: clamp(12px, 3vh, 14px); font-weight: 800; color: var(--fraca); white-space: nowrap; }
+#formas button[aria-pressed=true] { background: rgb(255 255 255 / .16); color: #fff; }
+#escolher { min-height: clamp(38px, 10.6vh, 48px); padding: 0 clamp(15px, 1.8vw, 26px); border-radius: 99px; background: var(--luz); color: #0c0612; font: 800 clamp(13px, 3.5vh, 17px)/1 Cinzel, serif; white-space: nowrap; box-shadow: 0 0 18px -5px var(--luz); transition: transform .15s; }
+#escolher:active { transform: scale(.96); }
+#escolher i { font-style: normal; }
+#som { position: fixed; z-index: 4; right: calc(var(--sR) + 8px); top: calc(var(--sT) + 6px); width: 44px; height: 44px; display: grid; place-items: center; }
+#som svg { width: 25px; fill: var(--tinta); stroke: var(--tinta); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+#som .onda, #som .corte { fill: none; }
+#som[aria-pressed=true] .corte, #som[aria-pressed=false] .onda { display: none; }
+
+#video { min-height: clamp(38px, 10.6vh, 48px); padding: 0 clamp(12px, 1.4vw, 20px) 0 clamp(9px, 1.1vw, 15px); border-radius: 99px; display: flex; align-items: center; gap: 6px; background: rgb(10 6 17 / .74); box-shadow: inset 0 0 0 2px var(--luz); color: #fff; font: 800 clamp(13px, 3.4vh, 16px)/1 Nunito, sans-serif; white-space: nowrap; }
+#video svg { width: 19px; height: 19px; fill: var(--luz); flex: none; } #video:active { transform: scale(.96); }
+
+/* ---------- o vídeo do personagem: a imagem vai de borda a borda, sem faixa; embaixo só um escurecido leve para a legenda */
+#filme { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: linear-gradient(to top, rgb(4 2 8 / .62), rgb(4 2 8 / .40) 14vh, transparent 34vh); }
+.filmando #volta, .filmando #conta, .filmando #topo, .filmando #herois, .filmando #ficha, .filmando #pe, .filmando #aviso, .filmando #fala { visibility: hidden; }
+.filmando #som { z-index: 7; }
+#vLeg { position: absolute; left: 8%; right: 8%; bottom: calc(var(--sB) + max(8.5vh, 28px)); text-align: center; text-wrap: balance; font: 600 clamp(16px, 5.4vh, 34px)/1.25 Cinzel, serif; color: #fff7e6; text-shadow: 0 0 5px #000, 0 2px 14px #000, 0 0 30px #000; opacity: 0; transition: opacity .25s; }
+#vLeg.on { opacity: 1; transition: opacity .5s; }
+#vFecha { position: absolute; z-index: 2; left: calc(var(--sL) + 14px); top: calc(var(--sT) + 8px); min-height: 40px; padding: 0 16px; border-radius: 99px; background: rgb(10 6 17 / .7); font-size: 14px; font-weight: 800; }
+#vFim { position: absolute; left: calc(var(--sL) + 7%); bottom: calc(var(--sB) + max(11vh, 34px)); display: grid; justify-items: start; gap: 1px; opacity: 0; visibility: hidden; transition: opacity .7s; }
+#vFim b { font: 800 clamp(38px, 15vh, 104px)/1 Cinzel, serif; color: #fff; text-shadow: 0 0 34px var(--luz), 0 2px 12px #000, 0 0 4px #000; } #vFim span { font-size: clamp(14px, 4.2vh, 22px); color: #fff; text-shadow: 0 0 8px #000, 0 0 3px #000; }
+#vFim div { display: flex; gap: 12px; margin-top: 1.6vh; } #vFim button { min-height: 42px; padding: 0 20px; border-radius: 99px; font-size: 15px; font-weight: 800; background: rgb(10 6 17 / .8); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .4); } #vVolta { background: var(--luz) !important; color: #0c0612; box-shadow: none !important; }
+#filme.fim #vFim { opacity: 1; visibility: visible; } #filme.fim #vFecha { display: none; }
+#vPreto { position: absolute; inset: 0; background: #000; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .5s; } #vPreto.on { opacity: 1; transition: opacity .25s; } #vPreto span { visibility: hidden; font: 600 18px/1.3 Cinzel, serif; } #vPreto.demora span { visibility: visible; }
+
+/* ---------- abrindo */
+#espera { position: fixed; inset: 0; z-index: 9; background: var(--noite); display: grid; place-content: center; justify-items: center; gap: 14px; transition: opacity .6s, visibility .6s; }
+#espera.foi { opacity: 0; visibility: hidden; }
+#espera p { font: 600 19px/1.3 Cinzel, serif; text-align: center; max-width: 30ch; }
+#espera i { display: block; width: 190px; height: 4px; border-radius: 2px; background: rgb(255 255 255 / .16); overflow: hidden; }
+#espera i b { display: block; height: 100%; width: 4%; background: #ff5a3c; transition: width .35s; }
+
+/* ---------- tela baixa (celular deitado): some o que é menos importante */
+@media (max-height: 430px) and (min-aspect-ratio: 5/4) { #hist { line-height: 1.34; } #notas dt { font-size: 11px; } }
+@media (max-height: 380px) and (min-aspect-ratio: 5/4) { #ficha { gap: 4px; padding-top: calc(var(--sT) + 6px); padding-bottom: calc(var(--sB) + 6px); } #hist { line-height: 1.28; } }   /* dentro do aplicativo do iPhone sobra menos altura */
+@media (max-height: 345px) and (min-aspect-ratio: 5/4) { #notas { display: none; } }
+@media (max-width: 960px) and (min-aspect-ratio: 5/4) { #escolher i { display: none; } #pe { gap: 8px; padding-left: calc(var(--sL) + 64px); } #formas button { padding: 0 8px; } }
+@media (max-width: 760px) and (min-aspect-ratio: 5/4) { :root { --ic: clamp(30px, 9.8vh, 44px); } #pe { gap: 6px; } #formas button { padding: 0 6px; font-size: 12px; } }
+
+@media (max-height: 520px) and (min-aspect-ratio: 5/4) { #volta { left: calc(var(--sL) + clamp(74px, 21vh, 110px)); } }   /* tela baixa: a coluna dos heróis vai até o alto, o voltar fica ao lado dela */
+
+/* ---------- em pé: heróis em cima, palco, ficha embaixo */
+@media (max-aspect-ratio: 5/4) {
+  :root { --ic: min(calc((100vw - 32px - 4 * var(--vao)) / 5), 9.4vh, 96px); --vao: clamp(6px, 1.7vw, 12px); --texto: clamp(14px, 2vh, 19px); --ficha: calc(100vw - 32px); --alto: clamp(312px, 45%, 480px); }
+  #herois::before { inset: 0 0 auto 0; width: auto; height: calc(var(--sT) + 150px); background: linear-gradient(to bottom, rgb(7 4 12 / .80), transparent); }
+  #topo { right: 0; padding: 0 54px; top: calc(var(--sT) + 5px); } #modo button { min-height: 36px; padding: 0 clamp(9px, 3vw, 18px); font-size: clamp(12.5px, 3.6vw, 18px); }
+  #som, #volta { top: calc(var(--sT) + 2px); } #volta { left: calc(var(--sL) + 4px); }
+  .sozinho #conta { right: 54px; left: 54px; top: calc(var(--sT) + 14px); }
+  .entrar #herois section { display: grid; grid-template-columns: repeat(3, minmax(0, 200px)); justify-content: center; width: 100%; gap: 0; } .entrar #herois button { --t: clamp(54px, 15vw, 100px); margin: 0 auto 38px; } .entrar #herois button em { display: block; left: 50%; top: calc(100% + 4px); translate: -50% 0 !important; text-align: center; max-width: min(31vw, 190px); }
+  #herois { left: 0; right: 0; top: calc(var(--sT) + 52px); bottom: auto; display: flex; justify-content: center; gap: clamp(12px, 5vw, 44px); }
+  #herois section { grid-template-columns: repeat(3, auto); gap: 2px clamp(4px, 1.6vw, 14px); } #herois h3 { grid-column: 1 / -1; font-size: clamp(12px, 3vw, 15px); }
+  #herois button { --t: clamp(44px, 12.8vw, 88px); } #herois button em { display: none; }
+  #ficha { left: 0; right: 0; width: auto; top: auto; height: calc(var(--alto) + 64px); padding: 64px 16px calc(var(--sB) + 12px); background: linear-gradient(to bottom, transparent, rgb(7 4 12 / .90) 64px, rgb(7 4 12 / .95)); justify-content: flex-start; gap: clamp(7px, 1.15vh, 14px); }
+  #nome { flex: 0 1 auto; padding: 0; font-size: clamp(27px, 4.6vh, 50px); } #forma { font-size: clamp(14px, 2vh, 19px); } #lado { font-size: clamp(14px, 2vh, 19px); }
+  #notas dt { font-size: 12px; }
+  #habs { gap: 9px; } #habs section { display: none; grid-template-columns: repeat(5, var(--ic)); justify-content: space-between; gap: 0; } #habs section.vez { display: grid; } #habs h3 { display: none; }
+  #abas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: rgb(255 255 255 / .07); border-radius: 99px; padding: 3px; }
+  #abas button { min-height: 36px; border-radius: 99px; font-size: clamp(12px, 3.4vw, 16px); font-weight: 800; color: var(--fraca); white-space: nowrap; } #abas button[aria-pressed=true] { background: rgb(255 255 255 / .17); color: #fff; }
+  #pe { left: 0; right: 0; bottom: calc(var(--alto) + 10px); padding: 0 12px; gap: 10px; justify-content: space-between; }
+  #pe { gap: 6px; padding: 0 9px; } .entrar #pe { justify-content: center; } #formas button { padding: 0 8px; font-size: 12.5px; min-height: 40px; } #escolher { padding: 0 14px; font-size: 14px; min-height: 44px; } #escolher i { display: none; } #video { padding: 0 12px 0 9px; font-size: 14px; min-height: 44px; }
+  #vLeg { bottom: calc(var(--sB) + 13vh); font-size: clamp(20px, 5.6vw, 34px); } #vFim { left: 0; right: 0; justify-items: center; bottom: calc(var(--sB) + 10vh); } #vFim b { font-size: clamp(40px, 13vw, 100px); } #vFim span { font-size: 17px; }
+}
+@media (max-aspect-ratio: 5/4) and (max-height: 660px) { #notas { display: none; } }
+@media (max-width: 415px) and (max-aspect-ratio: 5/4) { #video span { display: none; } #video { padding: 0; width: 44px; justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { *, :root { transition: none !important; } }

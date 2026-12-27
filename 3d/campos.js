@@ -1,0 +1,109 @@
+// =====================================================================
+//  🌾 Campos Dourados (24/12): o rio com água que corre, margens com junco e nenúfar, as pontes, o moinho, as cercas,
+//  os fardos, os espantalhos, o capim alto e as flores. Criado para o jogo, não está no livro. As árvores são do bosque.js.
+//  Vem logo depois do game3d.js.
+// =====================================================================
+'use strict';
+const Campos = (() => {
+  const { M, B, GEO, V, afila, rocha, torno, molda, placa, pano, aro, sorteio } = Pintura3D, PI = Math.PI, T2 = PI * 2, rd = sorteio(1207), LEVE = TOUCH;
+  const PED = M(0xa89a84, { tx: 'pedra' }), PEDC = M(0xc4b69c, { tx: 'pedra' }), PEDE = M(0x7d715f, { tx: 'pedra' }), BLO = M(0x9c8e78, { tx: 'bloco' }), MAD = M(0x8a6444, { tx: 'tabua' }), MADE = M(0x5f4430, { tx: 'tabua' }), MADC = M(0xa98258, { tx: 'tabua' }), CORDA = M(0xb09a6a), PALHA = M(0xd9b45a, { tx: 'pano' }), PALHAE = M(0xb48e3e, { tx: 'pano' }), REB = M(0xe6dac0, { tx: 'reboco' }), TELHA = M(0x9a4a32, { tx: 'telha' }), TELHAE = M(0x7a3626, { tx: 'telha' }), FER = M(0x4a4440, { roughness: .5, metalness: .4 }), LONA = M(0xe9dfc4, { tx: 'pano', side: THREE.DoubleSide }), AZUL = M(0x3d5f86, { tx: 'pano' }), VERM = M(0x9c3b2c, { tx: 'pano' }), COURO = M(0x6a4a30), PRETO = M(0x23201f), LUZ = B(0xffd48a), MUSGO = M(0x6f8a3c, { tx: 'pedra' });
+  const pd = [1, 2, 3, 4].map(s => rocha(s * 23, 0, .22)), pg = [1, 2, 3].map(s => rocha(s * 41, 1, .16));
+  const bloco = (o, r, m, x, y, z, w, h, d, k = .04) => o.p(GEO.box, m, x + (r() - .5) * k, y, z + (r() - .5) * k, w * (1 + (r() - .5) * k), h, d * (1 + (r() - .5) * k), 0, (r() - .5) * k, (r() - .5) * k * .4);
+  const recorte = (pts, esp) => { const s = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), g = new THREE.ExtrudeGeometry(s, { depth: esp, bevelEnabled: false }); g.translate(0, 0, -esp / 2); return g; };
+  const PECA = {
+    /* ponte de pedra da estrada: dois arcos, mureta e lampiões. O chão dela fica em y = 0 */
+    pontePedra(o) {
+      const r = sorteio(3), L = 12.6, W = 5.3, n = 11; for (let i = 0; i < n; i++) for (let k = 0; k < 4; k++) bloco(o, r, [PED, PEDC, BLO, PEDE, PED][(i * 3 + k * 2) % 5], -L / 2 + (i + .5) * L / n, -.12, -W / 2 + (k + .5) * W / 4 + (i % 2 ? .1 : -.1), L / n - .05, .24, W / 4 - .05, .012);
+      const p = [[-L / 2, -.1], [-L / 2, -3], [-L / 2 + .7, -3]]; for (const c of [-L / 4 - .1, L / 4 + .1]) for (let i = 0; i <= 8; i++) { const t = i / 8 * PI; p.push([c - Math.cos(t) * (L / 4 - .75), -2.6 + Math.sin(t) * 2.05]); } p.push([L / 2 - .7, -3], [L / 2, -3], [L / 2, -.1]); const lado = recorte(p, .5);
+      for (const s of [-1, 1]) { o.p(lado, BLO, 0, 0, s * (W / 2 - .12)); o.p(torno([[0, -3.2], [.75, -3.2], [.72, -1.2], [.5, -.55], [0, -.3]], 8), PEDE, 0, 0, s * (W / 2 + .1)); for (let i = 0; i < 10; i++) if (!(s > 0 && i === 7)) bloco(o, r, i % 2 ? PED : BLO, -L / 2 + .7 + i * (L - 1.4) / 9, .36, s * (W / 2 + .08), (L - 1.4) / 9 - .03, .72, .42, .02); o.p(GEO.box, PEDC, 0, .78, s * (W / 2 + .08), L - 1.6, .13, .56);
+        for (const e of [-1, 1]) { bloco(o, r, PEDE, e * (L / 2 - .1), .5, s * (W / 2 + .1), .86, 1.5, .86, .02); bloco(o, r, PEDC, e * (L / 2 - .1), 1.3, s * (W / 2 + .1), 1.02, .16, 1.02, .02); o.em(e * (L / 2 - .1), 1.38, s * (W / 2 + .1), 0, 1, () => { o.p(GEO.box, FER, 0, .06, 0, .4, .1, .4); o.p(GEO.box, LUZ, 0, .33, 0, .22, .42, .22); for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) o.p(GEO.box, FER, a * .15, .33, b * .15, .04, .46, .04); o.p(GEO.cone, FER, 0, .68, 0, .32, .28, .32); }); } }
+      for (let i = 0; i < 5; i++) o.p(pd[i % 4], i % 2 ? MUSGO : PEDE, -L / 2 + i * L / 4, -2.2 - (i % 2) * .4, (i % 2 ? 1 : -1) * (W / 2 + .2), .5, .4, .4, 0, i);
+    },
+    ponteMadeira(o) {
+      const r = sorteio(8), L = 12.4, W = 4.8, n = 25; for (let i = 0; i < n; i++) o.p(GEO.box, [MAD, MADC, MADE, MAD][Math.floor(r() * 4)], -L / 2 + (i + .5) * L / n, -.09 + (r() - .5) * .03, (r() - .5) * .16, L / n - .04, .13, W + (r() - .5) * .22, 0, (r() - .5) * .03, 0);
+      for (const s of [-1, 1]) { o.p(GEO.cyl, MADE, 0, -.32, s * (W / 2 - .45), .17, L, .17, 0, 0, PI / 2); for (let i = 0; i < 5; i++) { const x = -L / 2 + .3 + i * (L - .6) / 4; o.p(GEO.cyl, i % 2 ? MAD : MADE, x, -.55, s * (W / 2 + .06), .13, 3.6, .13, 0, 0, (r() - .5) * .06); o.p(GEO.cyl, CORDA, x, .9, s * (W / 2 + .06), .16, .12, .16); if (i < 4) for (const [y, f] of [[1.02, .2], [.52, .14]]) { const x1 = x + (L - .6) / 4; o.p(afila([[x, y, s * (W / 2 + .06)], [(x + x1) / 2, y - f, s * (W / 2 + .1)], [x1, y, s * (W / 2 + .06)]], .045, .045, 6, 4), CORDA); } } }
+      for (let i = 0; i < 3; i++) o.p(GEO.cyl, MADE, -4 + i * 4, -1.6, 0, .13, W, .13, PI / 2);
+    },
+    /* o moinho: torre de reboco com saia de tábua, varanda e telhado de telha. As pás são outra peça */
+    moinho(o) {
+      const r = sorteio(12), P = torno([[2.75, -.4], [2.7, .3], [2.55, .5], [2.05, 4.6], [1.72, 7.4], [0, 7.4]], 10); o.p(P, REB); o.p(torno([[2.82, -.5], [2.8, .95], [2.6, 1.15]], 10), PED); for (let i = 0; i < 10; i++) { const a = i / 10 * T2, x0 = Math.sin(a), z0 = Math.cos(a); o.p(afila([[x0 * 2.56, 1.1, z0 * 2.56], [x0 * 2.1, 4.4, z0 * 2.1], [x0 * 1.76, 7.35, z0 * 1.76]], .09, .07, 2, 4), MADE); }
+      o.p(new THREE.CylinderGeometry(2.9, 2.9, .14, 10), MAD, 0, 3.0, 0); for (let i = 0; i < 20; i++) { const a = i / 20 * T2; o.p(GEO.box, i % 2 ? MADE : MAD, Math.sin(a) * 2.8, 3.42, Math.cos(a) * 2.8, .08, .8, .08); } o.p(aro(.022, 20), MADC, 0, 3.84, 0, 2.8, 2.8, 2.8); for (let i = 0; i < 10; i++) { const a = i / 10 * T2; o.p(afila([[Math.sin(a) * 2.2, 2.0, Math.cos(a) * 2.2], [Math.sin(a) * 2.8, 2.95, Math.cos(a) * 2.8]], .07, .07, 1, 4), MADE); }
+      const T = torno([[2.15, 0], [2.2, .12], [1.75, .75], [1.1, 1.6], [.3, 2.5], [0, 2.75]], 12); o.p(T, TELHA, 0, 7.3, 0); for (let i = 0; i < 5; i++) o.p(aro(.035, 14), TELHAE, 0, 7.55 + i * .42, 0, 2.02 - i * .36, 1.4, 2.02 - i * .36); o.p(GEO.cone, FER, 0, 10.3, 0, .09, .7, .09); o.p(placa([[0, 0], [.6, .12], [.42, .22], [.6, .34], [0, .3]], .03), FER, .02, 10.45, 0);
+      /* porta (para -x... frente +z) e janelas */ o.p(GEO.box, MADE, 0, 1.25, 2.52, 1.2, 2.3, .2); o.p(GEO.box, MAD, 0, 1.18, 2.62, .96, 2.05, .14); for (const y of [.6, 1.8]) o.p(GEO.box, FER, 0, y, 2.71, .9, .09, .04); o.p(GEO.sph, FER, .34, 1.2, 2.72, .06, .06, .06); o.p(rocha(9, 0, .1), PEDC, 0, -.02, 3.05, .95, .18, .5); for (const [a, y] of [[0, 4.9], [2.1, 4.5], [-2.1, 4.5], [PI, 5.6], [1.2, 1.7], [-1.2, 1.7]]) { const R = 2.66 - y * .125; o.em(Math.sin(a) * R, y, Math.cos(a) * R, a, 1, () => { o.p(GEO.box, MADE, 0, 0, 0, .78, .95, .16); o.p(GEO.box, LUZ, 0, 0, .06, .56, .73, .08); o.p(GEO.box, MADE, 0, 0, .12, .06, .75, .05); o.p(GEO.box, MADE, 0, 0, .12, .58, .06, .05); }); }
+      /* o eixo das pás sai na frente */ o.p(GEO.cyl, MADE, 0, 7.95, 1.9, .2, 1.7, .2, PI / 2); for (const [x, z, k] of [[2.6, 1.9, .5], [3.1, 1.2, .42], [2.95, 2.5, .38]]) { o.p(pg[0], PALHAE, x, k * .7, z, k, k * .95, k * .9); o.p(aro(.12, 8), CORDA, x, k * 1.35, z, k * .4, k * .4, k * .4); } entulho(o, r);
+    },
+    pas(o) { o.p(GEO.cyl, FER, 0, 0, .05, .3, .34, .3, PI / 2); for (let k = 0; k < 4; k++) o.em(0, 0, 0, 0, 1, () => { o.p(GEO.box, MADE, 0, 2.6, 0, .15, 5.2, .12); for (let i = 0; i < 9; i++) o.p(GEO.box, MAD, .42, .95 + i * .5, .02, .95, .055, .05); o.p(GEO.box, MAD, .9, 2.95, .02, .06, 4.1, .05); o.p(new THREE.PlaneGeometry(.88, 4.0, 1, 6), LONA, .45, 2.95, .07, 1, 1, 1, 0, -.09, 0); }, 0, k * PI / 2); },
+    cerca(o, v = 0) { const r = sorteio(20 + v); for (const x of [-1.5, 0]) o.p(GEO.cyl, x ? MADE : MAD, x, .5, 0, .085, 1.25, .085, (r() - .5) * .12, r() * 3, (r() - .5) * .12); for (const y of [.42, .82]) { if (v === 1 && y > .5) { o.p(GEO.cyl, MADC, -.9, .62, .02, .055, 1.6, .055, 0, 0, PI / 2 - .42); continue; } o.p(afila([[-1.62, y + (r() - .5) * .06, .07], [0, y + (r() - .5) * .08, .08], [1.62, y + (r() - .5) * .06, .07]], .06, .05, 4, 5), y > .5 ? MADC : MAD); } for (const x of [-1.5, 0]) o.p(GEO.box, CORDA, x, .82, .03, .2, .12, .2); },
+    fardo(o, v = 0) { const r = sorteio(30 + v), um = (x, y, z, ry) => { o.p(new THREE.CylinderGeometry(.72, .72, 1.25, 14), PALHA, x, y, z, 1, 1, 1, PI / 2, 0, ry); for (const s of [-1, 1]) o.em(x, y, z, 0, 1, () => { o.p(GEO.cyl, PALHAE, 0, 0, s * .6, .56, .08, .56, PI / 2); o.p(GEO.cyl, PALHA, 0, 0, s * .63, .3, .05, .3, PI / 2); }); for (const q of [-.3, .3]) o.p(aro(.035, 14), CORDA, x, y, z + q, .74, .74, .74, PI / 2); }; if (v) { um(-.75, .7, 0, 0); um(.75, .7, .1, 0); um(0, 1.92, .05, 0); } else um(0, .7, 0, 0); for (let i = 0; i < 7; i++) o.p(GEO.box, i % 2 ? PALHA : PALHAE, (r() - .5) * 2.6, .03, (r() - .5) * 2.2, .5, .03, .06, 0, r() * 6); },
+    espantalho(o) { const r = sorteio(40); o.p(GEO.cyl, MADE, 0, 1.1, 0, .07, 2.4, .07, 0, 0, .05); o.p(GEO.cyl, MAD, 0, 1.62, 0, .055, 1.9, .055, 0, .1, PI / 2 + .06); o.p(molda(new THREE.CylinderGeometry(.3, .46, .95, 9, 3, true), p => { p.x += Math.sin(p.y * 9) * .03; }), VERM, 0, 1.3, 0); o.p(pano(.8, .5, .3, .2, 4, 6), AZUL, 0, .95, .05, 1, 1, 1); for (const s of [-1, 1]) { o.p(afila([[s * .25, 1.62, 0], [s * .62, 1.58, .03], [s * .92, 1.6, 0]], .15, .13, 4, 7), VERM); for (let i = 0; i < 5; i++) o.p(GEO.box, PALHA, s * (1.0 + r() * .1), 1.6 + (r() - .5) * .16, (r() - .5) * .16, .28, .025, .025, 0, (r() - .5) * .9, (r() - .5) * .9); } o.p(GEO.sph, LONA, 0, 2.05, 0, .24, .27, .24); for (const s of [-1, 1]) o.p(GEO.sph, PRETO, s * .09, 2.09, .21, .035, .045, .03); for (let i = 0; i < 5; i++) o.p(GEO.box, PRETO, -.1 + i * .05, 1.95 + Math.abs(i - 2) * .012, .225, .012, .05, .02); o.p(torno([[.52, 0], [.5, .05], [.24, .08], [.2, .3], [.08, .5], [0, .52]], 12), PALHAE, 0, 2.2, 0, 1, 1, 1, -.1, 0, .14); for (let i = 0; i < 8; i++) o.p(GEO.box, PALHA, (r() - .5) * .7, .72 + r() * .1, (r() - .5) * .5, .03, .34, .03, (r() - .5) * .4, 0, (r() - .5) * .4); /* o corvo que não tem medo dele */ o.em(.78, 1.72, 0, .6, 1, () => { o.p(GEO.sph, PRETO, 0, .12, 0, .09, .1, .17, -.3); o.p(GEO.sph, PRETO, 0, .25, .12, .065, .065, .075); o.p(GEO.cone, PALHAE, 0, .24, .21, .022, .09, .022, PI / 2); o.p(GEO.box, PRETO, 0, .06, -.2, .06, .02, .18, -.4); }); },
+    /* pedras da margem */
+    seixo(o, v = 0) { o.p(pg[v % 3], [PEDE, PED, BLO][v % 3], 0, 0, 0, 1, .62, .85); if (v === 1) o.p(pd[2], MUSGO, -.1, .34, 0, .66, .24, .55); },
+    /* poste com quatro setas na encruzilhada */
+    seta(o) { o.p(GEO.cyl, MADE, 0, 1.4, 0, .1, 3, .1); o.p(GEO.cone, MAD, 0, 2.98, 0, .17, .26, .17); const st = placa([[-.75, -.16], [.55, -.16], [.8, 0], [.55, .16], [-.75, .16]], .07); for (const [y, a, m] of [[2.5, .2, MADC], [2.1, PI + .1, MAD], [1.72, 1.5, MADC]]) o.p(st, m, Math.cos(a) * .3, y, -Math.sin(a) * .3, 1, 1, 1, 0, a); o.p(pd[1], PEDE, .1, .05, .1, .4, .25, .36); },
+  };
+  function entulho(o, r) { for (let i = 0; i < 6; i++) { const a = r() * T2; o.p(pd[i % 4], i % 2 ? PEDE : PED, Math.sin(a) * 2.95, .04, Math.cos(a) * 2.95, .3 + r() * .2, .22, .3, 0, a); } }
+  const forma = (nome, ...a) => { const o = Pintura3D.obra(); PECA[nome](o, ...a); return o.fim(.4, { luz: .16, fiel: true }).geometry; };
+  const G = new THREE.Group(); scene.add(G);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), mt = (x, y, z, ry = 0, k = 1, rx = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(rx, ry, rz)).clone(), new THREE.Vector3(k, k, k));
+  const PECAS = [], poe = (nome, v, x, y, z, ry = 0, k = 1) => PECAS.push([nome, v, x, z, mt(x, y, z, ry, k)]);
+
+  // ---------------- as pontes (o chão delas é o mesmo de antes: onBridge/groundY em game3d.js)
+  for (const bz of BRIDGES) poe(bz === 0 ? 'pontePedra' : 'ponteMadeira', 0, riverX(bz), 0.36, bz);
+
+  // ---------------- a água do rio
+  const AGUA = new THREE.ShaderMaterial({ transparent: true, fog: true, uniforms: Object.assign({}, THREE.UniformsUtils.clone(THREE.UniformsLib.fog), { tOnda: { value: WAVES }, uT: Bosque.VENTO, uSol: Bosque.SOL, uHor: skyMat.uniforms.horizon, uTop: skyMat.uniforms.top, uNoite: skyMat.uniforms.night }),
+    vertexShader: 'attribute vec2 aM; varying vec3 vP; varying vec2 vM;\n#include <fog_pars_vertex>\nvoid main(){ vM = aM; vec4 w = modelMatrix * vec4(position, 1.0); vP = w.xyz; vec4 mvPosition = viewMatrix * w; gl_Position = projectionMatrix * mvPosition;\n#include <fog_vertex>\n}',
+    fragmentShader: `uniform sampler2D tOnda; uniform float uT, uNoite; uniform vec3 uSol, uHor, uTop; varying vec3 vP; varying vec2 vM;
+      #include <fog_pars_fragment>
+      void main(){
+        float m = vM.x, luz = 1.0 - 0.82 * uNoite; vec2 f = vec2(vP.x * 0.13, vP.z * 0.085 + uT * 0.055 * (1.2 - m * 0.7));
+        vec3 a = texture2D(tOnda, f).xyz * 2.0 - 1.0, b = texture2D(tOnda, f * 2.7 + vec2(uT * 0.021, uT * 0.048)).xyz * 2.0 - 1.0; vec3 n = normalize(vec3((a.x + b.x * 0.7) * 0.30, 1.0, (a.y + b.y * 0.7) * 0.30)), v = normalize(cameraPosition - vP);
+        float fr = 0.05 + 0.95 * pow(1.0 - max(dot(n, v), 0.0), 4.0), fundo = 1.0 - smoothstep(0.30, 0.98, m); vec3 r = reflect(-v, n); r.y = abs(r.y);
+        vec3 ceu = mix(uHor, uTop, pow(clamp(r.y, 0.0, 1.0), 0.5)), agua = mix(vec3(0.150, 0.235, 0.120), vec3(0.012, 0.105, 0.125), fundo) * luz;
+        float ca = texture2D(tOnda, vP.xz * 0.23 + vec2(uT * 0.03, 0.0)).x, cb = texture2D(tOnda, vP.xz * 0.23 - vec2(0.0, uT * 0.035)).y, caus = pow(1.0 - abs(ca - cb), 14.0); agua += vec3(0.30, 0.34, 0.20) * caus * (1.0 - fundo) * 0.55 * luz;
+        vec3 c = mix(agua, ceu * (0.72 + 0.1 * luz), clamp(fr, 0.0, 0.85)); c += vec3(1.0, 0.86, 0.62) * pow(max(dot(r, uSol), 0.0), 190.0) * 1.5 * luz; c += vec3(1.0, 0.95, 0.8) * step(0.985, a.x * b.y * 2.2 + 0.55) * 0.10 * luz;
+        float esp = texture2D(tOnda, vec2(vP.x * 0.31, vP.z * 0.24 + uT * 0.035)).x * 0.6 + texture2D(tOnda, vP.xz * 0.7 - uT * 0.02).y * 0.4, linha = smoothstep(0.82, 1.02, m + (esp - 0.5) * 0.55) * 0.75 + smoothstep(0.62, 0.70, esp) * smoothstep(0.35, 0.8, m) * 0.18 + smoothstep(0.30, 0.0, abs(vM.y)) * smoothstep(0.45, 0.62, esp) * 0.55;
+        c = mix(c, vec3(0.80, 0.88, 0.84) * (0.18 + 0.82 * luz), clamp(linha, 0.0, 0.8)); gl_FragColor = vec4(c, mix(0.95, 0.42, smoothstep(0.62, 1.05, m)) + linha * 0.25);
+        #include <tonemapping_fragment>
+        #include <encodings_fragment>
+        #include <fog_fragment>
+      }` });
+  { const NZ = LEVE ? 110 : 170, NX = 10, P = [], A = [], I = []; for (let j = 0; j <= NZ; j++) { const z = -WZ + 2 * WZ * j / NZ; for (let i = 0; i <= NX; i++) { const u = i / NX * 2 - 1, d = u * 5.6, pil = Math.min(...BRIDGES.map(b => Math.abs(Math.abs(z - b) - 2.4))); P.push(riverX(z) + d, 0, z); A.push(Math.abs(d) / 4.75, Math.abs(z) < 4 && Math.abs(d) < 1.6 ? pil : 9); } } for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i, b = a + NX + 1; I.push(a, b, a + 1, a + 1, b, b + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aM', new THREE.Float32BufferAttribute(A, 2)); g.setIndex(I); g.computeBoundingSphere(); const m = new THREE.Mesh(g, AGUA); m.position.y = -0.6; m.renderOrder = 1; G.add(m); }
+
+  // ---------------- margens: seixos, junco e nenúfar
+  const copias = (geo, mat, L, sombra) => { if (!L.length) return null; const im = new THREE.InstancedMesh(geo, mat, L.length); L.forEach((m, i) => { im.setMatrixAt(i, m); im.setColorAt(i, new THREE.Color(1, 1, 1)); }); im.castShadow = !!sombra; im.receiveShadow = true; im.frustumCulled = false; scene.add(im); cortavel(im, L.map(m => ({ x: m.elements[12], z: m.elements[14] }))); return im; };
+  const longePonte = (z, f = 0) => BRIDGES.every(b => Math.abs(z - b) > 3.4 + f);
+  { const S = [[], [], []], J = [], N = []; for (let z = -WZ + 4; z < WZ - 4; z += 0.62) for (const s of [-1, 1]) { const d = 3.9 + rd() * 1.7, x = riverX(z) + s * d; if (rd() < 0.62) S[Math.floor(rd() * 3)].push(mt(x, height(x, z) + 0.02, z + rd() * 0.5, rd() * 6, 0.12 + rd() * rd() * 0.62)); const tufo = Math.sin(z * 0.23 + s * 1.7) + Math.sin(z * 0.61 + s) * 0.6; if (tufo > 0.35 && longePonte(z, 0.8) && rd() < 0.75) { const dj = 4.1 + rd() * 0.9, xj = riverX(z) + s * dj; J.push(mt(xj, height(xj, z) - 0.06, z, rd() * 6, 0.75 + rd() * 0.5)); } if (tufo > 0.7 && longePonte(z, 1) && rd() < 0.5) { const dn = 1.9 + rd() * 1.5; N.push(mt(riverX(z) + s * dn, -0.565 + rd() * 0.012, z, rd() * 6, 0.5 + rd() * 0.55)); } }
+    for (let v = 0; v < 3; v++) copias(forma('seixo', v), Pintura3D.LITM, S[v]); const j = Bosque.junco(); copias(j.geo, j.mat, J); const n = Bosque.ninfeia(); copias(n.geo, n.mat, N); }
+
+  // ---------------- moinho, cercas, fardos e espantalhos
+  const MOI = { x: -29.5, z: 47, ry: PI - 0.35 }; MOI.y = height(MOI.x, MOI.z); const pas = [];
+  const limpaArv = (x, z, r) => { for (const t of trees) if (Math.hypot(t.x - x, t.z - z) < r) return false; return true; };
+  poe('moinho', 0, MOI.x, MOI.y, MOI.z, MOI.ry); addOb(MOI.x, MOI.z, 2.9);
+  const cercaEm = (x0, z0, x1, z1, furo) => { const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / 3.1)), ry = Math.atan2(-(z1 - z0), x1 - x0); for (let i = 0; i < n; i++) { if (furo(i, n)) continue; const t = (i + 0.5) / n, x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; if (isWater(x, z) || dRoad(x, z) < 4 || Math.hypot(x - LAIR.x, z - LAIR.z) < 24 || blocked(x, z, 0.3)) continue; poe('cerca', i % 5 === 3 ? 1 : 0, x, height(x, z), z, ry, 1); for (const k of [-1, 0, 1]) addOb(x + (x1 - x0) / L * k, z + (z1 - z0) / L * k, 0.32); } };
+  for (const [wx, wz, ww, wd] of WHEAT) { const a = wx - 1.6, b = wx + ww + 1.6, c = wz - 1.6, d = wz + wd + 1.6, meio = (i, n) => i === Math.floor(n / 2) || i === Math.floor(n / 2) - 1; cercaEm(a, c, b, c, meio); cercaEm(a, d, b, d, (i, n) => i % 3 === 2 || meio(i, n)); cercaEm(a, c, a, d, (i, n) => i % 2 === 1 || n < 3); cercaEm(b, c, b, d, (i, n) => i % 2 === 0 || n < 3);
+    poe('espantalho', 0, wx + ww * 0.32, height(wx + ww * 0.32, wz + wd * 0.45), wz + wd * 0.45, rd() * 6, 1.05); addOb(wx + ww * 0.32, wz + wd * 0.45, 0.35); }
+  { const L = []; for (const [wx, wz, ww, wd] of WHEAT) for (let k = 0, f = 0; k < 40 && f < 4; k++) { const s = rd() < 0.5, x = s ? wx + rd() * ww : (rd() < 0.5 ? wx - 3 - rd() * 5 : wx + ww + 3 + rd() * 5), z = s ? (rd() < 0.5 ? wz - 3 - rd() * 5 : wz + wd + 3 + rd() * 5) : wz + rd() * wd; if (blocked(x, z, 1.7) || dRoad(x, z) < 5.5 || Math.abs(x - riverX(z)) < 7 || L.some(p => Math.hypot(p[0] - x, p[1] - z) < 5) || Math.hypot(x - LAIR.x, z - LAIR.z) < 26) continue; L.push([x, z]); f++; const v = f % 4 === 0 ? 1 : 0; poe('fardo', v, x, height(x, z), z, rd() * 6); addOb(x, z, v ? 1.5 : 0.95); } }
+  for (const [x, z, r] of [[9.5, 4.4, 0.2], [-58, 4.6, 1.2]]) if (!blocked(x, z, 0.5)) { poe('seta', 0, x, height(x, z), z, r); addOb(x, z, 0.35); }
+
+  // ---------------- capim alto e flores
+  const okVerde = (x, z) => x < 43 && dRoad(x, z) > 4 && !isWater(x, z) && Math.abs(x - riverX(z)) > 4.6 && Math.hypot(x - LAIR.x, z - LAIR.z) > 25 && !naCapital(x, z, 1) && Math.hypot(x - FARM.x, z - FARM.z) > 22 && !WHEAT.some(([a, b, c, d]) => x > a - 0.5 && x < a + c + 0.5 && z > b - 0.5 && z < b + d + 0.5) && Math.abs(z) < WZ - 5 && x > -WX + 5;
+  { const C = [], F = [], nC = LEVE ? 1500 : 3400, nF = LEVE ? 520 : 1300; for (let t = 0; t < nC * 9 && C.length < nC; t++) { const x = -WX + 6 + rd() * (WX + 37), z = -WZ + 6 + rd() * (2 * WZ - 12); const mancha = Math.sin(x * 0.09 + 1.1) * Math.cos(z * 0.083 + 0.6) + 0.5 * Math.sin(x * 0.21 - z * 0.17); if (mancha < 0.28 || !okVerde(x, z)) continue; C.push(mt(x, height(x, z) - 0.04, z, rd() * 6, 0.55 + rd() * 0.5)); }
+    for (let t = 0; t < nF * 9 && F.length < nF; t++) { const x = -WX + 6 + rd() * (WX + 37), z = -WZ + 6 + rd() * (2 * WZ - 12), mancha = Math.sin(x * 0.13 - 0.7) * Math.cos(z * 0.12 + 2.1) + 0.45 * Math.sin(x * 0.31 + z * 0.27); if (mancha < 0.42 || !okVerde(x, z)) continue; F.push(mt(x, height(x, z) - 0.03, z, rd() * 6, 0.7 + rd() * 0.55)); }
+    const c = Bosque.capim(), f = Bosque.flores(); copias(c.geo, c.mat, C); copias(f.geo, f.mat, F); }
+
+  // ---------------- solda as peças paradas em blocos (feito aos poucos quando alguém chega perto)
+  const PAS = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.1), Pintura3D.LITC); PAS.position.set(MOI.x + Math.sin(MOI.ry) * 2.85, MOI.y + 7.95, MOI.z + Math.cos(MOI.ry) * 2.85); PAS.castShadow = !LEVE; PAS.visible = false; G.add(PAS);
+  function* constroi() {
+    const F = new Map(), B = new Map(); for (const p of PECAS) { const k = Math.floor((p[2] + 200) / 42) + ',' + Math.floor((p[3] + 200) / 42); if (!B.has(k)) B.set(k, []); B.get(k).push(p); }
+    PAS.geometry = forma('pas'); PAS.visible = true; yield; const ordem = [...B.values()].sort((a, b) => Math.hypot(a[0][2] - P.x, a[0][3] - P.z) - Math.hypot(b[0][2] - P.x, b[0][3] - P.z));
+    for (const b of ordem) { let cx = 0, cz = 0; for (const p of b) { const c = p[0] + p[1]; if (!F.has(c)) { F.set(c, forma(p[0], p[1])); yield; } cx += p[2] / b.length; cz += p[3] / b.length; } const d = new THREE.Matrix4().makeTranslation(-cx, 0, -cz), g = Pintura3D.soldar(b.map(p => [{ geometry: F.get(p[0] + p[1]) }, d.clone().multiply(p[4])])); g.computeBoundingSphere(); const m = new THREE.Mesh(g, Pintura3D.LITM); m.position.set(cx, 0, cz); m.castShadow = !LEVE; m.receiveShadow = true; G.add(m); decor(m, 26); yield; }
+  }
+  let obra = null, pronta = false; G.userData.dc = new THREE.Vector3(-6, 0, 0); G.userData.df = 60; DECOR.push(G);
+  function update(dt) {
+    if (!G.visible) return; if (!pronta && Math.hypot(P.x + 6, P.z) < 185) { obra = obra || constroi(); if (obra.next().done) pronta = true; }
+    PAS.rotation.set(0, MOI.ry, 0); PAS.rotateZ(time * 0.42 % T2);
+  }
+  return { update, G, MOI, PECA, forma, AGUA };
+})();
