@@ -3775,10 +3775,18 @@ function dialog(title, text, opts) {
     b.onclick = () => { Audio8.sfx('click'); const keep = op.fn && op.fn(); if (!keep) closeDialog(); };
     o.appendChild(b);
   });
-  d.classList.remove('hidden'); dialogOpen = true; if (typeof Retratos !== 'undefined') Retratos.fala(title);   /* 🗣️ quem fala aparece ao lado */ if (typeof pintaEmojis === 'function') { pintaEmojis(d); for (const b of o.children) { const i = b.firstChild; if (!i || i.tagName !== 'IMG' || b.querySelector('.ds-op')) continue; const s = document.createElement('span'); while (i.nextSibling) s.appendChild(i.nextSibling); b.appendChild(s); b.classList.add('com-ico'); } }   /* o ícone de um lado e o texto do outro, mesmo em duas linhas */
+  d.classList.remove('hidden'); dialogOpen = true; dialogoNaFrente(); if (typeof Retratos !== 'undefined') Retratos.fala(title);   /* 🗣️ quem fala aparece ao lado */ if (typeof pintaEmojis === 'function') { pintaEmojis(d); for (const b of o.children) { const i = b.firstChild; if (!i || i.tagName !== 'IMG' || b.querySelector('.ds-op')) continue; const s = document.createElement('span'); while (i.nextSibling) s.appendChild(i.nextSibling); b.appendChild(s); b.classList.add('com-ico'); } }   /* o ícone de um lado e o texto do outro, mesmo em duas linhas */
   for (const k in keys) keys[k] = false;
 }
-function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false; if (typeof Retratos !== 'undefined') Retratos.some(); }
+/* 🪟 a pergunta sempre por cima (27/12, o Rone: "deveria subir a janela em qual barra vai colocar e tá aparecendo por baixo"). O #dialog mora dentro do #hud (camada 2), e as telas
+   cheias (mochila, atributos, leilão, livro...) ficam presas no body, na frente dele: com uma delas aberta o #hud sobe inteiro e só a pergunta aparece (body.dlg-cima, style3d.css) */
+const TELAS_CHEIAS = ['coswin', 'lojawin', 'mvpwin', 'masmwin', 'tarefaswin', 'trajwin', 'relwin', 'ninhowin', 'diario', 'quadro'];
+function dialogoNaFrente() {
+  const d = $('dialog'), on = !d.classList.contains('hidden'), aberta = e => !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none', poe = (e, c, v) => { if (e.classList.contains(c) !== v) e.classList.toggle(c, v); };   /* só mexe na classe se mudou: o vigia das janelas olha toda classe e entraria em laço */
+  poe(document.body, 'dlg-cima', on && [...document.body.children].some(e => (e.classList.contains('win') || TELAS_CHEIAS.includes(e.id)) && aberta(e)));
+  poe(d, 'sobre', on && (document.body.classList.contains('dlg-cima') || ['skillwin', 'grupowin', 'guildwin', 'bauwin', 'somwin'].some(id => { const e = $(id); return e && aberta(e); })));
+}
+function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false; dialogoNaFrente(); if (typeof Retratos !== 'undefined') Retratos.some(); }
 function talk(n) {
   P.face = Math.atan2(n.x - P.x, n.z - P.z);
   if (typeof Quests !== 'undefined' && Quests.talk(n, () => talkBase(n))) return;
@@ -4084,6 +4092,7 @@ new MutationObserver(ms => {
       if (id === 'dialog') closeDialog(); else o.classList.add('hidden');
     }
   }
+  if (dialogOpen || document.body.classList.contains('dlg-cima')) dialogoNaFrente();   /* a janela de trás fechou ou abriu: confere quem fica na frente */
 }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], attributeOldValue: true });
 // qual janela cada botão abre (as outras fecham antes)
 const JANELA_DO_BOTAO = { 'btn-evo': 'formaswin', 'btn-tarefas': 'dialog', 'btn-masmorras': 'dialog', 'btn-recordes': 'dialog', 'btn-stat': 'statwin', 'btn-skill': 'skillwin', 'btn-bag': 'invwin', 'btn-best': 'bestwin', 'btn-shop': 'coswin', 'btn-guild': 'guildwin', 'btn-chat': 'chatbox', 'btn-help': 'dialog', 'btn-grupo': 'grupowin' };
@@ -4173,7 +4182,8 @@ function start(fromSave) {
   if (fromSave) {
     const s = loadSave();
     Object.assign(P, { race: 'humano', cls: 'dancarina', gender: 'f', hair: 0, skin: 0, dex: 3, luk: 3 }, s, { inv: { red: 0, blue: 0, ...s.inv } });
-    if (!CLASSES[P.cls] || !CLASSES[P.cls].hero) { P.cls = OLD_TO_HERO[P.cls] || 'kravenox'; P.gender = CLASSES[P.cls].gender; P.race = 'humano'; }
+    if (!CLASSES[P.cls] || !CLASSES[P.cls].hero) { P.cls = OLD_TO_HERO[P.cls] || 'kravenox'; P.race = 'humano'; }
+    P.gender = CLASSES[P.cls].gender;   /* o "Bem-vindo" ou "Bem-vinda" segue sempre o herói */
     if (inTower(P.z)) { if (zoneOf(P.x, P.z) === 'casa') { P.x = FARM.x - 11; P.z = FARM.z - 1; } else if (MASMORRAS[zoneOf(P.x, P.z)]) { const s = MASMORRAS[zoneOf(P.x, P.z)].saida; P.x = s.x; P.z = s.z; } else { P.x = CIT.x; P.z = CIT.z + 8; } }
     if (blocked(P.x, P.z)) { P.x = VIL.x; P.z = VIL.z + 10; }
     // 11/12: o máximo subiu de 200 para 300. No 200 o XP continuava somando sem subir; o que passou de um nível fica

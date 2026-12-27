@@ -4,7 +4,7 @@
 
 > **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
 > **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
-> **A ponta certa agora é o ramo `claude/mochila-separada-6crfzj`** (tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento, o botão de trocar de personagem e a mochila em partes; sai do `claude/project-thread-1uu7zq`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
+> **A ponta certa agora é o ramo `claude/project-thread-7bdapp`** (tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento, o botão de trocar de personagem, a mochila em partes e as perguntas na frente das janelas; sai do `claude/mochila-separada-6crfzj`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
@@ -12,11 +12,20 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 436**
-- `sw.js`: dancarina-v586 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v581
-- Último aviso em `3d/avisos.js`: **n431**
+- Tela de entrada: **versão 27/12 · 437**
+- `sw.js`: dancarina-v587 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v582
+- Último aviso em `3d/avisos.js`: **n432**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: a pergunta na frente das janelas, e o personagem da conversa sem tampar as letras (versão 27/12 · 437, v582)
+O Rone, jogando: "Quando a gente vai exolihe uma skill deveria subirá a janela em qual barra vai colocar e tá aparecendo por baixo" e, com foto do Mac da conversa com a Mestra Odete, "Tá támpando as letras".
+- **Pergunta por baixo:** o `#dialog` estava na camada 35 e a janela de habilidades na 40, desde 04/12. Na mochila era pior: ela fica presa no `body` (95) e o `#dialog` mora dentro do `#hud` (2), então "Pôr no atalho", "Trocar", "Abrir banca" e o pergaminho de reset abriam escondidos, com o herói travado.
+- **Conserto para todas as janelas** (`dialogoNaFrente()`, `game3d.js`, e `style3d.css`): o `#dialog` passou para 48; com uma tela cheia aberta, o `#hud` sobe (`body.dlg-cima`, 98) e só a pergunta aparece. Com janela atrás, a pergunta ganha fundo cheio e o resto escurece (`#dialog.sobre`).
+- **Figura da conversa** (`retratos.js`): era medida em pixel da tela dentro do `#hud`, que tem zoom (120% ou 135% no computador), e ia parar em cima do texto. Agora mede na régua do próprio `#hud`, acha onde o desenho começa e acaba, e põe a figura ao lado da janela, as duas juntas no meio da tela. Ela fica atrás da janela (camada 47): não tem como cobrir letra. Em tela muito estreita ela encolhe, e some se não couber.
+- **"Bem-vinda, Oreuido":** o gênero vem do herói (Kravenox e Thornox, "Bem-vindo"; Lyra, Seraphyne, Erya e Mãe, "Bem-vinda"). Não achei erro; ao entrar, o jogo agora confere de novo pelo herói, para personagem antigo.
+- **Testado** num WebKit de verdade, no computador, com o servidor local: habilidade e poção postas na barra pelos botões, cancelar, resetar, trocar, banca, e um convite com 11 janelas abertas, uma por uma; a figura em 667×331, 844×390, 932×430, 960×620 e 1440×790, nas escalas de tela do jogo, com texto curto e comprido. **Não testado:** iPhone, Mac e Chrome de verdade.
+- **Para voltar atrás:** `git checkout 57c1db5 -- 3d/game3d.js 3d/retratos.js 3d/style3d.css` e publicar. Servidor e contas não mudaram.
 
 ## Feito em 27/12: a mochila em partes, com aba só de armas (versão 27/12 · 436, v581)
 O Rone, com a foto da mochila no Mac: "Deveria ter separada o de materiais e aromas e pers" (lido como armas e pets; ele ainda não confirmou essa leitura). No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
