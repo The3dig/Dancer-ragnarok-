@@ -5,16 +5,28 @@
 > **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
 > **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Quem tem trabalho não salvo (a conversa do MMO, nos **Atributos claros**: `3d/atributos.js`,
 > `game3d.js`, `grupo.js`): guardar primeiro (`git stash` ou commit), juntar e só então publicar. Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
-> **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `b67af5b`
+> **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
 > (sai do seu `claude/new-session-7fm2ni`, que não foi mexido). Juntar esse ramo antes de continuar os capacetes; o aviso completo está no fim de `kit-kravenox/equipamentos/LEIA-ME.md` de lá.
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 424**
-- `sw.js`: dancarina-v574 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v569
-- Último aviso em `3d/avisos.js`: **n420**
+- Tela de entrada: **versão 27/12 · 426**
+- `sw.js`: dancarina-v576 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v571
+- Último aviso em `3d/avisos.js`: **n422**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: elmos inteiros, iguais à foto, e "ficar sem chapéu" (versão 27/12 · 426, v571)
+O Rone: "o chapéu que está na foto não fica tão parecido na cabeça deles tipo elmo do prisioneiro tinha que fechar a cabeça dele todo elmo do céu rubro também aí a pessoa pode escolher ficar sem". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
+- **REGRA NOVA para as duas conversas: "rosto sempre livre" não vale mais.** Elmo fechado no ícone fecha a cabeça toda no herói. Coroa, turbante e capuz de couro, abertos no ícone, continuam abertos.
+- **Os 30 foram refeitos** a partir do ícone. Cada um é a escultura inteira (`3d/arte/chapeus/<id>.glb`, altura -1 a 1, 3,2 a 4,8 mil faces, 200 a 410 KB; só desce quando alguém usa). As peças simples do `chapeus_formas.js` ficaram só de reserva.
+- **`INTEIRO`** (`3d/chapeus.js`): `m` = elmo (normal), capuz, turbante ou aro; `olho` = [separação, altura, frente, tamanho, cor] dos olhos que aparecem na fresta. **`ENCAIXE`**: tamanho e lugar por tipo de cabeça (gente ou fera). Chapéu novo: pôr o `.glb` e uma linha em `INTEIRO`.
+- **A cabeça de dentro some** (`a.esconde`, `3d/formas.js`): o shader não desenha o que é preso na cabeça e está dentro do elmo (cabelo, espinho, chifre, tiara). Só depois que o arquivo chega: sem internet, a cabeça continua à vista e o elmo tenta de novo.
+- **Ficar sem chapéu:** botão "Ficar sem chapéu" / "Mostrar chapéu" em cima do herói na mochila, e "Não mostrar" na ficha do capacete (`Chapeus.alterna`). A peça continua vestida e o bônus não muda; a escolha anterior volta no segundo toque (`P.chap.va`).
+- Outros jogadores: o elmo cobre a cabeça da foto. Tela do login: também.
+- **Teste** (jogo inteiro em simulação): 30 itens em 150 combinações de item e herói; vestir, guardar, usar como aparência, tirar, gravar e voltar; ficar sem com os atributos iguais; formas 1, 2, 3, 7, 9 e 10 em foto, frente e costas; sem internet. NÃO testado em iPhone e Android de verdade.
+- Oficina: `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`, `kit-kravenox/equipamentos/fonte/inteiro_glb.py` e `c_antigos.py`; explicação no `LEIA-ME.md` de lá.
+- **Para voltar atrás:** `git checkout 424ad31 -- 3d/chapeus.js 3d/formas.js 3d/gorro.js 3d/mochila.js 3d/vida.js 3d/arte/chapeus` e publicar.
 
 ## Feito em 27/12: a aba Títulos abre e o título escolhido aparece (versão 27/12 · 425, v570)
 O Rone, com vídeo do Ludi: "Os títulos não tão aparecendo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo"). Eram dois defeitos, repetidos num WebKit de verdade e consertados:
@@ -100,7 +112,7 @@ O Rone, depois de testar a prévia no iPhone: "está divino", "Pode implementar"
 O Rone: "todo item de cabeça aparecesse e que a gente tivesse um livro pra guardar"; "consegue continuar de onde pararam lembrando que tudo passa pelas duas conversas". Feito pela terceira conversa, com as regras das duas.
 - **São 30 capacetes no jogo e os 30 aparecem.** Faltavam nove: `elmo_guardiao`, `elmo_sem_boca`, `elmo_gigante_cinzas`, `elmo_eclipse`, `elmo_entre`, `coroa_templo`, `capuz_leitor`, `elmo_semrosto`, `elmo_escolha`. Cada um é a mesma escultura do ícone (oficina da conversa dos
   desenhos), com a janela do rosto aberta: 2 mil a 2,4 mil faces, 100 a 210 KB, só desce quando alguém usa.
-- **Elmo sem Boca:** a máscara tapa a boca e deixa os olhos livres. Como os irmãos têm a boca mais em cima, são dois arquivos (`elmo_sem_boca.glb` e `elmo_sem_boca_fera.glb`; lista `DOIS` no `chapeus.js`).
+- (Os modelos desta versão eram com o rosto aberto e foram trocados pelos inteiros na 426, acima.)
 - `chapeus.js` agora respeita o "dois lados" do `.glb` (folhas da Erya, penas da Seraphyne, dentro do capuz).
 - `coroa_sepulcral` continua a feita aqui (`chapeus_formas.js`). `elmo_abismo180` e `elmo_rei300` ainda não existem no jogo: não foram feitos.
 - **Junto nesta versão:** o conserto do gorro de festa e do Livro que voltava (acima). **Para voltar atrás:** `git checkout d5fb4dc -- 3d/chapeus.js 3d/nuvem.js 3d/game3d.js 3d/vida.js 3d/contas.js` e publicar.

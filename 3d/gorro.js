@@ -53,7 +53,9 @@ const Gorro = (() => {
   const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _p = V(0, 0, 0), _e = new THREE.Euler();
   function no3d(a, tipo, B, cls, dt, st) {
     if (!tipo || !CABECA[cls] || a.semGorro) return tira(a); if (a.gorro && a.gorro.tipo !== tipo) tira(a);
-    if (!a.gorro) { const m = B.malhas[0], i = m.skeleton.bones.findIndex(b => b.name === 'cabeca'); if (i < 0) return; const [y, z, r, rx, rz] = lugar(tipo, cls), q = nova(tipo, cls); if (!q) return; a.gorro = q; const L = new THREE.Group(); _m.compose(_p.set(0, y, z), _q.setFromEuler(_e.set(rx, 0, rz)), V(r, r, r)); _m.premultiply(m.skeleton.boneInverses[i]); _m.decompose(L.position, L.quaternion, L.scale); L.add(q.g); m.skeleton.bones[i].add(L); q.g = L; semCoroa(a, B, cls); if (q.corte && a.esconde) a.esconde([y, z, r], q.corte, q.bojo); }
+    if (!a.gorro) { const m = B.malhas[0], i = m.skeleton.bones.findIndex(b => b.name === 'cabeca'); if (i < 0) return; const [y, z, r, rx, rz] = lugar(tipo, cls), q = nova(tipo, cls); if (!q) return; a.gorro = q; const L = new THREE.Group(); _m.compose(_p.set(0, y, z), _q.setFromEuler(_e.set(rx, 0, rz)), V(r, r, r)); _m.premultiply(m.skeleton.boneInverses[i]); _m.decompose(L.position, L.quaternion, L.scale); L.add(q.g); m.skeleton.bones[i].add(L); q.g = L; semCoroa(a, B, cls); q.onde = [y, z, r]; }
+    /* a cabeça só some quando o elmo já chegou: sem internet, o herói não fica sem cabeça */
+    { const q = a.gorro; if (q.corte && a.esconde && !q.fechou && q.pronto()) { q.fechou = true; a.esconde(q.onde, q.corte, q.bojo); } }
     (a.gorro.anda || balanca)(a.gorro, dt, st);
   }
   /* a foto foi tirada por uma câmera quase deitada, de uma das 8 direções (d): a peça é virada do mesmo jeito e acompanha o plano da foto */
@@ -61,7 +63,7 @@ const Gorro = (() => {
   function naFoto(a, tipo, cls, root, tam, d, DIR, dt, st) {
     if (!tipo || !CABECA[cls]) return tira(a); if (a.gorro && a.gorro.tipo !== tipo) tira(a);
     if (!a.gorro) { const [y, z, r, rx, rz] = lugar(tipo, cls), q = nova(tipo, cls); if (!q) return; a.gorro = q; const L = new THREE.Group(), C = new THREE.Group(); C.position.set(0, y, z); C.rotation.set(rx, 0, rz); C.scale.setScalar(r); C.add(q.g); L.add(C); root.add(L); q.g = L; }
-    const q = a.gorro; root.getWorldQuaternion(_q2).invert(); q.g.quaternion.copy(_q2).multiply(camera.quaternion).multiply(daFoto(d, DIR)); q.g.scale.setScalar(tam); q.g.position.set(0, (st.jump || 0) - (st.sit ? .22 : 0), 0); q.g.visible = !st.dead && (st.fade ?? 1) > .5 && (!TOUCH || Math.abs(camera.position.x - root.getWorldPosition(_p).x) + Math.abs(camera.position.z - _p.z) < 30); (q.anda || balanca)(q, dt, st);
+    const q = a.gorro; root.getWorldQuaternion(_q2).invert(); q.g.quaternion.copy(_q2).multiply(camera.quaternion).multiply(daFoto(d, DIR)); q.g.scale.setScalar(tam); q.g.position.set(0, (st.jump || 0) - (st.sit ? .22 : 0), 0); if (q.recua) q.g.position.add(V(0, 0, -(q.recua * tam)).applyQuaternion(camera.quaternion).applyQuaternion(_q2)); /* capuz e turbante: o rosto da foto fica na frente do forro */ q.g.visible = !st.dead && (st.fade ?? 1) > .5 && (!TOUCH || Math.abs(camera.position.x - root.getWorldPosition(_p).x) + Math.abs(camera.position.z - _p.z) < 30); (q.anda || balanca)(q, dt, st);
   }
 
   // ---------------- a caixa de presente

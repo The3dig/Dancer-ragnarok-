@@ -15,7 +15,6 @@ const Chapeus = (() => {
   /* chapéus com modelo pronto em arte/chapeus */
   const GLB = new Set(['krav20_capacete', 'thor20_capacete', 'lyra20_capacete', 'sera20_capacete', 'erya20_capacete', 'mae20_capacete',
     /* 27/12: os nove que ainda não apareciam; servem em qualquer herói */ 'elmo_guardiao', 'elmo_sem_boca', 'elmo_gigante_cinzas', 'elmo_eclipse', 'elmo_entre', 'coroa_templo', 'capuz_leitor', 'elmo_semrosto', 'elmo_escolha']);
-  /* máscara na boca: um arquivo para as meninas e a Mãe e outro (_fera) para os dois irmãos, que têm a boca mais em cima */
   /* 27/12: elmos INTEIROS, iguais à foto (o Rone: "o chapéu que está na foto não fica tão parecido na cabeça deles tipo elmo do prisioneiro tinha que fechar a cabeça
      dele todo elmo do céu rubro também aí a pessoa pode escolher ficar sem"). A escultura vem na medida dela (altura -1 a 1) e o ENCAIXE põe em cada tipo de cabeça;
      a cabeça que está dentro some (Formas, uElmo) e quem olha pela fresta são os olhos do herói. olho = [separação, altura, frente, tamanho] ou null (não se vê) */
@@ -100,11 +99,11 @@ const Chapeus = (() => {
   function clarao() { const m = new THREE.Mesh(new THREE.TorusGeometry(.62, .13, 10, 48).rotateX(PI / 2 - .17), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'varying float f; void main(){ vec4 v = modelViewMatrix * vec4(position, 1.); f = abs(dot(normalize(normalMatrix * normal), normalize(v.xyz))); gl_Position = projectionMatrix * v; }', fragmentShader: 'varying float f; void main(){ gl_FragColor = vec4(vec3(1., .74, .26) * pow(f, 2.2) * .62, 1.); }' })); m.position.set(0, 1.42, -.10); m.renderOrder = 4; m.frustumCulled = false; m.userData._nc = false; return m; }
   function inteira(tipo, cls) {
     const I = INTEIRO[tipo], t = ChapeusFormas.tipoDe(cls), E = ENCAIXE[I.m || 'elmo'][t], dentro = new THREE.Group(), en = new THREE.Group(); en.scale.set(...E.e); en.position.set(...E.p); if (I.p) en.position.y += I.p; dentro.add(en);
-    modelo(tipo).then(o => { const m = new THREE.Mesh(o.geo, o.mat); m.castShadow = !TOUCH; m.frustumCulled = false; m.userData._nc = false; en.add(m); if (I.olho) en.add(olhos(cls, I.olho)); if (AURA[tipo]) en.add(aura(...AURA[tipo])); if (tipo === 'oss_thornox_capacete') en.add(clarao()); }).catch(e => console.warn('chapéu 3D não carregou', tipo, e)); 
+    (function vem(n) { modelo(tipo).then(o => { const m = new THREE.Mesh(o.geo, o.mat); m.castShadow = !TOUCH; m.frustumCulled = false; m.userData._nc = false; en.add(m); if (I.olho) en.add(olhos(cls, I.olho)); if (AURA[tipo]) en.add(aura(...AURA[tipo])); if (tipo === 'oss_thornox_capacete') en.add(clarao()); }).catch(e => { if (n < 4) setTimeout(() => vem(n + 1), 4000 * n); else console.warn('chapéu 3D não carregou', tipo, e); }); })(1);   /* internet caiu: tenta de novo */
     return { dentro, pronto: () => en.children.length, bojo: E.bojo, corte: I.m === 'aro' ? null : t === 'fera' ? [-1.38, 0, 2.6, 0] : [-1.72, 0, 2.6, .78] };
   }
   function peca(tipo, cls) {
-    if (INTEIRO[tipo]) { const q = inteira(tipo, cls), g = new THREE.Group(); g.add(q.dentro); return { g, dentro: q.dentro, soltos: [], tipo, pronto: q.pronto, corte: q.corte, bojo: q.bojo, anda: balanca, bal: [0, 0], v: [0, 0], face: null, t: Math.random() * 9, nasce: 0 }; }
+    if (INTEIRO[tipo]) { const q = inteira(tipo, cls), g = new THREE.Group(); g.add(q.dentro); return { g, dentro: q.dentro, soltos: [], tipo, pronto: q.pronto, corte: q.corte, bojo: q.bojo, recua: q.bojo ? .2 : 0, anda: balanca, bal: [0, 0], v: [0, 0], face: null, t: Math.random() * 9, nasce: 0 }; }
     let dentro, soltos = []; if (GLB.has(tipo)) { dentro = new THREE.Group(); modelo(tipo).then(o => { const m = new THREE.Mesh(o.geo, o.mat); m.castShadow = !TOUCH; m.frustumCulled = false; m.userData._nc = false; dentro.add(m); }).catch(e => console.warn('chapéu 3D não carregou', tipo, e)); }
     else if (ChapeusFormas.tem(tipo)) { const q = ChapeusFormas.peca(tipo, cls); dentro = q.g; soltos = q.p; } else return null;
     const g = new THREE.Group(); g.add(dentro); return { g, dentro, soltos, tipo, pronto: () => dentro.children.length, anda: balanca, bal: [0, 0], v: [0, 0], face: null, t: Math.random() * 9, nasce: 0 };
