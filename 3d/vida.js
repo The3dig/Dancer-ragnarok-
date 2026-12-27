@@ -409,7 +409,7 @@ const Vida = (() => {
     loaded = true;
   }
   let loaded = false;   // só salva depois de escolher a vaga (antes disso apagaria o Sítio da vaga 1)
-  const save = () => { if (!loaded) return; try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) { } };
+  const save = () => { const N = typeof Nuvem !== 'undefined' ? Nuvem : null; if (!loaded || N && N.parado) return; if (N && N.base) st._b = N.base(+SAVE.slice(-1)); try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) { } };   /* _b: ver nuvem.js */
   setInterval(save, 8000); addEventListener('beforeunload', save);
 
   const F = FARM;
@@ -1394,7 +1394,8 @@ const Vida = (() => {
     // (Rone e amigos perderam todos os refinos ao morrer). Sem mochila carregada ou morto, não limpa nada.
     if (P.dead || !P.inv || !Object.keys(P.inv).length) return;
     const sacola = JSON.stringify(P.graves || []) + JSON.stringify(P.grave || '') + JSON.stringify((P.casa && P.casa.bau) || {});
-    const usado = id => Object.values(P.equip || {}).includes(id) || (bau[id] > 0) || sacola.includes('"' + id + '"') || JSON.stringify(banca).includes('"' + id + '"');
+    const livro = (P.chap && P.chap.a) || {};   /* 27/12: chapéu guardado no Livro continua seu: o refino, as estrelas e a ascensão esperam por ele (antes sumiam em 2 segundos) */
+    const usado = id => Object.values(P.equip || {}).includes(id) || (bau[id] > 0) || !!livro[id] || sacola.includes('"' + id + '"') || JSON.stringify(banca).includes('"' + id + '"');
     for (const o of [P.refine, P.desp, P.asc]) if (o) for (const id of Object.keys(o)) if (!(P.inv[id] > 0) && !usado(id)) delete o[id];
   }
   function update(dt) {
