@@ -3048,7 +3048,7 @@ function updateLabels() {
   $('pname').style.transform = `translate(${ps.x | 0}px,${ps.y | 0}px) translate(-50%,-100%)`;
   // o seu nome igual ao dos outros (pedido da Lady Ingrid): [guilda] nome, nível, classe e título
   { const G = typeof Guilda !== 'undefined' && Guilda.pres ? Guilda.pres() : {}, el = $('pname'), cor = el.querySelector('span') ? el.querySelector('span').style.color : '';
-    const tit = P.title ? ` · « ${P.title} »` : '', h = [G.gt, P.name, P.lv, tierName(), tit, cor].join('|');
+    const tt = typeof Cos !== 'undefined' ? Cos.titulo() : P.title ? `« ${P.title} »` : '', tit = tt ? ' · ' + tt : '', h = [G.gt, P.name, P.lv, tierName(), tit, cor].join('|');
     if (el.dataset.meu !== h) { el.dataset.meu = h; el.innerHTML = `<span style="${cor ? 'color:' + cor : ''}">${G.gt ? `<em class="gtag aliada">[${G.gt}]</em> ` : ''}${P.name}</span> <span class="lv">Nv ${P.lv}</span><small>${tierName()}${tit}</small>`; } }
 }
 function updateHUD() {
@@ -3601,7 +3601,7 @@ function renderStats() {
   const w = $('statwin'); w.classList.add('ficha'); if (w.parentNode !== document.body) document.body.appendChild(w);   // fora do HUD: cobre a tela toda
   const need = xpNeed(P.lv), xpPct = P.lv >= LV_MAX ? 100 : Math.min(100, P.xp / need * 100), hpM = stats.maxHp(), spM = stats.maxSp();
   const barra = (cls, v, max, txt) => `<div class="fc-bar ${cls}"><i style="width:${Math.max(0, Math.min(100, v / max * 100)).toFixed(2)}%"></i><span>${txt}</span></div>`;
-  const tit = typeof Cosmeticos !== 'undefined' && Cosmeticos.pres ? Cosmeticos.pres().ct : null, gd = typeof Guilda !== 'undefined' && Guilda.info ? Guilda.info() : null;
+  const tit = typeof Cos !== 'undefined' ? Cos.titulo() : null, gd = typeof Guilda !== 'undefined' && Guilda.info ? Guilda.info() : null;
   const E = fichaEstilo();
   const row = k => `<div class="srow"><span class="sl">${STAT_NAMES[k]}</span><b>${P[k]}</b><button data-st="${k}" ${P.statPts >= custoStat(P[k]) ? '' : 'disabled'} title="custa ${custoStat(P[k])} ponto(s)">+${custoStat(P[k]) > 1 ? `<small>${custoStat(P[k])}</small>` : ''}</button><span class="si">${STAT_INFO[k]}<i class="fc-parte"><i style="width:${(P[k] / E.tot * 100).toFixed(1)}%"></i></i></span></div>`;
   const pct = v => `${(v * 100).toFixed(1).replace('.', ',')}%`;

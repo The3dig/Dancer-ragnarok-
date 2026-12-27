@@ -16,6 +16,13 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 27/12: a aba Títulos abre e o título escolhido aparece (versão 27/12 · 425, v570)
+O Rone, com vídeo do Ludi: "Os títulos não tão aparecendo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo"). Eram dois defeitos, repetidos num WebKit de verdade e consertados:
+- **A aba não abria:** três títulos entram por `Cos.exclusivo` sem o último dado (`festa50` e `aniv50`, `aniversario.js`; `fundador`, `degraus.js`) e a tela quebrava antes de desenhar. Fechar e abrir a loja também falhava. Agora falta de dado vira `{}`. Peça sem preço e sem desafio só aparece para quem já tem.
+- **O título escolhido nunca aparecia embaixo do próprio nome:** a placa do nome (`game3d.js`) só lia o título da história (`P.title`), e os outros jogadores também viam o da história por cima. Agora vale o escolhido na loja; sem nenhum escolhido, o da história. Uma função só: `Cos.titulo()`, usada na placa, na ficha (que chamava `Cosmeticos`, um nome que não existe) e nos outros jogadores (`net.js`).
+- Preços, moedas, títulos ganhos, servidor e contas não mudaram. A reforma visual das duas lojas vem em seguida (mesma thread).
+- **Para voltar atrás:** publicar de novo `3d/cosmeticos.js`, `3d/game3d.js` e `3d/net.js` de `c6b3958`.
+
 ## Feito em 27/12: mascotes de cara nova, Osso Oco e aba Missão (versão 27/12 · 424, v569)
 No ar com o sim do Rone ("Pôr no ar"). O código está no ramo `claude/project-thread-99ca38`; servidor, banco e contas não mudaram.
 **Quem for publicar o MMO: juntar antes o ramo `claude/project-thread-99ca38`** (o `claude/dazzling-curie-x3vig3` ainda está em `9503784`, sem os mascotes). Publicar sem ele põe a versão antiga por cima.
