@@ -15,7 +15,7 @@ document.body.classList.add(TOUCH ? 'toque' : 'mouse');
 
 THREE.ColorManagement.legacyMode = false;
 { const setHSL0 = THREE.Color.prototype.setHSL; THREE.Color.prototype.setHSL = function (h, s, l) { setHSL0.call(this, h, s, l); return this.convertSRGBToLinear(); }; }
-const renderer = new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, powerPreference: 'high-performance' });
+const renderer = window.PROVA && PROVA.placa || new THREE.WebGLRenderer({ canvas: $('tela'), antialias: true, powerPreference: 'high-performance' });
 renderer.debug.checkShaderErrors = !!window.CONFERE_SHADER;
 /* o aparelho ficou sem memória de vídeo: volta para a tela simples, que a pessoa entra no jogo do mesmo jeito */
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (PAI && !window.ACABOU) PAI.falhou('sem memória de vídeo'); });

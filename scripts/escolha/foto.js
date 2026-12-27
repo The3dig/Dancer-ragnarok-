@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm'), { JSDOM } 
 const RAIZ = path.join(__dirname, '..', '..'), W = +(process.env.LARG || 844), H = +(process.env.ALT || 390), DPR = +(process.env.DPR || 1), CEL = process.env.CEL !== '0', FOTOS = process.env.FOTOS || '/tmp/lab/fotos'; fs.mkdirSync(FOTOS, { recursive: true });
 const PASTA = path.join(RAIZ, process.env.PASTA || '3d'), ONDE = 'http://localhost/3d/';
 const html = fs.readFileSync(path.join(PASTA, 'escolha/index.html'), 'utf8'), semScript = html.replace(/<script[\s\S]*?<\/script>/g, '');
-const dom = new JSDOM(semScript, { url: ONDE + 'escolha/index.html' + (process.env.PAI ? '' : '#prova=' + (process.env.PROVA || '')), runScripts: 'outside-only', pretendToBeVisual: false }), w = dom.window, ctx = dom.getInternalVMContext();
+const dom = new JSDOM(semScript, { url: ONDE + 'escolha/index.html' + (process.env.JEITO ? '?' + process.env.JEITO : '') + (process.env.PAI ? '' : '#prova=' + (process.env.PROVA || '')), runScripts: 'outside-only', pretendToBeVisual: false }), w = dom.window, ctx = dom.getInternalVMContext();
 for (const k of ['Float32Array', 'Float64Array', 'Int8Array', 'Int16Array', 'Int32Array', 'Uint8Array', 'Uint8ClampedArray', 'Uint16Array', 'Uint32Array', 'ArrayBuffer', 'DataView']) w[k] = global[k];
 /* relógio */
 let agora = 0, seq = 1; const tm = new Map(), raf = new Map(); w.setTimeout = (f, ms = 0, ...a) => { const id = seq++; tm.set(id, { em: agora + Math.max(0, ms || 0), f, a }); return id; }; w.clearTimeout = w.clearInterval = id => tm.delete(id); w.setInterval = (f, ms, ...a) => { const id = seq++; tm.set(id, { em: agora + ms, f, a, cada: Math.max(1, ms) }); return id; };
