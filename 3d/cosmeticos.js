@@ -70,7 +70,7 @@ const Cos = (() => {
   }
   function render() {
     if (tab === 'gorro' && !temFesta()) tab = 'aura'; const c = CAT[tab], st = S();
-    const cards = Object.entries(c.items).filter(([k]) => tab !== 'gorro' || st.own[key(tab, k)]).map(([k, [nome, ic, preco, ex]]) => {
+    const cards = Object.entries(c.items).filter(([k, v]) => st.own[key(tab, k)] || tab !== 'gorro' && (v[2] != null || (v[3] || {}).desafio)).map(([k, [nome, ic, preco, ex = {}]]) => {
       const own = st.own[key(tab, k)], on = st.eq[tab] === k;
       const prev = tab === 'titulo' ? `<small>${nome}</small>` : ex.img ? `<img class="cs-foto" src="${(window.GAME_BASE || '') + 'arte/' + ex.img}" alt="">` : `<span class="cs-ic">${ic}</span>`;
       return `<div class="cs-card${on ? ' on' : ''}"><div class="cs-prev">${prev}</div><b>${tab === 'titulo' ? '' : nome}</b>${ex.ateTxt ? `<small>${ex.ateTxt}</small>` : ''}
@@ -96,11 +96,13 @@ const Cos = (() => {
   // ---------------- aparência no mundo
   let pet = null, petKey = '', acc = 0, tAcc = 0;
   const pal = (c, k) => { const v = CAT[c] && CAT[c].items[k]; return v ? v[3] : null; };
+  /* o título que aparece embaixo do nome: o escolhido na loja; sem nenhum, o da história (P.title). Até 27/12 o da história cobria sempre o escolhido */
+  const escolhido = () => { const k = S().eq.titulo, T = k && CAT.titulo.items[k]; return T ? T[0] : ''; };
+  const titulo = () => escolhido() || (P.title ? `« ${P.title} »` : '');
   function apply() {
-    const st = S(), cor = null, tit = st.eq.titulo ? CAT.titulo.items[st.eq.titulo][0] : '';
-    const t = P.title ? `« ${P.title} »` : tit;
+    const cor = null, t = titulo();
     $('pname').innerHTML = `<span data-c="${cor ? cor.css : ''}" style="${cor ? 'color:' + cor.css : ''}">${P.name}</span>${t ? `<small>${t}</small>` : ''}`;
-    $('pname').dataset.h = '';
+    $('pname').dataset.h = $('pname').dataset.meu = '';   /* o nome completo (nível, classe e título) se refaz no próximo quadro */
   }
   function update(dt) {
     if (!running || typeof VFX === 'undefined') return;
@@ -160,7 +162,7 @@ const Cos = (() => {
   }
   const eu = {};
   // para os outros jogadores (presença): o título e o brilho da Irmandade
-  function pres() { const st = S(); return { cn: null, ct: st.eq.titulo ? CAT.titulo.items[st.eq.titulo][0] : null, ir: nivelIrmandade() || null, gr: gorro() }; }
+  function pres() { return { cn: null, ct: escolhido() || null, ir: nivelIrmandade() || null, gr: gorro() }; }
   function init() {
     if (!$('btn-shop')) { const b = document.createElement('button'); b.id = 'btn-shop'; b.title = 'Loja de Visuais'; b.textContent = '🛍️'; b.onclick = open; $('menu').insertBefore(b, $('btn-help')); }
     // o Nome Âmbar (prêmio do Quebra-Chefes) foi colocado sozinho e parecia vermelho de PK: tira uma vez (continua na loja para usar)
@@ -177,9 +179,9 @@ const Cos = (() => {
     apply();
   }
   // visuais exclusivos dos Desafios (desafios.js): aparecem na loja com 🔒 e só se ganham cumprindo o desafio
-  function exclusivo(c, k, nome, ic, ex) { CAT[c].items[k] = [nome, ic, null, ex]; }
+  function exclusivo(c, k, nome, ic, ex) { CAT[c].items[k] = [nome, ic, null, ex || {}]; }   /* 27/12: sem o último dado (títulos da festa e de fundador) a aba Títulos não abria */
   function ganhar(c, k) { const st = S(); st.own[key(c, k)] = 1; if (c !== 'cor') st.eq[c] = k; apply(); save(); }   // cor do nome: a pessoa escolhe se quer usar
   const tem = (c, k) => !!S().own[key(c, k)];
   function dar(c, k) { S().own[key(c, k)] = 1; }
-  return { gorro, gorroDe, init, open, update, apply, pres, exclusivo, ganhar, dar, tem, brilho, nivelIrmandade, CAT };
+  return { titulo, gorro, gorroDe, init, open, update, apply, pres, exclusivo, ganhar, dar, tem, brilho, nivelIrmandade, CAT };
 })();

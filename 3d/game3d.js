@@ -206,7 +206,7 @@ const POST = (() => {
 })();
 const QUAL = { level: MODO_LEVE ? 0 : TOUCH ? 1 : 2, acc: 0, frames: 0, slow: 0, leveFeito: false };
 let drawN = 0;
-const draw = () => { if (typeof Chapeus !== 'undefined' && Chapeus.quadro()) return; if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsUpdate = true;   /* 22/12: sombra a cada 3 quadros no celular (era 2) */ return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
+const draw = () => { if ((typeof Chapeus !== 'undefined' && Chapeus.quadro()) || (typeof Mascotes !== 'undefined' && Mascotes.quadro())) return; if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsUpdate = true;   /* 22/12: sombra a cada 3 quadros no celular (era 2) */ return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
 /* 05/12 (Solmira travando no celular): o que está inteiro além do fim da névoa não aparece, mas era desenhado (uns 300 objetos).
    A cada meio segundo esses objetos são escondidos; céu, horizonte e brilhos sem névoa (fog: false) ficam como estão. */
 const _ncS = new THREE.Sphere(), _vpA = new THREE.Vector3(), _vpB = new THREE.Vector3(); let vpT = 0;
@@ -1876,7 +1876,7 @@ setInterval(() => {
 // 🎨 o emoji do começo da linha vira o ícone pintado do jogo, quando existe um (pedido do Rone, 04/12)
 // ícone pintado pequeno (folhas do Gemini em arte/ui), para usar no lugar de emoji nas janelas
 function uiIc(n, cls = 'ui-ic') { return `<img class="${cls}" src="${(window.GAME_BASE || '')}arte/ui/${n}.webp" alt="">`; }
-const UI_TAB = { tudo: 'inv_tudo', equip: 'inv_equip', mat: 'inv_material', carta: 'inv_cartas', uso: 'inv_usaveis', sitio: 'inv_sitio', missao: 'btn_missoes2' };
+const UI_TAB = { tudo: 'inv_tudo', equip: 'inv_equip', mat: 'inv_material', carta: 'inv_cartas', uso: 'inv_usaveis', sitio: 'inv_sitio', missao: 'btn_missoes2', mascote: 'ic_pegada' };
 const LOG_IC = { /* folha E (07/12) e ícones que já existiam */ '✨': 'ic_faisca', '🔥': 'ic_chama', '🎤': 'ic_trombeta', '📢': 'ic_trombeta', '⚗': 'ic_alambique', '⚠': 'ic_aviso', '🏠': 'ic_casa', '⚒': 'ic_forja', '🔨': 'ic_forja', '🚫': 'ic_proibido', '💧': 'ic_gota', '📦': 'ic_caixote', '💔': 'ic_coracao_partido', '🚪': 'ic_porta', '🗿': 'ic_estatua', '🗡': 'ic_adaga', '⚖': 'ic_balanca', '🪝': 'ic_anzol', '🌱': 'ic_broto', '🔮': 'ic_bola_cristal', '💰': 'ic_moedas', '🐦': 'ic_passaro', '📌': 'ic_alfinete', '✅': 'ic_selo', '♻': 'ic_ciclo', '🪤': 'ic_isca', '🃏': 'inv_cartas', '🐛': 'ic_verme', '🗼': 'dg_torre', '🏛': 'dg_templo', '🏪': 'btn_loja', '🤝': 'btn_trocar', '🏰': 'ic_guilda', '🤖': 'ic_engrenagem', '📅': 'btn_tarefas', '🎟': 'ic_bilhete', '👂': 'ic_orelha', '🌙': 'ic_lua', '🎁': 'ic_presente', '📨': 'ic_carta', '✉️': 'ic_carta', '🐾': 'ic_pegada', '📖': 'ic_livro', '📚': 'ic_livro', '🌍': 'ic_globo', '💬': 'btn_chat', '👥': 'btn_grupo', '🛡️': 'ic_guilda', '🏆': 'ic_trofeu', '💀': 'ic_caveira', '☠️': 'btn_kvx', '☠': 'btn_kvx', '📜': 'btn_missoes2', '🧭': 'ic_mapa', '⚙️': 'ic_engrenagem', '⚙': 'ic_engrenagem', '👑': 'btn_mvp', '🔔': 'ic_sino', '📣': 'ic_sino', '🎒': 'btn_bag', '⚔️': 'btn_pvp', '⭐': 'btn_evo', '💝': 'btn_amigos' };
 const LOG_RE = new RegExp('^(' + Object.keys(LOG_IC).sort((a, b) => b.length - a.length).join('|') + ')\\uFE0F?\\s*');
 function log(html, cls = '') {
@@ -1922,6 +1922,8 @@ function dmgMob(m, base, crit, magic, color) {
   if (m.type === 'kravenox') dmg = Math.max(1, Math.round(dmg * Kvx.escudo()));
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') dmg = Math.max(1, Math.round(dmg * Verme.escudo()));   // o Verme tem o mesmo escudo   // Escudo do Cisma: com pouca gente na arena ele quase não sente
   if (m.devora) dmg = Math.max(1, Math.round(dmg * Devorador.escudo()));   /* 🌑 a carapaça do Devorador */
+  /* 🪤 captura ligada (mascotes.js): o golpe para em 5% da vida, venha de onde vier (espinhos, insígnias, companheiros), para o bicho não morrer */
+  if (typeof Mascotes !== 'undefined' && Mascotes.cap) { dmg = Mascotes.segura(m, dmg); if (!(dmg > 0)) { m.flash = 0.12; m.state = 'chase'; m.lastHit = time; return 0; } }
   m.hp -= dmg; m.flash = 0.12; m.state = 'chase'; m.lastHit = time; Som.golpe(m, crit, magic);
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') Verme.addDmg(dmg);
   if (m.type === 'kravenox') { Kvx.addDmg(dmg); if (typeof Desafios !== 'undefined') Desafios.danoKvx(dmg); }
@@ -2799,7 +2801,7 @@ function updateMob(m, dt) {
   }
   if (m.dot) {
     m.dot.t -= dt; m.dot.acc += dt;
-    if (m.dot.acc >= 1) { m.dot.acc = 0; const d = Math.max(1, Math.round(m.dot.dps)); if (m.nid && typeof Partilha !== 'undefined') { Partilha.dano(m, d); m.hp = Math.max(1, m.hp - d); } else m.hp -= d; floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, d, 'poison'); burst(new THREE.Vector3(m.x, groundY(m.x, m.z) + 0.6, m.z), 0x7dff4a, 4, 1.5, 0.5); if (m.hp <= 0) { killMob(m); return; } }
+    if (m.dot.acc >= 1) { m.dot.acc = 0; let d = Math.max(1, Math.round(m.dot.dps)); if (typeof Mascotes !== 'undefined' && Mascotes.cap) d = Mascotes.segura(m, d); if (d > 0) { if (m.nid && typeof Partilha !== 'undefined') { Partilha.dano(m, d); m.hp = Math.max(1, m.hp - d); } else m.hp -= d; floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, d, 'poison'); burst(new THREE.Vector3(m.x, groundY(m.x, m.z) + 0.6, m.z), 0x7dff4a, 4, 1.5, 0.5); if (m.hp <= 0) { killMob(m); return; } } }
     if (m.dot && m.dot.t <= 0) m.dot = null;
   }
   m.flash = Math.max(0, m.flash - dt); m.atkCd -= dt; m.moving = false; m.swing = Math.max(0, (m.swing || 0) - dt * 2);
@@ -3046,7 +3048,7 @@ function updateLabels() {
   $('pname').style.transform = `translate(${ps.x | 0}px,${ps.y | 0}px) translate(-50%,-100%)`;
   // o seu nome igual ao dos outros (pedido da Lady Ingrid): [guilda] nome, nível, classe e título
   { const G = typeof Guilda !== 'undefined' && Guilda.pres ? Guilda.pres() : {}, el = $('pname'), cor = el.querySelector('span') ? el.querySelector('span').style.color : '';
-    const tit = P.title ? ` · « ${P.title} »` : '', h = [G.gt, P.name, P.lv, tierName(), tit, cor].join('|');
+    const tt = typeof Cos !== 'undefined' ? Cos.titulo() : P.title ? `« ${P.title} »` : '', tit = tt ? ' · ' + tt : '', h = [G.gt, P.name, P.lv, tierName(), tit, cor].join('|');
     if (el.dataset.meu !== h) { el.dataset.meu = h; el.innerHTML = `<span style="${cor ? 'color:' + cor : ''}">${G.gt ? `<em class="gtag aliada">[${G.gt}]</em> ` : ''}${P.name}</span> <span class="lv">Nv ${P.lv}</span><small>${tierName()}${tit}</small>`; } }
 }
 function updateHUD() {
@@ -3599,7 +3601,7 @@ function renderStats() {
   const w = $('statwin'); w.classList.add('ficha'); if (w.parentNode !== document.body) document.body.appendChild(w);   // fora do HUD: cobre a tela toda
   const need = xpNeed(P.lv), xpPct = P.lv >= LV_MAX ? 100 : Math.min(100, P.xp / need * 100), hpM = stats.maxHp(), spM = stats.maxSp();
   const barra = (cls, v, max, txt) => `<div class="fc-bar ${cls}"><i style="width:${Math.max(0, Math.min(100, v / max * 100)).toFixed(2)}%"></i><span>${txt}</span></div>`;
-  const tit = typeof Cosmeticos !== 'undefined' && Cosmeticos.pres ? Cosmeticos.pres().ct : null, gd = typeof Guilda !== 'undefined' && Guilda.info ? Guilda.info() : null;
+  const tit = typeof Cos !== 'undefined' ? Cos.titulo() : null, gd = typeof Guilda !== 'undefined' && Guilda.info ? Guilda.info() : null;
   const E = fichaEstilo();
   const row = k => `<div class="srow"><span class="sl">${STAT_NAMES[k]}</span><b>${P[k]}</b><button data-st="${k}" ${P.statPts >= custoStat(P[k]) ? '' : 'disabled'} title="custa ${custoStat(P[k])} ponto(s)">+${custoStat(P[k]) > 1 ? `<small>${custoStat(P[k])}</small>` : ''}</button><span class="si">${STAT_INFO[k]}<i class="fc-parte"><i style="width:${(P[k] / E.tot * 100).toFixed(1)}%"></i></i></span></div>`;
   const pct = v => `${(v * 100).toFixed(1).replace('.', ',')}%`;
@@ -4046,7 +4048,7 @@ addEventListener('keydown', e => {
   if (k === 'o' && typeof Desafios !== 'undefined') { fecharJanelas('dialog'); Desafios.amigos(); }
   if (k === 'i') { fecharJanelas('invwin'); if (typeof Vida !== 'undefined') Vida.bag(); }
   if (k === 'l') { fecharJanelas('bestwin'); if (typeof Vida !== 'undefined') Vida.bestiary(); }
-  if (k === 'p' && typeof Mascotes !== 'undefined') { fecharJanelas('dialog'); Mascotes.livro(); }
+  if (k === 'p' && typeof Mascotes !== 'undefined') { if (Mascotes.aberto()) Mascotes.fecha(); else Mascotes.abre(); }
   if (k === 'tab') { e.preventDefault(); const m = nearestMob(18, false); if (m) { P.caca = m; P.alvo = m; if (AUTO.on) autoStop(''); log(`🎯 Alvo: <b>${m.d.name}</b>`, 'sys'); } }
   if (k === 'h') showHelp();
 });
@@ -4077,7 +4079,7 @@ const joy = { x: 0, y: 0, id: null };
   $('touch').classList.remove('hidden');                              // botões de ataque, pulo e esquiva também no computador (dá para clicar)
 }
 function toggleMusic() { const on = Audio8.toggleMusic(); $('btn-music').textContent = on ? '🎵' : '🔇'; }
-const HELP_OPTS = () => [{ label: 'Fechar' }, { label: typeof Desempenho !== 'undefined' && Desempenho.ligado ? '📈 Medidor de desempenho: LIGADO (toque para desligar)' : '📈 Medidor de desempenho: desligado (mostra onde o jogo trava)', fn: () => { if (typeof Desempenho !== 'undefined') Desempenho.alternar(); } }, { label: MODO_LEVE ? '🐢 Modo leve: LIGADO (toque para voltar ao normal)' : '🐢 Modo leve: desligado (ligue se travar ao espelhar na TV)', fn: () => { try { localStorage.setItem('modoLeve', MODO_LEVE ? '0' : '1'); } catch (e) { } save(); (window.recarregar || (() => location.reload()))(); } }, { label: (() => { let o = true; try { o = localStorage.getItem('monstros3d') !== '0'; } catch (e) { } return o ? '👾 Monstros: 3D (trocar para desenho)' : '👾 Monstros: desenho (trocar para 3D)'; })(), fn: () => { try { localStorage.setItem('monstros3d', localStorage.getItem('monstros3d') === '0' ? '1' : '0'); } catch (e) { } save(); (window.recarregar || (() => location.reload()))(); } }, { label: '🔄 Trocar de personagem', fn: () => { if (typeof Contas !== 'undefined') Contas.trocar(); } }, { label: '📢 Avisos, novidades e uso de internet', fn: () => { if (typeof Avisos !== 'undefined') Avisos.mostrar(true); } }, { label: '📜 Minha Jornada (tudo que você já fez)', fn: () => { if (typeof Jornada !== 'undefined') Jornada.abrir(); return true; } }, { label: '🐾 Livro de Mascotes (quais dá para capturar)', fn: () => { if (typeof Mascotes !== 'undefined') Mascotes.livro(); return true; } }, { label: '📅 Presença do mês (prêmio de login)', fn: () => { if (typeof Presenca !== 'undefined') Presenca.abrir(); return true; } }, { label: '🎮 Mais jogos do Kravenox (e mandar o link para um amigo)', fn: () => { if (typeof MaisJogos !== 'undefined') MaisJogos.mostrar(); } }, { label: '🚪 Sair da conta', fn: () => { save(); Nuvem.sair(); } }];
+const HELP_OPTS = () => [{ label: 'Fechar' }, { label: typeof Desempenho !== 'undefined' && Desempenho.ligado ? '📈 Medidor de desempenho: LIGADO (toque para desligar)' : '📈 Medidor de desempenho: desligado (mostra onde o jogo trava)', fn: () => { if (typeof Desempenho !== 'undefined') Desempenho.alternar(); } }, { label: MODO_LEVE ? '🐢 Modo leve: LIGADO (toque para voltar ao normal)' : '🐢 Modo leve: desligado (ligue se travar ao espelhar na TV)', fn: () => { try { localStorage.setItem('modoLeve', MODO_LEVE ? '0' : '1'); } catch (e) { } save(); (window.recarregar || (() => location.reload()))(); } }, { label: (() => { let o = true; try { o = localStorage.getItem('monstros3d') !== '0'; } catch (e) { } return o ? '👾 Monstros: 3D (trocar para desenho)' : '👾 Monstros: desenho (trocar para 3D)'; })(), fn: () => { try { localStorage.setItem('monstros3d', localStorage.getItem('monstros3d') === '0' ? '1' : '0'); } catch (e) { } save(); (window.recarregar || (() => location.reload()))(); } }, { label: '🔄 Trocar de personagem', fn: () => { if (typeof Contas !== 'undefined') Contas.trocar(); } }, { label: '📢 Avisos, novidades e uso de internet', fn: () => { if (typeof Avisos !== 'undefined') Avisos.mostrar(true); } }, { label: '📜 Minha Jornada (tudo que você já fez)', fn: () => { if (typeof Jornada !== 'undefined') Jornada.abrir(); return true; } }, { label: '🐾 Mascotes (bolsa e álbum)', fn: () => { if (typeof Mascotes !== 'undefined') Mascotes.abre(); return true; } }, { label: '📅 Presença do mês (prêmio de login)', fn: () => { if (typeof Presenca !== 'undefined') Presenca.abrir(); return true; } }, { label: '🎮 Mais jogos do Kravenox (e mandar o link para um amigo)', fn: () => { if (typeof MaisJogos !== 'undefined') MaisJogos.mostrar(); } }, { label: '🚪 Sair da conta', fn: () => { save(); Nuvem.sair(); } }];
 function showHelp() {
   const extra = `🎮 <b>Controle (Xbox, PlayStation…):</b> analógico esquerdo anda, direito gira a câmera · <b>A</b> fala com NPC/quadro/baú perto, senão ataca (segure) · <b>B</b> esquiva · <b>X</b> pula · <b>Y</b> anda sozinho até a missão (de novo para parar) · <b>LB RB LT RT</b> e <b>setas</b> = atalhos 1 a 8 · <b>⧉</b> mapa · <b>L3</b> senta · <b>R3</b> mira.<br>🎯 <b>☰ = modo cursor:</b> um quadrado amarelo anda pelos botões da tela (analógico ou setas), <b>A</b> aperta, <b>B</b> volta. Ele liga sozinho nas telas, janelas e conversas, e dá para usar tudo: botões de cima, painel de missões, quadros, lojas e a tela de entrar.<br>${!TOUCH ? `⌨️ <b>No PC:</b> <b>WASD</b> anda · <b>clique no chão</b> anda até lá · <b>clique no monstro</b> vai até ele e ataca até cair · <b>clique no NPC</b> conversa · <b>arraste</b> para girar a câmera · <b>roda do mouse</b> aproxima/afasta · <b>0</b> (ou J) ataca · <b>1 a 8</b> atalhos · <b>Espaço</b> pula · <b>Shift</b> esquiva · <b>F</b> fala/usa · <b>Tab</b> mira o monstro mais perto · <b>I</b> ou <b>B</b> mochila · <b>C</b> atributos · <b>K</b> habilidades · <b>Q</b> diário · <b>M</b> mapa · <b>L</b> bestiário · <b>G</b> grupo · <b>O</b> amigos · <b>P</b> mascotes · <b>Enter</b> chat · <b>X</b> senta · <b>U</b> música · <b>H</b> ajuda · <b>Esc</b> fecha tudo<br>` : ''}📜 <b>Missões:</b> 🟡 principal (a história), 🔵 secundárias (moradores), 🟢 caça (Quadros de Caça nas cidades, repetíveis: 2 por dia em cada quadro) e 🟣 ocultas (escondidas pelo mapa). <b>!</b> na cabeça do NPC = missão nova; <b>?</b> = entregar. As ativas aparecem no canto direito.<br>
   📜 <b>Missões:</b> toque numa missão do quadro (direita) e o personagem anda sozinho até ela. Mexa o joystick para parar.<br>
@@ -4233,7 +4235,7 @@ function start(fromSave) {
     for (const k of STAT_KEYS) P[k] = Math.max(1, 3 + (r[k] || 0) + (c[k] || 0));
     P.statPts = ptsTotais(P.lv, P.tier) + (P.ptsExtra || 0) + (P.ptsRen || 0); P.statV = 2;
     setTimeout(() => { P.hp = Math.min(P.hp, stats.maxHp()); P.sp = Math.min(P.sp, stats.maxSp());
-      dialog('📊 Atributos novos', `O jogo agora vai até o <b>nível 200</b>. Para isso, os atributos mudaram como no Ragnarok: menos pontos por nível, e <b>cada ponto custa mais</b> quanto mais alto o atributo (do 1 ao 10 custa 1, do 11 ao 20 custa 2…).<br>Seus pontos foram <b>devolvidos</b>: você tem <b>${P.statPts}</b> para distribuir de novo.`,
+      dialog('📊 Atributos novos', `O jogo agora vai até o <b>nível 200</b>. Para isso, os atributos mudaram: menos pontos por nível, e <b>cada ponto custa mais</b> quanto mais alto o atributo (do 1 ao 10 custa 1, do 11 ao 20 custa 2…).<br>Seus pontos foram <b>devolvidos</b>: você tem <b>${P.statPts}</b> para distribuir de novo.`,
         [{ label: '📊 Distribuir agora', fn: () => { toggleStats(); } }, { label: 'Depois' }]); }, 3500);
   }
   refreshSkills(); rebuildAvatar();

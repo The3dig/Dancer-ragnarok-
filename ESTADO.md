@@ -10,11 +10,38 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 423**
-- `sw.js`: dancarina-v573 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v568
-- Último aviso em `3d/avisos.js`: **n419**
+- Tela de entrada: **versão 27/12 · 424**
+- `sw.js`: dancarina-v574 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v569
+- Último aviso em `3d/avisos.js`: **n420**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: a aba Títulos abre e o título escolhido aparece (versão 27/12 · 425, v570)
+O Rone, com vídeo do Ludi: "Os títulos não tão aparecendo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo"). Eram dois defeitos, repetidos num WebKit de verdade e consertados:
+- **A aba não abria:** três títulos entram por `Cos.exclusivo` sem o último dado (`festa50` e `aniv50`, `aniversario.js`; `fundador`, `degraus.js`) e a tela quebrava antes de desenhar. Fechar e abrir a loja também falhava. Agora falta de dado vira `{}`. Peça sem preço e sem desafio só aparece para quem já tem.
+- **O título escolhido nunca aparecia embaixo do próprio nome:** a placa do nome (`game3d.js`) só lia o título da história (`P.title`), e os outros jogadores também viam o da história por cima. Agora vale o escolhido na loja; sem nenhum escolhido, o da história. Uma função só: `Cos.titulo()`, usada na placa, na ficha (que chamava `Cosmeticos`, um nome que não existe) e nos outros jogadores (`net.js`).
+- Preços, moedas, títulos ganhos, servidor e contas não mudaram. A reforma visual das duas lojas vem em seguida (mesma thread).
+- **Para voltar atrás:** publicar de novo `3d/cosmeticos.js`, `3d/game3d.js` e `3d/net.js` de `c6b3958`.
+
+## Feito em 27/12: mascotes de cara nova, Osso Oco e aba Missão (versão 27/12 · 424, v569)
+No ar com o sim do Rone ("Pôr no ar"). O código está no ramo `claude/project-thread-99ca38`; servidor, banco e contas não mudaram.
+**Quem for publicar o MMO: juntar antes o ramo `claude/project-thread-99ca38`** (o `claude/dazzling-curie-x3vig3` ainda está em `9503784`, sem os mascotes). Publicar sem ele põe a versão antiga por cima.
+Pedido dele, por print do Ludi: "Pode ter repetidos, pode fazer o álbum de Pet também, muda o símbolo dos Pet pra cada Pet melhora esse sistema todo pq hoje tá muito bagunçado".
+- **Janela Mascotes** (`3d/mascotes.js`, tecla P, mochila, placa do quintal): **Bolsa** (quem anda com você, quem está no quintal, até 14, e quem descansa; troca de qualquer lugar) e **Álbum** (os 52 que dá para capturar, por região, com lugar, bônus, chance de verdade e o botão que leva até lá). O bicho aparece vivo num palco, como no Livro de Chapéus.
+  O livro antigo contava mais de 100 porque incluía blocos, Catacumbas e Capítulos, que não deixam isca. O texto antigo também dava as chances erradas; **as chances do jogo não mudaram**.
+- **Repetidos:** `P.pets[bicho] = { at, n, q }` (n = quantos, q = quantos no quintal). O save antigo vira n: 1 sozinho. Só quem anda com a pessoa dá bônus. A versão antiga lê o save novo sem perder ninguém.
+- **Símbolo próprio** para cada mascote e para cada isca: 104 desenhos em `3d/arte/mascotes/`, tirados dos modelos do jogo (`scripts/mascotes/LEIAME.md`).
+- **Capturar sem matar:** usar a isca liga a captura daquele bicho (`Mascotes.cap`). Todo dano seu passa por `Mascotes.segura` (uma linha no `dmgMob` e uma no veneno, `game3d.js`) e para em 5% da vida: golpe, espinhos, insígnias, companheiros. A tira embaixo mostra vida, chance e o botão. A caça automática para sozinha quando ele fica fraco.
+  Não vira vantagem na luta: o golpe segurado não conta dano, não cura e não dá prêmio. Se o bicho morre antes, as iscas voltam. **Limite:** o golpe de OUTRO jogador ainda pode matar.
+- **Iscas no leilão**, de 5 em 5 (uma captura cheia): item `isca_<bicho>_x5`, que só existe dentro do leilão e na mochila vira 5 iscas. O servidor não precisou mudar. A casa de leilões não vende isca.
+- **Mochila:** aba Mascotes (as iscas saíram de Usáveis) com a faixa que abre a Bolsa. No celular as oito abas ficam em duas fileiras.
+- **Ninho de Valtrion:** "Onde cai?", a mochila e o Manual dizem o lugar certo dos nove itens e que só caem para quem está naquele passo (`Ninho.info`). "Como chegar" leva até a porta (`Ninho.caminho`): Catacumbas, o herói anda, mergulha e entra; Capítulos e Fendas, a janela do portal abre na chegada.
+  A **aba Missão** mostra o passo inteiro com o que já foi entregue (`Ninho.pedido`): os 36 do Ludi estavam no ninho, por isso a aba dizia "nenhum item". Quantidades, chances e o que já foi entregue não mudaram.
+- **Achado no caminho:** `Capitulos.painel` não existia, e o "Ir caçar" dos bichos dos Capítulos (Manual, caça automática e evoluções) não fazia nada. Agora leva até o portal.
+- **Citação a outro jogo:** saiu do texto da isca e da janela "Atributos novos". Avisos antigos que ainda citam (`avisos_antigos.js`, não mexidos): n345, n301, n245, n181, n165, n68, n60, n25 e n23.
+- **Prêmio do Álbum: SÓ PROPOSTA, desligado, falta ele decidir.** 13 bichos: título "Amigo dos Bichos". 26: +1% de vida. 39: +1% de ataque e magia. 52: +1% de cada e o título "Guardião do Quintal". É do tamanho de dois níveis do Livro de Chapéus.
+- **Testado:** o jogo inteiro na simulação (`scripts/mascotes/laboratorio`, celular e computador), o leilão com o servidor local, e as telas num WebKit de verdade (motor do iPhone, no computador) em 844×390 e 1280×760. **Não testado:** iPhone e Android de verdade, e dois jogadores batendo no mesmo bicho.
+- **Para voltar atrás:** publicar de novo os arquivos de `9503784` (`3d/mascotes.js`, `mochila.js`, `vida.js`, `leilao.js`, `manual.js`, `ninho.js`, `central.js`, `capitulos.js`, `catacumbas.js`, `game3d.js`). Se já houver lote `_x5` no leilão, manter o `leilao.js` e o `mascotes.js` novos: a versão antiga não sabe abrir o pacote.
 
 ## FILA (pedidos do Rone de 26/12, nesta ordem; ele pediu "uma requisição por vez pra não se perder")
 Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são dele.

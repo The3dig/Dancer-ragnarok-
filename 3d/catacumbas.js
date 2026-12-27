@@ -339,7 +339,7 @@ const Catacumba = (() => {
     log(`💀 <b>${k + 1}º andar das Catacumbas</b> (${NOME_ANDAR[k]}): monstros do <b>nível ${LV[k]}</b>, força <b>${MULT(k)}×</b>. ${k < N - 1 ? 'A escada para baixo fica no ponto mais longe da entrada (<b>' + lado(LAB[k].F) + '</b>, o ponto verde no minimapa), guardada pelo <b>Guardião do Ossuário</b>.' : 'No salão do trono espera o <b>Rei das Catacumbas</b>. Atrás dele, a <b>Porta Final</b>.'}`, 'gold');
   }
   function entrar() {
-    if (entrando) return; entrando = 1; if (P.qGo && P.qGo.name === 'a entrada do Ossário') P.qGo = null; if (typeof autoStop === 'function') autoStop(''); if (typeof fecharJanelas === 'function') fecharJanelas(null);
+    if (entrando) return; entrando = 1; if (P.qGo && ['a entrada do Ossário', 'a porta das Catacumbas'].includes(P.qGo.name)) P.qGo = null; if (typeof autoStop === 'function') autoStop(''); if (typeof fecharJanelas === 'function') fecharJanelas(null);
     // 🌊 mergulho (como a entrada das necrópoles do Lineage): a tela fica azul, sobem bolhas e você aparece no salão do Porteiro
     const v = document.createElement('div'); v.id = 'cata-mergulho';
     v.innerHTML = Array.from({ length: 28 }, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;--t:${(0.8 + Math.random() * 1.2).toFixed(2)}s;--a:${(Math.random() * 0.6).toFixed(2)}s;--s:${(6 + Math.random() * 18).toFixed(0)}px"></i>`).join('') + '<b>O portão se abre no escuro…</b>';

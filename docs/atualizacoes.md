@@ -4,6 +4,8 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 27/12
 
+- **🏷️ Os títulos voltaram a aparecer**: A aba **Títulos** da Loja de Visuais abre de novo. E o título que você escolher agora aparece **embaixo do seu nome**, para você e para todo mundo. Sem escolher nenhum, continua o título da sua história.
+- **🐾 Mascotes de cara nova**: Agora dá para ter **repetidos**, trocar quem anda com você direto da **mochila** e completar o **Álbum** com 52 bichos. Para capturar, use a isca e bata à vontade: os **seus** golpes param antes de ele morrer. As iscas que sobram vão ao **leilão**. E a aba **Missão** mostra o que você já entregou no Ninho e leva até o lugar do que falta.
 - **🎩 Agora todo chapéu aparece no herói**: Mais nove capacetes ganharam forma, do **Elmo do Guardião Eterno** ao **Elmo da Primeira Escolha**: agora **todo item de cabeça** aparece no herói. Consertamos também o **Livro de Chapéus**, que às vezes esvaziava ao sair e voltar e apagava o refino do chapéu guardado. E quem pegou o **Gorro de Natal** acha ele no Livro, em **De festa**: um toque e ele volta para a cabeça.
 - **🐦 A ave de guerra aparece inteira**: No **Ninho de Valtrion**, a sombra e a foto das irmãs saíam sem a cabeça e sem os pés. Está consertado. A ave também aparece inteira quando você cavalga **embaixo das árvores** e quando outro jogador passa montado **lá longe**.
 
