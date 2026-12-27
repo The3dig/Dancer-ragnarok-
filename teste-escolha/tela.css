@@ -97,16 +97,14 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 #video { min-height: clamp(38px, 10.6vh, 48px); padding: 0 clamp(12px, 1.4vw, 20px) 0 clamp(9px, 1.1vw, 15px); border-radius: 99px; display: flex; align-items: center; gap: 6px; background: rgb(10 6 17 / .74); box-shadow: inset 0 0 0 2px var(--luz); color: #fff; font: 800 clamp(13px, 3.4vh, 16px)/1 Nunito, sans-serif; white-space: nowrap; }
 #video svg { width: 19px; height: 19px; fill: var(--luz); flex: none; } #video:active { transform: scale(.96); }
 
-/* ---------- o vídeo do personagem: tela inteira, com as faixas de cinema */
-#filme { position: fixed; inset: 0; z-index: 5; overflow: hidden; --faixa: clamp(26px, 8.5vh, 84px); background: linear-gradient(to top, rgb(4 2 8 / .86) var(--faixa), rgb(4 2 8 / .58) calc(var(--faixa) + 11vh), transparent calc(var(--faixa) + 27vh)); }
-#filme::before, #filme::after { content: ''; position: absolute; left: 0; right: 0; height: var(--faixa); background: #000; pointer-events: none; animation: desce .6s ease-out; } #filme::before { top: 0; } #filme::after { bottom: 0; }
-@keyframes desce { from { height: 0; } }
+/* ---------- o vídeo do personagem: a imagem vai de borda a borda, sem faixa; embaixo só um escurecido leve para a legenda */
+#filme { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: linear-gradient(to top, rgb(4 2 8 / .62), rgb(4 2 8 / .40) 14vh, transparent 34vh); }
 .filmando #topo, .filmando #herois, .filmando #ficha, .filmando #pe, .filmando #aviso, .filmando #fala { visibility: hidden; }
 .filmando #som { z-index: 7; }
-#vLeg { position: absolute; left: 8%; right: 8%; bottom: calc(var(--faixa) + 3.5vh); text-align: center; text-wrap: balance; font: 600 clamp(16px, 5.4vh, 34px)/1.25 Cinzel, serif; color: #fff7e6; text-shadow: 0 0 5px #000, 0 2px 14px #000, 0 0 30px #000; opacity: 0; transition: opacity .25s; }
+#vLeg { position: absolute; left: 8%; right: 8%; bottom: calc(var(--sB) + max(8.5vh, 28px)); text-align: center; text-wrap: balance; font: 600 clamp(16px, 5.4vh, 34px)/1.25 Cinzel, serif; color: #fff7e6; text-shadow: 0 0 5px #000, 0 2px 14px #000, 0 0 30px #000; opacity: 0; transition: opacity .25s; }
 #vLeg.on { opacity: 1; transition: opacity .5s; }
 #vFecha { position: absolute; z-index: 2; left: calc(var(--sL) + 14px); top: calc(var(--sT) + 8px); min-height: 40px; padding: 0 16px; border-radius: 99px; background: rgb(10 6 17 / .7); font-size: 14px; font-weight: 800; }
-#vFim { position: absolute; left: calc(var(--sL) + 7%); bottom: calc(var(--faixa) + 6vh); display: grid; justify-items: start; gap: 1px; opacity: 0; visibility: hidden; transition: opacity .7s; }
+#vFim { position: absolute; left: calc(var(--sL) + 7%); bottom: calc(var(--sB) + max(11vh, 34px)); display: grid; justify-items: start; gap: 1px; opacity: 0; visibility: hidden; transition: opacity .7s; }
 #vFim b { font: 800 clamp(38px, 15vh, 104px)/1 Cinzel, serif; color: #fff; text-shadow: 0 0 34px var(--luz), 0 2px 12px #000, 0 0 4px #000; } #vFim span { font-size: clamp(14px, 4.2vh, 22px); color: #fff; text-shadow: 0 0 8px #000, 0 0 3px #000; }
 #vFim div { display: flex; gap: 12px; margin-top: 1.6vh; } #vFim button { min-height: 42px; padding: 0 20px; border-radius: 99px; font-size: 15px; font-weight: 800; background: rgb(10 6 17 / .8); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .4); } #vVolta { background: var(--luz) !important; color: #0c0612; box-shadow: none !important; }
 #filme.fim #vFim { opacity: 1; visibility: visible; } #filme.fim #vFecha { display: none; }
@@ -143,7 +141,7 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
   #abas button { min-height: 36px; border-radius: 99px; font-size: clamp(12px, 3.4vw, 16px); font-weight: 800; color: var(--fraca); white-space: nowrap; } #abas button[aria-pressed=true] { background: rgb(255 255 255 / .17); color: #fff; }
   #pe { left: 0; right: 0; bottom: calc(var(--alto) + 10px); padding: 0 12px; gap: 10px; justify-content: space-between; }
   #pe { gap: 6px; padding: 0 9px; } .entrar #pe { justify-content: center; } #formas button { padding: 0 8px; font-size: 12.5px; min-height: 40px; } #escolher { padding: 0 14px; font-size: 14px; min-height: 44px; } #escolher i { display: none; } #video { padding: 0 12px 0 9px; font-size: 14px; min-height: 44px; }
-  #vLeg { bottom: calc(var(--faixa) + 9vh); font-size: clamp(20px, 5.6vw, 34px); } #vFim { left: 0; right: 0; justify-items: center; bottom: calc(var(--faixa) + 5vh); } #vFim b { font-size: clamp(40px, 13vw, 100px); } #vFim span { font-size: 17px; } #filme { --faixa: clamp(40px, 9vh, 110px); }
+  #vLeg { bottom: calc(var(--sB) + 13vh); font-size: clamp(20px, 5.6vw, 34px); } #vFim { left: 0; right: 0; justify-items: center; bottom: calc(var(--sB) + 10vh); } #vFim b { font-size: clamp(40px, 13vw, 100px); } #vFim span { font-size: 17px; }
 }
 @media (max-aspect-ratio: 5/4) and (max-height: 660px) { #notas { display: none; } }
 @media (max-width: 415px) and (max-aspect-ratio: 5/4) { #video span { display: none; } #video { padding: 0; width: 44px; justify-content: center; } }
