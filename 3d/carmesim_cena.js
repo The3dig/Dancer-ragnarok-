@@ -124,8 +124,8 @@ const CenaCarmesim = (() => {
     const sT = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.72)'); gr.addColorStop(.55, 'rgba(0,0,0,.42)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
     const noChao = lista.filter(a => a.y < .5), so = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.3, 2.3).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: sT, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }), noChao.length); so.frustumCulled = false; so.renderOrder = 1; g.add(so);
     const sombras = () => { noChao.forEach((a, i) => so.setMatrixAt(i, a.some ? m4.makeScale(0, 0, 0) : m4.compose(pv.set(a.x, .05, a.z), q4.identity(), sv.setScalar(a.k || 1)))); so.instanceMatrix.needsUpdate = true; }; sombras();
-    /* PERTO: até onde vai o guarda inteiro. Celular 25 m, computador 40 m */
-    const PERTO = TOUCH ? 25 : 40, INTEIRO = TOUCH ? 11 : 17;
+    /* PERTO: até onde vai o guarda inteiro. Celular 25 m, computador 40 m, modo leve 13 m */
+    const leve = typeof MODO_LEVE !== 'undefined' && MODO_LEVE, PERTO = leve ? 13 : TOUCH ? 25 : 40, INTEIRO = leve ? 0 : TOUCH ? 11 : 17;
     function arruma(cx, cz) {
       for (const k in G) for (const im of G[k]) im.count = 0; let f = 0;
       for (const a of lista) { if (a.some) continue; const d = Math.hypot(a.x - cx, a.z - cz), lim = a.perto ? PERTO + 2.5 : PERTO; a.perto = d < lim; const c = a.t + '|' + a.p;
@@ -290,5 +290,5 @@ if (typeof CenaCarmesim !== 'undefined' && CenaCarmesim && typeof Limiar3D !== '
     for (const z of [-1, 1]) o.em(0, 9.75, z * .98, z > 0 ? 0 : PI, 1, () => CenaCarmesim.emblema(o.p, PR, RU, 0, 0, 0, 1.9));
     /* corrente grossa de torre a torre */ for (const z of [-1, 1]) Limiar3D.corrente(o, [-3.7, 7.6, z * 1.15], [3.7, 7.6, z * 1.15], -1.4, 26, FE, .13);
   };
-  if (typeof Gente3D !== 'undefined' && Gente3D.GENTE['povo_Guarda do Portal']) Gente3D.GENTE.carmesim = Gente3D.GENTE['povo_Guarda do Portal'];
+  if (typeof Gente3D !== 'undefined' && Gente3D.GENTE['povo_Guarda da Corporação']) Gente3D.GENTE.carmesim = Gente3D.GENTE['povo_Guarda da Corporação'];
 }

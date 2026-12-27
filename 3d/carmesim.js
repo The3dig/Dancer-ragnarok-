@@ -73,8 +73,8 @@ const Carmesim = (() => {
   /* empurrão para trás, sem atravessar nada */
   function empurra(m) { for (let k = 0; k < 8; k++) { const z = P.z + m / 8; if (blocked(P.x, z, .45)) break; P.z = z; } }
   /* chamado pelo onDeath do jogo: aqui não se perde nada */
-  function morreu() { P.voltaCarmesim = true; P.deadT = 2.4; S.quedas = (S.quedas || 0) + 1; Audio8.sfx('die'); log(S.quedas === 1 ? '🔴 A guarda te derrubou. <b>Você não perdeu nada</b>: volta para o lado de fora do abismo com a vida cheia.' : '🔴 A guarda te derrubou. Você volta para o lado de fora, sem perder nada.', 'sys'); }
-  function volta() { P.voltaCarmesim = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); P.protT = time + 2; calma(true); return { x: X0 + rand(-2.5, 2.5), z: Z0 + CHEGA - 4 }; }
+  function morreu() { P.deadT = 2.4; S.quedas = (S.quedas || 0) + 1; Audio8.sfx('die'); log(S.quedas === 1 ? '🔴 A guarda te derrubou. <b>Você não perdeu nada</b>: volta para o lado de fora do abismo com a vida cheia.' : '🔴 A guarda te derrubou. Você volta para o lado de fora, sem perder nada.', 'sys'); }
+  function volta() { P.hp = stats.maxHp(); P.sp = stats.maxSp(); P.protT = time + 2; calma(true); return { x: X0 + rand(-2.5, 2.5), z: Z0 + CHEGA - 4 }; }
 
   // ---------------- flechas: um desenho só para todas
   const NF = 72, fl = { im: null, L: [] };
@@ -172,6 +172,8 @@ const Carmesim = (() => {
     /* saída */
     S.leaveT -= dt; if (S.luz) brilhoArco(S.luz); const d = Math.hypot(P.x - S.saidaIn.x, P.z - S.saidaIn.z); if (d > 4) S.armada = true; if (S.leaveT <= 0 && S.armada && !P.dead && d < 1.7) sair('🔴 Você deixou o Abismo Carmesim.');
   }
+  /* o aparelho pode perder a placa de vídeo com o jogo no fundo: na volta, tira as fotos de novo */
+  if (typeof renderer !== 'undefined') renderer.domElement.addEventListener('webglcontextrestored', () => { foto = null; pintou = 0; });
   let mapa = null;
   function minimap(mg) {
     const W = mg.canvas.width, H = mg.canvas.height, s = Math.min(W, H) / (2 * D.R + 4), a = W / 2, b = H / 2 + 4;
@@ -179,7 +181,7 @@ const Carmesim = (() => {
     mg.drawImage(mapa, 0, 0); mg.fillStyle = S.alarme ? '#ff5a5a' : '#ffb0a0'; const q = Math.max(1.2, 1.5 * s); for (const o of POSTOS) if (!o.fora) mg.fillRect(a + o.x * s - q / 2, b + o.z * s - q / 2, q, q);
     if (S.mapa) S.mapa(mg, a, b, s); mg.fillStyle = '#7ad8ff'; mg.fillRect(a - 3, b + D.ARCO * s - 3, 6, 6);
     if (typeof Net !== 'undefined' && Net.peers) { mg.fillStyle = '#ffe070'; for (const r of Net.peers()) if (r.x != null && Math.hypot(r.x - X0, r.z - Z0) < D.R) { mg.beginPath(); mg.arc(a + (r.x - X0) * s, b + (r.z - Z0) * s, 2.6, 0, TAU); mg.fill(); } }
-    const p = mim(); mg.fillStyle = '#fff'; mg.beginPath(); mg.arc(a + p.x * s, b + p.z * s, 3.5, 0, TAU); mg.fill(); mg.textAlign = 'center'; mg.fillStyle = '#ff8a8a'; mg.font = 'bold 11px Georgia'; mg.fillText('Abismo Carmesim', W / 2, 13); mg.textAlign = 'left';
+    const p = mim(); mg.fillStyle = '#fff'; mg.beginPath(); mg.arc(a + p.x * s, b + p.z * s, 3.5, 0, TAU); mg.fill();
   }
   function entrar() {
     if (typeof closeDialog === 'function') closeDialog(); if (typeof autoStop === 'function') autoStop('');
@@ -191,7 +193,7 @@ const Carmesim = (() => {
   function sair(msg) {
     recolhe(); const q = (typeof pontoLivre === 'function' && pontoLivre(S.saida.x, S.saida.z)) || S.saida; P.x = q.x; P.z = q.z; P.y = groundY(P.x, P.z); P.vy = 0; P.face = -Math.PI / 2; camS.yaw = 0; camS.pitch = .42; Audio8.sfx('warp'); S.leaveT = 1.5; if (msg) log(msg, 'sys');
   }
-  const api = { update, minimap, entrar, saida: S.saida, morreu }; MASMORRAS[ZN] = api;
+  const api = { update, minimap, entrar, saida: S.saida, morreu, nome: 'o Abismo Carmesim', aviso: 'Você volta para o portal, no Limiar.' }; MASMORRAS[ZN] = api;
 
   // ---------------- o portal no Limiar e quem cuida dele: um guarda da própria Corporação
   const DG = [{ id: 'carmesim', nome: 'Abismo Carmesim', sub: 'A fortaleza do cristal', lv: 'Todos os níveis', titulo: 'FORTALEZA', lugar: '200 guardas · ninguém passa', x: PORTAL.x, z: PORTAL.z, cor: 0xff3a48, css: '#ff8a8a' }];

@@ -2551,7 +2551,7 @@ const btnSairDG = (() => { const b = document.createElement('button'); b.id = 'b
 function ondeDG() {
   if (!inTower(P.z) || P.dead) return null; const z = zoneOf(P.x, P.z);
   if (z === 'casa' || /^casa/.test(z) || z === 'castelo') return null;
-  if (typeof MASMORRAS !== 'undefined' && MASMORRAS[z] && MASMORRAS[z].saida) return { nome: 'a masmorra', aviso: 'A corrida desta vez não conta.', sair: () => { const s = MASMORRAS[z].saida; P.x = s.x; P.z = s.z; P.y = groundY(P.x, P.z); P.vy = 0; camS.x = P.x; camS.z = P.z; Audio8.sfx('warp'); } };
+  if (typeof MASMORRAS !== 'undefined' && MASMORRAS[z] && MASMORRAS[z].saida) return { nome: MASMORRAS[z].nome || 'a masmorra', aviso: MASMORRAS[z].aviso || 'A corrida desta vez não conta.', sair: () => { const s = MASMORRAS[z].saida; P.x = s.x; P.z = s.z; P.y = groundY(P.x, P.z); P.vy = 0; camS.x = P.x; camS.z = P.z; Audio8.sfx('warp'); } };
   if (typeof Tower !== 'undefined' && Tower.floor >= 100) return { nome: 'o Abismo', aviso: 'Você volta para a Cratera do Cisma.', sair: () => Tower.enter(99) };
   if (typeof Tower !== 'undefined' && Tower.floor >= 0) return { nome: 'a Torre do Cisma', aviso: 'Você sai pela porta da Torre.', sair: () => Tower.enter(-1) };
   return null;
@@ -2652,7 +2652,7 @@ function updatePlayer(dt) {
     P.deadT -= dt;
     if (P.deadT <= 0) {
       P.dead = false; P.hp = Math.round(stats.maxHp() * 0.5); P.sp = Math.round(stats.maxSp() * 0.5);
-      const h = P.voltaCastelo && typeof Castelo !== 'undefined' ? Castelo.volta() : P.voltaArena && typeof Arena !== 'undefined' ? Arena.volta() : P.voltaCarmesim && typeof Carmesim !== 'undefined' && Carmesim ? Carmesim.volta() : inMem(P.x, P.z) ? { x: MREF.x + 3, z: MREF.z + 7 } : inCidade(P.x, P.z) ? { x: CREF.x + 3, z: CREF.z + 7 } : homePos();   /* nas terras do fundo, volta para a cidade de lá */
+      const h = P.voltaCastelo && typeof Castelo !== 'undefined' ? Castelo.volta() : P.voltaArena && typeof Arena !== 'undefined' ? Arena.volta() : typeof Carmesim !== 'undefined' && Carmesim && Carmesim.dentro() ? Carmesim.volta() : inMem(P.x, P.z) ? { x: MREF.x + 3, z: MREF.z + 7 } : inCidade(P.x, P.z) ? { x: CREF.x + 3, z: CREF.z + 7 } : homePos();   /* nas terras do fundo, volta para a cidade de lá */
       if (P.voltaCastelo) { P.voltaCastelo = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); }   /* 22/12: esta linha estava dentro do comentário: quem morria no Duelo uma vez voltava sempre para o castelo */
       P.x = h.x; P.z = h.z; P.y = groundY(P.x, P.z);
     }
