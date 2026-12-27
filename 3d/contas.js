@@ -5,7 +5,7 @@
 // =====================================================================
 'use strict';
 const Contas = (() => {
-  const N = 3, key = i => 'reino-slot-' + i;
+  const N = 3, key = i => 'reino-slot-' + i, Ponte = window.EscolhaPonte;
   let slot = 0, delArmed = -1, delT = 0;
 
   // o personagem que já existia (save antigo) vai para a vaga 1
@@ -74,19 +74,21 @@ const Contas = (() => {
     slots.querySelector('.lg-tenta').onclick = () => { Audio8.sfx('click'); carregar(); };
   }
   async function carregar() {
-    intro.classList.add('hidden'); slots.classList.remove('hidden');
+    Ponte && Ponte.prepara(); intro.classList.add('hidden'); slots.classList.remove('hidden');
     slots.innerHTML = `<div class="sl-wrap lg"><h2>⏳ Abrindo a sua conta…</h2></div>`;
     try {
       const r = await Nuvem.baixar();
       aviso = r.subiu ? `📲 ${r.subiu} personagem(ns) deste aparelho foram guardados na sua conta.` : '';
       if (typeof Avisos !== 'undefined') Avisos.seTiverNovo(showSlots); else showSlots();     // novidades e aviso de internet
     } catch (e) {
+      Ponte && Ponte.larga();
       if (e.status === 401) showLogin('Entre de novo com usuário e senha.');
       else semConexao(e.message);
     }
   }
   function showSlots() {
     Audio8.init(); Audio8.play('t_reino');
+    if (Ponte && Ponte.abre(aviso)) return;   /* 27/12: a tela de heróis nova (escolha/ponte.js). Se ela não puder abrir, segue a de sempre, aqui embaixo */
     intro.classList.add('hidden'); $('title').classList.add('hidden'); slots.classList.remove('hidden');
     window.INTRO = true; const l = [0, 1, 2].map(read); if (!direto && !l.some(s => s && s.name)) { direto = 1; return create(0); }   /* conta nova: vai direto escolher o herói */
     renderSlots(); if (typeof Palco !== 'undefined') Palco.vagas(l);
@@ -113,18 +115,20 @@ const Contas = (() => {
     if (e.target.closest('[data-sair]')) { e.preventDefault(); Audio8.sfx('click'); Nuvem.sair(); return; }
     const t = e.target.closest('[data-p],[data-d],[data-n],.sl-back'); if (!t) return;
     Audio8.sfx('click');
-    if (t.classList.contains('sl-back')) { if (typeof Palco !== 'undefined') Palco.fecha(); slots.classList.add('hidden'); intro.classList.remove('hidden'); return; }
+    if (t.classList.contains('sl-back')) return voltar();
     if (t.dataset.p) return play(+t.dataset.p);
     if (t.dataset.n) return create(+t.dataset.n);
     if (t.dataset.d) {
       const i = +t.dataset.d;
       if (delArmed !== i) { delArmed = i; clearTimeout(delT); delT = setTimeout(() => { delArmed = -1; renderSlots(); }, 4000); return renderSlots(); }
       delArmed = -1;
-      Nuvem.apagar(i).then(() => { try { localStorage.removeItem(key(i)); localStorage.removeItem('reino-vida-v1-' + i); } catch (e) { } aviso = ''; showSlots(); })
+      apagar(i).then(showSlots)
         .catch(er => { aviso = '⚠️ Não deu para apagar: ' + esc(er.message); renderSlots(); });
     }
   });
+  async function apagar(i) { await Nuvem.apagar(i); try { localStorage.removeItem(key(i)); localStorage.removeItem('reino-vida-v1-' + i); } catch (e) { } aviso = ''; }
+  function voltar() { if (typeof Palco !== 'undefined') Palco.fecha(); slots.classList.add('hidden'); intro.classList.remove('hidden'); }
   // trocar de personagem durante o jogo: salva e volta à escolha
   function trocar() { save(); Nuvem.enviar(slot, true).finally(() => (window.recarregar || (() => location.reload()))()); }
-  return { trocar, get slot() { return slot; } };
+  return { trocar, mostrar: showSlots, jogar: play, usar: useSlot, apagar, voltar, get slot() { return slot; } };
 })();

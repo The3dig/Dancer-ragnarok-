@@ -46,6 +46,8 @@ PY
 fi
 
 # 3. Dancer
+# a tela de escolha dos heróis lê nomes, textos e ícones das habilidades de uma cópia pequena: refaz com o que mudou (se falhar, fica a anterior)
+node scripts/escolha/gera.js || echo "aviso: a tela de escolha ficou com os dados de antes (scripts/escolha/gera.js)"
 node scripts/build-artifact.js >/dev/null && node scripts/gerar_docs.js >/dev/null
 CORPO="$MSG"; [ -n "$RODAPE" ] && CORPO="$MSG"$'\n\n'"$RODAPE"
 git add -A && git commit -qm "$CORPO" && git push -q origin "$RAMO"

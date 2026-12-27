@@ -18,7 +18,7 @@ async function abrir({ hash = '', celular = true, classe = null } = {}) {
   /* TELA=1: iPhone com o app da Tela de Início medindo 59 pontos a menos (a faixa preta) */
   const ctx = await b.newContext(process.env.TELA ? { ...devices['iPhone 13 landscape'], viewport: { width: 932, height: 371 }, screen: { width: 430, height: 932 } } : celular ? { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 } } : { viewport: { width: 1280, height: 720 } });
   if (process.env.TELA) await ctx.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { get: () => true }); });
-  await ctx.addInitScript(() => { window.VITRINE_MS = 6000; try { localStorage.setItem('kvx_abertura', '2'); } catch (e) { } });   /* a placa de vídeo do teste é de mentira (lenta): quase não desenha a abertura enquanto carrega */
+  await ctx.addInitScript(() => { window.VITRINE_MS = 6000; try { localStorage.setItem('kvx_abertura', '2'); localStorage.setItem('reino-tela-antiga', '1'); } catch (e) { } });   /* 27/12: entra pela tela simples; a tela nova (3d/escolha) se confere com scripts/escolha/foto.js */   /* a placa de vídeo do teste é de mentira (lenta): quase não desenha a abertura enquanto carrega */
   if (process.env.LEVE) await ctx.addInitScript(() => { try { localStorage.setItem('modoLeve', '1'); } catch (e) { } });   /* LEVE=1: o jogo no modo leve (celular fraco) */
   /* TROCA='catacumbas.js=/caminho/antigo.js': serve outro arquivo no lugar de um do jogo (para comparar antes e depois) */
   for (const t of (process.env.TROCA || '').split(',').filter(Boolean)) { const [n, f] = t.split('='); await ctx.route('**/' + n + '*', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(f, 'utf8') })); }

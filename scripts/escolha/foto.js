@@ -1,11 +1,12 @@
 // Fotografa a tela de escolha sem navegador: jsdom faz a página e a placa de vídeo é de mentira (headless-gl + Mesa).
-//   NODE_PATH=/tmp/lab/node_modules:/opt/node-tools/node_modules xvfb-run -a node teste-escolha/foto.js roteiro.js
+//   NODE_PATH=/tmp/lab/node_modules:/opt/node-tools/node_modules xvfb-run -a node scripts/escolha/foto.js roteiro.js
+//   PROVA='Ludi:kravenox:126:3:natal,,Ana:lyra:4:0' faz a conta de mentira (3d/escolha/prova.js); vazio = conta nova
 // O roteiro exporta async ({ T, w, vai, foto, espera }) => { ... }. O relógio é nosso: vai(s) anda s segundos de cena.
 const fs = require('fs'), path = require('path'), vm = require('vm'), { JSDOM } = require('jsdom'), createGL = require('gl'), NC = require('@napi-rs/canvas');
-const RAIZ = path.join(__dirname, '..'), W = +(process.env.LARG || 844), H = +(process.env.ALT || 390), DPR = +(process.env.DPR || 1), CEL = process.env.CEL !== '0', FOTOS = process.env.FOTOS || '/tmp/lab/fotos'; fs.mkdirSync(FOTOS, { recursive: true });
-const PASTA = path.join(RAIZ, process.env.PASTA || 'teste-escolha/pronto');
-const html = fs.readFileSync(path.join(PASTA, 'index.html'), 'utf8'), semScript = html.replace(/<script[\s\S]*?<\/script>/g, '');
-const dom = new JSDOM(semScript, { url: 'http://localhost/', runScripts: 'outside-only', pretendToBeVisual: false }), w = dom.window, ctx = dom.getInternalVMContext();
+const RAIZ = path.join(__dirname, '..', '..'), W = +(process.env.LARG || 844), H = +(process.env.ALT || 390), DPR = +(process.env.DPR || 1), CEL = process.env.CEL !== '0', FOTOS = process.env.FOTOS || '/tmp/lab/fotos'; fs.mkdirSync(FOTOS, { recursive: true });
+const PASTA = path.join(RAIZ, process.env.PASTA || '3d'), ONDE = 'http://localhost/3d/';
+const html = fs.readFileSync(path.join(PASTA, 'escolha/index.html'), 'utf8'), semScript = html.replace(/<script[\s\S]*?<\/script>/g, '');
+const dom = new JSDOM(semScript, { url: ONDE + 'escolha/index.html' + (process.env.PAI ? '' : '#prova=' + (process.env.PROVA || '')), runScripts: 'outside-only', pretendToBeVisual: false }), w = dom.window, ctx = dom.getInternalVMContext();
 for (const k of ['Float32Array', 'Float64Array', 'Int8Array', 'Int16Array', 'Int32Array', 'Uint8Array', 'Uint8ClampedArray', 'Uint16Array', 'Uint32Array', 'ArrayBuffer', 'DataView']) w[k] = global[k];
 /* relógio */
 let agora = 0, seq = 1; const tm = new Map(), raf = new Map(); w.setTimeout = (f, ms = 0, ...a) => { const id = seq++; tm.set(id, { em: agora + Math.max(0, ms || 0), f, a }); return id; }; w.clearTimeout = w.clearInterval = id => tm.delete(id); w.setInterval = (f, ms, ...a) => { const id = seq++; tm.set(id, { em: agora + ms, f, a, cada: Math.max(1, ms) }); return id; };
@@ -16,7 +17,7 @@ Object.defineProperty(w.document, 'hidden', { value: false }); Object.defineProp
 const MED = process.env.AREAS ? JSON.parse(fs.readFileSync(process.env.AREAS, 'utf8')) : {}; w.Element.prototype.getBoundingClientRect = function () { const d = this.dataset || {}, [x0, y0, x1, y1] = MED[this.id || d.s && 's:' + d.s || d.h && 'h:' + d.h || d.f && 'f:' + d.f] || [0, 0, 0, 0]; return { left: x0, top: y0, right: x1, bottom: y1, x: x0, y: y0, width: x1 - x0, height: y1 - y0 }; };
 Object.defineProperty(w.HTMLElement.prototype, 'offsetHeight', { get() { return this.id === 'fala' ? 92 : this.getBoundingClientRect().height; } }); w.CSS = { escape: s => s.replace(/[^\w\u00a0-\uffff-]/g, c => '\\' + c) };
 /* arquivos: tudo lido da pasta pronta */
-const blobs = new Map(), le = u => { u = String(u); if (blobs.has(u)) return blobs.get(u); if (u.startsWith('data:')) return Buffer.from(u.slice(u.indexOf(',') + 1), 'base64'); return fs.readFileSync(path.join(PASTA, decodeURIComponent(u.replace(/^https?:\/\/[^/]+\//, '').split('?')[0]))); };
+const blobs = new Map(), le = u => { u = String(u); if (blobs.has(u)) return blobs.get(u); if (u.startsWith('data:')) return Buffer.from(u.slice(u.indexOf(',') + 1), 'base64'); return fs.readFileSync(path.join(RAIZ, decodeURIComponent(new URL(u, ONDE).pathname))); };
 w.Blob = Blob; w.URL.createObjectURL = b => { const u = 'blob:' + (seq++); b.arrayBuffer().then(a => blobs.set(u, Buffer.from(a))); blobs.set(u, b); return u; }; w.URL.revokeObjectURL = () => { };
 w.Request = class { constructor(u) { this.url = u; } }; w.Headers = Headers; w.fetch = async r => { const u = r.url || r; const b = le(u); return new Response(b, { status: 200, headers: { 'Content-Length': String(b.length) } }); };
 /* imagens e telas 2D */
@@ -36,9 +37,11 @@ const erros = []; for (const k of ['error', 'warn']) w.console[k] = (...a) => { 
 const limpo = vm.createContext(vm.constants.DONT_CONTEXTIFY), jan = vm.runInContext('globalThis', limpo), JA = new Set(Object.getOwnPropertyNames(jan));
 for (const k of ['Float32Array', 'Float64Array', 'Int8Array', 'Int16Array', 'Int32Array', 'Uint8Array', 'Uint8ClampedArray', 'Uint16Array', 'Uint32Array', 'ArrayBuffer', 'DataView']) jan[k] = global[k];
 for (const k of new Set([...Object.getOwnPropertyNames(w), 'addEventListener', 'removeEventListener', 'dispatchEvent'])) { if (JA.has(k) && k !== 'console' || /^(window|self|globalThis|top|parent|frames|global|GLOBAL|root|process|require|\d+)$/.test(k)) continue; let v; try { v = w[k]; } catch (e) { continue; } const f = typeof v === 'function' && /^[a-z]/.test(k) ? v.bind(w) : null; Object.defineProperty(jan, k, f ? { value: f, writable: true, configurable: true, enumerable: true } : { get: () => w[k], set: x => { w[k] = x; }, configurable: true, enumerable: true }); }
-jan.window = jan.self = jan; const antes = new Set(Object.getOwnPropertyNames(jan));
+jan.window = jan.self = jan; const pai = process.env.PAI ? require(path.resolve(process.env.PAI))({ w, RAIZ }) : null; jan.parent = pai ? pai.jan : jan; const antes = new Set(Object.getOwnPropertyNames(jan));
 const roda = (cod, nome) => { try { new vm.Script(cod, { filename: nome }).runInContext(limpo); } catch (e) { console.log('FALHA em', nome, e.stack.slice(0, 700)); process.exit(1); } };
-for (const m of html.matchAll(/<script(?:\s+src="([^"]+)")?[^>]*>([\s\S]*?)<\/script>/g)) if (m[1]) { if (!/^https?:/.test(m[1])) roda(fs.readFileSync(path.join(PASTA, m[1]), 'utf8'), m[1]); } else roda(m[2], 'pagina');
+/* arquivo pedido no meio do caminho (os chapéus) */
+w.document.head.append = e => { if (e.tagName === 'SCRIPT') setTimeout(() => { roda(fs.readFileSync(path.join(PASTA, new URL(e.src, ONDE).pathname.replace('/3d/', '')), 'utf8'), e.src); e.onload && e.onload(); }, 5); };
+for (const m of html.matchAll(/<script(?:\s+src="([^"]+)")?[^>]*>([\s\S]*?)<\/script>/g)) if (m[1]) { if (!/^https?:/.test(m[1])) roda(fs.readFileSync(path.join(PASTA, m[1]), 'utf8'), m[1]); } else { w.document.write = t => { const f = /src="([^"]+)"/.exec(t); if (f) roda(fs.readFileSync(path.join(PASTA, f[1]), 'utf8'), f[1]); }; roda(m[2], 'pagina'); }
 const espera = ms => new Promise(r => setTimeout(r, ms));
 function passo(ms) { agora += ms; for (const [id, t] of [...tm]) if (t.em <= agora && tm.has(id)) { if (t.cada) t.em = agora + t.cada; else tm.delete(id); t.f(...t.a); } const l = [...raf.values()]; raf.clear(); for (const f of l) f(agora); }
 /* anda s segundos; de vez em quando deixa os arquivos chegarem */
@@ -48,4 +51,4 @@ const foto = async nome => { fs.writeFileSync(path.join(FOTOS, nome + '.png'), a
 /* várias fotos numa grade só */
 async function grade(nome, quadros, col = 3, larg = 640, corte) { const a = corte || [0, 0, 1, 1], ch = Math.round(larg * (H * a[3]) / (W * a[2])), c = NC.createCanvas(larg * col, ch * Math.ceil(quadros.length / col)), g = c.getContext('2d'); quadros.forEach((q, i) => g.drawImage(q, q.width * a[0], q.height * a[1], q.width * a[2], q.height * a[3], (i % col) * larg, Math.floor(i / col) * ch, larg, ch)); fs.writeFileSync(path.join(FOTOS, nome + '.jpg'), await c.encode('jpeg', 88)); }
 const T = cod => new vm.Script(cod).runInContext(limpo);
-(async () => { const r = require(path.resolve(process.argv[2])); const t0 = Date.now(); await r({ T, w: jan, vai, foto, pega, grade, espera, semDesenho: v => { desenha = !v; } }); console.log('RES', erros.length, 'erros;', ((Date.now() - t0) / 1000).toFixed(1) + 's'); process.exit(0); })().catch(e => { console.log('FALHOU', e.stack); process.exit(1); });
+(async () => { const r = require(path.resolve(process.argv[2])); const t0 = Date.now(); await r({ T, pai, w: jan, vai, foto, pega, grade, espera, semDesenho: v => { desenha = !v; } }); console.log('RES', erros.length, 'erros;', ((Date.now() - t0) / 1000).toFixed(1) + 's'); process.exit(0); })().catch(e => { console.log('FALHOU', e.stack); process.exit(1); });

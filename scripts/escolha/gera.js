@@ -1,0 +1,29 @@
+// Prepara o que a tela de escolha do herói (3d/escolha/) tira do jogo. O scripts/publicar.sh chama isto a cada publicação.
+//   node scripts/escolha/gera.js            textos e números das habilidades (dados.js) e, se algum ícone mudou, a folha de ícones
+//   node scripts/escolha/gera.js --vozes    refaz também o som que cada herói faz ao ser escolhido (3d/som/heroi.bin e 3d/escolha/vozes.js)
+// As listas saem do classes.js, renascer.js e degraus.js de agora: o que a tela mostra é sempre o que vale no jogo.
+const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto'), RAIZ = path.join(__dirname, '..', '..'), J = path.join(RAIZ, '3d'), OUT = path.join(J, 'escolha');
+const HEROIS = ['kravenox', 'thornox', 'lyra', 'mae', 'seraphyne', 'erya'], le = f => fs.readFileSync(path.join(J, f), 'utf8'), roda = (c, a) => require('child_process').execFileSync(c, a);
+
+// ---------------- dados do jogo: habilidades, nomes das formas, som
+const c = { console }; c.window = c; vm.createContext(c); vm.runInContext(le('classes.js') + ';Object.assign(globalThis,{CLASSES,EX:EXTRA_SKILLS,TS:typeof TIER_SKILLS!=="undefined"?TIER_SKILLS:{}});', c);
+{ const r = le('renascer.js'), i = r.indexOf('const SK4 ='), f = r.indexOf('\n  };', i), p = r.match(/const P4 = [^\n]*/); vm.runInContext(`{ const P4 = (id, name, icon, lv, pas, desc) => ({ id, name, icon, lv, pas, desc, type: 'passiva', tier: 3 }); ${r.slice(i, f + 5)}; for (const k in SK4) (EX[k] = EX[k] || []).push(...SK4[k]); }`, c); }
+{ const d = le('degraus.js'), i = d.indexOf('  const H = {'), f = d.indexOf('\n  };', i); vm.runInContext(`${d.slice(i, f + 5).replace('const H', 'globalThis.DH')}`, c); }
+const SK = {}, FORMA = {}; for (const h of HEROIS) { const C = c.CLASSES[h], g = c.DH[h].golpe, l = [...C.skills, ...(c.TS[h] || []), ...(c.EX[h] || []), { id: 'soberano_' + h, name: g[0], tier: 3, fase: 10, lv: 300, sp: 120, cd: 60, type: 'nova', r: 13, mult: 16, stun: 2.5, magic: !!C.magic, color: g[2], soberano: true, desc: g[3] + ' Só na última forma.' }]; SK[h] = l.filter(s => s.type !== 'passiva' && s.type !== 'res').map(s => { const o = { ...s, ...(s.mult && C.magic ? { magic: true } : {}) }; delete o.icon; return o; }); FORMA[h] = c.DH[h].forma; }
+const CL = Object.fromEntries(HEROIS.map(h => { const { skills, sprite, portrait, ...r } = c.CLASSES[h]; return [h, { ...r, sprite: {}, skills: [] }]; }));
+for (const h of HEROIS) if (SK[h].length !== 20 || FORMA[h].length !== 11) throw new Error(h + ': esperava 20 habilidades e 11 formas, achei ' + SK[h].length + ' e ' + FORMA[h].length + ' (a tela 3d/escolha precisa ser ajustada)');
+fs.writeFileSync(path.join(OUT, 'dados.js'), `// Tirado do jogo pelo scripts/escolha/gera.js: não editar aqui.\n'use strict';\nconst CLASSES = ${JSON.stringify(CL)};\nconst HABS = ${JSON.stringify(SK)};\nconst NOME_FORMA = ${JSON.stringify(FORMA)};\n`);
+
+/* os 20 ícones de cada herói numa folha só, na ordem da tela: primeira classe, nível 20, nível 40, renascido. Só refaz a que mudou */
+const HAB = path.join(OUT, 'hab'), LI = path.join(HAB, 'lista.json'); fs.mkdirSync(HAB, { recursive: true }); let ant = {}; try { ant = JSON.parse(fs.readFileSync(LI, 'utf8')); } catch (e) { }
+for (const h of HEROIS) { const l = [0, 1, 2, 3].flatMap(i => SK[h].filter(s => (s.tier || 0) === i)).map(s => path.join(J, `arte/hab/${h}/${s.id.normalize('NFD').replace(/[\u0300-\u036f]/g, '')}.webp`)), k = crypto.createHash('sha1'); for (const f of l) k.update(path.basename(f)).update(fs.readFileSync(f)); const d = k.digest('hex').slice(0, 12), sai = path.join(HAB, h + '.webp'); if (ant[h] === d && fs.existsSync(sai)) continue; roda('python3', [path.join(__dirname, 'junta_icones.py'), sai, ...l]); ant[h] = d; console.log('ícones de', h); }
+fs.writeFileSync(LI, JSON.stringify(ant) + '\n');
+
+/* a voz de cada herói (vozes.py), no mesmo formato do banco de sons do jogo (IMA-ADPCM), num arquivo à parte: o som.js já sabe abrir bancos separados */
+if (process.argv.includes('--vozes')) {
+  const PAS = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767], IDX = [-1, -1, -1, -1, 2, 4, 6, 8], tmp = path.join(require('os').tmpdir(), 'vozes-heroi');
+  const partes = [], novo = {}; let pos = 0; roda('python3', [path.join(__dirname, 'vozes.py'), tmp]);
+  for (const h of HEROIS) { const q = fs.readFileSync(path.join(tmp, `voz_${h}.pcm`)), m = q.length >> 1, o = Buffer.alloc(Math.ceil(m / 2)); let p = 0, i = 0, e = 0, k = 0; for (let j = 0; j < m; j++) { const a = q.readInt16LE(j * 2), s = PAS[i]; if (Math.abs(a) > 1500) { e += a * a; k++; } let d = a - p, z = 0, r = s >> 3; if (d < 0) { z = 8; d = -d; } if (d >= s) { z |= 4; d -= s; r += s; } if (d >= s >> 1) { z |= 2; d -= s >> 1; r += s >> 1; } if (d >= s >> 2) { z |= 1; r += s >> 2; } p = Math.max(-32768, Math.min(32767, z & 8 ? p - r : p + r)); i = Math.max(0, Math.min(88, i + IDX[z & 7])); o[j >> 1] |= j & 1 ? z << 4 : z; } partes.push(o); novo['voz_' + h] = [[pos, m, +Math.min(2.2, .33 / Math.sqrt(e / k) * 32768).toFixed(2), 'heroi']]; pos += o.length; }
+  fs.writeFileSync(path.join(J, 'som/heroi.bin'), Buffer.concat(partes)); fs.writeFileSync(path.join(OUT, 'vozes.js'), `// Gerado por scripts/escolha/gera.js --vozes: o som de cada herói ao ser escolhido (3d/som/heroi.bin). Só esta tela conhece.\n'use strict';\nObject.assign(SOM_BANCO, ${JSON.stringify(novo)});\n`); console.log('vozes', (pos / 1e3).toFixed(0) + ' KB');
+}
+console.log('escolha: dados de', HEROIS.map(h => h + ' ' + SK[h].length).join(', '));

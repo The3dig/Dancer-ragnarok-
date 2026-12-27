@@ -1,4 +1,4 @@
-/* Tela de escolha do herói (teste de 26/12). Deitada: heróis à esquerda, palco no meio, ficha à direita. Em pé: tudo empilhado. */
+/* Tela de escolha do herói (26/12; no jogo desde 27/12). Deitada: heróis à esquerda, palco no meio, ficha à direita. Em pé: tudo empilhado. */
 @property --luz { syntax: '<color>'; inherits: true; initial-value: #ff5a3c; }
 :root { color-scheme: dark; --luz: #ff5a3c; --tinta: #f4ecff; --fraca: #c3b8d2; --noite: #07040c;
   --sL: env(safe-area-inset-left, 0px); --sR: env(safe-area-inset-right, 0px); --sT: env(safe-area-inset-top, 0px); --sB: env(safe-area-inset-bottom, 0px);
@@ -24,7 +24,43 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 #modo { display: inline-flex; border-radius: 99px; background: rgb(10 6 17 / .74); padding: 3px; pointer-events: auto; }
 #modo button { min-height: clamp(32px, 9vh, 40px); padding: 0 clamp(12px, 1.5vw, 20px); border-radius: 99px; font: 600 clamp(12.5px, 3.7vh, 17px)/1 Cinzel, serif; color: var(--fraca); white-space: nowrap; }
 #modo button[aria-pressed=true] { background: rgb(255 255 255 / .16); color: #fff; }
-.entrar #notas, .entrar #habs, .entrar #formas, .entrar #video { display: none; } .entrar #hist { font-size: 1.12em; } #exemplo { color: var(--fraca); font-size: .94em; } .entrar #pe { justify-content: center; }
+.entrar #notas, .entrar #habs, .entrar #formas, .entrar #video { display: none; } .entrar #hist { font-size: 1.12em; } .entrar #pe { justify-content: center; } .entrar .anda { display: none; }
+.sozinho #modo { display: none; }
+
+/* ---------- voltar, conta, apagar (27/12) */
+#volta { position: fixed; z-index: 4; left: calc(var(--sL) + 6px); top: calc(var(--sT) + 5px); width: 44px; height: 44px; display: grid; place-items: center; }
+#volta svg { width: 27px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px #000); }
+#apagar, #conta, #extra { display: none; }
+.entrar #apagar, .entrar #conta, .entrar #extra { display: block; }
+#apagar { align-self: flex-start; min-height: 38px; padding: 0 15px; border-radius: 99px; color: #ffc9c0; box-shadow: inset 0 0 0 1.5px rgb(255 150 130 / .45); font-size: clamp(13px, 3.3vh, 15px); font-weight: 800; text-align: left; }
+#apagar.arma { background: #c23a28; color: #fff; box-shadow: none; }
+#conta, #extra { font-size: clamp(12.5px, 3.2vh, 15px); color: var(--fraca); } #conta b { color: var(--tinta); }
+#sair, #jogos { position: relative; color: #fff; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(255 255 255 / .4); margin-left: 10px; } #jogos { margin: 0 12px 0 0; }
+#sair::after, #jogos::after { content: ''; position: absolute; inset: -12px -8px; }
+.sozinho #conta { display: block; position: fixed; z-index: 4; left: calc(var(--sL) + 56px); right: calc(var(--ficha) + var(--sR) + 24px); top: calc(var(--sT) + 16px); text-align: center; text-shadow: 0 0 6px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 8px; }
+
+/* ---------- as vagas da conta: nome e nível sempre à vista */
+.entrar #herois section { gap: clamp(9px, 3.4vh, 26px); }
+.entrar #herois button { --t: clamp(46px, 15.5vh, 96px); opacity: .84; }
+.entrar #herois button em, .vazia em { opacity: 1 !important; translate: 0 -50% !important; line-height: 1.2 !important; max-width: 24vw; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+#herois button em small { display: block; font: 700 clamp(11px, 2.7vh, 14px)/1.25 Nunito, sans-serif; color: var(--fraca); }
+.vazia span { display: grid; place-items: center; font: 500 clamp(24px, 7.6vh, 44px)/1 Nunito, sans-serif; color: #fff; } .vazia { --cor: rgb(255 255 255 / .55); --fundo: #35264a; }
+
+/* ---------- ‹ forma ›: passa pelas onze formas */
+#forma { display: flex; align-items: center; gap: 2px; }
+.anda { position: relative; width: 26px; height: 26px; display: grid; place-items: center; color: #fff; } .anda::after { content: ''; position: absolute; inset: -9px -5px; }
+.anda svg { width: 17px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; } .anda:disabled { opacity: .28; }
+
+/* ---------- o nome do personagem: em cima, para o teclado não tapar */
+#batismo { position: fixed; z-index: 8; left: 0; right: 0; top: 0; padding: calc(var(--sT) + 14px) calc(var(--sR) + 16px) 16px calc(var(--sL) + 16px); display: grid; justify-items: center; gap: 9px; background: linear-gradient(to bottom, rgb(7 4 12 / .97) 78%, transparent); }
+#batismo label { font: 600 clamp(17px, 4.8vh, 24px)/1.2 Cinzel, serif; }
+#batismo div { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: min(560px, 100%); }
+#apelido { flex: 1 1 200px; min-width: 0; height: 46px; padding: 0 16px; border-radius: 12px; border: 2px solid rgb(255 255 255 / .34); background: rgb(255 255 255 / .09); color: #fff; font: 800 17px/1 Nunito, sans-serif; user-select: text; -webkit-user-select: text; outline: none; }
+#apelido:focus { border-color: var(--luz); } #apelido.err { border-color: #ff7d6b; } #apelido::placeholder { color: #a99dbb; }
+#comecar, #desiste { min-height: 46px; padding: 0 20px; border-radius: 12px; font-weight: 800; font-size: 16px; white-space: nowrap; } #comecar { background: var(--luz); color: #0c0612; } #comecar:disabled { opacity: .6; } #desiste { box-shadow: inset 0 0 0 2px rgb(255 255 255 / .3); }
+#bErro { min-height: 1.4em; color: #ffb3a6; text-align: center; }
+.batizando #topo, .batizando #volta, .batizando #som, .batizando #aviso, .batizando #conta { visibility: hidden; }
+.indo #topo, .indo #volta, .indo #herois, .indo #ficha, .indo #pe { opacity: .25; transition: opacity .5s; }
 
 /* ---------- heróis */
 #herois { position: fixed; left: calc(var(--sL) + 12px); top: var(--sT); bottom: var(--sB); display: grid; align-content: center; gap: clamp(8px, 2.4vh, 20px); z-index: 2; pointer-events: none; }
@@ -99,7 +135,7 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 
 /* ---------- o vídeo do personagem: a imagem vai de borda a borda, sem faixa; embaixo só um escurecido leve para a legenda */
 #filme { position: fixed; inset: 0; z-index: 5; overflow: hidden; background: linear-gradient(to top, rgb(4 2 8 / .62), rgb(4 2 8 / .40) 14vh, transparent 34vh); }
-.filmando #topo, .filmando #herois, .filmando #ficha, .filmando #pe, .filmando #aviso, .filmando #fala { visibility: hidden; }
+.filmando #volta, .filmando #conta, .filmando #topo, .filmando #herois, .filmando #ficha, .filmando #pe, .filmando #aviso, .filmando #fala { visibility: hidden; }
 .filmando #som { z-index: 7; }
 #vLeg { position: absolute; left: 8%; right: 8%; bottom: calc(var(--sB) + max(8.5vh, 28px)); text-align: center; text-wrap: balance; font: 600 clamp(16px, 5.4vh, 34px)/1.25 Cinzel, serif; color: #fff7e6; text-shadow: 0 0 5px #000, 0 2px 14px #000, 0 0 30px #000; opacity: 0; transition: opacity .25s; }
 #vLeg.on { opacity: 1; transition: opacity .5s; }
@@ -129,7 +165,9 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
   :root { --ic: min(calc((100vw - 32px - 4 * var(--vao)) / 5), 9.4vh, 96px); --vao: clamp(6px, 1.7vw, 12px); --texto: clamp(14px, 2vh, 19px); --ficha: calc(100vw - 32px); --alto: clamp(312px, 45%, 480px); }
   #herois::before { inset: 0 0 auto 0; width: auto; height: calc(var(--sT) + 150px); background: linear-gradient(to bottom, rgb(7 4 12 / .80), transparent); }
   #topo { right: 0; padding: 0 54px; top: calc(var(--sT) + 5px); } #modo button { min-height: 36px; padding: 0 clamp(9px, 3vw, 18px); font-size: clamp(12.5px, 3.6vw, 18px); }
-  #som { top: calc(var(--sT) + 2px); }
+  #som, #volta { top: calc(var(--sT) + 2px); }
+  .sozinho #conta { right: 54px; left: 54px; top: calc(var(--sT) + 14px); }
+  .entrar #herois section { display: flex; gap: clamp(14px, 6vw, 60px); } .entrar #herois button { --t: clamp(54px, 15vw, 100px); margin: 0 auto 38px; } .entrar #herois button em { display: block; left: 50%; top: calc(100% + 4px); translate: -50% 0 !important; text-align: center; max-width: 27vw; }
   #herois { left: 0; right: 0; top: calc(var(--sT) + 52px); bottom: auto; display: flex; justify-content: center; gap: clamp(12px, 5vw, 44px); }
   #herois section { grid-template-columns: repeat(3, auto); gap: 2px clamp(4px, 1.6vw, 14px); } #herois h3 { grid-column: 1 / -1; font-size: clamp(12px, 3vw, 15px); }
   #herois button { --t: clamp(44px, 12.8vw, 88px); } #herois button em { display: none; }

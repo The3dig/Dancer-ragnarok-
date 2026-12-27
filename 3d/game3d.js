@@ -4339,7 +4339,7 @@ function tickFundo() {
 }
 function loop(now) {
   if (!window.VR_ATIVO) requestAnimationFrame(loop);                  // no VR quem chama é o óculos (vr.js)
-  if (document.hidden) return;
+  if (document.hidden) return; if (window.ESCOLHA) { last = now; return; }   /* a tela de heróis cobre tudo (escolha/ponte.js): o mundo não é desenhado */
   if (FRAME_MS && now - lastFrame < FRAME_MS - 3) return;
   lastFrame = now;
   const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;   /* 23/12: nunca negativo. Num quadro lento, tickFundo põe 'last' à frente e o tempo andava para trás: a câmera fugia do herói */

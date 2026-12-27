@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<!-- Só para conferir: a tela de escolha em vários tamanhos lado a lado, com uma conta de mentira (prova.js). Nada daqui abre no jogo.
+     prova.html#toque;932x430,393x852;Ludi:kravenox:126:3:natal,,Ana:lyra:310:10 -->
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Conferir a tela de escolha</title>
+<style>body { margin: 0; padding: 6px; background: #454545; display: flex; flex-wrap: wrap; gap: 8px; } iframe { border: 0; flex: none; }</style></head><body>
+<script>
+const [jeito, telas, conta] = decodeURIComponent(location.hash.slice(1)).split(';');
+for (const t of (telas || '932x430').split(',')) { const [w, h] = t.split('x'), f = document.createElement('iframe'); f.width = w; f.height = h; f.src = 'index.html?jafoi=1&' + (jeito || 'mouse') + '#prova=' + encodeURIComponent(conta || ''); document.body.append(f); }
+</script></body></html>
