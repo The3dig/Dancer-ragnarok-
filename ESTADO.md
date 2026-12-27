@@ -30,6 +30,20 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
 7. **Loja de Visuais no estilo novo** (achado em 26/12 fazendo o Livro de Chapéus): a janela de auras, rastros e títulos ainda usa emoji grande e fundo antigo.
 9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
 
+## PRONTO, NÃO PUBLICADO (27/12): o gorro que sumia e o Livro de Chapéus que não ficava salvo
+Pedido do Rone por prints do Ludi: "meu gorro de natal sumiu depois que equipei outra skin, não tá no inventário, nem no livro" e "os hat não fica guardado no livro totalmente, toda vez que sai do jogo e volta tem que colocar eles no livro de novo".
+Está no ramo `claude/project-thread-3dco11`. **Só publicar com o sim dele.** Servidor, banco e desenhos não mudam.
+- **Gorro:** usar outro chapéu do Livro só tirava o gorro da cabeça; ele continuava da pessoa, mas só voltava pela Loja de Visuais, aba Festa. Agora a peça de festa mora no Livro ("De festa", `FESTA` em `3d/chapeus.js`), com Usar e Tirar, e um aviso diz para onde foi.
+- **Livro que esvaziava:** o jogo voltava para um salvamento antigo (o chapéu saía do Livro e reaparecia na mochila). Repetido num navegador de verdade com o servidor local: outra aba (ou o atalho da Tela de Início) ainda aberta gravava o estado velho por cima, no aparelho, enquanto a pessoa escolhia o herói.
+  Também repetidos em simulação: aparelho que dormiu enquanto a pessoa jogava em outro; sair com um envio no meio; um envio que nunca responde prendia todos os seguintes; sair sem o último envio chegar. Qual deles foi o do Ludi não dá para saber daqui. Tudo em `3d/nuvem.js`:
+  - cada salvamento leva `_b`, a marca do salvamento do servidor de onde ele continua. Ao entrar, a cópia do aparelho só vale se continuar exatamente a do servidor; aí ela sobe. Senão, vale a do servidor;
+  - `Nuvem.repoe(i)` (chamado em `Contas.jogar`) devolve a vaga como veio do servidor na hora de entrar; quem foi derrubado (`Nuvem.parado`) não grava mais nem no aparelho (`save()` do `game3d.js` e do `vida.js`);
+  - antes do primeiro envio e depois de 90 s sem falar com o servidor, confere se a vaga ainda é a dele; se a pessoa jogou em outro lugar, para e mostra "Continuar jogando aqui";
+  - envio tem prazo de 30 s; saindo, o envio velho é largado e vai o de agora; se ficar 40 s sem conseguir salvar, avisa na conversa.
+- **Refino e estrelas** do chapéu guardado no Livro sumiam em 2 segundos (`limparRefino`, `3d/vida.js`): agora o Livro conta como lugar da peça. O que já se perdeu não volta sozinho.
+- **Suspeita anotada, não mexida:** em `scripts/site/sw_modelo.js`, o `garante()` guarda o arquivo baixado sem conferir a impressão digital. Se o site entregar um arquivo velho logo depois de publicar, o aparelho fica com versões misturadas. Mexer só com teste num navegador.
+- **Testado:** WebKit de verdade (o motor do iPhone, no computador) com o servidor do jogo rodando local, e o jogo inteiro em simulação: conta e personagem novos, segunda vaga, apagar, internet caindo 5 minutos, resposta perdida, sessão vencida, dois aparelhos, duas abas. **Não testado:** iPhone e Android de verdade.
+
 ## Feito em 27/12: a ave de guerra inteira (v567)
 O Rone, vendo o antes e depois: "pode por no ar tudo que arrumou". Feito pela mesma terceira conversa que fez a tela dos heróis; o ramo `claude/dazzling-curie-x3vig3` já tem tudo (buscar antes de continuar trabalho parado).
 Print do Ludi no Ninho de Valtrion: a sombra da Ossira sem cabeça e sem pés ("Até na sombra tá bugada"). Três causas, todas repetidas e consertadas:

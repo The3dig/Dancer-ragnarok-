@@ -99,7 +99,7 @@ const Contas = (() => {
   setInterval(() => { const b = intro.querySelector('.in-go'); if (!b) return; const ok = !$('btn-new').disabled; b.textContent = ok ? 'Toque para entrar' : $('btn-new').textContent; if (ok && !intro.classList.contains('hidden')) Abertura.prepara(); }, 300);
   function play(i) {
     if ($('btn-new').disabled) return whenReady(() => play(i));
-    useSlot(i); slots.classList.add('hidden'); window.INTRO = false;
+    if (Nuvem.repoe) Nuvem.repoe(i); useSlot(i); slots.classList.add('hidden'); window.INTRO = false;
     start(true);
   }
   function create(i) {

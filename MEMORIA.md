@@ -54,6 +54,9 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
   bicho (`desvT`, `semDano`) para não gastar o offline parado.
 - Torre: 90 andares; dos 31 aos 90 usa `curva(i)` lisa (antes saltava 11x).
 - Várias conversas usam o mesmo ramo: `git fetch` + `merge` antes de começar.
+- Salvamento (27/12): quem grava é `save()` + `Nuvem.enviar`; o `_b` de cada salvamento diz de qual versão do servidor ele continua. Nunca gravar `reino-slot-*` por fora disso, e testar qualquer mudança em `nuvem.js` com duas abas e com o servidor caindo.
+- Lugar novo onde uma peça pode ficar guardada (Livro, baú, banca): acrescentar no `limparRefino` do `vida.js`, senão o refino e as estrelas somem em 2 segundos.
+- Navegador de verdade na máquina da nuvem, quando o Chromium do Playwright não vem: `apt-get update && apt-get install gir1.2-webkit2-4.1 python3-gi` (WebKit, o motor do iPhone) e `xvfb-run`; o jogo inteiro abre nele com o `scripts/teste/sobe.sh` ligado.
 
 - Prompt de personagem: conferir no livro E no modelo do jogo antes de passar (22/12: três retratos saíram diferentes porque descrevi de cabeça).
 - Teste rápido: `scripts/teste/vivo.js` deixa um jogo aberto e `fala.js` roda código e fotografa nele (segundos em vez de minutos).
