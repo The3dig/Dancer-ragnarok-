@@ -13,12 +13,13 @@
 <canvas id="tela" aria-hidden="true"></canvas>
 <div id="palco" role="button" tabindex="0" aria-label="Ver o herói atacar"></div>
 
-<header id="topo"><h1>Escolha o seu herói</h1></header>
+<header id="topo"><h1>Criar novo personagem</h1><div id="modo" role="group" aria-label="O que fazer"><button type="button" data-m="criar" aria-pressed="true">Criar novo</button><button type="button" data-m="entrar" aria-pressed="false">Seus personagens</button></div></header>
 <nav id="herois" aria-label="Heróis"></nav>
 
 <main id="ficha">
   <div class="cabeca"><h2 id="nome"></h2><div class="sub"><p id="forma"></p><button id="lado" type="button"></button></div></div>
   <p id="hist"></p>
+  <p id="exemplo" hidden>Personagem de exemplo. No jogo, aqui aparecem os da sua conta.</p>
   <dl id="notas"></dl>
   <div id="habs"></div>
 </main>
@@ -29,8 +30,15 @@
 
 <footer id="pe">
   <div id="formas" role="group" aria-label="Aparência do herói"></div>
+  <button id="video" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.2v15.6L19.6 12z"/></svg><span>Vídeo</span></button>
   <button id="escolher" type="button"></button>
 </footer>
+<section id="filme" aria-label="Vídeo do personagem" hidden>
+  <p id="vLeg" aria-live="polite"></p>
+  <div id="vFim"><b id="vNome"></b><span id="vForma"></span><div><button id="vVolta" type="button">Voltar</button><button id="vNovo" type="button">Ver de novo</button></div></div>
+  <button id="vFecha" type="button">Fechar</button>
+  <div id="vPreto"><span>Preparando o vídeo</span></div>
+</section>
 <button id="som" type="button" aria-pressed="false" aria-label="Som"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.2h3.6L12.4 5v14l-4.8-4.2H4z"/><path class="onda" d="M15.4 8.8a4.6 4.6 0 0 1 0 6.4M17.9 6.2a8.2 8.2 0 0 1 0 11.6"/><path class="corte" d="m15.6 9.4 5.2 5.2m0-5.2-5.2 5.2"/></svg></button>
 
 <div id="espera"><p id="eTexto">Abrindo o palco</p><i><b id="eBarra"></b></i></div>
@@ -38,10 +46,10 @@
 <script>
 /* a barra anda a cada arquivo que chega; se algo não abrir, a tela diz o quê */
 { let n = 0; const abrindo = () => !document.getElementById('espera').classList.contains('foi');
-  addEventListener('load', e => { if (e.target.tagName === 'SCRIPT') document.getElementById('eBarra').style.width = Math.min(78, ++n / 21 * 78) + '%'; }, true);
+  addEventListener('load', e => { if (e.target.tagName === 'SCRIPT') document.getElementById('eBarra').style.width = Math.min(78, ++n / 23 * 78) + '%'; }, true);
   const falhou = m => { if (abrindo()) document.getElementById('eTexto').textContent = 'Não abriu neste aparelho. Mande uma foto desta tela para o Claude. (' + m + ')'; };
   addEventListener('error', e => falhou(e.message || 'arquivo ' + String(e.target && e.target.src || '').split('/').pop()), true); addEventListener('unhandledrejection', e => falhou(String(e.reason && e.reason.message || e.reason)));
-  setTimeout(() => { if (abrindo() && n >= 20) document.getElementById('eTexto').textContent = 'A internet está lenta, o herói está chegando'; }, 15000); }
+  setTimeout(() => { if (abrindo() && n >= 22) document.getElementById('eTexto').textContent = 'A internet está lenta, o herói está chegando'; }, 15000); }
 </script>
 <script>window.createImageBitmap = undefined; /* a página publicada só deixa ler imagem embutida pelo caminho comum */</script>
 <script src="j/three.min.js"></script>
@@ -56,12 +64,14 @@
 <script src="j/cenas.js"></script>
 <script src="j/formas.js"></script>
 <script src="j/coreografia.js"></script>
+<script src="j/pano.js"></script>
 <script src="j/modelos3d.js"></script>
 <script src="j/musicas.js"></script>
 <script src="j/audio.js"></script>
 <script src="j/banco.js"></script>
 <script src="j/som.js"></script>
 <script src="j/palco.js"></script>
+<script src="j/filme.js"></script>
 <script src="j/tela.js"></script>
 </body>
 </html>

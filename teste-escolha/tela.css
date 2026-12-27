@@ -16,11 +16,15 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 #palco.alvo { cursor: pointer; }
 
 /* penumbra atrás do texto, sem caixa */
-#ficha::before, #herois::before { content: ''; position: fixed; inset: 0 0 0 auto; z-index: -1; pointer-events: none; width: calc(var(--ficha) + var(--sR) + 130px); background: linear-gradient(to left, rgb(7 4 12 / .93) 0, rgb(7 4 12 / .84) 62%, transparent); }
-#herois::before { inset: 0 auto 0 0; width: calc(var(--sL) + 190px); background: linear-gradient(to right, rgb(7 4 12 / .80), transparent); }
+#herois::before { content: ''; position: fixed; inset: 0 auto 0 0; z-index: -1; pointer-events: none; width: calc(var(--sL) + 190px); background: linear-gradient(to right, rgb(7 4 12 / .80), transparent); }
+/* a sombra da ficha é o fundo dela mesma e vai até a borda: no iPhone, sombra solta dentro de caixa que rola sai cortada (26/12) */
 
-#topo { position: fixed; top: calc(var(--sT) + 12px); left: 0; right: calc(var(--ficha) + var(--sR) + 20px); text-align: center; pointer-events: none; z-index: 3; }
-#topo h1 { font-size: clamp(14px, 4.4vh, 25px); font-weight: 600; letter-spacing: .02em; text-shadow: 0 1px 10px #000, 0 0 3px #000; }
+#topo { position: fixed; top: calc(var(--sT) + 7px); left: 0; right: calc(var(--ficha) + var(--sR) + 24px); text-align: center; pointer-events: none; z-index: 3; }
+#topo h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#modo { display: inline-flex; border-radius: 99px; background: rgb(10 6 17 / .74); padding: 3px; pointer-events: auto; }
+#modo button { min-height: clamp(32px, 9vh, 40px); padding: 0 clamp(12px, 1.5vw, 20px); border-radius: 99px; font: 600 clamp(12.5px, 3.7vh, 17px)/1 Cinzel, serif; color: var(--fraca); white-space: nowrap; }
+#modo button[aria-pressed=true] { background: rgb(255 255 255 / .16); color: #fff; }
+.entrar #notas, .entrar #habs, .entrar #formas, .entrar #video { display: none; } .entrar #hist { font-size: 1.12em; } #exemplo { color: var(--fraca); font-size: .94em; } .entrar #pe { justify-content: center; }
 
 /* ---------- heróis */
 #herois { position: fixed; left: calc(var(--sL) + 12px); top: var(--sT); bottom: var(--sB); display: grid; align-content: center; gap: clamp(8px, 2.4vh, 20px); z-index: 2; pointer-events: none; }
@@ -36,7 +40,7 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 @media (hover: hover) { #herois button:hover { opacity: 1; } #herois button:hover em, #herois button:focus-visible em { opacity: 1; translate: 0 -50%; } }
 
 /* ---------- ficha */
-#ficha { position: fixed; z-index: 2; right: calc(var(--sR) + 14px); top: 0; bottom: 0; width: var(--ficha); padding: calc(var(--sT) + 10px) 0 calc(var(--sB) + 10px); display: flex; flex-direction: column; justify-content: safe center; gap: clamp(5px, 1.7vh, 15px); overflow: hidden auto; scrollbar-width: none; }
+#ficha { position: fixed; z-index: 2; right: 0; top: 0; bottom: 0; width: calc(var(--ficha) + var(--sR) + 18px + 46px); padding: calc(var(--sT) + 10px) calc(var(--sR) + 18px) calc(var(--sB) + 10px) 46px; background: linear-gradient(to right, transparent, rgb(7 4 12 / .80) 46px, rgb(7 4 12 / .93)); display: flex; flex-direction: column; justify-content: safe center; gap: clamp(5px, 1.7vh, 15px); overflow: hidden auto; scrollbar-width: none; }
 #ficha::-webkit-scrollbar { display: none; }
 .cabeca { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
 .sub { flex: 1 1 auto; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
@@ -90,6 +94,24 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 #som .onda, #som .corte { fill: none; }
 #som[aria-pressed=true] .corte, #som[aria-pressed=false] .onda { display: none; }
 
+#video { min-height: clamp(38px, 10.6vh, 48px); padding: 0 clamp(12px, 1.4vw, 20px) 0 clamp(9px, 1.1vw, 15px); border-radius: 99px; display: flex; align-items: center; gap: 6px; background: rgb(10 6 17 / .74); box-shadow: inset 0 0 0 2px var(--luz); color: #fff; font: 800 clamp(13px, 3.4vh, 16px)/1 Nunito, sans-serif; white-space: nowrap; }
+#video svg { width: 19px; height: 19px; fill: var(--luz); flex: none; } #video:active { transform: scale(.96); }
+
+/* ---------- o vídeo do personagem: tela inteira, com as faixas de cinema */
+#filme { position: fixed; inset: 0; z-index: 5; overflow: hidden; --faixa: clamp(26px, 8.5vh, 84px); background: linear-gradient(to top, rgb(4 2 8 / .86) var(--faixa), rgb(4 2 8 / .58) calc(var(--faixa) + 11vh), transparent calc(var(--faixa) + 27vh)); }
+#filme::before, #filme::after { content: ''; position: absolute; left: 0; right: 0; height: var(--faixa); background: #000; pointer-events: none; animation: desce .6s ease-out; } #filme::before { top: 0; } #filme::after { bottom: 0; }
+@keyframes desce { from { height: 0; } }
+.filmando #topo, .filmando #herois, .filmando #ficha, .filmando #pe, .filmando #aviso, .filmando #fala { visibility: hidden; }
+.filmando #som { z-index: 7; }
+#vLeg { position: absolute; left: 8%; right: 8%; bottom: calc(var(--faixa) + 3.5vh); text-align: center; text-wrap: balance; font: 600 clamp(16px, 5.4vh, 34px)/1.25 Cinzel, serif; color: #fff7e6; text-shadow: 0 0 5px #000, 0 2px 14px #000, 0 0 30px #000; opacity: 0; transition: opacity .25s; }
+#vLeg.on { opacity: 1; transition: opacity .5s; }
+#vFecha { position: absolute; z-index: 2; left: calc(var(--sL) + 14px); top: calc(var(--sT) + 8px); min-height: 40px; padding: 0 16px; border-radius: 99px; background: rgb(10 6 17 / .7); font-size: 14px; font-weight: 800; }
+#vFim { position: absolute; left: calc(var(--sL) + 7%); bottom: calc(var(--faixa) + 6vh); display: grid; justify-items: start; gap: 1px; opacity: 0; visibility: hidden; transition: opacity .7s; }
+#vFim b { font: 800 clamp(38px, 15vh, 104px)/1 Cinzel, serif; color: #fff; text-shadow: 0 0 34px var(--luz), 0 2px 12px #000, 0 0 4px #000; } #vFim span { font-size: clamp(14px, 4.2vh, 22px); color: #fff; text-shadow: 0 0 8px #000, 0 0 3px #000; }
+#vFim div { display: flex; gap: 12px; margin-top: 1.6vh; } #vFim button { min-height: 42px; padding: 0 20px; border-radius: 99px; font-size: 15px; font-weight: 800; background: rgb(10 6 17 / .8); box-shadow: inset 0 0 0 2px rgb(255 255 255 / .4); } #vVolta { background: var(--luz) !important; color: #0c0612; box-shadow: none !important; }
+#filme.fim #vFim { opacity: 1; visibility: visible; } #filme.fim #vFecha { display: none; }
+#vPreto { position: absolute; inset: 0; background: #000; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .5s; } #vPreto.on { opacity: 1; transition: opacity .25s; } #vPreto span { visibility: hidden; font: 600 18px/1.3 Cinzel, serif; } #vPreto.demora span { visibility: visible; }
+
 /* ---------- abrindo */
 #espera { position: fixed; inset: 0; z-index: 9; background: var(--noite); display: grid; place-content: center; justify-items: center; gap: 14px; transition: opacity .6s, visibility .6s; }
 #espera.foi { opacity: 0; visibility: hidden; }
@@ -99,27 +121,30 @@ h1, h2 { font-family: Cinzel, Georgia, serif; }
 
 /* ---------- tela baixa (celular deitado): some o que é menos importante */
 @media (max-height: 430px) and (min-aspect-ratio: 5/4) { #hist { line-height: 1.34; } #notas dt { font-size: 11px; } }
+@media (max-height: 380px) and (min-aspect-ratio: 5/4) { #ficha { gap: 4px; padding-top: calc(var(--sT) + 6px); padding-bottom: calc(var(--sB) + 6px); } #hist { line-height: 1.28; } }   /* dentro do aplicativo do iPhone sobra menos altura */
 @media (max-height: 345px) and (min-aspect-ratio: 5/4) { #notas { display: none; } }
-@media (max-width: 760px) and (min-aspect-ratio: 5/4) { :root { --ic: clamp(30px, 9.8vh, 44px); } #escolher i { display: none; } #pe { gap: 8px; padding-left: calc(var(--sL) + 62px); } }
+@media (max-width: 960px) and (min-aspect-ratio: 5/4) { #escolher i { display: none; } #pe { gap: 8px; padding-left: calc(var(--sL) + 64px); } #formas button { padding: 0 8px; } }
+@media (max-width: 760px) and (min-aspect-ratio: 5/4) { :root { --ic: clamp(30px, 9.8vh, 44px); } #pe { gap: 6px; } #formas button { padding: 0 6px; font-size: 12px; } }
 
 /* ---------- em pé: heróis em cima, palco, ficha embaixo */
 @media (max-aspect-ratio: 5/4) {
   :root { --ic: min(calc((100vw - 32px - 4 * var(--vao)) / 5), 9.4vh, 96px); --vao: clamp(6px, 1.7vw, 12px); --texto: clamp(14px, 2vh, 19px); --ficha: calc(100vw - 32px); --alto: clamp(312px, 45%, 480px); }
-  #ficha::before { inset: auto 0 0 0; width: auto; height: calc(var(--alto) + 80px); background: linear-gradient(to top, rgb(7 4 12 / .95) 0, rgb(7 4 12 / .90) 74%, transparent); }
   #herois::before { inset: 0 0 auto 0; width: auto; height: calc(var(--sT) + 150px); background: linear-gradient(to bottom, rgb(7 4 12 / .80), transparent); }
-  #topo { right: 0; padding: 0 54px; top: calc(var(--sT) + 14px); } #topo h1 { font-size: clamp(16px, 4.6vw, 27px); }
+  #topo { right: 0; padding: 0 54px; top: calc(var(--sT) + 5px); } #modo button { min-height: 36px; padding: 0 clamp(9px, 3vw, 18px); font-size: clamp(12.5px, 3.6vw, 18px); }
   #som { top: calc(var(--sT) + 2px); }
-  #herois { left: 0; right: 0; top: calc(var(--sT) + 44px); bottom: auto; display: flex; justify-content: center; gap: clamp(12px, 5vw, 44px); }
+  #herois { left: 0; right: 0; top: calc(var(--sT) + 52px); bottom: auto; display: flex; justify-content: center; gap: clamp(12px, 5vw, 44px); }
   #herois section { grid-template-columns: repeat(3, auto); gap: 2px clamp(4px, 1.6vw, 14px); } #herois h3 { grid-column: 1 / -1; font-size: clamp(12px, 3vw, 15px); }
   #herois button { --t: clamp(44px, 12.8vw, 88px); } #herois button em { display: none; }
-  #ficha { left: 16px; right: 16px; width: auto; top: auto; height: var(--alto); padding: 0 0 calc(var(--sB) + 12px); justify-content: flex-start; gap: clamp(7px, 1.15vh, 14px); }
+  #ficha { left: 0; right: 0; width: auto; top: auto; height: calc(var(--alto) + 64px); padding: 64px 16px calc(var(--sB) + 12px); background: linear-gradient(to bottom, transparent, rgb(7 4 12 / .90) 64px, rgb(7 4 12 / .95)); justify-content: flex-start; gap: clamp(7px, 1.15vh, 14px); }
   #nome { flex: 0 1 auto; padding: 0; font-size: clamp(27px, 4.6vh, 50px); } #forma { font-size: clamp(14px, 2vh, 19px); } #lado { font-size: clamp(14px, 2vh, 19px); }
   #notas dt { font-size: 12px; }
   #habs { gap: 9px; } #habs section { display: none; grid-template-columns: repeat(5, var(--ic)); justify-content: space-between; gap: 0; } #habs section.vez { display: grid; } #habs h3 { display: none; }
   #abas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: rgb(255 255 255 / .07); border-radius: 99px; padding: 3px; }
   #abas button { min-height: 36px; border-radius: 99px; font-size: clamp(12px, 3.4vw, 16px); font-weight: 800; color: var(--fraca); white-space: nowrap; } #abas button[aria-pressed=true] { background: rgb(255 255 255 / .17); color: #fff; }
   #pe { left: 0; right: 0; bottom: calc(var(--alto) + 10px); padding: 0 12px; gap: 10px; justify-content: space-between; }
-  #formas button { padding: 0 9px; font-size: 13px; min-height: 40px; } #escolher { padding: 0 18px; font-size: 15px; min-height: 46px; } #escolher i { display: none; }
+  #pe { gap: 6px; padding: 0 9px; } .entrar #pe { justify-content: center; } #formas button { padding: 0 8px; font-size: 12.5px; min-height: 40px; } #escolher { padding: 0 14px; font-size: 14px; min-height: 44px; } #escolher i { display: none; } #video { padding: 0 12px 0 9px; font-size: 14px; min-height: 44px; }
+  #vLeg { bottom: calc(var(--faixa) + 9vh); font-size: clamp(20px, 5.6vw, 34px); } #vFim { left: 0; right: 0; justify-items: center; bottom: calc(var(--faixa) + 5vh); } #vFim b { font-size: clamp(40px, 13vw, 100px); } #vFim span { font-size: 17px; } #filme { --faixa: clamp(40px, 9vh, 110px); }
 }
 @media (max-aspect-ratio: 5/4) and (max-height: 660px) { #notas { display: none; } }
+@media (max-width: 415px) and (max-aspect-ratio: 5/4) { #video span { display: none; } #video { padding: 0; width: 44px; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { *, :root { transition: none !important; } }
