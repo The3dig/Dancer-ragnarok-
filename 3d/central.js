@@ -146,7 +146,7 @@ const Central = (() => {
       const dx = (lx - d.x) / K, dz = (lz - d.z) / K, c = Math.cos(-d.ry), s = Math.sin(-d.ry), px = dx * c + dz * s, pz = -dx * s + dz * c;
       const dentro = Math.abs(px) < W - 0.4 && pz > -1.2 && pz < 1.6;
       if (!dentro && Math.hypot(px, pz) > 4.5) d.arm = true;
-      else if (dentro && d.arm && !P.dead && !dialogOpen) { d.arm = false; Audio8.sfx('warp'); if (P.qGo && P.qGo.name === d.nome) { P.qGo = null; if (typeof autoStop === 'function') autoStop(''); } d.abrir(); }
+      else if (dentro && d.arm && !P.dead && !dialogOpen) { d.arm = false; Audio8.sfx('warp'); if (P.qGo && P.qGo.name === d.nome) { P.qGo = null; if (typeof autoStop === 'function') autoStop(''); } const p = PREG[d.id]; if (!(p && typeof Quests !== 'undefined' && Quests.talk({ name: p.nome }, () => d.abrir()))) d.abrir(); }   /* 27/12: quem chega pelo portal também vê a missão de quem cuida dele */
     }
   }
   /* pilares, braseiros e a parte de trás do portal são sólidos; o vão fica livre */

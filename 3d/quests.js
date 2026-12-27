@@ -98,8 +98,9 @@ const Quests = (() => {
     { id: 'c13', type: 'caca', board: 'refugio', repeat: true, title: 'Raízes famintas', txt: 'As raízes sobem pelas bordas do Refúgio à noite.', steps: [{ kill: 'raizSuspensa', n: 15 }], rw: { xp: 240000, zeny: 22000 } },
     { id: 'c14', type: 'caca', board: 'refugio', repeat: true, title: 'Calar os ecos', txt: 'Ninguém consegue dormir com vozes que não são de ninguém.', steps: [{ kill: 'ecoCidade', n: 12 }], rw: { xp: 300000, zeny: 26000, items: { blue: 8 } } },
     // ---------------- ocultas (quem dá está escondido pelo mapa)
-    { id: 'h1', type: 'oculta', giver: 'Viajante Perdido', title: 'O anel engolido', txt: '"Uma Raiz Rastejante engoliu o anel da minha mãe... por favor."', steps: [{ kill: 'fungolino', n: 8 }], rw: { xp: 600, zeny: 500, items: { anel_cristal: 1 } } },
-    { id: 'h2', type: 'oculta', giver: 'Eco Sussurrante', title: 'Vozes da cratera', txt: '"Traga o pó dos meus irmãos e eu te conto um segredo."', steps: [{ item: 'po_eco', n: 5 }], rw: { xp: 900, zeny: 300, items: { colar_sombra: 1 } }, lore: 'O Eco sussurra: "Antes do Cisma, o Reino era um só. A Fonte guardava a memória de todos… e alguém quis guardá-la só para si."' },
+    /* 27/12: chamavam-se h1 e h2, os mesmos nomes de "A queda" e "Raízes que pendem do nada": a história parava ali, pedindo as Raízes Rastejantes do Viajante. O migrate() separa as duas */
+    { id: 'oc1', type: 'oculta', giver: 'Viajante Perdido', title: 'O anel engolido', txt: '"Uma Raiz Rastejante engoliu o anel da minha mãe... por favor."', steps: [{ kill: 'fungolino', n: 8 }], rw: { xp: 600, zeny: 500, items: { anel_cristal: 1 } } },
+    { id: 'oc2', type: 'oculta', giver: 'Eco Sussurrante', title: 'Vozes da cratera', txt: '"Traga o pó dos meus irmãos e eu te conto um segredo."', steps: [{ item: 'po_eco', n: 5 }], rw: { xp: 900, zeny: 300, items: { colar_sombra: 1 } }, lore: 'O Eco sussurra: "Antes do Cisma, o Reino era um só. A Fonte guardava a memória de todos… e alguém quis guardá-la só para si."' },
   ];
   const byId = Object.fromEntries(Q.map(q => [q.id, q]));
   // tesouros escondidos (abrir uma vez) e NPCs ocultos
@@ -151,7 +152,8 @@ const Quests = (() => {
     const tetoXp = Math.round(xpNeed(P.lv) * (q.type === 'principal' || q.type === 'capitulo' ? 0.25 : q.type === 'caca' ? 0.10 : 0.15)), xpQ = r.xp ? Math.min(r.xp, tetoXp) : 0;
     log(`${marca(q)} <b style="color:${colorOf(q)}">${q.title}</b> concluída! ${xpQ ? '+' + xpQ.toLocaleString('pt-BR') + ' XP' : ''} ${r.zeny ? '+' + r.zeny + ' cr' : ''}${got.length ? ' · ' + got.join(', ') : ''}`, 'gold');
     if (xpQ) gainXp(xpQ);
-    if (q.lore) setTimeout(() => dialog(q.type === 'oculta' ? '🟣 Segredo' : '📖 ' + q.title, q.lore), 300);
+    if (typeof Encomendas !== 'undefined' && Encomendas && q.type === 'secundaria' && Encomendas.pecas(q).length) setTimeout(() => Encomendas.entregue(q), 300);   /* 🎁 a peça, o que ela fecha e o que falta (encomendas.js) */
+    else if (q.lore) setTimeout(() => dialog(q.type === 'oculta' ? '🟣 Segredo' : '📖 ' + q.title, q.lore), 300);
     // a principal seguinte já fica disponível no mesmo NPC
     const nx = Q.find(o => o.req === q.id && (o.type === 'principal' || o.type === 'capitulo'));
     if (nx && available(nx) && nx.giver === (q.to || q.giver)) accept(nx);
@@ -268,11 +270,12 @@ const Quests = (() => {
   }
   /* o que o Diário e o Quadro de Caça (quadro.js) precisam saber */
   const API = () => ({ Q, byId, S, prog, need, ready, stepTxt, available, giverPos, colorOf, LIM: LIM_CACA, usadas: cacasUsadas, BOARDS, CITY_N,
-      segue: q => { follow(q.id); if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = null; $('quest').dataset.h = ''; andar(); },
-      busca: q => { if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } const g = giverPos(q); if (!g) return; P.qGo = { ...g, qt: q.title, qc: colorOf(q) }; Audio8.sfx('click'); log(`🧭 A seta leva até <b>${g.name}</b> para pegar <b style="color:${colorOf(q)}">${q.title}</b>.`, 'sys'); $('quest').dataset.h = ''; andar(); },
+      segue: q => { largaCaca(); follow(q.id); if (typeof Encomendas !== 'undefined' && Encomendas && Encomendas.leva(q)) { $('quest').dataset.h = ''; return; }   /* Torre, Catacumbas e Fendas têm caminho próprio */ if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = null; $('quest').dataset.h = ''; andar(); },
+      busca: q => { largaCaca(); if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } const g = giverPos(q); if (!g) return; P.qGo = { ...g, qt: q.title, qc: colorOf(q) }; Audio8.sfx('click'); log(`🧭 A seta leva até <b>${g.name}</b> para pegar <b style="color:${colorOf(q)}">${q.title}</b>.`, 'sys'); $('quest').dataset.h = ''; andar(); },
       pega: q => accept(q), recebe: q => finish(q), selo: c => brasaoCidade(c), viaja: c => viaja(c) });
   /* missão de Capítulo: quem abre os Capítulos é a Cronista Ilda, no Limiar */
-  function vaiCap(q) { const C = typeof Capitulos !== 'undefined' && Capitulos.CAP.find(c => c.k === q.cap); log(`🟠 <b style="color:${colorOf(q)}">${q.title}</b> é no <b>Capítulo ${C ? C.rom + ' · ' + C.nome : 'do Livro'}</b>: fale com a <b>Cronista Ilda</b>, no Limiar.`, 'gold'); if (typeof zoneOf === 'function' && !inTower(P.z) && typeof Central !== 'undefined' && Central.ir) Central.ir(); }
+  const largaCaca = () => { if (typeof AutoCaca !== 'undefined' && AutoCaca.on) AutoCaca.parar(''); };   /* 27/12: com a caça automática ligada, tocar em Seguir ou Entregar não tirava o herói do lugar */
+  function vaiCap(q) { const C = typeof Capitulos !== 'undefined' && Capitulos.CAP.find(c => c.k === q.cap); log(`🟠 <b style="color:${colorOf(q)}">${q.title}</b> é no <b>Capítulo ${C ? C.rom + ' · ' + C.nome : 'do Livro'}</b>: fale com a <b>Cronista Ilda</b>, no Limiar.`, 'gold'); if (typeof Central === 'undefined' || !Central || (inTower(P.z) && !Central.noLimiar())) return; if (C && Capitulos.painel) Capitulos.painel(Capitulos.CAP.indexOf(C)); else if (Central.ir) Central.ir(); }   /* 27/12: já sai andando até o portal */
   // escolheu no diário: já sai andando sozinho até lá (antes só mudava a seta e ninguém ia)
   function andar() { if (typeof autoStart === 'function' && !inTower(P.z)) { if (AUTO.on) autoStop(''); autoStart(); } }
   function follow(id) { if (!byId[id]) return; P.qFocus = id; { const q = byId[id]; if (q.cap && zoneOf(P.x, P.z) === q.cap) { P.qGo = null; const t = target0(); if (t) { P.qGo = { x: t.x, z: t.z, name: q.title, clique: true }; if (typeof autoStart === 'function') autoStart(true); } } } Audio8.sfx('click'); log(`🧭 Seguindo <b style="color:${colorOf(byId[id])}">${byId[id].title}</b>.`, 'sys'); }
@@ -466,6 +469,15 @@ const Quests = (() => {
   // saves antigos: converte a missão da Mestra Odete (P.quest) e já começa a próxima
   function migrate() {
     const s = S();
+    if (!s.oc) {                                            /* 27/12: as ocultas h1 e h2 viram oc1 e oc2. Só some da história o que era delas; o que já foi feito continua feito */
+      s.oc = 1; const naHist = !!s.done.g7;
+      for (const [h, oc, alvo] of [['h1', 'oc1', 'fungolino'], ['h2', 'oc2', '']]) {
+        if (s.done[h]) { s.done[oc] = s.done[h]; if (!naHist) delete s.done[h]; }   /* quem já chegou ao fim do Vale fica com as duas, e a história segue */
+        const a = s.act[h]; if (!a) continue;
+        if (!s.done[oc] && (!naHist || (alvo && a.k && a.k[alvo]))) s.act[oc] = { k: { ...(a.k || {}) } };
+        if (naHist && !s.done[h]) s.act[h] = { k: {} }; else delete s.act[h];
+      }
+    }
     if (P.quest !== undefined && !s.migrated) {
       const map = [[], ['p1'], ['p1', 'p2'], ['p1', 'p2', 'p3', 'p4'], ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'], ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'], ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8']];
       for (const id of map[Math.min(6, P.quest || 0)]) s.done[id] = 1;
@@ -475,6 +487,6 @@ const Quests = (() => {
   }
   /* missões que chegam depois, de outros arquivos (vozes.js) */
   function junta(L) { for (const q of L) if (!byId[q.id]) { Q.push(q); byId[q.id] = q; } }
-  return { junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
+  return { junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], pronta: id => !!byId[id] && !!ready(byId[id]), segue: id => byId[id] && API().segue(byId[id]), busca: id => byId[id] && API().busca(byId[id]), passo: (id, i) => stepTxt(byId[id].steps[i], i, byId[id]), byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
 })();
 Quests.build();

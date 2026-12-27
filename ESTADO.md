@@ -4,7 +4,7 @@
 
 > **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
 > **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
-> **A ponta certa agora é o ramo `claude/project-thread-v77573`** (tem o livro único, os atributos e a voz dos MVPs; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
+> **A ponta certa agora é o ramo `claude/project-thread-3izegw`** (tem o livro único, os atributos, a voz dos MVPs e as missões de equipamento; sai do `claude/project-thread-v77573`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
@@ -12,11 +12,24 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 433**
-- `sw.js`: dancarina-v583 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v578
-- Último aviso em `3d/avisos.js`: **n428**
+- Tela de entrada: **versão 27/12 · 434**
+- `sw.js`: dancarina-v584 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v579
+- Último aviso em `3d/avisos.js`: **n429**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: missões que dão equipamento, e a história que parava em "A queda" (versão 27/12 · 434, v579)
+Era o item 3 da FILA. O Rone, em 26/12, no pedido do Manual: "tem que ser aventura o jogo, dropei a bota vou atrás da capa, quem derruba a carta opa marca e aí vai atrás [...] cria quest secundárias que dão equipes mas lembre se tem que o manual com tudo isso pra ela caçar e ler". Em 27/12: "Termina e faz tudo". No ar com o sim dele.
+- **`3d/encomendas.js` (novo), explicado em `scripts/missoes/LEIAME.md`:** 26 missões secundárias, do nível 2 ao 280, uma vez cada. Cada uma dá uma peça que já existe, com a história daquela peça. Praia, Vale (secundárias), Cidade Submersa, Rio, Catacumbas, Fendas e Capítulos não tinham nenhuma que desse equipamento.
+  Aster, a Velha, o Bibliotecário, a Mulher sem Rosto e Liora ganharam uma quinta missão. Os pedidos e as falas foram **criados para o jogo, não estão no livro**, e não usam aspas para não parecer frase dele.
+- **Não dão o conjunto inteiro** (só o de Couro, do começo do jogo, fecha com missões): na entrega, a janela mostra a peça, quantas do conjunto a pessoa tem, qual outra vem de missão e qual tem de ser caçada, com o botão que marca e leva.
+- **Manual do Caçador, aba nova Missões:** por faixa de nível, com quem pede, onde, o que fazer, o que dá e o botão que leva. Entram também as secundárias antigas e as da história e escondidas que dão peça (50 ao todo). A ficha da peça, no Manual e no Livro do Colecionador, também diz a missão.
+- **Achado e consertado: a história parava em "A queda".** Duas missões escondidas tinham os mesmos nomes por dentro (h1 e h2) de "A queda" e "Raízes que pendem do nada". Quem terminava o Vale via no lugar delas "O anel engolido", e a Ilene não recebia ninguém. As escondidas agora são `oc1` e `oc2`; o `migrate()` do `quests.js` separa as duas uma vez só, sem tirar nada de ninguém.
+- **Consertado junto:** quem chega a um portal da Central andando agora também vê a missão de quem cuida dele (antes só falando com a pessoa); e seguir uma missão de Capítulo leva até o portal, em vez de parar na entrada do Limiar.
+- **Linhagens (desligadas):** a tabela `MISSAO` já tem as nossas. Quando a faixa ligar, a mesma missão dá a peça do herói.
+- **Peças, chances de queda, servidor e contas não mudaram.** Salvo em `P.qs`, como as outras missões.
+- **Testado** num WebKit de verdade (motor do iPhone, no computador), com o servidor local: as 26 do começo ao fim pelos botões de verdade; duas andando, caçando e entregando no automático; personagem antigo salvo, saído e entrado sem perder nada; a história de "A queda" em diante; Capítulo I, portal do Campanário, Linhagens ligadas só no teste; telas em 844×390 e 1366×700. As mortes nas Catacumbas e nas Fendas foram contadas na mão. **Não testado:** iPhone e Android de verdade.
+- **Para voltar atrás:** tirar a linha do `encomendas.js` do `3d/index.html` e publicar (as missões e a aba somem, quem já ganhou a peça fica com ela). Não voltar o `quests.js`: ele tem o conserto da história.
 
 ## Feito em 27/12: som em todos os lugares (versão 27/12 · 433, v578)
 Era o item 6 da FILA; o Rone: "Termina e faz tudo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
@@ -141,7 +154,7 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
    Medido: só com as 3 peças da história o herói já bate mais que com o conjunto de região de hoje; o conjunto cheio, de 1,4 a 2,7 vezes. A amostra de 6 capacetes está com a outra conversa: **falta o Rone aprovar** para ela esculpir as 42 da faixa 20 (depois 40, 60 e 85; os nomes estão no `linhagem.js`).
 2. ~~Chapéus que não apareciam~~: feito e no ar (27/12, v568), ver "Feito em 27/12: todo item de cabeça aparece". Os cinco de herói do nível 20 já estão na pasta e na lista `GLB` e só entram no jogo quando a faixa 20 da `linhagem.js` for ligada (item 1).
    A dúvida dos dois atributos ("quando vc cria um hat ganha algum atributo e quando guarda ganha outro") foi feita na versão 428: ganhar dá ataque e magia, guardar dá vida.
-3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
+3. ~~Missões secundárias que dão equipamento~~: feito e no ar (27/12, versão 434), ver "Feito em 27/12: missões que dão equipamento". Ao ligar as Linhagens (item 1), decidir com ele o que fazer por quem já entregou essas missões antes (cada uma é uma vez só).
 4. ~~Atributos claros~~: feito e no ar (27/12, versão 431), ver "Feito em 27/12: Atributos claros".
 5. ~~Tela de escolher o personagem~~: feita (27/12), ver abaixo. Falta o Rone conferir no iPhone, dentro do jogo.
 6. ~~Som em todos os lugares~~: feito e no ar (27/12, versão 433), ver "Feito em 27/12: som em todos os lugares".

@@ -116,3 +116,9 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Som grande vai num banco à parte** (`som/<banco>.bin`, o quarto dado da linha no `SOM_BANCO`): só desce quando alguém pede. O primeiro pedido devolve falso; pedir antes (`Som.traz`) ou ter um som de reserva.
 - **Ouvir o jogo na máquina da nuvem:** `pulseaudio` com `module-null-sink` e `parec` gravam o som de verdade do WebKit. A música só toca se a janela for `Gtk.Window` (não `OffscreenWindow`), com `WebsitePolicies(autoplay=ALLOW)`, e se o servidor aceitar pedaços (Range), o que o `python3 -m http.server` não faz.
 - **Teste com o navegador lento:** o jogo cala os sons se ficar meio segundo sem desenhar (`naoVisto`); antes de cobrar som, pôr `ultimoDesenho = performance.now()`.
+
+## Lições de 27/12 (missões de equipamento)
+- **Dois `id` iguais em `quests.js`: vale o último, calado.** A história ficou parada em "A queda" por isso. Conferir com `grep -o "{ id: '[a-z0-9]*'" 3d/quests.js | sort | uniq -d`.
+- **Missão nova que dá peça:** uma linha em `3d/encomendas.js`; o Manual, o Diário e o Livro leem sozinhos. O item pedido tem de cair do bicho pedido na mesma missão.
+- **Aspas e itálico em missão querem dizer frase do livro.** Texto inventado vai sem.
+- **WebKit na nuvem:** sem `python3-gi-cairo` a foto falha calada (`Couldn't find foreign struct converter`).

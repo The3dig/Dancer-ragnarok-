@@ -93,8 +93,10 @@ const Linhagem = (() => {
   const fora = new Set(PRONTAS.flatMap(f => APOSENTA[f] || [])); for (const i of fora) Vida.nivelItem(i);   /* guarda o nível delas antes de tirar da tabela (o nível sai de quem solta) */
   if (fora.size) for (const D of Object.values(MOBDEF)) if (D.drops) D.drops = D.drops.filter(([i]) => !fora.has(i));
   /* a história dá a peça do seu herói */
-  const MISSAO = { v5: [20, 'armadura'], v6: [20, 'arma'], s10: [20, 'botas'], f6: [40, 'arma'], f8: [40, 'armadura'], s12: [40, 'botas'], g6: [60, 'capacete'], g7: [60, 'arma'] };
-  function missoes() { if (typeof Quests === 'undefined' || !Quests.byId) return; for (const [q, [f, slot]] of Object.entries(MISSAO)) { const Q = Quests.byId[q]; if (!Q || !Q.rw || !PRONTAS.includes(f) || Q.rw.linha) continue; const base = Object.fromEntries(Object.entries(Q.rw.items || {}).filter(([i]) => !(ITEMS[i] && ITEMS[i].kind === 'equip'))); Q.rw.linha = [f, slot]; Object.defineProperty(Q.rw, 'items', { enumerable: true, configurable: true, get: () => { const i = id(P.cls, f, slot); return i && ITEMS[i] ? { ...base, [i]: 1 } : base; } }); } }
+  const MISSAO = { v5: [20, 'armadura'], v6: [20, 'arma'], s10: [20, 'botas'], f6: [40, 'arma'], f8: [40, 'armadura'], s12: [40, 'botas'], g6: [60, 'capacete'], g7: [60, 'arma'],
+    /* 27/12: as missões de equipamento (encomendas.js) também passam a dar a peça do herói; as duas da Cidade Submersa que sobram dão Retalhos */
+    eq_mare: [20, 'luvas'], eq_negras: [40, 'luvas'], eq_dedos: [60, 'luvas'], eq_passo: [60, 'botas'], eq_vivo: [60, 'anel'], eq_fundo: [60, null, 12], eq_invisivel: [60, null, 12], eq_margem: [85, 'botas'], eq_lembrar: [85, 'capacete'], eq_tres: [85, 'luvas'] };
+  function missoes() { if (typeof Quests === 'undefined' || !Quests.byId) return; for (const [q, [f, slot, ret]] of Object.entries(MISSAO)) { const Q = Quests.byId[q]; if (!Q || !Q.rw || !PRONTAS.includes(f) || Q.rw.linha) continue; const base = Object.fromEntries(Object.entries(Q.rw.items || {}).filter(([i]) => !(ITEMS[i] && ITEMS[i].kind === 'equip'))); Q.rw.linha = [f, slot]; Object.defineProperty(Q.rw, 'items', { enumerable: true, configurable: true, get: () => { if (!slot) return { ...base, retalho: ret }; const i = id(P.cls, f, slot); return i && ITEMS[i] ? { ...base, [i]: 1 } : base; } }); } }
   addEventListener('load', missoes);
 
   // ---------------- 🧵 Retalho de Linhagem: quebrar as peças dos outros vira a sua
