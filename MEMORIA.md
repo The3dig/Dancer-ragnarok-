@@ -132,3 +132,11 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **O `#hud` tem zoom** (`barra.js`; perto de 1 no celular, 1,2 a 1,35 no computador). Medir com `getBoundingClientRect` e escrever em `left/top` de algo dentro dele só dá certo dividindo pela régua (`enc-sonda`, 100 px). No celular o erro quase não aparece: testar também em 1440×790.
 - Janela com pergunta: conferir com `document.elementFromPoint` no meio do botão se é ela mesma que recebe o toque; foto sozinha engana.
 - O `vivo.py` não encolhe a janela depois de aberta, só aumenta: para tela menor, abrir outro navegador com `LARG` e `ALT`.
+
+## Lições de 27/12 (fortaleza do Abismo Carmesim)
+- **Multidão no celular:** congelar o boneco em poses (`congela`), cópias perto e foto de 8 lados longe (`fotografa`, `tropa`, em `3d/carmesim_cena.js`). 200 cavaleiros custam menos que uma rua de Solmira. A versão simples some com peça fina: marcar `geometry.userData.miudo = 1` no que não pode sumir (o cabo da lança).
+- **Parede de blocos redonda** (`tx: 'bloco'` em `torno` ou `Lathe`) fica só com riscos deitados: a conta das juntas precisa de face reta. Usar poucos lados e `toNonIndexed()`.
+- **Céu próprio numa sala:** `renderOrder` maior que -1, senão o céu do jogo pinta por cima.
+- **Bicho que não pode entrar em missão, sorteio nem bestiário:** pôr no `MOBDEF` com `enumerable: false`.
+- **Nome de gente igual ao de uma ficha do `povo3d.js` esconde o boneco** (ele acha que é da cidade). Ficha e placa com nomes diferentes.
+- **Teste de tempo com o navegador lento:** o relógio do jogo anda até três vezes mais devagar. Rodar `passoJogo(.033)` em laço, sem esperar o relógio.

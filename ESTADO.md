@@ -4,7 +4,7 @@
 
 > **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
 > **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
-> **A ponta certa agora é o ramo `claude/mochila-separada-6crfzj`** (tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento, o botão de trocar de personagem, a mochila em partes com o nome dos itens e as perguntas na frente das janelas; já juntou o `claude/project-thread-7bdapp`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
+> **A ponta certa agora é o ramo `claude/project-thread-955gu7`** (tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento, o botão de trocar de personagem, a mochila em partes com o nome dos itens, as perguntas na frente das janelas e a fortaleza do Abismo Carmesim; já juntou o `claude/mochila-separada-6crfzj` e o `claude/project-thread-7bdapp`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
@@ -12,11 +12,24 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 438**
-- `sw.js`: dancarina-v588 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v583
-- Último aviso em `3d/avisos.js`: **n433**
+- Tela de entrada: **versão 27/12 · 439**
+- `sw.js`: dancarina-v589 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v584
+- Último aviso em `3d/avisos.js`: **n434**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: a fortaleza do Abismo Carmesim, com 200 guardas (versão 27/12 · 439, v584)
+O Rone: "onde fica o cristal carmesim deveria ser fechado por uns 200 guardas", "É uma grande corporação", "Pra que no final todos possam invadir", "deixa de um jeito meio que intransponível". No ar com o sim dele ("está autorizado tudo"). **Está fechada: a invasão ainda não abriu.**
+- **Onde:** portal novo no Limiar, na rua do meio, lado leste (96, 4), para todos os níveis. Quem cuida dele é um guarda da própria Corporação. Zona `carmesim`, fora do mapa (x 3800, z 800). **Não é o Abismo par da Torre** (`abismo`, `abfundo`).
+- **O lugar:** o cristal negro do livro I, remontado dos pedaços e preso por garras, no meio de uma muralha; em volta, um abismo aceso; uma ponte só, ao sul. O lado de fora é livre, e ninguém ataca lá.
+- **Os 200 (`POSTOS`, em `3d/carmesim.js`):** 64 na parede de escudos, 12 na ponte, 70 na beira do abismo, 40 arqueiros na muralha, 14 no portão (dois são capitães). Quem pisa na ponte dispara o alarme: a tropa baixa as lanças, os arqueiros atiram onde o chão acende e, depois de 11 s, a chuva cobre a ponte inteira. O dano é uma parte da vida de quem leva: nível 5 e nível 300 caem igual, em menos de 10 s.
+- **Os 8 da frente são de verdade:** dá para bater e derrubar, mas outro toma o lugar em 2,6 s. Não dão XP nem item, e o AUTO não mira neles. Passar não dá: `bloq` fecha tudo, também para pulo e habilidade.
+- **Cair não custa nada:** `morreu` e `volta` devolvem para o lado de fora com a vida cheia, sem perder XP nem sacola.
+- **Peso:** os de perto são cópias da pose (um desenho por pose); os de longe são fotos do próprio guarda, tiradas de 8 lados na entrada, num desenho só. No mesmo navegador de teste: chegada 53 desenhos e 138 mil triângulos, parede de escudos com alarme 51 e 304 mil; Limiar 127 e 296 mil; Solmira 318 e 752 mil.
+- **Arquivos:** `3d/carmesim_cena.js` (cenário, tropa, fachada do portal), `3d/carmesim.js` (regras). Ganchos: `blocked` (`f.bloq`), `onDeath` (`morreu`), `updatePlayer` (`Carmesim.volta`), `auto.js` (`d.guarda`), `central.js`, `guardiao_limiar.js`, `povo3d.js`, `limiar_ilha.js` (a rua do meio só vai até o fim do lado que tem porta).
+- **Falta o Rone decidir:** o nome da corporação (está "a Corporação") e quando a invasão abre (dia marcado ou quando juntar gente).
+- **Testado** num WebKit de verdade, no computador, com o servidor local: 844×390 e 1366×700; níveis 5, 150 e 300; avanço e as 29 habilidades contra os escudos; dois jogadores ao mesmo tempo; sair pelo arco e pelo botão; fechar o jogo lá dentro e voltar (acorda na frente do portal); e o chão inteiro conferido ponto a ponto. **Não testado:** iPhone, Mac e Android de verdade.
+- **Para voltar atrás:** tirar as linhas de `carmesim_cena.js` e `carmesim.js` de `3d/index.html` e publicar. O portal some junto. Servidor e contas não mudaram.
 
 ## Feito em 27/12: o nome em cada item da mochila e do baú (versão 27/12 · 438, v583)
 O Rone, com foto da mochila no Mac (ainda a versão de antes da 436): "Olha como t ruim antes eh sabia o que quer cada coisa agora é tudo bagunça". No ar com o sim dele ("está autorizado tudo").

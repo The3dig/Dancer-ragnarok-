@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 27/12
 
+- **🔴 200 guardas fecharam o Cristal Carmesim**: Há um portal novo no **Limiar**, na rua do meio: o **Abismo Carmesim**. O cristal negro voltou a pulsar, e uma grande corporação cercou tudo com um abismo, uma muralha, uma ponte só e **200 guardas**. O lado de fora é livre para andar e olhar. Na ponte, cuidado: **sozinho ninguém passa**. Quem cai volta para fora com a vida cheia, sem perder XP nem item.
 - **Agora cada item diz o que é**: Na **Mochila** e no **baú da casa**, todo item tem o **nome escrito**, sem precisar tocar nele. Os espaços do herói também dizem o que são: arma, capacete, luvas, botas, anel. E quando sair versão nova, o aviso espera você fechar a janela em vez de passar escondido.
 - **Perguntas na frente e conversa sem tampar**: Ao escolher uma **habilidade** ou uma **poção**, a pergunta **em qual barra vai** agora aparece na frente da janela. E, nas conversas, o personagem fica **ao lado**, sem tampar as letras.
 - **Mochila arrumada: cada coisa no seu canto**: As **armas** ganharam uma aba só delas, e as roupas e joias também. Na aba **Tudo**, cada tipo de item aparece separado e com nome: armas, roupas, cartas, poções, mascotes e materiais. O **baú da casa** ficou igual.
