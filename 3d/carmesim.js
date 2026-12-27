@@ -52,7 +52,7 @@ const Carmesim = (() => {
   // ---------------- a frente da falange é de verdade: dá para bater, cai, e vem outro no lugar
   const GUARDA = 'carmesim_guarda', FRENTE = POSTOS.filter(a => a.gr === 'falange' && a.f === 0 && Math.abs(a.x) < 5.3);
   /* fora da lista de bichos do jogo (enumerable: false): não entra em missão, sorteio, bestiário, carta nem mascote */
-  Object.defineProperty(MOBDEF, GUARDA, { enumerable: false, value: { name: 'Guarda da Corporação', lv: 100, hp: 1e6, atk: 1, def: 100, xp: 0, zeny: [0, 0], speed: 0, aggro: 0, respawn: 1e9, objeto: true, guarda: true, rad: .7, drops: [], modelo: r => Modelos3D.mob('cr_guarda', r, 'cr_guarda') } });
+  Object.defineProperty(MOBDEF, GUARDA, { enumerable: false, configurable: true, value: { name: 'Guarda da Corporação', lv: 100, hp: 1e6, atk: 1, def: 100, xp: 0, zeny: [0, 0], speed: 0, aggro: 0, respawn: 1e9, objeto: true, guarda: true, rad: .7, drops: [], modelo: r => Modelos3D.mob('cr_guarda', r, 'cr_guarda') } });
   const RESERVA = 2.6, vivos = [];
   const forca = () => { const L = Math.max(1, P.lv || 1), c = typeof Devorador !== 'undefined' && Devorador.conta ? Devorador.conta : null; return { lv: L, hp: Math.round((c ? c(L, 1) : 60 * L * L) * 34), def: Math.round((c ? c(L, 3) : L * 2) * 1.6) }; };
   function sobe(a) {
@@ -160,7 +160,7 @@ const Carmesim = (() => {
   function update(dt) {
     const ali = dentro(); if (!ali) { if (estava) { estava = false; recolhe(); calma(true); for (const a of POSTOS) { a.p = a.pb; a.r = a.r0; a.muda = 0; a.dx = a.dz = 0; } S.estoca = null; fl.L.length = 0; scene.fog.near = NEVOA0[0]; scene.fog.far = NEVOA0[1]; mostra(false); if (S.fora) S.fora(); } return; }
     if (!S.feito) monta(); mostra(true); const novo = !estava; estava = true;
-    scene.fog.color.setHex(0x2a0c14); scene.fog.near = TOUCH ? 58 : 70; scene.fog.far = TOUCH ? 210 : 250; S.fk = mult(S.fk || 0, S.alarme ? 1 : 0, Math.min(1, dt * 2));
+    scene.fog.color.setHex(0x2a1119); scene.fog.near = TOUCH ? 58 : 70; scene.fog.far = TOUCH ? 210 : 250; S.fk = mult(S.fk || 0, S.alarme ? 1 : 0, Math.min(1, dt * 2));
     if (!foto && !novo && ++pintou > 1) { foto = CenaCarmesim.fotografa(renderer, { x: X0, z: Z0 + 100, g }); tropa.foto(foto); arrT = 0; }
     anima(time, S.fk);
     if (S.manda) S.manda(dt); else guarda(dt);
@@ -183,7 +183,7 @@ const Carmesim = (() => {
   }
   function entrar() {
     if (typeof closeDialog === 'function') closeDialog(); if (typeof autoStop === 'function') autoStop('');
-    P.x = X0; P.z = Z0 + CHEGA; P.y = 0; P.vy = 0; P.face = Math.PI; camS.yaw = 0; camS.pitch = .13; camS.dist = Math.max(camS.dist, TOUCH ? 12 : 13); camS.x = P.x; camS.z = P.z; camS.y = 1.3; P.protT = time + 2; S.leaveT = 1.5; S.armada = false; Audio8.sfx('warp');
+    P.x = X0; P.z = Z0 + CHEGA; P.y = 0; P.vy = 0; P.face = Math.PI; camS.yaw = 0; camS.pitch = .03; camS.dist = Math.max(camS.dist, TOUCH ? 12 : 13); camS.x = P.x; camS.z = P.z; camS.y = 1.3; P.protT = time + 2; S.leaveT = 1.5; S.armada = false; Audio8.sfx('warp');
     if (S.chegou) { if (S.chegou()) return; }
     banner('🔴 ABISMO CARMESIM');
     log(`🔴 <b>Abismo Carmesim</b><br>O cristal negro voltou a pulsar, e ${CORP} fechou tudo em volta dele: um abismo, uma muralha e <b>200 guardas</b>. Só a ponte leva até lá, e <b>sozinho ninguém passa</b>.<br><small>Do lado de fora ninguém te ataca: pode andar e olhar. Cair na ponte não tira XP nem item.</small>`, 'gold');
