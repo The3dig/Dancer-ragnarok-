@@ -13,7 +13,10 @@
 const Chapeus = (() => {
   const G0 = () => window.GAME_BASE || '', num = n => Math.round(n).toLocaleString('pt-BR'), ui = (n, c = '') => `<img class="${c}" src="${G0()}arte/ui/${n}.webp" alt="">`, icone = id => typeof Icones !== 'undefined' ? Icones.html(id) : (ITEMS[id] || {}).ic || '', PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), $c = id => document.getElementById(id);
   /* chapéus com modelo pronto em arte/chapeus */
-  const GLB = new Set(['krav20_capacete']);
+  const GLB = new Set(['krav20_capacete', 'thor20_capacete', 'lyra20_capacete', 'sera20_capacete', 'erya20_capacete', 'mae20_capacete',
+    /* 27/12: os nove que ainda não apareciam; servem em qualquer herói */ 'elmo_guardiao', 'elmo_sem_boca', 'elmo_gigante_cinzas', 'elmo_eclipse', 'elmo_entre', 'coroa_templo', 'capuz_leitor', 'elmo_semrosto', 'elmo_escolha']);
+  /* máscara na boca: um arquivo para as meninas e a Mãe e outro (_fera) para os dois irmãos, que têm a boca mais em cima */
+  const DOIS = new Set(['elmo_sem_boca']), arq = (id, cls) => DOIS.has(id) && ChapeusFormas.tipoDe(cls) === 'fera' ? id + '_fera' : id;
   const DES = [5, 8, 12, 18, 25, 35, 50], ARQ = DES.map(x => x * 2), NIV = [15, 40, 80, 140, 220, 330, 480, 680, 950, 1300, 1700, 2200];
   const TIT = { 3: ['colecionador', '« Colecionador »'], 6: ['cabecafeita', '« Cabeça Feita »'], 9: ['guardachapeus', '« Guardião dos Chapéus »'], 12: ['nenhumigual', '« Nenhum Igual »'] };
   const CAPITULO = new Set(['correntes', 'espinhos', 'biblioteca', 'ultimo', 'naoescrito']), GRANDE = new Set(['campeao', 'primordial', 'sepulcro', 'vazio', 'soberano', 'silencio', 'noitev', 'amigos']);
@@ -51,11 +54,11 @@ const Chapeus = (() => {
 
   // ---------------- a peça na cabeça: escultura daqui ou modelo da oficina
   const MOD = {}; function modelo(id) {
-    if (MOD[id]) return MOD[id]; return MOD[id] = new Promise((ok, no) => new THREE.GLTFLoader().load(`${G0()}arte/chapeus/${id}.glb`, ok, undefined, no)).then(g => { let m = null; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh && !m) m = o; }); const geo = m.geometry; if (!m.matrixWorld.equals(new THREE.Matrix4())) geo.applyMatrix4(m.matrixWorld); const a = m.material, map = a.map, br = a.emissiveMap; for (const t of [map, br]) if (t) { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; } return { geo, mat: pinta(map, br) }; }).catch(e => { delete MOD[id]; throw e; }); }
+    if (MOD[id]) return MOD[id]; return MOD[id] = new Promise((ok, no) => new THREE.GLTFLoader().load(`${G0()}arte/chapeus/${id}.glb`, ok, undefined, no)).then(g => { let m = null; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if (o.isMesh && !m) m = o; }); const geo = m.geometry; if (!m.matrixWorld.equals(new THREE.Matrix4())) geo.applyMatrix4(m.matrixWorld); const a = m.material, map = a.map, br = a.emissiveMap; for (const t of [map, br]) if (t) { t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; } return { geo, mat: pinta(map, br, a.side) }; }).catch(e => { delete MOD[id]; throw e; }); }
   /* a pintura já vem assada na textura: aqui entram a luz do jogo, um fio de luz na borda e o brilho do que é liso */
-  function pinta(map, br) { const m = new THREE.MeshLambertMaterial({ map, emissiveMap: br || null, emissive: br ? 0xffffff : 0x000000 }); m.customProgramCacheKey = () => 'chapeuG'; m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <output_fragment>', `{ vec3 vG = normalize(vViewPosition), rG = reflect(-vG, normal); float fG = pow(1. - saturate(dot(normal, vG)), 3.), sG = pow(saturate(dot(rG, normalize(vec3(.35, .85, .55)))), 18.); outgoingLight += (vec3(.9, .95, 1.1) * fG * .16 + (diffuseColor.rgb * 1.6 + .05) * sG * .55) * (irradiance * .5 + .2); }\n#include <output_fragment>`); }; return m; }
+  function pinta(map, br, lado) { const m = new THREE.MeshLambertMaterial({ map, side: lado, emissiveMap: br || null, emissive: br ? 0xffffff : 0x000000 }); m.customProgramCacheKey = () => 'chapeuG'; m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <output_fragment>', `{ vec3 vG = normalize(vViewPosition), rG = reflect(-vG, normal); float fG = pow(1. - saturate(dot(normal, vG)), 3.), sG = pow(saturate(dot(rG, normalize(vec3(.35, .85, .55)))), 18.); outgoingLight += (vec3(.9, .95, 1.1) * fG * .16 + (diffuseColor.rgb * 1.6 + .05) * sG * .55) * (irradiance * .5 + .2); }\n#include <output_fragment>`); }; return m; }
   function peca(tipo, cls) {
-    let dentro, soltos = []; if (GLB.has(tipo)) { dentro = new THREE.Group(); modelo(tipo).then(o => { const m = new THREE.Mesh(o.geo, o.mat); m.castShadow = !TOUCH; m.frustumCulled = false; m.userData._nc = false; dentro.add(m); }).catch(e => console.warn('chapéu 3D não carregou', tipo, e)); }
+    let dentro, soltos = []; if (GLB.has(tipo)) { dentro = new THREE.Group(); modelo(arq(tipo, cls)).then(o => { const m = new THREE.Mesh(o.geo, o.mat); m.castShadow = !TOUCH; m.frustumCulled = false; m.userData._nc = false; dentro.add(m); }).catch(e => console.warn('chapéu 3D não carregou', tipo, e)); }
     else if (ChapeusFormas.tem(tipo)) { const q = ChapeusFormas.peca(tipo, cls); dentro = q.g; soltos = q.p; } else return null;
     const g = new THREE.Group(); g.add(dentro); return { g, dentro, soltos, tipo, anda: balanca, bal: [0, 0], v: [0, 0], face: null, t: Math.random() * 9, nasce: 0 };
   }
