@@ -164,14 +164,31 @@ const Ninho = (() => {
       <div class="nn-d">${vê === 1 ? '<h3>Valtrion</h3><small>A última das dez</small><p class="nn-h">“Dez aves de guerra guardavam o céu, cada uma um pedaço. No Cisma, nove caíram. Ela não sabe que é a última. Ainda.”</p>' : `<h3>${Sv.irma}</h3><small>${Sv.era} · ${Sv.lugar}</small><p class="nn-h">“${Sv.hist}”</p>`}<p class="nn-p"><small>${vê <= n ? 'O que ela deu' : 'O que ela dá'}</small>${bon}</p>${vê > 1 ? pedido : ''}</div></div></div>`;
   }
   const dono = () => NPCS.find(q => q.dsf === 'balhulk'), pertoDele = () => { const b = dono(); return !!b && Math.hypot(b.x - P.x, b.z - P.z) < 9; };
-  function vaiPara(S) {
-    fecha(); if (['osso_oco', 'cinza_ninho'].includes(S.item) || CAPZ[S.item]) { log(`🪹 ${S.irma} caiu ${S.onde || 'no'} <b>${S.lugar}</b>. O caminho começa no <b>Limiar</b>.`, 'sys'); if (typeof Central !== 'undefined' && Central) { if (Central.noLimiar()) { if (typeof GuardiaoLimiar !== 'undefined' && GuardiaoLimiar) GuardiaoLimiar.chega('central', true); } else Central.ir(); } return; }
-    if (S.item === 'pena_breu') { P.qGo = { x: Tower.door.x, z: Tower.door.z + 5, name: 'Torre do Cisma', clique: true }; log('🪹 O Abismo fica embaixo da Torre do Cisma.', 'sys'); } else P.qGo = { x: 1515, z: -712, name: 'Rio das Memórias', clique: true }; if (typeof autoStart === 'function') autoStart(true);
+  /* 27/12 (o Ludi: "onde acha o Osso Oco? sempre me manda pro Limiar"): de onde vem cada parte das irmãs. É o que a mochila e o Manual do Caçador mostram */
+  function info(id) {
+    const n = +Object.keys(T).find(k => T[k].item === id), S = T[n]; if (!S) return null; const eu = nivel(), agora = !!passo() && passo().item === id, v = Math.round(1 / S.ch);
+    const quem = id === 'cinza_ninho' ? 'cada monstro de lá dá 3, os guardiões dão 20 e o baú, 25' : `cai de qualquer monstro de lá, cerca de 1 em cada ${v}; chefes e guardiões dão 15`;
+    const quando = agora ? `A sua Valtrion está neste passo: <b>${num(tenho(id))} de ${num(QTD)}</b>.` : !eu ? 'Só cai para quem tem a <b>Valtrion</b>, a ave de guerra.' : eu >= n ? 'A sua Valtrion já passou deste passo: não cai mais para você.' : `Só começa a cair quando a sua Valtrion estiver no <b>nível ${n - 1}</b>${P.lv < NV ? ` e você no <b>${NV}</b>` : ''}.`;
+    return { lugar: S.lugar, agora, txt: `<b>${S.lugar}</b>: ${quem}.`, quando, tem: tenho(id) };
+  }
+  /* 27/12 (o Ludi: "Osso Oco não tá aqui, mas sei que tenho 36"): "Deixar no ninho" tira da mochila, e a aba Missão ficava vazia. Agora ela mostra o passo inteiro */
+  function pedido() {
+    const S = passo(); if (!S) return null; const pv = provaFeita(S), km = S.prova[0] === 'km';
+    return { nivel: nivel() + 1, irma: S.irma, itens: itens(S).map(id => ({ id, tem: tenho(id), no: Math.min(QTD, entregue(id)), bolsa: P.inv[id] || 0, falta: Math.max(0, QTD - tenho(id)) })), de: QTD, prova: { txt: S.prova[2], tem: km ? pv.toFixed(1).replace('.', ',') : num(pv), de: S.prova[1] + (km ? ' km' : ''), k: Math.min(1, pv / S.prova[1]), ic: km ? 'ic_mapa' : 'ic_coroa' }, pronto: completo(S) };
+  }
+  /* leva até a porta do lugar certo. O nome do destino não pode ter "Ossário": o Guardião do Limiar (guardiao_limiar.js) apagaria o caminho */
+  function caminho(id) {
+    const n = Object.keys(T).find(k => T[k].item === id), S = T[n]; if (!S || P.dead) return; fecha(); if (typeof dialogOpen !== 'undefined' && dialogOpen) closeDialog();
+    if (id === 'osso_oco') { if (zoneOf(P.x, P.z) === 'cata' && !Central.noLimiar()) { log('🪹 É aqui mesmo: qualquer monstro das <b>Catacumbas</b> pode soltar o Osso Oco.', 'sys'); return; } if (!Central.noLimiar()) Central.ir(); const L = Catacumba.LIM; P.qGo = { x: L.x, z: L.z - 80, name: 'a porta das Catacumbas', clique: true }; log(`🪹 ${S.irma} caiu nas <b>Catacumbas do Ossário</b>. A porta fica no fundo do poço, ao norte da ilha: você vai andando e nadando sozinho até lá.`, 'sys'); if (typeof autoStart === 'function') autoStart(true); return; }
+    if (id === 'cinza_ninho') { if (Central.porta('fsinos')) log('🪹 A Cinza de Ninho cai nas três <b>Fendas do Vazio</b>. Você vai andando até a primeira, o <b>Campanário do Vazio</b>.', 'sys'); return; }
+    if (CAPZ[id]) { return Capitulos.painel(Math.max(0, Capitulos.CAP.findIndex(k => k.k === CAPZ[id]))); }
+    if (id === 'pena_breu') { log('🪹 O Abismo fica embaixo da <b>Torre do Cisma</b>.', 'sys'); return Mascotes.irPara(Tower.door.x, Tower.door.z + 5, 'a Torre do Cisma'); }
+    const o = Mascotes.ondeVive('memoriaAfogada'); Mascotes.irPara(o.x ?? 1515, o.z ?? -712, 'o Rio das Memórias');
   }
   function abre(n = 0) {
     if (!Montaria.tem()) return; sel = n; if (typeof fecharJanelas === 'function') fecharJanelas('ninhowin'); if (dialogOpen) closeDialog(); const iw = $('invwin'); if (iw) iw.classList.add('hidden');
     if (!el) { el = document.createElement('div'); el.id = 'ninhowin'; document.body.appendChild(el); el.addEventListener('click', e => { if (e.target === el || e.target.closest('.nn-x')) return fecha(true); const k = e.target.closest('[data-n]'); if (k) { sel = +k.dataset.n; Audio8.sfx('click'); return desenha(); } const a = e.target.closest('[data-a]'); if (!a) return; const S = passo(); if (!S) return;
-      if (a.dataset.a === 'deixa') { entrega(); desenha(); } else if (a.dataset.a === 'ir') vaiPara(S); else if (a.dataset.a === 'cresce') { if (!pertoDele()) { const b = dono(); fecha(); if (b) { P.qGo = { x: b.x, z: b.z, name: 'Balhulk', clique: true }; if (typeof autoStart === 'function') autoStart(true); } } else if (P.zeny < S.cr) { Audio8.sfx('miss'); log(`🪹 Faltam <b>${num(S.cr - P.zeny)} cr</b>.`, 'bad'); } else cresce(); } }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto()) fecha(true); }); }
+      if (a.dataset.a === 'deixa') { entrega(); desenha(); } else if (a.dataset.a === 'ir') caminho(S.item); else if (a.dataset.a === 'cresce') { if (!pertoDele()) { const b = dono(); fecha(); if (b) { P.qGo = { x: b.x, z: b.z, name: 'Balhulk', clique: true }; if (typeof autoStart === 'function') autoStart(true); } } else if (P.zeny < S.cr) { Audio8.sfx('miss'); log(`🪹 Faltam <b>${num(S.cr - P.zeny)} cr</b>.`, 'bad'); } else cresce(); } }); document.addEventListener('keydown', e => { if (e.key === 'Escape' && aberto()) fecha(true); }); }
     el.classList.add('on'); desenha(); Audio8.sfx('open');
   }
   function fecha(som) { if (el) el.classList.remove('on'); if (som) Audio8.sfx('click'); }
@@ -192,5 +209,5 @@ const Ninho = (() => {
     .nn-bt { display: flex; gap: 8px; margin-top: 9px; } .nn-bt button { flex: 1; min-height: 42px; padding: 6px 10px; border-radius: 12px; border: 1.5px solid rgba(160,200,255,.45); background: linear-gradient(180deg, #2c4672, #1a2a4a); font-size: 14.5px; font-weight: 800; } .nn-bt .ouro { border-color: #ffe6a0; background: linear-gradient(180deg, #e8b24a, #ab7420); color: #2a1604; }
     @media (max-height: 470px) { .nn-w header { padding: 4px 9px 4px 14px; } .nn-w h2 { font-size: 16.5px; } .nn-nv { font-size: 12.5px; } .nn-x { width: 28px; height: 28px; } .nn-e { width: 38%; padding: 4px 8px 8px; } .nn-n { font-size: 11.5px; } .nn-t { gap: 3px; } .nn-d { padding: 7px 12px 8px; } .nn-d h3 { font-size: 17px; display: inline; margin-right: 8px; } .nn-d > small { font-size: 11.5px; } .nn-h { margin: 2px 0 5px; font-size: 12.5px; line-height: 1.25; } .nn-p { padding: 4px 9px; margin-bottom: 6px; font-size: 12.5px; } .nn-p small { display: inline; margin-right: 6px; } .nn-i { padding: 2px 7px; margin-bottom: 3px; gap: 8px; } .nn-ic, .nn-ic img { width: 29px !important; height: 29px !important; } .nn-tx b { font-size: 12.5px; } .nn-b { height: 5px; margin-top: 2px; } .nn-i em { font-size: 13px; } .nn-i em small { display: inline; margin-left: 3px; } .nn-bt { margin-top: 5px; } .nn-bt button { min-height: 34px; font-size: 13px; padding: 3px 8px; } }`;
   document.head.appendChild(css); if (typeof JANELAS !== 'undefined' && !JANELAS.includes('ninhowin')) { }
-  return { ar, N, T, PAL, RESTO, nivel, passo, soma, vel, caiu, fenda, andou, entrega, cresce, carga, abre, fecha, aberto, fala, foto, textoBonus, completo, cena };
+  return { info, caminho, pedido, ar, N, T, PAL, RESTO, nivel, passo, soma, vel, caiu, fenda, andou, entrega, cresce, carga, abre, fecha, aberto, fala, foto, textoBonus, completo, cena };
 })();

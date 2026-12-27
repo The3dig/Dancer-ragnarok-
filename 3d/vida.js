@@ -884,7 +884,8 @@ const Vida = (() => {
     ['equip', '⚔️', 'Equip.', I => I.kind === 'equip'],
     ['mat', '🪨', 'Material', I => I.kind === 'mat'],
     ['carta', '🃏', 'Cartas', I => I.kind === 'carta'],
-    ['uso', '🧪', 'Usáveis', I => !!(I.use || I.heal || I.spH)],
+    ['uso', '🧪', 'Usáveis', I => !!(I.use || I.heal || I.spH) && I.kind !== 'isca'],
+    ['mascote', '🐾', 'Mascotes', I => I.kind === 'isca'],
     ['sitio', '🌾', 'Sítio', I => ['semente', 'colheita', 'racao', 'comida'].includes(I.kind)],
     ['missao', '📜', 'Missão', (I, id) => I.kind === 'ninho' || typeof Quests !== 'undefined' && Quests.needItems && !!Quests.needItems()[id]],
   ];
@@ -989,10 +990,12 @@ const Vida = (() => {
     }
     if (a === 'uncard') { const c = P.cards && P.cards[v]; if (c) { add(c, 1); P.cards[v] = null; log(`Tirou <b>${it(c).name}</b>.`, 'sys'); } }
     if (a === 'ninho') { closeInv(); return Ninho.abre(); }
+    if (a === 'ninhoir') { closeInv(); return Ninho.caminho(v); }
     if (a === 'relicario') { closeInv(); return Reliquias.abrir(); }
     if (a === 'trade') { closeInv(); return tradePick(); }
     if (a === 'leilao') { closeInv(); return Leilao.abre(v ? { vende: v } : {}); }
     if (a === 'chapeus') { closeInv(); return Chapeus.abre(v ? { id: v } : {}); }
+    if (a === 'mascotes') { closeInv(); return Mascotes.abre(v ? { aba: 'album', t: v.replace(/^isca_/, '') } : {}); }
     if (a === 'ondecai') { closeInv(); return Manual.abre(v ? { item: v } : { busca: true }); }
     if (a === 'stall') { closeInv(); return st.stall ? closeStall() : stallSetup(); }
     P.hp = Math.min(P.hp, stats.maxHp()); P.sp = Math.min(P.sp, stats.maxSp());

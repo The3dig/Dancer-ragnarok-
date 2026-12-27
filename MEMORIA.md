@@ -90,3 +90,9 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Tudo que falta fica escrito no repositório** ("vc vai deixar por escrito tudo que ficou faltando fazer dentro do seu repositório"): atualizar a FILA a cada publicação.
 - **Os livros não foram publicados e este repositório é aberto:** só pode entrar aqui, no jogo e em comentário, o texto da amostra (`3d/livros-txt.js`). Segredos do jogo também não se escrevem em arquivo daqui.
 - Equilíbrio se mede, não se chuta: `scripts/teste/balanco/`.
+
+## Lições de 27/12 (mascotes e Ninho)
+- **Caminho para o Limiar:** o Guardião do Limiar apaga o destino que tem "Ossário" no nome (`comDestino`). Para levar alguém direto, usar `Central.porta(id)` ou outro nome.
+- **Todo dano da pessoa passa por `dmgMob`** (espinhos, insígnias, companheiros também), menos o veneno, que é no `updateMob`. Regra nova de dano entra nos dois.
+- **"Deixar no ninho" tira da mochila.** Tela que conta item de missão tem que somar `P.inv` com o que já foi entregue.
+- **WebKit de verdade no computador:** esperar `document.readyState === 'complete'` antes de tocar em Entrar; antes disso dá "Can't find variable" que não é erro do jogo.

@@ -264,5 +264,11 @@ const Capitulos = (() => {
         ? { label: `📖 Cap. ${C.rom} · ${C.nome} (Nv ${C.lv}–${C.topo})`, fn: () => entrar(SALAS[C.i]) }
         : { label: `🔒 Cap. ${C.rom} · ${C.nome} · nível ${C.lv}`, fn: () => { log(`📖 O Capítulo ${C.rom} pede <b>nível ${C.lv}</b>.`, 'bad'); return true; } }).concat(typeof Arsenal !== 'undefined' && Arsenal ? [{ label: '📜 Trocar Páginas Arrancadas por equipamento', fn: () => { Arsenal.troca(() => Central.falar('capitulos')); return true; } }] : []) },
   };
-  return { DG, PREG, CAP, SALAS, entrar: i => entrar(SALAS[i]), vida, dano, xpDe, _caos: i => abreCaos(SALAS[i]) };
+  /* 27/12: leva até o portal dos Capítulos, no Limiar. O Manual do Caçador, a caça automática e as evoluções já chamavam por este nome, mas ele não existia:
+     o botão "Ir caçar" dos bichos dos Capítulos não fazia nada. Agora o Ninho também usa */
+  function painel(i = 0) {
+    if (typeof Central === 'undefined' || !Central || !Central.porta('capitulos')) return; const C = CAP[i] || CAP[0];
+    log(`📖 <b>Capítulo ${C.rom} · ${C.nome}</b> <small>(nível ${C.lv} a ${C.topo})</small>: você vai andando até o portal dos <b>Capítulos do Livro</b>. Chegando lá, escolha o capítulo.`, 'sys');
+  }
+  return { DG, PREG, CAP, SALAS, painel, entrar: i => entrar(SALAS[i]), vida, dano, xpDe, _caos: i => abreCaos(SALAS[i]) };
 })();

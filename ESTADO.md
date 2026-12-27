@@ -16,6 +16,26 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## PRONTO, NÃO PUBLICADO (27/12): mascotes de cara nova, Osso Oco e aba Missão
+No ramo `claude/project-thread-99ca38`, esperando o sim do Rone. **Nada no ar, nada no servidor, nenhuma conta mexida.**
+Pedido dele, por print do Ludi: "Pode ter repetidos, pode fazer o álbum de Pet também, muda o símbolo dos Pet pra cada Pet melhora esse sistema todo pq hoje tá muito bagunçado".
+- **Janela Mascotes** (`3d/mascotes.js`, tecla P, mochila, placa do quintal): **Bolsa** (quem anda com você, quem está no quintal, até 14, e quem descansa; troca de qualquer lugar) e **Álbum** (os 52 que dá para capturar, por região, com lugar, bônus, chance de verdade e o botão que leva até lá). O bicho aparece vivo num palco, como no Livro de Chapéus.
+  O livro antigo contava mais de 100 porque incluía blocos, Catacumbas e Capítulos, que não deixam isca. O texto antigo também dava as chances erradas; **as chances do jogo não mudaram**.
+- **Repetidos:** `P.pets[bicho] = { at, n, q }` (n = quantos, q = quantos no quintal). O save antigo vira n: 1 sozinho. Só quem anda com a pessoa dá bônus. A versão antiga lê o save novo sem perder ninguém.
+- **Símbolo próprio** para cada mascote e para cada isca: 104 desenhos em `3d/arte/mascotes/`, tirados dos modelos do jogo (`scripts/mascotes/LEIAME.md`).
+- **Capturar sem matar:** usar a isca liga a captura daquele bicho (`Mascotes.cap`). Todo dano seu passa por `Mascotes.segura` (uma linha no `dmgMob` e uma no veneno, `game3d.js`) e para em 5% da vida: golpe, espinhos, insígnias, companheiros. A tira embaixo mostra vida, chance e o botão. A caça automática para sozinha quando ele fica fraco.
+  Não vira vantagem na luta: o golpe segurado não conta dano, não cura e não dá prêmio. Se o bicho morre antes, as iscas voltam. **Limite:** o golpe de OUTRO jogador ainda pode matar.
+- **Iscas no leilão**, de 5 em 5 (uma captura cheia): item `isca_<bicho>_x5`, que só existe dentro do leilão e na mochila vira 5 iscas. O servidor não precisou mudar. A casa de leilões não vende isca.
+- **Mochila:** aba Mascotes (as iscas saíram de Usáveis) com a faixa que abre a Bolsa. No celular as oito abas ficam em duas fileiras.
+- **Ninho de Valtrion:** "Onde cai?", a mochila e o Manual dizem o lugar certo dos nove itens e que só caem para quem está naquele passo (`Ninho.info`). "Como chegar" leva até a porta (`Ninho.caminho`): Catacumbas, o herói anda, mergulha e entra; Capítulos e Fendas, a janela do portal abre na chegada.
+  A **aba Missão** mostra o passo inteiro com o que já foi entregue (`Ninho.pedido`): os 36 do Ludi estavam no ninho, por isso a aba dizia "nenhum item". Quantidades, chances e o que já foi entregue não mudaram.
+- **Achado no caminho:** `Capitulos.painel` não existia, e o "Ir caçar" dos bichos dos Capítulos (Manual, caça automática e evoluções) não fazia nada. Agora leva até o portal.
+- **Citação a outro jogo:** saiu do texto da isca e da janela "Atributos novos". Avisos antigos que ainda citam (`avisos_antigos.js`, não mexidos): n345, n301, n245, n181, n165, n68, n60, n25 e n23.
+- **Prêmio do Álbum: SÓ PROPOSTA, desligado, falta ele decidir.** 13 bichos: título "Amigo dos Bichos". 26: +1% de vida. 39: +1% de ataque e magia. 52: +1% de cada e o título "Guardião do Quintal". É do tamanho de dois níveis do Livro de Chapéus.
+- **Testado:** o jogo inteiro na simulação (`scripts/mascotes/laboratorio`, celular e computador), o leilão com o servidor local, e as telas num WebKit de verdade (motor do iPhone, no computador) em 844×390 e 1280×760. **Não testado:** iPhone e Android de verdade, e dois jogadores batendo no mesmo bicho.
+- **Para publicar, só com o sim dele:** juntar este ramo no `claude/dazzling-curie-x3vig3` e rodar o `scripts/publicar.sh`. Aviso sugerido (sem citar jogador): título "Mascotes de cara nova", texto "Agora dá para ter repetidos, trocar quem anda com você direto da mochila e completar o Álbum com 52 bichos. Para capturar, use a isca e bata à vontade: os seus golpes param antes de ele morrer. Iscas também vão ao leilão."
+- **Para voltar atrás:** publicar de novo os arquivos de `9503784` (`3d/mascotes.js`, `mochila.js`, `vida.js`, `leilao.js`, `manual.js`, `ninho.js`, `central.js`, `capitulos.js`, `catacumbas.js`, `game3d.js`). Se já houver lote `_x5` no leilão, manter o `leilao.js` e o `mascotes.js` novos: a versão antiga não sabe abrir o pacote.
+
 ## FILA (pedidos do Rone de 26/12, nesta ordem; ele pediu "uma requisição por vez pra não se perder")
 Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são dele.
 1. **Equipamento só de cada herói do nível 20 em diante** ("não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"). **CÓDIGO PRONTO e testado (26/12), DESLIGADO, esperando a arte:** `3d/linhagem.js`,

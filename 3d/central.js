@@ -146,7 +146,7 @@ const Central = (() => {
       const dx = (lx - d.x) / K, dz = (lz - d.z) / K, c = Math.cos(-d.ry), s = Math.sin(-d.ry), px = dx * c + dz * s, pz = -dx * s + dz * c;
       const dentro = Math.abs(px) < W - 0.4 && pz > -1.2 && pz < 1.6;
       if (!dentro && Math.hypot(px, pz) > 4.5) d.arm = true;
-      else if (dentro && d.arm && !P.dead && !dialogOpen) { d.arm = false; Audio8.sfx('warp'); d.abrir(); }
+      else if (dentro && d.arm && !P.dead && !dialogOpen) { d.arm = false; Audio8.sfx('warp'); if (P.qGo && P.qGo.name === d.nome) { P.qGo = null; if (typeof autoStop === 'function') autoStop(''); } d.abrir(); }
     }
   }
   /* pilares, braseiros e a parte de trás do portal são sólidos; o vão fica livre */
@@ -170,6 +170,8 @@ const Central = (() => {
     C.irLimiar('central'); P.qGo = null;
     log('🌀 <b>Central das Masmorras</b>: aqui no Limiar ficam as entradas do <b>Templo do Eco Selado</b>, da <b>Cripta das Cartas</b> e da <b>Arena</b>, além da grande entrada das <b>Catacumbas</b> ao norte. Pise no portal da masmorra para entrar.', 'gold');
   }
+  /* 27/12: anda sozinho até dentro do vão do portal: chegando, a janela daquela masmorra abre (Ninho e Capítulos usam) */
+  function porta(id) { const d = DG.find(q => q.id === id); if (!d || P.dead) return null; if (typeof dialogOpen !== 'undefined' && dialogOpen) closeDialog(); if (!noLimiar()) ir(); P.qGo = { x: C.LIM.x + d.x - Math.sin(d.ry || 0), z: C.LIM.z + d.z - Math.cos(d.ry || 0), name: d.nome, clique: true }; if (typeof autoStart === 'function') autoStart(true); return d; }
   /* opção "ir à central" nas falas da Ilka, da Zaíra e do Brakus (só quando a pessoa está fora do Limiar) */
   const noLimiar = () => Math.hypot(P.x - C.LIM.x, P.z - C.LIM.z) < C.LIM.r + 10;
   const opcao = () => noLimiar() ? [] : [{ label: '🌀 Ir à Central das Masmorras (Limiar)', fn: () => { closeDialog(); ir(); } }];
@@ -185,5 +187,5 @@ const Central = (() => {
     if (typeof running === 'undefined' || !running || typeof MASMORRAS === 'undefined') return; const lim = noLimiar(); if (lim === eraLim || !lim && MASMORRAS[zoneOf(P.x, P.z)]) return; eraLim = lim;
     for (const d of DG) { const M = MASMORRAS[CHAVE[d.id]]; if (!M || !M.saida) continue; if (!SAI[d.id]) SAI[d.id] = { x: M.saida.x, z: M.saida.z }; Object.assign(M.saida, lim ? { x: C.LIM.x + d.x + Math.sin(d.ry) * 19, z: C.LIM.z + d.z + Math.cos(d.ry) * 19 } : SAI[d.id]); }
   }, 400);
-  return { DG, portas, ir, opcao, noLimiar, falar };
+  return { DG, portas, porta, ir, opcao, noLimiar, falar };
 })();
