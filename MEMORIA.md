@@ -55,6 +55,7 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - Torre: 90 andares; dos 31 aos 90 usa `curva(i)` lisa (antes saltava 11x).
 - Várias conversas usam o mesmo ramo: `git fetch` + `merge` antes de começar.
 - Salvamento (27/12): quem grava é `save()` + `Nuvem.enviar`; o `_b` de cada salvamento diz de qual versão do servidor ele continua. Nunca gravar `reino-slot-*` por fora disso, e testar qualquer mudança em `nuvem.js` com duas abas e com o servidor caindo.
+- Tipo de item novo (27/12): dizer em que parte da mochila ele mora, em `parte(id)` do `3d/mochila.js`; as abas, a aba Tudo, o baú da casa, a troca e a banca saem todas dali. O Rone quer cada coisa no seu canto (armas, materiais e mascotes separados).
 - Lugar novo onde uma peça pode ficar guardada (Livro, baú, banca): acrescentar no `limparRefino` do `vida.js`, senão o refino e as estrelas somem em 2 segundos.
 - Navegador de verdade na máquina da nuvem, quando o Chromium do Playwright não vem: `apt-get update && apt-get install gir1.2-webkit2-4.1 python3-gi` (WebKit, o motor do iPhone) e `xvfb-run`; o jogo inteiro abre nele com o `scripts/teste/sobe.sh` ligado.
 
@@ -106,7 +107,7 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 ## Lições de 27/12 (Atributos claros)
 - **Trabalho parado de outra conversa sem salvar** dá para recuperar inteiro pelo registro dela (os arquivos que escreveu e os comandos que rodou), sem acordar ninguém. Encaixar no código de hoje, trecho por trecho, nunca colar o arquivo por cima.
 - **Nome de classe de estilo curto se repete:** `.at-` já era do `auto.js` (caça automática) e uma janela apagava a outra. Antes de escolher o prefixo: `grep -n "\.xx-" 3d/*.js 3d/*.css`. O dos atributos é `.atb-`.
-- **A caixa de conversa (`#dialog`) mora dentro do `#hud` (z-index 2)**, mas desde a 436 ela sobe sozinha na frente de qualquer janela (`dialogoNaFrente()`). Tela cheia nova presa no `body`: usar a classe `win` ou pôr o id em `TELAS_CHEIAS` (`game3d.js`), e camada abaixo de 98; janela nova dentro do `#hud`, abaixo de 48.
+- **A caixa de conversa (`#dialog`) mora dentro do `#hud` (z-index 2)**, mas desde a 437 ela sobe sozinha na frente de qualquer janela (`dialogoNaFrente()`). Tela cheia nova presa no `body`: usar a classe `win` ou pôr o id em `TELAS_CHEIAS` (`game3d.js`), e camada abaixo de 98; janela nova dentro do `#hud`, abaixo de 48.
 - **`body.touch #janela` ganha de `#janela.classe`:** regra de tamanho para janela nova precisa das duas formas, senão no celular fica com a largura velha.
 - **Força do herói se mexe só em `stats` (`game3d.js`)** e se mede com `run_a.txt` antes e depois.
 

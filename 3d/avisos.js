@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n431', data: '27/12', im: 'mochila_partes', t: 'Mochila arrumada: cada coisa no seu canto', d: 'As <b>armas</b> ganharam uma aba só delas, e as roupas e joias também. Na aba <b>Tudo</b>, cada tipo de item aparece separado e com nome: armas, roupas, cartas, poções, mascotes e materiais. O <b>baú da casa</b> ficou igual.' },
     { id: 'n430', data: '27/12', im: 'escolha_heroi', t: 'Trocar de personagem ficou fácil', d: 'Toque no botão das <b>três barras</b>, no fim da barra de cima: <b>Trocar de personagem</b> é o primeiro da lista. O jogo salva e abre os seus heróis. No celular, esse menu agora cabe inteiro na tela.' },
     { id: 'n429', data: '27/12', t: 'Missões que dão equipamento', d: 'São <b>26 missões novas</b>, do nível 2 ao 280, e cada uma dá uma peça de equipamento. Veja todas no <b>Manual do Caçador</b>, na aba nova <b>Missões</b>: quem pede, onde fica, o que fazer e o que você ganha. Na entrega, a janela já mostra o que falta do conjunto e quem solta. E a história voltou a andar para quem parou em <b>A queda</b>, depois do Vale dos Mortos.' },
     { id: 'n428', data: '27/12', im: 'som_luta', t: 'Cada bicho com a voz certa', d: 'O <b>Topo da Torre</b> ganhou música própria. A <b>Larva da Essência</b>, o <b>Eco Faminto</b> e mais 14 monstros e chefes agora têm a voz deles, e a ilha do <b>Limiar</b> tem o próprio som. Os bônus das suas cartas e peças não mudaram.' },

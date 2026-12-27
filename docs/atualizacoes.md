@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 27/12
 
+- **Mochila arrumada: cada coisa no seu canto**: As **armas** ganharam uma aba só delas, e as roupas e joias também. Na aba **Tudo**, cada tipo de item aparece separado e com nome: armas, roupas, cartas, poções, mascotes e materiais. O **baú da casa** ficou igual.
 - **Trocar de personagem ficou fácil**: Toque no botão das **três barras**, no fim da barra de cima: **Trocar de personagem** é o primeiro da lista. O jogo salva e abre os seus heróis. No celular, esse menu agora cabe inteiro na tela.
 - **Missões que dão equipamento**: São **26 missões novas**, do nível 2 ao 280, e cada uma dá uma peça de equipamento. Veja todas no **Manual do Caçador**, na aba nova **Missões**: quem pede, onde fica, o que fazer e o que você ganha. Na entrega, a janela já mostra o que falta do conjunto e quem solta. E a história voltou a andar para quem parou em **A queda**, depois do Vale dos Mortos.
 - **Cada bicho com a voz certa**: O **Topo da Torre** ganhou música própria. A **Larva da Essência**, o **Eco Faminto** e mais 14 monstros e chefes agora têm a voz deles, e a ilha do **Limiar** tem o próprio som. Os bônus das suas cartas e peças não mudaram.
