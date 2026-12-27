@@ -24,3 +24,7 @@ Se for aprovado, no jogo muda: a tela de escolha (`3d/palco.js`) passa a usar es
 
 Limite do Rone (26/12): "Não mexer nada no jogo, isso é tudo no login." Se for aprovado, estes arquivos entram só na criação de personagem
 (entrar no reino, escolher o personagem, criar novo); luta, habilidades, mapas e dados dos jogadores ficam como estão.
+
+## Cuidado aprendido em 27/12
+A prévia não abriu no iPhone por um nome sem declarar no `tela.js` (`E = ...` em modo estrito). O contexto do jsdom deixava isso passar calado.
+Agora o `foto.js` roda os arquivos num contexto limpo, com as mesmas regras do navegador, e um erro desses para o teste na hora.
