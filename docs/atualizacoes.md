@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 27/12
 
+- **🎩 Agora todo chapéu aparece no herói**: Mais nove capacetes ganharam forma, do **Elmo do Guardião Eterno** ao **Elmo da Primeira Escolha**: agora **todo item de cabeça** aparece no herói. Consertamos também o **Livro de Chapéus**, que às vezes esvaziava ao sair e voltar e apagava o refino do chapéu guardado. E quem pegou o **Gorro de Natal** acha ele no Livro, em **De festa**: um toque e ele volta para a cabeça.
 - **🐦 A ave de guerra aparece inteira**: No **Ninho de Valtrion**, a sombra e a foto das irmãs saíam sem a cabeça e sem os pés. Está consertado. A ave também aparece inteira quando você cavalga **embaixo das árvores** e quando outro jogador passa montado **lá longe**.
 
 ## 26/12

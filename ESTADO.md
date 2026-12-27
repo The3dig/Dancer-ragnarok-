@@ -5,12 +5,14 @@
 > **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
 > **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Quem tem trabalho não salvo (a conversa do MMO, nos **Atributos claros**: `3d/atributos.js`,
 > `game3d.js`, `grupo.js`): guardar primeiro (`git stash` ou commit), juntar e só então publicar. Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
+> **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `b67af5b`
+> (sai do seu `claude/new-session-7fm2ni`, que não foi mexido). Juntar esse ramo antes de continuar os capacetes; o aviso completo está no fim de `kit-kravenox/equipamentos/LEIA-ME.md` de lá.
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 422**
-- `sw.js`: dancarina-v572 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v567
-- Último aviso em `3d/avisos.js`: **n418**
+- Tela de entrada: **versão 27/12 · 423**
+- `sw.js`: dancarina-v573 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v568
+- Último aviso em `3d/avisos.js`: **n419**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -21,8 +23,8 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
    sua. As missões da história que davam peça de região dão a do herói. As peças de região param de cair quando a faixa entra (`APOSENTA`); as que os jogadores têm continuam.
    **Para ligar uma faixa:** pôr os ícones (`<pre><faixa>_<espaço>`, ex. `krav20_arma`) em `3d/arte/icones` com o `scripts/icones/recebe.py`, juntar os nomes na lista do `3d/arte-icones.js` e escrever a faixa em `PRONTAS`. Testar sem arte: abrir com `#linhagem=20,40,60,85` (só em localhost).
    Medido: só com as 3 peças da história o herói já bate mais que com o conjunto de região de hoje; o conjunto cheio, de 1,4 a 2,7 vezes. A amostra de 6 capacetes está com a outra conversa: **falta o Rone aprovar** para ela esculpir as 42 da faixa 20 (depois 40, 60 e 85; os nomes estão no `linhagem.js`).
-2. **Chapéus: MODELOS PRONTOS, NÃO PUBLICADOS** (27/12, terceira conversa), no ramo `claude/project-thread-9p425r`, esperando o Rone ver. Os nove que não apareciam já vestem nos seis heróis; os cinco de herói do nível 20 já estão na pasta e na lista `GLB` e
-   só entram no jogo quando a faixa 20 da `linhagem.js` for ligada (item 1). Ver "Chapéus que faltavam". Pergunta em aberto com ele: desbloquear e guardar dão o mesmo bônus (pontos do Livro) ou cada um dá um atributo?
+2. ~~Chapéus que não apareciam~~: feito e no ar (27/12, v568), ver "Feito em 27/12: todo item de cabeça aparece". Os cinco de herói do nível 20 já estão na pasta e na lista `GLB` e só entram no jogo quando a faixa 20 da `linhagem.js` for ligada (item 1).
+   **Pergunta em aberto com ele:** desbloquear e guardar dão o mesmo bônus (pontos do Livro, como hoje) ou cada um dá um atributo diferente ("quando vc cria um hat ganha algum atributo e quando guarda ganha outro")? Não mudar antes da resposta.
 3. **Missões secundárias que dão equipamento**, todas listadas no Manual.
 4. **Atributos claros:** três caminhos prontos por herói (Ataque, Equilibrado, Sobrevivência ou Suporte), com um toque, distribuindo sozinho a cada nível; manual continua livre; explicar o que cada atributo faz para aquele herói. O jeito dele de mago: INT e
    DEX ("pra acelerar a skill") e um pouco de VIT. Achar os melhores medindo (`scripts/teste/balanco/`), depois do item 6.
@@ -31,9 +33,9 @@ Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são
 7. **Loja de Visuais no estilo novo** (achado em 26/12 fazendo o Livro de Chapéus): a janela de auras, rastros e títulos ainda usa emoji grande e fundo antigo.
 9. Esperando o Rone testar no aparelho dele: a entrada do jogo leve no iPhone; a faixa preta no iPhone; os cliques no som para o Lud.
 
-## PRONTO, NÃO PUBLICADO (27/12): o gorro que sumia e o Livro de Chapéus que não ficava salvo
+## Feito em 27/12: o gorro que sumia e o Livro de Chapéus que não ficava salvo (v568)
 Pedido do Rone por prints do Ludi: "meu gorro de natal sumiu depois que equipei outra skin, não tá no inventário, nem no livro" e "os hat não fica guardado no livro totalmente, toda vez que sai do jogo e volta tem que colocar eles no livro de novo".
-Está no ramo `claude/project-thread-3dco11`. **Só publicar com o sim dele.** Servidor, banco e desenhos não mudam.
+No ar com o sim dele ("Põe os dois no ar"), junto com os chapéus novos. Servidor, banco e desenhos não mudaram.
 - **Gorro:** usar outro chapéu do Livro só tirava o gorro da cabeça; ele continuava da pessoa, mas só voltava pela Loja de Visuais, aba Festa. Agora a peça de festa mora no Livro ("De festa", `FESTA` em `3d/chapeus.js`), com Usar e Tirar, e um aviso diz para onde foi.
 - **Livro que esvaziava:** o jogo voltava para um salvamento antigo (o chapéu saía do Livro e reaparecia na mochila). Repetido num navegador de verdade com o servidor local: outra aba (ou o atalho da Tela de Início) ainda aberta gravava o estado velho por cima, no aparelho, enquanto a pessoa escolhia o herói.
   Também repetidos em simulação: aparelho que dormiu enquanto a pessoa jogava em outro; sair com um envio no meio; um envio que nunca responde prendia todos os seguintes; sair sem o último envio chegar. Qual deles foi o do Ludi não dá para saber daqui. Tudo em `3d/nuvem.js`:
@@ -67,17 +69,17 @@ O Rone, depois de testar a prévia no iPhone: "está divino", "Pode implementar"
 - **Testado:** o jogo inteiro na simulação sem navegador (conta nova, 1, 2 e 3 personagens, criar, nome repetido, entrar, voltar, apagar, sair, internet caindo, arquivo que não vem) e a parte de texto e botões num Chrome de verdade (celular deitado, em pé e computador). **Não testado:** 3D da
   versão final num iPhone ou Android de verdade. As histórias dos heróis não foram conferidas com o livro.
 
-## Chapéus que faltavam (27/12; PRONTO, NÃO PUBLICADO)
+## Feito em 27/12: todo item de cabeça aparece (v568)
 O Rone: "todo item de cabeça aparecesse e que a gente tivesse um livro pra guardar"; "consegue continuar de onde pararam lembrando que tudo passa pelas duas conversas". Feito pela terceira conversa, com as regras das duas.
 - **São 30 capacetes no jogo e os 30 aparecem.** Faltavam nove: `elmo_guardiao`, `elmo_sem_boca`, `elmo_gigante_cinzas`, `elmo_eclipse`, `elmo_entre`, `coroa_templo`, `capuz_leitor`, `elmo_semrosto`, `elmo_escolha`. Cada um é a mesma escultura do ícone (oficina da conversa dos
   desenhos), com a janela do rosto aberta: 2 mil a 2,4 mil faces, 100 a 210 KB, só desce quando alguém usa.
 - **Elmo sem Boca:** a máscara tapa a boca e deixa os olhos livres. Como os irmãos têm a boca mais em cima, são dois arquivos (`elmo_sem_boca.glb` e `elmo_sem_boca_fera.glb`; lista `DOIS` no `chapeus.js`).
 - `chapeus.js` agora respeita o "dois lados" do `.glb` (folhas da Erya, penas da Seraphyne, dentro do capuz).
 - `coroa_sepulcral` continua a feita aqui (`chapeus_formas.js`). `elmo_abismo180` e `elmo_rei300` ainda não existem no jogo: não foram feitos.
-- **Junto neste ramo:** o conserto do gorro de festa e do Livro que voltava (ramo `claude/project-thread-3dco11`).
+- **Junto nesta versão:** o conserto do gorro de festa e do Livro que voltava (acima). **Para voltar atrás:** `git checkout d5fb4dc -- 3d/chapeus.js 3d/nuvem.js 3d/game3d.js 3d/vida.js 3d/contas.js` e publicar.
 - **Teste** (jogo inteiro em simulação, celular e computador): achar na mochila, vestir, aparecer na cabeça, guardar no Livro, usar como aparência, tirar, gravar e voltar; os nove nos seis heróis, sem erro. Formas 1, 2, 3, 6 e 10, foto da mochila, outro jogador e tela do login conferidos em foto.
   NÃO testado em iPhone e Android de verdade.
-- Oficina: `kravenox-jogar`, ramo `claude/project-thread-9p425r`, `kit-kravenox/equipamentos/3d` e `fonte/capacete_glb.py`.
+- Oficina: `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `b67af5b`, `kit-kravenox/equipamentos/3d` e `fonte/capacete_glb.py`. Ainda não está no ramo da conversa dos desenhos: ela junta quando voltar.
 
 ## Feito em 26/12: chapéus que mudam a aparência e o Livro de Chapéus (v562)
 O Rone, vendo a amostra dos seis capacetes: "alguma chance desses hat lindos quando equipados mudar a aparência [...] pontos por ter desbloqueado no livro, pontos por ter arquivado no livro e deixar como aparência".
