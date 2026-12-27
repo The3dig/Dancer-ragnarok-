@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n433', data: '27/12', im: 'mochila_nomes', t: 'Agora cada item diz o que é', d: 'Na <b>Mochila</b> e no <b>baú da casa</b>, todo item tem o <b>nome escrito</b>, sem precisar tocar nele. Os espaços do herói também dizem o que são: arma, capacete, luvas, botas, anel. E quando sair versão nova, o aviso espera você fechar a janela em vez de passar escondido.' },
     { id: 'n432', data: '27/12', im: 'habilidades', t: 'Perguntas na frente e conversa sem tampar', d: 'Ao escolher uma <b>habilidade</b> ou uma <b>poção</b>, a pergunta <b>em qual barra vai</b> agora aparece na frente da janela. E, nas conversas, o personagem fica <b>ao lado</b>, sem tampar as letras.' },
     { id: 'n431', data: '27/12', im: 'mochila_partes', t: 'Mochila arrumada: cada coisa no seu canto', d: 'As <b>armas</b> ganharam uma aba só delas, e as roupas e joias também. Na aba <b>Tudo</b>, cada tipo de item aparece separado e com nome: armas, roupas, cartas, poções, mascotes e materiais. O <b>baú da casa</b> ficou igual.' },
     { id: 'n430', data: '27/12', im: 'escolha_heroi', t: 'Trocar de personagem ficou fácil', d: 'Toque no botão das <b>três barras</b>, no fim da barra de cima: <b>Trocar de personagem</b> é o primeiro da lista. O jogo salva e abre os seus heróis. No celular, esse menu agora cabe inteiro na tela.' },

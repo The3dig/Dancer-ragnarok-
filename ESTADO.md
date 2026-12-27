@@ -4,7 +4,7 @@
 
 > **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
 > **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
-> **A ponta certa agora é o ramo `claude/project-thread-7bdapp`** (tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento, o botão de trocar de personagem, a mochila em partes e as perguntas na frente das janelas; sai do `claude/mochila-separada-6crfzj`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
+> **A ponta certa agora é o ramo `claude/mochila-separada-6crfzj`** (tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento, o botão de trocar de personagem, a mochila em partes com o nome dos itens e as perguntas na frente das janelas; já juntou o `claude/project-thread-7bdapp`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
@@ -12,11 +12,20 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 437**
-- `sw.js`: dancarina-v587 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v582
-- Último aviso em `3d/avisos.js`: **n432**
+- Tela de entrada: **versão 27/12 · 438**
+- `sw.js`: dancarina-v588 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v583
+- Último aviso em `3d/avisos.js`: **n433**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 27/12: o nome em cada item da mochila e do baú (versão 27/12 · 438, v583)
+O Rone, com foto da mochila no Mac (ainda a versão de antes da 436): "Olha como t ruim antes eh sabia o que quer cada coisa agora é tudo bagunça". No ar com o sim dele ("está autorizado tudo").
+- **O que tinha se perdido:** até 26/12 cada espaço do herói dizia o que era ("Arma", o nome da peça ou "vazio"); na mochila em tela cheia ficou só o desenho, e a grade de itens nunca teve nome (só ao parar o mouse em cima).
+- **`3d/mochila.js`:** todo item tem o nome escrito, inteiro, sem reticências: embaixo do desenho no computador, ao lado no celular (dois por fila, cabe mais). A peça mostra o refino (+7), e a carta não repete a palavra "Carta" (função `nome(id)`). Os oito espaços do herói voltaram a dizer o que são.
+- **Baú da casa:** igual (`3d/casa.js`, `3d/style3d.css`).
+- **Por que ele não viu a 436:** a foto é de quatro minutos depois da publicação, e o jogo aberto só procurava versão nova a cada 5 minutos. Além disso, o anúncio "Saiu uma atualização" passava **escondido atrás** da mochila e das outras janelas de tela cheia, em 3 segundos. Agora procura a cada 2 minutos (`3d/index.html`) e o anúncio espera a janela fechar (`cobre()`, `3d/anuncio.js`; vale para todos os anúncios). Quem abriu o jogo sem o guardador (1ª visita ou recarga forçada) também passa a ser avisado na hora. Recarregar normal já trazia a versão nova: conferido.
+- **Testado** num WebKit de verdade, no computador, com o servidor local: 1366×700, 844×390 e 667×331; as 202 peças e as 329 cartas, todas com o nome inteiro; e uma cópia do site trocando de versão com o jogo aberto. **Não testado:** iPhone, Mac e Chrome de verdade.
+- **Para voltar atrás:** `git checkout 47818fd -- 3d/mochila.js 3d/casa.js 3d/anuncio.js` e publicar.
 
 ## Feito em 27/12: a pergunta na frente das janelas, e o personagem da conversa sem tampar as letras (versão 27/12 · 437, v582)
 O Rone, jogando: "Quando a gente vai exolihe uma skill deveria subirá a janela em qual barra vai colocar e tá aparecendo por baixo" e, com foto do Mac da conversa com a Mestra Odete, "Tá támpando as letras".
