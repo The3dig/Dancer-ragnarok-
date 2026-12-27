@@ -10,13 +10,13 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 429**
-- `sw.js`: dancarina-v579 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v574
+- Tela de entrada: **versão 27/12 · 430**
+- `sw.js`: dancarina-v580 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v575
 - Último aviso em `3d/avisos.js`: **n425**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Feito em 27/12: um livro só, com abas: o Livro do Colecionador (versão 27/12 · 429, v574)
+## Feito em 27/12: um livro só, com abas: o Livro do Colecionador (versões 27/12 · 429 e 430, v575)
 O Rone: "os livros deveriam ser reunidos somente em um só"; "não precisa só ser as 6 abas [...] tô dando uma ideia e vc melhora a ideia"; sobre o prêmio, "Vc decide", "Pelo bem do jogo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
 - **`3d/livro.js` (novo), explicado em `scripts/livro/LEIAME.md`.** Dez abas: Chapéus, Pets, Armas, Armaduras (com luvas e botas), Joias, Cartas, Relíquias, Montaria, Materiais e Outros. A página Início mostra quanto falta em cada uma e os últimos achados. São 521 peças.
 - **Abre no botão do livro da barra de cima** (antes abria o Manual). O Manual, o Bestiário, as Regiões e os Móveis ficam na página Início; o Manual ganhou o botão "‹ Livro".
@@ -26,7 +26,8 @@ O Rone: "os livros deveriam ser reunidos somente em um só"; "não precisa só s
   Quem já tem uma aba completa ganha na hora. O que não dá mais para conseguir não conta. Por isso Chapéus pede 25, e a página deles mostra 30: cinco são só de outros heróis.
 - **Salvo em `P.livro`** (até 2 mil letras). Chapéus, pets, relíquias e montaria continuam onde estavam.
 - **Outros arquivos:** `game3d.js` (`keep` e uma chamada no `draw`), `manual.js` (botão), `index.html` (`<script>`), `cosmeticos.js` (11 linhas em `SIMB`). Servidor e contas não mudaram.
-- **Testado:** 52 conferências no jogo inteiro em simulação (personagem antigo, achado novo, sair e voltar, as 444 fichas, títulos, livro estragado, duelo), o teste da bolsa dos mascotes, e as telas num WebKit de verdade (motor do iPhone, no computador), 844×390 e 1280×760. **Não testado:** iPhone e Android de verdade.
+- **Achado no caminho (430):** a Página do Fim (`vozes.js`) tinha o endereço do ícone errado e aparecia quebrada na mochila e no livro do site. Consertado, e o teste agora confere se o arquivo de cada desenho existe.
+- **Testado:** 53 conferências no jogo inteiro em simulação (personagem antigo, achado novo, sair e voltar, as 444 fichas, títulos, livro estragado, duelo), o teste da bolsa dos mascotes, e as telas num WebKit de verdade (motor do iPhone, no computador), 844×390 e 1280×760. **Não testado:** iPhone e Android de verdade.
 - **Para voltar atrás:** `git checkout eb319d1 -- 3d/game3d.js 3d/manual.js 3d/index.html 3d/cosmeticos.js`, apagar `3d/livro.js` e publicar. O `P.livro` que sobrar não atrapalha; quem estiver usando um título do livro volta ao da história.
 
 ## Feito em 27/12: o Livro de Chapéus dá dois atributos (versão 27/12 · 428, v573)

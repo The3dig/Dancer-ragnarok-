@@ -10,7 +10,7 @@
 const Vozes = (() => {
   if (typeof Capitulos === 'undefined' || typeof Quests === 'undefined' || !Quests.junta) return null;
   const SALAS = Capitulos.SALAS, R = SALAS[0].M.r, sala = k => SALAS.find(S => S.C.k === k), px = n => Math.round((typeof xpNeed === 'function' ? xpNeed(Math.min(n, 298)) : 3e7) * .22);
-  if (!ITEMS.pagina_fim) ITEMS.pagina_fim = { name: 'Página do Fim', ic: '📜', desc: 'Uma das cinco páginas arrancadas da Biblioteca do Fim. A Cronista Ilda, no Limiar, sabe juntar todas.', rar: 4, img: 'icones/an_pergaminho.webp' };
+  if (!ITEMS.pagina_fim) ITEMS.pagina_fim = { name: 'Página do Fim', ic: '📜', desc: 'Uma das cinco páginas arrancadas da Biblioteca do Fim. A Cronista Ilda, no Limiar, sabe juntar todas.', rar: 4, img: (window.GAME_BASE || '') + 'arte/icones/an_pergaminho.webp' };
   /* uma missão de "ande e ache": três lugares do Capítulo, cada um com um pedaço da história */
   const acha = (k, textos) => textos.map(([label, txt]) => ({ reach: [0, -9999, 4.5], label, acha: txt }));
   const VOZ = {
