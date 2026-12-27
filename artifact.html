@@ -96,7 +96,7 @@
       <button id="btn-new">✨ Novo Jogo</button>
       <button id="btn-cont">▶ Continuar</button>
     </div>
-    <p class="hint"><a href="#" onclick="MaisJogos.mostrar();return false" style="font-weight:800">🎮 Mais jogos</a> · <a href="2d.html">Jogar a versão 2D original</a> · <span class="ver">versão 27/12 · 437</span></p>
+    <p class="hint"><a href="#" onclick="MaisJogos.mostrar();return false" style="font-weight:800">🎮 Mais jogos</a> · <a href="2d.html">Jogar a versão 2D original</a> · <span class="ver">versão 27/12 · 438</span></p>
   </div>
 </div>
 
@@ -284,13 +284,14 @@ if (/[?&](jafoi|r)=/.test(location.search)) { const u = new URL(location.href); 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !window.Capacitor)
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => {
     r.update();
-    // no iPhone o app fica dias aberto em segundo plano: procura versão nova a cada 5 min e sempre que você volta para ele
-    setInterval(() => r.update().catch(() => {}), 5 * 60e3);
+    // no iPhone o app fica dias aberto em segundo plano: procura versão nova a cada 2 min (27/12; eram 5) e sempre que você volta para ele
+    setInterval(() => r.update().catch(() => {}), 2 * 60e3);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); });
   }).catch(() => {});
 // versão nova instalada: recarrega se ainda estiver na tela inicial; no meio do jogo, avisa
 const __tinhaSW = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller;   // na 1ª visita não recarrega
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', () => {
+  if (typeof running !== 'undefined' && running && !__tinhaSW) { if (typeof VersaoNova === 'function') VersaoNova(); return; }   /* 27/12: quem abriu sem o guardador (1ª visita ou recarga forçada) também fica sabendo; o avisos.js só avisa se a versão mudou mesmo */
   if (window.__recarregou || !__tinhaSW || document.getElementById('name-in') === document.activeElement) return; window.__recarregou = true;
   if (typeof running !== 'undefined' && running) {
     /* no meio do jogo NÃO reinicia sozinho (Rone 06/12: sumiu o aviso com o ícone 🔄 ao lado do mapa): o aviso de versão nova (avisos.js) mostra o anúncio e o ícone, e a pessoa atualiza quando quiser */

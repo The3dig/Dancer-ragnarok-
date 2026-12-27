@@ -1496,5 +1496,5 @@ const Vida = (() => {
   }
   /* o Manual do Caçador mostra a receita do ferreiro junto de quem solta */
   const receitaDe = id => { const r = FORGE.find(q => q.out === id); return r ? Object.entries(r.need).map(([m, n]) => `${n} ${it(m).name}`).join(', ') + ` e ${r.z.toLocaleString('pt-BR')} coroas` : null; };
-  return { receitaDe, SETS, modTxt, cTxt, setCount, nivelItem, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
+  return { receitaDe, SETS, modTxt, cTxt, nameOf, setCount, nivelItem, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
 })();
