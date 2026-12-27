@@ -10,14 +10,15 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 423**
-- `sw.js`: dancarina-v573 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v568
-- Último aviso em `3d/avisos.js`: **n419**
+- Tela de entrada: **versão 27/12 · 424**
+- `sw.js`: dancarina-v574 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v569
+- Último aviso em `3d/avisos.js`: **n420**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## PRONTO, NÃO PUBLICADO (27/12): mascotes de cara nova, Osso Oco e aba Missão
-No ramo `claude/project-thread-99ca38`, esperando o sim do Rone. **Nada no ar, nada no servidor, nenhuma conta mexida.**
+## Feito em 27/12: mascotes de cara nova, Osso Oco e aba Missão (versão 27/12 · 424, v569)
+No ar com o sim do Rone ("Pôr no ar"). O código está no ramo `claude/project-thread-99ca38`; servidor, banco e contas não mudaram.
+**Quem for publicar o MMO: juntar antes o ramo `claude/project-thread-99ca38`** (o `claude/dazzling-curie-x3vig3` ainda está em `9503784`, sem os mascotes). Publicar sem ele põe a versão antiga por cima.
 Pedido dele, por print do Ludi: "Pode ter repetidos, pode fazer o álbum de Pet também, muda o símbolo dos Pet pra cada Pet melhora esse sistema todo pq hoje tá muito bagunçado".
 - **Janela Mascotes** (`3d/mascotes.js`, tecla P, mochila, placa do quintal): **Bolsa** (quem anda com você, quem está no quintal, até 14, e quem descansa; troca de qualquer lugar) e **Álbum** (os 52 que dá para capturar, por região, com lugar, bônus, chance de verdade e o botão que leva até lá). O bicho aparece vivo num palco, como no Livro de Chapéus.
   O livro antigo contava mais de 100 porque incluía blocos, Catacumbas e Capítulos, que não deixam isca. O texto antigo também dava as chances erradas; **as chances do jogo não mudaram**.
@@ -33,7 +34,6 @@ Pedido dele, por print do Ludi: "Pode ter repetidos, pode fazer o álbum de Pet 
 - **Citação a outro jogo:** saiu do texto da isca e da janela "Atributos novos". Avisos antigos que ainda citam (`avisos_antigos.js`, não mexidos): n345, n301, n245, n181, n165, n68, n60, n25 e n23.
 - **Prêmio do Álbum: SÓ PROPOSTA, desligado, falta ele decidir.** 13 bichos: título "Amigo dos Bichos". 26: +1% de vida. 39: +1% de ataque e magia. 52: +1% de cada e o título "Guardião do Quintal". É do tamanho de dois níveis do Livro de Chapéus.
 - **Testado:** o jogo inteiro na simulação (`scripts/mascotes/laboratorio`, celular e computador), o leilão com o servidor local, e as telas num WebKit de verdade (motor do iPhone, no computador) em 844×390 e 1280×760. **Não testado:** iPhone e Android de verdade, e dois jogadores batendo no mesmo bicho.
-- **Para publicar, só com o sim dele:** juntar este ramo no `claude/dazzling-curie-x3vig3` e rodar o `scripts/publicar.sh`. Aviso sugerido (sem citar jogador): título "Mascotes de cara nova", texto "Agora dá para ter repetidos, trocar quem anda com você direto da mochila e completar o Álbum com 52 bichos. Para capturar, use a isca e bata à vontade: os seus golpes param antes de ele morrer. Iscas também vão ao leilão."
 - **Para voltar atrás:** publicar de novo os arquivos de `9503784` (`3d/mascotes.js`, `mochila.js`, `vida.js`, `leilao.js`, `manual.js`, `ninho.js`, `central.js`, `capitulos.js`, `catacumbas.js`, `game3d.js`). Se já houver lote `_x5` no leilão, manter o `leilao.js` e o `mascotes.js` novos: a versão antiga não sabe abrir o pacote.
 
 ## FILA (pedidos do Rone de 26/12, nesta ordem; ele pediu "uma requisição por vez pra não se perder")
