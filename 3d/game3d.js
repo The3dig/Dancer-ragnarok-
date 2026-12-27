@@ -206,7 +206,7 @@ const POST = (() => {
 })();
 const QUAL = { level: MODO_LEVE ? 0 : TOUCH ? 1 : 2, acc: 0, frames: 0, slow: 0, leveFeito: false };
 let drawN = 0;
-const draw = () => { if ((typeof Chapeus !== 'undefined' && Chapeus.quadro()) || (typeof Mascotes !== 'undefined' && Mascotes.quadro())) return; if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsUpdate = true;   /* 22/12: sombra a cada 3 quadros no celular (era 2) */ return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
+const draw = () => { if ((typeof Chapeus !== 'undefined' && Chapeus.quadro()) || (typeof Mascotes !== 'undefined' && Mascotes.quadro()) || (typeof Vitrine !== 'undefined' && Vitrine.quadro())) return; if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsUpdate = true;   /* 22/12: sombra a cada 3 quadros no celular (era 2) */ return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
 /* 05/12 (Solmira travando no celular): o que está inteiro além do fim da névoa não aparece, mas era desenhado (uns 300 objetos).
    A cada meio segundo esses objetos são escondidos; céu, horizonte e brilhos sem névoa (fog: false) ficam como estão. */
 const _ncS = new THREE.Sphere(), _vpA = new THREE.Vector3(), _vpB = new THREE.Vector3(); let vpT = 0;
