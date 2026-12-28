@@ -39,10 +39,10 @@ const Festas = (() => {
   // domingo = 0 ... sábado = 6
   const FESTAS = [
     { nome: 'Festa da Colheita', ic: '🧺', z: 'solmira', c: () => VIL, R: 32, obj: 'cesto', o: 'cestos de frutas', txt: 'Os moradores espalharam cestos de frutas pela capital para quem ajudar na colheita.' },
-    { nome: 'Caça às Conchas', ic: '🐚', z: 'praia', c: () => PVILA, R: 24, obj: 'concha', o: 'conchas da sorte', txt: 'A maré trouxe conchas da sorte para a Vila da Praia. Dizem que cada uma guarda um presente.' },
+    { nome: 'Caça às Conchas', ic: '🐚', z: 'praia', c: () => PVILA, R: 24, obj: 'concha', fem: 1, o: 'conchas da sorte', txt: 'A maré trouxe conchas da sorte para a Vila da Praia. Dizem que cada uma guarda um presente.' },
     { nome: 'Feira dos Jarros', ic: '🏺', z: 'kharum', c: () => OAS, R: 26, obj: 'jarro', o: 'jarros dourados', txt: 'Os mercadores de Kharum esconderam jarros dourados pelo oásis. Quem achar, leva o que tem dentro.' },
     { nome: 'Torneio dos Estandartes', ic: '🚩', z: 'cidadela', c: () => ({ x: 186, z: 5 }), R: 22, obj: 'estandarte', o: 'estandartes', txt: 'Os soldados da Cidadela fincaram estandartes pela cidade: quem tocar em todos é campeão do dia.' },
-    { nome: 'Noite das Lanternas', ic: '🏮', z: 'clareira', c: () => ({ x: 361, z: -749 }), R: 18, obj: 'lanterna', o: 'lanternas', txt: 'Na Clareira, lanternas acesas flutuam entre as árvores. Cada uma leva um desejo e devolve um presente.' },
+    { nome: 'Noite das Lanternas', ic: '🏮', z: 'clareira', c: () => ({ x: 361, z: -749 }), R: 18, obj: 'lanterna', fem: 1, o: 'lanternas', txt: 'Na Clareira, lanternas acesas flutuam entre as árvores. Cada uma leva um desejo e devolve um presente.' },
     { nome: 'Fogueira dos Viajantes', ic: '🎒', z: 'acampamento', c: () => ({ x: -112, z: -667 }), R: 18, obj: 'suprimento', o: 'sacos de suprimento', txt: 'No Acampamento, os viajantes deixaram sacos de suprimento para quem chega de longe.' },
     { nome: 'Grande Feira de Solmira', ic: '🎁', z: 'solmira', c: () => VIL, R: 34, obj: 'presente', o: 'presentes', txt: 'Sábado é dia de Grande Feira na capital: há presentes escondidos por toda Solmira.' },
   ];
@@ -100,7 +100,7 @@ const Festas = (() => {
     // ao chegar na vila da festa, um aviso (uma vez por dia)
     const zn = typeof zoneOf === 'function' ? zoneOf(P.x, P.z) : null;
     if (zn === f.z && avisouZona !== hoje()) { avisouZona = hoje(); banner(`${f.ic} HOJE: ${f.nome.toUpperCase()}`);
-      log(`${f.ic} <b>${f.nome}</b> — ${f.txt} Ache os <b>${N} ${f.o}</b> (${F.pegos.length}/${N}) e ganhe o prêmio do dia.`, 'gold'); }
+      log(`${f.ic} <b>${f.nome}</b> — ${f.txt} Ache ${f.fem ? 'as' : 'os'} <b>${N} ${f.o}</b> (${F.pegos.length}/${N}) e ganhe o prêmio do dia.`, 'gold'); }
   }
   // texto curto para o calendário e para as telas de eventos
   function resumo() { const f = festa(), F = estado(); return `${f.ic} Festa de hoje: <b>${f.nome}</b> (${F.pegos.length}/${N} ${f.o})`; }

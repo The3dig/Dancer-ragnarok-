@@ -86,7 +86,7 @@ const Presenca = (() => {
     let sem = '';
     if (typeof Festas !== 'undefined' && Festas.lista) {
       const d = new Date().getDay(), DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], [pg, N] = Festas.prog(), f = Festas.festa();
-      sem = `<div class="sem"><h3>Festas da semana</h3><small>Cada dia uma vila faz festa: ache os ${f.o} escondidos. Hoje: <b style="color:#ffd77a">${pg}/${N}</b></small>
+      sem = `<div class="sem"><h3>Festas da semana</h3><small>Cada dia uma vila faz festa: ache ${f.fem ? 'as' : 'os'} ${f.o} ${f.fem ? 'escondidas' : 'escondidos'}. Hoje: <b style="color:#ffd77a">${pg}/${N}</b></small>
         ${Festas.lista.map((x, i) => `<div class="f${i === d ? ' hj' : ''}">${img(FEST_IMG[i], 30)}<span class="dia">${DIAS[i]}</span><span>${x.nome}</span></div>`).join('')}</div>`;
     }
     const el = document.createElement('div'); el.id = 'pres';

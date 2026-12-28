@@ -12,13 +12,13 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 28/12 · 444**
-- `sw.js`: dancarina-v594 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v589
+- Tela de entrada: **versão 28/12 · 445**
+- `sw.js`: dancarina-v595 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v590
 - Último aviso em `3d/avisos.js`: **n437**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Feito em 28/12: os defeitos que restavam (versão 28/12 · 444, v589)
+## Feito em 28/12: os defeitos que restavam (versões 28/12 · 444 e 445, v589 e v590)
 O Rone: "Titans todos os bugs ne". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
 - **Círculo vermelho dos chefes (`3d/chefes.js`):** ele andava dentro do `ai()`, que roda uma vez para **cada** mini-chefe que o aparelho controla. Quem jogava sozinho controla os 8 do mapa: um círculo de 1,2 s estourava em **0,17 s**, sem tempo de sair. Quem não controlava nenhum via o círculo sumir **sem acertar**.
   Agora anda uma vez por passo do jogo, em qualquer aparelho (`corre`, chamado no `update`). Vale para os mini-chefes, os quatro MVPs, o **Devorador** (Tempestade, Onda, Mergulho), o **Caos** dos Capítulos e a fortaleza. Medido com dois jogadores: 1,2 s para os dois, um golpe só por círculo.
@@ -29,7 +29,7 @@ O Rone: "Titans todos os bugs ne". No ar com o sim dele ("Pode ir fazendo tudo e
   Na chegada de cada versão confere também o que já está guardado, então aparelho que já estava misturado se conserta sozinho. A tela "Atualizando" não espera mais os 45 s quando a versão não entra.
   E, se a versão nova chega **enquanto a página carrega**, ela abre de novo no fim (`__trocouSW`, `3d/index.html`).
 - **Achados na volta pelo jogo, consertados:** quem entrava na água montado nadava em cima da ave (`nado.js` chamava `Montaria.desce`, que não existe); à noite, o céu nunca trocava para a lista da noite nem a sombra dos bichos clareava, e a borda do Ninho não escurecia (`DAY` não existe fora do laço: é `LASTDAY`);
-  a tela não tremia na badalada do Sétimo Sino e no Grito do Vazio (`shake` não existe: é `TREMOR`); todo evento surpresa aparecia verde, também a invasão (`cor` repetida em `eventos.js`); o brilho ao pegar o objeto da festa nunca saía (`festas.js`).
+  a tela não tremia na badalada do Sétimo Sino e no Grito do Vazio (`shake` não existe: é `TREMOR`); todo evento surpresa aparecia verde, também a invasão (`cor` repetida em `eventos.js`); o brilho ao pegar o objeto da festa nunca saía (`festas.js`). Na 445: "os conchas da sorte escondidos" virou "as conchas da sorte escondidas" na Presença e no aviso da festa (`fem`, em `festas.js`).
 - **Conferido sem achar defeito:** conversas dos 80 NPCs, janelas da barra botão por botão (nível 60 e 200, mochila com todos os itens), as 126 habilidades dos seis heróis, 142 lugares do mapa, Minas, Cripta, Templo, as três Fendas, os cinco Capítulos, Torre (1, 45, 90, topo, Abismo) lutando lá dentro (no Templo, no Fliperama e na fortaleza, só entrar e sair), caça automática em quatro mapas, sair e entrar de novo, 78 missões e as quedas de todos os bichos.
 - **Visto e deixado:** cair de andar nas Catacumbas devia escurecer a tela (`blackout` nunca foi escrito); só falta o efeito, a queda funciona.
 - **Não testado:** iPhone, Mac e Android de verdade. **"Minha conta tá dando errados":** nada novo que explique (usuário com espaço no fim ou maiúscula entra normal).
