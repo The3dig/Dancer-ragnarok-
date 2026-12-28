@@ -12,21 +12,21 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 442**
-- `sw.js`: dancarina-v592 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v587
-- Último aviso em `3d/avisos.js`: **n435**
+- Tela de entrada: **versão 28/12 · 443**
+- `sw.js`: dancarina-v593 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v588
+- Último aviso em `3d/avisos.js`: **n436**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## ABERTA em 27/12: a invasão da fortaleza, todo sábado às 20h (pronta na 441; aberta na 442, v587)
-O Rone: "Pra que no final todos possam invadir" e, sobre a hora, "Todo sábado às 20h". **A primeira é em 02/01/2027.** Está em `CONF` (`modo: 'dia'`, `dias: [{ dia: 6, h: 20 }]`), em `3d/carmesim_invasao.js`.
+## ABERTA em 27/12: a invasão da fortaleza, todo sábado às 21h (pronta na 441; aberta na 442 às 20h; passou para as 21h na 443, v588)
+O Rone: "Pra que no final todos possam invadir" e, sobre a hora, "Todo sábado às 20h" e depois "Passa para 21h" (28/12). **A primeira é em 02/01/2027.** Está em `CONF` (`modo: 'dia'`, `dias: [{ dia: 6, h: 21 }]`), em `3d/carmesim_invasao.js`.
 - **A hora** é a de Brasília e vem do servidor (`Net.dif`), não do aparelho: quem está em outro fuso, ou com o relógio errado, entra junto. Quem está em outro fuso lê também a hora do relógio dele. Dura 30 minutos; vencida ou não, só volta no sábado seguinte.
 - **Onde está escrito:** a placa do portal (`DG[0].placa`, novo em `central.js`), o Guarda do Portal, a chegada ao Abismo (`S.recado`), o quadro no alto da tela lá dentro e os avisos de 15, 5 e 1 minuto. Trocando a hora no `CONF`, todos esses mudam sozinhos.
-- **Bate com o Primeiro Silêncio:** ele desce na Torre no mesmo sábado às 20h e fica até as 2h, mas cai uma vez só por semana para todos. Quem estiver na invasão pode perder a queda dele. **Contado ao Rone; ele decide se um dos dois muda de hora.**
-- **Conferido com o relógio simulado:** três semanas de segundo em segundo, em 5 fusos e com o relógio do aparelho errado em 3 h e em 1h30 (só abriu nos sábados às 20h); e no jogo de verdade: avisos, começo, fim, outro dia, vitória antes da hora e o sábado seguinte.
+- **Por que 21h:** às 20h de sábado já desce o Primeiro Silêncio na Torre (até as 2h, cai uma vez por semana para todos), e quem estivesse na invasão podia perder a queda dele. O Primeiro Silêncio continua às 20h. As brincadeiras do castelo, também às 21h, são só de segunda a sexta; o Devorador é às 22h.
+- **Conferido com o relógio simulado:** três semanas de segundo em segundo, em 5 fusos e com o relógio do aparelho errado em 3 h e em 1h30; e no jogo: avisos de 15, 5 e 1 minuto, começo, fim, outro dia, vitória antes da hora e o sábado seguinte. Na 443, refeito para a hora nova: às 20h fica fechada e sem aviso, às 21h abre.
 - **Para trancar de novo ou mudar o jeito**, mexer só no `CONF` e publicar com aviso novo:
   - trancar: `modo: null` (nada aparece no jogo).
-  - dia marcado: `modo: 'dia'` e `dias: [{ dia: 6, h: 20 }]` (toda semana; 0 = domingo) ou `[{ data: '2027-01-02', h: 20, m: 0 }]` (uma vez). Hora de Brasília. Avisa a todos 15, 5 e 1 minuto antes.
+  - dia marcado: `modo: 'dia'` e `dias: [{ dia: 6, h: 21 }]` (toda semana; 0 = domingo) ou `[{ data: '2027-01-02', h: 20, m: 0 }]` (uma vez). Hora de Brasília. Avisa a todos 15, 5 e 1 minuto antes.
   - juntar gente: `modo: 'gente'` e `minimo: 5`. Com esse tanto de pessoas no Abismo Carmesim, chama o Reino inteiro e começa em 1 minuto.
 - **Como é:** 30 minutos, a mesma vida para todos (mora no servidor, sem mudar o servidor: `dg:cata:*C<hora>:g|p|b:0:chefe`). 1) 160 guardas do chão: a parede da ponte e depois a meia-lua; 2) o portão, com flechas e essência fervendo; 3) o Comandante da Corporação. Caiu, a passagem até o cristal abre por 4 minutos. O cristal pulsa e não quebra (no livro só racha quando Kravenox acorda).
 - **Quanto cada um vale:** a conta é em "braços" (`FORCA`, medida no simulador de `scripts/teste/balanco`): no máximo 1 por segundo por pessoa, no mínimo 0,35 para quem está batendo. A vida acompanha quanta gente está lá, nunca menos que `minimo`. Um sozinho, no máximo dele, levaria 34 minutos: não dá.
@@ -35,7 +35,7 @@ O Rone: "Pra que no final todos possam invadir" e, sobre a hora, "Todo sábado �
 - **Testado** com o servidor local: do começo ao fim com 12 jogadores (10 de mentira, por programa), a guarda com 42, os dois jeitos de abrir, chegar atrasado, sair e voltar, cair no AUTO, vencer, perder pelo tempo, a fortaleza fechando com gente dentro; níveis 10, 20, 40, 150 e 200. Com 42 pessoas pesa o mesmo que a Vila de Solmira no mesmo navegador. **Não testado:** 42 pessoas de verdade, iPhone, Mac e Android.
 
 ## Feito em 27/12: a fortaleza do Abismo Carmesim, com 200 guardas (versão 27/12 · 439, v584)
-O Rone: "onde fica o cristal carmesim deveria ser fechado por uns 200 guardas", "É uma grande corporação", "Pra que no final todos possam invadir", "deixa de um jeito meio que intransponível". No ar com o sim dele ("está autorizado tudo"). **Fechada durante a semana; todo sábado às 20h tem a invasão (seção acima).**
+O Rone: "onde fica o cristal carmesim deveria ser fechado por uns 200 guardas", "É uma grande corporação", "Pra que no final todos possam invadir", "deixa de um jeito meio que intransponível". No ar com o sim dele ("está autorizado tudo"). **Fechada durante a semana; todo sábado às 21h tem a invasão (seção acima).**
 - **Onde:** portal novo no Limiar, na rua do meio, lado leste (96, 4), para todos os níveis. Quem cuida dele é um guarda da própria Corporação. Zona `carmesim`, fora do mapa (x 3800, z 800). **Não é o Abismo par da Torre** (`abismo`, `abfundo`).
 - **O lugar:** o cristal negro do livro I, remontado dos pedaços e preso por garras, no meio de uma muralha; em volta, um abismo aceso; uma ponte só, ao sul. O lado de fora é livre, e ninguém ataca lá.
 - **Os 200 (`POSTOS`, em `3d/carmesim.js`):** 64 na parede de escudos, 12 na ponte, 70 na beira do abismo, 40 arqueiros na muralha, 14 no portão (dois são capitães). Quem pisa na ponte dispara o alarme: a tropa baixa as lanças, os arqueiros atiram onde o chão acende e, depois de 11 s, a chuva cobre a ponte inteira. O dano é uma parte da vida de quem leva: nível 5 e nível 300 caem igual, em menos de 10 s.

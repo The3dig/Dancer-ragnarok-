@@ -1,7 +1,8 @@
 // =====================================================================
 //  ⚔️ A INVASÃO DA FORTALEZA (27/12, pedido do Rone: "pra que no final todos possam invadir").
 //
-//  ABERTA desde 28/12: o Rone escolheu "Todo sábado às 20h" (hora de Brasília, a primeira em 02/01/2027).
+//  ABERTA desde 28/12: todo sábado às 21h (hora de Brasília, a primeira em 02/01/2027). O Rone tinha escolhido 20h e, em 28/12,
+//  mandou passar para as 21h: às 20h já desce o Primeiro Silêncio, no topo da Torre.
 //  Com CONF.modo = null ela fica TRANCADA e nada disto aparece no jogo. Os jeitos de abrir, em CONF:
 //    · modo: 'dia'   → começa sozinha nas horas de CONF.dias (hora de Brasília)
 //    · modo: 'gente' → começa quando CONF.minimo pessoas estiverem juntas no Abismo Carmesim (um minuto de chamada antes)
@@ -19,7 +20,7 @@
 'use strict';
 const CarmesimInvasao = (() => {
   if (typeof Carmesim === 'undefined' || !Carmesim || typeof Partilha === 'undefined') return null;
-  const CONF = { modo: 'dia', dias: [{ dia: 6, h: 20 }], minimo: 5, chama: 60, dura: 30 };   /* dias: { dia: 0 a 6 (domingo a sábado), h, m } toda semana, ou { data: '2027-01-02', h, m } uma vez · chama: segundos · dura: minutos */
+  const CONF = { modo: 'dia', dias: [{ dia: 6, h: 21 }], minimo: 5, chama: 60, dura: 30 };   /* dias: { dia: 0 a 6 (domingo a sábado), h, m } toda semana, ou { data: '2027-01-02', h, m } uma vez · chama: segundos · dura: minutos */
   const { S, D, POSTOS, X0, Z0, mim, fere, empurra, rajada, atira, grita, GUARDA } = Carmesim, TAU = Math.PI * 2, UN = 1000, PRE = 'dg:cata:*C', BR = 3 * 3600e3;
   const PESO = { g: 130, p: 80, b: 200 }, PISO = .35;   /* braços × segundos por pessoa, em cada parte · quem está batendo conta pelo menos isto por segundo, por mais fraco que seja */
   const agora = () => Date.now() - ((typeof Net !== 'undefined' && Net.dif) || 0), online = () => typeof Net !== 'undefined' && Net.connected && !!Net.me;
