@@ -48,7 +48,7 @@ const CarmesimInvasao = (() => {
   /* para a Agenda (agenda.js): m0 é a hora marcada; t0 e t1, no relógio do aparelho */
   function ocasioes(a, b) {
     const dif = Date.now() - agora(), L = []; if (CV().modo !== 'dia') return L;
-    for (const q of CV().dias || []) for (const m of horas(q, a - dif)) { const minha = I && Math.abs(I.t0 - m) < 2000, t0 = m + dif, t1 = (minha ? I.fim : m + CV().dura * 60e3) + dif; if (t1 > a && t0 < b) L.push({ t0, t1, m0: m, brasilia: true, caiu: !!minha && fase() === 'vitoria' }); }
+    for (const q of CV().dias || []) for (let m = horas(q, a - dif)[0]; m + dif < b; m += q.data ? 9e15 : 7 * 864e5) { const minha = I && Math.abs(I.t0 - m) < 2000, t0 = m + dif, t1 = (minha ? I.fim : m + CV().dura * 60e3) + dif; if (t1 > a && t0 < b) L.push({ t0, t1, m0: m, brasilia: true, caiu: !!minha && fase() === 'vitoria' }); }
     return L;
   }
   /* a data por escrito, sempre na hora de Brasília; quem está em outro fuso vê também a hora do próprio relógio */

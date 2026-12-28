@@ -2,9 +2,9 @@
 
 Última atualização: 28/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
-> **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
-> **A ponta certa agora é o ramo `claude/project-thread-iljspn`** (juntou o `claude/project-thread-955gu7`; tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento, o botão de trocar de personagem, a mochila em partes com o nome dos itens, as perguntas na frente das janelas e a fortaleza do Abismo Carmesim; já juntou o `claude/mochila-separada-6crfzj` e o `claude/project-thread-7bdapp`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
+> **AVISO PARA AS OUTRAS CONVERSAS (28/12): A PONTA CERTA É O RAMO `claude/project-thread-gjoswa`** (versão 28/12 · 446, site v591). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-gjoswa` e juntar. Os ramos `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
@@ -12,11 +12,22 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 28/12 · 445**
-- `sw.js`: dancarina-v595 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v590
-- Último aviso em `3d/avisos.js`: **n437**
+- Tela de entrada: **versão 28/12 · 446**
+- `sw.js`: dancarina-v596 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v591
+- Último aviso em `3d/avisos.js`: **n438**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 28/12: a Agenda de eventos (versão 28/12 · 446, v591)
+O Rone: "Vc precisa criar uma agenda de eventos" e "Nessa agenda te os eventos da guild q acontecem. Todos os dias". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
+- **Onde:** botão do relógio dourado na barra de cima, entre a coroa e o diamante (`btn-agenda`, ícone por `scripts/icone_agenda.py`). Também abre pelo painel da Guilda (aba Castelo) e pela Presença. Fica com o "!" enquanto um evento de hora marcada acontece e a pessoa ainda não olhou.
+- **Três abas (`3d/agenda.js`):** *Agora* (o que está acontecendo, o próximo de cada evento e quanto falta, o que dura o dia inteiro e o que é de toda hora), *Semana* (sete dias lado a lado; tocar num evento mostra quando, onde, como chegar, o que se faz e o botão Ir para lá) e *Guilda* (dia por dia; quem não tem guilda vê os eventos e o botão para entrar ou criar uma).
+- **Nenhum horário mora na agenda.** Cada evento diz os seus em `ocasioes(de, até)`, no próprio arquivo, com as mesmas constantes que ele usa para abrir. Mudou a hora lá, a agenda muda sozinha. **Evento novo:** escrever a `ocasioes()` dele e pôr uma linha em `TIPOS`.
+- **A hora mostrada é a do relógio do jogador.** Primeiro Silêncio, Invasão e Facções vêm da hora do servidor (Brasília) e são convertidos; os outros abrem pelo relógio do aparelho. Relógio mais de 5 minutos errado: a agenda avisa.
+- **Textos corrigidos:** o sábado da Torre é do **Primeiro Silêncio** (o castelo, os trajes, a jornada, o Despertar e as falas ainda diziam Kravenox); o aviso da brincadeira dizia "até 20h30" (é 21h30); a Chuva de Estrelas dizia 20 minutos (são 5). Nenhum horário mudou.
+- **Para o Rone decidir:** (1) o **Verme Colossal** e a **Batalha das Facções** caem sempre no mesmo domingo, às 20h, de 15 em 15 dias (o próximo é 03/01): quem vai num perde o outro; (2) sábado não tem evento só da guilda, de propósito: era a noite de subir a Torre; (3) Devorador, Guerra, Verme e castelo abrem pelo relógio do aparelho: quem joga em outro fuso entra em outra hora; (4) as entradas da semana das masmorras e as tarefas da semana voltam no domingo às 21h (meia-noite de Londres), e o jogo escreve "segunda-feira".
+- **Testado** num WebKit de verdade, no computador, com o servidor local: três semanas minuto a minuto, em Brasília e em Lisboa, a agenda igual ao que cada evento faz, sem nenhuma diferença (`scripts/teste/agenda.js`); os dez botões de ir; com e sem guilda; 667×331, 844×390 e 1366×700. **Não testado:** iPhone, Mac e Android de verdade.
+- **Para voltar atrás:** tirar a linha de `agenda.js` do `3d/index.html` e publicar. Servidor e contas não mudaram.
 
 ## Feito em 28/12: os defeitos que restavam (versões 28/12 · 444 e 445, v589 e v590)
 O Rone: "Titans todos os bugs ne". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").

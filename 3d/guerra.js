@@ -116,7 +116,7 @@ const Guerra = (() => {
     const band = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.1), new THREE.MeshLambertMaterial({ color: 0xc03030, side: THREE.DoubleSide })); band.position.set(0.85, 4.3, 0); gg.add(band);
     addOb(ex, ez, 0.3);
   }
-  const api = { ocasioes, update, minimap, pres: () => null, saida: SAIDA, entrar, sair, npc, criarRemoto, coracaoCaiu, bonus, get dona() { return dona; } };
+  const api = { ocasioes, aberta, update, minimap, pres: () => null, saida: SAIDA, entrar, sair, npc, criarRemoto, coracaoCaiu, bonus, get dona() { return dona; } };
   MASMORRAS.forte = api;
   return api;
 })();

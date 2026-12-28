@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 28/12
 
+- **Agenda de eventos: tudo o que acontece, com dia e hora**: Toque no **relógio dourado**, na barra de cima, ao lado da coroa. A agenda mostra o que está acontecendo **agora**, quanto falta para o próximo evento, a **semana inteira** e uma aba só da **guilda**, com o que tem para fazer em cada noite. Toque num evento para ver onde é, como chegar e ir direto para lá.
 - **Os golpes dos chefes ficaram justos**: O **círculo vermelho** agora dá o tempo certo para sair e acerta todo mundo do mesmo jeito: antes ele estourava cedo demais para quem joga sozinho e não acertava outros. Por isso o **Devorador** está mais difícil para quem escapava. E **atualizar o jogo** ficou mais seguro: ele só troca de versão quando todos os arquivos chegam certos.
 - **A invasão da fortaleza passou para as 21h**: A invasão do Abismo Carmesim agora é **todo sábado às 21h** (hora de Brasília), e a primeira continua em **2 de janeiro**. Assim ela não bate com o **Primeiro Silêncio**, que desce no topo da Torre às 20h, como sempre. Dá para ir nos dois!
 
