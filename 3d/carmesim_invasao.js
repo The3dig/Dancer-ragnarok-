@@ -1,7 +1,8 @@
 // =====================================================================
 //  ⚔️ A INVASÃO DA FORTALEZA (27/12, pedido do Rone: "pra que no final todos possam invadir").
 //
-//  *** ESTÁ TRANCADA *** (CONF.modo = null): nada disto aparece no jogo. Para abrir, escolher UM jeito em CONF:
+//  ABERTA desde 28/12: o Rone escolheu "Todo sábado às 20h" (hora de Brasília, a primeira em 02/01/2027).
+//  Com CONF.modo = null ela fica TRANCADA e nada disto aparece no jogo. Os jeitos de abrir, em CONF:
 //    · modo: 'dia'   → começa sozinha nas horas de CONF.dias (hora de Brasília)
 //    · modo: 'gente' → começa quando CONF.minimo pessoas estiverem juntas no Abismo Carmesim (um minuto de chamada antes)
 //
@@ -18,7 +19,7 @@
 'use strict';
 const CarmesimInvasao = (() => {
   if (typeof Carmesim === 'undefined' || !Carmesim || typeof Partilha === 'undefined') return null;
-  const CONF = { modo: null, dias: [{ dia: 6, h: 20 }], minimo: 5, chama: 60, dura: 30 };   /* dias: { dia: 0 a 6 (domingo a sábado), h, m } toda semana, ou { data: '2027-01-02', h, m } uma vez · chama: segundos · dura: minutos */
+  const CONF = { modo: 'dia', dias: [{ dia: 6, h: 20 }], minimo: 5, chama: 60, dura: 30 };   /* dias: { dia: 0 a 6 (domingo a sábado), h, m } toda semana, ou { data: '2027-01-02', h, m } uma vez · chama: segundos · dura: minutos */
   const { S, D, POSTOS, X0, Z0, mim, fere, empurra, rajada, atira, grita, GUARDA } = Carmesim, TAU = Math.PI * 2, UN = 1000, PRE = 'dg:cata:*C', BR = 3 * 3600e3;
   const PESO = { g: 130, p: 80, b: 200 }, PISO = .35;   /* braços × segundos por pessoa, em cada parte · quem está batendo conta pelo menos isto por segundo, por mais fraco que seja */
   const agora = () => Date.now() - ((typeof Net !== 'undefined' && Net.dif) || 0), online = () => typeof Net !== 'undefined' && Net.connected && !!Net.me;
@@ -35,14 +36,18 @@ const CarmesimInvasao = (() => {
   }
   const rolando = () => ['guarda', 'portao', 'chefe', 'vitoria'].includes(fase());
   /* as horas marcadas: a ocasião que está valendo agora ou a próxima */
-  function ocasiao() {
-    const a = agora(), dura = CV().dura * 60e3; let r = null; for (const q of CV().dias || []) { const L = [];
+  function ocasiao(depois) {   /* depois: só as que ainda não começaram */
+    const a = agora(), dura = depois ? 0 : CV().dura * 60e3; let r = null; for (const q of CV().dias || []) { const L = [];
       if (q.data) { const [y, m, d] = q.data.split('-').map(Number); L.push(Date.UTC(y, m - 1, d, q.h, q.m || 0) + BR); } else { const h = new Date(a - BR), base = Date.UTC(h.getUTCFullYear(), h.getUTCMonth(), h.getUTCDate(), q.h, q.m || 0) + BR, falta = (q.dia - h.getUTCDay() + 7) % 7; L.push(base + (falta - 7) * 864e5, base + falta * 864e5, base + (falta + 7) * 864e5); }
       for (const t of L) if (t + dura > a && (!r || t < r)) r = t; }
     return r;
   }
+  /* a data por escrito, sempre na hora de Brasília; quem está em outro fuso vê também a hora do próprio relógio */
+  const SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'], dois = k => String(k).padStart(2, '0'), hm = (h, m) => h + 'h' + (m ? dois(m) : '');
+  function quando(o) { const d = new Date(o - BR), l = new Date(o), a = hm(d.getUTCHours(), d.getUTCMinutes()), b = hm(l.getHours(), l.getMinutes()), outro = a !== b, q = l.getDay() === d.getUTCDay() ? '' : SEM[l.getDay()] + ' às '; return { dia: `${SEM[d.getUTCDay()]}, ${dois(d.getUTCDate())}/${dois(d.getUTCMonth() + 1)}`, hora: a, fuso: outro ? ` (hora de Brasília; no seu relógio, ${q}${b})` : ' (hora de Brasília)', ja: outro ? ` (${q}${b} no seu relógio)` : '' }; }
+  const regra = () => { const q = (CV().dias || [])[0]; return q && !q.data ? `todo ${SEM[q.dia]} às ${hm(q.h, q.m)}`.replace(/^todo (segunda|terça|quarta|quinta|sexta)/, 'toda $1') : ''; };
   const vale = t0 => { const a = agora(), c = CV(); if (!c.modo || t0 > a + (c.chama + 90) * 1000 || t0 < a - 45 * 60e3) return false; return c.modo === 'gente' || Math.abs((ocasiao() || 0) - t0) < 2000; };
-  const novaI = t0 => { I = { t0, fim: t0 + CV().dura * 60e3, f: {}, meu: 0, cred: 2, pend: 0, piso: 0, bati: -99, manda: 0, dito: {} }; S.quedas = 0; };
+  const novaI = t0 => { I = { t0, fim: t0 + CV().dura * 60e3, f: {}, meu: 0, cred: 2, pend: 0, piso: 0, bati: -99, manda: 0, dito: {}, soube: Date.now() }; S.quedas = 0; };
 
   /* tudo o que o servidor diz sobre a invasão passa por aqui (partilha.js) */
   const RX = /^dg:cata:\*C([0-9a-z]{4,9}):([gpb]):0:chefe$/;
@@ -238,7 +243,7 @@ const CarmesimInvasao = (() => {
     else if (F === 'portao') { t = '2 de 3 · O portão'; v = f ? f.hp / f.max : 1; } else if (F === 'chefe') { t = '3 de 3 · O Comandante'; v = f ? f.hp / f.max : 1; }
     else if (F === 'vitoria') { t = 'A fortaleza caiu!'; z = `Entre e toque no cristal · fecha em ${mmss(resta)}`; }
     else if (c.modo === 'gente') { const e = espera(); t = e > 0 ? 'A guarda está se refazendo' : n >= c.minimo ? 'Tem gente para invadir!' : `Para invadir: ${n} de ${c.minimo} pessoas`; v = e > 0 ? null : Math.min(1, n / c.minimo); z = e > 0 ? `Dá para tentar de novo em ${mmss(e)}` : 'Junte gente aqui fora para começar.'; }
-    else { const o = ocasiao(); if (!o) { el.style.display = 'none'; return; } const q = (o - agora()) / 1000, d = new Date(o - BR), dois = k => String(k).padStart(2, '0'); t = q < 3600 ? `A invasão começa em ${mmss(Math.max(0, q))}` : `Invasão: ${['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][d.getUTCDay()]}, ${dois(d.getUTCDate())}/${dois(d.getUTCMonth() + 1)}, às ${d.getUTCHours()}h${d.getUTCMinutes() ? dois(d.getUTCMinutes()) : ''}`; z = 'Todo mundo junto, de qualquer nível.'; }
+    else { const o = ocasiao(true); if (!o) { el.style.display = 'none'; return; } const q = (o - agora()) / 1000, w = quando(o); t = q < 3600 ? `A invasão começa em ${mmss(q)}` : `Invasão: ${w.dia}, às ${w.hora}`; z = q < 3600 ? 'Fiquem juntos na entrada da ponte.' : 'Todo mundo junto, de qualquer nível' + (w.ja || '.'); }
     if (v !== null) { i.style.display = 'block'; u.style.width = Math.round((F ? v : v) * 100) + '%'; if (!z) z = `${n} ${n === 1 ? 'invasor' : 'invasores'} · ${mmss(resta)}`; } else i.style.display = 'none';
     if (b.textContent !== t) b.textContent = t; if (s.textContent !== z) s.textContent = z; el.style.display = '';
   }
@@ -246,15 +251,18 @@ const CarmesimInvasao = (() => {
   const espera = () => I && fase() === 'fim' ? Math.max(0, (I.t0 + 41 * 60e3 - agora()) / 1000) : 0;
 
   // ---------------- o relógio geral: roda em qualquer mapa, duas vezes por segundo
-  let euEra = null, pedT = 0, juntos = 0, ditos = {};
-  function anuncia(o) { if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ ic: '⚔️', cor: 'sangue', som: 'boom', seg: 9, ...(Carmesim.dentro() || (typeof ondeDG === 'function' && ondeDG()) ? {} : { botao: 'Ir para lá', acao: () => { if (typeof Central !== 'undefined' && Central.porta) Central.porta('carmesim'); } }), ...o }); }
+  let euEra = null, pedT = 0, horaT = 0, horaN = 0, juntos = 0, ditos = {};
+  function anuncia(o) { if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ ic: '⚔️', cor: 'sangue', som: 'boom', seg: 9, ...(Carmesim.dentro() || (typeof ondeDG === 'function' && ondeDG() && (typeof zone === 'undefined' || zone !== 'limiar')) ? {} : { botao: 'Ir para lá', acao: () => { if (typeof Central !== 'undefined' && Central.porta) Central.porta('carmesim'); } }), ...o }); }
   function tique() {
     const c = CV(); if (!c.modo || typeof running === 'undefined' || !running || !online()) { if (el) el.style.display = 'none'; return; }
-    if (euEra !== Net.me) { euEra = Net.me; pedT = 0; Net.send({ t: 'mvps', ids: [] }); }   /* a resposta traz a hora do servidor (Net.dif) */
+    if (euEra !== Net.me) { euEra = Net.me; pedT = horaT = 0; horaN = 0; }
+    /* a hora que vale é a do servidor (Net.dif), não a do aparelho: sem ela, espera */
+    if (Net.dif === undefined || horaN < 1) { if (Date.now() > horaT) { horaT = Date.now() + 4000; horaN += .5; Net.send({ t: 'mvps', ids: [] }); } if (Net.dif === undefined && horaN < 2) return; }
     const ali = Carmesim.dentro(), F = fase(); if (Date.now() > pedT) { pedT = Date.now() + (ali ? 12e3 : 90e3); Net.send({ t: 'dgver', pref: PRE }); }
     if (F === 'chama' && !I.dito.c) { I.dito.c = 1; anuncia({ tag: 'INVASÃO EM 1 MINUTO', titulo: 'Todos ao Abismo Carmesim!', sub: 'O portal vermelho fica no Limiar. Vale para qualquer nível.' }); }
-    if (F === 'guarda' && !I.dito.g) { I.dito.g = 1; if (!ali) anuncia({ tag: 'INVASÃO', titulo: 'Estão invadindo a fortaleza do cristal!', sub: 'Dá para entrar no meio da luta: portal vermelho, no Limiar.' }); }
-    if (c.modo === 'dia') { const o = ocasiao(), q = o ? (o - agora()) / 60e3 : 99; if (o && !I || I && I.t0 !== o && q <= 1) { if (q <= 0 && ali) novaI(o); else if (q > 0 && q <= 1 && !(I && I.t0 === o)) novaI(o); } for (const m of [15, 5]) if (q > m - 1 && q <= m && !ditos[o + '|' + m]) { ditos[o + '|' + m] = 1; anuncia({ tag: `EM ${m} MINUTOS`, titulo: 'A invasão da fortaleza', sub: 'No Abismo Carmesim, pelo portal vermelho do Limiar. Vale para qualquer nível.' }); } }
+    /* espera o servidor contar em que parte está: quem entra no jogo no meio não recebe aviso de uma invasão que já acabou */
+    if (['guarda', 'portao', 'chefe'].includes(F) && !I.dito.g && (I.f.g || Date.now() - I.soube > 5000)) { I.dito.g = 1; if (!ali) anuncia({ tag: 'INVASÃO', titulo: 'A invasão da fortaleza começou!', sub: 'Portal vermelho, no Limiar. Dá para entrar até no meio da luta, de qualquer nível.' }); }
+    if (c.modo === 'dia') { const o = ocasiao(), q = o ? (o - agora()) / 60e3 : 99; if (o && q <= 1 && (!I || I.t0 !== o)) { if (I) acaba(); novaI(o); pedT = 0; return; } for (const m of [15, 5]) if (q > m - 1 && q <= m && !ditos[o + '|' + m]) { ditos[o + '|' + m] = 1; anuncia({ tag: `EM ${m} MINUTOS`, titulo: 'A invasão da fortaleza do cristal', sub: `Às ${quando(o).hora}${quando(o).ja}, no Abismo Carmesim, pelo portal vermelho do Limiar. Vale para qualquer nível.` }); } }
     if (c.modo === 'gente' && ali && (!I || (F === 'fim' && espera() <= 0))) { const L = pessoas(); juntos = L.length >= c.minimo ? juntos + .5 : 0; if (juntos >= 3) { const eu = L.map(q => String(q.peer)).sort()[0] === String(Net.me); if (eu || juntos >= 6) { juntos = 0; novaI(Math.round(agora() / 1000 + c.chama) * 1000); cria('g'); } } } else juntos = 0;
     if (I && F === 'fim' && !I.dito.f) { I.dito.f = 1; const v = I.f.b && I.f.b.sei && !I.f.b.vivo; if (ali) { banner(v ? 'A CORPORAÇÃO VOLTOU' : 'A FORTALEZA AGUENTOU'); log(v ? '🔴 <b>Chegou reforço da Corporação</b>, e a fortaleza se fechou de novo em volta do cristal.' : '🔴 <b>A fortaleza aguentou desta vez.</b> A guarda se refez e fechou a ponte. Com mais gente, ela cai.', 'gold'); } acaba(); }
     if (ali && rolando() && S.feito && S.manda !== manda) comeca(); quadro();
@@ -265,6 +273,10 @@ const CarmesimInvasao = (() => {
   S.chegou = () => { pedT = 0; if (!CV().modo || !rolando()) return false; banner('⚔️ INVASÃO!'); log('⚔️ <b>A invasão está acontecendo agora.</b> Corra para a ponte e bata junto com todo mundo: o seu nível não importa.', 'gold'); return true; };
   S.convite = eu => { const c = CV(); if (!c.modo) return null; const b = '<br><br><small>Quem cai volta para fora com a vida cheia, sem perder nada.</small>';
     if (rolando()) return `🔴 <b>Estão invadindo!</b> Eu? Eu só cuido do portal, ${eu}. Se você quer descer, desce.${b}`; if (fase() === 'chama') return `🔴 <b>Tem uma multidão lá embaixo, ${eu}.</b> A invasão vai começar já.${b}`;
-    return `🔴 <b>Pode olhar, ${eu}. Passar, não.</b><br><br>Lá embaixo está o <b>Cristal Carmesim</b>, com um abismo em volta, uma ponte só, uma muralha e <b>200 guardas</b>. Sozinho, ninguém chegou nem no portão.<br><br>${c.modo === 'gente' ? `Dizem que, com <b>${c.minimo} pessoas ou mais</b> juntas, dá para invadir. Quero ver.` : 'Dizem que tem gente marcando dia e hora para invadir. Quero ver.'}${b}`; };
+    return `🔴 <b>Pode olhar, ${eu}. Passar, não.</b><br><br>Lá embaixo está o <b>Cristal Carmesim</b>, com um abismo em volta, uma ponte só, uma muralha e <b>200 guardas</b>. Sozinho, ninguém chegou nem no portão.<br><br>${c.modo === 'gente' ? `Dizem que, com <b>${c.minimo} pessoas ou mais</b> juntas, dá para invadir. Quero ver.` : aviso2()}${b}`; };
+  const aviso2 = () => { const o = ocasiao(true); if (!o) return ''; const w = quando(o), r = regra(); return `Só que ${r ? `<b>${r}</b>` : 'tem dia marcado:'} vem todo mundo junto para invadir. A próxima é <b>${w.dia}, às ${w.hora}</b>${w.fuso}. Quero ver.`; };
+  /* na chegada ao Abismo e na placa do portal */
+  S.recado = () => { if (CV().modo !== 'dia') return ''; const o = ocasiao(true); if (!o) return ''; const w = quando(o); return `<br><br>⚔️ <b>Invasão de todos: ${w.dia}, às ${w.hora}</b>${w.fuso}. Com todo mundo junto, a fortaleza cai.`; };
+  if (CONF.modo === 'dia' && regra()) { const d = Carmesim.DG[0], r = regra(); d.lugar = 'Invasão ' + r; d.placa = [r[0].toUpperCase() + r.slice(1), 'invasão de todos']; }
   return { CONF, rede, fase, livre, braco, PESO, get I() { return I; }, get porta() { return porta; }, get chefe() { return chefe; }, meus: () => meus, pessoas, _testa: o => { if (I) acaba(); I = null; forcado = o ? { ...CONF, ...o } : null; if (o && typeof Cos !== 'undefined') Cos.CAT.titulo.items[TIT] = Cos.CAT.titulo.items[TIT] || ['« Invasor do Carmesim »', '🔴', null, { desafio: 'Ajude a derrubar a fortaleza do Abismo Carmesim' }]; }, _t0: t => { if (I) { I.fim += t - I.t0; I.t0 = t; } } };
 })();

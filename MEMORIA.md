@@ -144,3 +144,5 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **`tela()` sem o 4º valor não repete a textura:** num chão grande só aparece o primeiro ladrilho e o resto vira a cor da borda (parecia sombra ou falta de luz).
 - **Luta de muita gente e níveis diferentes:** contar o dano em "braços" (o golpe dividido pelo dano comum do nível), com teto e piso por pessoa, e mandar a soma ao servidor duas vezes por segundo, não a cada golpe.
 - **Câmera dentro de construção:** o jeito do jogo é um `camFora(x, z, y)` consultado em `game3d.js`; não mexer na distância da câmera.
+- **Marcar hora de evento: conferir antes os que já existem.** Sábado às 20h já era a hora do Primeiro Silêncio (`3d/kravenox.js`, 20h às 2h, cai uma vez por semana para todos) e só vi isso depois de oferecer o horário ao Rone. Outros fixos: Guerra de Guildas (domingo 18h), Verme e Arena das Facções (domingo 20h, de 15 em 15 dias), eventos de campo (`3d/eventos.js`).
+- **Testar evento com hora marcada:** trocar `Date.now` na página e prender `Net.dif` em 0; o servidor local continua na hora dele e aceita. O botão dos avisos grandes responde a `pointerdown`, não a `click`.

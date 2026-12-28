@@ -12,15 +12,20 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 27/12 · 441**
-- `sw.js`: dancarina-v591 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v586
-- Último aviso em `3d/avisos.js`: **n434**
+- Tela de entrada: **versão 27/12 · 442**
+- `sw.js`: dancarina-v592 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v587
+- Último aviso em `3d/avisos.js`: **n435**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Pronta e TRANCADA em 27/12: a invasão da fortaleza (versão 27/12 · 441, v586)
-O Rone: "Pra que no final todos possam invadir". O código está no ar, mas nada dele aparece no jogo: `CONF.modo = null` em `3d/carmesim_invasao.js`. **Falta o Rone dizer quando abre** (perguntado no chat em 27/12).
-- **Para abrir**, mudar só o `CONF` e publicar com aviso novo:
+## ABERTA em 27/12: a invasão da fortaleza, todo sábado às 20h (pronta na 441; aberta na 442, v587)
+O Rone: "Pra que no final todos possam invadir" e, sobre a hora, "Todo sábado às 20h". **A primeira é em 02/01/2027.** Está em `CONF` (`modo: 'dia'`, `dias: [{ dia: 6, h: 20 }]`), em `3d/carmesim_invasao.js`.
+- **A hora** é a de Brasília e vem do servidor (`Net.dif`), não do aparelho: quem está em outro fuso, ou com o relógio errado, entra junto. Quem está em outro fuso lê também a hora do relógio dele. Dura 30 minutos; vencida ou não, só volta no sábado seguinte.
+- **Onde está escrito:** a placa do portal (`DG[0].placa`, novo em `central.js`), o Guarda do Portal, a chegada ao Abismo (`S.recado`), o quadro no alto da tela lá dentro e os avisos de 15, 5 e 1 minuto. Trocando a hora no `CONF`, todos esses mudam sozinhos.
+- **Bate com o Primeiro Silêncio:** ele desce na Torre no mesmo sábado às 20h e fica até as 2h, mas cai uma vez só por semana para todos. Quem estiver na invasão pode perder a queda dele. **Contado ao Rone; ele decide se um dos dois muda de hora.**
+- **Conferido com o relógio simulado:** três semanas de segundo em segundo, em 5 fusos e com o relógio do aparelho errado em 3 h e em 1h30 (só abriu nos sábados às 20h); e no jogo de verdade: avisos, começo, fim, outro dia, vitória antes da hora e o sábado seguinte.
+- **Para trancar de novo ou mudar o jeito**, mexer só no `CONF` e publicar com aviso novo:
+  - trancar: `modo: null` (nada aparece no jogo).
   - dia marcado: `modo: 'dia'` e `dias: [{ dia: 6, h: 20 }]` (toda semana; 0 = domingo) ou `[{ data: '2027-01-02', h: 20, m: 0 }]` (uma vez). Hora de Brasília. Avisa a todos 15, 5 e 1 minuto antes.
   - juntar gente: `modo: 'gente'` e `minimo: 5`. Com esse tanto de pessoas no Abismo Carmesim, chama o Reino inteiro e começa em 1 minuto.
 - **Como é:** 30 minutos, a mesma vida para todos (mora no servidor, sem mudar o servidor: `dg:cata:*C<hora>:g|p|b:0:chefe`). 1) 160 guardas do chão: a parede da ponte e depois a meia-lua; 2) o portão, com flechas e essência fervendo; 3) o Comandante da Corporação. Caiu, a passagem até o cristal abre por 4 minutos. O cristal pulsa e não quebra (no livro só racha quando Kravenox acorda).
@@ -30,7 +35,7 @@ O Rone: "Pra que no final todos possam invadir". O código está no ar, mas nada
 - **Testado** com o servidor local: do começo ao fim com 12 jogadores (10 de mentira, por programa), a guarda com 42, os dois jeitos de abrir, chegar atrasado, sair e voltar, cair no AUTO, vencer, perder pelo tempo, a fortaleza fechando com gente dentro; níveis 10, 20, 40, 150 e 200. Com 42 pessoas pesa o mesmo que a Vila de Solmira no mesmo navegador. **Não testado:** 42 pessoas de verdade, iPhone, Mac e Android.
 
 ## Feito em 27/12: a fortaleza do Abismo Carmesim, com 200 guardas (versão 27/12 · 439, v584)
-O Rone: "onde fica o cristal carmesim deveria ser fechado por uns 200 guardas", "É uma grande corporação", "Pra que no final todos possam invadir", "deixa de um jeito meio que intransponível". No ar com o sim dele ("está autorizado tudo"). **Está fechada: a invasão está pronta e trancada (seção acima).**
+O Rone: "onde fica o cristal carmesim deveria ser fechado por uns 200 guardas", "É uma grande corporação", "Pra que no final todos possam invadir", "deixa de um jeito meio que intransponível". No ar com o sim dele ("está autorizado tudo"). **Fechada durante a semana; todo sábado às 20h tem a invasão (seção acima).**
 - **Onde:** portal novo no Limiar, na rua do meio, lado leste (96, 4), para todos os níveis. Quem cuida dele é um guarda da própria Corporação. Zona `carmesim`, fora do mapa (x 3800, z 800). **Não é o Abismo par da Torre** (`abismo`, `abfundo`).
 - **O lugar:** o cristal negro do livro I, remontado dos pedaços e preso por garras, no meio de uma muralha; em volta, um abismo aceso; uma ponte só, ao sul. O lado de fora é livre, e ninguém ataca lá.
 - **Os 200 (`POSTOS`, em `3d/carmesim.js`):** 64 na parede de escudos, 12 na ponte, 70 na beira do abismo, 40 arqueiros na muralha, 14 no portão (dois são capitães). Quem pisa na ponte dispara o alarme: a tropa baixa as lanças, os arqueiros atiram onde o chão acende e, depois de 11 s, a chuva cobre a ponte inteira. O dano é uma parte da vida de quem leva: nível 5 e nível 300 caem igual, em menos de 10 s.
@@ -39,7 +44,7 @@ O Rone: "onde fica o cristal carmesim deveria ser fechado por uns 200 guardas", 
 - **Peso:** os de perto são cópias da pose (um desenho por pose); os de longe são fotos do próprio guarda, tiradas de 8 lados na entrada, num desenho só. No mesmo navegador de teste: chegada 53 desenhos e 138 mil triângulos, parede de escudos com alarme 51 e 304 mil; Limiar 127 e 296 mil; Solmira 318 e 752 mil.
 - **Arquivos:** `3d/carmesim_cena.js` (cenário, tropa, fachada do portal), `3d/carmesim.js` (regras). Ganchos: `blocked` (`f.bloq`), `onDeath` (`morreu`), `updatePlayer` (`Carmesim.volta`), `auto.js` (`d.guarda`), `central.js`, `guardiao_limiar.js`, `povo3d.js`, `limiar_ilha.js` (a rua do meio só vai até o fim do lado que tem porta).
 - **Acerto na 440 (v585): as flechas.** Os círculos do chão (`Chefes.aviso`) só andavam em quem controla um mini-chefe do mapa (o servidor escolhe quem); para os outros o círculo sumia sem acertar. Agora `aviso(..., true)` põe o círculo numa lista solta, que anda sempre, e a fortaleza usa essa. **O mesmo defeito vale para os golpes de círculo do Devorador e para um dos Capítulos** (chamam `Chefes.aviso` sem o `true`): não mexi, porque muda a dificuldade deles; o Rone decide.
-- **Falta o Rone decidir:** o nome da corporação (está "a Corporação") e quando a invasão abre (dia marcado ou quando juntar gente).
+- **Falta o Rone decidir:** o nome da corporação (está "a Corporação").
 - **Testado** num WebKit de verdade, no computador, com o servidor local: 844×390 e 1366×700; níveis 5, 150 e 300; avanço e as 29 habilidades contra os escudos; dois jogadores ao mesmo tempo; sair pelo arco e pelo botão; fechar o jogo lá dentro e voltar (acorda na frente do portal); e o chão inteiro conferido ponto a ponto. **Não testado:** iPhone, Mac e Android de verdade.
 - **Para voltar atrás:** tirar as linhas de `carmesim_cena.js` e `carmesim.js` de `3d/index.html` e publicar. O portal some junto. Servidor e contas não mudaram.
 

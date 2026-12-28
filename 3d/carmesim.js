@@ -188,7 +188,7 @@ const Carmesim = (() => {
     P.x = X0; P.z = Z0 + CHEGA; P.y = 0; P.vy = 0; P.face = Math.PI; camS.yaw = 0; camS.pitch = .03; camS.dist = Math.max(camS.dist, TOUCH ? 12 : 13); camS.x = P.x; camS.z = P.z; camS.y = 1.3; P.protT = time + 2; camS.sobe = 0; S.leaveT = 1.5; S.armada = false; Audio8.sfx('warp');
     if (S.chegou) { if (S.chegou()) return; }
     banner('🔴 ABISMO CARMESIM');
-    log(`🔴 <b>Abismo Carmesim</b><br>O cristal negro voltou a pulsar, e ${CORP} fechou tudo em volta dele: um abismo, uma muralha e <b>200 guardas</b>. Só a ponte leva até lá, e <b>sozinho ninguém passa</b>.<br><small>Do lado de fora ninguém te ataca: pode andar e olhar. Cair na ponte não tira XP nem item.</small>`, 'gold');
+    log(`🔴 <b>Abismo Carmesim</b><br>O cristal negro voltou a pulsar, e ${CORP} fechou tudo em volta dele: um abismo, uma muralha e <b>200 guardas</b>. Só a ponte leva até lá, e <b>sozinho ninguém passa</b>.<br><small>Do lado de fora ninguém te ataca: pode andar e olhar. Cair na ponte não tira XP nem item.</small>${S.recado ? S.recado() : ''}`, 'gold');
   }
   function sair(msg) {
     recolhe(); const q = (typeof pontoLivre === 'function' && pontoLivre(S.saida.x, S.saida.z)) || S.saida; P.x = q.x; P.z = q.z; P.y = groundY(P.x, P.z); P.vy = 0; P.face = -Math.PI / 2; camS.yaw = 0; camS.pitch = .42; Audio8.sfx('warp'); S.leaveT = 1.5; if (msg) log(msg, 'sys');

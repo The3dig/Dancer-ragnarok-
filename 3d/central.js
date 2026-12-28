@@ -47,7 +47,7 @@ const Central = (() => {
   /* 24/12 (o Rone: "dá um jeito no Limiar, desde os bonecos de entrada até os portais e as placas"): cada masmorra tem a fachada dela
      (limiar_pecas.js), com o véu dos portais entre mapas mostrando o lugar lá dentro. São poucos desenhos por portal (eram uns 25). */
   const U = 1.36, ESC = U * K, PERTO = [];
-  const dadosPlaca = d => [null, d.nome, d.lv, d.lugar, d.cor, 'dg_' + d.id, 'dg_' + d.id, d.titulo || 'MASMORRA'];
+  const dadosPlaca = d => [null, d.nome, ...(d.placa || [d.lv, d.lugar]), d.cor, 'dg_' + d.id, 'dg_' + d.id, d.titulo || 'MASMORRA'];
   function portal(d, pai) {
     const g = new THREE.Group(); g.position.set(d.x, ESC_N * ESC_H * K, d.z); g.rotation.y = d.ry; g.scale.setScalar(ESC); pai.add(g); d.g = g; d.arm = true; const L3 = Limiar3D, topo = L3.TOPO[d.id] || 14;
     const m = new THREE.Mesh(L3.fachada(d.id), Pintura3D.LITM); m.castShadow = !TOUCH; m.receiveShadow = true; g.add(m); Pintura3D.CENARIO.push(m); m.updateWorldMatrix(true, false);
