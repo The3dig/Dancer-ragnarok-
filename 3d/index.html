@@ -12,6 +12,8 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png?v=2">
 <meta name="apple-mobile-web-app-title" content="Reino Quebrado">
 <title>Reino Quebrado Online</title>
+<script>/* 28/12: a versão nova pode terminar de chegar enquanto esta página ainda carrega; marca aqui, antes de tudo, para o fim da página abrir de novo em vez de ficar com metade de cada */
+window.__trocouSW = 0; if ('serviceWorker' in navigator && navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => { window.__trocouSW++; });</script>
 <!-- cartão que aparece quando o link é mandado no WhatsApp, Instagram, Discord... (a imagem precisa do endereço inteiro) -->
 <meta name="description" content="RPG online do universo do livro Reino Quebrado. Seis heróis, dois lados, dez evoluções. De que lado você vai ficar? Joga no celular e no computador, direto no navegador.">
 <meta property="og:type" content="website">
@@ -96,7 +98,7 @@
       <button id="btn-new">✨ Novo Jogo</button>
       <button id="btn-cont">▶ Continuar</button>
     </div>
-    <p class="hint"><a href="#" onclick="MaisJogos.mostrar();return false" style="font-weight:800">🎮 Mais jogos</a> · <a href="../2d.html">Jogar a versão 2D original</a> · <span class="ver">versão 28/12 · 443</span></p>
+    <p class="hint"><a href="#" onclick="MaisJogos.mostrar();return false" style="font-weight:800">🎮 Mais jogos</a> · <a href="../2d.html">Jogar a versão 2D original</a> · <span class="ver">versão 28/12 · 444</span></p>
   </div>
 </div>
 
@@ -300,6 +302,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('cont
     window.__recarregou = false; if (typeof VersaoNova === 'function') VersaoNova(); return;
   } else (window.recarregar || (() => location.reload()))();
 });
+if (window.__trocouSW) { window.__recarregou = true; (window.recarregar || (() => location.reload()))(); }   /* trocou no meio do carregamento */
 </script>
 </body>
 </html>

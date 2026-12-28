@@ -303,7 +303,7 @@ const Fendas = (() => {
         if (k >= 1 && Mt.sino !== k) {
           Mt.sino = k; if (tema.toca) tema.toca(); const n = baixo ? 2 : 3, r = baixo ? 2.6 : 3.2, seguros = [];
           for (let j = 0; j < n; j++) { const a = hash(seed + ':s' + k + ':' + j) * TAU, rr = 6 + hash(seed + ':r' + k + ':' + j) * (R - 16); seguros.push(aviso({ x: M.x + Math.sin(a) * rr, z: M.z + Math.cos(a) * rr, r, dur: 3.5, cor: 0xe8f4ff, seguro: true })); }
-          aviso({ x: M.x, z: M.z, r: R - 0.5, dur: 3.5, cor: 0x9a6aff, fim: () => { if (!seguros.some(s => dentroDe(s, P.x, P.z))) dor(0.55, '🔔 <b>A badalada do Sétimo Sino</b> pegou você fora do silêncio.'); Audio8.sfx('boom'); if (typeof shake === 'function') shake(0.4); } });
+          aviso({ x: M.x, z: M.z, r: R - 0.5, dur: 3.5, cor: 0x9a6aff, fim: () => { if (!seguros.some(s => dentroDe(s, P.x, P.z))) dor(0.55, '🔔 <b>A badalada do Sétimo Sino</b> pegou você fora do silêncio.'); Audio8.sfx('boom'); TREMOR = Math.max(TREMOR, .4); } });
           log('🔔 O <b>Sétimo Sino</b> vai tocar: entre num <b>círculo de silêncio</b>!', 'bad'); Audio8.sfx('warp');
         }
       }
@@ -327,7 +327,7 @@ const Fendas = (() => {
         if (ch && run.ch) {
           const rap = ch.hp / ch.maxHp < 0.15 ? 0.7 : 1;
           const kp = ciclo(6000 * rap, run.ch); if (kp >= 1 && Mt.poca !== kp && !P.dead) { Mt.poca = kp; aviso({ x: P.x, z: P.z, r: 2.4, dur: 1.5, cor: 0x5a1aa0, manter: 24, poca: true }); }
-          const kg = ciclo(20000 * rap, run.ch); if (kg >= 1 && Mt.grito !== kg) { Mt.grito = kg; if (typeof Som !== 'undefined' && Som.urra) Som.urra(ch, 'golpe'); aviso({ x: ch.x, z: ch.z, r: 11, dur: 3, cor: 0x2a0050, fim: a => { if (dentroDe(a, P.x, P.z)) dor(0.7, '👑 O <b>Grito do Vazio</b> pegou você perto do Rei.'); Audio8.sfx('boom'); if (typeof shake === 'function') shake(0.5); } }); log('👑 O Rei do Vazio vai <b>gritar</b>: afaste-se dele!', 'bad'); }
+          const kg = ciclo(20000 * rap, run.ch); if (kg >= 1 && Mt.grito !== kg) { Mt.grito = kg; if (typeof Som !== 'undefined' && Som.urra) Som.urra(ch, 'golpe'); aviso({ x: ch.x, z: ch.z, r: 11, dur: 3, cor: 0x2a0050, fim: a => { if (dentroDe(a, P.x, P.z)) dor(0.7, '👑 O <b>Grito do Vazio</b> pegou você perto do Rei.'); Audio8.sfx('boom'); TREMOR = Math.max(TREMOR, .5); } }); log('👑 O Rei do Vazio vai <b>gritar</b>: afaste-se dele!', 'bad'); }
         }
         // poças: 5% da vida a cada meio segundo em cima de uma
         if ((run.pocaT = (run.pocaT || 0) + dt) >= 0.5) { run.pocaT = 0; if (avisos.some(a => a.poca && a.feito && !a.morto && dentroDe(a, P.x, P.z))) dor(0.05, '', true); }

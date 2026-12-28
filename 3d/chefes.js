@@ -71,8 +71,7 @@ const Chefes = (() => {
   }
   function update(dt) {
     if (!running) return;
-    if (warns.length && time - aiT > .5) for (const w of warns.splice(0)) { scene.remove(w.m); scene.remove(w.fill); }
-    corre(soltos, dt);   /* o chefe caiu no meio do golpe: tira o círculo do chão */
+    corre(dt);
     const s = slotNow(), t = tIn(), { k, B, spot } = plan(s);
     const lutando = cur && !cur.dead && curSlot === s && cur.lastHit && time - cur.lastHit < 30 && t < SLOT - 20e3;   // no meio da luta ele não vai embora (até o fim da janela de 20 min)
     const alive = ((t >= START && t < START + LIFE) || lutando) && P.fbDone !== s;
@@ -128,20 +127,20 @@ const Chefes = (() => {
     const fill = new THREE.Mesh(warnGeo, new THREE.MeshBasicMaterial({ color: 0xff3020, transparent: true, opacity: 0.35, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); fill.position.copy(m.position); fill.position.y += 0.01; scene.add(fill);
     return { m, fill, x, z, rad, t, max: t };
   }
-  const warns = [], soltos = []; let aiT = 0;
-  /* soltos (27/12): os que não dependem de chefe nenhum (as flechas da fortaleza carmesim). Os outros só andam em quem controla
-     um mini-chefe do mapa: para quem não controla nenhum, o círculo sumia sem acertar */
-  function corre(L, dt) {
-    for (let i = L.length - 1; i >= 0; i--) {                        // avisos em andamento
-      const w = L[i]; w.t -= dt; const k = 1 - w.t / w.max;
+  /* 28/12: todo círculo anda aqui, uma vez por passo do jogo, em qualquer aparelho. Antes andava dentro do ai(), que roda uma vez para CADA
+     mini-chefe que o aparelho controla: quem controlava os 8 do mapa (quem joga sozinho) tinha 0,17 s para sair de um círculo de 1,2 s,
+     e para quem não controlava nenhum o círculo sumia sem acertar */
+  const warns = [];
+  function corre(dt) {
+    for (let i = warns.length - 1; i >= 0; i--) {                    // avisos em andamento
+      const w = warns[i]; w.t -= dt; const k = Math.min(1, 1 - w.t / w.max);
       w.fill.scale.setScalar(Math.max(0.01, w.rad * 2 * k)); w.m.material.opacity = 0.6 + Math.sin(time * 18) * 0.4;
-      if (w.t <= 0) { scene.remove(w.m); scene.remove(w.fill); L.splice(i, 1); w.boom(); }
+      const caiu = w.de && w.de.dead;                                // o chefe caiu no meio do golpe: tira o círculo do chão
+      if (w.t <= 0 || caiu) { scene.remove(w.m); scene.remove(w.fill); w.m.material.dispose(); w.fill.material.dispose(); warns.splice(i, 1); if (!caiu) w.boom(); }
     }
   }
-  const aviso = (x, z, rad, t, boom, solto) => { const w = warn(x, z, rad, t); w.boom = boom; (solto ? soltos : warns).push(w); return w; };
+  const aviso = (x, z, rad, t, boom, de) => { const w = warn(x, z, rad, t); w.boom = boom; w.de = de || null; warns.push(w); return w; };   /* de = o bicho que deu o golpe */
   function ai(m, dt) {
-    aiT = time;
-    corre(warns, dt);
     if (m.dead || m.state !== 'chase' || P.dead) return false;
     m.spT = (m.spT ?? 4) - dt;
     if (m.busy > 0) { m.busy -= dt; m.moving = false; return true; }   // parado preparando o golpe
@@ -150,16 +149,16 @@ const Chefes = (() => {
     const dP = Math.hypot(P.x - m.x, P.z - m.z);
     const fP = inTower(P.z) ? floorAt(P.x, P.z) : null, pRampa = fP && !fP.casa && rampa(fP, P.x, P.z);
     if (dP > 7 && dP < 26 && !pRampa) {                                             // salto: cai em cima de onde você estava
-      const tx = P.x, tz = P.z, w = warn(tx, tz, 4, 1.2); m.busy = 1.25; m.face = Math.atan2(tx - m.x, tz - m.z); grita();
+      const tx = P.x, tz = P.z, w = warn(tx, tz, 4, 1.2); w.de = m; m.busy = 1.25; m.face = Math.atan2(tx - m.x, tz - m.z); grita();
       w.boom = () => { if (m.dead) return;
         // não cai em cima das escadarias da Torre (ficava preso lá em cima, fora do alcance)
         const fT = inTower(tz) ? floorAt(tx, tz) : null, naRampa = fT && !fT.casa && typeof rampa === 'function' && rampa(fT, tx, tz);
-        if (!naRampa && !blocked(tx, tz, 0.45)) { m.x = tx; m.z = tz; } Audio8.sfx('boom'); ring(tx, tz, 4, 0xff6a30, 0.5);
+        if (!naRampa && !blocked(tx, tz, 0.45) && (!m.nid || typeof Partilha === 'undefined' || Partilha.meu(m))) { m.x = tx; m.z = tz; } Audio8.sfx('boom'); ring(tx, tz, 4, 0xff6a30, 0.5);
         if (typeof VFX !== 'undefined') { VFX.wave(tx, tz, 4.5, 0xff8a40, 0.5); VFX.flash(new THREE.Vector3(tx, groundY(tx, tz) + 1, tz), 0xff8a40, 4); }
         if (Math.hypot(P.x - tx, P.z - tz) < 4) hurtPlayer(m, 1.8); };
       warns.push(w); log(`⚠️ <b>${m.d.name}</b> vai saltar! Saia do círculo vermelho!`, 'bad'); falaMagia(m.x, groundY(m.x, m.z) + (m.model.h || 2) + 0.8, m.z, '💥 Salto Esmagador!');
     } else {                                                             // pancada em volta
-      const w = warn(m.x, m.z, 6.5, 1.1); m.busy = 1.15; grita(); falaMagia(m.x, groundY(m.x, m.z) + (m.model.h || 2) + 0.8, m.z, '🌋 Tremor da Terra!');
+      const w = warn(m.x, m.z, 6.5, 1.1); w.de = m; m.busy = 1.15; grita(); falaMagia(m.x, groundY(m.x, m.z) + (m.model.h || 2) + 0.8, m.z, '🌋 Tremor da Terra!');
       w.boom = () => { if (m.dead) return; Audio8.sfx('boom'); ring(m.x, m.z, 6.5, 0xe0a050, 0.6);
         if (typeof VFX !== 'undefined') { VFX.wave(m.x, m.z, 7, 0xffa040, 0.55); VFX.flash(new THREE.Vector3(m.x, groundY(m.x, m.z) + 1, m.z), 0xffa040, 4); }
         if (Math.hypot(P.x - m.x, P.z - m.z) < 6.5) hurtPlayer(m, 2.2); };

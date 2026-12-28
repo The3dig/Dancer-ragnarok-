@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 28/12
 
+- **Os golpes dos chefes ficaram justos**: O **círculo vermelho** agora dá o tempo certo para sair e acerta todo mundo do mesmo jeito: antes ele estourava cedo demais para quem joga sozinho e não acertava outros. Por isso o **Devorador** está mais difícil para quem escapava. E **atualizar o jogo** ficou mais seguro: ele só troca de versão quando todos os arquivos chegam certos.
 - **A invasão da fortaleza passou para as 21h**: A invasão do Abismo Carmesim agora é **todo sábado às 21h** (hora de Brasília), e a primeira continua em **2 de janeiro**. Assim ela não bate com o **Primeiro Silêncio**, que desce no topo da Torre às 20h, como sempre. Dá para ir nos dois!
 
 ## 27/12

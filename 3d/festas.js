@@ -78,7 +78,7 @@ const Festas = (() => {
   function pegar(o) {
     const F = estado(), f = festa(), L = Math.max(1, P.lv || 1); if (F.pegos.includes(o.i)) return;
     F.pegos.push(o.i); o.g.visible = false; Audio8.sfx('coin');
-    if (typeof Efeitos !== 'undefined' && Efeitos.sobe) try { Efeitos.sobe(o.x, o.y0 + 0.5, o.z, 0xffe080); } catch (e) { }
+    burst(new THREE.Vector3(o.x, o.y0 + .5, o.z), 0xffe080, 14, 3, .6);
     const sorte = Math.random();
     dar({ cr: 120 * L, red: sorte < 0.4 ? 2 : 0, blue: sorte > 0.7 ? 2 : 0, frag_carta: sorte > 0.9 ? 1 : 0 }, `${f.ic} Você achou ${F.pegos.length}/${N} ${f.o}:`);
     if (F.pegos.length >= N && !F.fim) {

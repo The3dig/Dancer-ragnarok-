@@ -195,7 +195,7 @@ const Capitulos = (() => {
     if (S.troca) { S.troca.t -= dt; if (S.troca.t <= 0) { S.troca = null; const a = [P.x, P.z], b = [m.x, m.z]; if (!P.dead && !blocked(b[0], b[1], .45) && !blocked(a[0], a[1], .8)) { claraoCaos(a[0], a[1]); claraoCaos(b[0], b[1]); P.x = b[0]; P.z = b[1]; m.x = a[0]; m.z = a[1]; camS.x = P.x; camS.z = P.z; Audio8.sfx('warp'); } } return; }
     S.truqueT -= dt; if (S.truqueT > 0 || m.state !== 'chase' || P.dead || m.busy > 0) return; S.truqueT = 9 + Math.random() * 4; const h = (m.model.h || 5) + .8;
     if (Math.random() < .45) { S.troca = { t: .9 }; falaMagia(m.x, h, m.z, '🌀 O seu lugar é o meu!'); }
-    else if (typeof Chefes !== 'undefined' && Chefes.aviso) { falaMagia(m.x, h, m.z, '🌀 Tudo ao mesmo tempo!'); for (let i = 0; i < 3; i++) { const a = Math.random() * TAU, r = i ? 2.5 + Math.random() * 4.5 : 0, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; Chefes.aviso(x, z, 3, 1.15 + i * .28, () => { if (m.dead) return; claraoCaos(x, z); if (Math.hypot(P.x - x, P.z - z) < 3) hurtPlayer(m, 1.35); }); } }
+    else if (typeof Chefes !== 'undefined' && Chefes.aviso) { falaMagia(m.x, h, m.z, '🌀 Tudo ao mesmo tempo!'); for (let i = 0; i < 3; i++) { const a = Math.random() * TAU, r = i ? 2.5 + Math.random() * 4.5 : 0, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; Chefes.aviso(x, z, 3, 1.15 + i * .28, () => { if (m.dead) return; claraoCaos(x, z); if (Math.hypot(P.x - x, P.z - z) < 3) hurtPlayer(m, 1.35); }, m); } }
   }
   function limpar(S) {
     if (S.fenda) { scene.remove(S.fenda.g); S.fenda = null; } S.caos = null; S.troca = null;

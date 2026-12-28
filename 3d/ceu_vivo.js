@@ -113,7 +113,7 @@ const CeuVivo = (() => {
 
   // ---------------- a sombra que corre no chão: chega antes dele
   let somb = null; const NS = 10; function sombra(b) {
-    const y0 = groundY(b.pos.x, b.pos.z), alt = b.pos.y - y0, longe = hypot(b.pos.x - P.x, b.pos.z - P.z), op = lim(1 - (alt - 14) / 60, 0, 1) * lim(1 - (longe - 40) / 45, 0, 1) * (1 - (typeof DAY !== 'undefined' ? DAY.night : 0) * .75);
+    const y0 = groundY(b.pos.x, b.pos.z), alt = b.pos.y - y0, longe = hypot(b.pos.x - P.x, b.pos.z - P.z), op = lim(1 - (alt - 14) / 60, 0, 1) * lim(1 - (longe - 40) / 45, 0, 1) * (1 - (LASTDAY ? LASTDAY.night : 0) * .75);
     if (!somb) { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.filter = 'blur(5px)'; g.fillStyle = '#000'; g.beginPath(); g.ellipse(64, 66, 7, 40, 0, 0, 7); g.fill(); for (const s of [-1, 1]) { g.beginPath(); g.moveTo(64, 48); g.quadraticCurveTo(64 + s * 30, 34, 64 + s * 56, 52); g.quadraticCurveTo(64 + s * 44, 58, 64 + s * 40, 72); g.quadraticCurveTo(64 + s * 28, 64, 64 + s * 20, 78); g.quadraticCurveTo(64 + s * 12, 70, 64, 80); g.fill(); } const t = new THREE.CanvasTexture(c), geo = new THREE.PlaneGeometry(1, 1, NS, NS); geo.rotateX(-PI / 2); somb = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: t, color: 0x000000, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: true })); somb.frustumCulled = false; somb.renderOrder = 1; somb.visible = false; scene.add(somb); }
     if (op <= .02) { somb.visible = false; return; } somb.visible = true; somb.material.opacity = .52 * op; const p = somb.geometry.attributes.position, T = b.B.W * 1.25, c = cos(b.yaw), s = sin(b.yaw), larg = max(.35, cos(b.rol)); somb.position.set(b.pos.x, 0, b.pos.z);
     for (let j = 0, i = 0; j <= NS; j++) for (let k = 0; k <= NS; k++, i++) { const lx = -(k / NS - .5) * T * larg, lz = (.5 - j / NS) * T, x = lx * c + lz * s, z = -lx * s + lz * c; p.setXYZ(i, x, groundY(b.pos.x + x, b.pos.z + z) + .12, z); } p.needsUpdate = true;
@@ -196,7 +196,7 @@ const CeuVivo = (() => {
 
   // =====================================================================  quando
   const aoAr = () => typeof running !== 'undefined' && running && !P.dead && !inTower(P.z) && !(typeof inCidade === 'function' && inCidade(P.x, P.z)) && !(typeof FILMA !== 'undefined' && FILMA.on);
-  const lutaGrande = () => mobs.some(m => !m.dead && m.d && (m.d.boss || m.d.world || m.d.field) && m.state === 'chase' && hypot(m.x - P.x, m.z - P.z) < 45) || (typeof Devorador !== 'undefined' && Devorador.on);
+  const lutaGrande = () => mobs.some(m => !m.dead && m.d && (m.d.boss || m.d.world || m.d.field) && m.state === 'chase' && hypot(m.x - P.x, m.z - P.z) < 45) || (typeof Devorador !== 'undefined' && Devorador.info().ativo);
   /* o que passa em cada mapa, de dia e de noite */
   const LISTA = { reino: ['bando', 'briga', 'rasante', 'bando', 'cacada'], praia: ['bando', 'bando', 'briga', 'rasante'], valdora: ['rasante', 'cacada', 'cacada', 'rasante'], floresta: ['ronda', 'cacada', 'briga', 'rasante'], vale: ['ronda', 'ronda', 'cacada', 'rasante'], memorias: ['bando', 'cacada', 'briga', 'rasante'] }, NOITE = ['ronda', 'cacada', 'ronda', 'rasante'];
   async function comeca(nome, semente = Math.random() * 1e4) {
@@ -212,7 +212,7 @@ const CeuVivo = (() => {
     const ag = Date.now() / 1000, F = floor(ag / CADA), s = ag - F * CADA, mapa = mapaDe(P.x, P.z), id = Object.keys(LISTA).indexOf(mapa); if (id < 0) return;
     /* a primeira vez na sessão vem logo, e é o dragão; depois, pelo relógio */
     if (!viu && fora > 70 && !lutaGrande()) { viu = 1; fatia = F; return void comeca('rasante', F * 7 + id); }
-    if (F === fatia || fora < 12 || performance.now() - ultima < 70000) return; if (sorte(F, id + 3) > .62) { fatia = F; return; } if (s < 12 + 80 * sorte(F, id + 9)) return; fatia = F; const L = typeof DAY !== 'undefined' && DAY.night > .55 ? NOITE : LISTA[mapa]; let n = L[floor(sorte(F, id + 21) * L.length)]; if (n === 'rasante' && lutaGrande()) n = 'bando'; viu = 1; comeca(n, F * 7 + id);
+    if (F === fatia || fora < 12 || performance.now() - ultima < 70000) return; if (sorte(F, id + 3) > .62) { fatia = F; return; } if (s < 12 + 80 * sorte(F, id + 9)) return; fatia = F; const L = LASTDAY && LASTDAY.night > .55 ? NOITE : LISTA[mapa]; let n = L[floor(sorte(F, id + 21) * L.length)]; if (n === 'rasante' && lutaGrande()) n = 'bando'; viu = 1; comeca(n, F * 7 + id);
   }
   return { BICHO, EXTRA, CENAS, cena: (n, s) => comeca(n, s), acaba, update, vivos, traz, get atual() { return cena; }, get ligado() { return ligado; }, set ligado(v) { ligado = v; } };
 })();

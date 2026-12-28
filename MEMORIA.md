@@ -146,3 +146,9 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Câmera dentro de construção:** o jeito do jogo é um `camFora(x, z, y)` consultado em `game3d.js`; não mexer na distância da câmera.
 - **Marcar hora de evento: conferir antes os que já existem.** Sábado às 20h já era a hora do Primeiro Silêncio (`3d/kravenox.js`, 20h às 2h, cai uma vez por semana para todos) e só vi isso depois de oferecer o horário ao Rone. Outros fixos: Guerra de Guildas (domingo 18h), Verme e Arena das Facções (domingo 20h, de 15 em 15 dias), eventos de campo (`3d/eventos.js`).
 - **Testar evento com hora marcada:** trocar `Date.now` na página e prender `Net.dif` em 0; o servidor local continua na hora dele e aceita. O botão dos avisos grandes responde a `pointerdown`, não a `click`.
+
+## Lições de 28/12 (volta atrás de defeitos)
+- **Conta de tempo dentro de função que roda por bicho** (`ai(m, dt)`) anda tantas vezes quantos bichos houver. O que é um só para todos (círculos, ondas) anda no `update` do módulo.
+- **`typeof algo === 'function'` esconde nome errado para sempre:** `shake`, `blackout`, `Efeitos`, `DAY` e `Montaria.desce` nunca existiram e nada reclamava. Para achar: `eslint` com `no-undef` e `{ typeof: true }` nos arquivos todos, e conferir no jogo aberto se cada `Modulo.nome` do código existe.
+- **O site troca aos poucos:** logo depois de publicar, `sw.js` novo e arquivo velho podem sair juntos. Guardar só com a impressão digital conferida.
+- **Teste com dois heróis no mesmo ponto:** o golpe vai no outro jogador (PvP), não no alvo de treino. Separar uns 40 m.

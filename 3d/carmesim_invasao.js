@@ -152,7 +152,7 @@ const CarmesimInvasao = (() => {
   }
   function quente(p) {   /* essência fervendo, do alto do portão */
     if (time < quenteT || P.dead || Math.hypot(p.x, p.z - 40) > 15) return; quenteT = time + 7 + Math.random() * 3; const x = Math.max(-7, Math.min(7, p.x)), z = Math.max(43, Math.min(50, p.z)); grita('Virem a essência fervendo!', x, 40);
-    Chefes.aviso(X0 + x, Z0 + z, 3.6, 1.7, () => { if (typeof VFX !== 'undefined') VFX.wave(X0 + x, Z0 + z, 4, 0xff3040, .5); burst(new THREE.Vector3(X0 + x, 1, Z0 + z), 0xff5040, 16, 6, .7); Audio8.sfx('boom'); const u = mim(); if (Math.hypot(u.x - x, u.z - z) < 3.7) fere(.24); }, true);
+    Chefes.aviso(X0 + x, Z0 + z, 3.6, 1.7, () => { if (typeof VFX !== 'undefined') VFX.wave(X0 + x, Z0 + z, 4, 0xff3040, .5); burst(new THREE.Vector3(X0 + x, 1, Z0 + z), 0xff5040, 16, 6, .7); Audio8.sfx('boom'); const u = mim(); if (Math.hypot(u.x - x, u.z - z) < 3.7) fere(.24); });
   }
 
   // ---------------- o Comandante: quem controla anda com ele; os golpes grandes saem na mesma hora em todos os jogos
@@ -168,8 +168,8 @@ const CarmesimInvasao = (() => {
     if (m.swing > .8 && !m.jaB) { m.jaB = true; setTimeout(() => { if (m.dead || P.dead) return; const e = Math.hypot(P.x - m.x, P.z - m.z), an = Math.abs(((Math.atan2(P.x - m.x, P.z - m.z) - m.face + Math.PI * 3) % TAU) - Math.PI); if (e < 5 && an < 1.3) fere(.12); }, 260); } else if (m.swing < .3) m.jaB = false;
     if (onda) { onda.r += dt * 10; onda.g.scale.set(onda.r, 1.3, onda.r); onda.g.material.opacity = .6 * Math.max(0, 1 - onda.r / 24); const e = Math.hypot(P.x - onda.x, P.z - onda.z); if (!onda.bateu && !P.dead && Math.abs(e - onda.r) < 1 && P.y < .7) { onda.bateu = true; fere(.2); } if (onda.r > 24) { scene.remove(onda.g); onda = null; } }
     const passo = fraco ? 7.5 : 10, k = Math.floor((agora() - I.t0) / 1000 / passo); if (k === golK) return; const era = golK; golK = k; if (era < 0 || d > 46) return; const s = (k * 7 + 3) % 5;
-    m.para = time + 2; if (s % 2 === 0) { falaMagia(m.x, 5.4, m.z, 'Giro da alabarda!'); m.moving = false; Chefes.aviso(m.x, m.z, 6.6, 1.6, () => { if (m.dead) return; m.swing = 1; m.jaB = true; if (typeof VFX !== 'undefined') VFX.wave(m.x, m.z, 6.6, 0xff4050, .5); TREMOR = Math.max(TREMOR, .5); Audio8.sfx('boom'); if (Math.hypot(P.x - m.x, P.z - m.z) < 6.8) fere(.3); }, true); }
-    else if (s === 1) { falaMagia(m.x, 5.4, m.z, 'Onda do cristal! (pule)'); const ox = m.x, oz = m.z; Chefes.aviso(ox, oz, 4, 1.4, () => { if (m.dead) return; if (onda) scene.remove(onda.g); onda = { x: ox, z: oz, r: 2, g: new THREE.Mesh(gOnda, mOnda) }; onda.g.position.set(ox, .7, oz); scene.add(onda.g); TREMOR = Math.max(TREMOR, .6); Audio8.sfx('boom'); }, true); }
+    m.para = time + 2; if (s % 2 === 0) { falaMagia(m.x, 5.4, m.z, 'Giro da alabarda!'); m.moving = false; Chefes.aviso(m.x, m.z, 6.6, 1.6, () => { if (m.dead) return; m.swing = 1; m.jaB = true; if (typeof VFX !== 'undefined') VFX.wave(m.x, m.z, 6.6, 0xff4050, .5); TREMOR = Math.max(TREMOR, .5); Audio8.sfx('boom'); if (Math.hypot(P.x - m.x, P.z - m.z) < 6.8) fere(.3); }); }
+    else if (s === 1) { falaMagia(m.x, 5.4, m.z, 'Onda do cristal! (pule)'); const ox = m.x, oz = m.z; Chefes.aviso(ox, oz, 4, 1.4, () => { if (m.dead) return; if (onda) scene.remove(onda.g); onda = { x: ox, z: oz, r: 2, g: new THREE.Mesh(gOnda, mOnda) }; onda.g.position.set(ox, .7, oz); scene.add(onda.g); TREMOR = Math.max(TREMOR, .6); Audio8.sfx('boom'); }); }
     else { grita('Arqueiros, comigo!', x, z); const p = mim(); if (!P.dead && noAlcance(p)) for (let j = 0; j < 5; j++) { const a = j / 5 * TAU, r = j ? 3.2 : 0; rajada(p.x + Math.sin(a) * r, p.z + Math.cos(a) * r, 2.4, 1.5 + j * .16, .14, 3); } }
   }
 

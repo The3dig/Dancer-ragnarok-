@@ -1,10 +1,10 @@
 # Estado do jogo (atualizar ao fim de cada trabalho)
 
-Última atualização: 27/12/2026.
+Última atualização: 28/12/2026.
 
 > **AVISO PARA AS OUTRAS CONVERSAS (27/12):** a tela de escolher o personagem foi refeita por outra conversa do Rone, com o sim dele, e já está no ar.
 > **Antes de continuar qualquer trabalho, buscar este ramo** (`git fetch origin claude/dazzling-curie-x3vig3` e juntar). Publicar por cima sem juntar apaga a tela nova. Detalhes em "Feito em 27/12".
-> **A ponta certa agora é o ramo `claude/project-thread-955gu7`** (tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento, o botão de trocar de personagem, a mochila em partes com o nome dos itens, as perguntas na frente das janelas e a fortaleza do Abismo Carmesim; já juntou o `claude/mochila-separada-6crfzj` e o `claude/project-thread-7bdapp`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
+> **A ponta certa agora é o ramo `claude/project-thread-iljspn`** (juntou o `claude/project-thread-955gu7`; tem o livro único, os atributos, a voz dos MVPs, as missões de equipamento, o botão de trocar de personagem, a mochila em partes com o nome dos itens, as perguntas na frente das janelas e a fortaleza do Abismo Carmesim; já juntou o `claude/mochila-separada-6crfzj` e o `claude/project-thread-7bdapp`; o `claude/dazzling-curie-x3vig3` ficou no `eb319d1`, sem nada disso): buscar e juntar esse também.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
@@ -12,11 +12,28 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 28/12 · 443**
-- `sw.js`: dancarina-v593 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v588
-- Último aviso em `3d/avisos.js`: **n436**
+- Tela de entrada: **versão 28/12 · 444**
+- `sw.js`: dancarina-v594 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v589
+- Último aviso em `3d/avisos.js`: **n437**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 28/12: os defeitos que restavam (versão 28/12 · 444, v589)
+O Rone: "Titans todos os bugs ne". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
+- **Círculo vermelho dos chefes (`3d/chefes.js`):** ele andava dentro do `ai()`, que roda uma vez para **cada** mini-chefe que o aparelho controla. Quem jogava sozinho controla os 8 do mapa: um círculo de 1,2 s estourava em **0,17 s**, sem tempo de sair. Quem não controlava nenhum via o círculo sumir **sem acertar**.
+  Agora anda uma vez por passo do jogo, em qualquer aparelho (`corre`, chamado no `update`). Vale para os mini-chefes, os quatro MVPs, o **Devorador** (Tempestade, Onda, Mergulho), o **Caos** dos Capítulos e a fortaleza. Medido com dois jogadores: 1,2 s para os dois, um golpe só por círculo.
+  O último dado do `Chefes.aviso(x, z, raio, tempo, golpe, bicho)` agora é o bicho que bate: se ele cai, o círculo sai do chão. O `true` da 440 não existe mais.
+  **Muda a dificuldade:** o Devorador ficou mais difícil para quem escapava; os mini-chefes e MVPs, mais justos para quem joga sozinho.
+- **Atualização que misturava versões (`scripts/site/sw_modelo.js`):** a suspeita anotada em 27/12 era real. Repetida num WebKit de verdade: o site ainda entregava um arquivo velho, o aparelho guardava com o nome do novo e ficava misturado até aquele arquivo mudar outra vez.
+  Agora nada é guardado sem conferir a impressão digital (também a `lista.json`). Veio o errado: tenta mais duas vezes, com outro endereço (1,5 s e 4 s); não veio o certo, a versão nova não entra, o jogo abre inteiro na antiga e procura de novo em 2 min.
+  Na chegada de cada versão confere também o que já está guardado, então aparelho que já estava misturado se conserta sozinho. A tela "Atualizando" não espera mais os 45 s quando a versão não entra.
+  E, se a versão nova chega **enquanto a página carrega**, ela abre de novo no fim (`__trocouSW`, `3d/index.html`).
+- **Achados na volta pelo jogo, consertados:** quem entrava na água montado nadava em cima da ave (`nado.js` chamava `Montaria.desce`, que não existe); à noite, o céu nunca trocava para a lista da noite nem a sombra dos bichos clareava, e a borda do Ninho não escurecia (`DAY` não existe fora do laço: é `LASTDAY`);
+  a tela não tremia na badalada do Sétimo Sino e no Grito do Vazio (`shake` não existe: é `TREMOR`); todo evento surpresa aparecia verde, também a invasão (`cor` repetida em `eventos.js`); o brilho ao pegar o objeto da festa nunca saía (`festas.js`).
+- **Conferido sem achar defeito:** conversas dos 80 NPCs, janelas da barra botão por botão (nível 60 e 200, mochila com todos os itens), as 126 habilidades dos seis heróis, 142 lugares do mapa, Minas, Cripta, Templo, as três Fendas, os cinco Capítulos, Torre (1, 45, 90, topo, Abismo) lutando lá dentro (no Templo, no Fliperama e na fortaleza, só entrar e sair), caça automática em quatro mapas, sair e entrar de novo, 78 missões e as quedas de todos os bichos.
+- **Visto e deixado:** cair de andar nas Catacumbas devia escurecer a tela (`blackout` nunca foi escrito); só falta o efeito, a queda funciona.
+- **Não testado:** iPhone, Mac e Android de verdade. **"Minha conta tá dando errados":** nada novo que explique (usuário com espaço no fim ou maiúscula entra normal).
+- **Para voltar atrás:** `git revert` deste commit e publicar. Servidor e contas não mudaram.
 
 ## ABERTA em 27/12: a invasão da fortaleza, todo sábado às 21h (pronta na 441; aberta na 442 às 20h; passou para as 21h na 443, v588)
 O Rone: "Pra que no final todos possam invadir" e, sobre a hora, "Todo sábado às 20h" e depois "Passa para 21h" (28/12). **A primeira é em 02/01/2027.** Está em `CONF` (`modo: 'dia'`, `dias: [{ dia: 6, h: 21 }]`), em `3d/carmesim_invasao.js`.
@@ -43,7 +60,7 @@ O Rone: "onde fica o cristal carmesim deveria ser fechado por uns 200 guardas", 
 - **Cair não custa nada:** `morreu` e `volta` devolvem para o lado de fora com a vida cheia, sem perder XP nem sacola.
 - **Peso:** os de perto são cópias da pose (um desenho por pose); os de longe são fotos do próprio guarda, tiradas de 8 lados na entrada, num desenho só. No mesmo navegador de teste: chegada 53 desenhos e 138 mil triângulos, parede de escudos com alarme 51 e 304 mil; Limiar 127 e 296 mil; Solmira 318 e 752 mil.
 - **Arquivos:** `3d/carmesim_cena.js` (cenário, tropa, fachada do portal), `3d/carmesim.js` (regras). Ganchos: `blocked` (`f.bloq`), `onDeath` (`morreu`), `updatePlayer` (`Carmesim.volta`), `auto.js` (`d.guarda`), `central.js`, `guardiao_limiar.js`, `povo3d.js`, `limiar_ilha.js` (a rua do meio só vai até o fim do lado que tem porta).
-- **Acerto na 440 (v585): as flechas.** Os círculos do chão (`Chefes.aviso`) só andavam em quem controla um mini-chefe do mapa (o servidor escolhe quem); para os outros o círculo sumia sem acertar. Agora `aviso(..., true)` põe o círculo numa lista solta, que anda sempre, e a fortaleza usa essa. **O mesmo defeito vale para os golpes de círculo do Devorador e para um dos Capítulos** (chamam `Chefes.aviso` sem o `true`): não mexi, porque muda a dificuldade deles; o Rone decide.
+- **Acerto na 440 (v585): as flechas.** Os círculos do chão (`Chefes.aviso`) só andavam em quem controla um mini-chefe do mapa (o servidor escolhe quem); para os outros o círculo sumia sem acertar. Agora `aviso(..., true)` põe o círculo numa lista solta, que anda sempre, e a fortaleza usa essa. **(Refeito na 444, ver acima.)** **O mesmo defeito valia para os golpes de círculo do Devorador e para um dos Capítulos** (chamam `Chefes.aviso` sem o `true`): não mexi, porque muda a dificuldade deles; o Rone decide.
 - **Falta o Rone decidir:** o nome da corporação (está "a Corporação").
 - **Testado** num WebKit de verdade, no computador, com o servidor local: 844×390 e 1366×700; níveis 5, 150 e 300; avanço e as 29 habilidades contra os escudos; dois jogadores ao mesmo tempo; sair pelo arco e pelo botão; fechar o jogo lá dentro e voltar (acorda na frente do portal); e o chão inteiro conferido ponto a ponto. **Não testado:** iPhone, Mac e Android de verdade.
 - **Para voltar atrás:** tirar as linhas de `carmesim_cena.js` e `carmesim.js` de `3d/index.html` e publicar. O portal some junto. Servidor e contas não mudaram.
@@ -242,7 +259,7 @@ No ar com o sim dele ("Põe os dois no ar"), junto com os chapéus novos. Servid
   - antes do primeiro envio e depois de 90 s sem falar com o servidor, confere se a vaga ainda é a dele; se a pessoa jogou em outro lugar, para e mostra "Continuar jogando aqui";
   - envio tem prazo de 30 s; saindo, o envio velho é largado e vai o de agora; se ficar 40 s sem conseguir salvar, avisa na conversa.
 - **Refino e estrelas** do chapéu guardado no Livro sumiam em 2 segundos (`limparRefino`, `3d/vida.js`): agora o Livro conta como lugar da peça. O que já se perdeu não volta sozinho.
-- **Suspeita anotada, não mexida:** em `scripts/site/sw_modelo.js`, o `garante()` guarda o arquivo baixado sem conferir a impressão digital. Se o site entregar um arquivo velho logo depois de publicar, o aparelho fica com versões misturadas. Mexer só com teste num navegador.
+- **Suspeita anotada (confirmada e consertada na 444):** em `scripts/site/sw_modelo.js`, o `garante()` guarda o arquivo baixado sem conferir a impressão digital. Se o site entregar um arquivo velho logo depois de publicar, o aparelho fica com versões misturadas. Mexer só com teste num navegador.
 - **Testado:** WebKit de verdade (o motor do iPhone, no computador) com o servidor do jogo rodando local, e o jogo inteiro em simulação: conta e personagem novos, segunda vaga, apagar, internet caindo 5 minutos, resposta perdida, sessão vencida, dois aparelhos, duas abas. **Não testado:** iPhone e Android de verdade.
 
 ## Feito em 27/12: a ave de guerra inteira (v567)
