@@ -17,7 +17,7 @@ const Trajes = (() => {
     { id: 'abismo', nome: 'Traje do Abismo', ic: '🌑', img: 'tj_lua', cor: () => 0x9a40ff,
       req: () => [['Chegue ao nível 60', P.lv, 60], ['Chegue ao 15º andar do Abismo do Cisma', P.abismoBest || 0, 15]] },
     { id: 'soberano', nome: 'Traje do Soberano', ic: '👑', img: 'tj_coroa', cor: () => 0xff3040,
-      req: () => [['Derrote o Kravenox ou o Verme Colossal', (P.kvxKills || 0) + (P.vermeKills || 0), 1]] },
+      req: () => [['Derrote o Primeiro Silêncio ou o Verme Colossal', (P.kvxKills || 0) + (P.vermeKills || 0), 1]] },
   ];
   function clarear(h) { const c = new THREE.Color(h); c.lerp(new THREE.Color(1, 1, 1), 0.35); return c.getHex(); }
   const nomeCl = c => (TIERS && TIERS[c] ? TIERS[c][0] : c);
@@ -41,7 +41,7 @@ const Trajes = (() => {
   const DICA = {
     alvorada: 'Qualquer monstro conta, desde que você esteja com esta classe. O Templo do Eco Selado é a masmorra de 6 salas com quebra-cabeças: vença o chefe no fim.',
     abismo: 'Suba de nível caçando e fazendo tarefas. O Abismo do Cisma desce andar por andar até o Fundo, e cada andar é mais forte que o anterior.',
-    soberano: 'O Kravenox dorme no alto da Torre e desperta todo sábado às 20h. O Verme Colossal acorda no Fundo do Abismo do Cisma, de 15 em 15 dias, no domingo às 20h. Basta ajudar a derrotar um dos dois.',
+    soberano: 'O Primeiro Silêncio desce no alto da Torre todo sábado às 20h. O Verme Colossal acorda no Fundo do Abismo do Cisma, de 15 em 15 dias, no domingo às 20h. Basta ajudar a derrotar um dos dois.',
   };
   const hexCss = h => '#' + (h >>> 0).toString(16).padStart(6, '0').slice(-6);
   const fmt = n => Math.floor(n).toLocaleString('pt-BR');

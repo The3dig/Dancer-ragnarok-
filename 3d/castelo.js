@@ -2,8 +2,8 @@
 //  🏰 Castelo da Guilda e as Brincadeiras das 21h (ideia do Rone, inspirada no Ragnarok Origin).
 //  - No painel 🛡️ Guilda → "Entrar no castelo": vai para o saguão do castelo. Cada guilda só vê os
 //    próprios membros lá dentro (os estandartes têm o emblema e a sigla da sua guilda).
-//  - De segunda a sexta, das 21h às 21h30, acontece uma brincadeira no saguão (sábado e domingo às
-//    20h já tem o Kravenox e o Verme):
+//  - De segunda a sexta, das 21h às 21h30, acontece uma brincadeira no saguão (sábado às 20h já desce o
+//    Primeiro Silêncio, no topo da Torre, e domingo às 18h tem a Guerra de Guildas):
 //      seg: ⚔️ Caçada no Saguão (monstros saem das paredes; cada um vale ponto)
 //      ter: 🐉 Chefe da Guilda (um chefe só para a guilda inteira; fica até 21h30)
 //    O Bobo da Corte joga jokenpô a qualquer hora (NPC, não é mais brincadeira: pedido do Rone)
@@ -27,6 +27,8 @@ const Castelo = (() => {
   const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   let forcado = null;   // só para teste: Castelo._forcar('baus')
   function agora() { if (forcado) return { tipo: forcado, ativo: true, falta: 0, resta: 30, dia: new Date().toLocaleDateString('pt-BR') }; const d = new Date(), min = d.getHours() * 60 + d.getMinutes(), tipo = TIPOS[d.getDay()] || null; return { tipo, ativo: !!tipo && min >= INI && min < INI + DUR, falta: (INI - min), resta: INI + DUR - min, dia: d.toLocaleDateString('pt-BR') }; }
+  /* para a Agenda (agenda.js): as brincadeiras entre dois instantes */
+  function ocasioes(a, b) { const L = []; for (const d = new Date(a); d.setHours(0, 0, 0, 0), +d < b; d.setDate(d.getDate() + 1)) { const tipo = TIPOS[d.getDay()], t = new Date(d); t.setMinutes(INI); if (tipo && +t < b && +t + DUR * 60e3 > a) L.push({ t0: +t, t1: +t + DUR * 60e3, tipo }); } return L; }
   const E = () => { const a = agora(); if (!P.gEv || P.gEv.dia !== a.dia) P.gEv = { dia: a.dia, pts: 0, prem: 0, jk: 0, seq: 0, baus: [] }; return P.gEv; };
   const dentro = () => inTower(P.z) && zoneOf(P.x, P.z) === 'castelo';
 
@@ -169,7 +171,7 @@ const Castelo = (() => {
     x.fillStyle = '#ffd860'; x.font = 'bold 30px Georgia'; x.textAlign = 'center'; x.fillText('Brincadeiras das 21h', 256, 46); x.font = '22px Georgia'; x.textAlign = 'left';
     const hoje = new Date().getDay();
     [1, 2, 3, 4, 5].forEach((d, i) => { x.fillStyle = d === hoje ? '#7dff6a' : '#f0e2c0'; x.fillText(`${DIAS[d].padEnd(8)} ${NOME[TIPOS[d]]}`, 26, 92 + i * 40); });
-    x.fillStyle = '#b0a080'; x.font = '18px Georgia'; x.fillText('sáb. 20h: Kravenox · dom. 20h (quinzenal): Verme', 26, 316);
+    x.fillStyle = '#b0a080'; x.font = '18px Georgia'; x.fillText('dom. 18h: Guerra de Guildas · sáb. 20h: Primeiro Silêncio', 26, 316);
     const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; if (quadroMat.map) quadroMat.map.dispose(); quadroMat.map = t; quadroMat.needsUpdate = true;
   }
   // luzes (só acesas com você lá dentro: o castelo inteiro some quando você sai)
@@ -459,7 +461,7 @@ const Castelo = (() => {
     const den = dentro(); if (den) monta(); g.visible = den; bobo.g.visible = den; for (const n of NPCS_C) n.g.visible = den;
     const a = agora(), e = typeof Guilda !== 'undefined' && Guilda.minha();
     // avisos para a guilda (em qualquer lugar do mapa)
-    if (e && a.tipo && running) { const k = a.dia + (a.ativo ? 'on' : a.falta <= 5 && a.falta > 0 ? 'pre' : ''); if (k !== avisou && (a.ativo || (a.falta <= 5 && a.falta > 0))) { avisou = k; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '🏰', cor: a.ativo ? 'verde' : 'ouro', tag: a.ativo ? 'BRINCADEIRA DA GUILDA · ATÉ 20H30' : 'EM ' + a.falta + ' MINUTOS · GUILDA', titulo: NOME[a.tipo], sub: DESC[a.tipo], botao: 'Ir ao castelo', acao: () => entrar(), seg: 10 }); log(a.ativo ? `🏰 <b>Brincadeira da guilda começou: ${NOME[a.tipo]}!</b> ${DESC[a.tipo]}. Entre pelo 🛡️ Guilda → Castelo (até 21h30).` : `🏰 Em ${a.falta} min, no castelo da guilda: <b>${NOME[a.tipo]}</b>.`, 'gold'); Audio8.sfx('buff'); } }
+    if (e && a.tipo && running) { const k = a.dia + (a.ativo ? 'on' : a.falta <= 5 && a.falta > 0 ? 'pre' : ''); if (k !== avisou && (a.ativo || (a.falta <= 5 && a.falta > 0))) { avisou = k; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '🏰', cor: a.ativo ? 'verde' : 'ouro', tag: a.ativo ? 'BRINCADEIRA DA GUILDA · ATÉ 21H30' : 'EM ' + a.falta + ' MINUTOS · GUILDA', titulo: NOME[a.tipo], sub: DESC[a.tipo], botao: 'Ir ao castelo', acao: () => entrar(), seg: 10 }); log(a.ativo ? `🏰 <b>Brincadeira da guilda começou: ${NOME[a.tipo]}!</b> ${DESC[a.tipo]}. Entre pelo 🛡️ Guilda → Castelo (até 21h30).` : `🏰 Em ${a.falta} min, no castelo da guilda: <b>${NOME[a.tipo]}</b>.`, 'gold'); Audio8.sfx('buff'); } }
     if (!den) { if (baus.length || vivos().length) limpar(); if (bonecos.length) tirarBonecos(); if (P._duelo) restaurar(); return; }
     bonecosTick(dt);
     { const f = den ? fase() : null; if (f === 'prep' || f === 'luta') igualar(); else if (P._duelo) restaurar();
@@ -506,10 +508,10 @@ const Castelo = (() => {
   }
   function info(dlg) {
     const a = agora(), e = E();
-    const txt = `${a.ativo ? `🟢 <b>Agora: ${NOME[a.tipo]}</b> (até 21h30)<br><small>${DESC[a.tipo]}.</small>` : a.tipo ? `Hoje às 21h: <b>${NOME[a.tipo]}</b><br><small>${DESC[a.tipo]}.</small>` : 'Hoje não tem brincadeira: às 20h de sábado e domingo acordam o Kravenox e o Verme.'}<br><br><b>Seus pontos hoje: ${e.pts}</b> · prêmios: ${e.prem}/${PREMIOS.length} <small>(a cada 5 pontos)</small><br><small>${[1, 2, 3, 4, 5].map(d => `${DIAS[d]}: ${NOME[TIPOS[d]]}`).join(' · ')}</small>`;
+    const txt = `${a.ativo ? `🟢 <b>Agora: ${NOME[a.tipo]}</b> (até 21h30)<br><small>${DESC[a.tipo]}.</small>` : a.tipo ? `Hoje às 21h: <b>${NOME[a.tipo]}</b><br><small>${DESC[a.tipo]}.</small>` : (new Date().getDay() ? 'Hoje não tem brincadeira no castelo: sábado é noite de a guilda subir a Torre do Cisma. Às 20h desce o <b>Primeiro Silêncio</b>.' : 'Hoje não tem brincadeira no castelo: domingo é dia da <b>Guerra de Guildas</b>, das 18h às 19h, na Fortaleza das Bandeiras.')}<br><br><b>Seus pontos hoje: ${e.pts}</b> · prêmios: ${e.prem}/${PREMIOS.length} <small>(a cada 5 pontos)</small><br><small>${[1, 2, 3, 4, 5].map(d => `${DIAS[d]}: ${NOME[TIPOS[d]]}`).join(' · ')}</small>`;
     if (dlg) dialog('🏰 Brincadeiras da Guilda', txt, [{ label: 'Fechar' }]);
     return txt;
   }
   if (typeof MASMORRAS !== 'undefined') MASMORRAS.castelo = { criarRemoto, update: () => { }, minimap: (mg) => { const W = mg.canvas.width, H = mg.canvas.height; mg.fillStyle = '#2a2014'; mg.fillRect(0, 0, W, H); mg.textAlign = 'center'; mg.fillStyle = '#ffd860'; mg.font = 'bold 13px Georgia'; mg.fillText('🏰 Castelo', W / 2, H / 2 - 6); mg.fillStyle = '#f0e2c0'; mg.font = 'bold 11px sans-serif'; mg.fillText(`pontos hoje: ${E().pts}`, W / 2, H / 2 + 12); mg.textAlign = 'left'; }, pres: () => null, saida: { x: VIL.x, z: VIL.z + 4 } };
-  return { entrar, sair, update, nearest, onKill, info, agora, NOME, camFora, pvpAtivo, pvpKill, volta, igualar, restaurar, _forcar: t => { forcado = t; }, _fase: f => { faseTeste = f; } };
+  return { entrar, sair, update, nearest, onKill, info, agora, ocasioes, pontos: () => E().pts, NOME, DESC, camFora, pvpAtivo, pvpKill, volta, igualar, restaurar, _forcar: t => { forcado = t; }, _fase: f => { faseTeste = f; } };
 })();

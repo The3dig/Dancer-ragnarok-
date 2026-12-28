@@ -262,7 +262,7 @@ const Bots = (() => {
   // ---------------- chat
   const FRASES = [
     'alguém pra fazer grupo em {mapa}?', 'upei pro {lv}!! 🎉', 'que drop ruim hoje kkkk', 'vendo poção, chama pv', 'boa noite reino', 'alguém sabe onde fica a Mina da Forja?',
-    'esse {bicho} tá me matando', 'finalmente consegui o set 😎', 'quem vai no Kravenox?', 'bora Templo N3?', 'lag aqui ou só eu?', 'tá cheio de gente em {mapa} hoje',
+    'esse {bicho} tá me matando', 'finalmente consegui o set 😎', 'quem vai no Primeiro Silêncio?', 'bora Templo N3?', 'lag aqui ou só eu?', 'tá cheio de gente em {mapa} hoje',
     'refinei pra +7 e quebrou 😭', 'compro carta, paga bem', 'kkkkkkk', 'alguém da {guilda} on?', 'tô farmando {bicho} faz 1h', 'que música boa dessa região',
     'GG pessoal', 'primeira vez aqui, jogo top', 'como faz pra pegar montaria?', 'saiu o passe novo?', 'quem tá no auto levanta a mão 🙋', 'vou dormir, flw',
     'cheguei!!', 'alguém viu o Verme acordar?', 'a Torre tá difícil no andar 20', 'tô sem poção, socorro', 'o MVP nasceu?', 'quem quer entrar na {guilda}? recrutando',

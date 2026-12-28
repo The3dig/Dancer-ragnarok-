@@ -187,6 +187,12 @@ const Kvx = (() => {
   const acordadoAgora = () => srv ? agoraSrv() >= srv.inicio && agoraSrv() < srv.fim : windowNow();
   const fimAgora = () => srv ? srv.fim - srv.dif : endTime().getTime();
   const proximoAgora = () => srv ? (agoraSrv() < srv.inicio ? srv.inicio : srv.proximo) - srv.dif : nextStart().getTime();
+  /* para a Agenda (agenda.js): m0 é a hora marcada; t0 e t1, no relógio do aparelho (o servidor é quem manda na hora) */
+  function ocasioes(a, b) {
+    const L = [], S = 7 * 864e5, dif = srv ? srv.dif : 0, ag = Date.now(); let m = srv ? srv.inicio : ultimoInicio().getTime(); while (m - dif + HORAS * 3600e3 > a) m -= S;
+    for (; m - dif < b; m += S) { const t0 = m - dif, t1 = t0 + HORAS * 3600e3; if (t1 > a) L.push({ t0, t1, m0: m, brasilia: !!srv, caiu: ag >= t0 && ag < t1 && !!killedThisWeek() }); }
+    return L;
+  }
   const mortoNoServidor = () => !forced && srv && srv.morto;
   const killedThisWeek = () => P.kvxWeek === semanaAtual() || !!mortoNoServidor();
   const MIN_DANO = 15000;                                       // só ganha o prêmio quem lutou de verdade
@@ -659,5 +665,5 @@ const Kvx = (() => {
   }
   // 👑 para o painel de MVP: acordado, quando acorda, quem derrubou nesta semana
   function info() { const ag = Date.now(); return { acordado: !!boss || acordadoAgora(), fim: fimAgora() - ag, prox: proximoAgora() - ag, morto: killedThisWeek(), por: mortoNoServidor() ? srv.morto.por : '' }; }
-  return { init, update, ai, onKill, minimap, addDmg, escudo, meteoro, weekId, windowNow, nextStart, info, get active() { return !!boss; } };
+  return { init, ocasioes, update, ai, onKill, minimap, addDmg, escudo, meteoro, weekId, windowNow, nextStart, info, get active() { return !!boss; } };
 })();

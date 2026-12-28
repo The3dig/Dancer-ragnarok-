@@ -21,12 +21,15 @@ const Devorador = (() => {
 
   // ---------------- horário e lugar (iguais para todo mundo)
   let forcado = null;   /* teste: Devorador._forca(lugar) */
+  const lugarDe = (d, h) => LUGARES[(Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * HORAS.length + HORAS.indexOf(h)) * 2 % LUGARES.length];
   function agora() {
     if (forcado) return forcado; const d = new Date(), h = d.getHours(); if (!HORAS.includes(h) || d.getMinutes() >= MIN) return null;
-    const dia = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5), n = dia * HORAS.length + HORAS.indexOf(h); return { id: `${d.getFullYear()}${dois(d.getMonth() + 1)}${dois(d.getDate())}${dois(h)}`, lugar: LUGARES[n * 2 % LUGARES.length], resta: MIN * 60 - d.getMinutes() * 60 - d.getSeconds() };
+    return { id: `${d.getFullYear()}${dois(d.getMonth() + 1)}${dois(d.getDate())}${dois(h)}`, lugar: lugarDe(d, h), resta: MIN * 60 - d.getMinutes() * 60 - d.getSeconds() };
   }
   /* quando é o próximo e onde vai ser */
-  function proximo() { for (let k = 0; k < 4; k++) for (const h of HORAS) { const d = new Date(); d.setDate(d.getDate() + k); d.setHours(h, 0, 0, 0); if (d.getTime() > Date.now()) { const n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5) * HORAS.length + HORAS.indexOf(h); return { em: d.getTime() - Date.now(), hora: h, lugar: LUGARES[n * 2 % LUGARES.length] }; } } return null; }
+  function proximo() { for (let k = 0; k < 4; k++) for (const h of HORAS) { const d = new Date(); d.setDate(d.getDate() + k); d.setHours(h, 0, 0, 0); if (d.getTime() > Date.now()) return { em: d.getTime() - Date.now(), hora: h, lugar: lugarDe(d, h) }; } return null; }
+  /* para a Agenda (agenda.js): as noites entre dois instantes */
+  function ocasioes(a, b) { const L = []; for (const d = new Date(a); d.setHours(0, 0, 0, 0), +d < b; d.setDate(d.getDate() + 1)) for (const h of HORAS) { const t = new Date(d); t.setHours(h); const n = agora(), t1 = +t + MIN * 60e3; if (t1 > a && +t < b) L.push({ t0: +t, t1, lugar: lugarDe(d, h), caiu: !!n && caiu === n.id && Date.now() >= +t && Date.now() < t1 }); } return L; }
 
   // ---------------- o monstro
   MOBDEF[TIPO] = { name: NOME, lv: 200, hp: 1e6, atk: 1000, def: 100, xp: 0, zeny: [0, 0], speed: 3.3, aggro: 11, respawn: 1e9, boss: true, rad: 3, semPen: true, drops: [], modelo: r => Modelos3D.mob(TIPO, r, 'ch_devorador') };
@@ -109,5 +112,5 @@ const Devorador = (() => {
     else if (d < 30 && !P.dead && time > aberta && time - bati < 12 && (memT -= dt) < 0) soltaMem(m);
   }
   function nivel() { const a = agora(), m = S && S.m, p = proximo(); return { ativo: !!a && caiu !== a.id, caiu: !!a && caiu === a.id, lugar: a ? a.lugar : p.lugar, resta: a ? a.resta : 0, prox: p, vida: m && !m.dead ? Math.max(0, Math.round(m.hp / m.maxHp * 100)) : 0, x: m ? m.x : a ? a.lugar[1] : p.lugar[1], z: m ? m.z : a ? a.lugar[2] : p.lugar[2] }; }
-  return { TIPO, NOME, LUGARES, HORAS, update, ceu, criarRemoto, escudo, info: nivel, conta, _forca: (i, id) => { forcado = i === null ? null : { id: id || 'T' + Date.now().toString(36), lugar: LUGARES[i], resta: MIN * 60 }; caiu = ''; relT = 0; }, _mem: () => soltaMem(vivo()), _golpe: v => { golT = v; } };
+  return { TIPO, NOME, LUGARES, HORAS, ocasioes, update, ceu, criarRemoto, escudo, info: nivel, conta, _forca: (i, id) => { forcado = i === null ? null : { id: id || 'T' + Date.now().toString(36), lugar: LUGARES[i], resta: MIN * 60 }; caiu = ''; relT = 0; }, _mem: () => soltaMem(vivo()), _golpe: v => { golT = v; } };
 })();

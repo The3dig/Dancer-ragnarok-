@@ -87,7 +87,7 @@ const Presenca = (() => {
     if (typeof Festas !== 'undefined' && Festas.lista) {
       const d = new Date().getDay(), DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'], [pg, N] = Festas.prog(), f = Festas.festa();
       sem = `<div class="sem"><h3>Festas da semana</h3><small>Cada dia uma vila faz festa: ache ${f.fem ? 'as' : 'os'} ${f.o} ${f.fem ? 'escondidas' : 'escondidos'}. Hoje: <b style="color:#ffd77a">${pg}/${N}</b></small>
-        ${Festas.lista.map((x, i) => `<div class="f${i === d ? ' hj' : ''}">${img(FEST_IMG[i], 30)}<span class="dia">${DIAS[i]}</span><span>${x.nome}</span></div>`).join('')}</div>`;
+        ${Festas.lista.map((x, i) => `<div class="f${i === d ? ' hj' : ''}">${img(FEST_IMG[i], 30)}<span class="dia">${DIAS[i]}</span><span>${x.nome}</span></div>`).join('')}${typeof Agenda !== 'undefined' ? '<div class="bt"><button class="sec" data-agenda>Ver a agenda de eventos</button></div>' : ''}</div>`;
     }
     const el = document.createElement('div'); el.id = 'pres';
     el.innerHTML = `<div class="pj"><div class="pt"><h2>${img('ui/ic_presente', 40)}Presença de ${h.nomeMes}</h2><button class="px" data-f>✕</button></div>
@@ -95,7 +95,7 @@ const Presenca = (() => {
       <div class="grade">${grade}</div></div>${sem}</div>
       <small style="display:block;margin-top:10px;text-align:center">Cada dia que você entra vale um prêmio (dia perdido não conta). Nos dias 7, 14, 21 e 28 tem presente especial.</small></div>`;
     document.body.appendChild(el); dialogOpen = true;
-    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-f]')) fechar(); else if (e.target.closest('[data-r]')) { fechar(); receber(); } });
+    el.addEventListener('click', e => { if (e.target === el || e.target.closest('[data-f]')) fechar(); else if (e.target.closest('[data-agenda]')) { fechar(); Agenda.abrir('semana'); } else if (e.target.closest('[data-r]')) { fechar(); receber(); } });
   }
   let mostrou = false, t = 0;
   function update(dt) {
@@ -103,5 +103,5 @@ const Presenca = (() => {
     const av = document.getElementById('avisos'); if (dialogOpen || (av && !av.classList.contains('hidden') && av.style.display !== 'none')) return;   // espera o aviso de novidades fechar
     mostrou = true; if (podeHoje()) abrir();
   }
-  return { abrir, update, podeHoje };
+  return { abrir, update, podeHoje, FEST_IMG };
 })();

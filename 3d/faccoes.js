@@ -24,6 +24,13 @@ const Faccoes = (() => {
   const agora = () => Date.now() + (placar ? placar.dif : 0);
   const aberto = () => !placar || (agora() >= placar.inicio && agora() < placar.fimPontos);
 
+  /* para a Agenda (agenda.js): as batalhas entre dois instantes. O ciclo vem do servidor: sem o placar, ainda não se sabe */
+  function ocasioes(a, b) {
+    const L = []; if (!placar) return L; const S = placar.proximo - placar.inicio, dura = placar.fimBatalha - placar.batalha;
+    for (let m = placar.batalha; m - placar.dif < b; m += S) { const t0 = m - placar.dif, t1 = t0 + dura; if (t1 > a) L.push({ t0, t1, m0: m, brasilia: true, fimPontos: m - (placar.batalha - placar.fimPontos), caiu: m === placar.batalha && !!placar.resultado }); }
+    return L;
+  }
+
   async function buscar(forca) {
     if (!logado() || (!forca && Date.now() - ultBusca < 60e3)) return placar;
     ultBusca = Date.now();
@@ -114,5 +121,5 @@ const Faccoes = (() => {
   const venceu = () => !!(placar && placar.anterior && lado() === placar.anterior);
   const bonus = () => venceu() ? 1.1 : 1;
 
-  return { LADO, HEROIS, NOME, COR, lado, evento, bonus, venceu, buscar, desenhar, ouvir, get placar() { return placar; } };
+  return { ocasioes, LADO, HEROIS, NOME, COR, lado, evento, bonus, venceu, buscar, desenhar, ouvir, get placar() { return placar; } };
 })();

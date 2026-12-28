@@ -175,7 +175,9 @@ const Chefes = (() => {
       return { k, B, vivo, fim: vivo ? s0 * SLOT + START + LIFE - agora : 0, spot: vivo ? p0.spot : prox ? prox.spot : B.spots[0], prox, hp: vivo && cur && !cur.dead && cur.type === k ? Math.max(0, Math.round(sharedHp(cur, s0) / cur.maxHp * 100)) : 0 };
     });
   }
-  return { ai, aviso, update, onKill, status, addDmg, BOSSES, agenda };
+  /* para a Agenda de eventos (agenda.js): as aparições entre dois instantes */
+  function ocasioes(a, b) { const L = []; for (let s = Math.floor(a / SLOT); s * SLOT < b; s++) { const t0 = s * SLOT + START, t1 = t0 + LIFE; if (t1 > a && t0 < b) L.push({ t0, t1, ...plan(s) }); } return L; }
+  return { ai, aviso, update, onKill, status, addDmg, BOSSES, agenda, ocasioes };
 })();
 
 // =====================================================================

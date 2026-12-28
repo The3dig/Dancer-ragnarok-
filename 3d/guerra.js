@@ -12,6 +12,8 @@ const Guerra = (() => {
   const SAIDA = { x: VIL.x + 8, z: VIL.z - 13.5 };
   const semana = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - d.getDay()); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };   // o domingo da semana
   const aberta = () => { const d = new Date(); return d.getDay() === DIA && d.getHours() >= INI && d.getHours() < FIM; };
+  /* para a Agenda (agenda.js): as guerras entre dois instantes */
+  function ocasioes(a, b) { const L = []; for (const d = new Date(a); d.setHours(0, 0, 0, 0), +d < b; d.setDate(d.getDate() + 1)) { const t = new Date(d), f = new Date(d); t.setHours(INI); f.setHours(FIM); if (d.getDay() === DIA && +t < b && +f > a) L.push({ t0: +t, t1: +f }); } return L; }
   const forcada = () => /guerra/i.test(location.hash);                  // para testar: #guerra no link
   const ativa = () => aberta() || forcada();
   let dona = null, donaT = -99, coracao = null, pulsoT = 4, avisou = '';
@@ -114,7 +116,7 @@ const Guerra = (() => {
     const band = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.1), new THREE.MeshLambertMaterial({ color: 0xc03030, side: THREE.DoubleSide })); band.position.set(0.85, 4.3, 0); gg.add(band);
     addOb(ex, ez, 0.3);
   }
-  const api = { update, minimap, pres: () => null, saida: SAIDA, entrar, sair, npc, criarRemoto, coracaoCaiu, bonus, get dona() { return dona; } };
+  const api = { ocasioes, update, minimap, pres: () => null, saida: SAIDA, entrar, sair, npc, criarRemoto, coracaoCaiu, bonus, get dona() { return dona; } };
   MASMORRAS.forte = api;
   return api;
 })();

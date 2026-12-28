@@ -151,7 +151,7 @@ const Solmira = (() => {
       b.el.style.transform = `translate(${b.sx | 0}px,${b.sy | 0}px) translate(-50%,-100%)`; });
   }
   /* 23/12: o cumprimento combina com a hora do Reino (à noite diziam "Que dia lindo!") */
-  const OI_D = ['Bom dia!', 'Bom dia, vizinha!', 'Olá!', 'Que dia lindo!', 'Como vai a família?', 'Bom dia, seu Doran!', 'Viu o Kravenox no sábado?'];
+  const OI_D = ['Bom dia!', 'Bom dia, vizinha!', 'Olá!', 'Que dia lindo!', 'Como vai a família?', 'Bom dia, seu Doran!', 'Viu o Primeiro Silêncio no sábado?'];
   const OI_N = ['Boa noite!', 'Boa noite, vizinha!', 'Olha quantas estrelas!', 'Hora de fechar a barraca.', 'Já acendeu o lampião?', 'Boa noite, seu Doran!', 'Não vá longe no escuro, hein!'];
   const oi = () => { const l = LASTDAY && LASTDAY.night > 0.4 ? OI_N : OI_D; return l[Math.floor(Math.random() * l.length)]; };
   const COMPRA = {   /* o que o freguês pede em cada loja */

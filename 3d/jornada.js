@@ -23,7 +23,7 @@ const Jornada = (() => {
       linha('👹', 'Chefes de campo', n(P.fieldKills)),
       linha('🗼', 'Andar mais alto da Torre', P.towerBest != null ? `${P.towerBest + 1}º` : '—'),
       linha('🕳️', 'Andar mais fundo do Abismo', P.abismoBest != null ? `${P.abismoBest + 1}º` : '—'),
-      linha('☠', 'Vitórias contra o Kravenox', n(P.kvxKills)),
+      linha('☠', 'Vitórias contra o Primeiro Silêncio', n(P.kvxKills)),
       linha('🐛', 'Vitórias contra o Verme Colossal', n(P.vermeKills)),
       linha('📜', 'Missões concluídas', n(missoes)),
       linha('🏆', 'Desafios e etapas de amigos', n(dsf)),

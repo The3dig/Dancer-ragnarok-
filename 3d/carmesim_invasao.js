@@ -37,11 +37,19 @@ const CarmesimInvasao = (() => {
   }
   const rolando = () => ['guarda', 'portao', 'chefe', 'vitoria'].includes(fase());
   /* as horas marcadas: a ocasião que está valendo agora ou a próxima */
+  function horas(q, a) {   /* de uma linha de CONF.dias: a hora marcada, ou a da semana passada, a desta e a da próxima */
+    if (q.data) { const [y, m, d] = q.data.split('-').map(Number); return [Date.UTC(y, m - 1, d, q.h, q.m || 0) + BR]; }
+    const h = new Date(a - BR), base = Date.UTC(h.getUTCFullYear(), h.getUTCMonth(), h.getUTCDate(), q.h, q.m || 0) + BR, falta = (q.dia - h.getUTCDay() + 7) % 7; return [base + (falta - 7) * 864e5, base + falta * 864e5, base + (falta + 7) * 864e5];
+  }
   function ocasiao(depois) {   /* depois: só as que ainda não começaram */
-    const a = agora(), dura = depois ? 0 : CV().dura * 60e3; let r = null; for (const q of CV().dias || []) { const L = [];
-      if (q.data) { const [y, m, d] = q.data.split('-').map(Number); L.push(Date.UTC(y, m - 1, d, q.h, q.m || 0) + BR); } else { const h = new Date(a - BR), base = Date.UTC(h.getUTCFullYear(), h.getUTCMonth(), h.getUTCDate(), q.h, q.m || 0) + BR, falta = (q.dia - h.getUTCDay() + 7) % 7; L.push(base + (falta - 7) * 864e5, base + falta * 864e5, base + (falta + 7) * 864e5); }
-      for (const t of L) if (t + dura > a && (!r || t < r)) r = t; }
+    const a = agora(), dura = depois ? 0 : CV().dura * 60e3; let r = null; for (const q of CV().dias || []) for (const t of horas(q, a)) if (t + dura > a && (!r || t < r)) r = t;
     return r;
+  }
+  /* para a Agenda (agenda.js): m0 é a hora marcada; t0 e t1, no relógio do aparelho */
+  function ocasioes(a, b) {
+    const dif = Date.now() - agora(), L = []; if (CV().modo !== 'dia') return L;
+    for (const q of CV().dias || []) for (const m of horas(q, a - dif)) { const minha = I && Math.abs(I.t0 - m) < 2000, t0 = m + dif, t1 = (minha ? I.fim : m + CV().dura * 60e3) + dif; if (t1 > a && t0 < b) L.push({ t0, t1, m0: m, brasilia: true, caiu: !!minha && fase() === 'vitoria' }); }
+    return L;
   }
   /* a data por escrito, sempre na hora de Brasília; quem está em outro fuso vê também a hora do próprio relógio */
   const SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'], dois = k => String(k).padStart(2, '0'), hm = (h, m) => h + 'h' + (m ? dois(m) : '');
@@ -279,5 +287,5 @@ const CarmesimInvasao = (() => {
   /* na chegada ao Abismo e na placa do portal */
   S.recado = () => { if (CV().modo !== 'dia') return ''; const o = ocasiao(true); if (!o) return ''; const w = quando(o); return `<br><br>⚔️ <b>Invasão de todos: ${w.dia}, às ${w.hora}</b>${w.fuso}. Com todo mundo junto, a fortaleza cai.`; };
   if (CONF.modo === 'dia' && regra()) { const d = Carmesim.DG[0], r = regra(); d.lugar = 'Invasão ' + r; d.placa = [r[0].toUpperCase() + r.slice(1), 'invasão de todos']; }
-  return { CONF, rede, fase, livre, braco, PESO, get I() { return I; }, get porta() { return porta; }, get chefe() { return chefe; }, meus: () => meus, pessoas, _testa: o => { if (I) acaba(); I = null; forcado = o ? { ...CONF, ...o } : null; if (o && typeof Cos !== 'undefined') Cos.CAT.titulo.items[TIT] = Cos.CAT.titulo.items[TIT] || ['« Invasor do Carmesim »', '🔴', null, { desafio: 'Ajude a derrubar a fortaleza do Abismo Carmesim' }]; }, _t0: t => { if (I) { I.fim += t - I.t0; I.t0 = t; } } };
+  return { CONF, ocasioes, rede, fase, livre, braco, PESO, get I() { return I; }, get porta() { return porta; }, get chefe() { return chefe; }, meus: () => meus, pessoas, _testa: o => { if (I) acaba(); I = null; forcado = o ? { ...CONF, ...o } : null; if (o && typeof Cos !== 'undefined') Cos.CAT.titulo.items[TIT] = Cos.CAT.titulo.items[TIT] || ['« Invasor do Carmesim »', '🔴', null, { desafio: 'Ajude a derrubar a fortaleza do Abismo Carmesim' }]; }, _t0: t => { if (I) { I.fim += t - I.t0; I.t0 = t; } } };
 })();

@@ -3782,7 +3782,7 @@ function dialog(title, text, opts) {
 }
 /* 🪟 a pergunta sempre por cima (27/12, o Rone: "deveria subir a janela em qual barra vai colocar e tá aparecendo por baixo"). O #dialog mora dentro do #hud (camada 2), e as telas
    cheias (mochila, atributos, leilão, livro...) ficam presas no body, na frente dele: com uma delas aberta o #hud sobe inteiro e só a pergunta aparece (body.dlg-cima, style3d.css) */
-const TELAS_CHEIAS = ['coswin', 'lojawin', 'mvpwin', 'masmwin', 'tarefaswin', 'trajwin', 'relwin', 'ninhowin', 'diario', 'quadro'];
+const TELAS_CHEIAS = ['coswin', 'lojawin', 'mvpwin', 'masmwin', 'tarefaswin', 'trajwin', 'relwin', 'ninhowin', 'diario', 'quadro', 'agendawin'];
 function dialogoNaFrente() {
   const d = $('dialog'), on = !d.classList.contains('hidden'), aberta = e => !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none', poe = (e, c, v) => { if (e.classList.contains(c) !== v) e.classList.toggle(c, v); };   /* só mexe na classe se mudou: o vigia das janelas olha toda classe e entraria em laço */
   poe(document.body, 'dlg-cima', on && [...document.body.children].some(e => (e.classList.contains('win') || TELAS_CHEIAS.includes(e.id)) && aberta(e)));

@@ -14,11 +14,13 @@ const Eventos = (() => {
   const TIPOS = ['dourada', 'invasao', 'estrelas', 'mercador'];
   const CIDADES = () => [{ c: VIL, z: 'solmira', n: 'Vila de Solmira' }, { c: OAS, z: 'kharum', n: 'Oásis de Kharum' }, { c: CIT, z: 'cidadela', n: 'Cidadela do Cisma' }];
   const hora = () => Math.floor(Date.now() / 3600e3);
+  const de = h => { const tipo = TIPOS[hash(h) % TIPOS.length]; return { h, tipo, cid: CIDADES()[hash(h * 7 + 1) % 3], dur: DURT[tipo] || DUR }; };   // a chuva de estrelas é curta: 5 min (pedido do Rone: 20 era muito)
   function agora() {
-    const h = hora(), min = (Date.now() % 3600e3) / 60e3, tipo = TIPOS[hash(h) % TIPOS.length], cid = CIDADES()[hash(h * 7 + 1) % 3];
-    const dur = DURT[tipo] || DUR;                                        // a chuva de estrelas é curta: 5 min (pedido do Rone: 20 era muito)
-    return { h, tipo, cid, dur, ativo: min >= INI && min < INI + dur, falta: (INI + dur - min) * 60, comecaEm: (INI - min) * 60 };
+    const e = de(hora()), min = (Date.now() % 3600e3) / 60e3;
+    return { ...e, ativo: min >= INI && min < INI + e.dur, falta: (INI + e.dur - min) * 60, comecaEm: (INI - min) * 60 };
   }
+  /* para a Agenda (agenda.js): os sorteios entre dois instantes */
+  function ocasioes(a, b) { const L = []; for (let h = Math.floor(a / 3600e3); h * 3600e3 < b; h++) { const e = de(h), t0 = h * 3600e3 + INI * 60e3, t1 = t0 + e.dur * 60e3; if (t1 > a && t0 < b) L.push({ t0, t1, tipo: e.tipo, cid: e.cid }); } return L; }
   let ultimo = null, avisou = null, invT = 0, estT = 0, orlo = null, comprou = {};
   const mmss = s => `${Math.floor(s / 60)} min`;
   function mult(k) { const e = agora(); return e.ativo && e.tipo === 'dourada' && (k === 'xp' || k === 'drop') ? 1.5 : 1; }
@@ -163,7 +165,7 @@ const Eventos = (() => {
     const e = agora();
     try { musicaInvasao(e); } catch (er) { }
     if (!e.ativo && e.comecaEm > 0 && e.comecaEm < 120 && avisou !== e.h) { avisou = e.h; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '⚡', tag: 'EM 2 MINUTOS', cor: { mercador: 'verde', invasao: 'sangue', estrelas: 'azul' }[e.tipo] || 'ouro', titulo: NOMES[e.tipo].replace(/^\S+ /, ''), sub: DESC(e).replace(/<[^>]+>/g, '') }); log(`⚡ Em <b>2 minutos</b>: ${NOMES[e.tipo]} — ${DESC(e)}`, 'gold'); }
-    if (e.ativo && ultimo !== e.h) { ultimo = e.h; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '⚡', tag: `EVENTO SURPRESA · ${e.dur} MIN`, cor: { mercador: 'verde', invasao: 'sangue', estrelas: 'azul' }[e.tipo] || 'ouro', titulo: NOMES[e.tipo].replace(/^\S+ /, ''), sub: DESC(e).replace(/<[^>]+>/g, '') }); Audio8.sfx('level'); log(`⚡ <b>Evento:</b> ${NOMES[e.tipo]} por ${DUR} minutos — ${DESC(e)}`, 'gold'); }
+    if (e.ativo && ultimo !== e.h) { ultimo = e.h; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '⚡', tag: `EVENTO SURPRESA · ${e.dur} MIN`, cor: { mercador: 'verde', invasao: 'sangue', estrelas: 'azul' }[e.tipo] || 'ouro', titulo: NOMES[e.tipo].replace(/^\S+ /, ''), sub: DESC(e).replace(/<[^>]+>/g, '') }); Audio8.sfx('level'); log(`⚡ <b>Evento:</b> ${NOMES[e.tipo]} por ${e.dur} minutos — ${DESC(e)}`, 'gold'); }
     if (!e.ativo) { if (orlo) tirarOrlo(); if (ultimo === e.h && e.falta < 0) { ultimo = -e.h; log(`⚡ ${NOMES[e.tipo]} acabou. O próximo evento é às :${INI} da próxima hora.`, 'sys'); for (const m of mobs.filter(m => m.invasor)) { m.dead = true; scene.remove(m.model.g); m.lab.remove(); } mobs = mobs.filter(m => !m.invasor); } return; }
     if (e.tipo === 'invasao') invasao(e, dt);
     else if (e.tipo === 'estrelas') estrelas(dt, e);
@@ -171,5 +173,5 @@ const Eventos = (() => {
   }
   // para o 🏰 e o ❓: o que está acontecendo e o próximo
   function resumo() { const e = agora(); return e.ativo ? `${NOMES[e.tipo]} agora (faltam ${mmss(e.falta)})` : `próximo evento às :${INI}${e.comecaEm > 0 ? ` (em ${mmss(e.comecaEm)})` : ' da próxima hora'}`; }
-  return { update, mult, nearest, resumo, agora, _estrelas: estrelas, _cair: cairEstrela, _tenda: tendaCaravana };
+  return { update, mult, nearest, resumo, agora, ocasioes, NOMES, DESC, _estrelas: estrelas, _cair: cairEstrela, _tenda: tendaCaravana };
 })();

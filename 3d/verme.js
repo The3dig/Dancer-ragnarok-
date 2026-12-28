@@ -17,6 +17,8 @@ const Verme = (() => {
   const inicio = c => REF + c * CICLO;
   const acordado = (t = Date.now()) => forced() || (t >= REF && t - inicio(ciclo(t)) < JANELA);
   function proximo(t = Date.now()) { let c = ciclo(t); if (t >= inicio(c)) c++; return inicio(c < 0 ? 0 : c); }
+  /* para a Agenda (agenda.js): os despertares entre dois instantes */
+  function ocasioes(a, b) { const L = []; for (let c = Math.max(0, ciclo(a)); inicio(c) < b; c++) if (inicio(c) + JANELA > a) L.push({ t0: inicio(c), t1: inicio(c) + JANELA, caiu: c === ciclo() && acordado() && mortoNesteCiclo() }); return L; }
   const cicloId = () => forced() ? 'teste' : String(ciclo());
   const fmtData = ms => new Date(ms).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
   const fundo = () => FL(AB_FUNDO);
@@ -183,5 +185,5 @@ const Verme = (() => {
     }
     tickAvisos(dt);
   }
-  return { modelo, ai, update, addDmg, onKill, pres, escudo, txtEscudo, msgFundo, acordado, proximo, get ativo() { return !!boss; } };
+  return { modelo, ocasioes, ai, update, addDmg, onKill, pres, escudo, txtEscudo, msgFundo, acordado, proximo, get ativo() { return !!boss; } };
 })();

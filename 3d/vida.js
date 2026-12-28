@@ -818,7 +818,7 @@ const Vida = (() => {
     }
     if (!eq.length) opts.push({ label: 'Equipe uma peça para despertar.', fn: () => { despertar(); return true; } });
     opts.push({ label: '← Voltar', fn: () => { smith(); return true; } });
-    dialog('✨ Despertar (★1 a ★10)', `Cada <b>★</b> soma <b>8% de todos os atributos</b> da peça (no ★10, +80%), e vale junto com o refino. Se falhar, perde os materiais, mas a peça <b>não quebra</b>.<br>Materiais: <b>🔺 Fragmento do Cisma</b> (Torre do Cisma) <b>${tem('frag_cisma')}</b> · <b>🌑 Núcleo do Abismo</b> (Abismo) <b>${tem('nucleo_abismo')}</b> · <b>🩸 Lágrima do Soberano</b> (só do Kravenox) <b>${tem('lagrima_soberano')}</b>`, opts);
+    dialog('✨ Despertar (★1 a ★10)', `Cada <b>★</b> soma <b>8% de todos os atributos</b> da peça (no ★10, +80%), e vale junto com o refino. Se falhar, perde os materiais, mas a peça <b>não quebra</b>.<br>Materiais: <b>🔺 Fragmento do Cisma</b> (Torre do Cisma) <b>${tem('frag_cisma')}</b> · <b>🌑 Núcleo do Abismo</b> (Abismo) <b>${tem('nucleo_abismo')}</b> · <b>🩸 Lágrima do Soberano</b> (do Primeiro Silêncio, aos sábados) <b>${tem('lagrima_soberano')}</b>`, opts);
   }
   // ⭐ 25/12: as ★ do Despertar nunca ficavam salvas (faltavam na lista do save): sumiam quando o jogador entrava de novo. Agora ficam,
   // e o Doran devolve, uma vez por personagem: as peças vestidas ganham estrelas conforme o nível.
