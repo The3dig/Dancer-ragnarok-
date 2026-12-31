@@ -171,3 +171,6 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Recorte redondo em volta do herói** só serve para coisa grande (casa, muro, copa). Coisa fina e alta corta ao meio e o resto fica no ar: tem que sumir inteira.
 - **Bicho pesado:** pé parado no chão 60% do passo, quadril que desce quando as pernas abrem e passo contado pela distância. Subir e descer o corpo inteiro parece pulo.
 - **Portal e quadro de missões:** pelo menos 7 m entre quem lê e o portal (o portal puxa a 2,6 m).
+- **Conta de tempo no jogo** (esperas de segundos): usar `Date.now()`, não somar o `dt` do quadro. Com o aparelho lento ou a janela aberta, o `dt` soma menos do que o relógio.
+- **Boneco num palco:** medir o tamanho real desenhando pequeno e lendo os pontos (`mede` em `grupo_tela.js`). A altura da ficha não conta chapéu, asa nem espinho, e o quadro corta.
+- **Recado entre jogadores sem servidor novo:** campo na presença com um número de pedido (`id`) e quem deve ler (`to`); quem recebe guarda os números já vistos.
