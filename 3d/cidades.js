@@ -127,5 +127,8 @@ const Cidades = (() => {
   }
   // para as conversas (conversas.js): os moradores das outras cidades também batem papo
   const moradores = () => LISTA.flatMap(C => C.mor || []);
-  return { update, moradores, _lista: LISTA };
+  /* quem dá para chamar com o clique (game3d.js) */
+  function diz(o, txt) { const i = baloes.findIndex(b => b.o === o); if (i >= 0) { baloes[i].el.remove(); baloes.splice(i, 1); } while (baloes.length >= 4) baloes.shift().el.remove(); falar(o, txt); }
+  const povo = () => { const L = []; for (const C of LISTA) for (const o of [...C.mor, ...C.vend]) if (o.g && o.g.visible) { if (!o.diz) o.diz = t => diz(o, t); L.push(o); } return L; };
+  return { update, moradores, povo, _lista: LISTA };
 })();

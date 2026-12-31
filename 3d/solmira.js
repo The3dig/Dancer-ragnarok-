@@ -353,5 +353,9 @@ const Solmira = (() => {
     for (const b of [...Bl.values()].sort((a, c) => Math.hypot(a[0][2] - P.x, a[0][3] - P.z) - Math.hypot(c[0][2] - P.x, c[0][3] - P.z))) { let mx = 0, mz = 0; for (const p of b) { const c = p[0] + p[1]; if (!F.has(c)) { F.set(c, Solmira3D.forma(p[0], p[1])); yield; } mx += p[2] / b.length; mz += p[3] / b.length; } const d = new THREE.Matrix4().makeTranslation(-mx, 0, -mz), g = Pintura3D.soldar(b.map(p => [{ geometry: F.get(p[0] + p[1]) }, d.clone().multiply(p[4])])); g.computeBoundingSphere(); const m = new THREE.Mesh(g, Pintura3D.LITM); m.position.set(mx, 0, mz); m.castShadow = !TOUCH; m.receiveShadow = true; scene.add(m); decor(m, 30); yield; } }
   let quintal = null, quintalPronto = false;
   if (arvCidade.length) Bosque.mata(arvCidade);
-  return { update: updateVila, moradores: () => moradores || [] };
+  /* quem dá para chamar com o clique (game3d.js): moradores, vendedores e guardas */
+  function diz(o, txt) { const i = baloes.findIndex(b => b.alvo === o); if (i >= 0) { baloes[i].el.remove(); baloes.splice(i, 1); } while (baloes.length >= 4) baloes.shift().el.remove(); falar(o, txt); }
+  const VIGIA = ['Tudo calmo por aqui.', 'De olho no portão, sempre.', 'Se for sair, volte antes de escurecer.', 'O Comandante Varek cuida das guildas, perto do chafariz.'];
+  let gentes = null; function povo() { if (!moradores) return []; if (!gentes) { gentes = [...moradores]; for (const L of [...LOJAS, ...BANCAS]) if (L.v) { L.v.fala = L.fala; gentes.push(L.v); } for (const G of GUARDAS) if (G.act) { G.fala = VIGIA; gentes.push(G); } for (const o of gentes) o.diz = t => diz(o, t); } return moradores[0].g.visible ? gentes : []; }
+  return { update: updateVila, moradores: () => moradores || [], povo };
 })();

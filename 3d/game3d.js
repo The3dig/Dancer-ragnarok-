@@ -264,7 +264,8 @@ function watchFps(dt) {
 // ---------------------------------------------------------------- andar sozinho até a missão (toque na missão do quadro)
 const AUTO = { on: false, t: 0, side: 1, chk: 0, cx: 0, cz: 0, hp: 0, tg: null, tgT: 0 };
 function autoStart(quieto) {
-  if (!questTarget()) { if (!quieto) log('Essa missão não tem um lugar para ir agora.', 'sys'); return; }
+  /* 31/12: o destino a menos de 4 m contava como chegada ANTES de o herói andar, e o AUTO, sem destino, ia para a missão da vez: era clicar na pessoa e ele sair andando */
+  { const g = P.qGo, a = AUTO.on; AUTO.on = true; const T = questTarget(); if (g && !P.qGo) { AUTO.on = false; document.body.classList.remove('walking'); return; } AUTO.on = a; if (!T) { if (!quieto) log('Essa missão não tem um lugar para ir agora.', 'sys'); return; } }
   Object.assign(AUTO, { on: true, chk: 0, cx: P.x, cz: P.z, hp: P.hp, tgT: 0, fuga: null, stuck: 0 }); document.body.classList.add('walking');
   if (!quieto) log('🚶 Andando sozinho até o objetivo. Mexa o joystick para parar.', 'sys');
 }
@@ -272,7 +273,7 @@ function autoStart(quieto) {
    frente e no alcance da conversa. Antes o AUTO largava a 3 ou 4 m, de lado (a conversa abre a menos de 3), e, vindo de outro mapa, nem parava. */
 function npcDoAlvo(T) { if (!T || T.quadro || T.name === 'o ponto marcado') return null; if (T.npcN) return NPCS.find(n => n.name === T.npcN) || null; const q = T.fim || T; let b = null, bd = 1.8; for (const n of NPCS) if (!n.hidden) { const d = Math.hypot(n.x - q.x, n.z - q.z); if (d < bd) { bd = d; b = n; } } return b; }
 const alcanceNpc = n => (n.raio || 3) - .6;
-function chegouAlvo(T, msg) { const n = npcDoAlvo(T); if (n) P.face = Math.atan2(n.x - P.x, n.z - P.z); if (T === P.qGo && !T.seguir) P.qGo = null; autoStop(msg); }
+function chegouAlvo(T, msg) { const n = npcDoAlvo(T); if (n) P.face = Math.atan2(n.x - P.x, n.z - P.z); if (T === P.qGo && !T.seguir) P.qGo = null; autoStop(msg); if (n && P.falarCom === n && !dialogOpen) { P.falarCom = null; talk(n); } }
 function autoStop(msg) { if (!AUTO.on) return; AUTO.on = false; document.body.classList.remove('walking'); if (msg) log(msg, 'sys'); $('quest').dataset.h = ''; }
 // 🏰 muralha de Solmira (pedido do Rone: o AUTO ficava indo e voltando no muro): se você e o alvo estão de lados diferentes
 // do muro, passa pelo portão (leste ou oeste) que der o caminho mais curto: primeiro até a frente dele, depois atravessa
@@ -346,7 +347,7 @@ function autoDir(dt) {
   if (!T) { autoStop('🚶 Objetivo concluído.'); return null; }
   if (P.noAr) return null;   /* quem leva é o ninho.js */
   // levar um golpe não para mais a caminhada; só para se a vida ficar baixa (aí é hora de lutar ou tomar poção)
-  if (P.hp < stats.maxHp() * 0.3) { autoStop('⚠️ Vida baixa: parou de andar sozinho. Lute ou tome uma poção.'); return null; }   // (era 50%: parava demais no meio da missão)
+  if (P.hp < stats.maxHp() * 0.3 && !P.falarCom) { autoStop('⚠️ Vida baixa: parou de andar sozinho. Lute ou tome uma poção.'); return null; }   // (era 50%: parava demais no meio da missão)
   const pt = npcDoAlvo(T) ? null : portaPerto(T) /* quem mora ao lado de uma passagem (os dois da Margem) é a pessoa, não a passagem */, W0 = autoWaypoint(pt || T), W = pt && W0.end ? { x: pt.x, z: pt.z } : W0, dx = W.x - P.x, dz = W.z - P.z, d = Math.hypot(dx, dz);
   const nA = W.end ? npcDoAlvo(T) : null;
   if (nA) { const dn = Math.hypot(nA.x - P.x, nA.z - P.z), rA = alcanceNpc(nA); if (dn < rA + 1.6 && dn > rA) { if (AUTO.pn !== nA || dn < AUTO.pd - .12) { AUTO.pn = nA; AUTO.pd = dn; AUTO.pt = time; } } else AUTO.pn = null;
@@ -2700,7 +2701,8 @@ function updatePlayer(dt) {
   let vx = 0, vz = 0;
   if ((ix || iz) && AUTO.on) autoStop('');
   if ((ix || iz) && P.caca) P.caca = null;
-  if ((ix || iz) && P.falarCom) P.falarCom = null;
+  if ((ix || iz) && (P.falarCom || P.falarPovo)) P.falarCom = P.falarPovo = null;
+  if (P.falarPovo && !dialogOpen) { const o = P.falarPovo; if (Math.hypot(o.x - P.x, o.z - P.z) < 3 || (!AUTO.on && !P.qGo && Math.hypot(o.x - P.x, o.z - P.z) < 6)) { P.qGo = null; if (AUTO.on) autoStop(''); falaPovo(o); } }
   if (P.falarCom && !dialogOpen && Math.hypot(P.falarCom.x - P.x, P.falarCom.z - P.z) < (P.falarCom.raio || 3) - .3) { const n = P.falarCom; P.falarCom = null; if (AUTO.on) autoStop(''); talk(n); }
   if (!ix && !iz && P.caca && !dialogOpen) {                       // PC: monstro clicado — vai até ele e ataca até cair
     const m = P.caca, d = Math.hypot(m.x - P.x, m.z - P.z);
@@ -2767,7 +2769,7 @@ function updatePlayer(dt) {
   if (!P.noAr) for (const n of NPCS) if (Math.hypot(n.x - P.x, n.z - P.z) < (n.raio || 3)) nearNpc = n;
   // quadro de caça mais perto que o NPC: fica com o quadro (antes o NPC do lado "roubava" o toque)
   if (nearNpc && typeof Quests !== 'undefined' && Quests.quadroPerto && Quests.quadroPerto() < Math.hypot(nearNpc.x - P.x, nearNpc.z - P.z)) nearNpc = null;
-  const pr = $('prompt');
+  const pr = $('prompt'); if (!pr.dataset.on) { pr.dataset.on = 1; pr.style.pointerEvents = 'auto'; pr.style.cursor = 'pointer'; pr.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (dialogOpen || P.dead) return; if (nearNpc) talk(nearNpc); else if (nearUse) nearUse.fn(); }); }   /* o aviso "Falar com" também é botão: antes tapava o clique */
   nearUse = !nearNpc ? ((typeof Livros !== 'undefined' && Livros.nearest()) || (typeof Ranking !== 'undefined' && Ranking.nearest()) || (typeof Eventos !== 'undefined' && Eventos.nearest()) || (typeof Praia !== 'undefined' && Praia.nearest()) || (typeof Memorias !== 'undefined' && Memorias.nearest()) || (typeof Tower !== 'undefined' && Tower.nearest && Tower.nearest()) || (typeof Casa !== 'undefined' && Casa.nearest()) || (typeof Comodos !== 'undefined' && Comodos.nearest()) || (typeof Castelo !== 'undefined' && Castelo.nearest()) || (typeof Vida !== 'undefined' && Vida.nearest()) || (typeof Mascotes !== 'undefined' && Mascotes.nearest()) || (typeof Quests !== 'undefined' && Quests.nearest()) || null) : null;
   if (nearNpc && !dialogOpen) { pr.innerHTML = typeof Controle !== 'undefined' && Controle.ligado ? `🎮 <b>[A]</b> Falar com ${nearNpc.name}` : TOUCH ? `Toque 💬 para falar com ${nearNpc.name}` : `<b>[F]</b> Falar com ${nearNpc.name}`; pr.classList.remove('hidden'); }
   else if (nearUse && !dialogOpen) { pr.innerHTML = typeof Controle !== 'undefined' && Controle.ligado ? `🎮 <b>[A]</b> ${nearUse.label}` : TOUCH ? `Toque 💬: ${nearUse.label}` : `<b>[F]</b> ${nearUse.label}`; pr.classList.remove('hidden'); }
@@ -3870,7 +3872,7 @@ function talkBase(n) {
     case 'guerra': if (typeof Guerra !== 'undefined') Guerra.npc(eu); break;
     case 'desafio': if (typeof Desafios !== 'undefined') Desafios.talk(n); break;
     case 'warp': if (typeof Quests !== 'undefined') Quests.warp(n.city); break;
-    default: if (n.hidden) dialog(nm, 'Obrigado por ter vindo até aqui.'); break;
+    default: dialog(nm, n.id === 'ondina' ? `Devagar, <b>${eu}</b>. Aqui cada poça de luz guarda a lembrança de alguém.<br><small>Os potes nas minhas estantes são as que eu consegui salvar.</small>` /* criado para o jogo, não está no livro */ : 'Obrigado por ter vindo até aqui.'); break;
     case 'watch': if (typeof Evo !== 'undefined' && Evo.talk(eu)) break; dialog(nm, `${eu}, você chegou longe. Aquela é a <b>Torre do Cisma</b>. São <b>noventa andares</b> tomados pela Essência: <b>Larvas Alongadas</b>, <b>Larvas Encouraçadas</b>, <b>Fragmentos</b>, <b>Sentinelas</b>... Cada andar só libera a escada quando não sobra nenhum de pé.<br><br>Do 31º andar para cima, cada dez andares os monstros ficam com <b>quatro vezes mais vida</b>, depois cinco, seis... E no topo, todo <b>sábado às 20h</b>, desce <b>o Primeiro Silêncio</b>: aquilo que existia antes da ausência. Leve muitos amigos.<br><small>A entrada fica na base da torre, ao norte daqui.</small>`); break;
     case 'guard': dialog(nm, `Saudações, <b>${eu}</b>! Os Campos Dourados começam aqui, a leste. Cuidado com os <b>Ecos Famintos</b>: eles atacam quem chega perto!<br>Seguindo a estrada você chega às <b>Areias Rubras</b> e ao <b>Oásis de Kharum</b>.`); break;
     case 'elder': dialog(nm, `Sente-se, <b>${eu}</b>. Nas ruínas ao sudeste daqui vaga a <b>Sentinela sem Rosto</b>, uma armadura vazia tomada pelo Vazio.<br>Ela não sente medo nem dor e salta sobre quem foge. Volte quando estiver acima do nível 20, ou traga amigos.`); break;
@@ -3910,7 +3912,7 @@ cvEl.addEventListener('pointerdown', e => {
   if (!running) return;
   Audio8.init();
   if (e.pointerType === 'touch') { dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (dedos.size === 2) { pinca = { d: vaoDedos(), z: camS.dist }; drag = null; return; } if (dedos.size > 2) return; }
-  drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), b: e.button, id: e.pointerId, mouse: e.pointerType === 'mouse' };
+  drag = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), b: e.button, id: e.pointerId, mouse: e.pointerType === 'mouse', alvo: dialogOpen ? null : soMouse(e.clientX, e.clientY, e.pointerType === 'mouse' ? 0 : 8) };
 });
 addEventListener('pointermove', e => {
   if (dedos.has(e.pointerId)) { const q = dedos.get(e.pointerId); q.x = e.clientX; q.y = e.clientY; if (pinca && dedos.size === 2) { camS.dist = pinca.z * pinca.d / vaoDedos(); return; } }
@@ -3924,9 +3926,9 @@ addEventListener('pointerup', e => {
   if (!drag || e.pointerId !== drag.id) return;
   const d = drag; drag = null;
   // PC: clique rápido (sem arrastar) = clicar no mundo, como no Ragnarok. Arrastar continua girando a câmera.
-  if (d.mouse && d.b === 0 && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 7 && performance.now() - d.t0 < 450) cliqueMundo(e.clientX, e.clientY);
+  if (d.mouse && d.b === 0 && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < (d.alvo ? 12 : 7) && performance.now() - d.t0 < (d.alvo ? 800 : 450)) cliqueMundo(e.clientX, e.clientY, d.alvo);
   // celular: toque rápido em cima de outro jogador (no boneco ou no nome) abre o menu dele (convidar para grupo/guilda, seguir...)
-  else if (!d.mouse && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 22 && performance.now() - d.t0 < 700) { const pr = jogadorNoToque(e.clientX, e.clientY); if (pr && typeof Jogadores !== 'undefined') { Audio8.sfx('click'); Jogadores.menu(pr); } else { const a = soMouse(e.clientX, e.clientY); if (a && a.tipo === 'mob') escolherAlvo(a.o); } }
+  else if (!d.mouse && Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 22 && performance.now() - d.t0 < 700) { const pr = jogadorNoToque(e.clientX, e.clientY), a = d.alvo || soMouse(e.clientX, e.clientY, 8), gente = a && a.tipo !== 'mob'; if (pr && typeof Jogadores !== 'undefined' && !(gente && (a.s < .3 || jogadorNoToque.dx > 26))) { Audio8.sfx('click'); Jogadores.menu(pr); } else if (a && a.tipo === 'mob') escolherAlvo(a.o); else if (gente && !P.dead && !dialogOpen && performance.now() - d.t0 < 450) { Audio8.sfx('click'); if (a.tipo === 'npc') vaiFalar(a.o); else vaiPovo(a.o); } }   /* 31/12: no celular, tocar na pessoa também vale */
 });
 // outro jogador debaixo do dedo/cursor (o corpo ou o nome em cima da cabeça)
 function jogadorNoToque(cx, cy) {
@@ -3934,7 +3936,7 @@ function jogadorNoToque(cx, cy) {
   let best = null, bd = 60;
   for (const r of Net.peers()) {
     if (!r.n || typeof r.x !== 'number') continue; const y0 = (r.s && r.s.y) || groundY(r.x, r.z);
-    for (const h of [0.9, 2.3]) { const sp = toScreen(r.x, y0 + h, r.z); if (!sp.vis) continue; const dd = Math.hypot(sp.x - cx, sp.y - cy); if (dd < bd) { bd = dd; best = r.peer; } }
+    for (const h of [0.9, 2.3]) { const sp = toScreen(r.x, y0 + h, r.z); if (!sp.vis) continue; const dd = Math.hypot(sp.x - cx, sp.y - cy); if (dd < bd) { bd = dd; best = r.peer; jogadorNoToque.dx = Math.abs(sp.x - cx); } }
   }
   return best;
 }
@@ -3960,36 +3962,61 @@ function tickAlvo() {
 }
 { const d = document.createElement('div'); d.id = 'alvo-hud'; d.className = 'hidden'; document.body.appendChild(d); d.addEventListener('pointerdown', e => { e.stopPropagation(); if (e.target.closest('[data-x]')) { P.alvo = null; P.caca = null; Audio8.sfx('click'); } else if (P.alvo) escolherAlvo(P.alvo, true); }); }
 // o que está debaixo do mouse: monstro (o mais perto do cursor na tela) ou NPC
-function soMouse(cx, cy) {
+function soMouse(cx, cy, folga = 0) {
   let best = null, bd = 46;
   // vale o corpo todo do bicho, do pé até o nome em cima da cabeça (antes era só 46 px em volta do meio: nos MVPs grandes era quase impossível acertar)
   for (const m of mobs) { if (m.dead || m.isPeer) continue; const gy = groundY(m.x, m.z), h = m.model.h || 1.5, sp0 = toScreen(m.x, gy, m.z), sp1 = toScreen(m.x, gy + h, m.z); if (!sp0.vis && !sp1.vis) continue;
     // longe, a área do bicho encolhe junto com ele (antes tinha um mínimo fixo e, perto do horizonte, quase tudo virava "mira": o clique atacava em vez de andar)
     if (Math.hypot(m.x - P.x, m.z - P.z) > 45) continue;
-    const alto0 = sp0.y - sp1.y, perto = Math.min(1, Math.max(0, (alto0 - 25) / 60)), alto = Math.max(18 + 12 * perto, alto0), larg = Math.max(26 + 30 * perto, alto * 0.75), mx = (sp0.x + sp1.x) / 2, folga = 4 + 10 * perto;
-    if (Math.abs(cx - mx) > larg / 2 + folga || cy < sp1.y - (10 + 24 * perto) || cy > sp0.y + folga) continue;
-    const d = Math.hypot(cx - mx, cy - (sp0.y + sp1.y) / 2) / Math.max(1, alto / 60); if (d < bd + 200) { if (!best || d < bd) { bd = d; best = { tipo: 'mob', o: m }; } } }
-  if (best) return best; bd = 46;
-  // NPC: vale o corpo todo, do pé até o nome (antes era um círculo de 40 px no meio do corpo e o clique "não pegava" — pedido da Lady Ingrid)
-  if (!best) for (const n of NPCS) { if (n.hidden) continue; const gy = groundY(n.x, n.z), s0 = toScreen(n.x, gy, n.z), s1 = toScreen(n.x, gy + 2.4, n.z); if (!s0.vis && !s1.vis) continue;
-    if (Math.hypot(n.x - P.x, n.z - P.z) > 40) continue;
-    const alto = Math.max(30, s0.y - s1.y), larg = Math.max(34, alto * 0.7), mx = (s0.x + s1.x) / 2;
-    if (Math.abs(cx - mx) > larg / 2 + 8 || cy < s1.y - 16 || cy > s0.y + 10) continue;
-    const d = Math.hypot(cx - mx, cy - (s0.y + s1.y) / 2); if (d < bd + 400 && (!best || d < bd)) { bd = d; best = { tipo: 'npc', o: n }; } }
+    const alto0 = sp0.y - sp1.y, perto = Math.min(1, Math.max(0, (alto0 - 25) / 60)), alto = Math.max(18 + 12 * perto, alto0), larg = Math.max(26 + 30 * perto, alto * 0.75), mx = (sp0.x + sp1.x) / 2, fg = 4 + 10 * perto;
+    if (Math.abs(cx - mx) > larg / 2 + fg || cy < sp1.y - (10 + 24 * perto) || cy > sp0.y + fg) continue;
+    const d = Math.hypot(cx - mx, cy - (sp0.y + sp1.y) / 2) / Math.max(1, alto / 60); if (d < bd + 200) { if (!best || d < bd) { bd = d; best = { tipo: 'mob', o: m, s: Math.abs(cx - mx) / (larg / 2) * .6 + .2 }; } } }
+  const sm = best ? best.s : 9, G = gentePerto(cx, cy, folga); return G && G.s < sm ? G : best;   /* bicho e gente no mesmo lugar: vale quem está mais no meio do cursor */
+}
+/* 🖱️ 31/12 (o Rone: "Deixa o clique do mouse nos npc mais perfeito vc clica no npc e ele sai andando"): só o corpo contava. Clicar na placa com o nome, no
+   ícone, no ! ou na luz do chão era clicar no chão, e o herói andava até lá. Agora tudo isso é a pessoa. E o povo que passeia também responde. */
+const _cg = new THREE.Vector3();
+function gentePerto(cx, cy, folga) {
+  let best = null; const vale = (tipo, o, s, d) => { const v = s + d * .003; if (!best || v < best.s) best = { tipo, o, s: v }; }; let chao = null;
+  for (const n of NPCS) {
+    if (n.hidden) continue; const d = Math.hypot(n.x - P.x, n.z - P.z); if (d > 70) continue; const gy = n.g ? n.g.position.y : groundY(n.x, n.z), H = n.bangY || 2.3, s0 = toScreen(n.x, gy, n.z), s1 = n.spr ? toScreen(n.x + NPC_UP.x * H, gy + NPC_UP.y * H, n.z + NPC_UP.z * H) : toScreen(n.x, gy + H, n.z); if (!s0.vis && !s1.vis) continue;
+    const R = n.plR; if (R && cx > R[0] - 4 && cx < R[0] + R[2] + 4 && cy > R[1] - 4 && cy < R[1] + R[3] + 6) { vale('npc', n, .02, d); continue; }
+    const alto = Math.max(26, s0.y - s1.y), px = Math.max(4, (s0.y - s1.y) / H), mx = (s0.x + s1.x) / 2, lar = Math.max(17, alto * .36) + 6 + folga;
+    if (n.bang && n.bang.visible) { n.bang.getWorldPosition(_cg); const q = toScreen(_cg.x, _cg.y, _cg.z), r = Math.max(14, n.bang.scale.x * px * .5) + folga; if (Math.hypot(cx - q.x, cy - q.y) < r) { vale('npc', n, .1, d); continue; } }
+    if (n.placaI && n.placaI.visible && n.placaI.scale.y > .1) { const h = n.placaI.scale.y * px, w = Math.max(16, n.placaI.scale.x * px * .5); if (Math.abs(cx - s1.x) < w + folga && cy < s1.y + 4 && cy > s1.y - h - 6 - folga) { vale('npc', n, .15, d); continue; } }
+    if (Math.abs(cx - mx) < lar && cy > s1.y - 8 - folga && cy < s0.y + 10 + folga) { vale('npc', n, .2 + Math.abs(cx - mx) / lar * .6, d); continue; }
+    if (d < 45) { if (chao === null) chao = noChao(cx, cy) ? { x: _pt.x, z: _pt.z } : false; if (chao && Math.hypot(chao.x - n.x, chao.z - n.z) < (n.farol || (n.ring && n.ring.visible) ? 1.9 : 1.2)) vale('npc', n, .85, d); }   /* a luz do chão e o pedaço que o corpo dele já ocupa */
+  }
+  for (const f of [typeof Solmira !== 'undefined' && Solmira.povo, typeof Cidades !== 'undefined' && Cidades.povo]) if (f) for (const o of f()) {
+    const d = Math.hypot(o.x - P.x, o.z - P.z); if (d > 40) continue; const gy = o.g.position.y, s0 = toScreen(o.x, gy, o.z), s1 = toScreen(o.x, gy + 1.8, o.z); if (!s0.vis && !s1.vis) continue;
+    const alto = Math.max(24, s0.y - s1.y), mx = (s0.x + s1.x) / 2, lar = Math.max(14, alto * .32) + 4 + folga; if (Math.abs(cx - mx) < lar && cy > s1.y - 6 - folga && cy < s0.y + 8 + folga) vale('povo', o, .35 + Math.abs(cx - mx) / lar * .6, d);
+  }
   return best;
 }
+/* o ponto do chão debaixo do cursor, em _pt */
+function noChao(cx, cy) { const r = cvEl.getBoundingClientRect(); _ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); _ray.setFromCamera(_ndc, camera); return pontoNoChao(_ray.ray, _pt); }
+/* vai até a pessoa, para de frente e a conversa abre sozinha; se já está perto, abre na hora */
+function vaiFalar(n) {
+  P.caca = null; P.falarPovo = null; if (typeof AutoCaca !== 'undefined' && AutoCaca.on) AutoCaca.parar(''); if (AUTO.on) autoStop(''); const rn = n.raio || 3, dn = Math.hypot(n.x - P.x, n.z - P.z); ring(n.x, n.z, 1.1, 0xffcf40, 0.5);
+  if (dn < rn + .2) { P.falarCom = P.qGo = null; talk(n); return; }
+  const kn = n.raio ? (n.raio - .5) / dn : 0; P.qGo = { x: n.x + (P.x - n.x) * kn, z: n.z + (P.z - n.z) * kn, name: n.name, npcN: n.name, clique: inTower(n.z) || undefined }; P.falarCom = n; if (dn > 12) log(`💬 Indo falar com <b>${n.name}</b>.`, 'sys'); autoStart(true);
+}
+/* quem passeia pela cidade: para, olha para o herói e responde num balão (falas criadas para o jogo, não estão no livro) */
+const OLA = ['Olá! Que bom ver você por aqui.', 'Oi! Veio da estrada? Descanse um pouco.', 'O Guia de Viagem fica onde tem a luz verde no chão.', 'Quer ir longe? Fale com o Guia de Viagem.', 'Leve poção de sobra se for subir a Torre!', 'Cuidado lá fora, hein!', 'Já viu o Quadro de Caça? Sempre tem serviço.', 'Machucou? A cura fica na placa do coração.', 'Se achar o caminho de casa, me conta!', 'Que os caminhos levem você de volta.'];
+function vaiPovo(o) {
+  P.caca = null; P.falarCom = null; if (typeof AutoCaca !== 'undefined' && AutoCaca.on) AutoCaca.parar(''); if (AUTO.on) autoStop(''); const d = Math.hypot(o.x - P.x, o.z - P.z); if (o.para !== undefined) o.para = Math.max(o.para, d / Math.max(2, stats.speed()) + 7); o.face = Math.atan2(P.x - o.x, P.z - o.z); ring(o.x, o.z, .9, 0xffcf40, 0.4);
+  if (d < 4.4) { P.qGo = null; falaPovo(o); return; } P.falarPovo = o; P.qGo = { x: o.x, z: o.z, name: 'quem você chamou', clique: true }; autoStart(true);
+}
+function falaPovo(o) { P.falarPovo = null; P.face = Math.atan2(o.x - P.x, o.z - P.z); if (o.para !== undefined) o.para = Math.max(o.para, 6); const F = o.fala || OLA; o.dito = ((o.dito === undefined ? Math.random() * F.length | 0 : o.dito) + 1) % F.length; o.diz(F[o.dito]); }
 const _ray = new THREE.Raycaster(), _ndc = new THREE.Vector2(), _plano = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), _pt = new THREE.Vector3();
-function cliqueMundo(cx, cy) {
-  if (P.dead || dialogOpen) return;
-  { const pr = jogadorNoToque(cx, cy); if (pr && typeof Jogadores !== 'undefined') { Jogadores.menu(pr); return; } }   // clicou em outro jogador: menu dele
-  const alvo = soMouse(cx, cy);
+function cliqueMundo(cx, cy, antes) {   /* antes: o que estava debaixo do cursor quando o botão desceu (andando, a pessoa sai do lugar na tela antes de o botão subir) */
+  if (P.dead || dialogOpen) return; const alvo = antes || soMouse(cx, cy), gente = alvo && alvo.tipo !== 'mob';
+  { const pr = jogadorNoToque(cx, cy); if (pr && typeof Jogadores !== 'undefined' && !(gente && (alvo.s < .3 || jogadorNoToque.dx > 26))) { Jogadores.menu(pr); return; } }   // clicou em outro jogador: menu dele (com um morador ali junto, vale quem está debaixo do cursor)
   if (alvo && alvo.tipo === 'mob') { if (AUTO.on) autoStop(''); P.alvo = alvo.o; P.caca = alvo.o; P.face = Math.atan2(alvo.o.x - P.x, alvo.o.z - P.z); return; }        // clicou no monstro: vai até ele e ataca até cair
-  if (alvo && alvo.tipo === 'npc') { const n = alvo.o; P.caca = null; const rn = n.raio || 3, dn = Math.hypot(n.x - P.x, n.z - P.z); if (dn < rn + .2) talk(n); else { const kn = n.raio ? (n.raio - .5) / dn : 0; P.qGo = { x: n.x + (P.x - n.x) * kn, z: n.z + (P.z - n.z) * kn, name: n.name, npcN: n.name, clique: inTower(n.z) || undefined }; P.falarCom = n; if (typeof autoStart === 'function') autoStart(); } return; }
+  if (gente) { if (alvo.tipo === 'npc') vaiFalar(alvo.o); else vaiPovo(alvo.o); return; }
   // clicou no chão: anda até lá
-  const r = cvEl.getBoundingClientRect(); _ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
-  _ray.setFromCamera(_ndc, camera);
-  if (!pontoNoChao(_ray.ray, _pt)) return;
-  P.caca = null; P.qGo = { x: _pt.x, z: _pt.z, name: 'o ponto marcado', clique: true }; ring(_pt.x, _pt.z, 0.8, 0xffcf40, 0.4);
+  if (!noChao(cx, cy)) return;
+  P.caca = P.falarCom = P.falarPovo = null; P.qGo = { x: _pt.x, z: _pt.z, name: 'o ponto marcado', clique: true }; ring(_pt.x, _pt.z, 0.8, 0xffcf40, 0.4);
   if (typeof autoStart === 'function') autoStart();
 }
 // o ponto do chão debaixo do mouse, seguindo o relevo (antes era um chão plano na altura do personagem: em morro ou
@@ -4009,7 +4036,10 @@ function pontoNoChao(ray, out) {
   return true;
 }
 // cursor muda em cima de monstro (mira) e de NPC (mão)
-cvEl.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || drag || !running) return; const a = soMouse(e.clientX, e.clientY); cvEl.style.cursor = !a ? 'default' : a.tipo === 'mob' ? 'crosshair' : 'pointer'; });
+let mouseEm = null; cvEl.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') mouseEm = [e.clientX, e.clientY]; }); cvEl.addEventListener('pointerleave', () => { mouseEm = null; });
+/* o cursor e o anel dourado no pé mostram, antes do clique, quem vai ser chamado; confere sozinho porque a pessoa e a câmera andam com o mouse parado */
+const miraNpc = (() => { const g = new THREE.Mesh(new THREE.RingGeometry(0.8, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd45a, transparent: true, opacity: 0.95, depthWrite: false, toneMapped: false, fog: false })); g.visible = false; g.renderOrder = 7; scene.add(g); return g; })();
+setInterval(() => { if (!running || !mouseEm || drag || dialogOpen) { if (miraNpc.visible) miraNpc.visible = false; return; } const a = soMouse(mouseEm[0], mouseEm[1]), g = a && a.tipo !== 'mob'; cvEl.style.cursor = !a ? 'default' : g ? 'pointer' : 'crosshair'; miraNpc.visible = !!g; if (g) miraNpc.position.set(a.o.x, (a.o.g ? a.o.g.position.y : groundY(a.o.x, a.o.z)) + .1, a.o.z); }, 90);
 addEventListener('pointercancel', e => { soltaDedo(e); if (drag && e.pointerId === drag.id) drag = null; });
 cvEl.addEventListener('wheel', e => { camS.dist += e.deltaY * 0.01; e.preventDefault(); }, { passive: false });
 addEventListener('keydown', e => {
