@@ -101,7 +101,7 @@ const Grupo = (() => {
     if (mVistas.size > 400) mVistas.clear();
   }
   setInterval(() => { try { if (typeof running !== 'undefined' && running && online()) receberMortes(); } catch (e) { } }, 700);
-  function pres() { const t = Date.now(); envios = envios.filter(e => t - e.at < 20000); mortes = mortes.filter(e => t - e.at < 9000); return { gl: P.grupo && P.grupoLider ? P.grupoLider : null, gm: mortes.length ? mortes : null, gd: pedido && t < pedido.ate ? { id: pedido.id, z: pedido.z, nome: pedido.nome, dif: pedido.dif, gp: gp() } : null, gr: resposta && t < resposta.ate ? { id: resposta.id, ok: resposta.ok } : null, gp: gp(), gc: convite && t < convite.ate ? { to: convite.to, gp: convite.gp, id: convite.id } : null, gi: envios.length ? envios.slice(-40).map(({ to, id, n, k, de }) => ({ to, id, n, k, de })) : null, ga: (apoios = apoios.filter(a => t - a.at < 6000)).length ? apoios.map(({ at, ...a }) => a) : null }; }
+  function pres() { const t = Date.now(); envios = envios.filter(e => t - e.at < 20000); mortes = mortes.filter(e => t - e.at < 9000); return { gl: P.grupo && P.grupoLider ? P.grupoLider : null, gm: mortes.length ? mortes : null, gd: pedido && t < pedido.ate ? { id: pedido.id, z: pedido.z, nome: pedido.nome, dif: pedido.dif, gp: gp() } : null, gb: anuncio ? { f: anuncio.f, id: anuncio.id, gp: anuncio.gp } : null, gq: meuPedido && t < meuPedido.ate ? { to: meuPedido.to, gp: meuPedido.gp, id: meuPedido.id } : null, gy: (respostas = respostas.filter(e => t - e.at < 12000)).length ? respostas.map(({ at, ...e }) => e) : null, gr: resposta && t < resposta.ate ? { id: resposta.id, ok: resposta.ok } : null, gp: gp(), gc: convite && t < convite.ate ? { to: convite.to, gp: convite.gp, id: convite.id } : null, gi: envios.length ? envios.slice(-40).map(({ to, id, n, k, de }) => ({ to, id, n, k, de })) : null, ga: (apoios = apoios.filter(a => t - a.at < 6000)).length ? apoios.map(({ at, ...a }) => a) : null }; }
   // ---------------- divisão dos itens da caçada (como o "dividir itens" do Ragnarok)
   // quem mata sorteia cada item entre quem é do grupo e está perto do monstro (inclusive ele mesmo)
   // anti-leech (como o Ragnarok): só divide com quem tem nível parecido.
@@ -161,12 +161,67 @@ const Grupo = (() => {
   // 👑 líder do grupo (pedido do Rone): quem cria é o líder; ele pode passar a liderança para outro.
   // Cada um publica quem acha que é o líder (gl = { n: nome, at }); a declaração mais nova vale para todos.
   function lider() {
-    let L = P.grupoLider || null;
+    if (!P.grupo) return null; let L = P.grupoLider || null;
     for (const r of membros()) { const g = r.s && r.s.gl; if (g && g.n && (!L || (g.at || 0) > (L.at || 0))) L = g; }
     if (L && (!P.grupoLider || L.at > (P.grupoLider.at || 0))) P.grupoLider = { n: L.n, at: L.at };
     return P.grupoLider ? P.grupoLider.n : null;
   }
   const souLider = () => !!P.grupo && lider() === P.name;
+  /* 31/12 (foto do Rone: "Líder Ludivicki", "1 de 6" e só ele na janela): o líder saiu do jogo e o grupo ficava sem ninguém para abrir, chamar ou passar. Depois de
+     25 s sem ele, a liderança vai para quem ficou: o de nível mais alto (todos fazem a mesma conta, então só um se declara). Se o líder voltar, volta como membro */
+  let semLider = 0;
+  function herdar() {
+    const l = P.grupo ? lider() : null; if (!P.grupo || l === P.name || membros().some(r => r.n === l)) { semLider = 0; return; } if (!semLider) semLider = Date.now(); if (Date.now() - semLider < 25000) return; semLider = 0;
+    const novo = [{ n: P.name, lv: P.lv }, ...membros().map(r => ({ n: r.n, lv: r.s.lv || 1 }))].sort((a, b) => b.lv - a.lv || (a.n < b.n ? -1 : 1))[0]; if (novo.n !== P.name) return;
+    P.grupoLider = { n: P.name, at: Date.now() }; Audio8.sfx('buff'); log(l ? `👑 <b>${esc(l)}</b> saiu do jogo: agora o líder do grupo é você.` : '👑 Agora o líder do grupo é você.', 'gold'); if (typeof save === 'function') save();
+  }
+
+  // ---------------- grupos abertos (31/12, o Rone: "cria um botão pra tipo a pessoa ver se tem outros grupos solicitando pra outras masmorras")
+  // O líder abre o grupo dizendo para que é; todo mundo on-line vê na janela do grupo (grupo_tela.js) e pede para entrar; o líder aceita ou recusa.
+  // Vai tudo pela presença, que o servidor já manda para todos, em qualquer mapa: gb = o anúncio do líder, gq = o pedido de quem quer entrar, gy = a resposta.
+  // Só gente. Fecha sozinho: encheu (6), o líder fechou, saiu do jogo ou do grupo, passou a liderança, entrou na masmorra anunciada ou deu 40 minutos.
+  // Para que é o grupo: o catálogo está no grupo_fins.js.
+  const VAGAS = 6;
+  let anuncio = null, meuPedido = null, filaE = [], perguntando = null, respostas = []; const vistosE = new Set(), avisados = new Set();
+  const quantos = gpId => Net.peers().filter(r => r.n && r.s.gp === gpId).length + (gp() === gpId ? 1 : 0);
+  function abrirGrupo(fim) {
+    const F = GrupoFins.de(fim); if (!online() || !F) return false; if (!P.grupo) { P.grupo = 'g' + Math.random().toString(36).slice(2, 9); P.grupoLider = { n: P.name, at: Date.now() }; }
+    if (!souLider()) { log('👥 Só o líder pode abrir o grupo.', 'bad'); return false; } if (quantos(P.grupo) >= VAGAS) { log('👥 O grupo já está completo.', 'bad'); return false; }
+    anuncio = { f: fim, id: Math.random().toString(36).slice(2, 8), gp: P.grupo, at: Date.now() }; Audio8.sfx('buff'); log(`📢 Seu grupo está aberto para <b>${esc(F.nome)}</b>. Quem está on-line já vê e pode pedir para entrar.`, 'gold'); return true;
+  }
+  function fecharGrupo(msg = 'Seu grupo não aparece mais na lista de grupos abertos.') { if (!anuncio) return; anuncio = null; if (msg) log(`📢 ${msg}`, 'sys'); }
+  function abertos() {
+    if (!online()) return []; const L = []; for (const r of Net.peers()) { const a = r.s && r.s.gb; if (!r.n || !a || a.gp !== r.s.gp || a.gp === gp()) continue; const F = GrupoFins.de(a.f), v = VAGAS - quantos(a.gp); if (F && v > 0) L.push({ r, id: a.id, gp: a.gp, fim: F, vagas: v, nao: GrupoFins.serve(F, r.s.look && r.s.look.cls) }); }
+    return L.sort((a, b) => !!a.nao - !!b.nao || Math.abs((a.r.s.lv || 1) - P.lv) - Math.abs((b.r.s.lv || 1) - P.lv));
+  }
+  const pediu = () => meuPedido && Date.now() < meuPedido.ate ? meuPedido : null;
+  function pedirEntrada(g) {
+    if (pediu()) { log('👥 Você já pediu para entrar num grupo. Espere a resposta.', 'sys'); return; }
+    const vai = () => { meuPedido = { to: g.r.peer, gp: g.gp, id: Math.random().toString(36).slice(2, 9), n: g.r.n, ate: Date.now() + 60000 }; Audio8.sfx('click'); log(`📨 Pedido enviado para <b>${esc(g.r.n)}</b>. Espere a resposta.`, 'sys'); if (GrupoTela.aberta) GrupoTela.desenha(); };
+    if (membros().length) janelinha('Trocar de grupo?', `Se <b>${esc(g.r.n)}</b> aceitar, você sai do grupo em que está agora.`, [{ label: 'Pedir para entrar', fn: vai }, { label: 'Ficar no meu grupo' }], { r: g.r, perg: true }); else vai();
+  }
+  const responde = (r, id, ok) => { respostas.push({ to: r.peer, id, ok, gp: P.grupo, at: Date.now() }); };
+  function cuidarAbertos() {
+    const t = Date.now();
+    if (anuncio) { const [ct, zn] = anuncio.f.split(':'), m = ct === 'dg' && typeof MASMORRAS !== 'undefined' && MASMORRAS[zn]; if (!P.grupo || P.grupo !== anuncio.gp || !souLider()) fecharGrupo(); else if (quantos(P.grupo) >= VAGAS) fecharGrupo('O grupo encheu e saiu da lista.'); else if (m && m.correndo) fecharGrupo(''); else if (t - anuncio.at > 40 * 60e3) fecharGrupo('O seu grupo ficou 40 minutos aberto e saiu da lista. Dá para abrir de novo.'); }
+    for (const r of Net.peers()) {
+      const s = r.s || {}, q = s.gq, y = s.gy;
+      if (q && q.to === Net.me && !vistosE.has(q.id)) { vistosE.add(q.id); if (!anuncio || q.gp !== anuncio.gp) responde(r, q.id, false); else { filaE.push({ peer: r.peer, id: q.id, ate: t + 55000 }); Audio8.sfx('buff'); } }
+      for (const z of Array.isArray(y) ? y : []) if (meuPedido && z.to === Net.me && z.id === meuPedido.id) {
+        meuPedido = null; if (z.ok && z.gp) { P.grupo = z.gp; P.grupoLider = { n: r.n, at: 1 }; anuncio = null; nomesAntes = null; Audio8.sfx('buff'); log(`👥 <b>${esc(r.n)}</b> aceitou: você entrou no grupo!`, 'gold'); if (typeof save === 'function') save(); } else log(`👥 <b>${esc(r.n)}</b> não aceitou o pedido desta vez.`, 'sys');
+      }
+      const a = s.gb; if (a && a.id && r.n && !avisados.has(a.id)) { avisados.add(a.id); const F = GrupoFins.de(a.f); if (F && a.gp !== gp() && !GrupoFins.serve(F, s.look && s.look.cls)) log(`📢 <b>${esc(r.n)}</b> (Nv ${s.lv || '?'}) procura grupo para <b>${esc(F.nome)}</b>. Abra o 👥 Grupo e toque em <b>Grupos abertos</b>.`, 'gold'); }
+    }
+    if (meuPedido && t > meuPedido.ate) { log(`👥 <b>${esc(meuPedido.n)}</b> não respondeu a tempo.`, 'sys'); meuPedido = null; }
+    if (vistosE.size > 200) vistosE.clear(); if (avisados.size > 200) avisados.clear();
+    /* um pedido por vez; se outra pergunta estiver na tela, espera */
+    filaE = filaE.filter(e => t < e.ate && Net.peers().some(r => r.peer === e.peer)); if (perguntando && !filaE.some(e => e.id === perguntando)) { if (dialogOpen && $('dialog').dataset.ped === 'e' + perguntando) closeDialog(); perguntando = null; }
+    if (filaE.length && !(dialogOpen && !(perguntando && $('dialog').dataset.ped === 'e' + perguntando)) && !(perguntando === filaE[0].id && dialogOpen)) {
+      const e = filaE[0], r = Net.peers().find(x => x.peer === e.peer), s = r.s || {}, c = CLASSES[s.look && s.look.cls]; perguntando = e.id;
+      const fim = ok => { filaE = filaE.filter(x => x !== e); perguntando = null; const cheio = quantos(P.grupo) >= VAGAS; responde(r, e.id, ok && !cheio); if (ok && cheio) log('👥 O grupo já está completo.', 'bad'); };
+      janelinha('Quer entrar no grupo', `<b>${esc(r.n)}</b> (Nv ${s.lv || '?'}${c ? ` · ${esc(c.name[s.look.gender] || c.name.f)}` : ''}) quer entrar${anuncio ? ` para <b>${esc((GrupoFins.de(anuncio.f) || {}).nome)}</b>` : ''}.`, [{ label: 'Aceitar', fn: () => fim(true) }, { label: 'Recusar', fn: () => fim(false) }], { r, perg: true }); $('dialog').dataset.ped = 'e' + e.id;
+    }
+  }
   function passarLider(r) { P.grupoLider = { n: r.n, at: Date.now() }; Audio8.sfx('buff'); log(`👑 Você passou a liderança do grupo para <b>${esc(r.n)}</b>.`, 'gold'); }
   function convidar(r) {
     if (!P.grupo) { P.grupo = 'g' + Math.random().toString(36).slice(2, 9); P.grupoLider = { n: P.name, at: Date.now() }; }
@@ -175,7 +230,7 @@ const Grupo = (() => {
     log(`📨 Convite para o grupo enviado para <b>${r.n}</b>. Espere ele aceitar.`, 'sys'); Audio8.sfx('click');
   }
   function sair() {
-    if (!P.grupo) return; P.grupo = null; P.grupoLider = null; convite = null; nomesAntes = null;
+    if (!P.grupo) return; P.grupo = null; P.grupoLider = null; convite = null; fecharGrupo(''); nomesAntes = null;
     log('👥 Você saiu do grupo.', 'sys'); if (typeof save === 'function') save();
   }
   // ---------------- a janela (grupo_tela.js) e a ida para a masmorra
@@ -188,7 +243,7 @@ const Grupo = (() => {
   // convites recebidos e quem entrou/saiu do grupo
   function update(dt) {
     if ((chkT -= dt) > 0 || !online()) return; chkT = 0.5;
-    checarPedido(); if (GrupoTela.aberta) GrupoTela.desenha();
+    checarPedido(); herdar(); cuidarAbertos(); if (GrupoTela.aberta) GrupoTela.desenha();
     // cura e proteção que um companheiro de grupo jogou perto de mim
     for (const r of Net.peers()) {
       if (r.s.gp !== gp() || !gp() || Math.hypot(r.x - P.x, r.z - P.z) > 15 || P.dead) continue;
@@ -300,5 +355,5 @@ const Grupo = (() => {
 
     if (!$('btn-grupo')) { const b = document.createElement('button'); b.id = 'btn-grupo'; b.title = 'Grupo'; b.textContent = '👥'; b.onclick = painel; $('menu').insertBefore(b, $('btn-help')); }
   }
-  return { lider, souLider, passarLider, montar, forca, janelinha, lugar, avisarMorte, juntos, repartidor, pedirMasmorra, init, update, pres, painel, html, membros, doGrupo, convidar, sair, sortear, enviar, parteXp, quantosPerto, parteDoMatador, peso, apoio, PERTO };
+  return { lider, souLider, passarLider, montar, forca, janelinha, lugar, VAGAS, abrirGrupo, fecharGrupo, abertos, pedirEntrada, pediu, get anuncio() { return anuncio; }, avisarMorte, juntos, repartidor, pedirMasmorra, init, update, pres, painel, html, membros, doGrupo, convidar, sair, sortear, enviar, parteXp, quantosPerto, parteDoMatador, peso, apoio, PERTO };
 })();
