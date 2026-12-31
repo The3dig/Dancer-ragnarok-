@@ -34,7 +34,7 @@ const Mapas = (() => {
   }
 
   // ---------------- ícones
-  const IM = {}; const img = a => { let i = IM[a]; if (!i) { i = IM[a] = new Image(); i.decoding = 'async'; i.src = base() + a + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
+  const IM = {}; const img = a => { let i = IM[a]; if (!i) { i = IM[a] = new Image(); i.decoding = 'async'; i.onerror = () => setTimeout(() => { delete IM[a]; }, 4000); i.src = base() + a + '.webp'; } return i.complete && i.naturalWidth ? i : null; };
   function icone(g, a, x, y, r, cor = '#f2c86a') { const i = img(a); g.save(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = '#1a1226'; g.fill(); if (i) { g.clip(); g.drawImage(i, x - r, y - r, r * 2, r * 2); } g.restore(); g.beginPath(); g.arc(x, y, r, 0, TAU); g.lineWidth = Math.max(1.6, r * .3); g.strokeStyle = '#120a1c'; g.stroke(); g.lineWidth = Math.max(1, r * .17); g.strokeStyle = cor; g.stroke(); }
   function selo(g, x, y, r, txt, cor, letra) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fillStyle = cor; g.fill(); g.lineWidth = r * .28; g.strokeStyle = '#120a1c'; g.stroke(); g.fillStyle = letra; g.font = `900 ${Math.round(r * 1.6)}px Nunito, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, x, y + r * .08); g.textBaseline = 'alphabetic'; }
   /* passagem para outro mapa: um redemoinho azul */
