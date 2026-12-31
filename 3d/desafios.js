@@ -258,7 +258,7 @@ const Desafios = (() => {
 
   // ---------------- conversa
   /* 31/12: os nove amigos têm janela própria (amigos.js). Se ela falhar, segue a conversa de antes */
-  function nova(op) { try { return typeof Amigos !== 'undefined' && !!Amigos.abre(op); } catch (e) { console.warn('janela dos amigos', e); try { Amigos.fecha(); } catch (er) { } return false; } }
+  function nova(op) { try { return typeof Amigos !== 'undefined' && Amigos.LIGADA && !!Amigos.abre(op); } catch (e) { console.warn('janela dos amigos', e); try { Amigos.fecha(); } catch (er) { } return false; } }
   const amigoDe = k => { const M = MESTRES[k], a = AMIGOS.find(x => x[0] === k || (M && x[0] === M.saga)); return a ? a[0] : null; };
   function talk(n, direto) {
     const M0 = MESTRES[n.dsf]; if (!M0) return;

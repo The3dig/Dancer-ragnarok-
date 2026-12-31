@@ -1,9 +1,9 @@
 # Estado do jogo (atualizar ao fim de cada trabalho)
 
-Última atualização: 28/12/2026.
+Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (28/12): A PONTA CERTA É O RAMO `claude/project-thread-gjoswa`** (versão 28/12 · 446, site v591). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-gjoswa` e juntar. Os ramos `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-qyeiob`** (versão 31/12 · 447, site v592). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-qyeiob` e juntar. Os ramos `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,11 +12,22 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 28/12 · 446**
-- `sw.js`: dancarina-v596 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v591
+- Tela de entrada: **versão 31/12 · 447**
+- `sw.js`: dancarina-v597 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v592
 - Último aviso em `3d/avisos.js`: **n438**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: a janela Amigos do Reino (versões 31/12 · 447 e 448)
+O Rone, com a foto da janela no iPhone: "Lugar bom pra vc dar aquele trato é deixar lindo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
+- **Onde:** `3d/amigos.js` (só o desenho). Missões, prêmios e progresso continuam em `3d/desafios.js`, e nada deles mudou.
+- **A lista:** no alto, as 8 peças da Irmandade Eterna (acesas as que a pessoa tem) e o que ganha vestindo mais; embaixo, um cartão para cada um dos nove amigos: retrato (o mesmo da conversa) na cidade dele, onde mora, a etapa e a porcentagem, e a peça que dá. Quem tem prêmio pronto brilha.
+- **A página do amigo:** a figura dele grande, a fala, o botão de ir até lá, a peça com os números e as sete etapas; a etapa aberta mostra cada bicho e item com o botão Caçar, e o prêmio. Falar com o amigo de perto abre a mesma página. O prêmio do Balhulk continua segredo.
+- **O caso do Rivas:** a lista só contava etapas **terminadas**, e dizia "ainda não começou" com a caçada andando. O quadro Missões mostrava um dos três desafios dele ("Senhor das Dunas", lista `zahir`), que não aparecia nos Amigos. Agora a lista mostra a etapa andando, com "Caçando agora", e os três desafios estão na página dele.
+- **Se a janela nova der erro**, o jogo abre a antiga sozinho (`nova()`, em `desafios.js`). Os outros mestres (Ivanna, Vex, Teodor, Severo, Oren, Brígida) continuam na conversa de antes.
+- **Amigo novo:** a linha dele em `AMIGOS` (`desafios.js`) e a dele em `CASA` (`amigos.js`).
+- **Testado:** `scripts/amigos/simula.js` (as 63 etapas, do começo ao prêmio, com os dados do jogo) e as telas num Chrome de verdade, pelo endereço com `#amigos` (progresso de mentira, não guardado). **Não testado:** dentro do jogo, com uma conta de verdade, e em iPhone, Mac e Android.
+- **Para voltar atrás:** `LIGADA = false` em `3d/amigos.js` e publicar: volta a janela antiga.
 
 ## Feito em 28/12: a Agenda de eventos (versão 28/12 · 446, v591)
 O Rone: "Vc precisa criar uma agenda de eventos" e "Nessa agenda te os eventos da guild q acontecem. Todos os dias". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
