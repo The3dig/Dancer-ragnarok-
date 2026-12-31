@@ -13,14 +13,14 @@
 'use strict';
 const Linhagem = (() => {
   if (typeof Vida === 'undefined' || !Vida.SETS || typeof MOBDEF === 'undefined' || typeof Arsenal === 'undefined' || !Arsenal) return null;
-  const PRONTAS = [];   /* ex.: [20, 40]: as faixas cujos ícones já estão em arte/icones */
+  const PRONTAS = [20];   /* as faixas cujos ícones já estão em arte/icones (31/12: a do nível 20, as 42 peças); as outras são 40, 60 e 85 */
   { const t = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /linhagem=([\d,]+)/.exec(location.hash); if (t) for (const f of t[1].split(',')) if (!PRONTAS.includes(+f)) PRONTAS.push(+f); }   /* só no teste daqui: #linhagem=20,40 */
   const SLOTS = ['arma', 'capacete', 'armadura', 'luvas', 'botas', 'anel', 'colar'], ICO = { arma: '⚔️', capacete: '⛑️', armadura: '🛡️', luvas: '🧤', botas: '👢', anel: '💍', colar: '📿' };
   /* faixa: nível que pede, nível de que tem a força, raridade, Retalhos que dá e que pede, coroas, venda ao mercador */
   const FAIXA = { 20: { forca: 32, rar: 2, da: 1, pede: 12, cr: 20000, sell: 900 }, 40: { forca: 52, rar: 3, da: 2, pede: 24, cr: 60000, sell: 2600 }, 60: { forca: 76, rar: 3, da: 4, pede: 48, cr: 140000, sell: 5200 }, 85: { forca: 102, rar: 4, da: 8, pede: 144, cr: 320000, sell: 11000 } };
   /* [nome do conjunto, frase, [arma, capacete, armadura, luvas, botas, anel, colar]] */
   const HEROI = {
-    kravenox: { pre: 'krav', jeito: { pow: 1.08, crit: 1.15, def: .9 }, efeito: 'breu', p3: { roubo: .004 }, p7: { baixa: .12 }, S: {
+    kravenox: { pre: 'krav', jeito: { pow: 1.02, crit: .85, def: .95 }, efeito: 'breu', p3: { roubo: .004 }, p7: { baixa: .12 }, S: {
       20: ['Casca de Breu', 'Ninguém deu a ele uma armadura. Ela cresceu.', ['Espinho Solto', 'Crista de Breu', 'Casca do Abismo Raso', 'Garras de Breu', 'Passos Fundos', 'Anel de Espinho', 'Dente de Sombra']],
       40: ['Fome Antiga', 'Quem tem fome há tanto tempo aprende a esperar.', ['Presa que Pergunta', 'Elmo da Boca Fechada', 'Casca Faminta', 'Dedos de Raiz Seca', 'Rastro de Cinza Quente', 'Anel do Osso Roído', 'Olho que Não Dorme']],
       60: ['Fenda Carmesim', 'A rachadura não é defeito. É por onde a luz vermelha sai.', ['Rasgo Carmesim', 'Coroa de Rachaduras', 'Peito Partido', 'Garras da Fenda', 'Passos no Vermelho', 'Anel da Veia Acesa', 'Coração de Brasa Preta']],
@@ -98,6 +98,15 @@ const Linhagem = (() => {
     eq_mare: [20, 'luvas'], eq_negras: [40, 'luvas'], eq_dedos: [60, 'luvas'], eq_passo: [60, 'botas'], eq_vivo: [60, 'anel'], eq_fundo: [60, null, 12], eq_invisivel: [60, null, 12], eq_margem: [85, 'botas'], eq_lembrar: [85, 'capacete'], eq_tres: [85, 'luvas'] };
   function missoes() { if (typeof Quests === 'undefined' || !Quests.byId) return; for (const [q, [f, slot, ret]] of Object.entries(MISSAO)) { const Q = Quests.byId[q]; if (!Q || !Q.rw || !PRONTAS.includes(f) || Q.rw.linha) continue; const base = Object.fromEntries(Object.entries(Q.rw.items || {}).filter(([i]) => !(ITEMS[i] && ITEMS[i].kind === 'equip'))); Q.rw.linha = [f, slot]; Object.defineProperty(Q.rw, 'items', { enumerable: true, configurable: true, get: () => { if (!slot) return { ...base, retalho: ret }; const i = id(P.cls, f, slot); return i && ITEMS[i] ? { ...base, [i]: 1 } : base; } }); } }
   addEventListener('load', missoes);
+  /* 31/12: quem já tinha entregado estas missões antes de a faixa ligar recebe a peça do herói que elas passaram a dar. Uma vez só por personagem e por faixa
+     (P.qs.lin = { 20: 1 }, gravado junto com a mochila); o que a pessoa já tinha continua com ela. Missão entregue depois disto já paga a peça sozinha */
+  function jaFez() {
+    if (typeof running === 'undefined' || !running || P._duelo || typeof Quests === 'undefined' || !P.qs || !P.qs.done || !HEROI[P.cls]) return; const s = P.qs; if (!s.lin) s.lin = {}; const novas = PRONTAS.filter(f => !s.lin[f]); if (!novas.length) return;
+    const L = []; for (const f of novas) { s.lin[f] = 1; for (const [q, [qf, slot, ret]] of Object.entries(MISSAO)) if (qf === f && s.done[q]) { const i = slot ? id(P.cls, f, slot) : 'retalho'; P.inv[i] = (P.inv[i] || 0) + (slot ? 1 : ret); if (slot) L.push(i); } }
+    try { save(); } catch (e) { } if (!L.length) return; const nome = HEROI[P.cls].S[ITEMS[L[0]].linha][0]; log(`🧵 As missões que você já entregou agora dão peças do <b>${nome}</b>, o equipamento só do seu herói. Já estão na sua mochila: <b>${L.map(i => ITEMS[i].name).join('</b>, <b>')}</b>.`, 'gold');
+    if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ cor: 'ouro', tag: 'EQUIPAMENTO SÓ DO SEU HERÓI', img: `${window.GAME_BASE || ''}arte/icones/${L[0]}.webp`, titulo: nome, sub: `${L.length} peça${L.length > 1 ? 's' : ''} na sua mochila, pelas missões que você já entregou.`, seg: 12, som: 'level', botao: 'Ver a mochila', acao: () => { if (typeof fecharJanelas === 'function') fecharJanelas('invwin'); Vida.bag(); } });
+  }
+  setInterval(() => { try { jaFez(); } catch (e) { } }, 2500);
 
   // ---------------- 🧵 Retalho de Linhagem: quebrar as peças dos outros vira a sua
   if (PRONTAS.length) ITEMS.retalho = { name: 'Retalho de Linhagem', ic: '🧵', kind: 'mat', sell: 120, price: 0, ajuda: 'Sai das peças de linhagem que você quebra. O Ferreiro Doran junta e faz uma peça do seu herói que ainda falta.' };
@@ -111,5 +120,5 @@ const Linhagem = (() => {
         P.inv.retalho -= F.pede; P.zeny -= F.cr; const i = falta[Math.floor(Math.random() * falta.length)]; P.inv[i] = (P.inv[i] || 0) + 1; Audio8.sfx('anvil'); setTimeout(() => Audio8.sfx('level'), 500); banner(ITEMS[i].name); log(`🧵 O Doran juntou os retalhos e fez <b style="color:${Vida.RARITY[F.rar].c}">${ITEMS[i].name}</b>, do <b>${H.S[f][0]}</b>!`, 'gold'); try { save(); } catch (e) { } forja(volta); return true; } }; });
     dialog('Ferreiro Doran', `“Cada um dos seis veste de um jeito. Me traga os retalhos dos outros que eu acerto a costura para você.”<br><br>Quebre na mochila as peças que são de outro herói. Eu faço uma peça <b>sua</b>, sorteada entre as que faltam.<br><small>Você tem <b>${n.toLocaleString('pt-BR')}</b> Retalho${n === 1 ? '' : 's'} de Linhagem.</small>`, [...ops, { label: '← Voltar', fn: () => { volta && volta(); return true; } }]);
   }
-  return { PRONTAS, HEROI, FAIXA, QUEM, DE, id, criado, retalhos, forja, missoes, fora, tem, doNivel: lv => [...PRONTAS].reverse().find(f => lv >= f) || 0 };
+  return { PRONTAS, HEROI, FAIXA, QUEM, DE, id, criado, retalhos, forja, missoes, jaFez, MISSAO, fora, tem, doNivel: lv => [...PRONTAS].reverse().find(f => lv >= f) || 0 };
 })();
