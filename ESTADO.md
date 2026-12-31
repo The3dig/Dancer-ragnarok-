@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/livro-rank-aventureiro-wcpfer`** (versão 31/12 · 451, site v596). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/livro-rank-aventureiro-wcpfer` e juntar. Os ramos `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/grupo-skins-bots-2suxji`** (versão 31/12 · 452, site v597). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/grupo-skins-bots-2suxji` e juntar. Os ramos `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,13 +12,13 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 451**
-- `sw.js`: dancarina-v601 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v596
-- Último aviso em `3d/avisos.js`: **n442**
+- Tela de entrada: **versão 31/12 · 452**
+- `sw.js`: dancarina-v602 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v597
+- Último aviso em `3d/avisos.js`: **n443**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Feito em 31/12: o grupo, as skins vistas por todos e os bots fora do mundo
+## Feito em 31/12: o grupo, as skins vistas por todos e os bots fora do mundo (versão 31/12 · 452)
 O Rone: "As skin só os próprios usuários estão vendo e não os outos", "o tamanho do kravenox do lud tá bem maior", "Arruma os grupos no nossos padrões" ("toda área do grupo"), "o grupo tem que ser exatamente cmko estão vestidos", "Na torre [...] automaticamente todos do grupo são puxados pro novo andar", "Tira os bots do jogo só deixa bot assim no grup", "Do chat também".
 - **Os outros veem a pessoa como ela está** (`3d/vestido.js`, novo): forma, skin, chapéu, traje, brilho da Irmandade, aura e rastro. O chapéu não chegava porque a chave `gr` da presença era usada duas vezes (chapéu e resposta do grupo): agora o chapéu vai em `go`. Aura, rastro e força do traje nem iam na presença: `au`, `rs`, `tk`. De perto os outros são o modelo 3D de verdade (5 no celular, 2 no modo leve, 12 no computador, o grupo primeiro); de longe, a foto, agora com a cor da skin.
 - **Tamanho** (`tam` em `formas.js`): o Kravenox do nível 281 tinha 2,4 m ao lado de gente de 1,5 m. Agora ele e o Thornox vão de 1,55 a 1,75 m, a Seraphyne e a Mãe de 1,6 a 1,85 m, a Lyra e a Erya (crianças) de 1,5 a 1,8 m.
@@ -28,9 +28,8 @@ O Rone: "As skin só os próprios usuários estão vendo e não os outos", "o ta
 - **Masmorra em grupo:** "Montar o grupo e entrar" abre a mesma janela (`Grupo.montar`), para chamar gente ou completar com bots. Com gente, todos aceitam antes.
 - **Servidor e contas não mudaram.** No personagem só segue `P.botsGrupo` (números dos bots chamados), que já existia.
 - **Testado** num WebKit de verdade, com dois jogadores ao mesmo tempo (celular 844x390 e computador): skin e chapéu na tela do outro, convite, aceite, Mina com 1 e 5 bots até o chefe, Templo (Quatro Alavancas e Guardião), Fenda com duas pessoas e 3 bots, XP dividido, Torre do 81 ao 85 com recusa, volta, janela aberta e queda. **Não testado:** iPhone, Mac e Android de verdade.
-- **Para voltar atrás:** `git revert -m 1` da junção deste ramo e publicar.
+- **Para voltar atrás:** `git checkout f663caf -- 3d` (é a 451, a de antes) e publicar.
 
-## Feito em 31/12: ir atrás da missão, do bicho e do item (parte 1; a parte 2 são os NPCs das cidades)
 ## Feito em 31/12: o Livro guarda cartas, dá bônus por elas e tem o Rank de aventureiro (versão 31/12 · 451)
 O Rone: "deixa guardar 1 de cada que nem no hat e aí inventa o nível de aventureiro igual no Rag rank a, b, c, d em diante pelo livro preenchido, e os móveis da casa sabe", "Cartas tem que dar bônus igual aos hat se guardar" (e "Exatamente" para os dois bônus) e "A carta quando a gente clica nela [...] hat, armadura, botas, luvas". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
 - **Guardar uma de cada carta (`3d/livro.js`, `guarda` e `tira`):** a carta sai da mochila e vai para o Livro; dá para tirar quando quiser, e volta a mesma (`P.livro.g = { carta: qual versão }`). Vai sempre a mais simples; Forte, Invocada ou Suprema só se for a única. Carta encaixada não sai da peça. Botões na ficha, em cima da lista (guardar de uma vez as que estão sobrando) e na mochila ("Pôr no Livro").
