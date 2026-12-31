@@ -219,5 +219,7 @@ const AutoCaca = (() => {
     b.addEventListener('pointerdown', ir); tb.appendChild(b); marcar();
   }
   setInterval(() => { botao(); botaoToque(); }, 2000); botao(); botaoToque();
-  return { cacar, aqui, abrir, comecar, parar, _tick: tick, sessao: () => ({ kills: (P.kills || 0) - mortes0, seg: on ? (Date.now() - t0) / 1000 : 0, bichos: [...cfg().bichos] }), get on() { return on; } };
+  /* o grupo te puxou para outro andar (jogadores.js): o ponto de caça passa a ser aqui */
+  const recentra = () => { if (on) { centro = { x: P.x, z: P.z }; P.caca = null; } };
+  return { cacar, aqui, abrir, comecar, parar, recentra, _tick: tick, sessao: () => ({ kills: (P.kills || 0) - mortes0, seg: on ? (Date.now() - t0) / 1000 : 0, bichos: [...cfg().bichos] }), get on() { return on; } };
 })();

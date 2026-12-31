@@ -220,7 +220,7 @@ const Fendas = (() => {
     function guardar() {
       if (!run || !run.grupo) return;
       P.fendaRun = P.fendaRun || {};
-      P.fendaRun[C.zona] = { id: run.grupo.id, n: run.grupo.n, fim: Math.round(Date.now() + (run.fim - time) * 1000), f: run.f, ch: run.ch || 0, e: run.e || 0, acabou: !!run.acabou, local: !!run.grupo.local };
+      P.fendaRun[C.zona] = { id: run.grupo.id, n: run.grupo.n, g: run.grupo.g, fim: Math.round(Date.now() + (run.fim - time) * 1000), f: run.f, ch: run.ch || 0, e: run.e || 0, acabou: !!run.acabou, local: !!run.grupo.local };
     }
     function entrar(modo, _dif, aceito) {
       const Lmin = nivelMin(C);
@@ -232,17 +232,16 @@ const Fendas = (() => {
         grupo = { id: doGrupo.id, n: doGrupo.n || 1, host: false, de: doGrupo.nome }; f = doGrupo.f ?? -1; fimMs = doGrupo.fim; ch = doGrupo.ch || 0; e = doGrupo.e || 0;
         if (meu && meu.id === doGrupo.id) gasta = false;                // já estava nela (morreu ou recarregou): não gasta outra entrada
       } else if (meu && (!meu.local || !online())) {                    // a sua corrida ainda está de pé: continua de onde parou
-        grupo = { id: meu.id, n: meu.n || 1, host: true, local: meu.local && !online(), retomada: true }; f = meu.f; fimMs = meu.fim; ch = meu.ch; e = meu.e; gasta = false;
+        grupo = { id: meu.id, n: meu.n || 1, g: meu.g || meu.n || 1, host: true, local: meu.local && !online(), retomada: true }; f = meu.f; fimMs = meu.fim; ch = meu.ch; e = meu.e; gasta = false;
         if (grupo.local) { ch = 0; e = 0; }   // sem internet os monstros não ficam guardados: a fase em que parou começa de novo (refazer)
       }
       if (gasta && !restam()) { log(`${C.icone} Você já entrou <b>${LIMITE} vezes</b> no <b>${C.nome}</b> esta semana. Ele abre de novo na <b>segunda-feira</b>.`, 'bad'); Audio8.sfx('miss'); return; }
       if (!grupo) {
         const me8 = String((online() && Net.me) || 'x').slice(0, 8).replace(/[:~]/g, '');
         if (modo === 'grupo') {
-          const M_ = typeof Grupo !== 'undefined' ? Grupo.membros() : [];
-          if (!P.grupo || !M_.length || !online()) { log(`${C.icone} Para ir em grupo, monte um grupo no 👥 (2 a 6 pessoas, todos on-line).`, 'bad'); Audio8.sfx('miss'); return; }
-          if (!aceito && Grupo.pedirMasmorra) { Grupo.pedirMasmorra({ z: C.zona, nome: C.nome, dif: C.lv, comecar: () => entrar(modo, _dif, true) }); return; }   // todos do grupo precisam aceitar
-          grupo = { id: `dg:cata:*L${C.zona}~${me8}:${Date.now().toString(36)}`, n: Math.min(6, M_.length + 1), host: true };
+          if (!aceito) { Grupo.montar({ z: C.zona, nome: C.nome, dif: C.lv, comecar: () => entrar(modo, _dif, true) }); return; }   /* 31/12: a tela do grupo, para chamar gente ou bots (grupo.js) */
+          const Fo = Grupo.forca(); if (Fo.n < 2 || !online()) { log(`${C.icone} Para ir em grupo são precisos 2 ou mais: chame gente ou bots.`, 'bad'); Audio8.sfx('miss'); return; }
+          grupo = { id: `dg:cata:*L${C.zona}~${me8}:${Date.now().toString(36)}`, n: Fo.n, g: Fo.g, host: true };
         } else if (online()) grupo = { id: `dg:cata:*L${C.zona}~${me8}:${Date.now().toString(36)}`, n: 1, host: true, aberta: true };
         else grupo = { id: `local:${C.zona}:${Date.now().toString(36)}`, n: 1, host: true, local: true };
       }
@@ -258,7 +257,8 @@ const Fendas = (() => {
       else if (!grupo.host) log(`🌍 Você entrou na corrida de <b>${grupo.de}</b> no ${C.nome}: todos aqui dentro veem e enfrentam os mesmos monstros.`, 'gold');
       else log(`${C.icone} <b>${C.nome}</b> (Nv ${C.lv}): <i>${C.livro}</i> Você tem <b>${TEMPO / 60} minutos</b>. No fim, o chefe guarda um <b>baú só seu</b>.`, 'gold');
       if (!grupo.local && (!grupo.host || grupo.retomada)) Net.send({ t: 'dgver', pref: grupo.id + ':' });   // pede os monstros que já estão lá dentro
-      if (grupo.host && grupo.n > 1 && !grupo.retomada) log(`👥 <b>Corrida em grupo (${grupo.n} pessoas):</b> monstros mais fortes e em maior número. Seus companheiros entram pelo mesmo portal.`, 'gold');
+      if (grupo.host && grupo.n > 1 && !grupo.retomada) log(`👥 <b>Corrida em grupo (${grupo.n} no grupo):</b> monstros mais fortes e em maior número.${grupo.g > 1 ? ' Seus companheiros entram pelo mesmo portal.' : ''}`, 'gold');
+      if (grupo.host && grupo.n > (grupo.g || grupo.n) && typeof Bots !== 'undefined') Bots.entra(C.zona, grupo.n - (grupo.g || grupo.n));   /* 🤖 também ao voltar para a corrida */
       hud(true);
     }
     // o servidor apaga os monstros da corrida: só quando ela acabou (limpa ou o tempo passou) e não ficou mais ninguém
