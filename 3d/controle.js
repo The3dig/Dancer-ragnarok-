@@ -25,7 +25,7 @@ const Controle = (() => {
   const jogando = () => typeof running !== 'undefined' && running;
 
   // ---------------------------------------------------------------- o que dá para apertar na tela
-  const SEL = 'button, a[href], input, select, textarea, [onclick], [role=button], [data-a], [data-b], [data-st], [data-learn], [data-pin], [data-reset], [data-share], [data-x], [data-n], [data-v], [data-q], [data-qgo], .qmore, .icell, .snode, .itab, .eslot, .rail-btn, .sl-row';
+  const SEL = 'button, a[href], input, select, textarea, [onclick], [role=button], [data-a], [data-b], [data-st], [data-learn], [data-pin], [data-reset], [data-share], [data-x], [data-n], [data-v], [data-q], [data-qgo], .qmore, .icell, .sk-n, .pd-l, .itab, .eslot, .rail-btn, .sl-row';
   // rolagem que esconde o item (mochila, listas): vale se a lista em si aparece
   function caixaRolagem(el) {
     let e = el.parentElement;
@@ -120,20 +120,20 @@ const Controle = (() => {
   const JAN = ['#dialog', '#invwin', '#statwin', '#skillwin', '#bestwin', '#avisos', '#coswin', '#guildwin', '#bauwin'];
   // a janela de cima (a conversa ganha das outras): quando abre uma nova, o cursor pula para dentro dela
   function janelaTopo() {
-    for (const s of JAN) { const e = document.querySelector(s); if (e && !e.classList.contains('hidden') && e.style.display !== 'none' && e.offsetParent !== null) return e; }
+    for (const s of JAN) { const e = document.querySelector(s); if (e && !e.classList.contains('hidden') && e.style.display !== 'none' && e.getClientRects().length) return e; }
     return null;
   }
   let topoAnt = null, procT = 0;
   function janelaAberta() {
     if (typeof dialogOpen !== 'undefined' && dialogOpen) return true;
-    for (const s of JAN) { const e = document.querySelector(s); if (e && !e.classList.contains('hidden') && e.style.display !== 'none' && e.offsetParent !== null) return true; }
+    for (const s of JAN) { const e = document.querySelector(s); if (e && !e.classList.contains('hidden') && e.style.display !== 'none' && e.getClientRects().length) return true; }
     if (typeof BigMap !== 'undefined' && BigMap.open) return true;
     // telas por cima de tudo (Mais jogos, Presença, Jornada…): algo fixo cobrindo o meio da tela
     const h = document.elementFromPoint(innerWidth / 2, innerHeight / 2);
     if (h && h !== caixa) { let e = h; while (e && e !== document.body) { const cs = getComputedStyle(e); if (cs.position === 'fixed' && +cs.zIndex >= 50 && e.id !== 'game' && e.tagName !== 'CANVAS') { const r = e.getBoundingClientRect(); if (r.width > innerWidth * 0.4 && r.height > innerHeight * 0.4) return true; } e = e.parentElement; } }
     return false;
   }
-  function quemAberto() { const l = []; for (const s of JAN) { const e = document.querySelector(s); if (e && !e.classList.contains('hidden') && e.style.display !== 'none' && e.offsetParent !== null) l.push(s); } const h = document.elementFromPoint(innerWidth / 2, innerHeight / 2); l.push('meio:' + (h && (h.id || h.className || h.tagName))); return l; }
+  function quemAberto() { const l = []; for (const s of JAN) { const e = document.querySelector(s); if (e && !e.classList.contains('hidden') && e.style.display !== 'none' && e.getClientRects().length) l.push(s); } const h = document.elementFromPoint(innerWidth / 2, innerHeight / 2); l.push('meio:' + (h && (h.id || h.className || h.tagName))); return l; }
   const modoCursor = () => !jogando() || cursorManual || janelaAberta();
 
   function fecharAlgo() {
