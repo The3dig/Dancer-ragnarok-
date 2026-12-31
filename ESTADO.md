@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/livro-rank-aventureiro-wcpfer`** (versão 31/12 · 454, site v599). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/livro-rank-aventureiro-wcpfer` e juntar. Os ramos `claude/defeitos-novos-mmo-bxrqap`, `claude/grupo-skins-bots-2suxji`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/ir-ate-a-missao-a5qivz`** (versão 31/12 · 455, site v600). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/ir-ate-a-missao-a5qivz` e juntar. Os ramos `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,11 +12,29 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 454**
-- `sw.js`: dancarina-v604 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v599
-- Último aviso em `3d/avisos.js`: **n445**
+- Tela de entrada: **versão 31/12 · 455**
+- `sw.js`: dancarina-v605 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v600
+- Último aviso em `3d/avisos.js`: **n446**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: achar os NPCs das cidades (versão 31/12 · 455)
+O Rone: "Os npc de coisas nas cidades estão difíceis de achar, pra achar npc de telefporte das cidades ou pro limiar está difícil acho q a gente podia identificar mais".
+- **Na tela:** dentro da cidade, uma placa "Viagem e Limiar", com a distância, fica no alto da tela enquanto o Guia de Viagem está à frente; um toque e o herói vai até ele. O Mórbio ganha a dele ("Limiar"), roxa, no dia em que está na cidade. No chão, em volta dos dois, um facho e um anel de luz (`guias` e `farol`, em `placas.js`). Loja, cura, forja, leilão e evolução têm o nome embaixo do ícone de longe.
+- **No minimapa:** os dois aparecem maiores e, fora do círculo, ficam na beirada com uma seta para o lado certo; loja, cura e forja também cresceram.
+- **No mapa grande:** ao abrir o mapa do mundo, uma lista ao lado mostra a cidade em que a pessoa está (ou a mais perto) com quem teleporta em primeiro lugar, depois loja, cura e forja; um toque e o herói vai. O mapa da cidade escreve o que cada um faz, e a lista é separada por função (`Placas.lista`).
+- **Consertado junto:** no computador o mapa grande saía cortado em cima e dos lados, porque a conta não contava o zoom da tela (`zHud`, em `game3d.js`).
+- **Imperio** (a foto "1. Limpar a Cidadela, pronto para receber!"): as sete etapas foram recebidas em teste, cada prêmio caiu na mochila uma vez, e cada coisa pedida leva ao lugar. Nada a consertar.
+- **Testado** no WebKit do computador, nos dois tamanhos: a placa e o toque nas nove cidades (o herói para a uns 2,3 m do guia). **Não testado** em aparelho de verdade.
+- **Para voltar atrás:** `git revert` dos commits desta parte e publicar.
+
+## Feito em 31/12: parar ao lado do NPC, a provação no quadro Missões e o segundo botão da esquerda (versão 31/12 · 455)
+O Rone, jogando a 450: "Faz o jogador parar perto dele também quando chega", "Tá indo pra perto da torre", "La na frente evolução coloquei na 2 e mandei seguir", "a quest dele não aparece aqui" (o quadro Missões) e "não sei é pra que serve esse segundo botão".
+- **A causa da Torre:** na janela das dez formas o texto dizia "Fale com o Vigia Morvan", mas o botão "Ir agora" levava para a caçada. Agora ela mostra o que falta, cada coisa com o seu Caçar, e o botão "Ir até o Vigia Morvan" leva mesmo até ele (`provacao` e `ateMorvan`, em `degraus.js`).
+- **Chegar:** o AUTO largava a 3 ou 4 m, de lado (a conversa só abre a menos de 3), e quem vinha de outro mapa nem parava: seguia para a missão da vez. Agora para a uns 2,4 m, de frente (`npcDoAlvo`, `alcanceNpc` e `chegouAlvo`, em `game3d.js`). E os dois moradores da Margem das Memórias que ficam ao lado da passagem mandavam o herói para outro mapa: consertado (`portaPerto` não vale quando o destino é uma pessoa).
+- **Quadro Missões:** a provação em andamento, em qualquer evolução, fica no alto do quadro, com a contagem subindo; o toque vai atrás, e pronta leva de volta ao Morvan (`evo` e `evoVai`, em `quests.js`). No celular, uma linha só. Tocar numa missão de dentro da Torre ou do Limiar agora pergunta "Sair e ir".
+- **Segundo botão da esquerda (Evolução):** abre direto a janela da evolução da vez. O desenho sumia com o botão ligado porque `#rail button.on` usava `background` e apagava o tamanho da imagem: ali só `background-color`.
+- **Testado** no WebKit do computador: 61 de 61 NPCs dos mapas (ao lado, de frente e parado); o Morvan vindo da Cidadela, de Kharum, de Valdora, do Limiar, da Torre e montado; o quadro com a 3ª classe, o Grande Ciclo e a 5ª evolução, e a contagem subindo na caçada. **Não testado** em aparelho de verdade.
 
 ## Feito em 31/12: refino por peça, volta depois de ligação e cinco defeitos (versão 31/12 · 453)
 O Rone: "Essas minhas armas estão com o mesmo refino e despertar", "Nenhuma notificação ou ligação deve fazer o jogo desligar", "ela fica por um tempo com aquela skill da evolução", "Robô anda pulando igual aos antigos", "O portal tá muito perto da tábua", "Ficou top o aviso da bolsa só deixa ele fora do mapa", e uma foto com pedaços cinza no ar em Campos Dourados.
@@ -59,7 +77,7 @@ O Rone: "deixa guardar 1 de cada que nem no hat e aí inventa o nível de aventu
   A comum vai primeiro. A melhorada só vai se for a única e só pelo botão dela (o "guardar as N" pula), e volta com o mesmo refino, estrelas e ascensão: `P.livro.g[id]` guarda o registro inteiro do `Pecas.guarda` e devolve com `Pecas.devolve` (`3d/pecas.js`). A que está no corpo não sai. Teste: `t_guarda.js`, 57 conferências no celular e no computador.
 - **Para voltar atrás:** `git revert` deste commit e publicar. As cartas guardadas ficam em `P.livro.g`: **antes de voltar, devolver para a mochila** (sem isso elas somem da vista, mas continuam salvas).
 
-## Feito em 31/12: ir atrás da missão, do bicho e do item (versão 31/12 · 450; a parte 2 são os NPCs das cidades)
+## Feito em 31/12: ir atrás da missão, do bicho e do item (versão 31/12 · 450)
 O Rone, na conversa do Vigia Morvan: "To fazendo a quest podia clicar ali no traga 5 lascas e ir atrás né", "Tá vendo não tem um c seguir"; no Bestiário: "Não sei onde ir achar ele"; e "Não sei se é o Morvan que faz lra todo mundo se for já ajeita pra todos". O exemplo dele de como tem que ser é a janela do Rivas ("Tá vendo aqui vai").
 - **Tudo mora em `3d/ir_atras.js`.** `IrAtras.de(pedido)` responde onde fica e como chegar; `IrAtras.linhas(L)` desenha as tarefas: a feita com o ✓, a que falta é o próprio botão (retrato, lugar, contagem e "Caçar", "Ir" ou "Ver"). **Lista nova de tarefas em qualquer conversa: usar `IrAtras.linhas`.**
 - **Onde vale:** Morvan (2ª e 3ª classe em `evolucao.js`, da 4ª à 10ª evolução em `degraus.js`, Grande Ciclo em `renascer.js`), todos os desafios (`desafios.js`) e a janela Amigos do Reino (`Desafios.caminho(d, linha)`), a conversa de quem deu a missão (`Quests.lembra` põe o que falta no fim da conversa), o Diário (cada tarefa), o Quadro de Caça e o Bestiário (botão ao lado do lugar, para todo bicho que tem lugar).
