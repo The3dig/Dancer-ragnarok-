@@ -57,7 +57,7 @@ const Cos = (() => {
   const ABA = { aura: ['ic_faisca', 'Auras'], rastro: ['st_speed', 'Rastros'], titulo: ['ic_selo', 'Títulos'], gorro: ['ic_presente', 'Festa'] };
   /* símbolo pintado de cada título (3d/arte/ui). Título novo sem linha aqui usa o brasão */
   const SIMB = { andarilho: 'btn_bag', sitiante: 'inv_sitio', cacador: 'btn_best', lenda: 'selo_solmira', sombra: 'ic_noite', flagelo: 'ic_verme', alfa: 'ic_lobo', quebra: 'st_dps', algoz: 'ic_caveira', lanca: 'st_atk', memoria: 'ic_olho_eco', amigo_nosfe: 'ic_lua', amigo_rivas: 'selo_kharum', ponte: 'dg_catacumbas',
-    amigo_skye: 'ic_adaga', amigo_temmer: 'inv_equip', amigo_sacer: 'ic_sino', amigo_urakin: 'btn_evo', amigo_ludi: 'slot_luvas', amigo_imperium: 'btn_mvp', amigo_balhulk: 'ic_passaro', fundo: 'ic_galaxia', carrasco: 'dg_arena', comodo: 'ic_anzol', colecionador: 'slot_capacete', cabecafeita: 'slot_capacete', guardachapeus: 'ic_livro', nenhumigual: 'btn_manual',
+    amigo_skye: 'ic_adaga', amigo_temmer: 'inv_equip', amigo_sacer: 'ic_sino', amigo_urakin: 'btn_evo', amigo_ludi: 'slot_luvas', amigo_imperium: 'ic_coroa', amigo_balhulk: 'ic_passaro', fundo: 'ic_galaxia', carrasco: 'dg_arena', comodo: 'ic_anzol', colecionador: 'slot_capacete', cabecafeita: 'slot_capacete', guardachapeus: 'ic_livro', nenhumigual: 'btn_manual',
     festa50: 'ic_presente', aniv50: 'ic_coroa', leitor_fim: 'ic_livro', fundador: 'btn_recordes', da_historia: 'btn_missoes2',
     /* os do Livro do Colecionador (livro.js): o símbolo da aba */
     livro_chapeus: 'slot_capacete', livro_pets: 'ic_pegada', livro_armas: 'slot_arma', livro_armaduras: 'slot_armadura', livro_joias: 'slot_joia', livro_cartas: 'inv_cartas',
