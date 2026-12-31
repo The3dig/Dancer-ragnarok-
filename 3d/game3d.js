@@ -1891,7 +1891,7 @@ setInterval(() => {
 // ícone pintado pequeno (folhas do Gemini em arte/ui), para usar no lugar de emoji nas janelas
 function uiIc(n, cls = 'ui-ic') { return `<img class="${cls}" src="${(window.GAME_BASE || '')}arte/ui/${n}.webp" alt="">`; }
 const UI_TAB = { tudo: 'inv_tudo', arma: 'inv_armas', roupa: 'inv_roupas', equip: 'inv_equip', mat: 'inv_material', carta: 'inv_cartas', uso: 'inv_usaveis', sitio: 'inv_sitio', missao: 'btn_missoes2', mascote: 'ic_pegada' };
-const LOG_IC = { /* folha E (07/12) e ícones que já existiam */ '✨': 'ic_faisca', '🔥': 'ic_chama', '🎤': 'ic_trombeta', '📢': 'ic_trombeta', '⚗': 'ic_alambique', '⚠': 'ic_aviso', '🏠': 'ic_casa', '⚒': 'ic_forja', '🔨': 'ic_forja', '🚫': 'ic_proibido', '💧': 'ic_gota', '📦': 'ic_caixote', '💔': 'ic_coracao_partido', '🚪': 'ic_porta', '🗿': 'ic_estatua', '🗡': 'ic_adaga', '⚖': 'ic_balanca', '🪝': 'ic_anzol', '🌱': 'ic_broto', '🔮': 'ic_bola_cristal', '💰': 'ic_moedas', '🐦': 'ic_passaro', '📌': 'ic_alfinete', '✅': 'ic_selo', '♻': 'ic_ciclo', '🪤': 'ic_isca', '🃏': 'inv_cartas', '🐛': 'ic_verme', '🗼': 'dg_torre', '🏛': 'dg_templo', '🏪': 'btn_loja', '🤝': 'btn_trocar', '🏰': 'ic_guilda', '🤖': 'ic_engrenagem', '📅': 'btn_tarefas', '🎟': 'ic_bilhete', '👂': 'ic_orelha', '🌙': 'ic_lua', '🎁': 'ic_presente', '📨': 'ic_carta', '✉️': 'ic_carta', '🐾': 'ic_pegada', '📖': 'ic_livro', '📚': 'ic_livro', '🌍': 'ic_globo', '💬': 'btn_chat', '👥': 'btn_grupo', '🛡️': 'ic_guilda', '🏆': 'ic_trofeu', '💀': 'ic_caveira', '☠️': 'btn_kvx', '☠': 'btn_kvx', '📜': 'btn_missoes2', '🧭': 'ic_mapa', '⚙️': 'ic_engrenagem', '⚙': 'ic_engrenagem', '👑': 'ic_coroa', '🔔': 'ic_sino', '📣': 'ic_sino', '🎒': 'btn_bag', '⚔️': 'btn_pvp', '⭐': 'btn_evo', '💝': 'btn_amigos' };
+const LOG_IC = { /* folha E (07/12) e ícones que já existiam */ '✨': 'ic_faisca', '🔥': 'ic_chama', '🎤': 'ic_trombeta', '📢': 'ic_trombeta', '⚗': 'ic_alambique', '⚠': 'ic_aviso', '🏠': 'ic_casa', '⚒': 'ic_forja', '🔨': 'ic_forja', '🚫': 'ic_proibido', '💧': 'ic_gota', '📦': 'ic_caixote', '💔': 'ic_coracao_partido', '🚪': 'ic_porta', '🗿': 'ic_estatua', '🗡': 'ic_adaga', '⚖': 'ic_balanca', '🪝': 'ic_anzol', '🌱': 'ic_broto', '🔮': 'ic_bola_cristal', '💰': 'ic_moedas', '🐦': 'ic_passaro', '📌': 'ic_alfinete', '✅': 'ic_selo', '♻': 'ic_ciclo', '🪤': 'ic_isca', '🃏': 'inv_cartas', '🐛': 'ic_verme', '🗼': 'dg_torre', '🏛': 'dg_templo', '🏪': 'btn_loja', '🤝': 'btn_trocar', '🏰': 'ic_guilda', '🤖': 'ic_engrenagem', '📅': 'btn_tarefas', '🎟': 'ic_bilhete', '👂': 'ic_orelha', '🌙': 'ic_lua', '🎁': 'ic_presente', '📨': 'ic_carta', '✉️': 'ic_carta', '🐾': 'ic_pegada', '📖': 'ic_livro', '📚': 'ic_livro', '🌍': 'ic_globo', '💬': 'btn_chat', '👥': 'btn_grupo', '🛡️': 'ic_guilda', '🏆': 'ic_trofeu', '💀': 'ic_caveira', '☠️': 'btn_kvx', '☠': 'btn_kvx', '📜': 'btn_missoes2', '🧭': 'ic_mapa', '⚙️': 'ic_engrenagem', '⚙': 'ic_engrenagem', '👑': 'ic_coroa', '🔔': 'ic_sino', '📣': 'ic_sino', '🎒': 'btn_bag', '⚔️': 'ic_espadas', '⭐': 'btn_evo', '💝': 'btn_amigos' };
 const LOG_RE = new RegExp('^(' + Object.keys(LOG_IC).sort((a, b) => b.length - a.length).join('|') + ')\\uFE0F?\\s*');
 function log(html, cls = '') {
   html = String(html).replace(LOG_RE, (t, e) => `<img class="log-ic" src="${(window.GAME_BASE || '')}arte/ui/${LOG_IC[e]}.webp" alt="">`);
@@ -2078,6 +2078,7 @@ function gainXp(n) {
     buildHotbar();
   }
 }
+let levouEm = -99;   /* a hora do último golpe levado: quem está apanhando não teleporta pelo mapa (quests.js, barraViagem) */
 function hurtPlayer(m, mult = 1) {
   if (P.dead || P.dashT > 0 || (P.protT && time < P.protT)) return;          // dash ou proteção de chegada (Torre)
   if (Math.random() < (m.type === 'kravenox' || m.servoKvx || m.type === 'vermeColosso' || m.servoVerme ? Math.min(0.15, stats.flee()) : m.d.perfura ? Math.min(0.3, stats.flee()) : stats.flee())) {   /* contra o Kravenox a esquiva quase não salva: fuja dos círculos */ floater(P.x, P.y + 2, P.z, 'Miss', 'miss'); Som.toca('corte', { vol: 0.4, tom: 1.25 }); return; }
@@ -2085,7 +2086,7 @@ function hurtPlayer(m, mult = 1) {
   // (o Ludi não morria nunca). Agora a defesa corta muito, mas o golpe sempre leva pelo menos 40% do ataque.
   const bruto = m.d.atk * mult * rand(0.85, 1.15); let dmg = Math.max(1, Math.round(Math.max(bruto - stats.def(), bruto * (m.d.perfura || 0.4)) * stats.casca()));   // Abismo e Kravenox atravessam mais a defesa
   if (typeof Poderes !== 'undefined') { dmg = Poderes.recebe(m, dmg); if (dmg <= 0) { Poderes.levou(m); return; } }
-  P.hp -= dmg; P.hurtT = 0.2; P.sit = false;
+  P.hp -= dmg; P.hurtT = 0.2; levouEm = time; P.sit = false;
   floater(P.x, P.y + 2, P.z, dmg, 'hurt'); Audio8.sfx('ouch'); hurtFlash(dmg / stats.maxHp()); breakCast(); if (typeof Degraus !== 'undefined') Degraus.levou(m, dmg); if (typeof Poderes !== 'undefined') Poderes.levou(m);
   if (P.hp <= 0 && !(typeof Degraus !== 'undefined' && Degraus.segura()) && !(typeof Poderes !== 'undefined' && Poderes.segura())) { P.hp = 0; P.dead = true; P.deadT = typeof Res !== 'undefined' ? Res.espera() : 3; P.combo = 0; onDeath(); }
 }
@@ -3335,8 +3336,17 @@ const BigMap = (() => {
   /* tocou no brasão de uma cidade no mapa do mundo: quem é, o nível da terra e as duas coisas que dá para fazer */
   function cartao(b) {
     let e = wrap && wrap.querySelector('.bm-cartao'); if (!b) { if (e) e.remove(); return; } Audio8.sfx('click'); if (!e) { e = document.createElement('div'); e.className = 'bm-cartao'; wrap.appendChild(e); }
-    const R = REG.find(q => q.id === b.reg), c = b.c, perto = !inTower(P.z) && Math.hypot(c.c.x - P.x, c.c.z - P.z) < c.R * 1.2; e.innerHTML = `<img src="${window.GAME_BASE || ''}arte/${brasao(c.z)}.webp" alt=""><b>${c.n}<small>${perto ? 'você está aqui' : `${R.n} · ${R.lv.replace(/ na beira do mar$/, '')}`}</small></b>${perto || inTower(P.z) ? '' : '<button data-c="ir">Ir até lá</button>'}<button data-c="ver">Ver o mapa</button>`;
-    e.onpointerdown = ev => ev.stopPropagation(); e.onclick = ev => { const q = ev.target.closest('[data-c]'); if (!q) return; ev.stopPropagation(); Audio8.sfx('click'); if (q.dataset.c === 'ver') { const reg = b.reg; cartao(null); vm = reg === regDe() ? null : reg; show(c); return; } const n = npcsOf(c).find(n => Placas.leva(n)) || npcsOf(c)[0] || c.c; go(n.x, n.z, c.n); };
+    const R = REG.find(q => q.id === b.reg), c = b.c, V = typeof Quests !== 'undefined' && Quests.viagem, G0 = window.GAME_BASE || '', perto = !inTower(P.z) && Math.hypot(c.c.x - P.x, c.c.z - P.z) < c.R * 1.2, bt = (k, t, cl = '') => `<button data-c="${k}" class="${cl}">${t}</button>`;
+    const quem = sub => `<img src="${G0}arte/${brasao(c.z)}.webp" alt=""><b>${c.n}<small>${sub}</small></b>`, sub = perto ? 'você está aqui' : `${R.n} · ${R.lv.replace(/ na beira do mar$/, '')}`; let pediu = 0;
+    e.classList.toggle('alto', b.y > tam.h * .6);   /* cidade do sul: o cartão sobe para não cobrir a cidade */
+    /* Teleportar: o preço sempre à vista; o primeiro toque só pergunta, e o Sim nasce longe do dedo e só vale depois de meio segundo */
+    const abre = (nota, ruim) => { const por = V && V.tem(c.z) && !perto ? V.barra(c.z) : null; e.innerHTML = `${quem(nota ? `<i class="${ruim ? 'ruim' : ''}">${nota}</i>` : sub)}<span>${por == null ? '' : bt('tele', `Teleportar<em>${V.visitou(c.z) ? `${V.preco} coroas` : 'não visitada'}</em>`, por ? 'nao' : '')}${perto || inTower(P.z) ? '' : bt('ir', 'Ir até lá')}${bt('ver', 'Ver o mapa')}</span>`; };
+    const pergunta = () => { pediu = performance.now(); e.innerHTML = `${quem(`Teleportar por <i>${V.preco} coroas</i>? Você tem ${Math.floor(P.zeny).toLocaleString('pt-BR')}.`)}<span>${bt('volta', 'Agora não')}${bt('sim', `Sim, ir<em>${V.preco} coroas</em>`)}</span>`; };
+    abre(); e.onpointerdown = ev => ev.stopPropagation(); e.onclick = ev => { const q = ev.target.closest('[data-c]'); if (!q) return; ev.stopPropagation(); const k = q.dataset.c; if (k === 'sim' && performance.now() - pediu < 500) return; Audio8.sfx('click');
+      if (k === 'ver') { const reg = b.reg; cartao(null); vm = reg === regDe() ? null : reg; show(c); return; }
+      if (k === 'volta') { abre(); return; }
+      if (k === 'tele' || k === 'sim') { const por = V.barra(c.z); if (por) { Audio8.sfx('miss'); abre(por, true); return; } if (k === 'tele') { pergunta(); return; } hide(); V.ir(c.z); return; }
+      const n = npcsOf(c).find(n => Placas.leva(n)) || npcsOf(c)[0] || c.c; go(n.x, n.z, c.n); };
   }
   // 🔍 zoom e arrasto. No celular: um dedo arrasta, dois ampliam. No Mac: dois dedos no trackpad arrastam o mapa ampliado, a pinça e a roda do mouse
   // ampliam, e o mouse arrasta segurando. A folha do fundo só recebe a conta nova da posição; nada é redesenhado nela durante o gesto.

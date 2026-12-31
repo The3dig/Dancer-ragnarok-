@@ -2,21 +2,54 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 463, site v608). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/equipamento-nivel-20-ymecvb`** (versão 31/12 · 468, site v613). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/equipamento-nivel-20-ymecvb` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/livro-rank-aventureiro-wcpfer`, `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
 > (sai do seu `claude/new-session-7fm2ni`, que não foi mexido). Juntar esse ramo antes de continuar os capacetes; o aviso completo está no fim de `kit-kravenox/equipamentos/LEIA-ME.md` de lá.
+> **As 42 peças do equipamento de nível 20 também estão prontas e no ar (31/12): não refazer.** As suas esculturas (`c_k20` a `c_m20`), que não tinham ido para o GitHub, foram recuperadas do registro da sua sessão e estão no
+> `kravenox-jogar`, ramo `claude/equipamento-nivel-20-ymecvb`. Juntar esse ramo antes de mexer em `kit-kravenox/equipamentos`. Faltam as faixas 40, 60 e 85, quando o Rone pedir.
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 463**
-- `sw.js`: dancarina-v613 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v608
-- Último aviso em `3d/avisos.js`: **n454**
+- Tela de entrada: **versão 31/12 · 468**
+- `sw.js`: dancarina-v618 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v613
+- Último aviso em `3d/avisos.js`: **n459**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: o equipamento de nível 20 só de cada herói (versão 31/12 · 468)
+Era o item 1 da FILA. O Rone, em 31/12, na lista do que faltava: "Menos as fotos dos amigos que não temos" (fazer o resto todo). Publicado com o sim dele ("já vai fazendo e colocando no ar").
+- **42 peças, 7 para cada um dos 6 heróis**, no estilo dos seis capacetes da amostra: `PRONTAS = [20]` em `3d/linhagem.js`. Cada peça cai de um bicho só (a arma, do chefe); o capacete aparece na cabeça do herói. As outras peças aparecem na mochila, não no corpo (o jogo não veste armadura, luva nem bota em ninguém).
+- **As esculturas são da conversa dos desenhos**, recuperadas do registro dela: `kravenox-jogar`, ramo `claude/equipamento-nivel-20-ymecvb`, `kit-kravenox/equipamentos/fonte/c_k20.py` a `c_m20.py`. Originais em `3d/arte/originais/equipamentos_nivel20/`.
+- **Quem já tinha entregado as missões que davam peça de Valdora** (`v5`, `v6`, `s10`, `eq_mare`) recebe a peça do herói uma vez só, na primeira entrada, com um aviso (`Linhagem.jaFez`, marca em `P.qs.lin`). Ao ligar outra faixa, o mesmo acontece sozinho para as missões dela.
+- **As cinco peças de Valdora pararam de cair e continuam valendo** para quem tem, com refino e tudo. No Livro, elas só contam para quem já as achou (`velha` em `3d/livro.js`): ninguém perde ponto do rank, e a aba não fica presa numa peça que não cai mais. As peças novas somam pontos.
+- **Medido** (`scripts/teste/balanco`, os seis heróis, contra a melhor roupa que dava para ter antes): conjunto cheio no nível 30 dá de 1,4 a 1,8 vez o dano e aguenta de 1,6 a 2 vezes mais; no 40 empata com o da Floresta (0,9 a 1,2); no 55 o do Vale já é melhor. Só com as quatro peças de missão, no 30, de 1 a 1,4.
+  O do Kravenox dava 2 vezes e foi abaixado (`jeito` dele). **Se ficar forte ou fraco demais, mexer em** `FAIXA` (a força da faixa), `jeito` (o de cada herói) e `EFEITO`/`PESO` (o efeito), no `linhagem.js`.
+- **Testado** no motor do iPhone, no computador (844×390 e 1366×700): `scripts/teste/linhagem.js`, 39 conferências; personagem salvo na versão anterior e aberto na nova duas vezes; mochila, Livro, Manual, Doran e aviso. **Não testado:** iPhone, Mac e Android de verdade, nem as horas de caça de uma peça.
+- **Para voltar atrás:** `PRONTAS = []` e publicar **esconde as peças que os jogadores já ganharam**; melhor consertar para a frente.
+
+## Feito em 31/12: a aba Montaria do Livro virou A Jornada da Valtrion (versão 31/12 · 467)
+O Rone, por voz: "Por que que tem vários espaços nas montarias?" (os nove itens do ninho pareciam lugares de outras montarias), "caminho de evolução dela [...] que nem no dos personagens" e "Quando a pessoa clicar no caminho, vai mostrar o que ele precisa fazer, né?".
+- **`3d/jornada_ave.js` (novo; não confundir com `jornada.js`, que é a tela Minha Jornada):** dez paradas num caminho, uma por nível, com o retrato dela em cada um (`Ninho.foto`). O traço dourado anda conforme os itens vão sendo juntados.
+- **Tocar numa parada** mostra os itens com a conta (mochila mais ninho), a prova, onde fica e o botão que leva (`IrAtras.linhas`, `Ninho.caminho`). O item da irmã e a prova só têm botão no passo da vez; os dois materiais dá para juntar antes. Dá para deixar no ninho e ir até o Balhulk dali.
+- **Nada mudou nas regras:** quantidades, provas, coroas e bônus continuam no `ninho.js`. A aba ainda conta os mesmos 10 achados, com o mesmo título e o mesmo peso no rank.
+- **Última parada em mistério** até a pessoa chegar: sem retrato e sem dizer o que dá. **Quem não tem a ave** vê dez "?" e o caminho dos Amigos do Reino.
+- **Consertado junto:** uma vez, no teste, o retrato saiu só com a sombra no chão e ficaria guardado assim. O `Ninho.foto` agora confere e tenta de novo.
+- **Testado** no motor do iPhone, no computador (844×390 e 1440×860): `scripts/livro/t_jornada.js`, 23 conferências, e os botões apertados de verdade. **Não testado** em iPhone, Mac e Android de verdade. O nome da aba foi criado para o jogo.
+
+## Feito em 31/12: os ícones pequenos das janelas (versão 31/12 · 466)
+- **83 ícones** de dentro das janelas (mochila, ficha, vagas vazias, masmorras, trajes, agenda, chefes, Livro, textos) refeitos aqui: `ui/ic_*`, `inv_*`, `st_*`, `slot_*`, `dg_*`, `tj_*`.
+  Sem moldura e com a peça maior, porque aparecem com 18 a 40 px. Esculturas em `scripts/icones/menu/pecas3.py`; 16 reaproveitam a do botão ou da placa (lista `USA` em `acaba.py`).
+- Os antigos estão em `3d/arte/originais/icones_janelas_ate_3112/`.
+- **Ainda do Gemini:** as faixas pintadas das masmorras (`ui/bn_*`), os brasões dos anúncios (`icones/an_*`) e parte dos ícones de item em `icones/`.
+
+## Feito em 31/12: PVP escrito e o aviso ao ligar (versão 31/12 · 465)
+Rone, por voz: "Sabe o ícone das duas espadinhas? É melhor escrever PVP nele" e "E assim, avisa, você está entrando em modo PVP".
+- `btn_pvp` virou a palavra PVP em ouro sobre fundo vermelho (o MVP é azul com coroa). As espadas soltas moram em `ui/ic_espadas` e seguem na Agenda, nas Tarefas e nos textos (⚔️).
+- Ligar e desligar o modo mostra a faixa grande (`Anuncio.mostrar({ agora: true, ... })`, em pvp.js). `agora` = resposta a um toque: passa na frente da fila e o evento que estava na tela volta depois.
 
 ## Feito em 31/12: ícones do menu e dos NPCs no nosso padrão (versão 31/12 · 463)
 Rone: "Muda o ícone do grupo", "esses foram feitos no Gemini pode revisar todos e deixar no seu padrão", "Mvp pode ser escrito".
@@ -26,7 +59,6 @@ Rone: "Muda o ícone do grupo", "esses foram feitos no Gemini pode revisar todos
 - Os antigos estão em `3d/arte/originais/botoes_do_menu_ate_3112/` e `icones_npc_ate_3112/`.
 - **NPC com ícone quebrado:** sete eram quadrados e saíam cortados na placa redonda; Zaíra, Curandeiras e Nosferatur mostravam emoji no lugar do ícone.
   Imagem que falha ao baixar agora some e tenta de novo sozinha (`placas.js`, `arte-icones.js`, `mapas.js`).
-- **Ainda do Gemini, sem pedido dele:** `ui/ic_*`, `inv_*`, `st_*`, `slot_*`, `dg_*`, `tj_*`, `bn_*` e alguns de `icones/`.
 
 ## Feito em 31/12: clique certeiro nos NPCs (versão 31/12 · 459)
 Rone: "Deixa o clique do mouse nos npc mais perfeito vc clica no npc e ele sai andando".
@@ -55,6 +87,15 @@ Rone: "Deixa o clique do mouse nos npc mais perfeito vc clica no npc e ele sai a
 - Último aviso em `3d/avisos.js`: **n448**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: botão Teleportar nas cidades do mapa (versão 31/12 · 464)
+O Rone, sobre andar pelo mapa: "Quero fazer caminhadas por ele é lento"; perguntado se queria o botão nas cidades já visitadas, por 50 coroas: "Pode".
+- **Onde:** no Mapa do Mundo, tocar no brasão da cidade abre o cartão (`cartao`, no `BigMap` de `game3d.js`), que ganhou **Teleportar, 50 coroas**. O primeiro toque só pergunta; o Sim nasce em outro lugar e só vale depois de meio segundo, então toque duplo não gasta. Cidade do sul abre o cartão em cima, para não cobrir a cidade.
+- **Regras** (`barraViagem`, em `quests.js`): as do Guia de Viagem. Só cidade em que a pessoa já falou com o Guia de lá, mesmo preço (`VIAGEM`). Não vale de dentro da Torre, masmorra, castelo, casa ou Limiar (o Guia não existe lá), nem em luta (bicho atrás, golpe levado há menos de 4 s ou combate PvP), nem caído. Quando não dá, o cartão diz o porquê. O Sítio não tem Guia, então não tem botão.
+- Teleportar desliga o AUTO e a caça e apaga o destino antigo, senão o herói voltava andando.
+- **Consertado junto:** a viagem para o Refúgio Suspenso (também pelo Guia) deixava o herói dentro de uma pedra; `viaja` agora procura um ponto livre.
+- **Testado** no WebKit do computador nos dois tamanhos: não visitada, sem coroas, toque duplo, Agora não, Sim, em luta, caído, Limiar, Torre, chegada nas 9 cidades. **Não testado** em Mac, iPhone e Android de verdade.
+- **Para voltar atrás:** `git revert` do commit desta versão e publicar; nada mudou no servidor nem no personagem salvo.
 
 ## Feito em 31/12: Reino, Praia, Valdora e Floresta de desenho novo no mapa grande (versão 31/12 · 462)
 Segunda parte do mapa: os outros mapas de perto ganharam a mesma cara do mundo e do Vale.
@@ -422,14 +463,13 @@ Pedido dele, por print do Ludi: "Pode ter repetidos, pode fazer o álbum de Pet 
 
 ## FILA (pedidos do Rone de 26/12, nesta ordem; ele pediu "uma requisição por vez pra não se perder")
 Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são dele.
-1. **Equipamento só de cada herói do nível 20 em diante** ("não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"). **CÓDIGO PRONTO e testado (26/12), DESLIGADO, esperando a arte:** `3d/linhagem.js`,
-   quatro faixas (20, 40, 60, 85) × 6 heróis × 7 peças = 168, cada uma de um bicho só (a arma, do chefe), nome e frase próprios, e um efeito por herói (breu, aurora, cantiga, pena, broto, colo) no `poderes.js`. Quebrar a peça de outro herói dá Retalhos e o Doran costura uma
-   sua. As missões da história que davam peça de região dão a do herói. As peças de região param de cair quando a faixa entra (`APOSENTA`); as que os jogadores têm continuam.
-   **Para ligar uma faixa:** pôr os ícones (`<pre><faixa>_<espaço>`, ex. `krav20_arma`) em `3d/arte/icones` com o `scripts/icones/recebe.py`, juntar os nomes na lista do `3d/arte-icones.js` e escrever a faixa em `PRONTAS`. Testar sem arte: abrir com `#linhagem=20,40,60,85` (só em localhost).
-   Medido: só com as 3 peças da história o herói já bate mais que com o conjunto de região de hoje; o conjunto cheio, de 1,4 a 2,7 vezes. A amostra de 6 capacetes está com a outra conversa: **falta o Rone aprovar** para ela esculpir as 42 da faixa 20 (depois 40, 60 e 85; os nomes estão no `linhagem.js`).
-2. ~~Chapéus que não apareciam~~: feito e no ar (27/12, v568), ver "Feito em 27/12: todo item de cabeça aparece". Os cinco de herói do nível 20 já estão na pasta e na lista `GLB` e só entram no jogo quando a faixa 20 da `linhagem.js` for ligada (item 1).
+1. **Equipamento só de cada herói, faixas 40, 60 e 85** ("não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"). **A do nível 20 está no ar (31/12, versão 468)**, ver "Feito em 31/12: o equipamento de nível 20". As outras três têm o código, os nomes
+   e os efeitos prontos no `3d/linhagem.js`, só falta a arte: 42 peças cada.
+   **Para ligar uma faixa:** pôr os ícones (`<pre><faixa>_<espaço>`, ex. `krav40_arma`) em `3d/arte/icones` com o `scripts/icones/recebe.py`, juntar os nomes na lista do `3d/arte-icones.js` e escrever a faixa em `PRONTAS`. O capacete que aparece na cabeça precisa também do modelo (`GLB` em `3d/chapeus.js`).
+   Testar sem arte: abrir com `#linhagem=20,40,60,85` (só em localhost). Medir de novo antes de publicar: a de 40 não pode deixar a de 60 sem graça.
+2. ~~Chapéus que não apareciam~~: feito e no ar (27/12, v568), ver "Feito em 27/12: todo item de cabeça aparece". Os cinco de herói do nível 20 já estão na pasta e na lista `GLB` e entraram no jogo com a faixa 20 da `linhagem.js` (31/12).
    A dúvida dos dois atributos ("quando vc cria um hat ganha algum atributo e quando guarda ganha outro") foi feita na versão 428: ganhar dá ataque e magia, guardar dá vida.
-3. ~~Missões secundárias que dão equipamento~~: feito e no ar (27/12, versão 434), ver "Feito em 27/12: missões que dão equipamento". Ao ligar as Linhagens (item 1), decidir com ele o que fazer por quem já entregou essas missões antes (cada uma é uma vez só).
+3. ~~Missões secundárias que dão equipamento~~: feito e no ar (27/12, versão 434), ver "Feito em 27/12: missões que dão equipamento". Quem já tinha entregado recebeu a peça do herói quando a faixa 20 ligou (31/12).
 4. ~~Atributos claros~~: feito e no ar (27/12, versão 431), ver "Feito em 27/12: Atributos claros".
 5. ~~Tela de escolher o personagem~~: feita (27/12), ver abaixo. Falta o Rone conferir no iPhone, dentro do jogo.
 6. ~~Som em todos os lugares~~: feito e no ar (27/12, versão 433), ver "Feito em 27/12: som em todos os lugares".
