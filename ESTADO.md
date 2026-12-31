@@ -2,7 +2,7 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 465, site v610). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 466, site v611). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,11 +12,17 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 465**
-- `sw.js`: dancarina-v615 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v610
-- Último aviso em `3d/avisos.js`: **n456**
+- Tela de entrada: **versão 31/12 · 466**
+- `sw.js`: dancarina-v616 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v611
+- Último aviso em `3d/avisos.js`: **n457**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: os ícones pequenos das janelas (versão 31/12 · 466)
+- **83 ícones** de dentro das janelas (mochila, ficha, vagas vazias, masmorras, trajes, agenda, chefes, Livro, textos) refeitos aqui: `ui/ic_*`, `inv_*`, `st_*`, `slot_*`, `dg_*`, `tj_*`.
+  Sem moldura e com a peça maior, porque aparecem com 18 a 40 px. Esculturas em `scripts/icones/menu/pecas3.py`; 16 reaproveitam a do botão ou da placa (lista `USA` em `acaba.py`).
+- Os antigos estão em `3d/arte/originais/icones_janelas_ate_3112/`.
+- **Ainda do Gemini:** as faixas pintadas das masmorras (`ui/bn_*`), os brasões dos anúncios (`icones/an_*`) e parte dos ícones de item em `icones/`.
 
 ## Feito em 31/12: PVP escrito e o aviso ao ligar (versão 31/12 · 465)
 Rone, por voz: "Sabe o ícone das duas espadinhas? É melhor escrever PVP nele" e "E assim, avisa, você está entrando em modo PVP".
@@ -31,7 +37,6 @@ Rone: "Muda o ícone do grupo", "esses foram feitos no Gemini pode revisar todos
 - Os antigos estão em `3d/arte/originais/botoes_do_menu_ate_3112/` e `icones_npc_ate_3112/`.
 - **NPC com ícone quebrado:** sete eram quadrados e saíam cortados na placa redonda; Zaíra, Curandeiras e Nosferatur mostravam emoji no lugar do ícone.
   Imagem que falha ao baixar agora some e tenta de novo sozinha (`placas.js`, `arte-icones.js`, `mapas.js`).
-- **Ainda do Gemini, sem pedido dele:** `ui/ic_*`, `inv_*`, `st_*`, `slot_*`, `dg_*`, `tj_*`, `bn_*` e alguns de `icones/`.
 
 ## Feito em 31/12: clique certeiro nos NPCs (versão 31/12 · 459)
 Rone: "Deixa o clique do mouse nos npc mais perfeito vc clica no npc e ele sai andando".
