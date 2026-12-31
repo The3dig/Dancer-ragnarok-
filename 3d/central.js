@@ -65,18 +65,18 @@ const Central = (() => {
   const PREG = {
     templo: { nome: 'Pregoeiro Tácio', fala: eu => `🎩 <b>Respeitável público!</b> Chegue mais, ${eu}, chegue mais! Atrás desta porta, o <b>Templo do Eco Selado</b>: seis salas de <b>enigmas, alavancas e armadilhas</b>, e um Guardião esperando no fim. Aqui não basta braço forte: é <b>cabeça, olho e reflexo</b>!<br><br>Nível recomendado: <b>30 ou mais</b>. Você ainda pode entrar <b>${Templo.restam()} de 3 vezes</b> esta semana. ${semanaTxt}`,
       ops: eu => [{ label: `🏛️ Entrar sozinho · restam ${Templo.restam()} de 3`, fn: () => { Templo.entrar(); } },
-        { label: Templo.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Templo.corridaDoGrupo().nome} já começou)` : '👥 Entrar em grupo (2 a 6: guardião mais forte, baú maior)', fn: () => { Templo.entrar('grupo'); } },
+        { label: Templo.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Templo.corridaDoGrupo().nome} já começou)` : '👥 Montar o grupo e entrar, com gente ou bots (2 a 6: guardião mais forte, baú maior)', fn: () => { Templo.entrar('grupo'); } },
         { label: '🏆 Ranking do Templo', fn: () => { Ranking.mostrar('templo', () => falar('templo')); return true; } }] },
     cripta: { nome: 'Pregoeira Belmira', fala: eu => `🎩 <b>Senhoras e senhores!</b> Venha ver, ${eu}, venha ver! Esta é a <b>Cripta das Cartas</b>: ondas de monstros que guardam os <b>🧩 Fragmentos Arcanos</b> e as raras <b>Cartas Arcanas</b>. São <b>5 níveis de dificuldade</b>, do Nv 20 ao 150: quanto mais difícil, maior o saque!<br><br>Você ainda pode entrar <b>${Cartas.Cripta.restam()} de ${Cartas.Cripta.limite} vezes</b> esta semana. ${semanaTxt}<br><small>Os fragmentos viram cartas com a Cartomante Zaíra, em Solmira.</small>`,
       ops: eu => [{ label: `🃏 Entrar sozinho · restam ${Cartas.Cripta.restam()} de ${Cartas.Cripta.limite}`, fn: () => { Cartas.Cripta.entrar(); } },
-        { label: Cartas.Cripta.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Cartas.Cripta.corridaDoGrupo().nome} já começou)` : '👥 Entrar em grupo (2 a 6: mais difícil, saque maior)', fn: () => { Cartas.Cripta.entrar('grupo'); } },
+        { label: Cartas.Cripta.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Cartas.Cripta.corridaDoGrupo().nome} já começou)` : '👥 Montar o grupo e entrar, com gente ou bots (2 a 6: mais difícil, saque maior)', fn: () => { Cartas.Cripta.entrar('grupo'); } },
         { label: '🏆 Ranking da Cripta', fn: () => { Ranking.mostrar('cripta', () => falar('cripta')); return true; } }] },
     arena: { nome: 'Pregoeiro Gaspar', fala: eu => `🎩 <b>Atenção, atenção!</b> O maior espetáculo do Limiar, ${eu}! Na <b>Arena de Duelos</b> você enfrenta outros jogadores de verdade, um contra um. <small>(A Arena das Facções é outra: siga a ponte ao sul.)</small> Aqui <b>ninguém perde nada</b> além do orgulho: caiu, volta na porta com a vida cheia. Cada vitória sobe no <b>placar da temporada</b>, que vira no dia 1º de cada mês.<br><br>Entradas: <b>sem limite</b>, quantas vezes quiser!`,
       ops: eu => [{ label: '⚔️ Entrar na Arena de Duelos', fn: () => { Arena.entrar(); } },
         { label: '🏆 Placar da temporada', fn: () => { Arena.ranking(() => falar('arena')); return true; } }] },
     mina: { nome: 'Pregoeiro Bertoldo', fala: eu => `🎩 <b>Venha, venha, ${eu}!</b> A <b>Mina da Forja</b> do Ferreiro Doran: ondas de monstros nas galerias e o <b>Capataz da Mina</b> no fundo. Lá caem o <b>Minério Rúnico</b>, a <b>Pedra de Têmpera</b> e o raro <b>Selo da Forja</b>, tudo para o refino. São <b>5 entradas por semana</b>.`,
       ops: eu => [{ label: `⛏️ Entrar sozinho · restam ${Minas.restam()} de ${Minas.limite}`, fn: () => { Minas.entrar(); } },
-        { label: Minas.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Minas.corridaDoGrupo().nome} já começou)` : '👥 Entrar em grupo (2 a 6: mais difícil, saque maior)', fn: () => { Minas.entrar('grupo'); } },
+        { label: Minas.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Minas.corridaDoGrupo().nome} já começou)` : '👥 Montar o grupo e entrar, com gente ou bots (2 a 6: mais difícil, saque maior)', fn: () => { Minas.entrar('grupo'); } },
         { label: '🏆 Ranking da Mina', fn: () => { Ranking.mostrar('minas', () => falar('mina')); return true; } }] },
   };
   /* 🌀 pregoeiros das Fendas do Vazio */
@@ -89,7 +89,7 @@ const Central = (() => {
         (c ? `<br><br>👥 <b>${String(c.nome || '').replace(/[<>&]/g, '')}</b> já está lá dentro: quem entrar agora enfrenta os mesmos monstros.` : '') +
         `<br><small>Se cair ou sair no meio, volte pelo portal: a corrida continua sem gastar outra entrada.</small>`; },
       ops: eu => [{ label: `${F.icone} Entrar sozinho · restam ${D.restam()} de ${D.limite}`, fn: () => { D.entrar(); } },
-        { label: D.corridaDoGrupo() ? `👥 Entrar com quem já está lá dentro (${String(D.corridaDoGrupo().nome || '').replace(/[<>&]/g, '')})` : '👥 Entrar em grupo (2 a 6: monstros mais fortes, mais XP)', fn: () => { D.entrar('grupo'); } },
+        { label: D.corridaDoGrupo() ? `👥 Entrar com quem já está lá dentro (${String(D.corridaDoGrupo().nome || '').replace(/[<>&]/g, '')})` : '👥 Montar o grupo e entrar, com gente ou bots (2 a 6: monstros mais fortes, mais XP)', fn: () => { D.entrar('grupo'); } },
         { label: `🌀 Trocar fragmentos (você tem ${(P.inv && P.inv.frag_fenda) || 0})`, fn: () => { Fendas.trocar(F.zona, () => falar(F.zona)); return true; } },
         { label: '❓ Como vencer o chefe', fn: () => { dialog(`${F.icone} ${F.nome}`, F.dicaChefe, [{ label: 'Voltar', fn: () => { falar(F.zona); return true; } }]); return true; } }] }; }
   function falar(id) { const p = PREG[id], eu = (P && P.name) || 'viajante'; if (typeof Audio8 !== 'undefined') Audio8.sfx('pick'); dialog(`💬 ${p.nome}`, p.fala(eu), [...p.ops(eu), { label: 'Até mais' }]); }

@@ -2,7 +2,7 @@
 //  🎂 Festa de 50 anos da Lady Ingrid (o Rone), 14 de dezembro (hora de Brasília).
 //  Criada pelo jogo (não é do livro). Na praça de Solmira: fogos o dia inteiro, um bolo com a faixa
 //  "Feliz 50, Lady Ingrid!" e um presente para cada personagem que encostar no bolo (uma vez por ano).
-//  Os bots também dão parabéns no chat. Para testar antes: ?festa=1 no endereço.
+//  Para testar antes: ?festa=1 no endereço.
 // =====================================================================
 'use strict';
 const Aniversario = (() => {
@@ -88,7 +88,7 @@ const Aniversario = (() => {
     }
     const b = BOLO(); if (Math.hypot(P.x - b.x, P.z - b.z) < 3.4) presente();
   }
-  // liga no laço do jogo como os bots (sem mexer no resto)
+  // liga no laço do jogo (sem mexer no resto)
   if (typeof Net !== 'undefined') { const u = Net.update; Net.update = dt => { u(dt); try { update(dt); } catch (e) { console.warn('festa', e); } }; }
   return { hoje, idade };
 })();

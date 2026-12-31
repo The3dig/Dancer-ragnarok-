@@ -31,7 +31,6 @@ const Ranking = (() => {
   async function mostrar(cat, voltar) {
     let r = null;
     try { r = await Nuvem.api('GET', '/conta/ranking/' + cat); } catch (e) { }
-    if (typeof Bots !== 'undefined') r = Bots.ranking(cat, r);                 // bots do período de testes
     const lista = (l, f) => l && l.length ? l.map((o, i) => `${['🥇', '🥈', '🥉'][i] || `<b>${i + 1}º</b>`} ${o.nome}${selo(cat, o)} — <b>${f(o)}</b>`).join('<br>') : '<small>Ninguém ainda. Seja o primeiro!</small>';
     const txt = r ? `<div class="rk"><div><b>⏱️ Mais rápidos</b><br>${lista(r.tempo, o => fmt(o.tempo))}</div><div><b>💥 Mais dano</b><br>${lista(r.dano, o => num(o.dano))}</div></div>` : 'Não deu para buscar o ranking agora (sem internet?).';
     dialog(`🏆 Ranking: ${NOMES[cat]}`, txt, [...(voltar ? [{ label: '← Voltar', fn: () => { voltar(); return true; } }] : []), { label: 'Fechar' }]);
@@ -58,7 +57,7 @@ const Ranking = (() => {
     const top = (l, f, cat) => l && l.length ? l.slice(0, 5).map((o, i) => `${med(i)} ${o.nome}${selo(cat, o)} <b>${f(o)}</b>`).join('<br>') : '<small>ninguém ainda</small>';
     dialog('🏆 Recordes', '<small>Buscando os recordes…</small>', [{ label: 'Fechar' }]);
     const nv = typeof Niveis !== 'undefined' ? Nuvem.api('GET', '/conta/niveis').catch(() => null) : null, soDono = typeof Niveis !== 'undefined' ? Niveis.dono() : false;   /* 📈 24/12: maiores níveis em primeiro lugar */
-    const rs = (await Promise.all(ORDEM.map(c => Nuvem.api('GET', '/conta/ranking/' + c).catch(() => null)))).map((r, k) => typeof Bots !== 'undefined' ? Bots.ranking(ORDEM[k], r) : r);
+    const rs = (await Promise.all(ORDEM.map(c => Nuvem.api('GET', '/conta/ranking/' + c).catch(() => null))));
     const nvs = await nv, ehDono = await soDono; if (!dialogOpen) return;                                             // fechou enquanto buscava
     const blNv = nvs && nvs.lista && nvs.lista.length ? `<div class="rk-bloco"><b class="rk-t">📈 Maiores níveis</b><div class="rk"><div>${nvs.lista.slice(0, 5).map((o, i) => `${med(i)} ${String(o.nome).replace(/[<>&]/g, '')} <b>Nv ${o.lv}</b>${o.renasceu || o.fase ? ` <small>${[Niveis.renas(o), Niveis.forma(o).split(': ')[1]].filter(Boolean).join(' · ')}</small>` : ''}`).join('<br>')}</div></div></div>` : '';
     const blocos = ORDEM.map((c, k) => { const r = rs[k]; return `<div class="rk-bloco"><b class="rk-t">${NOMES[c]}</b>${r ? `<div class="rk"><div><small>⏱️ Mais rápidos</small><br>${top(r.tempo, o => fmt(o.tempo), c)}</div><div><small>💥 Mais dano</small><br>${top(r.dano, o => num(o.dano), c)}</div></div>` : '<small>sem conexão</small>'}</div>`; }).join('');

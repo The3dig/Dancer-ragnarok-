@@ -19,6 +19,25 @@ const Vestido = (() => {
   const st = v => ({ gorro: v.gorro, dourado: v.dourado, traje: v.traje, trajeK: v.trajeK, skin: v.sk ? SK(v.sk).fx : null });
   const pres = () => { const c = cosE(); return { au: c.au || undefined, rs: c.rs || undefined, tk: typeof Trajes !== 'undefined' && Trajes.cor() ? forca() : undefined }; };
   function solta(v, dono, x, y, z, anda, dt, onde) { if (v.sk) Loja.particulas(dono, v.sk, x, y, z, anda, dt, onde); if (temC() && (v.aura || v.rastro)) Cos.pinga(dono, v, x, y, z, anda, dt, onde); }
+  /* o retrato de alguém como está vestido (cartões da janela do grupo, menu do jogador). Sem chapéu nem skin é a foto pronta da forma; com eles, tira uma
+     vez e guarda (até 40). depois() é chamado quando a foto nova fica pronta. A pose e o corte são os da foto pronta: serve o mesmo CSS */
+  const FT = new Map(); let filaR = [], tirando = false; const pronta = v => typeof Formas !== 'undefined' && Formas.tem(v.cls) ? `${Formas.URL0}${v.cls}/${Formas.n2(Math.max(1, v.fase))}_foto.webp` : '';
+  function foto(v, depois) {
+    const f0 = pronta(v); if (!f0) return ''; if (!v.gorro && !v.sk) return `<img src="${f0}" alt="">`; const k = [v.cls, v.fase, v.gorro || '', v.sk || ''].join('/'), f = FT.get(k); if (f) return `<img src="${f}" alt="">`;
+    if (!filaR.some(q => q.k === k) && f === undefined) { filaR.push({ k, v, depois }); if (!tirando) { tirando = true; setTimeout(proximo, 300); } } return `<img src="${f0}" alt="">`;
+  }
+  function proximo() {
+    const q = filaR[0]; if (!q) { tirando = false; return; } const { k, v, depois } = q, at = Formas.ator(v.cls, v.fase, true, { limpo: 1, outro: 1 }); let n = 0;
+    const fim = u => { FT.set(k, u); if (FT.size > 40) FT.delete(FT.keys().next().value); at.root.traverse(o => { if (o.skeleton) o.skeleton.dispose(); }); at.dispose(); filaR.shift(); if (u && depois) try { depois(); } catch (e) { } setTimeout(proximo, 120); };
+    (function tenta() {
+      const x = { face: 0, moving: false, atk: 0, vel: 6, ...st(v) }; if (at.B) for (let i = 0; i < 3; i++) at.update(.3, x); const ok = at.B && !(v.gorro && at.gorro && at.gorro.pronto && !at.gorro.pronto()); if (!ok && n++ < 50) return void setTimeout(tenta, 120); if (!at.B) return fim('');
+      try {
+        const W = TOUCH ? 200 : 300, rt = new THREE.WebGLRenderTarget(W, W, { samples: 4 }), cn = new THREE.Scene(), z = v.fase, L = z >= 8 ? 1.75 : z >= 5 ? 1.45 : z >= 3 ? 1.25 : 1.12, h = at.h, m = Math.max(L * h / 1.8, h * .68), cam = new THREE.OrthographicCamera(-m, m, m, -m, .1, 40); rt.texture.encoding = THREE.sRGBEncoding; cn.add(at.root); at.root.rotation.y = .22; cn.add(new THREE.HemisphereLight(0xfff2e0, 0x3a2a50, .95)); const s1 = new THREE.DirectionalLight(0xfff4e4, 1.3); s1.position.set(-3, 5, 5); cn.add(s1); cam.position.set(0, h * .62, 9); cam.lookAt(0, h * .60, 0);
+        const r0 = renderer.getRenderTarget(), c0 = renderer.getClearColor(new THREE.Color()), a0 = renderer.getClearAlpha(), px = new Uint8Array(W * W * 4); renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(cn, cam); renderer.readRenderTargetPixels(rt, 0, 0, W, W, px); renderer.setRenderTarget(r0); renderer.setClearColor(c0, a0); rt.dispose();
+        const c = document.createElement('canvas'); c.width = c.height = W; const g = c.getContext('2d'), im = g.createImageData(W, W); for (let y = 0; y < W; y++) im.data.set(px.subarray((W - 1 - y) * W * 4, (W - y) * W * 4), y * W * 4); g.putImageData(im, 0, 0); fim(c.toDataURL('image/png'));
+      } catch (e) { console.warn('retrato vestido', e); fim(''); }
+    })();
+  }
   const chave = v => [v.cls, v.fase, v.gorro, v.sk, v.traje, v.dourado, v.aura, v.rastro].join('/');
-  return { de, meu, st, pres, solta, chave, SK };
+  return { de, meu, st, pres, solta, chave, foto, SK };
 })();

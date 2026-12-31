@@ -32,6 +32,8 @@ const Jogadores = (() => {
       const fe = fechado(r); if (fe) { naoDa(r, fe); continue; }
       pedidoSeguir(r); }
   }, 700);
+  /* como a pessoa está vestida agora (vestido.js) */
+  function retrato(r) { const v = typeof Vestido !== 'undefined' ? Vestido.de(r.s || {}) : null, h = () => v ? Vestido.foto(v, () => { const e = document.querySelector('#dialog .jg-ft'); if (e && e.dataset.p === r.peer) e.innerHTML = h(); }) : '', i = h(); return i ? `<div class="jg-ft" data-p="${esc(r.peer)}">${i}</div>` : ''; }
   function menu(peer) {
     const r = achar(peer); if (!r) return; const s = r.s || {}, d = Math.round(Math.hypot(r.x - P.x, r.z - P.z));
     const meuGrupo = P.grupo && s.gp === P.grupo, minhaG = typeof Guilda !== 'undefined' && Guilda.minha();
@@ -45,7 +47,7 @@ const Jogadores = (() => {
       ...(minhaG && !s.gid && typeof Guilda !== 'undefined' && Guilda.podeConvidar() ? [{ label: '🛡️ Convidar para a guilda', fn: () => { Guilda.convidarNome(r.n); } }] : []),
       { label: '🧭 Ir até', fn: () => { if (fechado(r)) { naoDa(r, fechado(r)); return; } P.qGo = { x: r.x, z: r.z, name: r.n }; if (typeof autoStart === 'function') autoStart(); } },
       { label: 'Fechar' }];
-    dialog(`👤 ${esc(r.n)}`, `Nv <b>${s.lv || '?'}</b> · ${esc(classe(s))}${s.gt ? ` · <b>[${esc(s.gt)}]</b>` : ''}${s.title ? `<br><small>« ${esc(s.title)} »</small>` : ''}<br><small>${d} m daqui · ❤️ ${s.hp ?? '?'}%${meuGrupo ? ' · 👥 do seu grupo' : ''}</small>`, opts);
+    dialog(`👤 ${esc(r.n)}`, `${retrato(r)}Nv <b>${s.lv || '?'}</b> · ${esc(classe(s))}${s.gt ? ` · <b>[${esc(s.gt)}]</b>` : ''}${s.title ? `<br><small>« ${esc(s.title)} »</small>` : ''}<br><small>${d} m daqui · ❤️ ${s.hp ?? '?'}%${meuGrupo ? ' · 👥 do seu grupo' : ''}</small>`, opts);
   }
   // 🚫 lugares que não dá para seguir (Torre, Abismo, masmorras, casa, castelo, arena: ficam "fora do mapa")
   function fechado(r) {
@@ -61,7 +63,7 @@ const Jogadores = (() => {
   function perfil(peer) {
     const r = achar(peer); if (!r) return; const s = r.s || {};
     const linhas = [`⭐ Nível <b>${s.lv || '?'}</b>`, `⚔️ Classe: <b>${esc(classe(s))}</b>`, s.gt ? `🛡️ Guilda: <b>[${esc(s.gt)}]</b>` : '🛡️ Sem guilda', s.title ? `🏅 Título: <b>« ${esc(s.title)} »</b>` : '', P.grupo && s.gp === P.grupo ? '👥 Está no seu grupo' : '', s.mt ? '🐦 Montado na Valtrion!' : ''].filter(Boolean);
-    dialog(`👤 Perfil de ${esc(r.n)}`, linhas.join('<br>'), [{ label: '← Voltar', fn: () => { menu(peer); return true; } }, { label: 'Fechar' }]);
+    dialog(`👤 Perfil de ${esc(r.n)}`, retrato(r) + linhas.join('<br>'), [{ label: '← Voltar', fn: () => { menu(peer); return true; } }, { label: 'Fechar' }]);
   }
   function emojis(peer) {
     const r = achar(peer); if (!r) return;
