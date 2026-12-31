@@ -1,8 +1,8 @@
 # Estado do jogo (atualizar ao fim de cada trabalho)
 
-Última atualização: 28/12/2026.
+Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (28/12): A PONTA CERTA É O RAMO `claude/project-thread-gjoswa`** (versão 28/12 · 446, site v591). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-gjoswa`** (versão 31/12 · 447, site v592). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-gjoswa` e juntar. Os ramos `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,11 +12,18 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 28/12 · 446**
-- `sw.js`: dancarina-v596 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v591
-- Último aviso em `3d/avisos.js`: **n438**
+- Tela de entrada: **versão 31/12 · 447**
+- `sw.js`: dancarina-v597 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v592
+- Último aviso em `3d/avisos.js`: **n439**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: o Verme Colossal em domingo separado das Facções (versão 31/12 · 447, v592)
+Os dois caíam sempre no mesmo domingo, às 20h. O Rone disse "Sim" a separar.
+- **Agora:** Batalha das Facções em 03/01, 17/01, 31/01..., das 20h às 22h (não mudou; é o ciclo do servidor). **Verme Colossal em 10/01, 24/01, 07/02..., das 20h às 22h.** Um domingo de cada.
+- **`3d/verme.js`:** a conta sai de `REF` (10/01/2027). O nome do ciclo (`cicloId`, gravado em `P.vermeCiclo` e `P.vermeDmg.w`) passou de número para data (`2027-1-10`): assim ninguém que ainda estivesse na versão velha em 03/01 fica sem o prêmio de 10/01. Prêmio é dado na hora, então nada do que já foi ganho mudou.
+- A agenda, o aviso de 5 minutos, o painel 👑 e a fala do Fundo leem a data do próprio `verme.js`: mudaram sozinhos. **Para mudar de novo:** só o `REF`, conferindo `Faccoes` e o servidor (`FAC_INICIO`).
+- **Testado** num WebKit de verdade, no computador, com o relógio simulado: em 03/01 ele não acorda nem avisa; em 10/01 avisa 5 minutos antes, acorda, cai, paga o prêmio uma vez (também para quem tinha o ciclo velho gravado) e não volta na mesma noite; em 24/01 acorda de novo; dez semanas sem os dois baterem. **Não testado:** iPhone, Mac e Android de verdade.
 
 ## Feito em 28/12: a Agenda de eventos (versão 28/12 · 446, v591)
 O Rone: "Vc precisa criar uma agenda de eventos" e "Nessa agenda te os eventos da guild q acontecem. Todos os dias". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
@@ -25,7 +32,7 @@ O Rone: "Vc precisa criar uma agenda de eventos" e "Nessa agenda te os eventos d
 - **Nenhum horário mora na agenda.** Cada evento diz os seus em `ocasioes(de, até)`, no próprio arquivo, com as mesmas constantes que ele usa para abrir. Mudou a hora lá, a agenda muda sozinha. **Evento novo:** escrever a `ocasioes()` dele e pôr uma linha em `TIPOS`.
 - **A hora mostrada é a do relógio do jogador.** Primeiro Silêncio, Invasão e Facções vêm da hora do servidor (Brasília) e são convertidos; os outros abrem pelo relógio do aparelho. Relógio mais de 5 minutos errado: a agenda avisa.
 - **Textos corrigidos:** o sábado da Torre é do **Primeiro Silêncio** (o castelo, os trajes, a jornada, o Despertar e as falas ainda diziam Kravenox); o aviso da brincadeira dizia "até 20h30" (é 21h30); a Chuva de Estrelas dizia 20 minutos (são 5). Nenhum horário mudou.
-- **Para o Rone decidir:** (1) o **Verme Colossal** e a **Batalha das Facções** caem sempre no mesmo domingo, às 20h, de 15 em 15 dias (o próximo é 03/01): quem vai num perde o outro; (2) sábado não tem evento só da guilda, de propósito: era a noite de subir a Torre; (3) Devorador, Guerra, Verme e castelo abrem pelo relógio do aparelho: quem joga em outro fuso entra em outra hora; (4) as entradas da semana das masmorras e as tarefas da semana voltam no domingo às 21h (meia-noite de Londres), e o jogo escreve "segunda-feira".
+- **Para o Rone decidir:** (1) ~~Verme e Facções no mesmo domingo~~ resolvido na 447, acima; (2) sábado não tem evento só da guilda, de propósito: era a noite de subir a Torre; (3) Devorador, Guerra, Verme e castelo abrem pelo relógio do aparelho: quem joga em outro fuso entra em outra hora; (4) as entradas da semana das masmorras e as tarefas da semana voltam no domingo às 21h (meia-noite de Londres), e o jogo escreve "segunda-feira".
 - **Testado** num WebKit de verdade, no computador, com o servidor local: três semanas minuto a minuto, em Brasília e em Lisboa, a agenda igual ao que cada evento faz, sem nenhuma diferença (`scripts/teste/agenda.js`); os dez botões de ir; com e sem guilda; 667×331, 844×390 e 1366×700. **Não testado:** iPhone, Mac e Android de verdade.
 - **Para voltar atrás:** tirar a linha de `agenda.js` do `3d/index.html` e publicar. Servidor e contas não mudaram.
 

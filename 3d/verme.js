@@ -1,7 +1,8 @@
 // =====================================================================
 //  O Verme Colossal: o chefe do Fundo do Abismo do Cisma (o contrário da
 //  Torre: lá em cima dorme o Kravenox; aqui embaixo, o Verme).
-//  - Acorda de 15 em 15 dias, no domingo às 20h, e fica 2 horas acordado.
+//  - Acorda de 15 em 15 dias, no domingo às 20h, e fica 2 horas acordado. São os domingos SEM a Batalha das
+//    Facções (31/12, o Rone: "Sim" para separar os dois; antes caíam sempre no mesmo domingo, na mesma hora).
 //  - O Fundo tem 8 buracos. Ele sai de um, ataca e mergulha; a terra treme
 //    (círculo vermelho) no buraco por onde vai sair de novo. Debaixo da terra
 //    ele é imune: corra até o próximo buraco.
@@ -10,7 +11,7 @@
 // =====================================================================
 'use strict';
 const Verme = (() => {
-  const REF = new Date(2026, 10, 22, 20, 0, 0).getTime();   // primeiro despertar: domingo, 22/11/2026, 20h
+  const REF = new Date(2027, 0, 10, 20, 0, 0).getTime();   // domingo, 10/01/2027, 20h, e daí de 14 em 14 dias (até 20/12 a conta saía de 22/11/2026)
   const CICLO = 14 * 864e5, JANELA = 2 * 3600e3, MIN_DANO = 12000, VIDA = 4000000;   // feito para MUITA gente (antes 900 mil: dava para um só)
   const forced = () => /verme/i.test(location.hash);
   const ciclo = (t = Date.now()) => Math.floor((t - REF) / CICLO);
@@ -19,7 +20,9 @@ const Verme = (() => {
   function proximo(t = Date.now()) { let c = ciclo(t); if (t >= inicio(c)) c++; return inicio(c < 0 ? 0 : c); }
   /* para a Agenda (agenda.js): os despertares entre dois instantes */
   function ocasioes(a, b) { const L = []; for (let c = Math.max(0, ciclo(a)); inicio(c) < b; c++) if (inicio(c) + JANELA > a) L.push({ t0: inicio(c), t1: inicio(c) + JANELA, caiu: c === ciclo() && acordado() && mortoNesteCiclo() }); return L; }
-  const cicloId = () => forced() ? 'teste' : String(ciclo());
+  /* o nome do ciclo é a data dele. Era o número (0, 1, 2, 3...): com a data nova, quem ainda estivesse na versão velha em 03/01 gravaria o 3 e
+     ficaria sem o prêmio de 10/01. Data nunca repete, mesmo que o dia mude outra vez */
+  const cicloId = () => { if (forced()) return 'teste'; const d = new Date(inicio(ciclo())); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
   const fmtData = ms => new Date(ms).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' });
   const fundo = () => FL(AB_FUNDO);
   const naArena = () => inTower(P.z) && Tower.floor === AB_FUNDO;
