@@ -206,7 +206,7 @@ const POST = (() => {
 })();
 const QUAL = { level: MODO_LEVE ? 0 : TOUCH ? 1 : 2, acc: 0, frames: 0, slow: 0, leveFeito: false };
 let drawN = 0;
-const draw = () => { if ((typeof Chapeus !== 'undefined' && Chapeus.quadro()) || (typeof Mascotes !== 'undefined' && Mascotes.quadro()) || (typeof Livro !== 'undefined' && Livro && Livro.quadro()) || (typeof Vitrine !== 'undefined' && Vitrine.quadro()) || (typeof GrupoTela !== 'undefined' && GrupoTela.quadro())) return; if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsUpdate = true;   /* 22/12: sombra a cada 3 quadros no celular (era 2) */ return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
+const draw = () => { if ((typeof Chapeus !== 'undefined' && Chapeus.quadro()) || (typeof Mascotes !== 'undefined' && Mascotes.quadro()) || (typeof Livro !== 'undefined' && Livro && Livro.quadro()) || (typeof Vitrine !== 'undefined' && Vitrine.quadro()) || (typeof GrupoTela !== 'undefined' && GrupoTela.quadro()) || (typeof Amigos !== 'undefined' && Amigos.quadro())) return; if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsUpdate = true;   /* 22/12: sombra a cada 3 quadros no celular (era 2) */ return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
 /* 05/12 (Solmira travando no celular): o que está inteiro além do fim da névoa não aparece, mas era desenhado (uns 300 objetos).
    A cada meio segundo esses objetos são escondidos; céu, horizonte e brilhos sem névoa (fog: false) ficam como estão. */
 const _ncS = new THREE.Sphere(), _vpA = new THREE.Vector3(), _vpB = new THREE.Vector3(); let vpT = 0;
@@ -3801,7 +3801,7 @@ function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false
 function talk(n) {
   P.face = Math.atan2(n.x - P.x, n.z - P.z);
   if (typeof Quests !== 'undefined' && Quests.talk(n, () => talkBase(n))) return;
-  talkBase(n);
+  talkBase(n); if (typeof Quests !== 'undefined' && Quests.lembra && !n.falar) Quests.lembra(n);   /* 🧭 missão em andamento com esta pessoa: o que falta e o botão que leva */
 }
 function talkBase(n) {
   if (n.falar) { n.falar(); return; }   /* NPCs que trazem a própria conversa (pregoeiros da Central) */
@@ -4020,7 +4020,7 @@ addEventListener('keydown', e => {
   if (k === 'u') toggleMusic();
   if (k === 'q' && typeof Quests !== 'undefined') { fecharJanelas('dialog'); Quests.journal(); }
   if (k === 'g' && typeof Grupo !== 'undefined') { fecharJanelas('dialog'); Grupo.painel(); }
-  if (k === 'o' && typeof Desafios !== 'undefined') { fecharJanelas('dialog'); Desafios.amigos(); }
+  if (k === 'o' && typeof Desafios !== 'undefined') { if (typeof Amigos !== 'undefined' && Amigos.aberto()) Amigos.fecha(); else { fecharJanelas('dialog'); Desafios.amigos(); } }
   if (k === 'i') { fecharJanelas('invwin'); if (typeof Vida !== 'undefined') Vida.bag(); }
   if (k === 'l') { fecharJanelas('bestwin'); if (typeof Vida !== 'undefined') Vida.bestiary(); }
   if (k === 'p' && typeof Mascotes !== 'undefined') { if (Mascotes.aberto()) Mascotes.fecha(); else Mascotes.abre(); }

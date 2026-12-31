@@ -496,10 +496,12 @@ const Tower = (() => {
   // ponto de retorno: depois de vencer o chefe do 10º/20º andar, a entrada deixa começar do 11º/21º
   function enterFromDoor() {
     const cp = P.towerCp || 0, sac = (P.graves || []).filter(gv => gv.andar != null && gv.andar < 100).pop();
+    if (typeof IrAtras !== 'undefined' && IrAtras.chegouPorta()) return;   /* 🧭 veio andando sozinho atrás de um bicho: já entra no andar dele (31/12) */
     const gr = idasAoGrupo(false); if (!cp && !sac && !gr.length) { enter(0); return; }
     const opts = [...gr, { label: '🗼 1º andar', fn: () => enter(0) }];
     if (sac) opts.unshift({ label: `🎒 Voltar até a sua sacola (${sac.andar === TOP ? 'topo' : sac.andar + 1 + 'º andar'})`, fn: () => { enter(sac.andar); log('🎒 Sua sacola está neste andar, onde você caiu. Cuidado: os monstros voltaram.', 'gold'); } });
     for (const c of [10, 20, 30, 40, 50, 60, 70, 80]) if (cp >= c) opts.push({ label: `🗼 ${c + 1}º andar (ponto de retorno)`, fn: () => enter(c) });
+    if (typeof IrAtras !== 'undefined') opts.unshift(...IrAtras.naPorta().map(q => ({ label: q.label, html: `<img class="ico-in" src="${q.ic}" alt=""> <b>${q.label}</b>`, fn: q.fn })));   /* o andar do bicho que a missão pede */
     opts.push({ label: 'Agora não', fn: () => { } });
     dialog('🗼 Torre do Cisma', 'São <b>90 andares</b> e o topo, onde desce o <b>Primeiro Silêncio</b>. A cada 10 andares vencidos você ganha um ponto de retorno.<br>Por onde você quer começar a subida?', opts);
   }
@@ -650,7 +652,7 @@ const Tower = (() => {
     g.fillStyle = '#b8a8d0'; g.font = '11px sans-serif'; if (cur < TOP) g.fillText(`monstros Nv ${lvOf(Math.max(0, cur))}`, W / 2, H / 2 + 41);
     g.textAlign = 'left';
   }
-  return { nearest, update, minimap, enter, corridor, selada, criarRemoto, pres, nomeAndar, lvOf, xpCampo, get floor() { return cur; }, door: DOOR, roof };
+  return { nearest, update, minimap, enter, corridor, selada, criarRemoto, pres, nomeAndar, lvOf, xpCampo, quantos: (i, t) => waveOf(i).filter(q => q === t).length, andares: t => Array.from({ length: 90 }, (_, i) => i).filter(i => waveOf(i).includes(t)), aberta: i => !!opened[i], get floor() { return cur; }, door: DOOR, roof };
 })();
 
 // ---------------------------------------------------------------- modelos dos inimigos do Reino Quebrado

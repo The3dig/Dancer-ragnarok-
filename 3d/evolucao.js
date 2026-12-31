@@ -29,18 +29,22 @@ const Evo = (() => {
     if (P.evo) return done() ? '?:#c27aff' : '!:#8a7aa8';
     return P.lv >= q.lv ? '!:#c27aff' : '';
   }
+  /* 🧭 31/12: cada tarefa é um botão que leva até o lugar dela (o Rone: "podia clicar ali no traga 5 lascas e ir atrás né") */
+  const tarefas = () => { if (!P.evo) return []; const N = Q[P.evo.t].need, junto = N.filter(r => r.kill && prog(r) < r.n).map(r => r.kill); return N.map(r => ({ txt: r.txt, tem: prog(r), n: r.n, de: r.item ? { item: r.item, junto } : r })); }, falta = () => tarefas().filter(l => l.tem < l.n && l.de.kill).map(l => l.de.kill);
+  /* a provação em andamento, para o Diário de Missões */
+  const diario = () => P.evo ? { title: Q[P.evo.t].title, txt: `Prove o seu valor ao Vigia Morvan e abra o caminho para a ${P.evo.t + 1}ª classe: ${(TIERS[P.cls] || [])[P.evo.t]}.`, L: tarefas() } : null;
   function talk(eu) {
     const t = next(), q = Q[t]; if (!q) return false;
     const names = TIERS[P.cls] || [];
     if (!P.evo) {
       if (P.lv < q.lv) return false;
       dialog('💬 Vigia Morvan', `${eu}, sinto a Essência crescer em você. Está na hora de deixar de ser apenas <b>${names[t - 1]}</b>.<br><br>
-        Prove o seu valor e eu abro o caminho para a <b>${t + 1 === 2 ? '2ª' : '3ª'} classe: ${names[t]}</b>.<br><br>${q.need.map(r => '▫️ ' + r.txt).join('<br>')}
-        <br><br><small>As novas habilidades já aparecem na sua árvore (📜) para você ler.</small>`,
+        Prove o seu valor e eu abro o caminho para a <b>${t + 1 === 2 ? '2ª' : '3ª'} classe: ${names[t]}</b>.<br><br>${IrAtras.linhas(q.need.map(r => ({ txt: r.txt, tem: r.item ? Math.min(r.n, P.inv[r.item] || 0) : 0, n: r.n, de: r, trava: 1 })))}
+        <br><small>As novas habilidades já aparecem na sua árvore (📜) para você ler.</small>`,
         [{ label: 'Aceito a provação', fn: () => { P.evo = { t, k: {} }; log(`⚔️ <b>${q.title}</b> começou. Veja o progresso no canto da tela.`, 'gold'); save(); } }, { label: 'Agora não' }]);
       return true;
     }
-    if (!done()) { dialog('💬 Vigia Morvan', `Ainda não, ${eu}.<br><br>${q.need.map(r => `${prog(r) >= r.n ? '✅' : '▫️'} ${r.txt} (${prog(r)}/${r.n})`).join('<br>')}`); return true; }
+    if (!done()) { dialog('💬 Vigia Morvan', `Ainda não, ${eu}. Toque no que falta e eu mostro o caminho.${IrAtras.linhas(tarefas())}`); return true; }
     dialog('💬 Vigia Morvan', `Você conseguiu, ${eu}. A Torre do Cisma reconhece a sua força.<br><br>Ajoelhe-se… e levante como <b>${names[t]}</b>.`, [{ label: `✨ Evoluir para ${names[t]}`, fn: () => evolve(t) }]);
     return true;
   }
@@ -67,9 +71,7 @@ const Evo = (() => {
   function target() {
     const c = card(); if (!c) return null;
     if (c.k === 'go' || c.k === 'done') { const n = NPCS.find(n => n.id === 'watch'); return { x: n.x, z: n.z, name: 'Vigia Morvan' }; }
-    const r = c.r;
-    if (r.kill === 'guardiao') return { x: RUIN.x, z: RUIN.z + 6, name: 'Ruínas das Areias' };
-    return { x: Tower.door.x, z: Tower.door.z, name: 'Torre do Cisma' };
+    const d = IrAtras.de(c.r); if (d) d.ir(); return null;   /* já sai andando e, na Torre, entra no andar certo */
   }
-  return { card, target, onKill, html, mark, talk, get active() { return !!P.evo; } };
+  return { card, target, onKill, html, mark, talk, falta, diario, get active() { return !!P.evo; } };
 })();
