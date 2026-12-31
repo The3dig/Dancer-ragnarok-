@@ -4,6 +4,8 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **Os mapas das terras também mudaram**: O **Reino**, a **Praia de Cômodo**, **Valdora** e a **Floresta Morta** ganharam o mesmo desenho novo do Mapa do Mundo: estradas, casas e matas fáceis de ver, sem aquele monte de pontinhos. Toque num ponto e o seu herói vai sozinho até lá.
+- **Mais NPCs com voz**: As **curandeiras**, os **Guias de Viagem** de todas as cidades e a **Cartomante Zaíra** agora falam, cada pessoa com o seu tom. Toque na frase para ouvir de novo. O volume é o dos efeitos, no botão de som.
 - **O mapa ficou leve e bonito**: O **Mapa do Mundo** foi redesenhado e agora **desliza sem travar**: arraste com o dedo ou o mouse, amplie com a pinça ou a roda, e no Mac passeie com dois dedos no trackpad. Todos os **nomes** aparecem inteiros, e a cor do nível mostra o que é bom para você, o que é fácil e o que é perigoso. Toque numa **cidade** e escolha: **ir até lá** ou ver o mapa dela. O **Vale dos Mortos** também ganhou mapa novo.
 - **Clicou, conversou**: Clique ou toque em qualquer parte do NPC: o corpo, a placa, o ícone ou a luz do chão. O herói vai até ele, para de frente e a conversa abre sozinha. E quem passeia pela cidade agora para e responde.
 - **Tarefas e outras janelas de cara nova**: As **Tarefas**, as **Masmorras da semana**, os **Chefes**, a **Agenda**, as **Habilidades**, o **Bestiário**, os **Trajes** e a **Guilda** agora têm a mesma cara da mochila: fundo escuro, borda dourada e ícones pintados. Os prêmios, as regras e o que você já ganhou continuam iguais.

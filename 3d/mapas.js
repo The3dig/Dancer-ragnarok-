@@ -24,7 +24,7 @@ const Mapas = (() => {
     f.uso = performance.now(); return f.ok ? f.im : null;
   }
   /* 31/12: o mapa grande usa o desenho novo (miniaturas do próprio jogo, scripts/mapas); o minimapa continua com a foto de cima. Para voltar um deles à arte antiga, é só tirar o nome daqui: os arquivos antigos continuam em arte/mapas */
-  const PINTADO = { mundo: 'mundo2', vale: 'vale_g' }, grande = id => PINTADO[id] || id;
+  const PINTADO = { mundo: 'mundo2', vale: 'vale_g', reino: 'reino_g', floresta: 'floresta_g', valdora: 'valdora_g', praia: 'praia_g' }, grande = id => PINTADO[id] || id;
   /* desenha o pedaço [x0, z0, w, h] (em metros) da foto que cobre [m0x, m0z, mw, mh] no retângulo [dx, dy, dw, dh]; o que cai fora da foto fica com a cor do fundo */
   function pedaco(g, im, C, x0, z0, w, h, dx, dy, dw, dh) {
     const a = Math.max(x0, C[0]), b = Math.max(z0, C[1]), c = Math.min(x0 + w, C[0] + C[2]), d = Math.min(z0 + h, C[1] + C[3]); if (c <= a || d <= b) return;
