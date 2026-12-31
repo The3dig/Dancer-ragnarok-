@@ -74,8 +74,8 @@ const Bots = (() => {
     if (!(m.ajT > time) || m.aj && (m.aj.caiu || !vis.has(m.aj.k))) { m.ajT = time + 3 + Math.random() * 3; let q = null, d0 = Math.hypot(P.x - m.x, P.z - m.z) * (.7 + Math.random() * .6) - (P.dead ? -99 : 1); for (const r of vis.values()) { if (r.dono || r.caiu) continue; const d = Math.hypot(r.x - m.x, r.z - m.z) * (.7 + Math.random() * .6); if (d < d0) { d0 = d; q = r; } } m.aj = q; }
     return m.aj || null;
   }
-  function apanha(r, m) {
-    if (r.caiu) return; const b = m.d.atk * rand(.85, 1.15), d = Math.min(hpMax() * .2, Math.max(1, Math.max(b - stats.def(), b * .4) * stats.casca())); r.hp -= d; r.dor = .15; floater(r.x, r.g.position.y + 1.9, r.z, Math.round(d), 'hurt');
+  function apanha(r, m) {   /* apanha menos da metade e se recupera 3% por segundo: gente bebe poção, eles não */
+    if (r.caiu) return; const b = m.d.atk * rand(.85, 1.15), d = Math.min(hpMax() * .12, Math.max(1, Math.max(b - stats.def(), b * .4) * stats.casca() * .45)); r.hp -= d; r.dor = .15; floater(r.x, r.g.position.y + 1.9, r.z, Math.round(d), 'hurt');
     if (r.hp <= 0) { r.hp = 0; r.caiu = time + 12; r.alvo = null; log(`🤖 <b>${esc(r.b.nome)}</b> caiu. Levanta em 12 segundos.`, 'sys'); }
   }
   // ---------------- o que cada um faz
@@ -83,7 +83,7 @@ const Bots = (() => {
   function pensa(r, n, dt, posto) {
     const C = CLASSES[r.b.cls] || {}; r.ritmo = r.ritmo || .85 + (hash(r.i, 'rt') % 40) / 100; let tx, tz, para = .5;
     if (r.caiu) { if (time < r.caiu) return false; r.caiu = 0; r.hp = Math.round(hpMax() * .6); }
-    if (time - (r.dorT || 0) > 1) { r.dorT = time; if (r.hp < hpMax()) r.hp = Math.min(hpMax(), r.hp + hpMax() * .015); }
+    if (time - (r.dorT || 0) > 1) { r.dorT = time; if (r.hp < hpMax()) r.hp = Math.min(hpMax(), r.hp + hpMax() * .03); }
     if (posto) { r.alvo = null; tx = posto.x; tz = posto.z; para = .35; }
     else {
       if (r.alvo && !serve(r.alvo)) r.alvo = null;
