@@ -143,7 +143,7 @@ const Quests = (() => {
   function finish(q) {
     for (const st of q.steps) if (st.item) P.inv[st.item] = Math.max(0, (P.inv[st.item] || 0) - st.n);
     if (q.type === 'caca') { const c = cacas(); c.b[q.board] = (c.b[q.board] || 0) + 1; }
-    delete S().act[q.id]; S().done[q.id] = (S().done[q.id] || 0) + 1;
+    delete S().act[q.id]; S().done[q.id] = (S().done[q.id] || 0) + 1; if (typeof VozNpc !== 'undefined') VozNpc.grato(q.to || q.giver);
     const r = q.rw || {}; P.zeny += r.zeny || 0;
     const got = [];
     for (const [id, n] of Object.entries(r.items || {})) { P.inv[id] = (P.inv[id] || 0) + n; got.push(`${n}× ${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id}`); }
