@@ -145,7 +145,7 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Luta de muita gente e níveis diferentes:** contar o dano em "braços" (o golpe dividido pelo dano comum do nível), com teto e piso por pessoa, e mandar a soma ao servidor duas vezes por segundo, não a cada golpe.
 - **Câmera dentro de construção:** o jeito do jogo é um `camFora(x, z, y)` consultado em `game3d.js`; não mexer na distância da câmera.
 - **Evento com dia e hora (28/12):** todos aparecem na Agenda (`3d/agenda.js`), que lê a `ocasioes()` de cada um. Evento novo ou hora trocada: conferir ali o dia inteiro antes, e rodar `scripts/teste/agenda.js`.
-- **Marcar hora de evento: conferir antes os que já existem.** Sábado às 20h já era a hora do Primeiro Silêncio (`3d/kravenox.js`, 20h às 2h, cai uma vez por semana para todos) e só vi isso depois de oferecer o horário ao Rone. Outros fixos: Guerra de Guildas (domingo 18h), Verme e Arena das Facções (domingo 20h, de 15 em 15 dias), eventos de campo (`3d/eventos.js`).
+- **Marcar hora de evento: conferir antes os que já existem.** Sábado às 20h já era a hora do Primeiro Silêncio (`3d/kravenox.js`, 20h às 2h, cai uma vez por semana para todos) e só vi isso depois de oferecer o horário ao Rone. Outros fixos: Guerra de Guildas (domingo 18h), Verme e Arena das Facções (domingo 20h, um domingo de cada: Facções em 03/01/2027, Verme em 10/01/2027, e assim por diante), eventos de campo (`3d/eventos.js`).
 - **Testar evento com hora marcada:** trocar `Date.now` na página e prender `Net.dif` em 0; o servidor local continua na hora dele e aceita. O botão dos avisos grandes responde a `pointerdown`, não a `click`.
 
 ## Lições de 28/12 (volta atrás de defeitos)
