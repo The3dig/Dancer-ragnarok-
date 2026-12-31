@@ -19,13 +19,15 @@ const JornadaAve = (() => {
   // ---------------- o que cada parada pede
   const entregue = id => ((P.ave && P.ave.d) || {})[id] || 0, tenho = id => Math.min(QTD, entregue(id) + (P.inv[id] || 0));
   function provaTem(S) { const a = P.ave || {}; return Math.min(S.prova[1], S.prova[0] === 'km' ? a.kmP || 0 : a.f || 0); }
+  /* os dois lugares do mapa aberto: quem está num lugar fechado sai primeiro (os outros ficam no Limiar e o Ninho já leva) */
+  const vai = id => id === 'pena_breu' || id === 'lembranca_ninho' ? IrAtras.livre('Este lugar', () => Ninho.caminho(id)) : Ninho.caminho(id);
   /* as linhas da parada k, no jeito do "ir atrás" (ir_atras.js). O item da irmã e a prova só contam no passo dela; os dois materiais dá para juntar antes */
   function linhas(k) {
     const S = T[k], n = nivel(), feito = k <= n, vez = k === n + 1 && P.lv >= NV, onde = S.lugar.replace(/^./, c => c.toUpperCase()), L = [], fora = (t, o) => `${t}${o ? `<small>${o}</small>` : ''}`;
-    L.push({ txt: vez || feito ? ITEMS[S.item].name : fora(ITEMS[S.item].name, onde), tem: feito ? QTD : tenho(S.item), n: QTD, de: { item: S.item }, onde, bt: 'Ir', ir: vez ? () => Ninho.caminho(S.item) : null, trava: !vez });
+    L.push({ txt: vez || feito ? ITEMS[S.item].name : fora(ITEMS[S.item].name, onde), tem: feito ? QTD : tenho(S.item), n: QTD, de: { item: S.item }, onde, bt: 'Ir', ir: vez ? () => vai(S.item) : null, trava: !vez });
     for (const id of S.mats) L.push({ txt: ITEMS[id].name, tem: feito ? QTD : tenho(id), n: QTD, de: { item: id } });
     const [q, meta, txt] = S.prova, km = q === 'km', de = MOBDEF[q] ? { kill: q } : km ? { item: 'valtrion' } : { item: S.item }, w = km ? 'Montado nela, em qualquer lugar' : MOBDEF[q] ? onde : q === 'fenda' ? 'Fendas do Vazio, no Limiar' : 'Abismo do Cisma';
-    L.push({ txt: vez || feito ? `${txt}${km ? ` por ${meta} km` : ''}` : fora(`${txt}${km ? ` por ${meta} km` : ''}`, w), tem: feito ? meta : vez ? Math.floor(provaTem(S)) : 0, n: meta, de, onde: w, bt: km ? 'Montar' : 'Ir', ir: !vez ? null : km ? () => { if (!P.montado) Montaria.alternar(); } : () => Ninho.caminho(S.item), trava: !vez });
+    L.push({ txt: vez || feito ? `${txt}${km ? ` por ${meta} km` : ''}` : fora(`${txt}${km ? ` por ${meta} km` : ''}`, w), tem: feito ? meta : vez ? Math.floor(provaTem(S)) : 0, n: meta, de, onde: w, bt: km ? 'Montar' : 'Ir', ir: !vez ? null : km ? () => { if (!P.montado) Montaria.alternar(); } : () => vai(S.item), trava: !vez });
     return L;
   }
   const andou = k => { const L = linhas(k); return L.reduce((s, l) => s + Math.min(1, l.tem / l.n), 0) / L.length; };
