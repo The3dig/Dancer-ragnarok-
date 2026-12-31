@@ -192,8 +192,11 @@ const Degraus = (() => {
   let prev = null; const corpo = () => prev && time < prev.ate ? prev.f : fase();
   function previa(f, comCena) {
     win.classList.add('hidden'); const E = eu(), vai = () => { prev = { f, ate: time + 60 }; rebuildAvatar(); };
-    if (comCena) Formas.cena(P.cls, f, vai, E.forma[f], E.poder[f], PODER[f]); else vai();
-    log(`👁️ Vendo <b>${E.forma[f]}</b> no seu herói por 1 minuto. É só a aparência, e só você vê.`, 'sys');
+    /* 31/12 (o Rone: "quando eu vejo a cena de evolução dela, ela fica por um tempo com aquela skill da evolução"): a cena é uma amostra e acaba nela.
+       Terminou, o herói volta na hora ao corpo dele. O minuto inteiro é só do "Ver no meu herói", que agora também sai com um toque no mesmo botão */
+    if (comCena) { Formas.cena(P.cls, f, vai, E.forma[f], E.poder[f], PODER[f], () => { prev = null; rebuildAvatar(); log(`👁️ Esta foi a cena de <b>${E.forma[f]}</b>. Você continua como estava: a forma chega com a missão.`, 'sys'); }); return; }
+    if (prev && prev.f === f && time < prev.ate) { prev = null; rebuildAvatar(); return log('👁️ Seu herói voltou ao corpo dele.', 'sys'); }
+    vai(); log(`👁️ Vendo <b>${E.forma[f]}</b> no seu herói por 1 minuto. É só a aparência, e só você vê.`, 'sys');
   }
 
   // ---------------- 🎖️ presente de fundador (o Rone, 24/12: o Ludi "já está em um nível muito alto, deixar ele na evolução certa ou um

@@ -161,3 +161,13 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Janela que mostra gente:** usar `Vestido.de(r.s)` / `Vestido.meu()` e `Vestido.foto(v, depois)`. Nunca o desenho antigo da classe nem a `_foto.webp` pura, que não têm skin nem chapéu.
 - **Conferir sempre com dois navegadores ao mesmo tempo**, um deles de celular: quase tudo desse pedido parecia certo na tela da própria pessoa.
 - Bot só existe dentro de masmorra de grupo (decisão do Rone). Nada novo pode depender de bot no mundo.
+
+## Lições de 31/12 (refino por peça, ligação e defeitos)
+- **Lugar novo onde uma peça pode ficar guardada:** ou guarda o registro de `Pecas.guarda(id)`, ou entra em `Pecas.LUGARES`. Sem isso a faxina do refino (`limparRefino`) apaga as melhorias dela. Comparar item sempre por `Pecas.base(id)`.
+- **`ITEMS` tem protótipo com Proxy** (peças numeradas e fusão de cartas). Quem puser outro precisa chamar o de antes, senão o item vira `undefined` e a força some sem erro.
+- **Textura que já foi para a placa não muda de tamanho:** `dispose()` antes de pôr a imagem nova, senão fica preta.
+- **Desenho que só existe na placa de vídeo** (WebGLRenderTarget, cópia solta depois de enviar) some quando o telefone toma a imagem: pôr a função que refaz em `Volta.refaz`.
+- **Para testar ligação sem iPhone:** `WEBGL_lose_context` (perde e devolve), `document.hidden` trocado na mão e o servidor local pausado. Está tudo no `ESTADO.md` de 31/12.
+- **Recorte redondo em volta do herói** só serve para coisa grande (casa, muro, copa). Coisa fina e alta corta ao meio e o resto fica no ar: tem que sumir inteira.
+- **Bicho pesado:** pé parado no chão 60% do passo, quadril que desce quando as pernas abrem e passo contado pela distância. Subir e descer o corpo inteiro parece pulo.
+- **Portal e quadro de missões:** pelo menos 7 m entre quem lê e o portal (o portal puxa a 2,6 m).

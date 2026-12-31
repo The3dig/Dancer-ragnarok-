@@ -142,11 +142,15 @@ const Audio8 = (() => {
     } catch (e) { }
   }
   // qualquer toque/tecla destrava o som de novo (o iPhone suspende ao trocar a saída, ex.: ligar o cabo da TV)
-  const destravar = () => { if (ctx && ctx.state !== 'running') { sessaoPlayback(); try { ctx.resume(); } catch (e) { } } };
+  const destravar = ev => { if (!ctx) return; if (ctx.state !== 'running') { sessaoPlayback(); try { const p = ctx.resume(); if (p) p.catch(() => { }); } catch (e) { } } if (ev && ev.isTrusted) soltaMusicas(); if (cur && cur.el.paused && !calado() && !document.hidden) cur.el.play().catch(() => { }); };   /* a música parada pelo telefone volta junto */
+  /* o jogo voltou sozinho, sem toque (volta.js): o iPhone só libera cada tocador de música num toque de verdade. No primeiro, libera todos */
+  let semToque = false; function soltaMusicas() { if (!semToque || !decks.length) return; semToque = false; for (const d of decks) if (d !== cur && d.el.src) d.el.play().then(() => { if (d !== cur && !(cur && cur.prox === d)) d.el.pause(); }).catch(() => { }); }
+  /* na volta de uma ligação o relógio do som pode estar "ligado" e parado: confere e religa */
+  function desperta() { destravar(); if (!ctx) return; setTimeout(() => { if (!ctx || document.hidden || ctx.state !== 'running') return; const t = ctx.currentTime; setTimeout(() => { if (ctx.state === 'running' && ctx.currentTime === t && !document.hidden) ctx.suspend().then(() => ctx.resume()).catch(() => { }); }, 500); }, 700); }
   ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => addEventListener(ev, destravar, true));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) destravar(); });
   function init() {
-    sessaoPlayback();
+    sessaoPlayback(); if (!ctx && navigator.userActivation && !navigator.userActivation.hasBeenActive) semToque = true;
     if (ctx) { if (ctx.state === 'suspended' || ctx.state === 'interrupted') ctx.resume(); return; }
     /* 25/12 (o Rone: "fica tendo uns cliques"): no vídeo do Ludi o som falhava 65 vezes em 43 s, e cada falha é um estalo. No celular o
        bloco de som agora é maior (aguenta o jogo pesado), sem o eco de salão das músicas antigas e sem o grave que o alto-falante não toca */
@@ -455,7 +459,7 @@ const Audio8 = (() => {
   }
   function footstep(sand) { if (!ctx || !ambOn) return; noise(sfxBus, ctx.currentTime, 0.06, sand ? 0.08 : 0.05, 'bandpass', sand ? 900 : 500); }
 
-  const api = { init, play, batalha, prepara, stop, toggleMusic, volume, abaixa, cala, sfx, beat, ambient, step: footstep, get ctx() { return ctx; }, get master() { return master; }, get musicOn() { return musicOn; }, get tocando() { return !!ctx && ctx.state === 'running'; },
+  const api = { init, acorda: desperta, play, batalha, prepara, stop, toggleMusic, volume, abaixa, cala, sfx, beat, ambient, step: footstep, get ctx() { return ctx; }, get master() { return master; }, get musicOn() { return musicOn; }, get tocando() { return !!ctx && ctx.state === 'running'; },
     get musica() { return fileName; }, get luta() { return luta; }, get decks() { return decks; }, get cur() { return cur; } };
   return api;
 })();

@@ -76,7 +76,7 @@ const Manual = (() => {
   }
 
   // ---------------- o que você já tem
-  const vest = id => Object.values(P.equip || {}).includes(id), total = id => { const f = k => (P.inv[k] || 0) + (vest(k) ? 1 : 0) + Object.values(P.cards || {}).filter(c => c === k).length; return ITEMS[id] && ITEMS[id].kind === 'carta' ? f(id) + f(id + '_t2') + f(id + '_t3') + f(id + '_t4') : f(id); }, tem = id => total(id) > 0;
+  const vest = id => Pecas.vestida(id), total = id => { const f = k => Pecas.naBolsa(k) + (vest(k) ? 1 : 0) + Object.values(P.cards || {}).filter(c => c === k).length; return ITEMS[id] && ITEMS[id].kind === 'carta' ? f(id) + f(id + '_t2') + f(id + '_t3') + f(id + '_t4') : f(id); }, tem = id => total(id) > 0;
   const nivel = id => Vida.nivelItem(id), SETS = () => Vida.SETS, serve = I => !I.cls || I.cls === P.cls, S = () => P.manual = P.manual && P.manual.L ? P.manual : { L: [] }, marcado = id => S().L.find(m => m.id === id);
   const icone = id => typeof Icones !== 'undefined' ? Icones.html(id) : (ITEMS[id] || {}).ic || '', retrato = t => tenta(() => Icones.retrato(t), '') || `${G0()}arte/ui/ic_lobo.webp`, mago = () => !!(CLASSES[P.cls] || {}).magic;
 

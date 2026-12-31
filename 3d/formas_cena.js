@@ -21,8 +21,8 @@
 
   let on = false; const ehGente = g => { if (g.userData.ator || g.userData.gente) return true; for (const c of g.children) if (c.isSprite || c.isGroup && c.children.some(q => q.isSprite)) return true; return false; };
   Formas.emCena = () => on;
-  Formas.cena = (cls, f, troca, nome, poder, texto) => {
-    if (on) { try { troca(); } catch (e) { console.warn(e); } return; } on = true; closeDialog(); if (typeof fecharJanelas === 'function') try { fecharJanelas(''); } catch (e) { }
+  Formas.cena = (cls, f, troca, nome, poder, texto, fim) => {   /* fim: chamado quando a cena termina (31/12) */
+    if (on) { if (fim) return; try { troca(); } catch (e) { console.warn(e); } return; } on = true; closeDialog(); if (typeof fecharJanelas === 'function') try { fecharJanelas(''); } catch (e) { }
     const d3 = Formas.tem(cls), C0 = CLASSES[cls] || {}, acc = (C0.colors && C0.colors.accent) || 0xffc860, I0 = d3 ? Formas.info(cls, f - 1) : { luz: acc, asa: acc, tam: 1 }, I = d3 ? Formas.info(cls, f) : { luz: acc, asa: acc, tam: 1 + f * .02 };
     const cor = I.luz, hex = '#' + new THREE.Color(cor).getHexString(), ov = document.createElement('div'); ov.id = 'evocena'; ov.style.setProperty('--c', hex);
     ov.innerHTML = `<div class="ec-luz"></div><div class="ec-t"><small>${f}ª EVOLUÇÃO</small><b>${nome}</b><p><b>${poder}</b>${texto ? ' · ' + texto : ''}</p></div>`; document.body.appendChild(ov); const luz = ov.querySelector('.ec-luz'), tx = ov.querySelector('.ec-t');
@@ -30,7 +30,7 @@
     let pronto = !d3, pc = null; if (d3) { pc = Formas.peca(cls, f, true); pc.pronto.then(() => { pronto = true; }).catch(() => { pronto = true; }); }
     const y0 = camS.yaw, d0 = camS.dist, p0 = camS.pitch, x = P.x, z = P.z, face = y0 + .42, rel = () => performance.now() * (Formas.lenta || 1), ini = rel(); let t1 = 0, ult = ini, trocou = false, marcas = {}, raf = 0; const uma = (k, fn) => { if (!marcas[k]) { marcas[k] = 1; try { fn(); } catch (e) { console.warn(e); } } };
     document.body.classList.add('em-cena'); requestAnimationFrame(() => ov.classList.add('on')); P.sit = false; P.qGo = P.qGo || null; if (P.montado && typeof Montaria !== 'undefined') Montaria.descer(); if (typeof autoStop === 'function') autoStop('');
-    const at = () => L && L.sprite, tam = Math.max(I.tam, 1), som = (n, o) => { try { Som.toca(n, o); } catch (e) { } }, fx = (n, o) => { try { Golpes.luz(n, o); } catch (e) { } };
+    const at = () => L && L.sprite, tam = Math.max(I.tam, 1), som = (n, o) => { try { Som.toca(n, o); } catch (e) { } }, meus = [], fx = (n, o) => { try { meus.push(Golpes.luz(n, o)); } catch (e) { } }, broto = (...q) => { meus.push(Golpes.broto(...q)); };   /* meus: as luzes e os cristais da cena; acabou a cena, acabam todos (num aparelho lento sobravam em volta do herói) */
     /* quem está por perto sai da frente da câmera enquanto dura a cena (só aqui, no meu aparelho) */
     const saiu = new Map(), some = () => { for (const g of scene.children) if (g !== lyra && g.isGroup && !saiu.has(g) && Math.hypot(g.position.x - x, g.position.z - z) < 9 && g.scale.x > .01 && ehGente(g)) saiu.set(g, g.scale.clone()); for (const g of saiu.keys()) g.scale.setScalar(.0001); }, volta = () => { for (const [g, s] of saiu) g.scale.copy(s); saiu.clear(); };
     const poe = (map, c, o) => { try { VFX.particle(o.p, c, { map, ...o }); } catch (e) { } };
@@ -51,13 +51,13 @@
         camS.yaw = face - .30 + s * .12; camS.pitch = li(.04, .16, sv(0, 3, s)); camS.dist = li(3.5 * tam, 5.3 * tam, sv(.2, 2.2, s)); camS.sobe = li(-.10, -.46 * tam, sv(1., 2.6, s));
         if (s > .05) uma('b0', () => { som('explode_magico', { vol: 1 }); som('pilar', { vol: .7 }); TREMOR = Math.max(TREMOR, 1.1); }); if (s > .58) uma('b1', () => { som('asas', { vol: 1, tom: .8 }); som('trombeta', { vol: .8 }); TREMOR = Math.max(TREMOR, .8); for (let i = 0; i < 4; i++) fx('onda', { x, y: P.y + .14 + i * .02, z, h: (5 + i * 3.4) * 1.6, cor: i % 2 ? I.asa : cor, life: .8, atraso: i * .09 }); fx('coluna', { x, y: P.y, z, w: 3.2, h: 9, cor, life: 1.1, frente: -.9 });
           if (cls === 'thornox') { fx('sol', { x, y: P.y + 1.6, z, h: 5.6 * tam, cor: 0xffb030, life: 2.2, frente: -1.1 }); fx('circulo', { x, y: P.y + .12, z, h: 7, cor, life: 2.4, p: [1, 1, 1] }); }
-          if (cls === 'lyra' && Golpes.broto) { for (let i = 0; i < 14; i++) { const an = i / 14 * T2; Golpes.broto('cristal', x + Math.sin(an) * 2.6, z + Math.cos(an) * 2.6, { h: .9 + Math.random() * .9, cor: i % 4 ? 0x8fd0ff : 0xffe9a8, v: i, inc: .5, gira: an, atraso: .03 * (i % 4), life: 2 }); } fx('circulo', { x, y: P.y + .12, z, h: 6.4, cor, life: 2.6, p: [1, 1, 1] }); }
-          if (cls === 'kravenox' && Golpes.broto) for (let i = 0; i < 12; i++) { const an = i / 12 * T2; Golpes.broto('espinho', x + Math.sin(an) * 2.7, z + Math.cos(an) * 2.7, { h: 1.1 + Math.random() * .9, v: i, inc: .5, gira: an, atraso: .03 * (i % 4), life: 1.8 }); } });
+          if (cls === 'lyra' && Golpes.broto) { for (let i = 0; i < 14; i++) { const an = i / 14 * T2; broto('cristal', x + Math.sin(an) * 2.6, z + Math.cos(an) * 2.6, { h: .9 + Math.random() * .9, cor: i % 4 ? 0x8fd0ff : 0xffe9a8, v: i, inc: .5, gira: an, atraso: .03 * (i % 4), life: 2 }); } fx('circulo', { x, y: P.y + .12, z, h: 6.4, cor, life: 2.6, p: [1, 1, 1] }); }
+          if (cls === 'kravenox' && Golpes.broto) for (let i = 0; i < 12; i++) { const an = i / 12 * T2; broto('espinho', x + Math.sin(an) * 2.7, z + Math.cos(an) * 2.7, { h: 1.1 + Math.random() * .9, v: i, inc: .5, gira: an, atraso: .03 * (i % 4), life: 1.8 }); } });
         if (Math.random() < .5 && s < 4) { const an = Math.random() * T2, r = .5 + Math.random() * 1.6; poe(VFX.T.spark, Math.random() < .5 ? cor : I.asa, { p: V(x + Math.sin(an) * r, P.y + Math.random() * .6, z + Math.cos(an) * r), size: .3, v: V(0, 1.4 + Math.random() * 1.8, 0), drag: .2, life: 1.2 }); }
         if (s > 1.15) uma('t', () => { tx.classList.add('on'); som('subiu', { vol: .9 }); });
         if (s > 4.5) uma('fim', () => { ov.classList.remove('on'); tx.classList.remove('on'); document.body.classList.remove('em-cena'); });
         if (s > 4.5) { const k = sv(4.5, 5.5, s); camS.yaw = li(camS.yaw, y0, k); camS.dist = li(camS.dist, d0, k); camS.pitch = li(camS.pitch, p0, k); camS.sobe *= 1 - k; volta(); }
-        if (s > 5.5) { P.flutua = 0; if (a) { a.branco = 0; a.abre = 1; a.cresce = 1; } camS.yaw = y0; camS.dist = d0; camS.pitch = p0; camS.sobe = 0; volta(); ov.remove(); on = false; return; }
+        if (s > 5.5) { P.flutua = 0; if (a) { a.branco = 0; a.abre = 1; a.cresce = 1; } camS.yaw = y0; camS.dist = d0; camS.pitch = p0; camS.sobe = 0; volta(); ov.remove(); on = false; for (const q of meus) if (q) q.t = q.max; if (fim) try { fim(); } catch (e) { console.warn(e); } return; }
       }
       raf = requestAnimationFrame(passo);
     }; raf = requestAnimationFrame(passo);

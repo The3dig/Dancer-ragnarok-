@@ -41,7 +41,7 @@ const MODO_LEVE = (() => {
 // o celular ficou sem memória de vídeo (o iPhone "perde" o desenho 3D): a imagem congelava pela metade e só o chat
 // continuava funcionando (bug da Lady Ingrid na Ponte dos Mortos). Agora o jogo avisa, salva, liga o modo leve e recarrega sozinho.
 renderer.domElement.addEventListener('webglcontextlost', e => {
-  e.preventDefault();
+  e.preventDefault(); if (window.Volta) return Volta.perdeu();   /* 31/12: espera a imagem voltar e segue de onde estava (volta.js); o resto daqui só vale enquanto o jogo ainda está abrindo */
   try { localStorage.setItem('modoLeve', '1'); } catch (er) { }
   const d = document.createElement('div'); d.id = 'perdeu3d';
   d.innerHTML = '<div><b>🔄 A imagem do jogo travou</b><br>O celular ficou sem memória de vídeo. Seu progresso está salvo.<br>Voltando em instantes, com o <b>🐢 Modo leve</b> ligado.</div>';
@@ -417,9 +417,7 @@ function rectReal(el) {
   return { left: r.left * z, top: r.top * z, width: r.width * z, height: r.height * z, right: r.right * z, bottom: r.bottom * z };
 }
 let lastFit = '';
-// 🖤 tela preta com os botões em cima (print do Rone): o iPhone tirou a placa de vídeo do jogo por falta de memória.
-// Guarda o jogo e recarrega sozinho, voltando no mesmo lugar.
-addEventListener('load', () => { const cv = document.getElementById('cv3'); if (cv) cv.addEventListener('webglcontextlost', e => { e.preventDefault(); try { if (typeof running !== 'undefined' && running) save(); } catch (er) { } setTimeout(() => (window.recarregar || (() => location.reload()))(), 400); }); });
+// 🖤 tela preta com os botões em cima (o iPhone tirou a placa de vídeo do jogo): quem cuida agora é o volta.js
 function fitScreen() {
   const ae = document.activeElement; if (ae && ae.tagName === 'INPUT' && running) return;   // teclado aberto: mantém o tamanho
   measure();
@@ -639,7 +637,7 @@ const FGATE_V = { x: 586, z: -742 }, VALE_GATE = { x: 714, z: -742 };          /
 const VIGIL = { x: 742, z: -742 }, VPONTE = { x0: -836, z1: -872, x: 900 }, VGUARD = { x: 900, z: -868 };
 const inVale = (x, z) => z < -300 && x > 650 && x < 1000;
 // Cidade Submersa (livro I, caps. 9 e 10): ilhas de uma cidade suspensa no vazio (x > 1000), níveis 70–86
-const VGATE_C = { x: 900, z: -873 }, CGATE = { x: 1074, z: -760 };           // a queda no fim da Ponte dos Mortos e a chegada na Cidade
+const VGATE_C = { x: 900, z: -873 }, CGATE = { x: 1070.9, z: -758.4 };           // a queda no fim da Ponte dos Mortos e a chegada na Cidade
 const CREF = { x: 1084, z: -760 };
 // ilhas da cidade (centro e raio) e as pontes entre elas; o último trecho é o caminho invisível (livro I, cap. 10)
 const CILHAS = [{ x: 1084, z: -760, r: 16, n: 'Refúgio Suspenso' }, { x: 1140, z: -712, r: 19, n: 'Praça Quebrada' }, { x: 1190, z: -800, r: 17, n: 'Torres Rachadas' },
@@ -2237,7 +2235,7 @@ function irSacola() {
 setInterval(() => {
   let b = $('btn-sacola'); const tem = typeof P !== 'undefined' && P.graves && P.graves.length && running;
   if (!tem) { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement('button'); b.id = 'btn-sacola'; b.title = 'Ir até a sua sacola'; b.onclick = () => { Audio8.sfx('click'); irSacola(); }; document.body.appendChild(b); }
+  if (!b) { b = document.createElement('button'); b.id = 'btn-sacola'; b.title = 'Ir até a sua sacola'; b.onclick = () => { Audio8.sfx('click'); irSacola(); }; ($('mapbox') || document.body).appendChild(b); }
   const n = P.graves.reduce((t, g) => t + Object.values(g.items || {}).reduce((a, c) => a + c, 0), 0); b.innerHTML = `🎒<small>${n}</small>`;
 }, 1500);
 function checkGrave() {
@@ -4207,7 +4205,7 @@ function start(fromSave) {
   $('title').classList.add('hidden'); $('hud').classList.remove('hidden'); camera.clearViewOffset();
   if (fromSave) {
     const s = loadSave();
-    Object.assign(P, { race: 'humano', cls: 'dancarina', gender: 'f', hair: 0, skin: 0, dex: 3, luk: 3 }, s, { inv: { red: 0, blue: 0, ...s.inv } });
+    Object.assign(P, { race: 'humano', cls: 'dancarina', gender: 'f', hair: 0, skin: 0, dex: 3, luk: 3 }, s, { inv: { red: 0, blue: 0, ...s.inv } }); if (typeof Pecas !== 'undefined') Pecas.arruma();   /* 31/12: refino por peça (pecas.js) */
     if (!CLASSES[P.cls] || !CLASSES[P.cls].hero) { P.cls = OLD_TO_HERO[P.cls] || 'kravenox'; P.race = 'humano'; }
     P.gender = CLASSES[P.cls].gender;   /* o "Bem-vindo" ou "Bem-vinda" segue sempre o herói */
     if (inTower(P.z)) { if (zoneOf(P.x, P.z) === 'casa') { P.x = FARM.x - 11; P.z = FARM.z - 1; } else if (MASMORRAS[zoneOf(P.x, P.z)]) { const s = MASMORRAS[zoneOf(P.x, P.z)].saida; P.x = s.x; P.z = s.z; } else { P.x = CIT.x; P.z = CIT.z + 8; } }
@@ -4333,8 +4331,11 @@ function tickFundo() {
     if (typeof AutoCaca !== 'undefined' && AutoCaca._tick) try { AutoCaca._tick(); } catch (e) { }
   }
 }
+/* 31/12: o iPhone às vezes volta de uma ligação sem chamar mais o desenho: volta.js confere e chama de novo (cancela o pedido antigo, então nunca ficam dois) */
+let pedidoLoop = 0, ultimoLoop = 0;
+window.religaDesenho = () => { if (document.hidden || window.VR_ATIVO || performance.now() - ultimoLoop < 700) return; cancelAnimationFrame(pedidoLoop); pedidoLoop = requestAnimationFrame(loop); };
 function loop(now) {
-  if (!window.VR_ATIVO) requestAnimationFrame(loop);                  // no VR quem chama é o óculos (vr.js)
+  if (!window.VR_ATIVO) pedidoLoop = requestAnimationFrame(loop); ultimoLoop = performance.now();                  // no VR quem chama é o óculos (vr.js)
   if (document.hidden) return; if (window.ESCOLHA) { last = now; return; }   /* a tela de heróis cobre tudo (escolha/ponte.js): o mundo não é desenhado */
   if (FRAME_MS && now - lastFrame < FRAME_MS - 3) return;
   lastFrame = now;

@@ -30,7 +30,7 @@ const PvP = (() => {
     if (fl === 'p') return '#ff8ad8';
     return null;
   }
-  let hits = [], seq = 0, killedBy = null, bags = [], given = null, take = null;
+  let hits = [], seq = 0, killedBy = null, bags = [], given = null, take = null; Pecas.LUGARES.push(() => bags);   /* a própria sacola, recuperada, volta com o refino */
   const seen = new Map();                       // último hit aplicado de cada atacante
   const proxies = new Map();
 
@@ -177,7 +177,7 @@ const PvP = (() => {
   // ---------------- o que eu publico
   function pres() {
     const fl = state();
-    return { fl, pk: fl === 'r' ? F().red : 0, hits: hits.length ? hits : null, kb: killedBy, bags: bags.length ? bags : null, given, take: take ? { id: take.id } : null };
+    return { fl, pk: fl === 'r' ? F().red : 0, hits: hits.length ? hits : null, kb: killedBy, bags: bags.length ? bags.map(b => ({ ...b, items: Pecas.paraFora(b.items) })) : null, given, take: take ? { id: take.id } : null };
   }
   // ---------------- botão do modo PvP
   function init() {

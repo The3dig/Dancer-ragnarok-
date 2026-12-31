@@ -33,7 +33,7 @@ const Amigos = (() => {
   const pct = d => { if (D().pronto(d)) return 100; const v = parte(d) * 100; return v > 0 ? Math.max(1, Math.min(99, Math.floor(v))) : 0; };   /* 100% só quando dá para receber */
   const pecaDe = id => { for (const d of D().MESTRES[id].lista) for (const e of d.da.e || []) return e; return null; };   /* o Balhulk não tem peça: o prêmio dele é segredo */
   const vestidas = () => prova ? 1 : Object.values(P.equip || {}).filter(id => ITEMS[id] && ITEMS[id].set === 'amigos').length;
-  const minha = id => { const d = D().MESTRES, M = Object.values(d).flatMap(m => m.lista).find(x => (x.da.e || []).includes(id)); return !!(M && feito(M)) || (P.inv && P.inv[id] || 0) > 0 || Object.values(P.equip || {}).includes(id); };
+  const minha = id => { const d = D().MESTRES, M = Object.values(d).flatMap(m => m.lista).find(x => (x.da.e || []).includes(id)); return !!(M && feito(M)) || !!P.inv && Pecas.tem(id); };
   const extras = id => { const k = Object.keys(D().MESTRES).find(q => D().MESTRES[q].saga === id); return k ? D().MESTRES[k].lista : []; };   /* o Rivas também tem os três desafios dele (zahir) */
   const doAmigo = (id, d) => D().MESTRES[id].lista.includes(d) || extras(id).includes(d);
   const seguindo = id => { const F = P.dsfFoco, d = F && [...D().MESTRES[id].lista, ...extras(id)].find(x => x.id === F.id); return d && !feito(d) ? d : null; };

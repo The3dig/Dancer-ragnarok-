@@ -9,7 +9,7 @@
 const SERVIDOR_MMO = (typeof Nuvem !== 'undefined' ? Nuvem.WS : 'wss://kravenox-mmo.kravenox.workers.dev') + '/mundo/reino';
 // sala por WebSocket com a mesma cara da sala do Claude: presence() e onPeers()
 function salaServidor(url, aoMsg) {
-  let ws = null, me = null, cb = null, pend = null, espera = 1000, aberta = false, falhas = 0, parado = false;
+  let ws = null, me = null, cb = null, pend = null, espera = 1000, aberta = false, falhas = 0, parado = false, ouvi = 0, vez = 0;   /* ouvi: a última vez que o servidor falou */
   const uso = { in: 0, out: 0, t0: Date.now() };           // dados de internet desta sessão (bytes)
   const mandar = t => { try { ws.send(t); uso.out += t.length + 6; return true; } catch (e) { return false; } };
   const peers = new Map();
@@ -20,15 +20,15 @@ function salaServidor(url, aoMsg) {
     cb({ peers: list, joined, left });
   };
   function conectar() {
-    if (parado) return;
+    clearTimeout(vez); if (parado) return;
     const tk = typeof Nuvem !== 'undefined' && Nuvem.token ? (url.includes('?') ? '&' : '?') + 'token=' + Nuvem.token : '';
-    let este; try { este = ws = new WebSocket(url + tk); } catch (e) { setTimeout(conectar, espera = Math.min(espera * 2, 30000)); return; }
+    let este; try { este = ws = new WebSocket(url + tk); } catch (e) { vez = setTimeout(conectar, espera = Math.min(espera * 2, 30000)); return; }
     const velha = () => ws !== este;                                   // uma conexão antiga minha (a internet caiu e o jogo já abriu outra): os avisos dela não valem
-    ws.onopen = () => { aberta = true; espera = 1000; falhas = 0; if (pend) mandar(JSON.stringify({ t: 'p', s: pend })); };
+    ws.onopen = () => { if (velha()) return; ouvi = Date.now(); aberta = true; espera = 1000; falhas = 0; if (pend) mandar(JSON.stringify({ t: 'p', s: pend })); };
     // os nomes de personagem são únicos: alguém com o meu nome é uma conexão velha minha (o fantasma de mim mesmo)
     const souEu = s => !!(s && typeof P !== 'undefined' && P.name && s.n === P.name);
     ws.onmessage = e => {
-      if (velha()) return;
+      if (velha()) return; ouvi = Date.now();
       if (typeof tickFundo === 'function') try { tickFundo(); } catch (er) { }   // janela em segundo plano: cada mensagem do servidor também move o jogo
       uso.in += (e.data.length || 0) + 4;
       if (e.data === 'pong') return;
@@ -42,19 +42,24 @@ function salaServidor(url, aoMsg) {
     };
     ws.onclose = async ev => {
       if (velha()) return;
-      const eraAberta = aberta;
-      aberta = false; const left = [...peers.keys()].map(peer => ({ peer })); peers.clear(); me = null; emit([], left);
-      if (aoMsg) aoMsg({ t: 'caiu' });
+      const eraAberta = aberta; caiu();
       if (ev && ev.code === 4001) { parado = true; if (typeof Net !== 'undefined') Net.fora('Sua conta entrou em outro aparelho.'); return; }
       if (!eraAberta && ++falhas >= 3 && typeof Nuvem !== 'undefined') { const ok = await Nuvem.valida(); if (ok === false) { parado = true; Nuvem.avisoLogin(); return; } }
-      setTimeout(conectar, espera); espera = Math.min(espera * 2, 15000);        // cai a internet: tenta de novo, cada vez esperando mais
+      if (velha()) return; clearTimeout(vez); vez = setTimeout(conectar, espera); espera = Math.min(espera * 2, 15000);        // cai a internet: tenta de novo, cada vez esperando mais
     };
     ws.onerror = () => { };
   }
+  function caiu() { aberta = false; const left = [...peers.keys()].map(peer => ({ peer })); peers.clear(); me = null; emit([], left); if (aoMsg) aoMsg({ t: 'caiu' }); }
+  /* 31/12: a conexão que morreu calada (ligação, celular dormindo, Wi-Fi que virou 4G) parece aberta, mas ninguém responde. Larga e abre outra na hora */
+  function troca() { if (parado) return; const v = ws; if (aberta) caiu(); espera = 1000; falhas = 0; conectar(); try { if (v && v !== ws) v.close(); } catch (e) { } }
+  function acorda(fora) {
+    if (parado) return; if (!aberta) return troca(); if (fora < 4000) return;
+    const t = Date.now(), w = ws; mandar('ping'); setTimeout(() => { if (ws === w && ouvi < t && !document.hidden) troca(); }, 2500);
+  }
   conectar();
-  setInterval(() => { if (aberta) mandar('{"t":"hb"}'); }, 5000);   // "ainda estou aqui" (mantém o mundo acordado)
+  setInterval(() => { if (!aberta) return; mandar('{"t":"hb"}'); if (document.hidden) return; const q = Date.now() - ouvi; if (q > 26000) troca(); else if (q > 12000) mandar('ping'); }, 5000);   // "ainda estou aqui" (mantém o mundo acordado)
   return {
-    servidor: true, get aberta() { return aberta; },
+    servidor: true, acorda, get aberta() { return aberta; },
     presence(s) { pend = s; if (aberta) mandar(JSON.stringify({ t: 'p', s })); return Promise.resolve(); },
     send(o) { return aberta ? mandar(JSON.stringify(o)) : false; }, uso,
     onPeers(f) { cb = f; emit(); },
@@ -134,9 +139,9 @@ const Net = (() => {
     if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
   }
   function fora(msg) {
-    foraMsg = msg; if (typeof Nuvem !== 'undefined') Nuvem.parar();
+    foraMsg = msg; if (window.Volta) { Volta.marca(); var volto = localStorage.getItem('reino-volta'); Volta.esquece(); } if (typeof Nuvem !== 'undefined') Nuvem.parar();
     pausaTela(true, `🔌 ${esc(msg)}<small>Pode ser outra aba, o atalho da Tela de Início ou outro celular com o seu usuário.</small><button id="volta-aqui" class="volta-aqui">▶️ Continuar jogando aqui</button>`);
-    setTimeout(() => { const b = document.getElementById('volta-aqui'); if (b) b.addEventListener('pointerdown', e => { e.stopPropagation(); try { save(); } catch (er) { } (window.recarregar || (() => location.reload()))(); }); }, 50);
+    setTimeout(() => { const b = document.getElementById('volta-aqui'); if (b) b.addEventListener('pointerdown', e => { e.stopPropagation(); try { save(); if (volto) localStorage.setItem('reino-volta', volto); } catch (er) { } (window.recarregar || (() => location.reload()))(); }); }, 50);
   }
   // ---------------- laço
   function update(dt) {
@@ -245,6 +250,7 @@ const Net = (() => {
   return { peers, get me() { return myPeer; },
     init, update, kvxOthers, facOthers, fbOthers, perto, say, tickMyBubble, fora, jaConectou: false,
     on(t, f) { handlers[t] = f; }, economia, get uso() { return room && room.uso ? room.uso : { in: 0, out: 0, t0: Date.now() }; }, send(o) { return !!(room && room.send && room.send(o)); },
-    get pausa() { return !!room && room.servidor && (!room.aberta || !!foraMsg); },
+    acorda(fora) { if (room && room.acorda) room.acorda(fora || 0); },
+    get pausa() { return !!(window.Volta && Volta.parado) || !!room && room.servidor && (!room.aberta || !!foraMsg); },
     get connected() { return !!room && (!room.servidor || room.aberta); }, get count() { return remotes.size + 1; } };
 })();

@@ -47,7 +47,7 @@ const Mochila = (() => {
 
   // ---------------- a ordem da grade: peças, cartas, o que se usa, material (e em cada grupo, o melhor primeiro)
   const GRUPO = I => I.kind === 'equip' ? 0 : I.kind === 'carta' ? 1 : I.kind === 'montaria' ? 2 : I.kind === 'isca' ? 3.5 : I.use || I.heal || I.spH ? 3 : I.kind === 'ninho' ? 4 : I.kind === 'mat' ? 5 : 6;
-  const PESO = (id, I) => I.kind === 'equip' ? (I.rar || 0) * 1000 + C.nivelItem(id) : I.kind === 'carta' ? (I.mestre ? 9000 : I.fusao ? 7000 : 0) + (I.tier || 1) * 1000 + ((MOBDEF[I.mob] || {}).lv || 0) : I.sell || 0;
+  const PESO = (id, I) => I.kind === 'equip' ? (I.rar || 0) * 1000 + C.nivelItem(id) + (C.refOf(id) + C.despOf(id)) * .01 : I.kind === 'carta' ? (I.mestre ? 9000 : I.fusao ? 7000 : 0) + (I.tier || 1) * 1000 + ((MOBDEF[I.mob] || {}).lv || 0) : I.sell || 0;
   const arruma = L => L.map(id => [GRUPO(ITEMS[id]), PESO(id, ITEMS[id]), id]).sort((a, b) => a[0] - b[0] || b[1] - a[1]).map(q => q[2]);
 
   // ---------------- o herói e os espaços
@@ -150,10 +150,10 @@ const Mochila = (() => {
   }
   /* o conjunto: o que você veste, o que está guardado, o que falta e quem solta */
   function conjunto(st) {
-    const D = C.SETS[st]; if (!D) return resumo(); const n = C.setCount()[st] || 0, V = new Set(Object.values(P.equip).filter(Boolean)), L = Object.keys(ITEMS).filter(id => ITEMS[id].kind === 'equip' && ITEMS[id].set === st && (!ITEMS[id].cls || ITEMS[id].cls === P.cls));
-    const linhaP = id => { const v = V.has(id), g = P.inv[id] > 0, o = !v && !g && typeof Mascotes !== 'undefined' && Mascotes.ondeAchar ? Mascotes.ondeAchar(id)[0] : null; return `<button class="${v ? 'tem' : g ? 'guar' : 'falta'}" data-a="${g && !v ? 'sel' : 'ondecai'}" data-v="${id}"><span class="mo-pi r${ITEMS[id].rar || 0}">${icone(id)}</span><span><b>${ITEMS[id].name}</b><small>${v ? 'vestida' : g ? 'está na mochila: toque para vestir' : o ? `cai de <b>${o.nome}</b> (Nv ${o.lv})` : ITEMS[id].desafio ? 'prêmio de desafio' : 'ainda não achada'}</small></span></button>`; };
+    const D = C.SETS[st]; if (!D) return resumo(); const n = C.setCount()[st] || 0, V = new Set(Object.values(P.equip).filter(Boolean).map(Pecas.base)), L = Object.keys(ITEMS).filter(id => ITEMS[id].kind === 'equip' && ITEMS[id].set === st && (!ITEMS[id].cls || ITEMS[id].cls === P.cls));
+    const linhaP = id => { const v = V.has(id), na = Pecas.irmas(id).sort((a, b) => C.refOf(b) + C.despOf(b) - C.refOf(a) - C.despOf(a))[0], g = !!na, o = !v && !g && typeof Mascotes !== 'undefined' && Mascotes.ondeAchar ? Mascotes.ondeAchar(id)[0] : null; return `<button class="${v ? 'tem' : g ? 'guar' : 'falta'}" data-a="${g && !v ? 'sel' : 'ondecai'}" data-v="${g && !v ? na : id}"><span class="mo-pi r${ITEMS[id].rar || 0}">${icone(id)}</span><span><b>${ITEMS[id].name}</b><small>${v ? 'vestida' : g ? 'está na mochila: toque para vestir' : o ? `cai de <b>${o.nome}</b> (Nv ${o.lv})` : ITEMS[id].desafio ? 'prêmio de desafio' : 'ainda não achada'}</small></span></button>`; };
     const T = D.tiers || [[4, D.bonus]], Pd = typeof Arsenal !== 'undefined' && Arsenal ? Arsenal.PODER[st] || [] : [];
-    const veste = L.filter(id => V.has(id)), falta = L.filter(id => !V.has(id)).sort((a, b) => (P.inv[b] > 0) - (P.inv[a] > 0)), O = origem(st), sub = t => `<b class="mo-sub">${t}</b>`;
+    const veste = L.filter(id => V.has(id)), falta = L.filter(id => !V.has(id)).sort((a, b) => (Pecas.naBolsa(b) > 0) - (Pecas.naBolsa(a) > 0)), O = origem(st), sub = t => `<b class="mo-sub">${t}</b>`;
     return `<aside class="mo-d"><div class="mo-dr"><b class="mo-n">${D.name}</b><small>${n} de ${D.pecas || 4} peças vestidas</small>${O ? `<p class="mo-or">${O}</p>` : ''}${falta.length ? `${sub(O ? 'Faltam' : 'Faltam, e quem solta')}<div class="mo-pl">${falta.map(linhaP).join('')}</div>` : ''}
       ${sub('Bônus')}<div class="mo-tr">${T.map(([q, b]) => `<p class="${n >= q ? 'on' : ''}"><b>${q}</b><span>${C.modTxt(b)}</span></p>`).join('')}${Pd.map(([q, p]) => `<p class="${n >= q ? 'on' : ''}"><b>${q}</b><span>${Poderes.txt(p)}</span></p>`).join('')}</div>${veste.length ? `${sub('Vestidas')}<div class="mo-pl">${veste.map(linhaP).join('')}</div>` : ''}</div></aside>`;
   }
