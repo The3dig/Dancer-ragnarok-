@@ -82,7 +82,7 @@ const Agenda = (() => {
 
   // ---------------- a janela
   let aba = 'agora', det = null, rel = null;
-  const ABAS = [['agora', 'btn_agenda', 'Agora'], ['semana', 'btn_tarefas', 'Semana'], ['guilda', 'btn_guild', 'Guilda']];
+  const ABAS = [['agora', 'btn_agenda', 'Agora'], ['semana', 'ic_relogio', 'Semana'], ['guilda', 'btn_guild', 'Guilda']];
   const selo = o => o.g === 'guilda' ? '<i class="ag-gd">da guilda</i>' : '';
   const cartao = (o, quando) => `<button class="ag-l g-${o.g}${o.on ? ' on' : ''}" data-ev="${o.id}">${img(o.img)}<span class="ag-tx"><b>${o.nome}</b><small>${o.sub || o.onde}</small>${selo(o)}</span><span class="ag-qd">${quando}</span></button>`;
   const acaba = o => `<b class="ag-vivo">AGORA</b><small>acaba em ${falta(o.t1 - Date.now())}</small>`, vem = o => `<b>${falta(o.t0 - Date.now())}</b><small>${quandoDia(marco(o.t0, o).getTime())}, ${hora(o.t0, o)}</small>`;
@@ -93,7 +93,7 @@ const Agenda = (() => {
     return `<div class="ag-dois"><section class="pd-r">${Padrao.faixa('btn_agenda', 'Acontecendo agora')}${on.map(o => cartao(o, acaba(o))).join('')}${caiu.map(o => `<div class="ag-vz">✅ <b>${o.nome}</b> já caiu desta vez.</div>`).join('')}${on.length || caiu.length ? '' : prox[0] ? `<div class="ag-vz">Nenhum evento de hora marcada neste momento.<br>O próximo é <b>${prox[0].nome}</b>, em <b>${falta(prox[0].t0 - n)}</b>.</div>` : ''}
         ${Padrao.faixa('tj_sol', 'Hoje, o dia inteiro')}${V.map(o => cartao(o, o.conta ? `<b>${o.conta}</b><small>achados</small>` : '<small>até a meia-noite</small>')).join('')}
         ${Padrao.faixa('ic_ciclo', 'Toda hora')}${hr.map(o => cartao(o, o.on ? acaba(o) : `<b>${falta(o.t0 - n)}</b><small>às ${hora(o.t0, o)}</small>`)).join('')}</section>
-      <section class="pd-r">${Padrao.faixa('btn_tarefas', 'A seguir')}${prox.map(o => cartao(o, vem(o))).join('')}</section></div>`;
+      <section class="pd-r">${Padrao.faixa('ic_relogio', 'A seguir')}${prox.map(o => cartao(o, vem(o))).join('')}</section></div>`;
   }
   function pagSemana() {
     const L = lista(meiaNoite(0), meiaNoite(7), MARCADOS), V = lista(meiaNoite(0), meiaNoite(7), VILA); let h = '';

@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-3zkhiq`** (versão 31/12 · 469, site v614). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-3zkhiq` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 471, site v615). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,18 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 468**
-- `sw.js`: dancarina-v618 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v613
-- Último aviso em `3d/avisos.js`: **n459**
+- Tela de entrada: **versão 31/12 · 471**
+- `sw.js`: dancarina-v619 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v615
+- Último aviso em `3d/avisos.js`: **n460**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: botões refeitos depois de ele jogar (versão 31/12 · 471)
+Rone: "Olha os botões alguns ficaram simples demais aquele da agenda parece o Google", "o do relógio não dá pra saber o que é", "o ícone de opções também está estranho".
+- **Régua:** quem nunca jogou entende o que o botão abre? Objeto só, liso e sem história não passa.
+- Tarefas = lista no pergaminho com espada e lacre (fundo verde); Agenda = tenda de festa com espadas, fogos e relógio pequeno (fundo roxo); Mais = MAIS escrito (fundo azul-petróleo).
+- Também refeitos: Conversa, Evoluir, Ajuda, Automático, Troca, Tela, Habilidades, Loja, Livro e Atributos (`scripts/icones/menu/pecas4.py`; `FUNDOS` em `acaba.py`).
+- O relógio solto virou `ui/ic_relogio` (tempo, "Semana", "A seguir"); `btn_agenda` é só a Agenda.
 
 ## Feito em 31/12: o equipamento de nível 20 só de cada herói (versão 31/12 · 468)
 Era o item 1 da FILA. O Rone, em 31/12, na lista do que faltava: "Menos as fotos dos amigos que não temos" (fazer o resto todo). Publicado com o sim dele ("já vai fazendo e colocando no ar").
