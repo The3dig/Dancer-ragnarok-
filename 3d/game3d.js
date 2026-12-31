@@ -3812,7 +3812,7 @@ function dialogoNaFrente() {
   poe(document.body, 'dlg-cima', on && [...document.body.children].some(e => (e.classList.contains('win') || TELAS_CHEIAS.includes(e.id)) && aberta(e)));
   poe(d, 'sobre', on && (document.body.classList.contains('dlg-cima') || ['skillwin', 'guildwin', 'bauwin', 'somwin'].some(id => { const e = $(id); return e && aberta(e); })));
 }
-function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false; dialogoNaFrente(); if (typeof Retratos !== 'undefined') Retratos.some(); }
+function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false; if (typeof VozNpc !== 'undefined') VozNpc.fecha();   /* a voz da conversa para junto (voz_npc.js) */ dialogoNaFrente(); if (typeof Retratos !== 'undefined') Retratos.some(); }
 function talk(n) {
   P.face = Math.atan2(n.x - P.x, n.z - P.z);
   if (typeof Quests !== 'undefined' && Quests.talk(n, () => talkBase(n))) return;

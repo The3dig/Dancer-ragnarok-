@@ -86,15 +86,17 @@ const Degraus = (() => {
   // ---------------- conversa com o Vigia Morvan
   const ver = { label: '👣 Ver as dez formas e os poderes', fn: () => { painel(); return false; } }, classe = n => (P.tier || 0) < 3 && fase() >= 4 ? [{ label: '🔥 Falar das provações de classe', fn: () => { talkClasse(n); return true; } }] : [];
   let talkClasse = () => { };
+  /* 🗣️ 31/12: o Morvan fala (voz_npc.js): a sabedoria ao oferecer, o parabéns ao terminar. A legenda é o que ele diz */
+  const voz = (f, reserva = '') => (typeof VozNpc !== 'undefined' && VozNpc.abre('morvan', f)) || reserva;
   function talk(nome) {
     const f = prox(); if (!f) return false; const E = eu(), nv = NV[f];
     if (P.lv < nv) { if (f === 4) return false; dialog('💬 Vigia Morvan', `${nome}, o próximo degrau só se abre no <b>nível ${nv}</b>: <b>${E.forma[f]}</b>.<br><br><i>“${E.fala[f]}”</i><br><br>Volte quando chegar lá.`, [ver, ...classe(nome), { label: 'Até mais' }]); return true; }
     if (!P.prova || P.prova.f !== f) {
-      dialog('💬 Vigia Morvan', `<i>“${E.fala[f]}”</i><br><br>👣 <b>${Q[f].t}</b> <small>(${f}ª evolução: ${E.forma[f]}${f === 4 ? `, 4ª classe` : ''})</small>${IrAtras.linhas(tarefas(f))}<br>Ao terminar: <b>${E.poder[f]}</b>. ${PODER[f]}`,
+      dialog('💬 Vigia Morvan', `${voz('sab' + f)}${E.fala[f]}<br><br>👣 <b>${Q[f].t}</b> <small>(${f}ª evolução: ${E.forma[f]}${f === 4 ? `, 4ª classe` : ''})</small>${IrAtras.linhas(tarefas(f))}<br>Ao terminar: <b>${E.poder[f]}</b>. ${PODER[f]}`,
         [{ label: 'Aceito a provação', fn: () => { P.prova = { f, k: {} }; log(`👣 <b>${Q[f].t}</b> começou. O progresso aparece no ⭐, à esquerda (toque para ir).`, 'gold'); banner('👣 ' + Q[f].t.toUpperCase()); Audio8.sfx('level'); try { save(); } catch (e) { } } }, ver, ...classe(nome), { label: 'Agora não' }]); return true;
     }
-    if (!pronta()) { dialog('💬 Vigia Morvan', `Ainda não, ${nome}. Toque no que falta e eu mostro o caminho.<br><br>👣 <b>${Q[f].t}</b>${IrAtras.linhas(tarefas(f))}`, [ver, { label: 'Continuar a provação' }]); return true; }
-    dialog('💬 Vigia Morvan', `Eu vi daqui, ${nome}. Poucos chegam a este degrau.<br><br>Feche os olhos… e levante como <b>${E.forma[f]}</b>.`, [{ label: `✨ Evoluir: ${E.forma[f]}`, fn: () => sobe(f) }, { label: 'Ainda não' }]); return true;
+    if (!pronta()) { dialog('💬 Vigia Morvan', `${voz(['falta1', 'falta2'], 'Ainda não.<br>')}${nome}, toque no que falta e eu mostro o caminho.<br><br>👣 <b>${Q[f].t}</b>${IrAtras.linhas(tarefas(f))}`, [ver, { label: 'Continuar a provação' }]); return true; }
+    dialog('💬 Vigia Morvan', `${voz('par' + f, 'Eu vi daqui. Poucos chegam a este degrau.<br><br>')}Feche os olhos, ${nome}… e levante como <b>${E.forma[f]}</b>.`, [{ label: `✨ Evoluir: ${E.forma[f]}`, fn: () => sobe(f) }, { label: 'Ainda não' }]); return true;
   }
   /* o golpe da última forma já entra num espaço livre da barra */
   function golpeNaBarra() { const id = 'soberano_' + P.cls; P.skillLv[id] = Math.max(1, P.skillLv[id] || 0); refreshSkills(); try { const b = ensureBar(), k = b.indexOf(null); if (!b.includes('s:' + id) && k >= 0) b[k] = 's:' + id; } catch (e) { } }
