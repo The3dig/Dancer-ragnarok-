@@ -36,7 +36,7 @@ const Livro = (() => {
 
   // ---------------- em que aba cada item mora
   const PEDACO = { arma: 'armas', armadura: 'armaduras', luvas: 'armaduras', botas: 'armaduras', anel: 'joias', colar: 'joias' };
-  const base = id => ITEMS[id] && ITEMS[id].tier ? id.replace(/_t\d$/, '') : id;   /* Forte, Invocada e Suprema contam como a mesma carta */
+  const base = n => { const id = Pecas.base(n); return ITEMS[id] && ITEMS[id].tier ? id.replace(/_t\d$/, '') : id; };   /* Forte, Invocada e Suprema contam como a mesma carta */
   function abaDe(id) { const I = ITEMS[id]; if (!I || I.tier || I.fusao || I.pacote || I.kind === 'isca' || I.kind === 'cos') return null; return I.kind === 'equip' ? PEDACO[I.slot] || null : I.kind === 'carta' ? 'cartas' : I.kind === 'montaria' || I.kind === 'ninho' ? 'montaria' : I.kind === 'mat' ? 'materiais' : 'outros'; }
   const serve = I => !I.cls || I.cls === P.cls, nivel = id => tenta(() => Vida.nivelItem(id), 1), rar = id => (ITEMS[id] || {}).rar || 0, meuLado = () => tenta(() => Faccoes.lado(), null);
   /* dá para conseguir? O que parou de cair e não vem de lugar nenhum não entra na conta. Na dúvida, entra */
@@ -80,28 +80,34 @@ const Livro = (() => {
   }
 
   // ---------------- 🔖 guardar uma no Livro (31/12). Só sai da mochila; a que está no corpo ou encaixada fica onde está. Tirar devolve a mesma
-  const GUARDA = new Set(['cartas']), guardavel = id => GUARDA.has(abaDe(base(id))), guardado = id => { const s = S(); return !!(s && s.g[base(id)]); }, guardados = k => k === 'chapeus' ? tenta(() => Chapeus.lista().filter(id => P.chap.a[id]).length, 0) : S() ? Object.keys(P.livro.g).filter(id => abaDe(id) === k).length : 0;
+  const GUARDA = new Set(['cartas', 'armas', 'armaduras', 'joias']), guardavel = id => GUARDA.has(abaDe(base(id))), guardado = id => { const s = S(); return !!(s && s.g[base(id)]); }, guardados = k => k === 'chapeus' ? tenta(() => Chapeus.lista().filter(id => P.chap.a[id]).length, 0) : S() ? Object.keys(P.livro.g).filter(id => abaDe(id) === k).length : 0;
   /* qual das que estão na mochila vai: a carta mais fraca primeiro (a Simples), para ninguém entregar uma Suprema sem querer */
-  const copia = id => [id, id + '_t2', id + '_t3', id + '_t4'].find(x => ITEMS[x] && P.inv[x] > 0) || null, sobras = k => listas().todos[k].filter(id => !guardado(id) && P.inv[id] > 0);
+  const melhoria = id => ['refine', 'desp', 'asc'].reduce((s, k) => s + ((P[k] && P[k][id]) || 0), 0), lisa = id => !melhoria(id), peca = id => !!ITEMS[id] && ITEMS[id].kind === 'equip', nomeDe = id => peca(id) ? tenta(() => Vida.nameOf(id), ITEMS[id].name) : ITEMS[id].name;
+  /* P.livro.g[id]: a comum guarda só o nome; a melhorada guarda o registro inteiro { id, r, d, a } (refino, estrelas, ascensão), do Pecas.guarda */
+  const qual = id => { const q = P.livro.g[id]; return q && typeof q === 'object' ? q.id : q; };
+  const copia = id => peca(id) ? (P.inv[id] > 0 ? id : Pecas.irmas(id).sort((a, b) => melhoria(a) - melhoria(b))[0] || null) : [id, id + '_t2', id + '_t3', id + '_t4'].find(x => ITEMS[x] && P.inv[x] > 0) || null, sobras = k => listas().todos[k].filter(id => !guardado(id) && P.inv[id] > 0 && lisa(id));   /* de uma vez só vão as que nunca foram melhoradas: refinada só pelo botão dela */
   const noDuelo = () => { if (P._duelo) log('⚖️ No Duelo da Guilda as peças são emprestadas: guarde no Livro depois da luta.', 'sys'); return !!P._duelo; };
-  function entrega(id) { const c = copia(id); if (!c) return null; P.inv[c]--; P.livro.g[id] = c; anota(id); return c; }
-  function guarda(id) { id = base(id); if (!S() || !guardavel(id) || guardado(id) || noDuelo()) return false; const q = deGuardar(id), c = entrega(id); if (!c) return false; Audio8.sfx('buff'); log(`📖 <b>${ITEMS[c].name}</b> foi para o Livro${q ? `: <b>${q}</b>` : ''}.`, 'gold'); depois(); return true; }
-  function guardaTudo(k) { if (!S() || noDuelo()) return; const L = sobras(k), h0 = BN.hp; for (const id of L) entrega(id); if (!L.length) return; Audio8.sfx('buff'); mede(); log(`📖 <b>${L.length}</b> ${k === 'cartas' ? L.length > 1 ? 'cartas foram' : 'carta foi' : L.length > 1 ? 'peças foram' : 'peça foi'} para o Livro${BN.hp > h0 ? `: <b>+${pc((BN.hp - h0) * 100)}%</b> de vida` : ''}.`, 'gold'); depois(); }
-  function tira(id) { const s = S(), c = s && s.g[id]; if (!c || noDuelo()) return; delete s.g[id]; const v = ITEMS[c] ? c : id; P.inv[v] = (P.inv[v] || 0) + 1; log(`📖 <b>${ITEMS[v].name}</b> saiu do Livro e voltou para a mochila.`, 'sys'); depois(); }
+  function entrega(id) { const c = copia(id); if (!c) return null; if (peca(id)) { const q = Pecas.guarda(c); if (!q) return null; P.livro.g[id] = q.r || q.d || q.a ? q : q.id; } else { P.inv[c]--; P.livro.g[id] = c; } anota(id); return c; }
+  function guarda(id) { id = base(id); if (!S() || !guardavel(id) || guardado(id) || noDuelo()) return false; const q = deGuardar(id), c = entrega(id); if (!c) return false; Audio8.sfx('buff'); log(`📖 <b>${nomeDe(c)}</b> foi para o Livro${q ? `: <b>${q}</b>` : ''}.`, 'gold'); depois(); return true; }
+  function guardaTudo(k) { if (!S() || noDuelo()) return; const L = sobras(k), q = DA[k][0], h0 = BN[q]; for (const id of L) entrega(id); if (!L.length) return; Audio8.sfx('buff'); mede(); log(`📖 <b>${L.length}</b> ${k === 'cartas' ? L.length > 1 ? 'cartas foram' : 'carta foi' : L.length > 1 ? 'peças foram' : 'peça foi'} para o Livro${BN[q] > h0 ? `: <b>+${pc((BN[q] - h0) * 100)}%</b> de ${DA[k][1]}` : ''}.`, 'gold'); depois(); }
+  function tira(id) { const s = S(), c = s && s.g[id]; if (!c || noDuelo()) return; delete s.g[id]; let v = ITEMS[c] ? c : id; if (peca(id)) v = Pecas.devolve(c && c.id ? c : { id: v }) || id; else P.inv[v] = (P.inv[v] || 0) + 1; log(`📖 <b>${nomeDe(v)}</b> saiu do Livro e voltou para a mochila.`, 'sys'); depois(); }
   function depois() { mede(); P.hp = Math.min(P.hp, stats.maxHp()); subiu(); grava(); if (aberto()) desenha(); }
 
   // ---------------- 💪 os dois bônus das cartas e o rank. Tudo medido uma vez (mede) e lido pronto (bonus), porque o jogo pergunta a cada golpe
   const pc = x => { const v = Math.floor(x * 10 + 1e-6) / 10; return (x > 0 && v < .1 ? .1 : v).toLocaleString('pt-BR'); };
   /* peso de cada carta: de bicho comum 1, de chefe ou arcana 2, de Mestre 4. As 98 somam CARTA_MAX, que dá os 12%; as primeiras rendem mais (a curva) */
   const CARTA_MAX = 162, TETO = 12, pesoC = id => { const I = ITEMS[id] || {}, D = MOBDEF[I.mob] || {}; return I.mestre ? 4 : I.arcana || id === 'carta_campeao' || D.boss || D.mini || D.field ? 2 : 1; }, curva = p => TETO * Math.min(1, Math.max(0, p) / CARTA_MAX) ** .62;
-  let donoM = null, BN = { dano: 0, hp: 0, xp: 0, cr: 0, drop: 0 }, pcG = 0, pcA = 0, pts = 0, rk = 0;
+  /* o que guardar dá em cada aba: [atributo, nome, teto em %, quantas peças a aba tem]. Nas peças cada uma vale 1, do bicho pequeno ao chefe: o Rone quer que
+     todo bicho valha a caça ("vai fazer as pessoas irem atrás de bichos pequenos") */
+  const DA = { cartas: ['hp', 'vida', TETO, CARTA_MAX], armas: ['dano', 'ataque e magia', 4, 25], armaduras: ['hp', 'vida', 4, 72], joias: ['sp', 'SP', 4, 39] }, curvaP = (k, n) => DA[k][2] * Math.min(1, Math.max(0, n) / DA[k][3]) ** .62;
+  let donoM = null, BN = { dano: 0, hp: 0, sp: 0, xp: 0, cr: 0, drop: 0 }, pcG = 0, pcA = 0, pts = 0, rk = 0;
   function mede() {
-    const s = S(); donoM = s; if (!s) { BN = { dano: 0, hp: 0, xp: 0, cr: 0, drop: 0 }; pts = rk = 0; return; } pcG = pcA = 0; for (const id of listas().todos.cartas) { if (ja.has(cod(id))) pcG += pesoC(id); if (s.g[id]) pcA += pesoC(id); }
-    pts = total().tem; for (const [k] of ABAS) if (k === 'chapeus' || GUARDA.has(k)) pts += guardados(k); rk = RANKS.filter(q => pts >= q[2]).length - 1; BN = { dano: curva(pcG) / 100, hp: curva(pcA) / 100, xp: rk * DR.xp, cr: rk * DR.cr, drop: rk * DR.drop };
+    const s = S(); donoM = s; if (!s) { BN = { dano: 0, hp: 0, sp: 0, xp: 0, cr: 0, drop: 0 }; pts = rk = 0; return; } pcG = pcA = 0; for (const id of listas().todos.cartas) { if (ja.has(cod(id))) pcG += pesoC(id); if (s.g[id]) pcA += pesoC(id); }
+    pts = total().tem; for (const [k] of ABAS) if (k === 'chapeus' || GUARDA.has(k)) pts += guardados(k); rk = RANKS.filter(q => pts >= q[2]).length - 1; const Q = k => curvaP(k, guardados(k)) / 100; BN = { dano: curva(pcG) / 100 + Q('armas'), hp: curva(pcA) / 100 + Q('armaduras'), sp: Q('joias'), xp: rk * DR.xp, cr: rk * DR.cr, drop: rk * DR.drop };
   }
   const emDia = () => { if (donoM !== (P.livro || null) || !donoM) tenta(mede, 0); }, bonus = k => { if (donoM !== P.livro) emDia(); return BN[k] || 0; }, rank = () => { if (!P.livro) return null; emDia(); return rk; }, pontos = () => { emDia(); return pts; }, pres = () => P.livro ? { rk: rank() } : {};
   /* quanto esta carta dá (ou já está dando) ao ganhar e ao guardar */
-  const deGanhar = id => { const v = pesoC(id); return achado(id) ? curva(pcG) - curva(pcG - v) : curva(pcG + v) - curva(pcG); }, vidaDe = id => { const v = pesoC(id); return guardado(id) ? curva(pcA) - curva(pcA - v) : curva(pcA + v) - curva(pcA); }, deGuardar = id => abaDe(id) === 'cartas' ? `+${pc(vidaDe(id))}% de vida` : '';
+  const deGanhar = id => { const v = pesoC(id); return achado(id) ? curva(pcG) - curva(pcG - v) : curva(pcG + v) - curva(pcG); }, vidaDe = id => { const v = pesoC(id); return guardado(id) ? curva(pcA) - curva(pcA - v) : curva(pcA + v) - curva(pcA); }, daPeca = id => { const k = abaDe(id), n = guardados(k); return guardado(id) ? curvaP(k, n) - curvaP(k, n - 1) : curvaP(k, n + 1) - curvaP(k, n); }, deGuardar = id => { const k = abaDe(id); return k === 'cartas' ? `+${pc(vidaDe(id))}% de vida` : DA[k] ? `+${pc(daPeca(id))}% de ${DA[k][1]}` : ''; };
   const medalha = (i, p = '') => `${G0()}arte/ui/${arqR(RANKS[i][0])}${p}.webp`, selo = (n, c = '') => n == null || !RANKS[n | 0] ? '' : `<img class="rk-s ${c}" src="${medalha(n | 0, c ? '' : '_p')}" alt="Rank ${RANKS[n | 0][0]}">`, oQueDa = i => `+${i * 2}% de XP, +${i * 2}% de coroas e +${i}% de chance de achar item`;
   /* subiu de rank? Conta uma vez só (P.livro.r). Quem já jogava descobre o seu na primeira vez */
   function subiu() {
@@ -176,9 +182,9 @@ const Livro = (() => {
 
   /* o que o Livro faz com esta peça: os dois bônus, e o botão de guardar ou tirar */
   function daGuarda(id, L, A) {
-    if (!guardavel(id)) return ''; const g = guardado(id), c = !g && copia(id), cta = abaDe(id) === 'cartas'; if (cta) L.push(li(`Ganhar <b>+${pc(deGanhar(id))}%</b> ataque e magia`, achado(id) ? 'ok bn' : 'bn'), li(`Guardar <b>+${pc(vidaDe(id))}%</b> vida`, g ? 'ok bn' : 'bn'));
-    if (g) { A.push(bt('tira', 'Tirar<i> do Livro</i>', '', id)); return P.livro.g[id] !== id && ITEMS[P.livro.g[id]] ? `Guardada: ${ITEMS[P.livro.g[id]].name}.` : ''; } if (c) { A.push(bt('guarda', 'Guardar<i> no Livro</i>', 'ouro', id)); return c !== id ? `Vai para o Livro a <b>${ITEMS[c].name}</b>, a única que você tem.` : ''; }
-    return !achado(id) ? '' : cta && Object.values(P.cards || {}).some(x => x && base(x) === id) ? 'A sua está encaixada: solte da peça para poder guardar.' : '';
+    if (!guardavel(id)) return ''; const g = guardado(id), c = !g && copia(id), cta = abaDe(id) === 'cartas'; if (cta) L.push(li(`Ganhar <b>+${pc(deGanhar(id))}%</b> ataque e magia`, achado(id) ? 'ok bn' : 'bn'), li(`Guardar <b>+${pc(vidaDe(id))}%</b> vida`, g ? 'ok bn' : 'bn')); else L.push(li(`Guardar <b>+${pc(daPeca(id))}%</b> ${DA[abaDe(id)][1]}`, g ? 'ok bn' : 'bn'));
+    if (g) { A.push(bt('tira', 'Tirar<i> do Livro</i>', '', id)); return qual(id) !== id && ITEMS[qual(id)] ? `Guardada: <b>${nomeDe(qual(id))}</b>.` : ''; } if (c) { A.push(bt('guarda', 'Guardar<i> no Livro</i>', 'ouro', id)); return c !== id ? `Vai para o Livro a <b>${nomeDe(c)}</b>, a única que você tem. Ela volta igual quando você tirar.` : ''; }
+    return !achado(id) ? '' : !cta && Pecas.vestida(id) ? 'Você veste a única que tem: tire do corpo para poder guardar.' : cta && Object.values(P.cards || {}).some(x => x && base(x) === id) ? 'A sua está encaixada: solte da peça para poder guardar.' : '';
   }
   function fichaM() {
     const m = movel(sel); if (!m) return ''; const { L0, it } = m, tr = L0.trancada, pode = !it.tem && !tr && P.zeny >= it.cr && Comodos.podeMat(it.mat);
@@ -204,7 +210,7 @@ const Livro = (() => {
     return topo() + secoes(aba).map(([n, Q]) => { const f = n === 'Fora da conta', M = soFalta ? Q.filter(id => !achado(id)) : Q; return M.length ? `<div class="lv-t"><h3>${n}</h3><small>${f ? 'não trava a aba' : `${Q.filter(achado).length} de ${Q.length}`}</small></div><div class="lv-g${aba === 'cartas' ? ' cta' : ''}">${M.map(cel).join('')}</div>` : ''; }).join('') || cheio();
   }
   /* em cima da lista: quanto já rendeu, e guardar de uma vez tudo o que está sobrando */
-  function topo() { if (!GUARDA.has(aba)) return ''; const n = sobras(aba).length, g = guardados(aba); return `<div class="lv-gd"><p>${aba === 'cartas' ? `Ganhar dá ataque e magia: <b>+${pc(BN.dano * 100)}%</b>. Guardar dá vida: <b>+${pc(BN.hp * 100)}%</b>.` : ''}${g ? '' : ' Guarde uma de cada: dá para tirar quando quiser.'}</p>${n ? `<button class="lv-b ouro" data-a="tudo" data-v="${aba}">Guardar ${n > 1 ? `as ${n} que você tem` : 'a que você tem'}</button>` : ''}</div>`; }
+  function topo() { if (!GUARDA.has(aba)) return ''; const n = sobras(aba).length, g = guardados(aba); return `<div class="lv-gd"><p>${aba === 'cartas' ? `Ganhar dá ataque e magia: <b>+${pc(BN.dano * 100)}%</b>. Guardar dá vida: <b>+${pc(curva(pcA))}%</b>.` : `Guardar uma de cada dá ${DA[aba][1]}: <b>+${pc(curvaP(aba, g))}%</b>. Toda peça vale igual.`}${g ? '' : ' Dá para tirar quando quiser.'}</p>${n ? `<button class="lv-b ouro" data-a="tudo" data-v="${aba}">Guardar ${n > 1 ? `as ${n} que você tem` : 'a que você tem'}</button>` : ''}</div>`; }
   const cheio = () => `<div class="lv-vz">${ui('ic_trofeu')}<p><b>Nada falta nesta aba.</b></p></div>`;
   /* a primeira escolha: o achado mais novo; senão o primeiro que falta e dá para buscar no nível da pessoa */
   function escolhe() { if (aba === 'moveis') { if (!sel || !movel(sel)) { const L = quartos().flatMap(q => q.its); sel = (L.find(x => x.tem) || L[0] || {}).chave || null; } return; } if (aba === 'reliquias') { if (!sel || !Reliquias.R[sel]) sel = Object.keys(Reliquias.R).find(id => Reliquias.tem(id)) || Object.keys(Reliquias.R)[0]; return; } if (sel && abaDe(sel) === aba) return; const L = secoes(aba).flatMap(s => s[1]), n = L.find(id => frescos.has(id)), lv = id => ITEMS[id].kind === 'equip' ? nivel(id) : ITEMS[id].kind === 'carta' ? lvCarta(id) : lvMat(id); sel = n || L.filter(achado).sort((a, b) => rar(b) - rar(a) || lv(b) - lv(a))[0] || L.find(id => lv(id) <= P.lv) || L[0] || null; }
@@ -308,5 +314,5 @@ const Livro = (() => {
       .lv-tem .ch-nv { gap: 8px; } .lv-tem .ch-nv span { width: 120px; } .lv-tem .ch-sg button { padding: 5px 7px; font-size: 10.5px; } .lv-tem .ch-f li { font-size: 10.3px; padding: 2px 6px; } .lv-tem .ch-f ul { gap: 3px; } .lv-tem .ch-ac { gap: 6px; } .lv-tem .ch-b { min-height: 31px; padding: 3px 9px; font-size: 11.2px; } .lv-tem .ch-b small { font-size: 9.5px; } }
     @media (orientation: portrait) and (max-width: 700px) { .lv-m, .lv-tem .ch-m, .lv-tem .pt-m { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr); padding: 7px; } .lv-ab { flex-direction: row; overflow-x: auto; padding: 0; } .lv-ab button { flex: none; min-height: 36px; padding: 0 10px 0 7px; border-radius: 10px; } .lv-ab .on { margin-right: 0 !important; } .lv-w header { flex-wrap: wrap; } .lv-nv { order: 9; flex-basis: 100%; } }`;
   document.head.appendChild(css);
-  return { RANKS, bonus, rank, pontos, pres, selo, guarda, tira, guardavel, guardado, guardados, deGanhar, vidaDe, curva, pesoC, mede, abre, fecha, aberto, botao, vai, quadro, conta, total, achado, abaDe, da, cod, secoes, listas, confere, antigos, titulos, uso, VEM, ABAS, tit, get aba() { return aba; } };
+  return { DA, curvaP, base, RANKS, bonus, rank, pontos, pres, selo, guarda, tira, guardavel, guardado, guardados, deGanhar, vidaDe, curva, pesoC, mede, abre, fecha, aberto, botao, vai, quadro, conta, total, achado, abaDe, da, cod, secoes, listas, confere, antigos, titulos, uso, VEM, ABAS, tit, get aba() { return aba; } };
 })();

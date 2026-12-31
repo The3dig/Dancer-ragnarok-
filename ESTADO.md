@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/defeitos-novos-mmo-bxrqap`** (versão 31/12 · 453, site v598). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/defeitos-novos-mmo-bxrqap` e juntar. Os ramos `claude/grupo-skins-bots-2suxji`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/livro-rank-aventureiro-wcpfer`** (versão 31/12 · 454, site v599). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/livro-rank-aventureiro-wcpfer` e juntar. Os ramos `claude/defeitos-novos-mmo-bxrqap`, `claude/grupo-skins-bots-2suxji`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,9 +12,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 453**
-- `sw.js`: dancarina-v603 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v598
-- Último aviso em `3d/avisos.js`: **n444**
+- Tela de entrada: **versão 31/12 · 454**
+- `sw.js`: dancarina-v604 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v599
+- Último aviso em `3d/avisos.js`: **n445**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -55,7 +55,8 @@ O Rone: "deixa guardar 1 de cada que nem no hat e aí inventa o nível de aventu
 - **O lugar de cada carta:** etiqueta dourada com o desenho e o nome (Chapéu, Armadura, Luvas, Botas, Arma, Anel, Colar) na mochila, no Livro, no Manual, no leilão, na Zaíra e nos avisos (`Vida.chipLugar`, `lugarCarta`, `noLugar`). O botão continua dizendo o nome da peça; com dois anéis, diz Anel 1 e Anel 2.
 - **Consertado no iPhone:** o desenho da carta passava por cima do nome e das etiquetas. A medida do desenho agora é tirada do espaço que sobrou (`cabeArte`). Na lista, o desenho também ficou preso na moldura (antes a altura dependia da ordem em que a imagem carregava), e os botões da ficha ficam sempre à vista, com o texto rolando por trás.
 - **Testado** num WebKit de verdade (motor do iPhone, no computador), 844×390, 932×430 e 1366×700: `scripts/livro/t_guarda.js`, 26 conferências (livro antigo, guardar e tirar as 98, duelo, sair e voltar, teto, ranks, móveis, todas as fichas), o nome no mapa com outro jogador e o perfil. **Não testado:** iPhone, Mac e Android de verdade; o defeito da carta não apareceu no computador nem antes do conserto.
-- **Falta:** guardar armas, armaduras e joias. Espera o refino por peça (conversa dos defeitos novos), para nada perder refino. O `GUARDA` do `livro.js` diz quais abas guardam.
+- **Parte 2, armas, armaduras e joias (versão 31/12 · 454):** cada uma pode ser guardada e tirada, como as cartas. Guardar armas dá até +4% de ataque e magia, armaduras até +4% de vida, joias até +4% de SP (`DA` e `curvaP`). Toda peça vale igual, do bicho pequeno ao chefe, para valer a pena caçar todos.
+  A comum vai primeiro. A melhorada só vai se for a única e só pelo botão dela (o "guardar as N" pula), e volta com o mesmo refino, estrelas e ascensão: `P.livro.g[id]` guarda o registro inteiro do `Pecas.guarda` e devolve com `Pecas.devolve` (`3d/pecas.js`). A que está no corpo não sai. Teste: `t_guarda.js`, 57 conferências no celular e no computador.
 - **Para voltar atrás:** `git revert` deste commit e publicar. As cartas guardadas ficam em `P.livro.g`: **antes de voltar, devolver para a mochila** (sem isso elas somem da vista, mas continuam salvas).
 
 ## Feito em 31/12: ir atrás da missão, do bicho e do item (versão 31/12 · 450; a parte 2 são os NPCs das cidades)
