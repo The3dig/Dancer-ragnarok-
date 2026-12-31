@@ -18,6 +18,18 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: o grupo, as skins vistas por todos e os bots fora do mundo
+O Rone: "As skin só os próprios usuários estão vendo e não os outos", "o tamanho do kravenox do lud tá bem maior", "Arruma os grupos no nossos padrões" ("toda área do grupo"), "o grupo tem que ser exatamente cmko estão vestidos", "Na torre [...] automaticamente todos do grupo são puxados pro novo andar", "Tira os bots do jogo só deixa bot assim no grup", "Do chat também".
+- **Os outros veem a pessoa como ela está** (`3d/vestido.js`, novo): forma, skin, chapéu, traje, brilho da Irmandade, aura e rastro. O chapéu não chegava porque a chave `gr` da presença era usada duas vezes (chapéu e resposta do grupo): agora o chapéu vai em `go`. Aura, rastro e força do traje nem iam na presença: `au`, `rs`, `tk`. De perto os outros são o modelo 3D de verdade (5 no celular, 2 no modo leve, 12 no computador, o grupo primeiro); de longe, a foto, agora com a cor da skin.
+- **Tamanho** (`tam` em `formas.js`): o Kravenox do nível 281 tinha 2,4 m ao lado de gente de 1,5 m. Agora ele e o Thornox vão de 1,55 a 1,75 m, a Seraphyne e a Mãe de 1,6 a 1,85 m, a Lyra e a Erya (crianças) de 1,5 a 1,8 m.
+- **Janela do grupo nova** (`3d/grupo_tela.js`): a moldura de madeira e ouro, com o grupo de pé, lado a lado, ao vivo, cada um vestido como está. No mesmo visual: convite, pedido de masmorra, quem aceitou, sair, menu e perfil do jogador (`Grupo.janelinha`, `#dialog.madeira`), avisos de seguir e da Torre (`.seg-pedido`) e o painel do grupo durante o jogo (`Grupo.html`, no quadro de Missões).
+- **Torre e Abismo:** quem é do grupo e está no andar de onde alguém avançou vai junto, 3 s depois, com o botão "Ficar aqui" (`ta` na presença, `tower.js` e `jogadores.js`). Vale lutando, no AUTO e com janela aberta. Voltar de andar não puxa; quem está em outro andar ou fora não é arrastado. Quem caiu e foi para a cidade acha "Ir até <amigo>" na porta (até um andar acima do mais alto em que já esteve).
+- **Bots** (`3d/bots.js` refeito): saíram do mapa, do chat, do contador de on-line, dos recordes e do PvP. **O contador e os recordes caem mesmo: agora só tem gente.** Só dá para chamar bot na janela do grupo, para Mina, Cripta, Templo e Fendas; eles entram, lutam, apanham, resolvem a parte deles nos enigmas do Templo e saem. Contam na força dos monstros e na divisão do XP; o saque extra é só das pessoas (`run.grupo.g` = gente, `n` = gente + bots). Batem perto do que a pessoa bate (`Bots.mede`). Nenhuma missão, evento ou leilão dependia deles.
+- **Masmorra em grupo:** "Montar o grupo e entrar" abre a mesma janela (`Grupo.montar`), para chamar gente ou completar com bots. Com gente, todos aceitam antes.
+- **Servidor e contas não mudaram.** No personagem só segue `P.botsGrupo` (números dos bots chamados), que já existia.
+- **Testado** num WebKit de verdade, com dois jogadores ao mesmo tempo (celular 844x390 e computador): skin e chapéu na tela do outro, convite, aceite, Mina com 1 e 5 bots até o chefe, Templo (Quatro Alavancas e Guardião), Fenda com duas pessoas e 3 bots, XP dividido, Torre do 81 ao 85 com recusa, volta, janela aberta e queda. **Não testado:** iPhone, Mac e Android de verdade.
+- **Para voltar atrás:** `git revert -m 1` da junção deste ramo e publicar.
+
 ## Feito em 31/12: ir atrás da missão, do bicho e do item (parte 1; a parte 2 são os NPCs das cidades)
 O Rone, na conversa do Vigia Morvan: "To fazendo a quest podia clicar ali no traga 5 lascas e ir atrás né", "Tá vendo não tem um c seguir"; no Bestiário: "Não sei onde ir achar ele"; e "Não sei se é o Morvan que faz lra todo mundo se for já ajeita pra todos". O exemplo dele de como tem que ser é a janela do Rivas ("Tá vendo aqui vai").
 - **Tudo mora em `3d/ir_atras.js`.** `IrAtras.de(pedido)` responde onde fica e como chegar; `IrAtras.linhas(L)` desenha as tarefas: a feita com o ✓, a que falta é o próprio botão (retrato, lugar, contagem e "Caçar", "Ir" ou "Ver"). **Lista nova de tarefas em qualquer conversa: usar `IrAtras.linhas`.**
@@ -342,7 +354,7 @@ O Rone, vendo a amostra dos seis capacetes: "alguma chance desses hat lindos qua
 - **Livro de Chapéus** (`3d/chapeus.js`; abre pela mochila, pela ficha do capacete e pelo Manual): o herói ao vivo experimenta qualquer chapéu, até o que ainda não tem. Desbloquear dá 5 a 50 pontos pela raridade; guardar a peça no Livro dá o dobro, e o guardado vira aparência por cima do capacete vestido.
   Dá para tirar do Livro quando quiser (o refino fica). Pontos sobem o nível, com quatro títulos (níveis 3, 6, 9 e 12); os bônus mudaram na 428 (acima). Guardado em `P.chap = { d, a, v, va, n, b }`.
 - **Esculturas:** 22 feitas aqui (`3d/chapeus_formas.js`, medida: raio 1 = volta da cabeça; dois tipos de cabeça, gente e fera; rosto sempre livre) e os `.glb` da outra conversa em `3d/arte/chapeus/`. Chapéu de herói só aparece no dono.
-- Jogadores simulados (`bots.js`) usam chapéu conforme o nível. No celular, com o Livro aberto o mundo atrás não é desenhado.
+- Os bots do grupo (`bots.js`) usam chapéu conforme o nível. No celular, com o Livro aberto o mundo atrás não é desenhado.
 - Teste: 14 casos de uso com cliques, sem erro. Não testado em iPhone e Android de verdade.
 
 ## Feito em 26/12: heróis parelhos (v561)
