@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **Clicou, conversou**: Clique ou toque em qualquer parte do NPC: o corpo, a placa, o ícone ou a luz do chão. O herói vai até ele, para de frente e a conversa abre sozinha. E quem passeia pela cidade agora para e responde.
 - **Tarefas e outras janelas de cara nova**: As **Tarefas**, as **Masmorras da semana**, os **Chefes**, a **Agenda**, as **Habilidades**, o **Bestiário**, os **Trajes** e a **Guilda** agora têm a mesma cara da mochila: fundo escuro, borda dourada e ícones pintados. Os prêmios, as regras e o que você já ganhou continuam iguais.
 - **O Vigia Morvan e o Ferreiro Doran agora falam**: O **Vigia Morvan** ganhou voz: uma frase de sabedoria em cada uma das **dez evoluções** e um parabéns quando você termina a provação. O **Ferreiro Doran** também fala, e comenta o seu refino. Toque na frase para ouvir de novo. O volume é o dos efeitos, no botão de som.
 - **Procure ou abra um grupo**: Na janela do **Grupo** tem o botão novo **Grupos abertos**: veja quem está juntando gente para masmorra, chefe, Torre, evento, caça ou missões e peça para entrar. Quer companhia? Toque em **Abrir**, diga para que é, e quem está on-line vê. Os heróis ficaram maiores na janela e, se o líder sair do jogo, a liderança passa para quem ficou.
