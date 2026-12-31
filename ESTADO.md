@@ -4,6 +4,8 @@
 
 > **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/ir-ate-a-missao-a5qivz`** (versão 31/12 · 455, site v600). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/ir-ate-a-missao-a5qivz` e juntar. Os ramos `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/grupo-skins-bots-2suxji`** (versão 31/12 · 456, site v601). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/grupo-skins-bots-2suxji` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -29,6 +31,26 @@ O Rone: "dar voz aos npc que nem o marvin das quest de classe", "uma fala pra ca
 - **Testado** em WebKit no computador (844x390 e 1366x700), sem o servidor: as 23 falas do Morvan e as do Doran tocam na hora certa. **Não testado** em iPhone, Android ou Mac de verdade, e ninguém ouviu dentro do jogo.
 
 ## Feito em 31/12: achar os NPCs das cidades (versão 31/12 · 455)
+- Tela de entrada: **versão 31/12 · 456**
+- `sw.js`: dancarina-v606 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v601
+- Último aviso em `3d/avisos.js`: **n447**
+
+(O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: grupos abertos, personagens maiores e a liderança que passa (versão 31/12 · 456)
+O Rone: "Pode deixar eles maiores um pouco pra pegar mais a tela", "cria um botão pra tipo a pessoa ver se tem outros grupos solicitando pra outras masmorras", "Party para matar Boss, party pra eventos party pra matar o chefe da torre essas coisas".
+- **Personagens maiores** (`3d/grupo_tela.js`): `mede()` desenha cada um pequeno, sozinho, e olha até onde vai de verdade (chapéu, asa, espinho); `mira()` faz o mais alto encher do nome até a barra de vida, todos na mesma escala, sem cortar. As vagas ficam estreitas. As listas viraram uma gaveta em cima da barra de baixo: fechada, o palco fica maior.
+- **Grupos abertos:** na janela do grupo, botão "Grupos abertos". O líder toca em "Abrir" e escolhe para que é (Masmorras, Chefes, Torre e Abismo, Eventos, Caça e missões). Quem está on-line, em qualquer mapa, vê na lista com a figura do objetivo, o líder, o nível e as vagas, filtra por tipo e pede para entrar. O líder responde numa janela. Só gente de verdade.
+  - `3d/grupo_fins.js` (novo) é o catálogo: lê chefes, guardiões e eventos de onde o jogo já os tem. **Chefe ou evento novo entra sozinho; masmorra nova precisa de uma linha em `DG`.**
+  - Vai pela presença, sem mexer no servidor: `gb` = anúncio do líder, `gq` = pedido, `gy` = respostas (`3d/grupo.js`).
+  - Sai da lista quando enche (6), quando o líder fecha ou sai do jogo, quando a masmorra começa ou depois de 40 minutos. Castelo e Guerra ficam de fora (são da guilda); na Batalha das Facções só entra quem é do mesmo lado; nível baixo demais aparece escrito e não deixa pedir.
+  - Os pregoeiros da Central mostram "Ver 1 grupo aberto para cá" quando há um para aquela masmorra.
+- **Liderança:** se o líder sai do jogo, depois de 1 minuto passa para o de maior nível (25 s se a pessoa ficou sozinha). Se ele voltar, volta como membro. `herdar()` em `grupo.js`.
+- **Conferido com dois jogadores ao mesmo tempo:** abrir, ver, pedir, recusar, aceitar, grupo cheio, lado contrário, mapas diferentes (cidade e Torre), líder que sai. Janela com 1 e com 6, no tamanho do celular (844 e 667 de largura) e do computador. **Não testado:** iPhone, Mac e Android de verdade.
+- **Clarão no teste:** com a janela aberta dentro da Torre, o navegador de teste às vezes pinta um quadro errado (fundo claro em oval). A lista de comandos mandada à placa é idêntica à do quadro certo: é defeito da placa simulada, não do jogo.
+- **Para voltar atrás:** `git revert` do commit desta versão; nada mudou no servidor nem no personagem salvo.
+
+## Feito em 31/12: achar os NPCs das cidades (parte 2 de "ir atrás")
 O Rone: "Os npc de coisas nas cidades estão difíceis de achar, pra achar npc de telefporte das cidades ou pro limiar está difícil acho q a gente podia identificar mais".
 - **Na tela:** dentro da cidade, uma placa "Viagem e Limiar", com a distância, fica no alto da tela enquanto o Guia de Viagem está à frente; um toque e o herói vai até ele. O Mórbio ganha a dele ("Limiar"), roxa, no dia em que está na cidade. No chão, em volta dos dois, um facho e um anel de luz (`guias` e `farol`, em `placas.js`). Loja, cura, forja, leilão e evolução têm o nome embaixo do ícone de longe.
 - **No minimapa:** os dois aparecem maiores e, fora do círculo, ficam na beirada com uma seta para o lado certo; loja, cura e forja também cresceram.
