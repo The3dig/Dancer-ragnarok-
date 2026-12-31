@@ -56,6 +56,15 @@ Rone: "Deixa o clique do mouse nos npc mais perfeito vc clica no npc e ele sai a
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: botão Teleportar nas cidades do mapa (versão 31/12 · 464)
+O Rone, sobre andar pelo mapa: "Quero fazer caminhadas por ele é lento"; perguntado se queria o botão nas cidades já visitadas, por 50 coroas: "Pode".
+- **Onde:** no Mapa do Mundo, tocar no brasão da cidade abre o cartão (`cartao`, no `BigMap` de `game3d.js`), que ganhou **Teleportar, 50 coroas**. O primeiro toque só pergunta; o Sim nasce em outro lugar e só vale depois de meio segundo, então toque duplo não gasta. Cidade do sul abre o cartão em cima, para não cobrir a cidade.
+- **Regras** (`barraViagem`, em `quests.js`): as do Guia de Viagem. Só cidade em que a pessoa já falou com o Guia de lá, mesmo preço (`VIAGEM`). Não vale de dentro da Torre, masmorra, castelo, casa ou Limiar (o Guia não existe lá), nem em luta (bicho atrás, golpe levado há menos de 4 s ou combate PvP), nem caído. Quando não dá, o cartão diz o porquê. O Sítio não tem Guia, então não tem botão.
+- Teleportar desliga o AUTO e a caça e apaga o destino antigo, senão o herói voltava andando.
+- **Consertado junto:** a viagem para o Refúgio Suspenso (também pelo Guia) deixava o herói dentro de uma pedra; `viaja` agora procura um ponto livre.
+- **Testado** no WebKit do computador nos dois tamanhos: não visitada, sem coroas, toque duplo, Agora não, Sim, em luta, caído, Limiar, Torre, chegada nas 9 cidades. **Não testado** em Mac, iPhone e Android de verdade.
+- **Para voltar atrás:** `git revert` do commit desta versão e publicar; nada mudou no servidor nem no personagem salvo.
+
 ## Feito em 31/12: Reino, Praia, Valdora e Floresta de desenho novo no mapa grande (versão 31/12 · 462)
 Segunda parte do mapa: os outros mapas de perto ganharam a mesma cara do mundo e do Vale.
 - `scripts/mapas/regioes.py floresta|valdora|praia|reino` desenha com as miniaturas do jogo e as posições em metros da foto de cima. Saem em `arte/mapas/<terra>_g.webp`; entram pela lista `PINTADO` (`3d/mapas.js`). Tirar o nome da lista volta para a foto antiga, que continua guardada e segue no minimapa.

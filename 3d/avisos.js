@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n455', data: '31/12', im: 'mapa', t: 'Teleporte pelo mapa', d: 'Abra o <b>Mapa do Mundo</b> e toque numa <b>cidade que você já visitou</b>: o botão <b>Teleportar</b> leva você na hora, pelas mesmas <b>50 coroas</b> do Guia de Viagem. Ele pergunta antes de gastar. Cidade nova: fale uma vez com o Guia de lá. Em luta ou dentro de masmorra e da Torre, não funciona.' },
     { id: 'n454', data: '31/12', im: 'icones', t: 'Ícones novos no menu', d: 'Todos os botões do menu e as placas dos NPCs ganharam ícones feitos à mão pelo nosso estúdio: a <b>Mochila</b>, as <b>Masmorras</b>, o <b>Grupo</b> com Kravenox, Thornox e Lyra, e o <b>MVP</b> agora escrito. Os NPCs que apareciam com o ícone cortado também foram arrumados.' },
     { id: 'n453', data: '31/12', im: 'mapa', t: 'Os mapas das terras também mudaram', d: 'O <b>Reino</b>, a <b>Praia de Cômodo</b>, <b>Valdora</b> e a <b>Floresta Morta</b> ganharam o mesmo desenho novo do Mapa do Mundo: estradas, casas e matas fáceis de ver, sem aquele monte de pontinhos. Toque num ponto e o seu herói vai sozinho até lá.' },
     { id: 'n452', data: '31/12', im: 'mapa', t: 'Mais NPCs com voz', d: 'As <b>curandeiras</b>, os <b>Guias de Viagem</b> de todas as cidades e a <b>Cartomante Zaíra</b> agora falam, cada pessoa com o seu tom. Toque na frase para ouvir de novo. O volume é o dos efeitos, no botão de som.' },
