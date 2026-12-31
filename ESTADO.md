@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/tarefas-no-padrao-3ea8ce`** (versão 31/12 · 458, site v603). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/tarefas-no-padrao-3ea8ce` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/ir-ate-a-missao-a5qivz`** (versão 31/12 · 459, site v604). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/ir-ate-a-missao-a5qivz` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,11 +12,25 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 455**
-- `sw.js`: dancarina-v605 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v600
-- Último aviso em `3d/avisos.js`: **n446**
+- Tela de entrada: **versão 31/12 · 459**
+- `sw.js`: dancarina-v609 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v604
+- Último aviso em `3d/avisos.js`: **n450**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: clique certeiro nos NPCs (versão 31/12 · 459)
+Rone: "Deixa o clique do mouse nos npc mais perfeito vc clica no npc e ele sai andando".
+- **Causa principal:** a menos de 4 m do NPC, `Quests.target()` apagava o destino ("já chegou") antes de o AUTO ligar, e o AUTO, sem destino,
+  ia para a missão da vez. Agora `autoStart` (game3d.js) não liga se o destino acabou de ser alcançado, e com `P.falarCom` o alcance é o do NPC.
+- **O que conta como clicar na pessoa** (`gentePerto`, usada por `soMouse`): corpo, placa (`n.plR`, medida em placas.js), ícone, `!` e a luz do chão.
+  Bicho, NPC e jogador juntos: ganha quem está mais no meio do cursor. O alvo é escolhido quando o botão desce (`drag.alvo`).
+- `vaiFalar(n)`: perto abre na hora; longe vai, para de frente e abre sozinho (em `chegouAlvo`). O aviso "Falar com" também virou botão.
+- **Quem passeia** (moradores, vendedores, guardas): `Solmira.povo()` e `Cidades.povo()`; `vaiPovo` para a pessoa, vira para o herói e ela responde
+  num balão. Falas `OLA` (game3d.js), `VIGIA` (solmira.js) e a da Guardiã Ondina: criadas para o jogo, não estão no livro.
+- Celular: tocar no NPC ou no morador faz o mesmo. Mac: cursor de mão e anel dourado no pé (`miraNpc`) antes do clique.
+- Testado neste computador (1366×700 com mouse, 844×390 com toque): 61 de 61 NPCs a 3,7 e 5,5 m, Cidadela com Vex, Dravo e Imperio, jogador colado,
+  bicho ao lado, clique no chão e ataque. **Não testado** em Mac nem iPhone de verdade.
+- Desfazer: `git revert` do commit "Clique no NPC: placa, ícone e luz do chão valem como a pessoa".
 
 ## Feito em 31/12: achar os NPCs das cidades (versão 31/12 · 455)
 
