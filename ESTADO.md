@@ -135,6 +135,14 @@ O Rone: "dar voz aos npc que nem o marvin das quest de classe", "uma fala pra ca
 - **Lição:** o Kokoro engole palavra curta solta ("soltar.", "Eu vi.", "Cinza é"): conferir por transcrição e reescrever a frase, em vez de insistir na velocidade.
 - **Testado** em WebKit no computador (844x390 e 1366x700), sem o servidor: as falas dos cinco tocam na hora certa. **Não testado** em iPhone, Android ou Mac de verdade, e ninguém ouviu dentro do jogo.
 
+## Feito em 31/12: todos do mesmo tamanho na janela do grupo, e onde cada um está
+O Rone, com a foto do Mac: "Ficou muito ruim olha o tamanho dos personagens, tem que ser uniforme igual ao primeiro só estavam muito pequenos agora ficou totalmente desigual". E: "ali fala onde ele está isso acontece pra todos pq é muito bom isso".
+- **Seis vagas iguais, sempre**, cheias ou vazias, e **todos com a mesma altura de corpo** (pés ao alto da cabeça), em qualquer herói e forma. Asa, espinho, chapéu e arma não entram na conta: passam por trás do vizinho. A escala não muda quando alguém entra. No Mac ficam uns 40% maiores que na 452.
+- `mira()` em `3d/grupo_tela.js` decide tudo. `TOPO` é a altura da cabeça de cada modelo; **herói novo precisa de uma linha ali**. `PASSA` é quanto o corpo mais largo pode sair da vaga. O arranjo da 456 (`mede`, vagas estreitas) saiu.
+- **Onde está:** embaixo da barra de vida, o nome do lugar de todos, você também (`Grupo.mapa(x, z)`): verde no mesmo mapa que você, dourado em outro. Letra maior, quebra em duas linhas sem cortar, e as barras continuam na mesma altura. "perto" e a distância seguem só no painel do lado.
+- O líder se destaca só pela coroa e a luz dourada no chão.
+- **Conferido:** 1, 2, 3 e 6 pessoas com os seis heróis na maior forma, com e sem chapéu, em 1440×790 (Mac), 844 e 667 de largura (iPhone), e com dois jogadores de verdade em mapas diferentes. **Não testado:** iPhone e Mac de verdade.
+
 ## Feito em 31/12: grupos abertos, personagens maiores e a liderança que passa (versão 31/12 · 456)
 O Rone: "Pode deixar eles maiores um pouco pra pegar mais a tela", "cria um botão pra tipo a pessoa ver se tem outros grupos solicitando pra outras masmorras", "Party para matar Boss, party pra eventos party pra matar o chefe da torre essas coisas".
 - **Personagens maiores** (`3d/grupo_tela.js`): `mede()` desenha cada um pequeno, sozinho, e olha até onde vai de verdade (chapéu, asa, espinho); `mira()` faz o mais alto encher do nome até a barra de vida, todos na mesma escala, sem cortar. As vagas ficam estreitas. As listas viraram uma gaveta em cima da barra de baixo: fechada, o palco fica maior.
