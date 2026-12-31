@@ -19,6 +19,9 @@ roda(`var P = { x: 0, y: 0, z: 0, lv: 60, zeny: 0, inv: {}, equip: {}, bestiary:
 roda(corta(G, 'function dialog(title, text, opts) {', '\n}'), 'dialog');
 roda('var GEAR = ' + corta(V, 'const GEAR = {', '\n  };').replace('var GEAR = ', '').replace(/^.*?\{/, '{') + ';' + corta(V, 'const SETS = {', '\n  };') + corta(V, 'for (const [id, [name, ic, slot, price, mods, rar, set]] of Object.entries(GEAR))', '\n') + corta(V, 'const MODN = {', '\n') + corta(V, 'const modTxt = m =>', '\n') + "var Vida = { SETS, modTxt, nivelItem: () => 90 };", 'vida');
 for (const f of ['classes.js']) void f;
+/* os itens e o que cada monstro solta também são os do jogo: sem isto a janela mostraria o nome interno do item */
+const PR = ler('praia.js'); roda([corta(V, 'const POTS = [', '\n  ];'), corta(V, 'for (const [id, name, ic, lvMin, rec, pct, price, de] of POTS)', '\n'), corta(PR, 'const NOVOS = {', '\n  };'), corta(PR, 'for (const [id, [name, ic, sell, kind, ex]] of Object.entries(NOVOS))', '\n')].join('\n'), 'itens-2');
+roda([corta(V, 'const NEW = {', '\n  };'), corta(V, 'for (const [id, [name, ic, sell, price, kind, extra]] of Object.entries(NEW))', '\n'), corta(V, 'const MOB_MAT = {', '\n'), corta(V, 'for (const [t, m] of Object.entries(MOB_MAT))', '\n'), corta(V, 'const MOB_LOOT = {', '\n  };'), corta(V, 'for (const [t, l] of Object.entries(MOB_LOOT))', '\n')].join('\n'), 'itens');
 roda('var Retratos;' + ler('retratos.js').replace("'use strict';", '').replace('const Retratos', 'Retratos'), 'retratos');
 roda(ler('icones.js'), 'icones'); roda(ler('desafios.js'), 'desafios'); roda(ler('arte-icones.js'), 'arte-icones'); roda(ler('amigos.js').replace('LIGADA = false', 'LIGADA = true'), 'amigos');
 globalThis.ev = s => roda(s, 'teste');
@@ -51,6 +54,8 @@ for (const [id, nome] of AM) { const L = MM[id].lista; novo({ lv: 200 }); const 
   }
   ev('Desafios.amigos()'); if (!win().querySelector(`.am-c.fim[data-v="${id}"]`) || !/Aventura completa/.test(texto(`.am-c[data-v="${id}"]`))) ruim.push(id + ' completa sem mostrar'); if (id !== 'balhulk' && win().querySelectorAll('.am-ps .tem').length !== 1) ruim.push(id + ' peça no alto'); }
 ok(`${n} etapas, do começo ao prêmio`, !ruim.length && n === 63, ruim.slice(0, 8).join(' | '));
+
+{ const semNome = []; for (const M of AM.map(a => MM[a[0]])) for (const d of M.lista) for (const i of [...Object.keys(d.pede.i || {}), ...Object.keys(d.da.it || {}), ...(d.da.e || [])]) if (!ev('ITEMS')[i] && i !== 'valtrion') semNome.push(d.id + ' ' + i); ok('todo item pedido e todo prêmio tem nome', !semNome.length, semNome.join(', ')); }
 
 // 3. todas as aventuras completas, o segredo, quem não é amigo e a janela antiga de reserva
 novo({ lv: 200 }); { const S = ev('Desafios.S()'); for (const M of Object.values(MM)) for (const d of M.lista) S.feito[d.id] = 1; for (const [id] of AM) for (const d of MM[id].lista) for (const e of d.da.e || []) ev('P').inv[e] = 1; const Q = ev('P'); 'armadura_nosferatur elmo_rivas colar_skye espada_temmer anel_sacer botas_urakin luvas_ludivicki anel_imperium'.split(' ').forEach((e, i) => { Q.equip['s' + i] = e; }); }

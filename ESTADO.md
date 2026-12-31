@@ -2,7 +2,7 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-qyeiob`** (versão 31/12 · 448, site v593). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-qyeiob`** (versão 31/12 · 449, site v594). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-qyeiob` e juntar. Os ramos `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,9 +12,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 448**
-- `sw.js`: dancarina-v598 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v593
-- Último aviso em `3d/avisos.js`: **n439**
+- Tela de entrada: **versão 31/12 · 449**
+- `sw.js`: dancarina-v599 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v594
+- Último aviso em `3d/avisos.js`: **n440**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -26,7 +26,7 @@ O Rone, com a foto da janela no iPhone: "Lugar bom pra vc dar aquele trato é de
 - **O caso do Rivas:** a lista só contava etapas **terminadas**, e dizia "ainda não começou" com a caçada andando. O quadro Missões mostrava um dos três desafios dele ("Senhor das Dunas", lista `zahir`), que não aparecia nos Amigos. Agora a lista mostra a etapa andando, com "Caçando agora", e os três desafios estão na página dele.
 - **Se a janela nova der erro**, o jogo abre a antiga sozinho (`nova()`, em `desafios.js`). Os outros mestres (Ivanna, Vex, Teodor, Severo, Oren, Brígida) continuam na conversa de antes.
 - **Amigo novo:** a linha dele em `AMIGOS` (`desafios.js`) e a dele em `CASA` (`amigos.js`).
-- **Testado:** `scripts/amigos/simula.js` (as 63 etapas, do começo ao prêmio, com os dados do jogo) e as telas num Chrome de verdade, pelo endereço com `#amigos` (progresso de mentira, não guardado). **Não testado:** dentro do jogo, com uma conta de verdade, e em iPhone, Mac e Android.
+- **Testado:** `scripts/amigos/simula.js` (as 63 etapas, do começo ao prêmio, com os dados do jogo) e as telas num Chrome de verdade, nos tamanhos de iPhone (932×430, 844×340, 667×331) e de computador (1366×768, 1440×820), por uma página parada que o próprio `simula.js` faz (`node scripts/amigos/simula.js <pasta>`): o navegador daqui não mostra 3D. Num navegador com 3D, `#amigos` no fim do endereço do jogo abre a janela sem entrar, com progresso de mentira que não é guardado. **Não testado:** dentro do jogo, com uma conta de verdade, e em iPhone, Mac e Android.
 - **Para voltar atrás:** `LIGADA = false` em `3d/amigos.js` e publicar: volta a janela antiga.
 
 ## Feito em 31/12: o Verme Colossal em domingo separado das Facções (versão 31/12 · 447, v592)
