@@ -707,7 +707,8 @@ const Vida = (() => {
        { label: '← Voltar', fn: () => { volta(); return true; } }]);
   }
   function smith(eu) {
-    dialog('💬 Ferreiro Doran', `${eu ? `Ah, <b>${eu}</b>. ` : ''}O fogo desta forja nunca apagou, nem no dia do Cisma. Trago o aço de volta à vida: refino suas peças e forjo novas com o que você trouxer das caçadas.`, [
+    const v = typeof VozNpc !== 'undefined' ? VozNpc.abre('doran', ['oi1', 'oi2']) : '';   /* 🗣️ 31/12, o Rone: "coloca voz no ferreiro" (voz_npc.js) */
+    dialog('💬 Ferreiro Doran', `${v || 'O fogo desta forja nunca apagou, nem no dia do Cisma. Trago o aço de volta à vida.<br><br>'}${eu ? `Ah, <b>${eu}</b>. Eu refino` : 'Eu refino'} suas peças e forjo novas com o que você trouxer das caçadas.`, [
       { label: '🔨 Refinar equipamento', fn: () => { refine(); return true; } },
       { label: '✨ Despertar equipamento (★1 a ★10)', fn: () => { despertar(); return true; } },
       ...(typeof Arsenal !== 'undefined' && Arsenal ? [{ label: '🔥 Herança: passar o refino e as ★ para outra peça', fn: () => { Arsenal.heranca(() => smith(eu)); return true; } }, { label: '✦ Ascensão: a peça de que você gosta, na força do seu nível', fn: () => { Arsenal.ascender(() => smith(eu)); return true; } }] : []),
@@ -788,7 +789,7 @@ const Vida = (() => {
     } else { P.refine[id] = r >= 4 ? Math.max(4, r - 1) : r; res = 'falhou'; }
     try { save(); } catch (e) { }
     closeDialog();
-    const anima = P.forjaSemAnim ? (o, fim) => { Audio8.sfx(o.res === 'sucesso' ? 'level' : 'miss'); fim(); } : (o, fim) => Forja.animar(o, fim);   // sem animação: resultado na hora
+    const anima = P.forjaSemAnim ? (o, fim) => { Audio8.sfx(o.res === 'sucesso' ? 'level' : 'miss'); fim(); const v = typeof VozNpc !== 'undefined' ? VozNpc.forja(o) : ''; if (v) log(`⚒️ <b>Doran</b>: <i>“${v}”</i>`, 'sys'); } : (o, fim) => Forja.animar(o, fim);   // sem animação: resultado na hora
     anima({ ic: it(id).ic, nome: it(id).name, de: r, para: res === 'sucesso' ? r + 1 : res === 'falhou' ? P.refine[id] : 0, res, selo }, () => {
       if (res === 'sucesso') { log(`🔨 <b>SUCESSO!</b> <b>+${r + 1} ${it(id).name}</b>.`, 'gold'); if (r + 1 >= 7) banner(`Refino +${r + 1}!`); burst(new THREE.Vector3(P.x, P.y + 1.4, P.z), 0xffd060, 30, 4, 0.9); }
       else if (res === 'quebrou') log(`💥 <b>QUEBROU!</b> A <b>+${r} ${it(id).name}</b> se partiu na bigorna e sumiu.`, 'bad');

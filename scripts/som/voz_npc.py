@@ -5,7 +5,7 @@
         kokoro-v1.0.onnx e voices-v1.0.bin: página oficial do kokoro-onnx no GitHub (releases, model-files-v1.1), em /tmp/voz/modelo
         /tmp/voz/amb/bin/python scripts/som/voz_npc.py fala morvan
    2) o acabamento (idade, rouquidão, alto-falante do celular) vira um mp3 por fala
-        /tmp/voz/amb/bin/python scripts/som/voz_npc.py pronta morvan <pasta de saída>
+        /tmp/voz/amb/bin/python scripts/som/voz_npc.py pronta morvan        ->  3d/som/npc/morvan_*.mp3 e a lista 3d/som/npcs.js (o jogo toca pelo 3d/voz_npc.js)
    As frases nunca têm o nome do jogador. NPC novo = uma entrada em NPCS, com outra mistura de vozes."""
 import json, os, subprocess, sys
 import numpy as np
@@ -40,6 +40,22 @@ NPCS = {
             'falta1': [('Ainda não.', 0)],
             'falta2': [('Ainda não.', .4), ('Continue a provação.', 0)],
             'falta3': [('Ainda não.', .4), ('O Ciclo cobra tudo.', 0)],
+        }},
+    # o Ferreiro Doran (31/12, o Rone: "coloca voz no ferreiro"): homem forte, quente e direto. Cumprimento, Herança e Ascensão são o texto que já estava nas janelas;
+    # as do refino são curtas, criadas para o jogo
+    'doran': {
+        'voz': {'pm_alex': 1}, 'ritmo': 1.06, 'fita': .80, 'treme': 0, 'rouco': .15, 'sopro': .03,
+        'falas': {
+            'oi1': [('O fogo desta forja nunca apagou, nem no dia do Cisma.', 0)],
+            'oi2': [('Trago o aço de volta à vida.', 0)],
+            'certo1': [('Esse aço ficou bom.', 0)],
+            'certo2': [('Mais uma de volta à vida.', 0)],
+            'certo3': [('Boa peça.', .35), ('Cuide bem dela.', 0)],
+            'falhou1': [('Não foi desta vez.', .35), ('O fogo continua aceso.', 0)],
+            'falhou2': [('O aço é teimoso.', .35), ('Eu sou mais.', 0)],
+            'quebrou1': [('Essa, o fogo levou.', .4), ('Eu sinto muito.', 0)],
+            'heranca1': [('O golpe que você deu mil vezes não fica no aço.', .35), ('Fica na mão.', .35), ('Eu passo de uma peça para a outra.', 0)],
+            'ascensao1': [('Aço bom não envelhece.', .4), ('Envelhece quem esquece dele.', 0)],
         }},
 }
 
@@ -78,11 +94,12 @@ def pronta(npc, sai):
         seca = y.copy(); y = np.concatenate([y, np.zeros(int(.35 * SR))]); k = int(.32 * SR); ir = R.standard_normal(k) * np.exp(-np.arange(k) / SR * 6.9 / .30); ir[:int(.011 * SR)] = 0; w = fil(fil(signal.fftconvolve(y, ir)[:len(y)], 'low', 2600), 'high', 220)
         y = y + .10 * w / np.max(np.abs(w)) * np.max(np.abs(y)); at = np.abs(seca) > .02; r = np.sqrt((seca[at] ** 2).mean()); y = np.tanh(y / r * .29); y[-2000:] *= np.linspace(1, 0, 2000); pcm = (np.clip(y, -1, 1) * 32000).astype('<i2').tobytes()
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '64k', f'{sai}/{npc}_{f}.mp3'], input=pcm, check=True)
-        q = SR // 30; e = np.sqrt((seca[:len(seca) // q * q].reshape(-1, q) ** 2).mean(1)); e = np.convolve(e, [.25, .5, .25], 'same'); e = np.clip(np.round(e / np.percentile(e, 96) * 9), 0, 9).astype(int); curva[f] = [round(len(y) / SR, 2), ''.join(map(str, e)), ini, [q[0] for q in partes]]
+        curva[f] = [round(len(y) / SR, 2), ' '.join(q[0] for q in partes), ini]
         X = np.abs(np.fft.rfft(y)) ** 2; h = np.fft.rfftfreq(len(y), 1 / SR); T = X.sum(); fx = lambda a, b: round(100 * X[(h >= a) & (h < b)].sum() / T); print(f'{f:9s} {len(y) / SR:5.2f} s {os.path.getsize(f"{sai}/{npc}_{f}.mp3") // 1024:3d} KB | <250 {fx(0, 250)}% 250-1k {fx(250, 1000)}% 1-4k {fx(1000, 4000)}% | pico {np.abs(y).max():.2f}')
-    json.dump(curva, open(f'{sai}/{npc}.json', 'w', encoding='utf8'), ensure_ascii=False)
+    L = A + '/../../3d/som/npcs.js'; tudo = json.loads(open(L, encoding='utf8').read().split('VOZES_NPC = ')[1].rstrip().rstrip(';')) if os.path.exists(L) else {}; tudo[npc] = {f: c[:2] for f, c in curva.items()}
+    open(L, 'w', encoding='utf8').write('// Gerado por scripts/som/voz_npc.py: não editar. NPC: { fala: [segundos, o que ele diz] }\nconst VOZES_NPC = ' + json.dumps(tudo, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 
 if __name__ == '__main__':
     if sys.argv[1] == 'fala': fala(sys.argv[2])
-    else: pronta(sys.argv[2], sys.argv[3])
+    else: pronta(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else A + '/../../3d/som/npc')
