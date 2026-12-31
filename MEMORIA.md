@@ -154,3 +154,10 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **`typeof algo === 'function'` esconde nome errado para sempre:** `shake`, `blackout`, `Efeitos`, `DAY` e `Montaria.desce` nunca existiram e nada reclamava. Para achar: `eslint` com `no-undef` e `{ typeof: true }` nos arquivos todos, e conferir no jogo aberto se cada `Modulo.nome` do código existe.
 - **O site troca aos poucos:** logo depois de publicar, `sw.js` novo e arquivo velho podem sair juntos. Guardar só com a impressão digital conferida.
 - **Teste com dois heróis no mesmo ponto:** o golpe vai no outro jogador (PvP), não no alvo de treino. Separar uns 40 m.
+
+## O que os outros veem (31/12)
+- **Chave nova na presença: conferir antes se já existe.** `gr` era do chapéu e do grupo ao mesmo tempo, o segundo apagava o primeiro e ninguém via o chapéu de ninguém. Procurar em todos os `pres()` (`net.js` junta todos num objeto só).
+- **`Net.peers()` devolve objetos novos a cada chamada.** O que precisa durar (relógio de partícula, estado) fica em `r.fx`.
+- **Janela que mostra gente:** usar `Vestido.de(r.s)` / `Vestido.meu()` e `Vestido.foto(v, depois)`. Nunca o desenho antigo da classe nem a `_foto.webp` pura, que não têm skin nem chapéu.
+- **Conferir sempre com dois navegadores ao mesmo tempo**, um deles de celular: quase tudo desse pedido parecia certo na tela da própria pessoa.
+- Bot só existe dentro de masmorra de grupo (decisão do Rone). Nada novo pode depender de bot no mundo.

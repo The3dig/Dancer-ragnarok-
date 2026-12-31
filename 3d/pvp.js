@@ -10,9 +10,6 @@
 //  - Quem é da mesma guilda nunca se ataca (guilda.js).
 //  - Torre do Cisma é ZONA DE GUERRA: PvP livre com todos (menos a própria
 //    guilda), sem precisar ligar o modo PvP, e matar lá não deixa vermelho.
-//  - 🤖 Bots (jogadores simulados) entram nas mesmas regras: bot branco só
-//    com o modo PvP ligado; quem apanha revida; matar bot branco deixa PK;
-//    alguns bots caçam PK. Os bots do seu grupo nunca são alvo (bots.js).
 //  Como a sala só tem presença (cada um publica o próprio estado), o golpe
 //  vai como "hit" no estado de quem bate e quem apanha aplica o dano.
 // =====================================================================
@@ -46,7 +43,7 @@ const PvP = (() => {
   }
   function targets(range) {
     if (typeof Net === 'undefined' || !Net.peers || safe(P.x, P.z) || P.dead) return [];
-    const out = typeof Bots !== 'undefined' && Bots.alvosPvP && !facArena(P.x, P.z) ? Bots.alvosPvP(range, safe, guerra) : [];   // 🤖 bots também entram no PvP, nas mesmas regras (Rone 10/12)
+    const out = [];
     for (const r of Net.peers()) {
       if (!r.s || r.s.st === 'd' || typeof r.x !== 'number' || safe(r.x, r.z)) continue;
       if (typeof Guilda !== 'undefined' && Guilda.aliado(r.s) && !duelo()) continue;    // a própria guilda nunca (só no Duelo da Guilda)
@@ -64,14 +61,13 @@ const PvP = (() => {
   function hit(t, dmg, crit) {
     if (safe(P.x, P.z) || safe(t.x, t.z)) return 0;
     dmg = Math.max(1, Math.round(dmg * (crit ? 1.8 : 1) * rand(0.9, 1.1)));
-    if (t.isBot) { const o = Bots.levar(t.bot, dmg); dmg = o.dano; if (o.morreu) venceu(t.d.name, o.fl); }   // 🤖 bot: desconta a defesa dele e aplica aqui mesmo
-    else { hits.push({ to: t.peer, d: dmg, n: ++seq }); if (hits.length > 8) hits.shift(); }
+    { hits.push({ to: t.peer, d: dmg, n: ++seq }); if (hits.length > 8) hits.shift(); }
     if (!guerra(P.x, P.z)) F().pink = Math.max(F().pink, now() + PINK);   // na Torre bater não deixa rosa
     floater(t.x, P.y + 2.2, t.z, dmg, crit ? 'crit' : '');
     Audio8.sfx(crit ? 'crit' : 'hit');
     return dmg;
   }
-  // venci alguém (jogador ou bot): se a vítima estava branca e não é zona de guerra, viro PK
+  // venci alguém: se a vítima estava branca e não é zona de guerra, viro PK
   function venceu(nome, flVitima) {
     if (flVitima === 'w' && !guerra(P.x, P.z)) {
       F().red = now() + RED; F().pink = 0; P.pkCount = (P.pkCount || 0) + 1;
@@ -82,16 +78,6 @@ const PvP = (() => {
     log(`⚔️ Você derrotou <b>${nome}</b>${guerra(P.x, P.z) ? ' na Torre (zona de guerra, sem penalidade)' : ' em combate (sem penalidade)'}.`, 'gold');
     return false;
   }
-  // 🤖 golpe de um bot em mim (ele revida quando apanha e caça PK): mesma conta do golpe de jogador
-  function golpeDeBot(nome, id, bruto) {
-    if (P.dead || safe(P.x, P.z)) return false;
-    const dmg = segura(Math.max(1, Math.round((bruto - stats.def() * 0.6) * stats.casca())));
-    P.hp -= dmg; P.hurtT = 0.2; P.sit = false;
-    floater(P.x, P.y + 2, P.z, dmg, 'hurt'); Audio8.sfx('ouch'); hurtFlash(dmg / stats.maxHp()); breakCast();
-    if (P.hp <= 0) { P.hp = 0; P.dead = true; P.deadT = 3; P.combo = 0; diedTo({ peer: 'bot' + id, n: nome }, {}); }
-    return true;
-  }
-
   // ---------------- o que chega dos outros
   const announced = new Map();
   function update(dt) {
@@ -200,5 +186,5 @@ const PvP = (() => {
     b.onclick = () => { P.pvpOn = !P.pvpOn; b.classList.toggle('on', P.pvpOn); Audio8.sfx('click'); log(P.pvpOn ? '🗡️ <b>Modo PvP ligado</b>: seus ataques podem acertar jogadores fora das cidades. Matar quem não está em combate deixa você <b style="color:#ff4040">vermelho (PK)</b>.' : '🗡️ Modo PvP desligado: você só ataca jogadores rosa ou vermelhos.', P.pvpOn ? 'bad' : 'sys'); };
     $('menu').insertBefore(b, $('btn-help')); b.classList.toggle('on', !!P.pvpOn);
   }
-  return { init, update, targets, hit, pres, state, color, guerra, safe, golpeDeBot, get connected() { return typeof Net !== 'undefined' && Net.connected; } };
+  return { init, update, targets, hit, pres, state, color, guerra, safe, get connected() { return typeof Net !== 'undefined' && Net.connected; } };
 })();

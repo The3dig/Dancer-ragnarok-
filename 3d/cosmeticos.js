@@ -189,7 +189,7 @@ const Cos = (() => {
   }
   const eu = {};
   // para os outros jogadores (presença): o título e o brilho da Irmandade
-  function pres() { return { cn: null, ct: escolhido() || null, ir: nivelIrmandade() || null, gr: gorro() }; }
+  function pres() { return { cn: null, ct: escolhido() || null, ir: nivelIrmandade() || null, go: gorro() }; }   /* 31/12: o gorro ia como "gr", que é também o nome da resposta do grupo (grupo.js) e vem depois: era apagado, e ninguém via o gorro de ninguém */
   function init() {
     if (!$('btn-shop')) { const b = document.createElement('button'); b.id = 'btn-shop'; b.title = 'Loja de Visuais'; b.textContent = '🛍️'; b.onclick = open; $('menu').insertBefore(b, $('btn-help')); }
     // o Nome Âmbar (prêmio do Quebra-Chefes) foi colocado sozinho e parecia vermelho de PK: tira uma vez (continua na loja para usar)

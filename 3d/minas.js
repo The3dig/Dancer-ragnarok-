@@ -47,11 +47,13 @@ function criarMasmorra(C) {
   // grupo de n pessoas: vida x(1 + 0,8 por pessoa a mais) e x1,3; ataque x1,35; chefe ainda x1,5; XP e saque multiplicados
   const fatorVida = n => n > 1 ? (1 + 0.8 * (n - 1)) * 1.3 : 1;
   function multNivel(l) { const k = run && run.dif ? DIFS[run.dif - 1].saque : 1; if (k <= 1) return l; const out = []; for (const [id, ch] of l) { let c = ch * k; while (c >= 1) { out.push([id, 1]); c -= 1; } if (c > 0.01) out.push([id, c]); } return out; }
-  function multDrops(l, n) { if (n <= 1) return l; const k = 1.6 * n, out = []; for (const [id, ch] of l) { let c = ch * k; while (c >= 1) { out.push([id, 1]); c -= 1; } if (c > 0.01) out.push([id, c]); } return out; }
+  /* g = gente de verdade: bot não multiplica o saque (31/12, bots.js) */
+  function multDrops(l, n, g = n) { if (n <= 1) return l; const k = 1.6 * g, out = []; for (const [id, ch] of l) { let c = ch * k; while (c >= 1) { out.push([id, 1]); c -= 1; } if (c > 0.01) out.push([id, c]); } return out; }
   function escalar(m, L, chefe, n = 1) {
+    const gente = run && run.grupo && run.grupo.g || n;
     const d0 = m.d, kf = L / d0.lv, xp = typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : d0.xp;
     m.d = { ...d0, lv: L, hp: Math.round(d0.hp * Math.pow(kf, 1.6) * (chefe ? 14 : 1) * fatorVida(n) * (chefe && n > 1 ? 1.5 : 1)), atk: Math.round(d0.atk * kf * (chefe ? 1.4 : 1) * (n > 1 ? 1.35 : 1)), def: Math.round(d0.def * kf), xp: Math.round(xp * (chefe ? 6 : 0.7) * (n > 1 ? 1.3 * n : 1)),
-      zeny: [Math.round(d0.zeny[0] * kf), Math.round(d0.zeny[1] * kf)], aggro: 30, respawn: 1e9, drops: multNivel(multDrops(C.drops(chefe), n)) };
+      zeny: [Math.round(d0.zeny[0] * kf), Math.round(d0.zeny[1] * kf)], aggro: 30, respawn: 1e9, drops: multNivel(multDrops(C.drops(chefe), n, gente)) };
     if (chefe) { m.d.name = C.chefeNome; m.d.mini = true; if (C.corpo && typeof Criaturas3D !== 'undefined') Criaturas3D.vestir(m, ...C.corpo); m.model.g.scale.multiplyScalar(1.6); }
     m.hp = m.maxHp = m.d.hp; m.towerFloor = C.zona; m.noRespawn = true; m.masm = C.zona;
     const sp = m.lab.querySelector('span'); if (sp) sp.innerHTML = `${m.d.name} <small>Nv ${L}</small>`;
@@ -113,14 +115,14 @@ function criarMasmorra(C) {
     if (!restam()) { log(`${C.icone} Você já entrou <b>${C.limite} vezes</b> na <b>${C.nome}</b> esta semana. Ela abre de novo na <b>segunda-feira</b>.`, 'bad'); Audio8.sfx('miss'); return; }
     let grupo = null;
     const outra = doGrupo;
-    if (outra) grupo = { id: outra.id, n: outra.n, host: false, fimMs: outra.fim, de: outra.nome };   // entra na corrida que já está lá dentro
+    if (outra) grupo = { id: outra.id, n: outra.n, g: outra.g, host: false, fimMs: outra.fim, de: outra.nome };   // entra na corrida que já está lá dentro
     else if (modo !== 'grupo' && typeof Net !== 'undefined' && Net.connected) grupo = { id: `dg:${C.zona}:*${String(Net.me || 'x').slice(0, 8)}:${Date.now().toString(36)}`, n: 1, host: true, fimMs: Date.now() + TEMPO * 1000, aberta: true };
     else if (modo === 'grupo') {
       {
-        const M_ = typeof Grupo !== 'undefined' ? Grupo.membros() : [];
-        if (!P.grupo || !M_.length || !Net.connected) { log(`${C.icone} Para ir em grupo, monte um grupo no 👥 (2 a 6 pessoas, todos on-line).`, 'bad'); Audio8.sfx('miss'); return; }
-        if (!aceito && Grupo.pedirMasmorra) { Grupo.pedirMasmorra({ z: C.zona, nome: C.nome, dif, comecar: () => entrar(modo, dif, true) }); return; }   // todos do grupo precisam aceitar
-        grupo = { id: `dg:${C.zona}:*${P.grupo}:${Date.now().toString(36)}`, n: Math.min(6, M_.length + 1), host: true, fimMs: Date.now() + TEMPO * 1000 };
+        /* 31/12: abre a tela do grupo para chamar gente ou bots; dali a pessoa entra (grupo.js, montar) */
+        if (!aceito) { Grupo.montar({ z: C.zona, nome: C.nome, dif, comecar: () => entrar(modo, dif, true) }); return; }
+        const F = Grupo.forca(); if (F.n < 2 || !Net.connected) { log(`${C.icone} Para ir em grupo são precisos 2 ou mais: chame gente ou bots.`, 'bad'); Audio8.sfx('miss'); return; }
+        grupo = { id: `dg:${C.zona}:*${P.grupo || 'b' + String(Net.me || 'x').slice(0, 8)}:${Date.now().toString(36)}`, n: F.n, g: F.g, host: true, fimMs: Date.now() + TEMPO * 1000 };
       }
     }
     if (typeof autoStop === 'function') autoStop('');
@@ -132,7 +134,8 @@ function criarMasmorra(C) {
     run = { onda: -1, fim: time + (grupo ? (grupo.fimMs - Date.now()) / 1000 : TEMPO), espera: 3, chefe: false, acabou: false, grupo, dif };
     banner(`${C.icone} ${C.nome.toUpperCase()} · NÍVEL ${dif}${grupo ? ' · EM GRUPO' : ''}`); log(C.msgEntrar(TEMPO, ONDAS.length), 'gold');
     if (grupo && !grupo.host && typeof Net !== 'undefined') Net.send({ t: 'dgver', pref: grupo.id + ':' });   // pede os monstros que já estão lá dentro
-    if (grupo && !grupo.aberta) log(grupo.host ? `👥 <b>Corrida em grupo (${grupo.n} pessoas):</b> monstros mais fortes e em maior número, saque bem maior. Seus companheiros entram falando com o mesmo NPC.` : `🌍 Você entrou na corrida de <b>${grupo.de}</b>: todos aqui dentro veem e enfrentam os mesmos monstros.`, 'gold');
+    if (grupo && !grupo.aberta) log(grupo.host ? `👥 <b>Corrida em grupo (${grupo.n} no grupo):</b> monstros mais fortes e em maior número, saque maior para cada pessoa.${grupo.g > 1 ? ' Seus companheiros entram falando com o mesmo NPC.' : ''}` : `🌍 Você entrou na corrida de <b>${grupo.de}</b>: todos aqui dentro veem e enfrentam os mesmos monstros.`, 'gold');
+    if (grupo && grupo.host && grupo.n > grupo.g && typeof Bots !== 'undefined') Bots.entra(C.zona, grupo.n - grupo.g);   /* 🤖 */
     hud(true);
   }
   function fimGrupo() { if (run && run.grupo && run.grupo.host && Net.connected) Net.send({ t: 'dgfim', pref: run.grupo.id + ':' }); }
@@ -182,7 +185,7 @@ function criarMasmorra(C) {
     mg.font = '11px sans-serif'; mg.fillStyle = '#c8b8a8'; mg.fillText(run && run.acabou ? 'limpa' : run && run.chefe ? C.chefeCurto : run ? `onda ${Math.max(1, run.onda + 1)} de ${ONDAS.length}` : '', W / 2, H / 2 + 22); mg.textAlign = 'left';
   }
   // o que vai na presença de quem começou a corrida em grupo (os companheiros leem)
-  function pres() { const G = run && run.grupo; return G && G.host ? { id: G.id, z: C.zona, n: G.n, dif: run.dif, fim: Math.round(Date.now() + (run.fim - time) * 1000), onda: run.onda, chefe: run.chefe, acabou: run.acabou } : null; }
+  function pres() { const G = run && run.grupo; return G && G.host ? { id: G.id, z: C.zona, n: G.n, g: G.g, dif: run.dif, fim: Math.round(Date.now() + (run.fim - time) * 1000), onda: run.onda, chefe: run.chefe, acabou: run.acabou } : null; }
   const api = { update, minimap, entrar, sair, criarRemoto, pres, corridaDoGrupo, restam, limite: C.limite, saida: C.saida, get correndo() { return !!(run && !run.acabou); } };
   MASMORRAS[C.zona] = api;
   return api;

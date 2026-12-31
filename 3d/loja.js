@@ -86,7 +86,7 @@ const Loja = (() => {
     if (typeof running === 'undefined' || !running) return;
     passeDia();
     const u = S().usa; if (u && temSkin(u) && !P.dead) particulas(P, u, P.x, P.y, P.z, P.moving, dt);
-    if (typeof Net !== 'undefined' && Net.peers) for (const r of Net.peers()) { const id = r.s && r.s.sk; if (!id || !SKINS[id] || Math.hypot(r.x - P.x, r.z - P.z) > 35) continue; particulas(r, id, r.x, r.s.y || P.y, r.z, r.s.st === 'm' || r.s.st === 'r', dt); }
+    if (typeof Net !== 'undefined' && Net.peers) for (const r of Net.peers()) { const s = r.s; if (!s || !(s.sk || s.au || s.rs) || s.st === 'd' || !r.g || !r.g.visible || Math.hypot(r.x - P.x, r.z - P.z) > 35) continue; Vestido.solta(Vestido.de(s), r.fx, r.x, r.g.position.y, r.z, s.st === 'm' || s.st === 'r', dt); }   /* 31/12: a aura e o rastro dos outros nunca saíam (o relógio deles era zerado a cada quadro), e os da Loja de Visuais nem iam na presença */
   }
 
   // ---------------------------------------------------------------- 🎟️ Passe Mensal

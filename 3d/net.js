@@ -88,6 +88,7 @@ const Net = (() => {
   const esc = t => String(t || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c])).slice(0, 80);
 
   // ---------------- jogadores remotos
+  const solto = r => { try { if (r.L && r.L.sprite && r.L.sprite.dispose) r.L.sprite.dispose(); } catch (e) { } };   /* 31/12: quem saía ou mudava de forma deixava a pintura do boneco presa na memória */
   function upsert(p) {
     if (p.sameTab) return;
     const s = p.presence || {};
@@ -95,7 +96,7 @@ const Net = (() => {
     let r = remotes.get(p.peer);
     const lookKey = JSON.stringify(s.look || {});
     if (!r || r.lookKey !== lookKey) {
-      if (r) { scene.remove(r.g); if (r._dour) scene.remove(r._dour.m); r.lab.remove(); r.bub.remove(); }
+      if (r) { solto(r); scene.remove(r.g); if (r._dour) scene.remove(r._dour.m); r.lab.remove(); r.bub.remove(); }
       const g = new THREE.Group(); scene.add(g);
       const look = { race: 'humano', cls: 'dancarina', gender: 'f', hair: 0, skin: 0, ...(s.look || {}) };
       if (!RACES[look.race]) look.race = 'humano';
@@ -120,13 +121,13 @@ const Net = (() => {
   function drop(peer) {
     const r = remotes.get(peer); if (!r) return;
     if (r.s && r.s.n) log(`<b>${esc(r.s.n)}</b> saiu do mundo.`, 'sys');
-    scene.remove(r.g); if (r._dour) scene.remove(r._dour.m); r.lab.remove(); r.bub.remove(); remotes.delete(peer);
+    solto(r); scene.remove(r.g); if (r._dour) scene.remove(r._dour.m); r.lab.remove(); r.bub.remove(); remotes.delete(peer);
   }
   function updateBadge() {
     const el = $('online'); if (!el) return;
     if (!room) { el.textContent = '👤 Solo'; el.title = 'Jogando sozinho'; return; }
     if (room.servidor && !room.aberta) { el.textContent = '🌐 Conectando…'; el.title = 'Ligando ao servidor do Reino'; return; }
-    el.textContent = `👥 ${Math.max(1, remotes.size + 1) + (typeof Bots !== 'undefined' ? Bots.n : 0)} online`;   /* + jogadores simulados (bots.js, período de testes) */
+    el.textContent = `👥 ${Math.max(1, remotes.size + 1)} online`;   /* 31/12: só gente de verdade */
   }
 
   // ---------------- sem conexão: pausa o jogo com um aviso
@@ -158,7 +159,7 @@ const Net = (() => {
       const pres = {
         n: P.name, lv: P.lv, x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +P.y.toFixed(2), f: +P.face.toFixed(2), st, k: P.atkSeq || 0,
         hp: Math.round(P.hp / stats.maxHp() * 100), look: { race: P.race, cls: P.cls, gender: P.gender, hair: P.hair, skin: P.skin, ...(typeof Degraus !== 'undefined' ? { fase: Degraus.fase() } : {}) },
-        kd: P.kvxDmg || null, fd: P.facDmg || null, fb: P.fb || null, ...(typeof Cos !== 'undefined' ? Cos.pres() : {}), ...(typeof Chapeus !== 'undefined' ? Chapeus.pres() : {}), ...(typeof Livro !== 'undefined' && Livro ? Livro.pres() : {}), ...(typeof Loja !== 'undefined' ? Loja.pres() : {}), ...(typeof PvP !== 'undefined' ? PvP.pres() : {}), title: P.title || null, say: P.say || null, tj: typeof Trajes !== 'undefined' ? Trajes.cor() || null : null, ...(typeof Jogadores !== 'undefined' ? Jogadores.pres() : {}), ...(typeof Montaria !== 'undefined' ? Montaria.pres() : {}), ...(typeof Anuncio !== 'undefined' && Anuncio.pres ? Anuncio.pres() : {}), ...(typeof Tower !== 'undefined' && Tower.pres ? Tower.pres() : {}),
+        kd: P.kvxDmg || null, fd: P.facDmg || null, fb: P.fb || null, ...(typeof Cos !== 'undefined' ? Cos.pres() : {}), ...(typeof Chapeus !== 'undefined' ? Chapeus.pres() : {}), ...(typeof Livro !== 'undefined' && Livro ? Livro.pres() : {}), ...(typeof Loja !== 'undefined' ? Loja.pres() : {}), ...(typeof Vestido !== 'undefined' ? Vestido.pres() : {}), ...(typeof Bots !== 'undefined' ? Bots.pres() : {}), ...(typeof PvP !== 'undefined' ? PvP.pres() : {}), title: P.title || null, say: P.say || null, tj: typeof Trajes !== 'undefined' ? Trajes.cor() || null : null, ...(typeof Jogadores !== 'undefined' ? Jogadores.pres() : {}), ...(typeof Montaria !== 'undefined' ? Montaria.pres() : {}), ...(typeof Anuncio !== 'undefined' && Anuncio.pres ? Anuncio.pres() : {}), ...(typeof Tower !== 'undefined' && Tower.pres ? Tower.pres() : {}),
         ...(typeof Vida !== 'undefined' ? Vida.pres() : {}), ...(typeof Res !== 'undefined' ? Res.pres() : {}), ...(typeof Guilda !== 'undefined' ? Guilda.pres() : {}), ...(typeof Grupo !== 'undefined' ? Grupo.pres() : {}), ...(typeof Verme !== 'undefined' ? Verme.pres() : {}), ...(typeof dgPres === 'function' ? dgPres() : {}),
       };
       const j = JSON.stringify(pres);
@@ -175,8 +176,9 @@ const Net = (() => {
       if (r.L.sprite) {
         if ((s.k || 0) !== r.k) { r.k = s.k || 0; r.atkT = 0.3; }
         r.atkT = Math.max(0, (r.atkT || 0) - dt);
+        r.L.sprite.amigo = !!P.grupo && s.gp === P.grupo; r.L.sprite.longe = !r.g.visible;   /* formas.js: o grupo vira o modelo 3D primeiro */
         const mt = typeof Montaria !== 'undefined' && Montaria.remoto(r, s, moving || s.st === 'm', dt);
-        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.SELA : 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, gorro: s.gr || s.ch || null, dourado: s.ir | 0, traje: (typeof Loja !== 'undefined' && s.sk && Loja.brilhoDe(s.sk)) || s.tj || 0, trajeK: s.sk ? 0.24 : undefined, skin: typeof Loja !== 'undefined' && s.sk ? Loja.fxDe(s.sk) : null });
+        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.SELA : 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, ...Vestido.st(Vestido.de(s)) });
       } else if (r.L.model) {
         const C = CLASSES[r.look.cls] || CLASSES.dancarina;
         let anim = s.st === 'd' ? 'Death' : s.st === 'r' ? 'Roll' : (moving || s.st === 'm') ? 'Run' : s.st === 's' ? 'Interact' : (C.ranged || C.weapon === 'ribbon' ? 'Idle' : 'Idle_Sword');
@@ -244,7 +246,7 @@ const Net = (() => {
     else b.classList.add('hidden');
   }
   // jogadores remotos para o Sítio/troca/banca: { peer, n, x, z, s }
-  function peers() { return [...remotes.entries()].map(([peer, r]) => ({ peer, n: r.s && r.s.n, x: r.x, z: r.z, s: r.s || {}, g: r.g })); }
+  function peers() { return [...remotes.entries()].map(([peer, r]) => ({ peer, n: r.s && r.s.n, x: r.x, z: r.z, s: r.s || {}, g: r.g, fx: r.fx || (r.fx = {}) })); }   /* fx: guarda o relógio das partículas dele (o objeto daqui é novo a cada chamada) */
   return { peers, get me() { return myPeer; },
     init, update, kvxOthers, facOthers, fbOthers, perto, say, tickMyBubble, fora, jaConectou: false,
     on(t, f) { handlers[t] = f; }, economia, get uso() { return room && room.uso ? room.uso : { in: 0, out: 0, t0: Date.now() }; }, send(o) { return !!(room && room.send && room.send(o)); },

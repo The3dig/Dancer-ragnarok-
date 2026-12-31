@@ -482,16 +482,23 @@ const Tower = (() => {
     m.nid = o.id; m.dg = p.slice(0, 4).join(':'); m.dono = o.dono; m.nx = o.x; m.nz = o.z; m.hp = Math.min(m.maxHp, o.hp ?? m.maxHp);
     return m;
   }
-  // presença: em que andar estou e quais o grupo já pode atravessar
-  const pres = () => ({});
+  /* 31/12 (Rone: "quando alguém do grupo passar pra um portal [...] automaticamente todos do grupo são puxados pro novo andar"): quem AVANÇA pela
+     escadaria conta na presença por 12 s de qual andar saiu e para qual foi. Quem é do grupo e está no andar de onde ele saiu é puxado (jogadores.js) */
+  let avancou = null; const pres = () => avancou && Date.now() - avancou.at < 12000 ? { ta: avancou } : {};
+  const nomeAndar = i => i === TOP ? 'topo da Torre' : i === AB_FUNDO ? 'Fundo do Abismo' : i >= 100 ? `${i - 99}º andar do Abismo` : `${i + 1}º andar`;
+  /* 👥 na porta: ir para o andar onde o grupo está, até um acima do mais alto em que a pessoa já esteve (caiu e quer voltar) */
+  function idasAoGrupo(ab) {
+    const L = new Map(); if (typeof Grupo !== 'undefined') for (const r of Grupo.membros()) { if (!inTower(r.z)) continue; const f = floorAt(r.x, r.z); if (!f || f.casa || f.mina || !!f.ab !== ab || typeof f.i !== 'number' || f.i > 1 + (ab ? 100 + (P.abismoBest || 0) : P.towerBest || 0)) continue; L.set(f.i, [...(L.get(f.i) || []), r.n]); }
+    return [...L].map(([i, q]) => ({ label: `👥 Ir até ${q.join(', ')} (${nomeAndar(i)})`, fn: () => enter(i) }));
+  }
   const fade = (() => { const d = document.createElement('div'); d.id = 'tfade'; document.body.appendChild(d); return d; })();
   function blackout() { fade.style.transition = 'none'; fade.style.opacity = 1; void fade.offsetWidth; fade.style.transition = 'opacity .6s'; requestAnimationFrame(() => requestAnimationFrame(() => { fade.style.opacity = 0; })); }
   // ponto de retorno: depois de vencer o chefe do 10º/20º andar, a entrada deixa começar do 11º/21º
   function enterFromDoor() {
     const cp = P.towerCp || 0, sac = (P.graves || []).filter(gv => gv.andar != null && gv.andar < 100).pop();
     if (typeof IrAtras !== 'undefined' && IrAtras.chegouPorta()) return;   /* 🧭 veio andando sozinho atrás de um bicho: já entra no andar dele (31/12) */
-    if (!cp && !sac) { enter(0); return; }
-    const opts = [{ label: '🗼 1º andar', fn: () => enter(0) }];
+    const gr = idasAoGrupo(false); if (!cp && !sac && !gr.length) { enter(0); return; }
+    const opts = [...gr, { label: '🗼 1º andar', fn: () => enter(0) }];
     if (sac) opts.unshift({ label: `🎒 Voltar até a sua sacola (${sac.andar === TOP ? 'topo' : sac.andar + 1 + 'º andar'})`, fn: () => { enter(sac.andar); log('🎒 Sua sacola está neste andar, onde você caiu. Cuidado: os monstros voltaram.', 'gold'); } });
     for (const c of [10, 20, 30, 40, 50, 60, 70, 80]) if (cp >= c) opts.push({ label: `🗼 ${c + 1}º andar (ponto de retorno)`, fn: () => enter(c) });
     if (typeof IrAtras !== 'undefined') opts.unshift(...IrAtras.naPorta().map(q => ({ label: q.label, html: `<img class="ico-in" src="${q.ic}" alt=""> <b>${q.label}</b>`, fn: q.fn })));   /* o andar do bicho que a missão pede */
@@ -501,7 +508,7 @@ const Tower = (() => {
   function enterFromCrater() {
     if (P.lv < 58) { log('🕳️ Um calor podre sobe da Cratera. <b>O Abismo do Cisma é para o nível 60</b> (a partir do 58).', 'bad'); P.z = LAIR.z + 6; return; }
     const cp = P.abismoCp || 0, sac = (P.graves || []).filter(gv => gv.andar >= 100).pop();
-    const opts = [{ label: '🕳️ 1º andar do Abismo', fn: () => enter(100) }];
+    const opts = [...idasAoGrupo(true), { label: '🕳️ 1º andar do Abismo', fn: () => enter(100) }];
     if (sac) opts.unshift({ label: `🎒 Voltar até a sua sacola (${sac.andar === AB_FUNDO ? 'Fundo' : sac.andar - 99 + 'º andar'})`, fn: () => { enter(sac.andar); log('🎒 Sua sacola está neste andar, onde você caiu. Cuidado: os monstros voltaram.', 'gold'); } });
     for (const c of [10, 20]) if (cp >= c) opts.push({ label: `🕳️ ${c + 1}º andar (ponto de retorno)`, fn: () => enter(100 + c) });
     opts.push({ label: 'Agora não', fn: () => { P.z = LAIR.z + 6; } });
@@ -609,7 +616,7 @@ const Tower = (() => {
       if (!opened[cur] && (Math.hypot(P.x - pe.x, P.z - pe.z) < 4 || naVolta) && left !== lastCount) { lastCount = left; log(`As escadarias estão seladas (as duas). Faltam <b>${left}</b> inimigos neste andar.`, 'bad'); }
     }
     const rp = rampa(f, P.x, P.z);                                       // chegou no fim de uma escadaria: troca de andar
-    if (rp && rp.p > 0.97) { leaveT = 1; const fwd = rp.tipo === avanca(f); enter(fwd ? cur + 1 : cur - 1, !fwd); }
+    if (rp && rp.p > 0.97) { leaveT = 1; const fwd = rp.tipo === avanca(f), de = cur; enter(fwd ? cur + 1 : cur - 1, !fwd); if (fwd && P.grupo) avancou = { de, para: cur, at: Date.now() }; }
   }
   // 🚪 saída do 1º andar bem à mostra (o Balhulk ficou preso: "não tem saída"): placa em cima da escadaria que desce
   // e um botão "Sair da Torre" perto dela (pergunta antes de sair)
@@ -645,7 +652,7 @@ const Tower = (() => {
     g.fillStyle = '#b8a8d0'; g.font = '11px sans-serif'; if (cur < TOP) g.fillText(`monstros Nv ${lvOf(Math.max(0, cur))}`, W / 2, H / 2 + 41);
     g.textAlign = 'left';
   }
-  return { nearest, update, minimap, enter, corridor, selada, criarRemoto, pres, lvOf, xpCampo, quantos: (i, t) => waveOf(i).filter(q => q === t).length, andares: t => Array.from({ length: 90 }, (_, i) => i).filter(i => waveOf(i).includes(t)), aberta: i => !!opened[i], get floor() { return cur; }, door: DOOR, roof };
+  return { nearest, update, minimap, enter, corridor, selada, criarRemoto, pres, nomeAndar, lvOf, xpCampo, quantos: (i, t) => waveOf(i).filter(q => q === t).length, andares: t => Array.from({ length: 90 }, (_, i) => i).filter(i => waveOf(i).includes(t)), aberta: i => !!opened[i], get floor() { return cur; }, door: DOOR, roof };
 })();
 
 // ---------------------------------------------------------------- modelos dos inimigos do Reino Quebrado

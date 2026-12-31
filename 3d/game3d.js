@@ -206,7 +206,7 @@ const POST = (() => {
 })();
 const QUAL = { level: MODO_LEVE ? 0 : TOUCH ? 1 : 2, acc: 0, frames: 0, slow: 0, leveFeito: false };
 let drawN = 0;
-const draw = () => { if ((typeof Chapeus !== 'undefined' && Chapeus.quadro()) || (typeof Mascotes !== 'undefined' && Mascotes.quadro()) || (typeof Livro !== 'undefined' && Livro && Livro.quadro()) || (typeof Vitrine !== 'undefined' && Vitrine.quadro()) || (typeof Amigos !== 'undefined' && Amigos.quadro())) return; if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsUpdate = true;   /* 22/12: sombra a cada 3 quadros no celular (era 2) */ return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
+const draw = () => { if ((typeof Chapeus !== 'undefined' && Chapeus.quadro()) || (typeof Mascotes !== 'undefined' && Mascotes.quadro()) || (typeof Livro !== 'undefined' && Livro && Livro.quadro()) || (typeof Vitrine !== 'undefined' && Vitrine.quadro()) || (typeof GrupoTela !== 'undefined' && GrupoTela.quadro()) || (typeof Amigos !== 'undefined' && Amigos.quadro())) return; if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsUpdate = true;   /* 22/12: sombra a cada 3 quadros no celular (era 2) */ return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
 /* 05/12 (Solmira travando no celular): o que está inteiro além do fim da névoa não aparece, mas era desenhado (uns 300 objetos).
    A cada meio segundo esses objetos são escondidos; céu, horizonte e brilhos sem névoa (fog: false) ficam como estão. */
 const _ncS = new THREE.Sphere(), _vpA = new THREE.Vector3(), _vpB = new THREE.Vector3(); let vpT = 0;
@@ -1929,6 +1929,7 @@ function dmgMob(m, base, crit, magic, color) {
   if (m.devora) dmg = Math.max(1, Math.round(dmg * Devorador.escudo()));   /* 🌑 a carapaça do Devorador */
   /* 🪤 captura ligada (mascotes.js): o golpe para em 5% da vida, venha de onde vier (espinhos, insígnias, companheiros), para o bicho não morrer */
   if (typeof Mascotes !== 'undefined' && Mascotes.cap) { dmg = Mascotes.segura(m, dmg); if (!(dmg > 0)) { m.flash = 0.12; m.state = 'chase'; m.lastHit = time; return 0; } }
+  if (typeof Bots !== 'undefined' && Bots.dentro) Bots.mede(dmg);   /* 🤖 os bots do grupo batem perto do que você bate */
   m.hp -= dmg; m.flash = 0.12; m.state = 'chase'; m.lastHit = time; Som.golpe(m, crit, magic);
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') Verme.addDmg(dmg);
   if (m.type === 'kravenox') { Kvx.addDmg(dmg); if (typeof Desafios !== 'undefined') Desafios.danoKvx(dmg); }
@@ -1947,6 +1948,13 @@ function dmgMob(m, base, crit, magic, color) {
   if (m.nid && typeof Partilha !== 'undefined') { Partilha.dano(m, dmg); if (m.hp <= 1 && !m.morrendo) m.morrendo = time; m.hp = Math.max(1, m.hp); return dmg; }
   if (m.hp <= 0) killMob(m);
   return dmg;
+}
+/* 🤖 31/12: golpe de um bot do grupo (bots.js). Não é golpe da pessoa: não rouba vida, não envenena, não dispara relíquia nem carta e não conta no recorde de dano */
+function dmgAjudante(m, base, cor) {
+  if (m.dead || m.invul || m.isPeer) return 0; const dmg = Math.max(1, Math.round(base)); m.hp -= dmg; m.flash = 0.12; m.lastHit = time; if (m.state !== 'chase') m.state = 'chase';
+  if (Math.hypot(m.x - P.x, m.z - P.z) < 24) { floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, dmg, 'ajuda'); burst(new THREE.Vector3(m.x, groundY(m.x, m.z) + m.model.h * 0.5, m.z), cor ?? 0xffffff, 3, 2.4, 0.3); }
+  if (m.nid && typeof Partilha !== 'undefined') { Partilha.dano(m, dmg); if (m.hp <= 1 && !m.morrendo) m.morrendo = time; m.hp = Math.max(1, m.hp); return dmg; }
+  if (m.hp <= 0) killMob(m); return dmg;
 }
 /* 26/12: cada golpe novo zerava o relógio, e quem batia mais de uma vez por segundo nunca queimava nem envenenava ninguém.
    Agora o relógio continua de onde estava e vale a queimadura mais forte */
@@ -2820,7 +2828,7 @@ function updateMob(m, dt) {
   if (m.type === 'kravenox') Kvx.ai(m, dt);
   else if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') Verme.ai(m, dt);
   // chefe e mini-chefe que ficam presos (ex.: Primeiro Guardião na entrada da ponte) pulam até o jogador em vez de parar de atacar
-  if ((m.d.boss || m.d.mini || time - (m.lastHit || -99) < 6) && !m.d.world && !m.invul && !m.morrendo && !P.dead && m.type !== 'kravenox' && m.type !== 'vermeColosso' && !(m.nid && typeof Partilha !== 'undefined' && !Partilha.meu(m)) && !(typeof naCidadeXZ === 'function' && naCidadeXZ(P.x, P.z))) {   // comum apanhando e preso também salta (pedido do Balhuk)
+  if ((m.d.boss || m.d.mini || time - (m.lastHit || -99) < 6) && !m.d.world && !m.invul && !m.morrendo && !P.dead && !m.aj && m.type !== 'kravenox' && m.type !== 'vermeColosso' && !(m.nid && typeof Partilha !== 'undefined' && !Partilha.meu(m)) && !(typeof naCidadeXZ === 'function' && naCidadeXZ(P.x, P.z))) {   // comum apanhando e preso também salta (pedido do Balhuk)
     const dP = Math.hypot(m.x - P.x, m.z - P.z);
     // "preso" = a cada 1 s, não chegou nem meio metro mais perto (empurrão dos vizinhos não conta)
     if (!(m.state === 'chase' && !(m.stun > 0) && dP < 25 && dP > (m.d.rad || 1.6) + 3.5)) { m.presoT = 0; m.chkD = dP; m.chkT = 0; }
@@ -2839,7 +2847,7 @@ function updateMob(m, dt) {
   else {
     const dP = Math.hypot(m.x - P.x, m.z - P.z);
     if (m.state !== 'chase' && m.state !== 'return' && m.d.aggro && dP < m.d.aggro && !P.dead && !P.visita && !P.noAr) { m.state = 'chase'; Som.bicho(m, 'ataca'); }   /* voltando para casa não volta a perseguir: antes ia e voltava no mesmo quadro, ficava parado com 'Desviou' sem fim (Rone 08/12) */
-    const reach = (m.d.boss ? 4.2 : 1.6) + (m.esc ? m.d.rad : 0);
+    const reach = (m.d.boss ? 4.2 : 1.6) + (m.esc ? m.d.rad : 0), aj = typeof Bots !== 'undefined' && Bots.dentro && m.state === 'chase' ? Bots.alvoDe(m) : null;   /* 🤖 este está atrás de um bot do grupo */ if (!aj) m.aj = null;
     if (m.state === 'chase') {
       // longe demais de casa: volta (e se cura um pouco). Na Torre o salão é fechado: ninguém foge, ninguém se cura.
       // Também não se cura se acabou de apanhar (antes o chefe que saltava longe voltava a encher a vida a cada golpe).
@@ -2847,6 +2855,7 @@ function updateMob(m, dt) {
       const naCidade = m.towerFloor === undefined && !m.invasor && (naCidadeXZ(P.x, P.z) || naCidadeXZ(m.x, m.z));   // ...mas nunca entra em cidade
       const longeCasa = m.towerFloor === undefined && !brigando && Math.hypot(m.x - m.sx, m.z - m.sz) > (m.d.field ? 70 : 32);
       if (P.dead || naCidade || longeCasa) { m.state = 'return'; if (time - (m.voltaT || -99) > 12) { m.voltaT = time; m.retT = 0; } m.esquiva = longeCasa;   /* o tempo da volta não zera a cada ida e vinda */   /* só desvia quem foi puxado longe de casa (o abuso do Balhuk); na beira da cidade ficava 'Desviou' sem parar e travava o AUTO (pedido do Rone, 04/12) */ if (time - (m.lastHit || -99) > 6) { m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.25); if (m.nid && typeof Partilha !== 'undefined') Partilha.cura(m); } }
+      else if (aj) { if (Math.hypot(m.x - aj.x, m.z - aj.z) > reach) stepMob(m, aj.x, aj.z, m.d.speed * 1.3, dt); else { m.face = Math.atan2(aj.x - m.x, aj.z - m.z); if (m.atkCd <= 0) { m.atkCd = 1.6; m.swing = 1; Som.bicho(m, 'ataca'); Bots.apanha(aj, m); } } }
       else if (dP > reach) stepMob(m, P.x, P.z, m.d.speed * 1.3, dt);
       else {
         m.face = Math.atan2(P.x - m.x, P.z - m.z);
@@ -3765,7 +3774,7 @@ function cartazCidade(z) {
 }
 function dialog(title, text, opts) {
   if (typeof Biblioteca !== 'undefined') opts = Biblioteca.vigia(title, opts);
-  const d = $('dialog'); delete d.dataset.ped;
+  const d = $('dialog'); delete d.dataset.ped; d.classList.remove('madeira', 'perg');   /* madeira: as perguntas do grupo (grupo.js, janelinha) */
   d.innerHTML = `<div class="wt">${title}<button class="x" aria-label="Fechar">✕</button></div><div class="dtext">${text}</div><div class="dopts"></div>`;
   const o = d.querySelector('.dopts');
   // ✕ no canto: fecha na hora, sem rolar até o "Fechar" (se a janela tem "Fechar"/"Sair", faz o mesmo que ele)
@@ -3780,11 +3789,11 @@ function dialog(title, text, opts) {
 }
 /* 🪟 a pergunta sempre por cima (27/12, o Rone: "deveria subir a janela em qual barra vai colocar e tá aparecendo por baixo"). O #dialog mora dentro do #hud (camada 2), e as telas
    cheias (mochila, atributos, leilão, livro...) ficam presas no body, na frente dele: com uma delas aberta o #hud sobe inteiro e só a pergunta aparece (body.dlg-cima, style3d.css) */
-const TELAS_CHEIAS = ['coswin', 'lojawin', 'mvpwin', 'masmwin', 'tarefaswin', 'trajwin', 'relwin', 'ninhowin', 'diario', 'quadro', 'agendawin'];
+const TELAS_CHEIAS = ['coswin', 'lojawin', 'mvpwin', 'masmwin', 'tarefaswin', 'trajwin', 'relwin', 'ninhowin', 'diario', 'quadro', 'agendawin', 'grupowin'];
 function dialogoNaFrente() {
   const d = $('dialog'), on = !d.classList.contains('hidden'), aberta = e => !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none', poe = (e, c, v) => { if (e.classList.contains(c) !== v) e.classList.toggle(c, v); };   /* só mexe na classe se mudou: o vigia das janelas olha toda classe e entraria em laço */
   poe(document.body, 'dlg-cima', on && [...document.body.children].some(e => (e.classList.contains('win') || TELAS_CHEIAS.includes(e.id)) && aberta(e)));
-  poe(d, 'sobre', on && (document.body.classList.contains('dlg-cima') || ['skillwin', 'grupowin', 'guildwin', 'bauwin', 'somwin'].some(id => { const e = $(id); return e && aberta(e); })));
+  poe(d, 'sobre', on && (document.body.classList.contains('dlg-cima') || ['skillwin', 'guildwin', 'bauwin', 'somwin'].some(id => { const e = $(id); return e && aberta(e); })));
 }
 function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false; dialogoNaFrente(); if (typeof Retratos !== 'undefined') Retratos.some(); }
 function talk(n) {
