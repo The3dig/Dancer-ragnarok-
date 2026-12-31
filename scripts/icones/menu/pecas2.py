@@ -159,6 +159,14 @@ def trocar_heroi():
     w = bpy.data.worlds.new('mundo'); bpy.context.scene.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = cor('#3a4668'); w.node_tree.nodes['Background'].inputs[1].default_value = .7; fotografa(arg('saida'), int(arg('px', '640')), int(arg('px', '640')), (0, 0, 1.0), 1.98, int(arg('am', '32')), 0, 5, .35, 'Khronos PBR Neutral')
 
 
+def pvp_escrito():
+    """PVP escrito em ouro, com as duas espadas cruzadas em cima e o fundo vermelho: o botão que liga o modo PVP (o Rone, 31/12: "É melhor escrever PVP nele")"""
+    for g, y, lam in ((-48, .24, m_lamina('#5a6478', '#b8c4d8', '#ffffff', sujo='#2a3040')), (48, .12, m_lamina('#8a94a8', '#e4ecf8', '#ffffff', sujo='#2a3040'))): espada(g, y, lam, OURO_C(), m_couro('#200608', '#6a1216', '#d05048'), m_luz('#ff3418', 1.0))
+    for o in list(bpy.data.objects):
+        if o.type == 'MESH': o.matrix_world = mathutils.Matrix.Translation((0, 0, .40)) @ mathutils.Matrix.Scale(.78, 4) @ o.matrix_world
+    ou = m_ouro('#c07818', '#ffca48', '#fffad8', zinabre=0, rug=(.16, .28)); m = letras('PVP', FONTE, 1.0, .13, .026, ou, (0, 0, 0), .92); m.matrix_world = mathutils.Matrix.Translation((0, -.22, -.42)) @ mathutils.Matrix.Diagonal((1.22, 1, 1.46, 1)) @ m.matrix_world; brilha(1.5); SAI(lado=0, cima=4)
+
+
 # ---------------------------------------------------------------- NPCs
 def npc_mapa():
     """viagem: a bússola"""
