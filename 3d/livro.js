@@ -11,7 +11,7 @@
 //   · 31/12, o Rone: "deixa guardar 1 de cada que nem no hat", "Cartas tem que dar bônus igual aos hat se guardar", "inventa o nível de
 //     aventureiro igual no Rag rank a, b, c, d em diante pelo livro preenchido, e os móveis da casa sabe". Então: (1) nas abas de GUARDA a pessoa
 //     entrega UMA peça ao livro e tira quando quiser; (2) GANHAR uma carta dá ataque e magia, GUARDAR dá vida, até 12% cada, como nos chapéus;
-//     (3) o RANK DE AVENTUREIRO, de F a SS: cada achado vale 1 ponto e cada peça guardada mais 1; (4) a aba Móveis, da casa do Sítio (comodos.js).
+//     (3) o RANK DE AVENTUREIRO, de F a S+: cada achado vale 1 ponto e cada peça guardada mais 1; (4) a aba Móveis, da casa do Sítio (comodos.js).
 //   · Completar uma aba dá só um título: nenhum bônus de força. O que não dá para conseguir (peça que parou de cair, peça só de outro
 //     herói, o anel e o medalhão do outro lado da Arena) fica fora da conta e não trava a aba.
 //
@@ -30,8 +30,8 @@ const Livro = (() => {
     ['cartas', 'Cartas', 'inv_cartas', 'Baralho Completo'], ['reliquias', 'Relíquias', 'ic_olho_eco', 'Herdeiro das Relíquias'], ['montaria', 'Montaria', 'ic_passaro', 'Senhor dos Ventos'], ['moveis', 'Móveis', 'btn_moveis', 'Casa Cheia'], ['materiais', 'Materiais', 'inv_material', 'Bolso sem Fundo'], ['outros', 'Outros', 'inv_usaveis', 'Curioso do Reino']];
   const TUDO = 'Dono do Livro', ABA = Object.fromEntries(ABAS.map(a => [a[0], a])), tit = k => 'livro_' + k, DAQUI = new Set(['armas', 'armaduras', 'joias', 'cartas', 'montaria', 'materiais', 'outros']);
   /* os ranks: letra, nome e pontos para chegar. Os nomes foram criados para o jogo, não estão no livro do Rone. O livro inteiro, com uma de cada guardada, dá uns 830 */
-  const RANKS = [['F', 'Recruta', 0], ['E', 'Viajante', 40], ['D', 'Guia', 100], ['C', 'Caça-tesouros', 180], ['B', 'Elite do Reino', 290], ['A', 'Líder de Expedição', 420], ['S', 'Lenda Viva', 570], ['SS', 'Lenda Eterna', 730]], DR = { xp: .02, cr: .02, drop: .01 };   /* o que cada rank acima do F soma */
-  if (typeof Cos !== 'undefined') RANKS.forEach(([l, n], i) => { if (i) Cos.CAT.titulo.items['rank_' + l.toLowerCase()] = [`« ${n} »`, '🏅', null, { desafio: `Chegue ao rank ${l} de aventureiro, pelo Livro` }]; });
+  const arqR = l => 'rank_' + l.toLowerCase().replace('+', 'm'), RANKS = [['F', 'Recruta', 0], ['E', 'Viajante', 40], ['D', 'Guia', 100], ['C', 'Caça-tesouros', 180], ['B', 'Elite do Reino', 290], ['A', 'Líder de Expedição', 420], ['S', 'Lenda Viva', 570], ['S+', 'Lenda Eterna', 730]], DR = { xp: .02, cr: .02, drop: .01 };   /* o que cada rank acima do F soma */
+  if (typeof Cos !== 'undefined') RANKS.forEach(([l, n], i) => { if (i) Cos.CAT.titulo.items[arqR(l)] = [`« ${n} »`, '🏅', null, { desafio: `Chegue ao rank ${l} de aventureiro, pelo Livro` }]; });
   if (typeof Cos !== 'undefined') { for (const [k, n, , t] of ABAS) Cos.CAT.titulo.items[tit(k)] = [`« ${t} »`, '📖', null, { desafio: `Complete a aba ${n} do Livro` }]; Cos.CAT.titulo.items[tit('tudo')] = [`« ${TUDO} »`, '📖', null, { desafio: 'Complete todas as abas do Livro' }]; }
 
   // ---------------- em que aba cada item mora
@@ -102,10 +102,10 @@ const Livro = (() => {
   const emDia = () => { if (donoM !== (P.livro || null) || !donoM) tenta(mede, 0); }, bonus = k => { if (donoM !== P.livro) emDia(); return BN[k] || 0; }, rank = () => { if (!P.livro) return null; emDia(); return rk; }, pontos = () => { emDia(); return pts; }, pres = () => P.livro ? { rk: rank() } : {};
   /* quanto esta carta dá (ou já está dando) ao ganhar e ao guardar */
   const deGanhar = id => { const v = pesoC(id); return achado(id) ? curva(pcG) - curva(pcG - v) : curva(pcG + v) - curva(pcG); }, vidaDe = id => { const v = pesoC(id); return guardado(id) ? curva(pcA) - curva(pcA - v) : curva(pcA + v) - curva(pcA); }, deGuardar = id => abaDe(id) === 'cartas' ? `+${pc(vidaDe(id))}% de vida` : '';
-  const medalha = (i, p = '') => `${G0()}arte/ui/rank_${RANKS[i][0].toLowerCase()}${p}.webp`, selo = (n, c = '') => n == null || !RANKS[n | 0] ? '' : `<img class="rk-s ${c}" src="${medalha(n | 0, c ? '' : '_p')}" alt="Rank ${RANKS[n | 0][0]}">`, oQueDa = i => `+${i * 2}% de XP, +${i * 2}% de coroas e +${i}% de chance de achar item`;
+  const medalha = (i, p = '') => `${G0()}arte/ui/${arqR(RANKS[i][0])}${p}.webp`, selo = (n, c = '') => n == null || !RANKS[n | 0] ? '' : `<img class="rk-s ${c}" src="${medalha(n | 0, c ? '' : '_p')}" alt="Rank ${RANKS[n | 0][0]}">`, oQueDa = i => `+${i * 2}% de XP, +${i * 2}% de coroas e +${i}% de chance de achar item`;
   /* subiu de rank? Conta uma vez só (P.livro.r). Quem já jogava descobre o seu na primeira vez */
   function subiu() {
-    const s = S(); if (!s) return; const antes = s.r, i = rk; if (antes != null && i <= antes) return; s.r = i; const [l, n] = RANKS[i]; for (let k = 1; k <= i; k++) { const t = 'rank_' + RANKS[k][0].toLowerCase(); if (typeof Cos !== 'undefined' && !Cos.tem('titulo', t)) Cos.dar('titulo', t); } grava(); if (!i) return;
+    const s = S(); if (!s) return; const antes = s.r, i = rk; if (antes != null && i <= antes) return; s.r = i; const [l, n] = RANKS[i]; for (let k = 1; k <= i; k++) { const t = arqR(RANKS[k][0]); if (typeof Cos !== 'undefined' && !Cos.tem('titulo', t)) Cos.dar('titulo', t); } grava(); if (!i) return;
     if (antes != null && typeof banner === 'function') banner(`RANK ${l}`); if (typeof Audio8 !== 'undefined') Audio8.sfx('level'); log(`🏅 ${antes == null ? 'Pelo que já está no seu Livro, você é' : 'Você subiu para'} o <b>rank ${l}</b> de aventureiro: ${oQueDa(i)}. Ganhou o título <b>« ${n} »</b>.`, 'gold');
     if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ cor: 'ouro', tag: antes == null ? 'O SEU RANK DE AVENTUREIRO' : 'SUBIU DE RANK', img: medalha(i), titulo: `Rank ${l} · ${n}`, sub: `${oQueDa(i)[0] + oQueDa(i).slice(1)}.`, seg: 10, som: 'level', botao: 'Ver no Livro', acao: () => abre({ aba: 'capa' }) });
   }

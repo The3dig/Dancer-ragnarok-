@@ -22,8 +22,9 @@ def chanfro(m, larg, alt):   # sobe da beira para dentro, como peça cunhada
     d = distancia(m > .5); return np.where(m > .5, alt * np.sqrt(1 - (1 - np.clip(d / larg, 0, 1)) ** 2), 0)
 px = lambda x, y: (N + x * N, N + y * N)
 def estrela(n, fora, dentro, gira=0): return mascara(lambda d: d.polygon([px(r * math.cos(a), r * math.sin(a)) for i in range(2 * n) for r, a in [((fora if i % 2 == 0 else dentro), math.pi * i / n + gira - math.pi / 2)]], fill=255))
-def letra(t):
-    tam = int(N * 2 * (.56 if len(t) == 1 else .40)); f = ImageFont.truetype(FONTE, tam); b = f.getbbox(t); return mascara(lambda d: d.text((N - (b[0] + b[2]) / 2, N - (b[1] + b[3]) / 2), t, font=f, fill=255))
+def letra(t):   # "S+": o S grande e o + pequeno, em cima à direita
+    def poe(d, c, tam, x, y): f = ImageFont.truetype(FONTE, int(N * 2 * tam)); q = f.getbbox(c); d.text((N + x * N - (q[0] + q[2]) / 2, N + y * N - (q[1] + q[3]) / 2), c, font=f, fill=255, stroke_width=0 if tam > .4 else 10, stroke_fill=255)
+    return mascara(lambda d: poe(d, t, .56, 0, 0) if len(t) == 1 else (poe(d, t[0], .52, -.10, .03), poe(d, t[1], .25, .30, -.17)))
 def folhas():
     m = np.zeros((N, N), np.float32); h = np.zeros((N, N), np.float32)
     for lado in (-1, 1):
@@ -39,7 +40,7 @@ PRATA = [(34, 40, 56), (124, 136, 158), (208, 218, 234), (255, 255, 255)]; OURO 
 def cor(p, t): t = np.clip(t, 0, 1)[..., None] * 3; p = np.array(p, np.float32); i = np.clip(np.floor(t[..., 0]).astype(int), 0, 2); return p[i] + (p[i + 1] - p[i]) * (t - i[..., None])
 # rank: [metal do aro, metal da letra, esmalte do fundo, raios, louro, pedras, coroa]
 RANKS = {'F': (FERRO, FERRO, (46, 44, 50), None, 0, None, 0), 'E': (COBRE, COBRE, (62, 30, 24), None, 0, None, 0), 'D': (BRONZE, BRONZE, (58, 52, 26), (4, 1., .62, 0), 0, None, 0), 'C': (PRATA, PRATA, (28, 54, 92), (8, .97, .78, 0), 0, None, 0),
-    'B': (OURO, OURO, (30, 62, 120), (8, .99, .80, 0), 1, None, 0), 'A': (OURO, OURO, (12, 92, 62), (12, .99, .80, 0), 1, (60, 240, 160), 0), 'S': (OURO, OURO, (76, 28, 134), (16, 1., .80, 0), 1, (196, 110, 255), 0), 'SS': (OURO, PRATA, (132, 12, 26), (12, 1., .74, 0), 1, (255, 70, 60), 1)}
+    'B': (OURO, OURO, (30, 62, 120), (8, .99, .80, 0), 1, None, 0), 'A': (OURO, OURO, (12, 92, 62), (12, .99, .80, 0), 1, (60, 240, 160), 0), 'S': (OURO, OURO, (76, 28, 134), (16, 1., .80, 0), 1, (196, 110, 255), 0), 'S+': (OURO, PRATA, (132, 12, 26), (12, 1., .74, 0), 1, (255, 70, 60), 1)}
 def grao(s, k): g = suaviza(RNG.standard_normal((N, N)).astype(np.float32), s); return g / g.std() * k
 def medalha(t):
     aro, let, esm, raio, louro, pedra, coroa = RANKS[t]; rd = .74 if raio or louro else .90; H = np.zeros((N, N), np.float32); M = np.zeros((N, N), np.float32)
@@ -69,8 +70,8 @@ def medalha(t):
     al = np.clip(M, 0, 1); fora = np.clip(suaviza(np.asarray(Image.fromarray((al * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)), np.float32) / 255, 1.6) * 1.05, 0, 1); C = C * al[..., None] + np.array([22, 12, 6]) * (1 - al[..., None]); sai = np.dstack([np.clip(C, 0, 255), fora * 255]).astype(np.uint8); im = Image.fromarray(sai, 'RGBA'); return im.filter(ImageFilter.UnsharpMask(1.6, 60, 2))
 if __name__ == '__main__':
     F = []
-    for t in RANKS:
-        im = medalha(t); s = os.path.join(SAI, f'rank_{t.lower()}.webp'); im.resize((320, 320), Image.LANCZOS).save(s, quality=88, method=6); im.resize((64, 64), Image.LANCZOS).save(s.replace('.webp', '_p.webp'), quality=90, method=6); F.append(im); print(s, os.path.getsize(s))   # _p: a pequena, do lado do nome
+    for t in RANKS if not os.environ.get('SO') else [os.environ['SO']]:   # SO=C: só essa medalha
+        im = medalha(t); s = os.path.join(SAI, f"rank_{t.lower().replace('+', 'm')}.webp"); im.resize((320, 320), Image.LANCZOS).save(s, quality=88, method=6); im.resize((64, 64), Image.LANCZOS).save(s.replace('.webp', '_p.webp'), quality=90, method=6); F.append(im); print(s, os.path.getsize(s))   # _p: a pequena, do lado do nome
     if len(sys.argv) > 1:
         fo = Image.new('RGB', (4 * 260, 2 * 260 + 50), (46, 24, 12))
         for i, im in enumerate(F): a = im.resize((250, 250), Image.LANCZOS); fo.paste(a, (i % 4 * 260 + 5, i // 4 * 260 + 5), a); a = im.resize((26, 26), Image.LANCZOS); fo.paste(a, (i * 40 + 10, 532), a)

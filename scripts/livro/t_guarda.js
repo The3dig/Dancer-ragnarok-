@@ -20,7 +20,7 @@ return (() => {
   let q = 0, pior = 1; for (let p = 1; p <= 170; p++) { const v = L.curva(p); pior = Math.min(pior, v - q); q = v; } ok('a curva só sobe', pior >= 0 && !Number.isNaN(q));
   // rank
   novo(); ok('começa no F', L.rank() === 0); for (const [k] of L.ABAS) if (!['chapeus', 'pets', 'reliquias', 'moveis'].includes(k)) for (const id of L.listas().conta[k]) P.inv[id] = 1; L.confere(); L.mede(); const r1 = L.rank(), p1 = L.pontos(); for (const id of C) L.guarda(id); ok('guardar sobe pontos', L.pontos() === p1 + C.length); ok('rank pelo que achou', L.RANKS[r1][2] <= p1 && r1 >= 4, r1 + ' com ' + p1); ok('bônus do rank', Math.abs(L.bonus('xp') - L.rank() * .02) < 1e-9 && Math.abs(L.bonus('drop') - L.rank() * .01) < 1e-9);
-  ok('títulos dos ranks', Cos.tem('titulo', 'rank_e') && Cos.tem('titulo', 'rank_' + L.RANKS[P.livro.r][0].toLowerCase()));
+  ok('títulos dos ranks', Cos.tem('titulo', 'rank_e') && Cos.tem('titulo', 'rank_' + L.RANKS[P.livro.r][0].toLowerCase().replace('+', 'm')));
   ok('selo aguenta lixo da rede', L.selo(null) === '' && L.selo(99) === '' && L.selo('x"><b>').includes('rank_f') && L.selo(3).includes('rank_c_p'));
   // móveis
   const mv = L.conta('moveis'); ok('48 móveis', mv.de === 48, mv.de); P.casa = P.casa || {}; const cs = P.casa; cs.mov = cs.mov || {}; const k0 = Object.keys(Casa.MOVEIS)[0], tinha = cs.mov[k0], pa = L.pontos(); cs.mov[k0] = 1; L.mede(); ok('móvel feito vale 1 ponto', L.pontos() === pa + (tinha ? 0 : 1)); if (!tinha) delete cs.mov[k0];
