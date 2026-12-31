@@ -46,6 +46,12 @@ Rone: "Deixa o clique do mouse nos npc mais perfeito vc clica no npc e ele sai a
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: Reino, Praia, Valdora e Floresta de desenho novo no mapa grande (versão 31/12 · 462)
+Segunda parte do mapa: os outros mapas de perto ganharam a mesma cara do mundo e do Vale.
+- `scripts/mapas/regioes.py floresta|valdora|praia|reino` desenha com as miniaturas do jogo e as posições em metros da foto de cima. Saem em `arte/mapas/<terra>_g.webp`; entram pela lista `PINTADO` (`3d/mapas.js`). Tirar o nome da lista volta para a foto antiga, que continua guardada e segue no minimapa.
+- A Cidade Submersa, o Rio das Memórias e o Limiar ficaram como estavam (já eram limpos).
+- Só imagem: nenhum lugar, passagem, bicho ou nível mudou. **Testado** no WebKit do computador nos dois tamanhos (abrir, tocar, arrastar, pinça); **não testado** em Mac, iPhone e Android de verdade.
+
 ## Feito em 31/12: o mapa grande ficou leve, com nomes inteiros, o Sítio redondo e desenho novo (versão 31/12 · 460)
 O Rone, com fotos do Mac: "Quero fazer caminhadas por ele é lento", "Olha o desenho do sítio que horrror", "Cortados", "Muito confuso".
 - **A causa da lentidão:** a cada passo do arrasto o jogo desenhava o mundo 3D inteiro atrás do mapa e, por cima, o mapa inteiro de novo. Agora (`BigMap`, em `game3d.js`) o desenho do lugar é uma folha pronta (`.bm-fundo`) que só desliza e cresce, os nomes ficam em outra folha do tamanho da janela (`.bm-nomes`), o VOCÊ é uma peça à parte que pulsa sozinha, e o 3D atrás é pulado enquanto a pessoa mexe no mapa (`BigMap.folga`, usado no `loop`). O jogo em si não para.
