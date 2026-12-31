@@ -1196,14 +1196,6 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 /* janela de habilidades larga, uma coluna por classe, da 1ª à 4ª (pedido do Rone, 04/12) */
 
 /* 👑 painel de MVP em tela cheia (pedido do Rone, 04/12, no jeito do Ragnarok novo) */
-.tf-prs { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; } .tf-prs > small { opacity: .7; }
-.tf-pr { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 10px; background: rgba(242,200,106,.12); border: 1px solid rgba(242,200,106,.3); font-size: 12px; white-space: nowrap; }
-.tf-pr .ico-in { width: 20px; height: 20px; } .tf-pr small { opacity: .8; } .tf-pr b { color: #9ad8ff; }
-.mv-topo { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: linear-gradient(90deg, rgba(120,30,40,.85), rgba(40,20,50,.6)); border-bottom: 1px solid rgba(242,200,106,.35); }
-.mv-topo > b { font: 800 18px 'Cinzel', Georgia, serif; color: #ffe6a8; white-space: nowrap; }
-.mv-topo > small { flex: 1; opacity: .8; line-height: 1.25; min-width: 0; }
-.mv-topo .x { flex: none; width: 38px; height: 34px; border-radius: 10px; font-size: 20px; background: rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.2); color: #fff; cursor: pointer; }
-.mv-ir { margin-top: 6px; align-self: flex-start; padding: 7px 14px; border-radius: 10px; font-weight: 800; background: linear-gradient(135deg, #f2c86a, #c98a2c); color: #1a1020; border: 1px solid #ffe3a0; cursor: pointer; }
 /* 🎨 botões embaixo do retrato e linhas do chat com os ícones pintados (pedido do Rone, 04/12) */
 #rail button i { display: none; }
 #rail button { background: center / cover no-repeat rgba(18,12,28,.82); overflow: visible; }
