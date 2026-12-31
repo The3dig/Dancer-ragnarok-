@@ -8,8 +8,10 @@ from scipy import ndimage as nd
 P, NOMES = sys.argv[1], sys.argv[2:]; S = os.environ.get('SAIDA') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '3d', 'arte', 'ui'); N = 512
 AZUL = '#6aa4ff'      # o mesmo clarão atrás de todas: o fundo não muda de botão para botão
 #        nome: (cor do clarão, tamanho da peça no quadro, desce)
-JEITO = {'grupo': (AZUL, 0, 0), 'loja': (AZUL, .86, .01), 'mvp': (AZUL, .85, 0), 'bag': (AZUL, .82, 0), 'pvp': (AZUL, .85, 0), 'masmorras': (AZUL, .85, 0)}
-def le(n): a = np.asarray(Image.open(f'{P}/{n}.png')).astype(np.float32); return a / (65535 if a.max() > 255 else 255)
+JEITO = {'grupo': (AZUL, 0, 0), 'loja': (AZUL, .86, .01), 'mvp': (AZUL, .84, 0), 'trocar_heroi': (AZUL, 0, 0), 'silencio': ('#8a5aff', 1.06, .10), 'mais': (AZUL, .76, 0), 'help': (AZUL, .78, 0), 'chat': (AZUL, .80, .01), 'bag': (AZUL, .82, 0), 'pvp': (AZUL, .85, 0), 'masmorras': (AZUL, .86, 0)}
+ARTE = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '3d', 'arte')
+def onde(n): return f"{ARTE}/formas/{n.split('_')[1]}/10_foto.webp" if n.startswith('evolucoes_') else f'{ARTE}/ui/silencio_retrato.webp' if n == 'silencio' else f'{P}/{n}.png'      # os heróis e o Primeiro Silêncio já existem: só ganham a moldura
+def le(n): a = np.asarray(Image.open(onde(n)).convert('RGBA') if n.startswith('evolucoes_') or n == 'silencio' else Image.open(onde(n))).astype(np.float32); return a / (65535 if a.max() > 255 else 255)
 def muda(a, n): p = np.dstack([a[..., :3] * a[..., 3:], a[..., 3]]); r = np.dstack([np.asarray(Image.fromarray(p[..., k]).resize(n, Image.LANCZOS)) for k in range(4)]); q = np.clip(r[..., 3:], 0, 1); return np.dstack([np.where(q > .003, r[..., :3] / np.maximum(q, 1e-4), 0), q])
 def cor(h): return np.array([int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)
 Y, X = np.mgrid[0:N, 0:N].astype(np.float32) / (N - 1) * 2 - 1
@@ -19,13 +21,13 @@ def fundo(c, npc=False):
     r = np.hypot(X * .95, (Y + .05) * .95); k = np.clip(1 - r / 1.25, 0, 1)[..., None] ** 1.3; rs = np.random.RandomState(4); f = nd.zoom(rs.uniform(-1, 1, (7, 7)), N / 7, order=3)[:N, :N, None]; b = cor('#080c22') * (1 - k) + cor('#3560c0') * k + .012 * f; g = np.exp(-(r / .62) ** 2)[..., None] * .26; b = b * (1 - g) + cor(c) * g; m = nd.gaussian_filter(np.clip((.89 - np.hypot(X, Y)) * N / 2, 0, 1) if npc else redondo(.075, .53), 14)[..., None]; return b * (.35 + .65 * m)
 def pinta(b, a): return b * (1 - a[..., 3:]) + a[..., :3] * a[..., 3:]
 def faz(n):
-    c, t, desce = JEITO.get(n, (AZUL, {'npc_balanca': .80, 'npc_bigorna': .80, 'npc_coracao': .70}.get(n, .74) if n.startswith('npc_') else .84, 0)); a = le(n)
+    c, t, desce = JEITO.get(n, (AZUL, .92, .02) if n.startswith('evolucoes_') else (AZUL, {'npc_balanca': .80, 'npc_bigorna': .80, 'npc_coracao': .70}.get(n, .74) if n.startswith('npc_') else .84, 0)); a = le(n)
     if t:      # enquadra a peça no quadro
-        ys, xs = np.nonzero(a[..., 3] > .05); a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; e = t * N / max(a.shape[:2]); a = muda(a, (max(1, round(a.shape[1] * e)), max(1, round(a.shape[0] * e)))); q = np.zeros((N, N, 4), np.float32); y0, x0 = (N - a.shape[0]) // 2 + int(desce * N), (N - a.shape[1]) // 2; q[y0:y0 + a.shape[0], x0:x0 + a.shape[1]] = a; a = q
+        ys, xs = np.nonzero(a[..., 3] > .05); a = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; e = t * N / max(a.shape[:2]); a = muda(a, (max(1, round(a.shape[1] * e)), max(1, round(a.shape[0] * e)))); q = np.zeros((N, N, 4), np.float32); y0, x0 = (N - a.shape[0]) // 2 + int(desce * N), (N - a.shape[1]) // 2; h = min(a.shape[0], N - max(y0, 0)); s0 = max(0, -x0); w = min(a.shape[1] - s0, N - max(x0, 0)); q[max(y0, 0):max(y0, 0) + h, max(x0, 0):max(x0, 0) + w] = a[:h, s0:s0 + w]; a = q
     else: a = muda(a, (N, N))
     g = (a[..., :3] @ np.array((.3, .59, .11), np.float32))[..., None]; a[..., :3] = np.clip(g + (a[..., :3] - g) * 1.18, 0, 1) ** .95; al = a[..., 3]
     b = fundo(c, n.startswith('npc_')); h = nd.gaussian_filter(al, 26)[..., None] * .55; b = b * (1 - h) + np.clip(b + cor(c) * .55, 0, 1) * h; so = nd.shift(nd.gaussian_filter(al, 9), (9, 3))[..., None] * .75; b = b * (1 - so) + cor('#04050c') * so; fio = np.clip(nd.gaussian_filter(nd.grey_dilation(al, 7), 1.6), 0, 1)[..., None] * .8; b = b * (1 - fio) + cor('#06070f') * fio; b = pinta(b, a)
     npc = n.startswith('npc_'); m = muda(le('roda' if npc else 'moldura'), (N, N)); so = nd.shift(nd.gaussian_filter(m[..., 3], 7), (8, 3))[..., None] * .55; b = b * (1 - so); b = pinta(b, m); fora = np.clip((.994 - np.hypot(X, Y)) * N / 2, 0, 1) if npc else redondo(.004, .60); r = np.dstack([np.clip(b, 0, 1), fora]); return r
 def nitido(a, raio, f): w = nd.gaussian_filter(a[..., 3], raio) + 1e-4; b = np.dstack([nd.gaussian_filter(a[..., k] * a[..., 3], raio) / w for k in range(3)]); return np.dstack([np.clip(a[..., :3] + (a[..., :3] - b) * f, 0, 1), a[..., 3]])
 for n in NOMES:
-    r = faz(n); os.makedirs(S, exist_ok=True); Image.fromarray((r * 255 + .5).astype(np.uint8), 'RGBA').save(f'{P}/{n}_512.png'); z = nitido(muda(nitido(r, 5, .35), (128, 128)), .7, .30); f = f'{S}/../npc/{n[4:]}.webp' if n.startswith('npc_') else f'{S}/btn_{n}.webp'; os.makedirs(os.path.dirname(f), exist_ok=True); Image.fromarray((np.clip(z, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(f, quality=88, method=6); print(n, os.path.getsize(f))
+    r = faz(n); os.makedirs(S, exist_ok=True); Image.fromarray((r * 255 + .5).astype(np.uint8), 'RGBA').save(f'{P}/{n}_512.png'); z = nitido(muda(nitido(r, 5, .35), (128, 128)), .7, .30); f = f'{S}/../npc/{n[4:]}.webp' if n.startswith('npc_') else f"{S}/btn_{'heroi' if n == 'trocar_heroi' else n}.webp"; os.makedirs(os.path.dirname(f), exist_ok=True); Image.fromarray((np.clip(z, 0, 1) * 255 + .5).astype(np.uint8), 'RGBA').save(f, quality=88, method=6); print(n, os.path.getsize(f))

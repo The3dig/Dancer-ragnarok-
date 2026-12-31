@@ -5,6 +5,9 @@
 import os, sys
 KIT = os.environ.get('KIT', '/tmp/kit/kit-kravenox'); sys.path.insert(0, KIT + '/reliquias/fonte')
 from rbase import *
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from formas2d import *
+FONTE = os.environ.get('FONTE', '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf')
 SAI = lambda **k: foto(arg('saida'), **{'folga': 1.04, 'expo': .20, **k})
 def brilha(k=1.2, b='#c2d8ff', b2='#ffd9a0', **q): vitrine((0, 0, 0), 1.1, k, c_borda=b, c_borda2=b2, mundo='#2c344c', f_mundo=.70, **q)
 
@@ -64,11 +67,13 @@ def bag():
     brilha(1.35); SAI(lado=-20, cima=12)
 
 
+def espada(g, y, lam, guarda, punho, gem):
+    W = lambda t: .135 * (1 - .10 * t) * min(1, max(0, (1 - t) / .16)) ** .75 + .001; p = lambda M: poe(poe(M, (0, 0, -.62)), (0, y, -.06), (0, g, 0)); objeto('lamina', p(lamina_reta(1.55, W, .10, 300, 30, .34, .40)), lam)
+    G = [ponta((0, 0, 0), (l * .37, 0, .08), .085, .060, (0, 0, -.06), (0, -1, 0), 16, 16, 1.2, .6) for l in (-1, 1)] + [poe(bolota_(.075, 18, 14), (0, 0, -.44)), poe(bolota_(.045, 16, 12), (l * .36, 0, .085)) if False else poe(aro((0, 0, 0), .052, .020), (0, 0, -.36)), poe(aro((0, 0, 0), .052, .022), (0, 0, -.06))] + [poe(bolota_(.044, 16, 12), (l * .37, 0, .08)) for l in (-1, 1)]; objeto('guarda', p(solta(G)), guarda); objeto('punho', p(solta([tubo_malha_([(math.cos(t * 9) * .040, math.sin(t * 9) * .040, -.36 + .30 * t / 6.28) for t in np.linspace(0, 6.28, 260)], [.018, .018], 6), tubo_([(0, 0, -.38), (0, 0, -.04)], [.044, .044], 12, 4)])), punho); objeto('gema', p(poe(gema(.062, .8, 8, .5), (0, -.055, .0), (90, 0, 0))), gem, False)
+
+
 def pvp():
     """as duas facções de frente: a lâmina clara e a lâmina negra cruzadas"""
-    def espada(g, y, lam, guarda, punho, gem):
-        W = lambda t: .135 * (1 - .10 * t) * min(1, max(0, (1 - t) / .16)) ** .75 + .001; p = lambda M: poe(poe(M, (0, 0, -.62)), (0, y, -.06), (0, g, 0)); objeto('lamina', p(lamina_reta(1.55, W, .10, 300, 30, .34, .40)), lam)
-        G = [ponta((0, 0, 0), (l * .37, 0, .08), .085, .060, (0, 0, -.06), (0, -1, 0), 16, 16, 1.2, .6) for l in (-1, 1)] + [poe(bolota_(.075, 18, 14), (0, 0, -.44)), poe(bolota_(.045, 16, 12), (l * .36, 0, .085)) if False else poe(aro((0, 0, 0), .052, .020), (0, 0, -.36)), poe(aro((0, 0, 0), .052, .022), (0, 0, -.06))] + [poe(bolota_(.044, 16, 12), (l * .37, 0, .08)) for l in (-1, 1)]; objeto('guarda', p(solta(G)), guarda); objeto('punho', p(solta([tubo_malha_([(math.cos(t * 9) * .040, math.sin(t * 9) * .040, -.36 + .30 * t / 6.28) for t in np.linspace(0, 6.28, 260)], [.018, .018], 6), tubo_([(0, 0, -.38), (0, 0, -.04)], [.044, .044], 12, 4)])), punho); objeto('gema', p(poe(gema(.062, .8, 8, .5), (0, -.055, .0), (90, 0, 0))), gem, False)
     espada(-41, .07, m_lamina('#1c0508', '#6a0e14', '#ff5a38'), m_ferro('#100a0c', '#38262c', '#c07070', rug=(.2, .4)), m_couro('#200608', '#6a1216', '#d05048'), m_luz('#ff3418', 3.0)); espada(41, -.07, m_lamina('#8a94a8', '#d4dcea', '#ffffff', sujo='#2a3040'), m_ouro('#8a4e0c', '#f0a424', '#ffe48a', zinabre=0, rug=(.20, .36)), m_couro('#0c1a3c', '#24499a', '#8ab0f0'), m_luz('#58b8ff', 2.6))
     brilha(1.05); SAI(lado=-6, cima=4)
 
@@ -87,24 +92,25 @@ def loja():
     E = [(V[i][j], V[i][(j + 1) % n]) for i in (0, 2) for j in range(n)]; objeto('fio', fios(E, .012), m_luz('#e8fbff', 1.6)); brilha(.8, b2='#a0e0ff'); SAI(lado=-12, cima=16)
 
 
+# ---------------------------------------------------------------- masmorra e MVP, refeitos (o Rone, 31/12: "Só do Mvp e da masmorra que não gostei", "Mvp pode ser escrito")
+PEDRA = lambda e=1.6: m_rocha('#2a2c36', '#7e8294', '#e6e8f0', '#07070c', esc=e)
+def tocha(x, y, z, k=1.0):
+    objeto('tocha', solta([tubo_([(x, y, z - .42 * k), (x, y, z)], [.040 * k, .060 * k], 10, 4)]), m_madeira('#2a140a', '#6a3c1c', '#c08850', 2.0)); objeto('copa', solta([poe(aro((0, 0, 0), .078 * k, .030 * k), (x, y, z - .02)), poe(aro((0, 0, 0), .070 * k, .022 * k), (x, y, z - .12 * k))]), m_ferro('#1c1c22', '#54565e', '#d0d4e0')); objeto('fogo', chama(.52 * k, .16 * k, 3, (x, y, z)), m_chama('#ffc850', '#ff6a08', '#b01c02', 1.5, .35)); luz('POINT', (x, y - .10, z + .20), (0, 0, 0), 16 * k * k, '#ff8a30', .08)
 def masmorras():
-    """a porta da masmorra: arco de pedra, fogo lá dentro e a grade meio levantada"""
-    V = Volume((-1.05, -.55, -1.05), (1.05, .55, 1.12), .015); rs = np.random.RandomState(4); G = lambda g: np.array(mathutils.Matrix.Rotation(math.radians(g), 3, 'Y'), F)
+    """a entrada: degraus, arco de pedra com uma caveira no alto, breu lá dentro e uma tocha de cada lado"""
+    V = Volume((-1.14, -1.30, -1.45), (1.14, .40, 1.14), .016); rs = np.random.RandomState(4); G = lambda g: np.array(mathutils.Matrix.Rotation(math.radians(g), 3, 'Y'), F)
     for l in (-1, 1):
-        for k in range(5): V.caixa((l * (.72 + rs.uniform(-.015, .02)), rs.uniform(-.02, .02), -.80 + k * .235), (.215 - .02 * (k % 2), .30, .112), .035, .006)
-    for k in range(9): g = -90 + 180 * (k + .5) / 9; a = math.radians(g); r = .725; h = .245 if k == 4 else .20; V.caixa((math.sin(a) * r, rs.uniform(-.02, .02) - (.05 if k == 4 else 0), .20 + math.cos(a) * r), (.122, .30, h), .035, .006, G(g))
-    V.caixa((0, -.18, -.98), (1.0, .36, .07), .03, .01); V.D += .012 * V.ruido(.12, 5, 3); objeto('pedra', V.malha(), m_rocha('#262833', '#757a8c', '#dcdfe8', '#07070c', esc=1.6))
-    z = np.linspace(-.92, .74, 60); x = np.linspace(-.56, .56, 40); Xg, Zg = np.meshgrid(x, z); m = Material('fogo'); p = m.no('SeparateXYZ', {'Vector': pos(m)}).outputs; t = m.conta('ADD', m.faixa(p[2], -.92, .72), m.conta('MULTIPLY', m.conta('SUBTRACT', m.barulho(3.0, 5, .6, 1.4), .5), .45)); y = m.mistura(m.faixa(t, .05, .40), cor('#ffd050'), cor('#ff6a08')); y = m.mistura(m.faixa(t, .40, .95), y, cor('#4a0602')); objeto('fogo', pano(np.stack([Xg, 0 * Xg + .12, Zg], 2)), m.liga(m.no('Emission', {'Color': y, 'Strength': m.faixa(t, 0, 1, 1.5, .45)}).outputs[0]))
-    fe = m_ferro('#0c0c12', '#2c2e38', '#a8b0c4', rug=(.22, .42)); L = []
-    for q in (-.36, -.12, .12, .36): top = .20 + math.sqrt(max(.56 ** 2 - q * q, 0)); L += [tubo_([(q, -.05, top), (q, -.05, -.22)], [.040, .040], 10, 4), ponta((q, -.05, -.20), (q, -.05, -.46), .062, .062, (0, 0, 0), (0, -1, 0), 10, 10)]
-    for zz in (.46, .14, -.14): w = .56 if zz < .2 else math.sqrt(.56 ** 2 - (zz - .20) ** 2); L.append(tubo_([(-w, -.06, zz), (w, -.06, zz)], [.034, .034], 9, 4)); L += [poe(gema(.050, .8, 6), (q, -.10, zz), (90, 0, 0)) for q in (-.36, -.12, .12, .36) if abs(q) < w]
-    objeto('grade', solta(L), fe); luz('POINT', (0, -.25, -.75), (0, 0, 0), 22, '#ff7a20', .2); brilha(1.25); SAI(lado=-14, cima=7)
+        for k in range(5): V.caixa((l * (.78 + rs.uniform(-.015, .02)), rs.uniform(-.02, .02), -.86 + k * .245), (.255 - .02 * (k % 2), .24, .117), .035, .006)
+    for k in range(9): g = -90 + 180 * (k + .5) / 9; a = math.radians(g); V.caixa((math.sin(a) * .77, rs.uniform(-.02, .02) - (.05 if k == 4 else 0), .24 + math.cos(a) * .77), (.128, .24, .27 if k == 4 else .235), .035, .006, G(g))
+    for k in range(3): V.caixa((0, -.42 - k * .20, -1.02 - k * .15), (.74 + k * .16, .34 + k * .10, .072), .022, .004)
+    V.D += .012 * V.ruido(.12, 5, 3); objeto('pedra', V.malha(), PEDRA()); objeto('breu', pano(np.array([[(x, .20, z) for x in (-.62, .62)] for z in (-.98, .72)])), m_breu()); caveira((0, -.34, .92), (12, 0, 0), .27, m_osso_velho('#8a7850', '#e8dab0', '#fffaf0', '#140a04', esc=3), .013)
+    for l in (-1, 1): tocha(l * .80, -.42, .02, 1.12)
+    brilha(.95); SAI(lado=0, cima=12, expo=.35)
 
 
 def mvp():
-    """o chefe: caveira com a coroa de ouro"""
-    caveira((0, 0, -.18), (0, 0, 0), .92, m_osso_velho('#6a5430', '#d0bc88', '#fff4dc', '#140a04', aceso=('#ff3a14', 7.0)), .0135, mandibula=True, abre=.0); an = lambda g: ((math.sin(g) * .70, .16 - math.cos(g) * .80, .50 + .06 * math.cos(g) - .05), (math.sin(g), -math.cos(g), 0)); ou = m_ouro('#8a4e0c', '#f0a424', '#ffe48a', zinabre=0, rug=(.20, .36)); objeto('coroa', solta(coroa_velha(an, .56, 8, 3, .24, 1.25, .17, ())), ou)
-    P = [(g, .60) for g in np.radians((-90, -45, 0, 45, 90))]; objeto('rubi', solta([poe(gema(.080 if abs(g) < .1 else .062, .7, 8, .5), (math.sin(g) * .765, .16 - math.cos(g) * .865, z + .06 * math.cos(g)), (90, 0, math.degrees(g))) for g, z in P]), m_pedra('#6a0410', '#ff2a3a', 1.0), False); brilha(1.15); SAI(lado=-16, cima=8)
+    """MVP escrito, em ouro, com a coroa em cima"""
+    ou = m_ouro('#b06a10', '#ffbe3c', '#fff4c0', zinabre=0, rug=(.16, .28)); m = letras('MVP', FONTE, 1.0, .13, .026, ou, (0, 0, 0), .92); m.matrix_world = mathutils.Matrix.Translation((0, 0, -.30)) @ mathutils.Matrix.Diagonal((1.02, 1, 1.46, 1)) @ m.matrix_world; P = [(-.50, .28), (-.64, .68), (-.28, .47), (0, .78), (.28, .47), (.64, .68), (.50, .28)]; objeto('coroa', extruda(lambda X, Z: sd_poly(X, Z, P), .10, .035, .7, 1.0, .010), ou); objeto('bola', solta([poe(bolota_(.070, 18, 12), p) for p in ((-.65, 0, .71), (0, 0, .82), (.65, 0, .71))]), ou); objeto('rubi', solta([poe(gema(.075 if x == 0 else .055, .8, 8, .5), (x, -.10, .37), (90, 0, 0)) for x in (-.26, 0, .26)]), m_pedra('#6a0410', '#ff2a3a', 1.0), False); brilha(1.5); SAI(lado=-6, cima=4)
 
 
 # ---------------------------------------------------------------- NPCs: a roda e o que cada um faz
@@ -140,7 +146,8 @@ def npc_balanca():
     objeto('balanca', solta(L), ou); objeto('moedas', solta(pr), m_ouro('#9a5404', '#ffb820', '#ffe890', zinabre=0, rug=(.25, .4))); brilha(1.25); SAI(lado=-8, cima=12)
 
 
-PECAS = {k: v for k, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__ and k not in ('SAI', 'OURO', 'brilha', 'heroi', 'gira_osso', 'fivela') and not k.startswith('m_')}
+AJUDA = ('SAI', 'OURO', 'PEDRA', 'brilha', 'heroi', 'gira_osso', 'fivela', 'espada', 'tocha')      # não são ícones
+PECAS = {k: v for k, v in list(globals().items()) if callable(v) and getattr(v, '__module__', '') == __name__ and k not in AJUDA and not k.startswith('m_')}
 if __name__ == '__main__':
     if arg('peca'): limpa(); PECAS[arg('peca')]()
     else: print(' '.join(PECAS))
