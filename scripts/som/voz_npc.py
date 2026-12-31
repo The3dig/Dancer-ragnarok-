@@ -6,7 +6,7 @@
         /tmp/voz/amb/bin/python scripts/som/voz_npc.py fala morvan
    2) o acabamento (idade, rouquidão, alto-falante do celular) vira um mp3 por fala
         /tmp/voz/amb/bin/python scripts/som/voz_npc.py pronta morvan <pasta de saída>
-   As frases saem do que o NPC já diz no jogo, sem o nome do jogador. NPC novo = uma entrada em NPCS, com outra mistura de vozes."""
+   As frases nunca têm o nome do jogador. NPC novo = uma entrada em NPCS, com outra mistura de vozes."""
 import json, os, subprocess, sys
 import numpy as np
 from scipy import signal
@@ -15,15 +15,31 @@ NPCS = {
     'morvan': {
         'voz': {'pm_santa': .6, 'am_onyx': .4}, 'ritmo': .90, 'fita': .93, 'treme': .011, 'rouco': .13, 'sopro': .07,
         'falas': {   # cada pedaço: (texto, segundos de silêncio depois[, ritmo próprio])
-            'oferece1': [('Sinto a Essência crescer em você.', .5), ('Prove o seu valor, e eu abro o caminho.', 0)],
-            'oferece2': [('Está na hora.', .45), ('Prove o seu valor, e eu abro o caminho.', 0)],
-            'oferece3': [('Você chegou ao topo.', .5), ('A Fonte guarda a memória de todos, e pode devolver a sua.', 0)],
+            # 31/12, o Rone: "uma fala pra cada evolução, uma frase de sabedoria pra começar e quando termina ele dá uns parabéns do seu jeito".
+            # sabN = quando oferece a provação da evolução N; parN = quando ela termina. Servem para os seis heróis (sem "ele" nem "ela"). Criadas para o jogo, não estão no livro.
+            'sab1': [('Força, todo mundo quer.', .4), ('A prova, quase ninguém.', 0)],
+            'par1': [('Muitos entram na Torre.', .4), ('Poucos voltam para me contar. Bom começo.', 0)],
+            'sab2': [('Na primeira vez, bastou coragem.', .4), ('Agora eu quero ver paciência.', 0)],
+            'par2': [('Já não pergunto se você aguenta.', .45), ('Eu vi daqui.', 0)],
+            'sab3': [('Quem chega ao topo tem dois caminhos:', .35), ('parar, ou começar de novo.', 0)],
+            'par3': [('O Ciclo cobrou tudo, e você pagou.', .45), ('Agora vem a parte mais difícil:', .4), ('aprender a soltar.', 0)],
+            'sab4': [('Quem nasceu duas vezes não precisa ter medo dos mortos.', 0)],
+            'par4': [('Você desceu entre os mortos e voltou com mais vida.', .45), ('Tem o meu respeito.', 0)],
+            'sab5': [('O sino só assusta quem fica esperando a próxima badalada.', 0)],
+            'par5': [('O sétimo sino se calou.', .45), ('Que silêncio bom você me deu.', 0)],
+            'sab6': [('Coroa nenhuma ensina um rei a hora de parar.', .45), ('Aprenda com o erro dele.', 0)],
+            'par6': [('Você derrubou um rei e deixou a coroa no chão.', .45), ('Gostei disso.', 0)],
+            'sab7': [('Toda cinza já foi alguém que lutou.', .45), ('Pise com respeito.', 0)],
+            'par7': [('Você voltou com cinza nas botas e a cabeça erguida.', .45), ('Muito bem.', 0)],
+            'sab8': [('Só aprende a voar quem já se machucou subindo.', 0)],
+            'par8': [('Eu guardo esta porta há tanto tempo,', .3), ('e você aprendeu a passar por cima.', 0)],
+            'sab9': [('Tem livro que lê a gente por dentro.', .45), ('Não feche os olhos.', 0)],
+            'par9': [('Você leu o fim, e mesmo assim voltou.', .45), ('Isso é coragem.', 0)],
+            'sab10': [('O último degrau não pede força.', .45), ('Pede que você saiba quem é.', 0)],
+            'par10': [('Tantas vezes eu pedi que você se ajoelhasse.', .55), ('Hoje, quem se ajoelha sou eu.', 0)],
             'falta1': [('Ainda não.', 0)],
             'falta2': [('Ainda não.', .4), ('Continue a provação.', 0)],
             'falta3': [('Ainda não.', .4), ('O Ciclo cobra tudo.', 0)],
-            'evolui1': [('Você conseguiu.', .45), ('A Torre do Cisma reconhece a sua força.', .55), ('Ajoelhe-se,', .5), ('e levante.', 0)],
-            'evolui2': [('Eu vi daqui.', .45), ('Poucos chegam a este degrau.', .55, .84), ('Feche os olhos,', .5), ('e levante.', 0)],
-            'evolui3': [('Você completou o Grande Ciclo.', .5), ('Agora vem a parte mais difícil:', .45), ('soltar.', 0)],
         }},
 }
 
