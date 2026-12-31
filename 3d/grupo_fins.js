@@ -14,7 +14,7 @@ const GrupoFins = (() => {
   const CATS = [['dg', 'Masmorras', 'btn_masmorras'], ['boss', 'Chefes', 'btn_mvp'], ['torre', 'Torre e Abismo', 'dg_torre'], ['ev', 'Eventos', 'btn_agenda'], ['livre', 'Caça e missões', 'ic_caveira']];
   const DG = { minas: ['Mina da Forja', 'dg_mina', 1], cripta: ['Cripta das Cartas', 'dg_cartas', 20], eco: ['Templo do Eco Selado', 'dg_templo', 1], catacumbas: ['Catacumbas do Ossário', 'dg_catacumbas', 110], fsinos: ['Campanário do Vazio', 'selo_dg_fsinos', 140], fcinzas: ['Cidade das Cinzas', 'selo_dg_fcinzas', 200], ftrono: ['Trono do Rei do Vazio', 'selo_dg_ftrono', 300] };
   const EV = ['silencio', 'invasao', 'devorador', 'verme', 'faccoes'], LIVRE = { cacada: ['Caçar monstros', 'ic_caveira', 'Subir de nível e juntar itens'], missao: ['Fazer missões', 'btn_missoes2', 'Ajudar um ao outro no Diário'], subir: ['Subir a Torre', 'dg_torre', 'Andar por andar, com o grupo puxado junto'], descer: ['Descer o Abismo', 'dg_cratera', 'Andar por andar, a partir do nível 58', 58] };
-  const lvTxt = lv => lv > 1 ? `Nível ${lv} em diante` : 'Para todos os níveis', nivel = lv => `Nível ${lv}`;
+  const lvTxt = lv => lv > 1 ? `Nível ${lv} em diante` : 'Todos os níveis', nivel = lv => `Nível ${lv}`;
   const foto = t => { try { return (typeof MVP !== 'undefined' && MVP.foto(t)) || ui('btn_mvp'); } catch (e) { return ui('btn_mvp'); } };
   function evento(k) { try { const o = Agenda.lista(Date.now(), Date.now() + 15 * 864e5, [k]).find(x => !x.foi); return o || null; } catch (e) { return null; } }
   function de(f) {

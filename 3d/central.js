@@ -92,7 +92,9 @@ const Central = (() => {
         { label: D.corridaDoGrupo() ? `👥 Entrar com quem já está lá dentro (${String(D.corridaDoGrupo().nome || '').replace(/[<>&]/g, '')})` : '👥 Montar o grupo e entrar, com gente ou bots (2 a 6: monstros mais fortes, mais XP)', fn: () => { D.entrar('grupo'); } },
         { label: `🌀 Trocar fragmentos (você tem ${(P.inv && P.inv.frag_fenda) || 0})`, fn: () => { Fendas.trocar(F.zona, () => falar(F.zona)); return true; } },
         { label: '❓ Como vencer o chefe', fn: () => { dialog(`${F.icone} ${F.nome}`, F.dicaChefe, [{ label: 'Voltar', fn: () => { falar(F.zona); return true; } }]); return true; } }] }; }
-  function falar(id) { const p = PREG[id], eu = (P && P.name) || 'viajante'; if (typeof Audio8 !== 'undefined') Audio8.sfx('pick'); dialog(`💬 ${p.nome}`, p.fala(eu), [...p.ops(eu), { label: 'Até mais' }]); }
+  function falar(id) { const p = PREG[id], eu = (P && P.name) || 'viajante'; if (typeof Audio8 !== 'undefined') Audio8.sfx('pick'); dialog(`💬 ${p.nome}`, p.fala(eu), [...p.ops(eu), ...grupos(id), { label: 'Até mais' }]); }
+  /* 31/12: já tem gente de verdade juntando grupo para esta masmorra? Mostra a lista (grupo_fins.js) */
+  function grupos(id) { const f = 'dg:' + ({ templo: 'eco', mina: 'minas' }[id] || id), n = typeof Grupo !== 'undefined' && Grupo.abertos ? Grupo.abertos().filter(g => g.fim.f === f && !g.nao).length : 0; return n ? [{ label: n > 1 ? `👥 Ver ${n} grupos abertos para cá` : '👥 Ver 1 grupo aberto para cá', fn: () => { GrupoTela.abre(null, 'abertos'); } }] : []; }
   const pregs = [];
   function pregoeiros(pai) {
     if (typeof NPCS === 'undefined') return;

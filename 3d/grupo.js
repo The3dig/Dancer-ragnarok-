@@ -168,10 +168,10 @@ const Grupo = (() => {
   }
   const souLider = () => !!P.grupo && lider() === P.name;
   /* 31/12 (foto do Rone: "Líder Ludivicki", "1 de 6" e só ele na janela): o líder saiu do jogo e o grupo ficava sem ninguém para abrir, chamar ou passar. Depois de
-     25 s sem ele, a liderança vai para quem ficou: o de nível mais alto (todos fazem a mesma conta, então só um se declara). Se o líder voltar, volta como membro */
+     um minuto sem ele, a liderança vai para quem ficou: o de nível mais alto (todos fazem a mesma conta, então só um se declara). Se o líder voltar, volta como membro */
   let semLider = 0;
   function herdar() {
-    const l = P.grupo ? lider() : null; if (!P.grupo || l === P.name || membros().some(r => r.n === l)) { semLider = 0; return; } if (!semLider) semLider = Date.now(); if (Date.now() - semLider < 25000) return; semLider = 0;
+    const l = P.grupo ? lider() : null; if (!P.grupo || l === P.name || membros().some(r => r.n === l)) { semLider = 0; return; } if (!semLider) semLider = Date.now(); if (Date.now() - semLider < (membros().length ? 60e3 : 25e3)) return; semLider = 0;   /* um minuto de folga: ligação ou queda rápida não tira a liderança */
     const novo = [{ n: P.name, lv: P.lv }, ...membros().map(r => ({ n: r.n, lv: r.s.lv || 1 }))].sort((a, b) => b.lv - a.lv || (a.n < b.n ? -1 : 1))[0]; if (novo.n !== P.name) return;
     P.grupoLider = { n: P.name, at: Date.now() }; Audio8.sfx('buff'); log(l ? `👑 <b>${esc(l)}</b> saiu do jogo: agora o líder do grupo é você.` : '👑 Agora o líder do grupo é você.', 'gold'); if (typeof save === 'function') save();
   }
