@@ -81,6 +81,8 @@ const Degraus = (() => {
   const linhas = f => { const aceita = !!(P.prova && P.prova.f === f); return Q[f].need.map((r, i) => { const a = aceita || r.item ? prog(r) : 0, ok = a >= r.n; return `<div class="fw-r${ok ? ' ok' : ''}"><span><b>${r.txt.replace(/ \((Capítulo|Cidade|Campanário|Trono|Catacumbas)[^)]*\)/, '')}</b><small>${onde(r)}</small></span><i>${ok ? '✔' : `${a}/${r.n}`}</i>${aceita && !ok ? `<button data-ir="${i}">Ir</button>` : ''}</div>`; }).join('') + (aceita ? '' : '<p class="fw-n">Aceite a missão com o <b>Vigia Morvan</b>, na Cidadela do Cisma: só conta depois de aceitar.</p>'); };
   const lista = f => Q[f].need.map(r => { const a = P.prova && P.prova.f === f ? prog(r) : r.item ? prog(r) : 0; return `${a >= r.n ? '✅' : '▫️'} ${r.txt} <b>${a}/${r.n}</b>`; }).join('<br>');
 
+  /* 🧭 31/12: na conversa, cada tarefa que falta é um botão que leva até o lugar dela */
+  const tarefas = f => { const aceita = !!(P.prova && P.prova.f === f); return Q[f].need.map(r => ({ txt: r.txt.replace(/ \((Capítulo|Cidade|Campanário|Trono|Catacumbas)[^)]*\)/, ''), tem: aceita || r.item ? prog(r) : 0, n: r.n, de: r.kill ? { kill: r.kill } : r.item ? { item: r.item } : { g: 'x' }, trava: !aceita, onde: onde(r).replace(/<[^>]+>/g, ''), bt: 'Ir', ir: aceita ? () => { ir(r); } : null })); };
   // ---------------- conversa com o Vigia Morvan
   const ver = { label: '👣 Ver as dez formas e os poderes', fn: () => { painel(); return false; } }, classe = n => (P.tier || 0) < 3 && fase() >= 4 ? [{ label: '🔥 Falar das provações de classe', fn: () => { talkClasse(n); return true; } }] : [];
   let talkClasse = () => { };
@@ -88,10 +90,10 @@ const Degraus = (() => {
     const f = prox(); if (!f) return false; const E = eu(), nv = NV[f];
     if (P.lv < nv) { if (f === 4) return false; dialog('💬 Vigia Morvan', `${nome}, o próximo degrau só se abre no <b>nível ${nv}</b>: <b>${E.forma[f]}</b>.<br><br><i>“${E.fala[f]}”</i><br><br>Volte quando chegar lá.`, [ver, ...classe(nome), { label: 'Até mais' }]); return true; }
     if (!P.prova || P.prova.f !== f) {
-      dialog('💬 Vigia Morvan', `<i>“${E.fala[f]}”</i><br><br>👣 <b>${Q[f].t}</b> <small>(${f}ª evolução: ${E.forma[f]}${f === 4 ? `, 4ª classe` : ''})</small><br>${lista(f)}<br><br>Ao terminar: <b>${E.poder[f]}</b>. ${PODER[f]}`,
+      dialog('💬 Vigia Morvan', `<i>“${E.fala[f]}”</i><br><br>👣 <b>${Q[f].t}</b> <small>(${f}ª evolução: ${E.forma[f]}${f === 4 ? `, 4ª classe` : ''})</small>${IrAtras.linhas(tarefas(f))}<br>Ao terminar: <b>${E.poder[f]}</b>. ${PODER[f]}`,
         [{ label: 'Aceito a provação', fn: () => { P.prova = { f, k: {} }; log(`👣 <b>${Q[f].t}</b> começou. O progresso aparece no ⭐, à esquerda (toque para ir).`, 'gold'); banner('👣 ' + Q[f].t.toUpperCase()); Audio8.sfx('level'); try { save(); } catch (e) { } } }, ver, ...classe(nome), { label: 'Agora não' }]); return true;
     }
-    if (!pronta()) { dialog('💬 Vigia Morvan', `Ainda não, ${nome}.<br><br>👣 <b>${Q[f].t}</b><br>${lista(f)}`, [{ label: '🧭 Me leve até lá', fn: () => { ir(); } }, ver, { label: 'Continuar a provação' }]); return true; }
+    if (!pronta()) { dialog('💬 Vigia Morvan', `Ainda não, ${nome}. Toque no que falta e eu mostro o caminho.<br><br>👣 <b>${Q[f].t}</b>${IrAtras.linhas(tarefas(f))}`, [ver, { label: 'Continuar a provação' }]); return true; }
     dialog('💬 Vigia Morvan', `Eu vi daqui, ${nome}. Poucos chegam a este degrau.<br><br>Feche os olhos… e levante como <b>${E.forma[f]}</b>.`, [{ label: `✨ Evoluir: ${E.forma[f]}`, fn: () => sobe(f) }, { label: 'Ainda não' }]); return true;
   }
   /* o golpe da última forma já entra num espaço livre da barra */
@@ -247,7 +249,7 @@ const Degraus = (() => {
   for (const [cls, h] of Object.entries(H)) if (typeof EXTRA_SKILLS !== 'undefined') (EXTRA_SKILLS[cls] = EXTRA_SKILLS[cls] || []).push({ id: 'soberano_' + cls, name: h.golpe[0], icon: h.golpe[1], tier: 3, fase: 10, lv: 300, sp: 120, cd: 60, type: 'nova', r: 13, mult: 16, stun: 2.5, magic: !!CLASSES[cls].magic, color: h.golpe[2], soberano: true, desc: h.golpe[3] + ' Só na última forma.' });
 
   // ---------------- encaixe no Vigia Morvan, no aviso ⭐ e na contagem de abates (evolucao.js e renascer.js)
-  { const t0 = Evo.talk, c0 = Evo.card, g0 = Evo.target, k0 = Evo.onKill; talkClasse = t0; Evo.talk = n => talk(n) || t0(n); Evo.card = () => card() || c0(); const m0 = Evo.mark; Evo.mark = () => { const c = card(); return c ? c.k === 'done' ? '?:#c27aff' : c.k === 'go' ? '!:#c27aff' : '!:#8a7aa8' : m0(); }; Evo.onKill = m => { k0(m); onKill(m); };
+  { const t0 = Evo.talk, c0 = Evo.card, g0 = Evo.target, k0 = Evo.onKill; talkClasse = t0; const d0 = Evo.diario; Evo.diario = () => { const f = prox(); return f && P.prova && P.prova.f === f ? { title: Q[f].t, txt: `Cumpra a provação do Vigia Morvan e evolua para ${eu().forma[f]}. ${PODER[f].replace(/<[^>]+>/g, '')}`, L: tarefas(f) } : d0(); }; Evo.talk = n => talk(n) || t0(n); Evo.card = () => card() || c0(); const m0 = Evo.mark; Evo.mark = () => { const c = card(); return c ? c.k === 'done' ? '?:#c27aff' : c.k === 'go' ? '!:#c27aff' : '!:#8a7aa8' : m0(); }; Evo.onKill = m => { k0(m); onKill(m); };
     Evo.target = () => { const c = card(); if (!c) return g0(); if (c.k === 'go' || c.k === 'done') { const n = NPCS.find(n => n.id === 'watch'); return { x: n.x, z: n.z, name: 'Vigia Morvan' }; } return ir(); }; }
   return { corpo, previa, presente, botao, fase, tem, H, PODER, NV, Q, QUANDO, prox, prog, talk, card, ir, painel, sobe, dano, golpeou, levou, caiu, segura, aspd, vel, esquiva, update, cor, S, forma: (f = fase()) => eu().forma[f], poder: f => eu().poder[f] };
 })();

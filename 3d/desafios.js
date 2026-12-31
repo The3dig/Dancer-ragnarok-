@@ -239,10 +239,10 @@ const Desafios = (() => {
   const nomeMob = t => (MOBDEF[t] && MOBDEF[t].name) || t;
   function linhas(d) {
     const s = S(), L = [];
-    for (const [t, n] of Object.entries(d.pede.m || {})) L.push({ txt: `⚔️ ${nomeMob(t)}`, tem: Math.min(n, s.k[t] || 0), n });
-    for (const [g, n] of Object.entries(d.pede.g || {})) L.push({ txt: `☠️ ${GRUPO[g]}`, tem: Math.min(n, s.g[g] || 0), n });
-    for (const [k, n] of Object.entries(d.pede.p || {})) L.push(k === 'kvx' ? { txt: '☠️ dano no Primeiro Silêncio (topo da Torre, sábado das 20h às 2h), depois de abrir esta etapa', tem: Math.min(n, Math.round((S().kvx || {})[d.id] || (d.id === 'n7' ? S().kvxN || 0 : 0))), n } : k === 'pesca' ? { txt: '🎣 peixes pescados em Cômodo', tem: Math.min(n, (P.pesca && P.pesca.n) || 0), n } : { txt: '🗼 andar mais alto da Torre (90 = topo)', tem: Math.min(n, P.towerBest || 0), n });
-    for (const [id, n] of Object.entries(d.pede.i || {})) L.push({ txt: `${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id} (entregar)`, tem: Math.min(n, P.inv[id] || 0), n });
+    for (const [t, n] of Object.entries(d.pede.m || {})) L.push({ txt: `⚔️ ${nomeMob(t)}`, tem: Math.min(n, s.k[t] || 0), n, de: { kill: t } });
+    for (const [g, n] of Object.entries(d.pede.g || {})) L.push({ txt: `☠️ ${GRUPO[g]}`, tem: Math.min(n, s.g[g] || 0), n, de: { g } });
+    for (const [k, n] of Object.entries(d.pede.p || {})) L.push(k === 'kvx' ? { txt: '☠️ dano no Primeiro Silêncio (topo da Torre, sábado das 20h às 2h), depois de abrir esta etapa', tem: Math.min(n, Math.round((S().kvx || {})[d.id] || (d.id === 'n7' ? S().kvxN || 0 : 0))), n, de: { p: k } } : k === 'pesca' ? { txt: '🎣 peixes pescados em Cômodo', tem: Math.min(n, (P.pesca && P.pesca.n) || 0), n, de: { p: k } } : { txt: '🗼 andar mais alto da Torre (90 = topo)', tem: Math.min(n, P.towerBest || 0), n, de: { p: k } });
+    for (const [id, n] of Object.entries(d.pede.i || {})) L.push({ txt: `${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id} (entregar)`, tem: Math.min(n, P.inv[id] || 0), n, de: { item: id } });
     return L;
   }
   const pronto = d => linhas(d).every(l => l.tem >= l.n);
@@ -266,23 +266,14 @@ const Desafios = (() => {
   }
   function ver(n, d) {
     const s = S(), feito = s.feito[d.id], L = linhas(d), trava = d.req && !s.feito[d.req], ok = !trava && L.every(l => l.tem >= l.n);
-    const prog = L.map(l => `${l.tem >= l.n ? '✅' : '▫️'} ${l.txt}: <b>${l.tem.toLocaleString('pt-BR')}</b> / ${l.n.toLocaleString('pt-BR')}`).join('<br>');
+    /* 🧭 31/12: a tarefa que falta é o próprio botão que leva até ela (antes era a lista e, embaixo, os mesmos nomes de novo em botões; dano, alfas, chefes de campo e pesca não tinham botão nenhum) */
+    const prog = IrAtras.linhas(L.map(l => { const a = feito || trava ? null : IrAtras.de(l.de), alvo = a && a.t; return { ...l, txt: l.txt.replace(/^(?!<)\S+ /, '').replace(/^<img[^>]*>\s*/, '').replace(/^./, c => c.toUpperCase()), tem: feito ? l.n : l.tem, trava: !a, ...(a ? { onde: a.onde, bt: a.bt, ir: () => { foco(d, alvo && (d.pede.m || {})[alvo] ? alvo : null); a.ir(); } } : {}) }; }));
     const opts = [];
     if (!feito && ok) opts.push({ label: '🏆 Receber o prêmio', fn: () => { receber(d); return; } });
-    if (!feito && !trava) for (const [t, n] of Object.entries(d.pede.m || {})) { const tem = Math.min(n, S().k[t] || 0); if (tem < n) opts.push({ label: `🎯 Caçar ${nomeMob(t)} (${tem}/${n})`, fn: () => { cacar(t, d); } }); }
-    // item para entregar: vai caçar o monstro que dropa (o de nível mais perto do seu, com mais chance)
-    if (!feito && !trava) for (const [id, q] of Object.entries(d.pede.i || {})) { const tem = Math.min(q, P.inv[id] || 0); if (tem >= q) continue;
-      const dropa = boss => Object.entries(MOBDEF).filter(([t, D]) => !!D.boss === boss && !t.startsWith('alfa_') && SPAWNS.some(q => q.type === t) && (D.drops || []).some(([i]) => i === id))
-        .sort((a, b) => Math.abs(a[1].lv - P.lv) - Math.abs(b[1].lv - P.lv))[0];
-      const quem = dropa(false) || dropa(true);          // monstro comum; se só chefe dropa, vai até o chefe
-      if (quem) opts.push({ label: `🎯 Caçar ${nomeMob(quem[0])} (dropa ${ITEMS[id] ? ITEMS[id].name : id}: ${tem}/${q})`, fn: () => { cacar(quem[0], d); } });
-      else if (ITEMS[id]) opts.push({ label: `ℹ️ ${ITEMS[id].name}: vem de chefe, pesca ou forja (${tem}/${q})`, fn: () => { ver(n, d); return true; } }); }
-    /* etapas da Torre: um botão para ir andando até a porta dela (24/12) */
-    const torre = !feito && !trava && !ok && ((d.pede.p && (d.pede.p.torre || d.pede.p.kvx)) || (d.pede.g && (d.pede.g.guardiao || d.pede.g.kravenox))), silencio = !feito && ((d.pede.p && d.pede.p.kvx) || (d.pede.g && d.pede.g.kravenox));
-    if (torre && !inTower(P.z)) opts.push({ label: '🧭 Ir até a Torre do Cisma', fn: () => { closeDialog(); irAte({ x: Tower.door.x, z: Tower.door.z + 5, name: 'Torre do Cisma' }); } });
+    const silencio = !feito && ((d.pede.p && d.pede.p.kvx) || (d.pede.g && d.pede.g.kravenox));
     const nota = silencio ? '<br><br><small>🤫 <b>O Primeiro Silêncio</b> é quem está no topo da Torre agora, no lugar do Kravenox: 90 andares acima, todo sábado das 20h às 2h. Chame os amigos: com 8 na arena, o escudo dele cai.</small>' : '';
     opts.push({ label: '← Voltar', fn: () => { talk(n); return true; } });
-    dialog(`🏆 ${d.t}`, `${trava ? '🔒 <b>Termine a etapa anterior primeiro.</b><br><br>' : ''}${prog}${nota}<br><br>🎁 Prêmio (só existe aqui):<br>${premioTxt(d)}${feito ? '<br><br>✅ <b>Você já concluiu este desafio.</b>' : ''}`, opts);
+    dialog(`🏆 ${d.t}`, `${trava ? '🔒 <b>Termine a etapa anterior primeiro.</b><br><br>' : ''}${prog}${nota}<br>🎁 Prêmio (só existe aqui):<br>${premioTxt(d)}${feito ? '<br><br>✅ <b>Você já concluiu este desafio.</b>' : ''}`, opts);
   }
   function receber(d) {
     const s = S(); if (s.feito[d.id] || !pronto(d) || (d.req && !s.feito[d.req])) return;
@@ -316,15 +307,8 @@ const Desafios = (() => {
     const ok = prox && !(prox.req && !s.feito[prox.req]) && pronto(prox);
     return { M, feitos, total: L.length, prox, ok, fim: !prox };
   }
-  // ir caçar um monstro do desafio: vai até o lugar mais perto onde ele aparece (atravessando os mapas)
-  function cacar(t, d) {
-    let best = null, bd = 1e9;
-    for (const m of mobs) if (m.type === t && !m.dead) { const dd = Math.hypot(m.x - P.x, m.z - P.z); if (dd < bd) { bd = dd; best = { x: m.x, z: m.z }; } }
-    if (!best) { const sp = SPAWNS.find(q => q.type === t); if (sp) best = sp.at ? { x: sp.at.x, z: sp.at.z } : { x: (sp.area[0] + sp.area[1]) / 2, z: (sp.area[2] + sp.area[3]) / 2 }; }
-    if (!best) { log(`Não sei onde aparece <b>${nomeMob(t)}</b> agora.`, 'bad'); return; }
-    P.dsfFoco = { t, id: d.id }; closeDialog(); log(`🎯 Seguindo <b>${d.t}</b>: o quadro de Missões mostra quanto falta de cada monstro.`, 'sys');
-    irAte({ x: best.x, z: best.z, name: `caçar ${nomeMob(t)}` });
-  }
+  // a etapa escolhida fica no quadro de Missões, com quanto falta; o caminho é do ir_atras.js
+  function foco(d, t) { P.dsfFoco = { t, id: d.id }; log(`🎯 Seguindo <b>${d.t}</b>: o quadro de Missões mostra quanto falta.`, 'sys'); }
   function irAte(npc) { P.qGo = { x: npc.x, z: npc.z, name: npc.name }; if (typeof BigMap !== 'undefined' && BigMap.rota && typeof mapaDe === 'function') { const aqui = mapaDe(P.x, P.z), la = mapaDe(npc.x, npc.z); if (aqui !== la && !inTower(P.z)) { const w = BigMap.rota(aqui, la); P.qGo = { x: w.x, z: w.z, name: w.name, reg: la, regN: npc.name, fim: { x: npc.x, z: npc.z } }; } } log(`🧭 Indo até <b>${npc.name}</b>. Mexa o joystick para parar.`, 'sys'); if (typeof autoStart === 'function') autoStart(); }
   function amigos() {
     const s = S(); s.vistos = s.vistos || {};

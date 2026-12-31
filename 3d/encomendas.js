@@ -67,6 +67,9 @@ const Encomendas = (() => {
     if (!q || !q.steps || q.cap) return false; const pronta = tenta(() => Quests.pronta(q.id), false); if (pronta && !q.portal) return false;
     const i = q.steps.findIndex((s, k) => Quests.prog(q.id, k) < (s.n || 1)), st = q.steps[i < 0 ? 0 : i];
     if (q.portal) { if (dentro() && !limiar()) return false; portal(q.portal); return true; }
+    /* 31/12: bicho da Torre (ou item que só ele solta): entra no andar certo e começa a caçar. Antes parava a quatro passos da porta */
+    if (!pronta && st.kill && IrAtras.TORRE.includes(st.kill)) { IrAtras.torre(st.kill); return true; }
+    if (!pronta && st.item) { const a = IrAtras.item(st.item); if (a && IrAtras.TORRE.includes(a.t)) { a.ir(); return true; } }
     if (st.kill && /^cata/.test(st.kill) && (!dentro() || limiar())) { const l = Manual.lugar(st.kill); if (l.ir) { l.ir(); return true; } }
     return false;
   }

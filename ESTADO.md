@@ -18,6 +18,17 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: ir atrás da missão, do bicho e do item (parte 1; a parte 2 são os NPCs das cidades)
+O Rone, na conversa do Vigia Morvan: "To fazendo a quest podia clicar ali no traga 5 lascas e ir atrás né", "Tá vendo não tem um c seguir"; no Bestiário: "Não sei onde ir achar ele"; e "Não sei se é o Morvan que faz lra todo mundo se for já ajeita pra todos". O exemplo dele de como tem que ser é a janela do Rivas ("Tá vendo aqui vai").
+- **Tudo mora em `3d/ir_atras.js`.** `IrAtras.de(pedido)` responde onde fica e como chegar; `IrAtras.linhas(L)` desenha as tarefas: a feita com o ✓, a que falta é o próprio botão (retrato, lugar, contagem e "Caçar", "Ir" ou "Ver"). **Lista nova de tarefas em qualquer conversa: usar `IrAtras.linhas`.**
+- **Onde vale:** Morvan (2ª e 3ª classe em `evolucao.js`, da 4ª à 10ª evolução em `degraus.js`, Grande Ciclo em `renascer.js`), todos os desafios (`desafios.js`), a conversa de quem deu a missão (`Quests.lembra` põe o que falta no fim da conversa), o Diário (cada tarefa), o Quadro de Caça e o Bestiário (botão ao lado do lugar, para todo bicho que tem lugar).
+- **A provação do Morvan entrou no Diário de Missões** (ele procurou lá e não estava). Não é missão do `quests.js`: `Diario` cola ela por cima da lista (`cola`), com os dados de `Evo.diario()`.
+- **Torre:** o caminho parava a quatro passos da porta. Agora anda até lá, entra no andar liberado que tem mais daquele bicho (e que combina com o nível) e liga a caça. Quem ainda não abriu o caminho escolhe entre subir sozinho, andar por andar, ou por conta própria. A janela da porta mostra primeiro o andar do que a missão pede. O lugar diz os andares ("do 11º ao 50º").
+- **Quem está no Limiar, numa masmorra ou em casa** recebe a pergunta "Sair e ir".
+- **Consertado junto:** o cartão do Grande Ciclo, quando só faltavam os chefes, dava erro ao tocar (`MVP` ali dentro é o número 10); mandar caçar um bicho que estava logo ali fora, com o herói na cidade, não fazia nada.
+- **Testado** num WebKit de verdade, no computador: a mesma janela que ele mandou (25/40), com mouse, até a contagem subir; as dez evoluções com os seis heróis; 211 linhas dos desafios; os 175 passos das 117 missões; os 81 bichos do Bestiário; a subida do 1º ao 5º andar sozinho. **Não testado:** iPhone, Mac e Android de verdade.
+- **Para voltar atrás:** `git revert` deste commit e publicar. Servidor e contas não mudaram.
+
 ## Feito em 28/12: a Agenda de eventos (versão 28/12 · 446, v591)
 O Rone: "Vc precisa criar uma agenda de eventos" e "Nessa agenda te os eventos da guild q acontecem. Todos os dias". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
 - **Onde:** botão do relógio dourado na barra de cima, entre a coroa e o diamante (`btn-agenda`, ícone por `scripts/icone_agenda.py`). Também abre pelo painel da Guilda (aba Castelo) e pela Presença. Fica com o "!" enquanto um evento de hora marcada acontece e a pessoa ainda não olhou.
