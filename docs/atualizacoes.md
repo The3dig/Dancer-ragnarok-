@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 31/12
+
+- **Verme Colossal: mudou de domingo**: Agora dá para ir nos dois! O Verme Colossal **não acorda mais em 3 de janeiro**: ele passa para **domingo, 10 de janeiro, às 20h**, e segue de 15 em 15 dias. A **Batalha das Facções** continua em 3 de janeiro, às 20h. É um domingo de cada, e as datas estão na Agenda de eventos.
+
 ## 28/12
 
 - **Agenda de eventos: tudo o que acontece, com dia e hora**: Toque no **relógio dourado**, na barra de cima, ao lado da coroa. A agenda mostra o que está acontecendo **agora**, quanto falta para o próximo evento, a **semana inteira** e uma aba só da **guilda**, com o que tem para fazer em cada noite. Toque num evento para ver onde é, como chegar e ir direto para lá.
