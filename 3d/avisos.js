@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n458', data: '31/12', im: 'ninho', t: 'A Jornada da Valtrion', d: 'A aba <b>Montaria</b> do Livro virou um <b>caminho</b>: são os dez níveis da mesma ave, com a cara dela em cada um. Toque num nível para ver os <b>itens que faltam</b>, a prova e onde fica cada coisa, com o botão que leva até lá.' },
     { id: 'n457', data: '31/12', im: 'icones', t: 'Ícones novos em todas as janelas', d: 'Depois do menu, foi a vez dos ícones de dentro: <b>Mochila</b>, <b>Atributos</b>, <b>Masmorras</b>, <b>Chefes</b>, <b>Agenda</b>, <b>Livro</b> e o resto agora usam desenhos do nosso estúdio, mais fáceis de ver na tela pequena.' },
     { id: 'n456', data: '31/12', t: 'O botão agora diz PVP', d: 'As duas espadas do menu viraram a palavra <b>PVP</b>. Ao tocar, aparece o aviso <b>Você está entrando em modo PVP</b>: fora das cidades, os seus ataques passam a acertar outros jogadores. Toque de novo para sair.' },
     { id: 'n455', data: '31/12', im: 'mapa', t: 'Teleporte pelo mapa', d: 'Abra o <b>Mapa do Mundo</b> e toque numa <b>cidade que você já visitou</b>: o botão <b>Teleportar</b> leva você na hora, pelas mesmas <b>50 coroas</b> do Guia de Viagem. Ele pergunta antes de gastar. Cidade nova: fale uma vez com o Guia de lá. Em luta ou dentro de masmorra e da Torre, não funciona.' },

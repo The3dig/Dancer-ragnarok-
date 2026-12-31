@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **A Jornada da Valtrion**: A aba **Montaria** do Livro virou um **caminho**: são os dez níveis da mesma ave, com a cara dela em cada um. Toque num nível para ver os **itens que faltam**, a prova e onde fica cada coisa, com o botão que leva até lá.
 - **Ícones novos em todas as janelas**: Depois do menu, foi a vez dos ícones de dentro: **Mochila**, **Atributos**, **Masmorras**, **Chefes**, **Agenda**, **Livro** e o resto agora usam desenhos do nosso estúdio, mais fáceis de ver na tela pequena.
 - **O botão agora diz PVP**: As duas espadas do menu viraram a palavra **PVP**. Ao tocar, aparece o aviso **Você está entrando em modo PVP**: fora das cidades, os seus ataques passam a acertar outros jogadores. Toque de novo para sair.
 - **Teleporte pelo mapa**: Abra o **Mapa do Mundo** e toque numa **cidade que você já visitou**: o botão **Teleportar** leva você na hora, pelas mesmas **50 coroas** do Guia de Viagem. Ele pergunta antes de gastar. Cidade nova: fale uma vez com o Guia de lá. Em luta ou dentro de masmorra e da Torre, não funciona.
