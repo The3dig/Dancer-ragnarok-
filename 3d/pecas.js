@@ -16,6 +16,9 @@
 //   · tirar uma da mochila sem escolher  → Pecas.tira(id): leva a comum primeiro e devolve o nome da que saiu
 //   · vai melhorar  → Pecas.separa(espaço) ou Pecas.propria(id) ANTES de escrever em P.refine / P.desp / P.asc
 //   · sai para outra pessoa ou para o servidor  → sempre Pecas.base(id): lá fora ninguém conhece o número (e o refino não vai junto, como sempre foi)
+//   · guardar UMA peça escolhida em outro lugar (o Livro) e devolver a mesma  → const r = Pecas.guarda(id) · Pecas.devolve(r). r = { id, r, d, a } é o
+//     registro inteiro dela (nome com o número, refino, estrelas, ascensão): basta salvar r. P.livro.g já está protegido da limpeza.
+//     A carta não entra: ela é do ESPAÇO do corpo (P.cards.arma, P.cards.elmo...), não da peça, e continua no espaço quando a peça sai
 //   · lugar novo onde uma peça pode ficar guardada  → Pecas.LUGARES.push(() => o_objeto), senão o limparRefino (vida.js) apaga o refino dela
 //
 //  arruma() faz a passagem de quem já jogava e conserta o que alguém escrever pelo tipo. Ninguém perde peça, refino, estrela nem ascensão:
@@ -49,11 +52,15 @@ const Pecas = (() => {
   const naBolsa = id => P.inv[id] > 0 && !ehPeca(id) ? P.inv[id] : irmas(id).reduce((s, k) => s + P.inv[k], 0), ehPeca = id => !!ITEMS[id] && ITEMS[id].kind === 'equip';
   const vestida = id => { const b = base(id); return Object.values(P.equip || {}).some(q => q && base(q) === b); }, tem = id => naBolsa(id) > 0 || vestida(id);
   function tira(id) { const b = base(id), k = P.inv[b] > 0 ? b : irmas(b).sort((x, y) => val('refine', x) + val('desp', x) + val('asc', x) - val('refine', y) - val('desp', y) - val('asc', y))[0]; if (!k) return null; P.inv[k]--; if (una(k) && !(P.inv[k] > 0)) delete P.inv[k]; return k; }
+  /* tira da mochila exatamente ESTA (a comum, se o nome vier sem número) e devolve o registro inteiro dela; null se não estiver na mochila */
+  function guarda(id) { if (!(P.inv[id] > 0) || !ehPeca(id)) return null; P.inv[id]--; if (una(id) && !(P.inv[id] > 0)) delete P.inv[id]; return una(id) ? { id, r: val('refine', id), d: val('desp', id), a: val('asc', id) } : { id, r: 0, d: 0, a: 0 }; }
+  /* a mesma peça de volta na mochila, com tudo o que era dela; devolve o nome com que ela ficou */
+  function devolve(q) { if (!q || !q.id || !ITEMS[base(q.id)]) return null; let id = q.id; const m = { refine: q.r | 0, desp: q.d | 0, asc: q.a | 0 }, tinha = Object.values(m).some(v => v > 0); if (tinha && (!una(id) || P.inv[id] > 0)) id = nova(base(id)); if (tinha && LIGADO) for (const k of ONDE) if (m[k]) (P[k] = P[k] || {})[id] = Math.max(m[k], val(k, id)); if (!tinha && !marcada(id)) id = base(id); P.inv[id] = (P.inv[id] || 0) + 1; return id; }
   /* { espinho__pabcd: 1, espinho: 2 } → { espinho: 3 }: o que os outros veem */
   const paraFora = o => { const r = {}; for (const k in o || {}) r[base(k)] = (r[base(k)] || 0) + o[k]; return r; };
 
   /* todos os lugares onde uma peça numerada pode estar, num texto só (o limparRefino pergunta aqui) */
-  const guardadas = () => { const s = [P.graves, P.grave, bau(), livro(), P.leilao && [P.leilao.env, P.leilao.pc]]; for (const f of LUGARES) try { s.push(f()); } catch (e) { } return JSON.stringify(s); };
+  const guardadas = () => { const s = [P.graves, P.grave, bau(), livro(), P.livro && P.livro.g, P.leilao && [P.leilao.env, P.leilao.pc]]; for (const f of LUGARES) try { s.push(f()); } catch (e) { } return JSON.stringify(s); };
 
   function arruma() {
     if (!P || !P.inv || !Object.keys(P.inv).length || P._duelo) return; if (!LIGADO) return junta(); const E = P.equip || {}, B = bau();
@@ -74,8 +81,8 @@ const Pecas = (() => {
   /* o caminho de volta (LIGADO = false): tudo por tipo outra vez, com o melhor de cada um */
   function junta() {
     const E = P.equip || {}; for (const sl in E) E[sl] = base(E[sl]); for (const o of [P.inv, bau(), ...(P.graves || []).map(g => g.items)]) for (const k of Object.keys(o || {})) if (una(k)) { const q = o[k]; delete o[k]; o[base(k)] = (o[base(k)] || 0) + q; }
-    if (P.grave) P.grave.id = base(P.grave.id); if (P.encanto) P.encanto.id = base(P.encanto.id); if (P.chap) delete P.chap.p; if (P.leilao) { delete P.leilao.pc; for (const o of Object.values(P.leilao.env || {})) delete o.pc; }
+    if (P.grave) P.grave.id = base(P.grave.id); if (P.encanto) P.encanto.id = base(P.encanto.id); if (P.chap) delete P.chap.p; for (const q of Object.values(P.livro && P.livro.g || {})) if (q && q.id) q.id = base(q.id); if (P.leilao) { delete P.leilao.pc; for (const o of Object.values(P.leilao.env || {})) delete o.pc; }
     for (const k of ONDE) for (const id of Object.keys(P[k] || {})) if (una(id)) { P[k][base(id)] = Math.max(P[k][base(id)] || 0, P[k][id]); delete P[k][id]; }
   }
-  return { base, una, separa, propria, naBolsa, vestida, tem, tira, irmas, paraFora, guardadas, arruma, LUGARES };
+  return { base, una, separa, propria, naBolsa, vestida, tem, tira, guarda, devolve, irmas, paraFora, guardadas, arruma, LUGARES };
 })();
