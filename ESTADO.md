@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/ir-ate-a-missao-a5qivz`** (versão 31/12 · 450, site v595). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/ir-ate-a-missao-a5qivz` e juntar. Os ramos `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/livro-rank-aventureiro-wcpfer`** (versão 31/12 · 451, site v596). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/livro-rank-aventureiro-wcpfer` e juntar. Os ramos `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,11 +12,25 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 450**
-- `sw.js`: dancarina-v600 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v595
-- Último aviso em `3d/avisos.js`: **n441**
+- Tela de entrada: **versão 31/12 · 451**
+- `sw.js`: dancarina-v601 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v596
+- Último aviso em `3d/avisos.js`: **n442**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: o Livro guarda cartas, dá bônus por elas e tem o Rank de aventureiro (versão 31/12 · 451)
+O Rone: "deixa guardar 1 de cada que nem no hat e aí inventa o nível de aventureiro igual no Rag rank a, b, c, d em diante pelo livro preenchido, e os móveis da casa sabe", "Cartas tem que dar bônus igual aos hat se guardar" (e "Exatamente" para os dois bônus) e "A carta quando a gente clica nela [...] hat, armadura, botas, luvas". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
+- **Guardar uma de cada carta (`3d/livro.js`, `guarda` e `tira`):** a carta sai da mochila e vai para o Livro; dá para tirar quando quiser, e volta a mesma (`P.livro.g = { carta: qual versão }`). Vai sempre a mais simples; Forte, Invocada ou Suprema só se for a única. Carta encaixada não sai da peça. Botões na ficha, em cima da lista (guardar de uma vez as que estão sobrando) e na mochila ("Pôr no Livro").
+- **Os dois bônus das cartas, como nos chapéus:** ganhar dá **ataque e magia**, guardar dá **vida**, até **12% cada** com as 98. Peso: bicho comum 1, chefe e arcana 2, de Mestre 4 (somam 162); a curva (`curva`) faz as primeiras renderem mais: 10 cartas dão 2,5%, 30 dão 5,2%. Entra no `gBon` (`Livro.bonus`). Quem já tinha cartas ganha na hora.
+  **Medido** do nível 40 ao 300 contra os bichos e chefes de cada nível: com 10 cartas, 2% menos golpes para derrubar; com as 98, 11% menos, e aguenta 12% mais. Nenhum monstro mudou.
+- **Rank de aventureiro, de F a S+ (`RANKS`):** cada achado do Livro vale 1 ponto e cada peça guardada mais 1 (o Livro cheio dá uns 830). E 40, D 100, C 180, B 290, A 420, S 570, S+ 730. Cada rank soma +2% de XP, +2% de coroas e +1% de chance de achar item, e dá um título. A medalha aparece do lado do nome (a pessoa e os outros veem, `rk` na presença), no menu e no perfil do jogador, e na página Início, com os oito degraus.
+  **Nomes criados para o jogo, não estão no livro:** Recruta, Viajante, Guia, Caça-tesouros, Elite do Reino, Líder de Expedição, Lenda Viva, Lenda Eterna. Medalhas feitas aqui: `scripts/medalhas_rank.py` (`3d/arte/ui/rank_*.webp`).
+- **Móveis da casa no Livro:** aba nova com os 48, a foto de cada um, o que pede e o botão de fazer; contam para o rank. Título novo, também criado para o jogo: Casa Cheia. O Livro dos Móveis da Governanta e do menu abre esta aba. Os pontos de atributo por cômodo completo continuam como eram. O título Dono do Livro passou a pedir os móveis também (quem já tem fica com ele).
+- **O lugar de cada carta:** etiqueta dourada com o desenho e o nome (Chapéu, Armadura, Luvas, Botas, Arma, Anel, Colar) na mochila, no Livro, no Manual, no leilão, na Zaíra e nos avisos (`Vida.chipLugar`, `lugarCarta`, `noLugar`). O botão continua dizendo o nome da peça; com dois anéis, diz Anel 1 e Anel 2.
+- **Consertado no iPhone:** o desenho da carta passava por cima do nome e das etiquetas. A medida do desenho agora é tirada do espaço que sobrou (`cabeArte`). Na lista, o desenho também ficou preso na moldura (antes a altura dependia da ordem em que a imagem carregava), e os botões da ficha ficam sempre à vista, com o texto rolando por trás.
+- **Testado** num WebKit de verdade (motor do iPhone, no computador), 844×390, 932×430 e 1366×700: `scripts/livro/t_guarda.js`, 26 conferências (livro antigo, guardar e tirar as 98, duelo, sair e voltar, teto, ranks, móveis, todas as fichas), o nome no mapa com outro jogador e o perfil. **Não testado:** iPhone, Mac e Android de verdade; o defeito da carta não apareceu no computador nem antes do conserto.
+- **Falta:** guardar armas, armaduras e joias. Espera o refino por peça (conversa dos defeitos novos), para nada perder refino. O `GUARDA` do `livro.js` diz quais abas guardam.
+- **Para voltar atrás:** `git revert` deste commit e publicar. As cartas guardadas ficam em `P.livro.g`: **antes de voltar, devolver para a mochila** (sem isso elas somem da vista, mas continuam salvas).
 
 ## Feito em 31/12: ir atrás da missão, do bicho e do item (versão 31/12 · 450; a parte 2 são os NPCs das cidades)
 O Rone, na conversa do Vigia Morvan: "To fazendo a quest podia clicar ali no traga 5 lascas e ir atrás né", "Tá vendo não tem um c seguir"; no Bestiário: "Não sei onde ir achar ele"; e "Não sei se é o Morvan que faz lra todo mundo se for já ajeita pra todos". O exemplo dele de como tem que ser é a janela do Rivas ("Tá vendo aqui vai").
@@ -199,7 +213,7 @@ O Rone: "vc vai deixar pré pronto os melhores atributos pros personagens [...] 
 ## Feito em 27/12: um livro só, com abas: o Livro do Colecionador (versões 27/12 · 429 e 430, v575)
 O Rone: "os livros deveriam ser reunidos somente em um só"; "não precisa só ser as 6 abas [...] tô dando uma ideia e vc melhora a ideia"; sobre o prêmio, "Vc decide", "Pelo bem do jogo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
 - **`3d/livro.js` (novo), explicado em `scripts/livro/LEIAME.md`.** Dez abas: Chapéus, Pets, Armas, Armaduras (com luvas e botas), Joias, Cartas, Relíquias, Montaria, Materiais e Outros. A página Início mostra quanto falta em cada uma e os últimos achados. São 521 peças.
-- **Abre no botão do livro da barra de cima** (antes abria o Manual). O Manual, o Bestiário, as Regiões e os Móveis ficam na página Início; o Manual ganhou o botão "‹ Livro".
+- **Abre no botão do livro da barra de cima** (antes abria o Manual). O Manual, o Bestiário e as Regiões ficam na página Início (os Móveis viraram aba em 31/12); o Manual ganhou o botão "‹ Livro".
 - **Chapéus e Pets são as janelas de antes**, com a tira das abas do lado. `chapeus.js` e `mascotes.js` não foram mexidos, e ninguém perdeu nada.
 - **A peça entra sozinha** quando a pessoa acha, e fica mesmo se for vendida. Quem já jogava começa com o que tem. A ficha diz onde cai o que falta, com Caçar e Quem solta. A montaria do ninho aparece como "???" até a pessoa ter a ave.
 - **Prêmio: só título, um por aba e um pelo livro inteiro, sem bônus** (decidido em 27/12; a proposta de bônus do Álbum dos pets foi descartada). **Criados para o jogo, não estão no livro:** Chapeleiro do Reino, Guardião do Quintal, Mestre das Armas, Muralha Viva, Olho de Ourives, Baralho Completo, Herdeiro das Relíquias, Senhor dos Ventos, Bolso sem Fundo, Curioso do Reino e Dono do Livro.
