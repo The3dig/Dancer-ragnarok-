@@ -239,20 +239,31 @@ const Desafios = (() => {
   const nomeMob = t => (MOBDEF[t] && MOBDEF[t].name) || t;
   function linhas(d) {
     const s = S(), L = [];
-    for (const [t, n] of Object.entries(d.pede.m || {})) L.push({ txt: `⚔️ ${nomeMob(t)}`, tem: Math.min(n, s.k[t] || 0), n });
-    for (const [g, n] of Object.entries(d.pede.g || {})) L.push({ txt: `☠️ ${GRUPO[g]}`, tem: Math.min(n, s.g[g] || 0), n });
-    for (const [k, n] of Object.entries(d.pede.p || {})) L.push(k === 'kvx' ? { txt: '☠️ dano no Primeiro Silêncio (topo da Torre, sábado das 20h às 2h), depois de abrir esta etapa', tem: Math.min(n, Math.round((S().kvx || {})[d.id] || (d.id === 'n7' ? S().kvxN || 0 : 0))), n } : k === 'pesca' ? { txt: '🎣 peixes pescados em Cômodo', tem: Math.min(n, (P.pesca && P.pesca.n) || 0), n } : { txt: '🗼 andar mais alto da Torre (90 = topo)', tem: Math.min(n, P.towerBest || 0), n });
-    for (const [id, n] of Object.entries(d.pede.i || {})) L.push({ txt: `${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id} (entregar)`, tem: Math.min(n, P.inv[id] || 0), n });
+    for (const [t, n] of Object.entries(d.pede.m || {})) L.push({ k: 'm', id: t, txt: `⚔️ ${nomeMob(t)}`, tem: Math.min(n, s.k[t] || 0), n });
+    for (const [g, n] of Object.entries(d.pede.g || {})) L.push({ k: 'g', id: g, txt: `☠️ ${GRUPO[g]}`, tem: Math.min(n, s.g[g] || 0), n });
+    for (const [k, n] of Object.entries(d.pede.p || {})) L.push(k === 'kvx' ? { k: 'p', id: k, txt: '☠️ dano no Primeiro Silêncio (topo da Torre, sábado das 20h às 2h), depois de abrir esta etapa', tem: Math.min(n, Math.round((S().kvx || {})[d.id] || (d.id === 'n7' ? S().kvxN || 0 : 0))), n } : k === 'pesca' ? { k: 'p', id: k, txt: '🎣 peixes pescados em Cômodo', tem: Math.min(n, (P.pesca && P.pesca.n) || 0), n } : { k: 'p', id: k, txt: '🗼 andar mais alto da Torre (90 = topo)', tem: Math.min(n, P.towerBest || 0), n });
+    for (const [id, n] of Object.entries(d.pede.i || {})) L.push({ k: 'i', id, txt: `${ITEMS[id] ? icoTxt(id) + ' ' + ITEMS[id].name : id} (entregar)`, tem: Math.min(n, P.inv[id] || 0), n });
     return L;
   }
   const pronto = d => linhas(d).every(l => l.tem >= l.n);
   const premioTxt = d => d.segredo && !S().feito[d.id] ? '❔ <b>Segredo.</b> Ninguém sabe o que é até completar. <small>(Dizem que quem viu não esqueceu mais.)</small>' : [...(d.da.cr ? [`<b style="color:#ffcf40">💰 ${d.da.cr.toLocaleString('pt-BR')} cr</b>`] : []), ...Object.entries(d.da.it || {}).map(([id, n]) => `${ITEMS[id] ? ITEMS[id].ic + ' ' + ITEMS[id].name : id} ×${n}`),...(d.da.e || []).map(id => `<b style="color:${ITEMS[id].rar === 4 ? '#ff4a4a' : '#ffb640'}">${ITEMS[id].ic} ${ITEMS[id].name}</b> <small>(${ITEMS[id].rar === 4 ? 'MÍTICO' : 'lendário'}: ${Object.entries(ITEMS[id].mods).map(([k, v]) => `${{ pow: 'Dano', def: 'Defesa', hp: 'HP', sp: 'SP', crit: 'Crítico', spd: 'Velocidade' }[k]} +${['crit', 'spd'].includes(k) ? Math.round(v * 100) + '%' : v}`).join(', ')})</small>`),
     ...(d.da.v || []).map(([c, k]) => `<b>${visNome(c, k)}</b> <small>(${{ aura: 'aura', rastro: 'rastro', pet: 'mascote', titulo: 'título', cor: 'cor' }[c]})</small>`)].join('<br>');
 
+  /* de quem cai o item pedido: monstro comum de nível mais perto do seu; se só chefe dropa, o chefe; ninguém, null */
+  function quemDropa(id) {
+    const dropa = boss => Object.entries(MOBDEF).filter(([t, D]) => !!D.boss === boss && !t.startsWith('alfa_') && SPAWNS.some(q => q.type === t) && (D.drops || []).some(([i]) => i === id))
+      .sort((a, b) => Math.abs(a[1].lv - P.lv) - Math.abs(b[1].lv - P.lv))[0];
+    const q = dropa(false) || dropa(true); return q ? q[0] : null;
+  }
+
   // ---------------- conversa
+  /* 31/12: os nove amigos têm janela própria (amigos.js). Se ela falhar, segue a conversa de antes */
+  function nova(op) { try { return typeof Amigos !== 'undefined' && Amigos.LIGADA && !!Amigos.abre(op); } catch (e) { console.warn('janela dos amigos', e); try { Amigos.fecha(); } catch (er) { } return false; } }
+  const amigoDe = k => { const M = MESTRES[k], a = AMIGOS.find(x => x[0] === k || (M && x[0] === M.saga)); return a ? a[0] : null; };
   function talk(n, direto) {
     const M0 = MESTRES[n.dsf]; if (!M0) return;
     if (n.dsf === 'balhulk' && !direto && !n.remoto && typeof Ninho !== 'undefined' && Ninho && Montaria.tem()) return Ninho.fala(() => talk(n, 'desafios'));   /* 🪹 quem já tem a ave: a conversa é sobre ela */
+    if (amigoDe(n.dsf) && nova({ id: amigoDe(n.dsf), perto: !n.remoto })) return;
     if (M0.saga && !direto) { dialog(`💬 ${M0.nome}`, M0.fala, [{ label: '🏆 Desafios', fn: () => { talk(n, 'desafios'); return true; } }, { label: M0.sagaNome, fn: () => { talk({ ...n, dsf: M0.saga }, 'saga'); return true; } }, { label: 'Até mais' }]); return; }
     const M = M0;
     const s = S();
@@ -272,10 +283,8 @@ const Desafios = (() => {
     if (!feito && !trava) for (const [t, n] of Object.entries(d.pede.m || {})) { const tem = Math.min(n, S().k[t] || 0); if (tem < n) opts.push({ label: `🎯 Caçar ${nomeMob(t)} (${tem}/${n})`, fn: () => { cacar(t, d); } }); }
     // item para entregar: vai caçar o monstro que dropa (o de nível mais perto do seu, com mais chance)
     if (!feito && !trava) for (const [id, q] of Object.entries(d.pede.i || {})) { const tem = Math.min(q, P.inv[id] || 0); if (tem >= q) continue;
-      const dropa = boss => Object.entries(MOBDEF).filter(([t, D]) => !!D.boss === boss && !t.startsWith('alfa_') && SPAWNS.some(q => q.type === t) && (D.drops || []).some(([i]) => i === id))
-        .sort((a, b) => Math.abs(a[1].lv - P.lv) - Math.abs(b[1].lv - P.lv))[0];
-      const quem = dropa(false) || dropa(true);          // monstro comum; se só chefe dropa, vai até o chefe
-      if (quem) opts.push({ label: `🎯 Caçar ${nomeMob(quem[0])} (dropa ${ITEMS[id] ? ITEMS[id].name : id}: ${tem}/${q})`, fn: () => { cacar(quem[0], d); } });
+      const quem = quemDropa(id);
+      if (quem) opts.push({ label: `🎯 Caçar ${nomeMob(quem)} (dropa ${ITEMS[id] ? ITEMS[id].name : id}: ${tem}/${q})`, fn: () => { cacar(quem, d); } });
       else if (ITEMS[id]) opts.push({ label: `ℹ️ ${ITEMS[id].name}: vem de chefe, pesca ou forja (${tem}/${q})`, fn: () => { ver(n, d); return true; } }); }
     /* etapas da Torre: um botão para ir andando até a porta dela (24/12) */
     const torre = !feito && !trava && !ok && ((d.pede.p && (d.pede.p.torre || d.pede.p.kvx)) || (d.pede.g && (d.pede.g.guardiao || d.pede.g.kravenox))), silencio = !feito && ((d.pede.p && d.pede.p.kvx) || (d.pede.g && d.pede.g.kravenox));
@@ -307,7 +316,7 @@ const Desafios = (() => {
     return `<div class="qi focus" data-dsf="${d.id}"><b style="color:#ffcf40">🎯 ${d.t}</b> <small>(${d.mestre})</small><br>` + (ok ? '🏆 <b>Pronto!</b> Toque para receber o prêmio' :
       L.map(l => l.tem >= l.n ? `✅ <s>${l.txt.replace(/^(?!<)\S+ /, '')}</s>` : `${l.txt.replace(/^(?!<)\S+ /, '')} <b>${l.tem}/${l.n}</b> <small>· faltam ${(l.n - l.tem).toLocaleString('pt-BR')}</small>`).join('<br>')) + `</div>`;
   }
-  function abrirFoco() { const F = P.dsfFoco; if (!F) return; const d = TODOS.find(q => q.id === F.id); if (!d) return; const id = Object.keys(MESTRES).find(k => MESTRES[k].lista.some(q => q.id === d.id)); const a = AMIGOS.find(x => x[0] === id); Audio8.sfx('click'); ver({ dsf: id, remoto: true, npcNome: a ? a[1] : MESTRES[id].nome }, d); }
+  function abrirFoco() { const F = P.dsfFoco; if (!F) return; const d = TODOS.find(q => q.id === F.id); if (!d) return; const id = Object.keys(MESTRES).find(k => MESTRES[k].lista.some(q => q.id === d.id)); const a = AMIGOS.find(x => x[0] === id); Audio8.sfx('click'); if (amigoDe(id) && nova({ id: amigoDe(id), etapa: d.id })) return; ver({ dsf: id, remoto: true, npcNome: a ? a[1] : MESTRES[id].nome }, d); }
   // ---------------- 🤝 Amigos: as grandes aventuras dos amigos (cada um dá uma peça da Irmandade Eterna)
   // amigo novo: é só pôr aqui [saga, nome do NPC, ícone, onde fica]
   const AMIGOS = [['nosferatur', 'Nosferatur', '🦇', 'Praia de Cômodo'], ['rivas', 'Rivas', '🐪', 'Oásis de Kharum'], ['skye', 'Skye', '🗡️', 'Acampamento de Valdora'], ['temmer', 'Michel Temmer', '⚔️', 'Clareira de Lira'], ['sacer', 'Will Sacer', '✝️', 'Vigília do Vale'], ['urakin', 'Urakin Star', '⭐', 'Refúgio Suspenso'], ['ludivicki', 'Ludivicki', '🧤', 'Vila de Solmira'], ['imperium', 'Imperio', '👑', 'Cidadela do Cisma'], ['balhulk', 'Balhulk', '🛡️', 'Acampamento de Valdora']];
@@ -327,6 +336,7 @@ const Desafios = (() => {
   }
   function irAte(npc) { P.qGo = { x: npc.x, z: npc.z, name: npc.name }; if (typeof BigMap !== 'undefined' && BigMap.rota && typeof mapaDe === 'function') { const aqui = mapaDe(P.x, P.z), la = mapaDe(npc.x, npc.z); if (aqui !== la && !inTower(P.z)) { const w = BigMap.rota(aqui, la); P.qGo = { x: w.x, z: w.z, name: w.name, reg: la, regN: npc.name, fim: { x: npc.x, z: npc.z } }; } } log(`🧭 Indo até <b>${npc.name}</b>. Mexa o joystick para parar.`, 'sys'); if (typeof autoStart === 'function') autoStart(); }
   function amigos() {
+    if (nova({})) return;
     const s = S(); s.vistos = s.vistos || {};
     for (const [id] of AMIGOS) s.vistos[id] = 1;
     const opts = AMIGOS.map(([id, nome, ic, onde]) => { const I = sagaInfo(id);
@@ -349,5 +359,5 @@ const Desafios = (() => {
   // 🎯 item raro que uma etapa aberta (destravada e não concluída) ainda pede: cai em dobro (pedido do Rone: "difícil cair esses itens")
   function falta(id) { const s = S(); return TODOS.some(d => d.pede.i && d.pede.i[id] && !s.feito[d.id] && (!d.req || s.feito[d.req]) && (P.inv[id] || 0) < d.pede.i[id]); }
   const premioDe = id => { const d = TODOS.find(q => q.da && !q.segredo && ((q.da.e || []).includes(id) || (q.da.it || {})[id])); return d ? { t: d.t, mestre: d.mestre } : null; };
-  return { premioDe, falta, painel, abrirFoco, talk, mark, onKill, repor, danoKvx, amigos, amigosAviso, AMIGOS, MESTRES, S };
+  return { linhas, pronto, receber, cacar, irAte, quemDropa, sagaInfo, visNome, premioDe, falta, painel, abrirFoco, talk, mark, onKill, repor, danoKvx, amigos, amigosAviso, AMIGOS, MESTRES, S };
 })();

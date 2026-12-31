@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-gjoswa`** (versão 31/12 · 447, site v592). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-gjoswa` e juntar. Os ramos `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-qyeiob`** (versão 31/12 · 449, site v594). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-qyeiob` e juntar. Os ramos `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,9 +12,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 447**
-- `sw.js`: dancarina-v597 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v592
-- Último aviso em `3d/avisos.js`: **n439**
+- Tela de entrada: **versão 31/12 · 449**
+- `sw.js`: dancarina-v599 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v594
+- Último aviso em `3d/avisos.js`: **n440**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -31,6 +31,16 @@ O Rone: "deixa guardar 1 de cada que nem no hat e aí inventa o nível de aventu
 - **Testado** num WebKit de verdade (motor do iPhone, no computador), 844×390, 932×430 e 1366×700: `scripts/livro/t_guarda.js`, 26 conferências (livro antigo, guardar e tirar as 98, duelo, sair e voltar, teto, ranks, móveis, todas as fichas), o nome no mapa com outro jogador e o perfil. **Não testado:** iPhone, Mac e Android de verdade; o defeito da carta não apareceu no computador nem antes do conserto.
 - **Falta:** guardar armas, armaduras e joias. Espera o refino por peça (conversa dos defeitos novos), para nada perder refino. O `GUARDA` do `livro.js` diz quais abas guardam.
 - **Para voltar atrás:** `git revert` deste commit e publicar. As cartas guardadas ficam em `P.livro.g`: **antes de voltar, devolver para a mochila** (sem isso elas somem da vista, mas continuam salvas).
+## Feito em 31/12: a janela Amigos do Reino (versões 31/12 · 448 e 449)
+O Rone, com a foto da janela no iPhone: "Lugar bom pra vc dar aquele trato é deixar lindo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
+- **Onde:** `3d/amigos.js` (só o desenho). Missões, prêmios e progresso continuam em `3d/desafios.js`, e nada deles mudou.
+- **A lista:** no alto, as 8 peças da Irmandade Eterna (acesas as que a pessoa tem) e o que ganha vestindo mais; embaixo, um cartão para cada um dos nove amigos: retrato (o mesmo da conversa) na cidade dele, onde mora, a etapa e a porcentagem, e a peça que dá. Quem tem prêmio pronto brilha.
+- **A página do amigo:** a figura dele grande, a fala, o botão de ir até lá, a peça com os números e as sete etapas; a etapa aberta mostra cada bicho e item com o botão Caçar, e o prêmio. Falar com o amigo de perto abre a mesma página. O prêmio do Balhulk continua segredo.
+- **O caso do Rivas:** a lista só contava etapas **terminadas**, e dizia "ainda não começou" com a caçada andando. O quadro Missões mostrava um dos três desafios dele ("Senhor das Dunas", lista `zahir`), que não aparecia nos Amigos. Agora a lista mostra a etapa andando, com "Caçando agora", e os três desafios estão na página dele.
+- **Se a janela nova der erro**, o jogo abre a antiga sozinho (`nova()`, em `desafios.js`). Os outros mestres (Ivanna, Vex, Teodor, Severo, Oren, Brígida) continuam na conversa de antes.
+- **Amigo novo:** a linha dele em `AMIGOS` (`desafios.js`) e a dele em `CASA` (`amigos.js`).
+- **Testado:** `scripts/amigos/simula.js` (as 63 etapas, do começo ao prêmio, com os dados do jogo) e as telas num Chrome de verdade, nos tamanhos de iPhone (932×430, 844×340, 667×331) e de computador (1366×768, 1440×820), por uma página parada que o próprio `simula.js` faz (`node scripts/amigos/simula.js <pasta>`): o navegador daqui não mostra 3D. Num navegador com 3D, `#amigos` no fim do endereço do jogo abre a janela sem entrar, com progresso de mentira que não é guardado. **Não testado:** dentro do jogo, com uma conta de verdade, e em iPhone, Mac e Android.
+- **Para voltar atrás:** `LIGADA = false` em `3d/amigos.js` e publicar: volta a janela antiga.
 
 ## Feito em 31/12: o Verme Colossal em domingo separado das Facções (versão 31/12 · 447, v592)
 Os dois caíam sempre no mesmo domingo, às 20h. O Rone disse "Sim" a separar.
