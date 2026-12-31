@@ -18,6 +18,18 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: o mapa grande ficou leve, com nomes inteiros e o Sítio redondo
+O Rone, com fotos do Mac: "Quero fazer caminhadas por ele é lento", "Olha o desenho do sítio que horrror", "Cortados", "Muito confuso".
+- **A causa da lentidão:** a cada passo do arrasto o jogo desenhava o mundo 3D inteiro atrás do mapa e, por cima, o mapa inteiro de novo. Agora (`BigMap`, em `game3d.js`) o desenho do lugar é uma folha pronta (`.bm-fundo`) que só desliza e cresce, os nomes ficam em outra folha do tamanho da janela (`.bm-nomes`), o VOCÊ é uma peça à parte que pulsa sozinha, e o 3D atrás é pulado enquanto a pessoa mexe no mapa (`BigMap.folga`, usado no `loop`). O jogo em si não para.
+- **Medido no laboratório** (sem placa de vídeo, só para comparar): arrastando, o tamanho do Mac foi de 0,8 para 5,5 quadros por segundo e o do iPhone de 2,2 para 6,2.
+- **No Mac:** dois dedos no trackpad agora passeiam pelo mapa ampliado (antes só ampliavam); a pinça e a roda do mouse ampliam; soltar com impulso faz o mapa deslizar.
+- **Nomes:** `nomesMundo` e `poe` procuram um lugar livre para cada nome, sempre inteiro dentro da janela; brasão, VOCÊ e nomes não se cobrem. O nível de cada terra e de cada bicho tem cor: amarelo na faixa da pessoa, verde mais fácil, vermelho perigoso (`nivel`, `COR_NV`). As linhas das passagens ficaram discretas; só o caminho da missão acende (`trajeto`).
+- **Cidade:** tocar no brasão abre um cartão com "Ir até lá" e "Ver o mapa" (`cartao`). Tocar numa terra continua abrindo o mapa dela.
+- **Sítio:** `arte/ui/selo_sitio.webp`, a foto da casa e do moinho na moldura redonda das outras cidades (`scripts/selos_cidades.js`).
+- **Desenho novo do mapa: só amostra**, em `scripts/mapas` (ver o LEIA-ME de lá). Espera o sim do Rone.
+- **Testado** no WebKit do computador, nos dois tamanhos: abrir as sete terras, ir até as dez cidades, tocar num ponto com o mapa ampliado, arrastar sem clicar, pinça, trackpad. **Não testado** em Mac, iPhone e Android de verdade.
+- **Para voltar atrás:** `git revert` do commit desta parte e publicar.
+
 ## Feito em 31/12: Tarefas e as telas antigas numa moldura só (versão 31/12 · 458)
 O Rone, vendo a janela das Tarefas ainda rosa e roxa: "Nem sabia disso, isso já tá do nosso jeito ??" e "Então temos os ícones e as telas antigas pra arrumar".
 - **`3d/padrao.js` (novo) é a moldura única**, a cara da mochila: fundo escuro, topo roxo, borda dourada, ícone pintado. `Padrao.janela(w, { icone, titulo, topo, corpo, classe })`; as peças estão no topo do arquivo (`pd-f` faixa, `pd-c` cartão, `pd-b` botão, `pd-a` aba, `pd-br` barra). Emoji que sobra num texto vira ícone sozinho (`Padrao.pinta`). **Janela nova: usar esta, não inventar outra.**
