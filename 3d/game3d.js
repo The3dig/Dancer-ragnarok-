@@ -3792,7 +3792,7 @@ function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false
 function talk(n) {
   P.face = Math.atan2(n.x - P.x, n.z - P.z);
   if (typeof Quests !== 'undefined' && Quests.talk(n, () => talkBase(n))) return;
-  talkBase(n);
+  talkBase(n); if (typeof Quests !== 'undefined' && Quests.lembra && !n.falar) Quests.lembra(n);   /* 🧭 missão em andamento com esta pessoa: o que falta e o botão que leva */
 }
 function talkBase(n) {
   if (n.falar) { n.falar(); return; }   /* NPCs que trazem a própria conversa (pregoeiros da Central) */

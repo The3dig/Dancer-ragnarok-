@@ -87,6 +87,8 @@ const Renascer = (() => {
     const p = prog(); if (p && p.pronto && !c.avisou) { c.avisou = 1; banner('🔥 O GRANDE CICLO ESTÁ COMPLETO'); log('🔥 <b>O Grande Ciclo</b> está completo! Volte ao <b>Vigia Morvan</b>, na Cidadela, para renascer.', 'gold'); Audio8.sfx('level'); }
   }
   const lista = p => `${p.l.map(x => `${x.n >= KILLS ? '✅' : '▫️'} ${x.nome} <small>(Nv ${x.lv})</small> <b>${x.n}/${KILLS}</b>`).join('<br>')}<br>${p.mini >= MINI ? '✅' : '▫️'} Mini-chefes (qualquer um) <b>${p.mini}/${MINI}</b><br>${p.mvp >= MVP ? '✅' : '▫️'} MVPs de verdade (chefes do mapa e de campo) <b>${p.mvp}/${MVP}</b>`;
+  /* 🧭 31/12: cada bicho do Ciclo é um botão que leva até ele */
+  const lisT = p => [...p.l.map(x => ({ txt: `${x.nome} <small style="display:inline">Nv ${x.lv}</small>`, tem: x.n, n: KILLS, de: { kill: x.t } })), { txt: 'Mini-chefes, qualquer um', tem: p.mini, n: MINI, de: { mini: 1 } }, { txt: 'MVPs de verdade (chefes do mapa e de campo)', tem: p.mvp, n: MVP, de: { mvp: 1 } }], tarefas = p => IrAtras.linhas(lisT(p));
   // ---------------- conversa com o Vigia Morvan
   // ⚠️ aviso sério (pedido do Rone: "o Ludi ia pegar e hoje não conseguiria fazer o Kravenox"): o que muda ao renascer
   const AVISO = `<div class="ren-aviso"><b>⚠️ PENSE BEM ANTES. NÃO TEM VOLTA.</b><br>Ao renascer você:<br>
@@ -113,7 +115,7 @@ const Renascer = (() => {
       return true;
     }
     const p = prog();
-    if (!p.pronto) { dialog('💬 Vigia Morvan', `Ainda não, ${eu}. O Ciclo cobra tudo:<br><br>${lista(p)}`, [{ label: 'Continuar a provação' }, { label: '🚫 Desistir do Grande Ciclo', fn: () => { dialog('🚫 Desistir', 'Se desistir, o progresso do Grande Ciclo é apagado (nada mais muda). Pode começar de novo depois.', [{ label: 'Sim, desistir', fn: () => { P.ciclo = null; log('🚫 Você desistiu do Grande Ciclo. Nada mudou no seu personagem.', 'sys'); try { save(); } catch (e) { } } }, { label: '← Voltar', fn: () => { talk(eu); return true; } }]); return true; } }]); return true; }
+    if (!p.pronto) { dialog('💬 Vigia Morvan', `Ainda não, ${eu}. O Ciclo cobra tudo. Toque no que falta para ir atrás.${tarefas(p)}`, [{ label: 'Continuar a provação' }, { label: '🚫 Desistir do Grande Ciclo', fn: () => { dialog('🚫 Desistir', 'Se desistir, o progresso do Grande Ciclo é apagado (nada mais muda). Pode começar de novo depois.', [{ label: 'Sim, desistir', fn: () => { P.ciclo = null; log('🚫 Você desistiu do Grande Ciclo. Nada mudou no seu personagem.', 'sys'); try { save(); } catch (e) { } } }, { label: '← Voltar', fn: () => { talk(eu); return true; } }]); return true; } }]); return true; }
     dialog('💬 Vigia Morvan', `Você completou O Grande Ciclo, ${eu}. Agora vem a parte mais difícil: <b>soltar</b>.<br><br>Você volta ao <b>nível 1</b>, com os atributos e as habilidades do começo, e cada XP vale 40%. Fica com a classe, os itens, a casa e as coroas. Tem certeza?`,
       [{ label: '🔥 Quero renascer', fn: () => { dialog('⚠️ Última confirmação', `${AVISO}<br>O Grande Ciclo completo fica guardado: se não for agora, pode voltar outro dia.`, [{ label: 'Ainda não (guardar para depois)' }, { label: `🔥 SIM, renascer no nível 1 (não tem volta)`, fn: () => { renascer(); } }]); return true; } }, { label: 'Ainda não estou pronto' }]);
     return true;
@@ -201,10 +203,12 @@ const Renascer = (() => {
     Evo.target = () => {
       const c = Evo.card(); if (!c) return null;
       if (c.k === 'go' || c.k === 'done') { const n = NPCS.find(n => n.id === 'watch'); return { x: n.x, z: n.z, name: 'Vigia Morvan' }; }
+      if (c.ciclo && typeof IrAtras !== 'undefined') { IrAtras.caca(c.ciclo); return null; }
       if (c.ciclo) { const sp = SPAWNS.find(s => s.type === c.ciclo && s.area); if (sp) return { x: (sp.area[0] + sp.area[1]) / 2, z: (sp.area[2] + sp.area[3]) / 2, name: MOBDEF[c.ciclo].name }; }
-      if (c.chefes) { if (typeof MVP !== 'undefined') MVP.abrir(); return null; }
+      if (c.chefes) { const p = prog(); IrAtras.de(p.mini < MINI ? { mini: 1 } : { mvp: 1 }).ir(); return null; }   /* aqui MVP é o número 10: MVP.abrir() dava erro e o toque não fazia nada (31/12) */
       return g0();
     };
   }
+  if (typeof Evo !== 'undefined') { const d0 = Evo.diario; Evo.diario = () => d0() || (C() && !P.renasceu ? { title: 'O Grande Ciclo', txt: 'A provação mais longa do Reino. No fim, se você quiser, o Vigia Morvan devolve tudo à Fonte e você renasce.', L: lisT(prog()) } : null); }
   return { talk, onKill, prog, bonus, xpMul, alvos, renascer, quarta, desperta4, cena, QUARTA, get KILLS() { return KILLS; } };
 })();

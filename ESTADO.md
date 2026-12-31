@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-qyeiob`** (versão 31/12 · 449, site v594). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-qyeiob` e juntar. Os ramos `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/livro-rank-aventureiro-wcpfer`** (versão 31/12 · 451, site v596). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/livro-rank-aventureiro-wcpfer` e juntar. Os ramos `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,13 +12,13 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 449**
-- `sw.js`: dancarina-v599 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v594
-- Último aviso em `3d/avisos.js`: **n440**
+- Tela de entrada: **versão 31/12 · 451**
+- `sw.js`: dancarina-v601 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v596
+- Último aviso em `3d/avisos.js`: **n442**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Feito em 31/12: o Livro guarda cartas, dá bônus por elas e tem o Rank de aventureiro (versão VERSAO)
+## Feito em 31/12: o Livro guarda cartas, dá bônus por elas e tem o Rank de aventureiro (versão 31/12 · 451)
 O Rone: "deixa guardar 1 de cada que nem no hat e aí inventa o nível de aventureiro igual no Rag rank a, b, c, d em diante pelo livro preenchido, e os móveis da casa sabe", "Cartas tem que dar bônus igual aos hat se guardar" (e "Exatamente" para os dois bônus) e "A carta quando a gente clica nela [...] hat, armadura, botas, luvas". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
 - **Guardar uma de cada carta (`3d/livro.js`, `guarda` e `tira`):** a carta sai da mochila e vai para o Livro; dá para tirar quando quiser, e volta a mesma (`P.livro.g = { carta: qual versão }`). Vai sempre a mais simples; Forte, Invocada ou Suprema só se for a única. Carta encaixada não sai da peça. Botões na ficha, em cima da lista (guardar de uma vez as que estão sobrando) e na mochila ("Pôr no Livro").
 - **Os dois bônus das cartas, como nos chapéus:** ganhar dá **ataque e magia**, guardar dá **vida**, até **12% cada** com as 98. Peso: bicho comum 1, chefe e arcana 2, de Mestre 4 (somam 162); a curva (`curva`) faz as primeiras renderem mais: 10 cartas dão 2,5%, 30 dão 5,2%. Entra no `gBon` (`Livro.bonus`). Quem já tinha cartas ganha na hora.
@@ -27,10 +27,22 @@ O Rone: "deixa guardar 1 de cada que nem no hat e aí inventa o nível de aventu
   **Nomes criados para o jogo, não estão no livro:** Recruta, Viajante, Guia, Caça-tesouros, Elite do Reino, Líder de Expedição, Lenda Viva, Lenda Eterna. Medalhas feitas aqui: `scripts/medalhas_rank.py` (`3d/arte/ui/rank_*.webp`).
 - **Móveis da casa no Livro:** aba nova com os 48, a foto de cada um, o que pede e o botão de fazer; contam para o rank. Título novo, também criado para o jogo: Casa Cheia. O Livro dos Móveis da Governanta e do menu abre esta aba. Os pontos de atributo por cômodo completo continuam como eram. O título Dono do Livro passou a pedir os móveis também (quem já tem fica com ele).
 - **O lugar de cada carta:** etiqueta dourada com o desenho e o nome (Chapéu, Armadura, Luvas, Botas, Arma, Anel, Colar) na mochila, no Livro, no Manual, no leilão, na Zaíra e nos avisos (`Vida.chipLugar`, `lugarCarta`, `noLugar`). O botão continua dizendo o nome da peça; com dois anéis, diz Anel 1 e Anel 2.
-- **Consertado no iPhone:** o desenho da carta passava por cima do nome e das etiquetas. A medida do desenho agora é tirada do espaço que sobrou (`cabeArte`).
+- **Consertado no iPhone:** o desenho da carta passava por cima do nome e das etiquetas. A medida do desenho agora é tirada do espaço que sobrou (`cabeArte`). Na lista, o desenho também ficou preso na moldura (antes a altura dependia da ordem em que a imagem carregava), e os botões da ficha ficam sempre à vista, com o texto rolando por trás.
 - **Testado** num WebKit de verdade (motor do iPhone, no computador), 844×390, 932×430 e 1366×700: `scripts/livro/t_guarda.js`, 26 conferências (livro antigo, guardar e tirar as 98, duelo, sair e voltar, teto, ranks, móveis, todas as fichas), o nome no mapa com outro jogador e o perfil. **Não testado:** iPhone, Mac e Android de verdade; o defeito da carta não apareceu no computador nem antes do conserto.
 - **Falta:** guardar armas, armaduras e joias. Espera o refino por peça (conversa dos defeitos novos), para nada perder refino. O `GUARDA` do `livro.js` diz quais abas guardam.
 - **Para voltar atrás:** `git revert` deste commit e publicar. As cartas guardadas ficam em `P.livro.g`: **antes de voltar, devolver para a mochila** (sem isso elas somem da vista, mas continuam salvas).
+
+## Feito em 31/12: ir atrás da missão, do bicho e do item (versão 31/12 · 450; a parte 2 são os NPCs das cidades)
+O Rone, na conversa do Vigia Morvan: "To fazendo a quest podia clicar ali no traga 5 lascas e ir atrás né", "Tá vendo não tem um c seguir"; no Bestiário: "Não sei onde ir achar ele"; e "Não sei se é o Morvan que faz lra todo mundo se for já ajeita pra todos". O exemplo dele de como tem que ser é a janela do Rivas ("Tá vendo aqui vai").
+- **Tudo mora em `3d/ir_atras.js`.** `IrAtras.de(pedido)` responde onde fica e como chegar; `IrAtras.linhas(L)` desenha as tarefas: a feita com o ✓, a que falta é o próprio botão (retrato, lugar, contagem e "Caçar", "Ir" ou "Ver"). **Lista nova de tarefas em qualquer conversa: usar `IrAtras.linhas`.**
+- **Onde vale:** Morvan (2ª e 3ª classe em `evolucao.js`, da 4ª à 10ª evolução em `degraus.js`, Grande Ciclo em `renascer.js`), todos os desafios (`desafios.js`) e a janela Amigos do Reino (`Desafios.caminho(d, linha)`), a conversa de quem deu a missão (`Quests.lembra` põe o que falta no fim da conversa), o Diário (cada tarefa), o Quadro de Caça e o Bestiário (botão ao lado do lugar, para todo bicho que tem lugar).
+- **A provação do Morvan entrou no Diário de Missões** (ele procurou lá e não estava). Não é missão do `quests.js`: `Diario` cola ela por cima da lista (`cola`), com os dados de `Evo.diario()`.
+- **Torre:** o caminho parava a quatro passos da porta. Agora anda até lá, entra no andar liberado que tem mais daquele bicho (e que combina com o nível) e liga a caça. Quem ainda não abriu o caminho escolhe entre subir sozinho, andar por andar, ou por conta própria. A janela da porta mostra primeiro o andar do que a missão pede. O lugar diz os andares ("do 11º ao 50º").
+- **Quem está no Limiar, numa masmorra ou em casa** recebe a pergunta "Sair e ir".
+- **Consertado junto:** o cartão do Grande Ciclo, quando só faltavam os chefes, dava erro ao tocar (`MVP` ali dentro é o número 10); mandar caçar um bicho que estava logo ali fora, com o herói na cidade, não fazia nada.
+- **Testado** num WebKit de verdade, no computador: a mesma janela que ele mandou (25/40), com mouse, até a contagem subir; as dez evoluções com os seis heróis; 211 linhas dos desafios; os 175 passos das 117 missões; os 81 bichos do Bestiário; a subida do 1º ao 5º andar sozinho. **Não testado:** iPhone, Mac e Android de verdade.
+- **Para voltar atrás:** `git revert` deste commit e publicar. Servidor e contas não mudaram.
+
 ## Feito em 31/12: a janela Amigos do Reino (versões 31/12 · 448 e 449)
 O Rone, com a foto da janela no iPhone: "Lugar bom pra vc dar aquele trato é deixar lindo". No ar com o sim dele ("Pode ir fazendo tudo e já colocando no ar está autorizado tudo").
 - **Onde:** `3d/amigos.js` (só o desenho). Missões, prêmios e progresso continuam em `3d/desafios.js`, e nada deles mudou.

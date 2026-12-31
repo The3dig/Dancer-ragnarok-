@@ -33,7 +33,7 @@ const Quadro = (() => {
       <footer><small>${cheio ? 'Este quadro abre de novo amanhã.' : `Cada quadro dá ${A.LIM} contratos por dia.`} ${livres.length ? 'Viaje e pegue os das outras cidades:' : ''}</small><div class="qd-cid">${cid}</div></footer></div>`,
     t => { const c = t.closest('[data-q]'), q = c && A.byId[c.dataset.q], v = t.closest('[data-vai]');
       if (v) { if (!(P.warps && P.warps[v.dataset.vai])) { Audio8.sfx('miss'); log(`🧭 Você ainda não visitou <b>${A.CITY_N[v.dataset.vai]}</b>: vá andando uma vez e a viagem abre.`, 'bad'); return; } if (A.viaja(v.dataset.vai)) fecha(); return; }
-      if (!q) return; if (t.closest('[data-pega]')) { A.pega(q); return abre(A, city); } if (t.closest('[data-recebe]')) { A.recebe(q); return abre(A, city); } if (t.closest('[data-segue]')) { fecha(); A.segue(q); } });
+      if (!q) return; if (t.closest('[data-pega]')) { A.pega(q); return abre(A, city); } if (t.closest('[data-recebe]')) { A.recebe(q); return abre(A, city); } if (t.closest('[data-segue]')) { fecha(); const i = q.steps.findIndex((st, k) => A.prog(q, k) < A.need(st)); if (i < 0) A.segue(q); else A.passo(q, i); } });
   }
 
   // ---------------- o pedido do morador
