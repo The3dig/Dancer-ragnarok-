@@ -40,13 +40,15 @@ const Livro = (() => {
   function abaDe(id) { const I = ITEMS[id]; if (!I || I.tier || I.fusao || I.pacote || I.kind === 'isca' || I.kind === 'cos') return null; return I.kind === 'equip' ? PEDACO[I.slot] || null : I.kind === 'carta' ? 'cartas' : I.kind === 'montaria' || I.kind === 'ninho' ? 'montaria' : I.kind === 'mat' ? 'materiais' : 'outros'; }
   const serve = I => !I.cls || I.cls === P.cls, nivel = id => tenta(() => Vida.nivelItem(id), 1), rar = id => (ITEMS[id] || {}).rar || 0, meuLado = () => tenta(() => Faccoes.lado(), null);
   /* dá para conseguir? O que parou de cair e não vem de lugar nenhum não entra na conta. Na dúvida, entra */
+  /* 31/12: as peças de região que pararam de cair (linhagem.js) só contam para quem já as achou: ninguém perde ponto do rank, e a aba não fica presa numa peça que não cai mais */
+  const velha = id => typeof Linhagem !== 'undefined' && !!Linhagem && Linhagem.fora.has(id), velhas = () => typeof Linhagem !== 'undefined' && Linhagem ? [...Linhagem.fora].filter(achado).length : 0;
   function da(id) {
-    const I = ITEMS[id]; if (!serve(I)) return false; if (I.kind !== 'equip') return true; if (I.set === 'eclipse') return (id === 'anel_meiodia') === (meuLado() !== 'luz');   /* cada lado da Arena toma um anel; o par só trocando com um amigo */
+    const I = ITEMS[id]; if (!serve(I)) return false; if (velha(id)) return achado(id); if (I.kind !== 'equip') return true; if (I.set === 'eclipse') return (id === 'anel_meiodia') === (meuLado() !== 'luz');   /* cada lado da Arena toma um anel; o par só trocando com um amigo */
     return !!(I.desafio || I.price > 0 || I.onde || tenta(() => Manual.seloDe(id), 'x'));
   }
   const RFORA = () => meuLado() === 'luz' ? 'medalhao_meiodia' : 'medalhao_meianoite';   /* a relíquia do protetor do próprio lado: ninguém luta contra ele */
   let LST = null, chL = ''; function listas() {
-    const ch = P.cls + '|' + Object.keys(ITEMS).length + '|' + meuLado(); if (LST && ch === chL) return LST; chL = ch; LST = { conta: {}, todos: {} }; for (const [k] of ABAS) { LST.conta[k] = []; LST.todos[k] = []; }
+    const ch = P.cls + '|' + Object.keys(ITEMS).length + '|' + meuLado() + '|' + velhas(); if (LST && ch === chL) return LST; chL = ch; LST = { conta: {}, todos: {} }; for (const [k] of ABAS) { LST.conta[k] = []; LST.todos[k] = []; }
     for (const id of Object.keys(ITEMS)) { const k = abaDe(id); if (!k) continue; LST.todos[k].push(id); if (da(id)) LST.conta[k].push(id); } return LST;
   }
 

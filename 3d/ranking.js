@@ -136,7 +136,7 @@ const Ranking = (() => {
       ['ms-det', `<div class="ms-rol pd-r"><div class="ms-capa"${ART[m.cat] ? ` style="--bn:url(${window.GAME_BASE || ''}arte/ui/${ART[m.cat][1]}.webp)"` : ''}><span class="pd-q ms-big">${arte(m)}</span><div><h3>${m.nome}</h3><small>Nível ${m.nivel}</small></div></div>
           ${v ? `<div class="ms-pips">${Array.from({ length: v.lim }, (_, i) => `<i class="${i < v.r ? 'on' : ''}"></i>`).join('')}<span>${v.r ? `Restam <b>${v.r} de ${v.lim}</b> entradas esta semana` : '<b>Sem entradas</b>: abre de novo na segunda-feira'}</span></div>` : ''}
           <p class="ms-txt">${m.txt}</p>
-          <div class="ms-fichas">${fic('btn_grupo', 'Quem vai', X.grupo || 'Todos')}${fic('btn_agenda', 'Como é', X.dura || 'Sem tempo marcado')}${fic('ic_mapa', 'Onde fica', m.onde)}${fic('ic_bilhete', 'Limite', m.sem || 'sem limite')}</div>
+          <div class="ms-fichas">${fic('btn_grupo', 'Quem vai', X.grupo || 'Todos')}${fic('ic_relogio', 'Como é', X.dura || 'Sem tempo marcado')}${fic('ic_mapa', 'Onde fica', m.onde)}${fic('ic_bilhete', 'Limite', m.sem || 'sem limite')}</div>
           <div class="ms-prem">${Padrao.faixa('ic_presente', 'O que ganha')}<p>${X.premioTxt || ''}</p>${prem ? `<div class="ms-ps">${prem}</div>` : ''}</div></div>
         <div class="ms-bts">${X.npc ? `<button class="pd-b" data-ac="entrar"${v && !v.r ? ' disabled' : ''}>${ic('st_atk')}Entrar agora</button>` : ''}<button class="pd-b${X.npc ? ' s' : ''}" data-ac="ir">${ic('ic_pegada')}${m.ir ? 'Ir à Central' : 'Ir até lá'}</button>${rec}${X.npc ? '<small>Ao entrar, você escolhe o nível (de 1 a 5) e se vai sozinho ou com o grupo.</small>' : ''}</div>`]] });
   }

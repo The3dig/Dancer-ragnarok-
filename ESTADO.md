@@ -2,21 +2,41 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/livro-rank-aventureiro-wcpfer`** (versão 31/12 · 467, site v612). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/livro-rank-aventureiro-wcpfer` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 471, site v615). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
 > **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
 > (sai do seu `claude/new-session-7fm2ni`, que não foi mexido). Juntar esse ramo antes de continuar os capacetes; o aviso completo está no fim de `kit-kravenox/equipamentos/LEIA-ME.md` de lá.
+> **As 42 peças do equipamento de nível 20 também estão prontas e no ar (31/12): não refazer.** As suas esculturas (`c_k20` a `c_m20`), que não tinham ido para o GitHub, foram recuperadas do registro da sua sessão e estão no
+> `kravenox-jogar`, ramo `claude/equipamento-nivel-20-ymecvb`. Juntar esse ramo antes de mexer em `kit-kravenox/equipamentos`. Faltam as faixas 40, 60 e 85, quando o Rone pedir.
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 467**
-- `sw.js`: dancarina-v617 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v612
-- Último aviso em `3d/avisos.js`: **n458**
+- Tela de entrada: **versão 31/12 · 471**
+- `sw.js`: dancarina-v619 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v615
+- Último aviso em `3d/avisos.js`: **n460**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: botões refeitos depois de ele jogar (versão 31/12 · 471)
+Rone: "Olha os botões alguns ficaram simples demais aquele da agenda parece o Google", "o do relógio não dá pra saber o que é", "o ícone de opções também está estranho".
+- **Régua:** quem nunca jogou entende o que o botão abre? Objeto só, liso e sem história não passa.
+- Tarefas = lista no pergaminho com espada e lacre (fundo verde); Agenda = tenda de festa com espadas, fogos e relógio pequeno (fundo roxo); Mais = MAIS escrito (fundo azul-petróleo).
+- Também refeitos: Conversa, Evoluir, Ajuda, Automático, Troca, Tela, Habilidades, Loja, Livro e Atributos (`scripts/icones/menu/pecas4.py`; `FUNDOS` em `acaba.py`).
+- O relógio solto virou `ui/ic_relogio` (tempo, "Semana", "A seguir"); `btn_agenda` é só a Agenda.
+
+## Feito em 31/12: o equipamento de nível 20 só de cada herói (versão 31/12 · 468)
+Era o item 1 da FILA. O Rone, em 31/12, na lista do que faltava: "Menos as fotos dos amigos que não temos" (fazer o resto todo). Publicado com o sim dele ("já vai fazendo e colocando no ar").
+- **42 peças, 7 para cada um dos 6 heróis**, no estilo dos seis capacetes da amostra: `PRONTAS = [20]` em `3d/linhagem.js`. Cada peça cai de um bicho só (a arma, do chefe); o capacete aparece na cabeça do herói. As outras peças aparecem na mochila, não no corpo (o jogo não veste armadura, luva nem bota em ninguém).
+- **As esculturas são da conversa dos desenhos**, recuperadas do registro dela: `kravenox-jogar`, ramo `claude/equipamento-nivel-20-ymecvb`, `kit-kravenox/equipamentos/fonte/c_k20.py` a `c_m20.py`. Originais em `3d/arte/originais/equipamentos_nivel20/`.
+- **Quem já tinha entregado as missões que davam peça de Valdora** (`v5`, `v6`, `s10`, `eq_mare`) recebe a peça do herói uma vez só, na primeira entrada, com um aviso (`Linhagem.jaFez`, marca em `P.qs.lin`). Ao ligar outra faixa, o mesmo acontece sozinho para as missões dela.
+- **As cinco peças de Valdora pararam de cair e continuam valendo** para quem tem, com refino e tudo. No Livro, elas só contam para quem já as achou (`velha` em `3d/livro.js`): ninguém perde ponto do rank, e a aba não fica presa numa peça que não cai mais. As peças novas somam pontos.
+- **Medido** (`scripts/teste/balanco`, os seis heróis, contra a melhor roupa que dava para ter antes): conjunto cheio no nível 30 dá de 1,4 a 1,8 vez o dano e aguenta de 1,6 a 2 vezes mais; no 40 empata com o da Floresta (0,9 a 1,2); no 55 o do Vale já é melhor. Só com as quatro peças de missão, no 30, de 1 a 1,4.
+  O do Kravenox dava 2 vezes e foi abaixado (`jeito` dele). **Se ficar forte ou fraco demais, mexer em** `FAIXA` (a força da faixa), `jeito` (o de cada herói) e `EFEITO`/`PESO` (o efeito), no `linhagem.js`.
+- **Testado** no motor do iPhone, no computador (844×390 e 1366×700): `scripts/teste/linhagem.js`, 39 conferências; personagem salvo na versão anterior e aberto na nova duas vezes; mochila, Livro, Manual, Doran e aviso. **Não testado:** iPhone, Mac e Android de verdade, nem as horas de caça de uma peça.
+- **Para voltar atrás:** `PRONTAS = []` e publicar **esconde as peças que os jogadores já ganharam**; melhor consertar para a frente.
 
 ## Feito em 31/12: a aba Montaria do Livro virou A Jornada da Valtrion (versão 31/12 · 467)
 O Rone, por voz: "Por que que tem vários espaços nas montarias?" (os nove itens do ninho pareciam lugares de outras montarias), "caminho de evolução dela [...] que nem no dos personagens" e "Quando a pessoa clicar no caminho, vai mostrar o que ele precisa fazer, né?".
@@ -111,16 +131,21 @@ O Rone, vendo a janela das Tarefas ainda rosa e roxa: "Nem sabia disso, isso já
 - **Testado** no motor do iPhone (WebKit do computador), em 844x390 e 1366x768, com o servidor local: pegar cada prêmio uma vez, bônus e semana; aprender, desfazer e confirmar habilidade; filtros do bestiário; guilda com dois jogadores (criar, convidar, aceitar, promover, mural, chamado); abrir e fechar tudo. **Não testado** em iPhone, Mac e Android de verdade.
 - **Para voltar atrás:** `git revert` dos commits desta versão; nada mudou no servidor nem no personagem salvo.
 
-## Feito em 31/12: os NPCs falam (versões 31/12 · 457 e 461)
+## Feito em 31/12: os NPCs falam (versões 31/12 · 457, 461 e 469)
 O Rone: "dar voz aos npc que nem o marvin das quest de classe", "uma fala pra cada evolução, uma frase de sabedoria pra começar e quando termina ele meio que dá uns parabéns do seu jeito" e "coloca voz no ferreiro".
 - **No jogo:** `3d/voz_npc.js`. `VozNpc.abre('<npc>', '<fala>')` devolve a legenda para o começo do texto do `dialog()` e toca a fala; `VozNpc.forja(o)` é o comentário do Doran no refino. O texto da legenda vem de `3d/som/npcs.js`, então o que se lê é sempre o que ele diz.
 - **Morvan:** `sab1` a `sab10` ao oferecer a provação da evolução N, `par1` a `par10` ao terminar, `falta1` a `falta3` quando ainda falta (1 e 2 em `evolucao.js`, 3 em `renascer.js`, 4 a 10 em `degraus.js`). As frases servem para os seis heróis e foram criadas para o jogo, não estão no livro. A frase própria de cada herói (`E.fala`) continua escrita logo abaixo.
 - **Doran:** cumprimento, Herança e Ascensão (o texto que já existia) e o refino que deu certo, falhou ou quebrou. No refino ele comenta no máximo a cada 25 s; peça quebrada e +7 para cima, sempre.
 - **Curandeiras, guias e Zaíra (461; o Rone: "Amigo já vai fazendo e colocando no ar"):** as nove que curam falam ao receber e depois de curar; o guia de cada cidade pergunta para onde, recebe quem chega pela primeira vez e deseja boa viagem; a Zaíra fala ao receber, na mesa de fusão e quando a fusão sai. Curandeiras dividem uma voz e guias duas (homem e mulher), com o tom de cada pessoa em `pessoa()` (`voz_npc.js`).
+- **Quase todo mundo (469; o Rone: "Pode colocar as vozes de todos que acha"):** mais 57 pessoas, cada uma com voz própria: quem dá as missões da história, os nove mercadores, os mestres de desafio, o pessoal de serviço das cidades, da praia e do Sítio, os pregoeiros do Limiar, o Mórbio, o Orlo, a casa, o castelo e os cinco dos Capítulos (só frases do livro II). O Vigia Morvan também ganhou cumprimento.
+  - **Sem mexer na janela de ninguém:** o `dialog()` passa o texto por `VozNpc.conversa(título, texto)`, que acha a pessoa pelo título na tabela `GENTE` (`3d/voz_npc.js`), põe a fala no começo e tira do texto a frase que a voz já disse (se a frase da janela mudar, a troca não acontece e nada quebra). Só na primeira janela da conversa: ir em "quantidade" e voltar não repete.
+  - **Missão entregue:** `finish()` (`quests.js`) chama `VozNpc.grato(quem)`, e os oito que dão as missões da história agradecem (`grato1`).
+  - **De fora de propósito:** os nove Amigos do Reino, porque são gente de verdade. Se o Rone quiser, dá para usar áudio dos próprios amigos.
+  - **NPC novo:** uma linha em `NPCS` (`scripts/som/voz_npc.py`), outra em `GENTE`, e gravar com `fala <npc>` e `pronta <npc>` (os dois aceitam vários de uma vez).
 - **Regras:** a mesma fala não volta sozinha antes de 4 minutos; tocar na legenda repete; fechar a janela cala; usa o volume dos efeitos e abaixa a música enquanto fala. Cada mp3 (12 a 75 KB) só desce na hora. Sem som ou sem internet fica a legenda.
 - **Gravar ou trocar uma fala:** `scripts/som/voz_npc.py` (o jeito está no topo dele): programa livre Kokoro, grátis. As falas cruas estão em `scripts/som/vozes/`. NPC novo é uma entrada em `NPCS`, com outra voz.
 - **Lição:** o Kokoro engole palavra curta solta ("soltar.", "Eu vi.", "Cinza é"): conferir por transcrição e reescrever a frase, em vez de insistir na velocidade.
-- **Testado** em WebKit no computador (844x390 e 1366x700), sem o servidor: as falas dos cinco tocam na hora certa. **Não testado** em iPhone, Android ou Mac de verdade, e ninguém ouviu dentro do jogo.
+- **Testado** em WebKit no computador (844x390 e 1366x700), sem o servidor: as falas tocam na hora certa e o texto de cada janela foi conferido um por um; todas passaram por transcrição automática, também com som de celular. **Não testado** em iPhone, Android ou Mac de verdade, e ninguém ouviu dentro do jogo.
 
 ## Feito em 31/12: grupos abertos, personagens maiores e a liderança que passa (versão 31/12 · 456)
 O Rone: "Pode deixar eles maiores um pouco pra pegar mais a tela", "cria um botão pra tipo a pessoa ver se tem outros grupos solicitando pra outras masmorras", "Party para matar Boss, party pra eventos party pra matar o chefe da torre essas coisas".
@@ -450,14 +475,13 @@ Pedido dele, por print do Ludi: "Pode ter repetidos, pode fazer o álbum de Pet 
 
 ## FILA (pedidos do Rone de 26/12, nesta ordem; ele pediu "uma requisição por vez pra não se perder")
 Ao terminar um item, tirar daqui e anotar em "Feito". As frases entre aspas são dele.
-1. **Equipamento só de cada herói do nível 20 em diante** ("não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"). **CÓDIGO PRONTO e testado (26/12), DESLIGADO, esperando a arte:** `3d/linhagem.js`,
-   quatro faixas (20, 40, 60, 85) × 6 heróis × 7 peças = 168, cada uma de um bicho só (a arma, do chefe), nome e frase próprios, e um efeito por herói (breu, aurora, cantiga, pena, broto, colo) no `poderes.js`. Quebrar a peça de outro herói dá Retalhos e o Doran costura uma
-   sua. As missões da história que davam peça de região dão a do herói. As peças de região param de cair quando a faixa entra (`APOSENTA`); as que os jogadores têm continuam.
-   **Para ligar uma faixa:** pôr os ícones (`<pre><faixa>_<espaço>`, ex. `krav20_arma`) em `3d/arte/icones` com o `scripts/icones/recebe.py`, juntar os nomes na lista do `3d/arte-icones.js` e escrever a faixa em `PRONTAS`. Testar sem arte: abrir com `#linhagem=20,40,60,85` (só em localhost).
-   Medido: só com as 3 peças da história o herói já bate mais que com o conjunto de região de hoje; o conjunto cheio, de 1,4 a 2,7 vezes. A amostra de 6 capacetes está com a outra conversa: **falta o Rone aprovar** para ela esculpir as 42 da faixa 20 (depois 40, 60 e 85; os nomes estão no `linhagem.js`).
-2. ~~Chapéus que não apareciam~~: feito e no ar (27/12, v568), ver "Feito em 27/12: todo item de cabeça aparece". Os cinco de herói do nível 20 já estão na pasta e na lista `GLB` e só entram no jogo quando a faixa 20 da `linhagem.js` for ligada (item 1).
+1. **Equipamento só de cada herói, faixas 40, 60 e 85** ("não pode ser genérico senão perde a graça"; "o equipe só cai de um mob e tenho que passar horas tentando"). **A do nível 20 está no ar (31/12, versão 468)**, ver "Feito em 31/12: o equipamento de nível 20". As outras três têm o código, os nomes
+   e os efeitos prontos no `3d/linhagem.js`, só falta a arte: 42 peças cada.
+   **Para ligar uma faixa:** pôr os ícones (`<pre><faixa>_<espaço>`, ex. `krav40_arma`) em `3d/arte/icones` com o `scripts/icones/recebe.py`, juntar os nomes na lista do `3d/arte-icones.js` e escrever a faixa em `PRONTAS`. O capacete que aparece na cabeça precisa também do modelo (`GLB` em `3d/chapeus.js`).
+   Testar sem arte: abrir com `#linhagem=20,40,60,85` (só em localhost). Medir de novo antes de publicar: a de 40 não pode deixar a de 60 sem graça.
+2. ~~Chapéus que não apareciam~~: feito e no ar (27/12, v568), ver "Feito em 27/12: todo item de cabeça aparece". Os cinco de herói do nível 20 já estão na pasta e na lista `GLB` e entraram no jogo com a faixa 20 da `linhagem.js` (31/12).
    A dúvida dos dois atributos ("quando vc cria um hat ganha algum atributo e quando guarda ganha outro") foi feita na versão 428: ganhar dá ataque e magia, guardar dá vida.
-3. ~~Missões secundárias que dão equipamento~~: feito e no ar (27/12, versão 434), ver "Feito em 27/12: missões que dão equipamento". Ao ligar as Linhagens (item 1), decidir com ele o que fazer por quem já entregou essas missões antes (cada uma é uma vez só).
+3. ~~Missões secundárias que dão equipamento~~: feito e no ar (27/12, versão 434), ver "Feito em 27/12: missões que dão equipamento". Quem já tinha entregado recebeu a peça do herói quando a faixa 20 ligou (31/12).
 4. ~~Atributos claros~~: feito e no ar (27/12, versão 431), ver "Feito em 27/12: Atributos claros".
 5. ~~Tela de escolher o personagem~~: feita (27/12), ver abaixo. Falta o Rone conferir no iPhone, dentro do jogo.
 6. ~~Som em todos os lugares~~: feito e no ar (27/12, versão 433), ver "Feito em 27/12: som em todos os lugares".
