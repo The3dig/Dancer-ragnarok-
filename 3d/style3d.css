@@ -1310,8 +1310,8 @@ html, body { background: #0c0a14; }
 .eslot { position: relative; }
 
 /* 🎒 botão da sacola caída */
-#btn-sacola { position: fixed; left: auto; right: calc(164px + env(safe-area-inset-right)); top: calc(64px + env(safe-area-inset-top)); z-index: 30; width: 54px; height: 54px; border-radius: 50%; border: 2px solid #ffb040; background: radial-gradient(#5a3a1a, #2a1a0a); font-size: 24px; color: #fff; cursor: pointer; box-shadow: 0 0 14px rgba(255,170,60,.7); animation: cbPulsa 1.6s ease-in-out infinite; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
-body.touch #btn-sacola { right: calc(122px + env(safe-area-inset-right)); top: calc(58px + env(safe-area-inset-top)); width: 48px; height: 48px; font-size: 20px; }   /* ao lado do mapa, longe do chat */
+#btn-sacola { position: absolute; left: auto; right: calc(100% + 8px); top: 60px; pointer-events: auto; width: 54px; height: 54px; border-radius: 50%; border: 2px solid #ffb040; background: radial-gradient(#5a3a1a, #2a1a0a); font-size: 24px; color: #fff; cursor: pointer; box-shadow: 0 0 14px rgba(255,170,60,.7); animation: cbPulsa 1.6s ease-in-out infinite; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+body.touch #btn-sacola { top: 52px; width: 46px; height: 46px; font-size: 19px; }   /* mora dentro da caixa do mapa: fica sempre do lado de fora dele, com ou sem a borda do iPhone */
 #btn-sacola small { font: 800 10px Nunito, sans-serif; color: #ffd36a; }
 .lk-sacola { color: #ffd36a; font-weight: 800; }
 
@@ -2000,3 +2000,8 @@ body.touch:not(.pc) #status, body.touch:not(.pc) #quest, body.touch:not(.pc) #ch
   .ag-gui { gap: 10px; } .ag-gc img { width: 48px; height: 48px; } .ag-gc b { font-size: 15px; } .ag-gp { padding: 7px 9px; margin-top: 7px; } #agendawin .ag-gp .mv-ir, #agendawin .ag-db .mv-ir, .ag-vt { font-size: 13.5px; } .ag-g { font-size: 13px; padding: 5px 9px; gap: 9px; margin-bottom: 5px; } .ag-g img { width: 34px; height: 34px; } .ag-gdia { width: 88px; } .ag-gh { width: 62px; } .ag-det { padding: 9px 13px; } .ag-dc img { width: 42px; height: 42px; } .ag-dc b { font-size: 17px; } .ag-dl { margin: 7px 0; gap: 6px 10px; }
 }
 @media (max-width: 720px) { .ag-rel { font-size: 0 !important; } .ag-leg em { display: none; } .ag-ev em { hyphens: auto; } }
+/* ---------- volta de uma ligação ou notificação (volta.js) ---------- */
+#volta-tela { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(8,6,16,.82); color: #f2c86a; font: 800 19px 'Nunito', sans-serif; text-align: center; padding: 20px; }
+#volta-tela small, .sl-wrap.volta .vt-diz { display: block; margin-top: 6px; font-weight: 600; font-size: 13px; color: #c8b8e0; min-height: 1.3em; }
+#slots .sl-wrap.volta { text-align: center; }
+#slots .sl-wrap.volta .lg-sub b { color: var(--txt); font-size: 15px; }

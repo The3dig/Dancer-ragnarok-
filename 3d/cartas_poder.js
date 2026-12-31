@@ -88,7 +88,7 @@ const CartasPoder = (() => {
     const I = { name: `Fusão: ${curto(A)} e ${curto(B)}`, ic: '🃏', kind: 'carta', fusao: [m[1], m[2]], cslot: A.cslot, mods: junta(A.mods, B.mods), poder, danoX: Math.round(((A.danoX || 0) + (B.danoX || 0)) * TETO * 100) / 100 || undefined, mob: A.mob, arte: A.arte, tier: Math.min(nivel(m[1]), nivel(m[2])), rar: 5, sell: (A.sell || 0) + (B.sell || 0), price: 0 };
     vivo(I); ITEMS[id] = I; return I;
   }
-  try { Object.setPrototypeOf(ITEMS, new Proxy({}, { get(_, k) { return typeof k === 'string' && k.startsWith('cf_') ? cria(k) : undefined; } })); } catch (e) { }
+  try { const antes = Object.getPrototypeOf(ITEMS); /* 31/12: a lista já responde pelas peças numeradas (pecas.js); aqui entra a fusão, sem tirar aquilo */ Object.setPrototypeOf(ITEMS, new Proxy({}, { get(_, k) { return typeof k !== 'string' ? undefined : k.startsWith('cf_') ? cria(k) : k.includes('__p') ? antes[k] : undefined; } })); } catch (e) { }
 
   // ---------------- as cartas encaixadas dão o poder delas
   Poderes.FONTES.push(() => { const o = {}; for (const sl in (P.cards || {})) { const c = P.cards[sl], eq = P.equip && P.equip[sl]; if (!c || !eq || Vida.nivelItem(eq) > P.lv) continue; const I = ITEMS[c], p = I && poderDe(I); if (p) for (const k in p) o[k] = (o[k] || 0) + p[k]; } return o; });

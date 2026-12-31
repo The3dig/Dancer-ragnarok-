@@ -280,7 +280,7 @@ const Loja = (() => {
     if (s.codigos[c]) { aviso = '❌ Você já usou esse código neste personagem.'; Audio8.sfx('miss'); return; }
     if (C.nomes && !C.nomes.includes(String(P.name || '').trim().toLowerCase())) { aviso = '❌ Esse código não é para este personagem.'; Audio8.sfx('miss'); return; }
     if (C.refino) { const bau = (P.casa && P.casa.bau) || {}, eq = [...new Set([...Object.values(P.equip || {}), ...Object.keys(P.inv || {}).filter(id => P.inv[id] > 0), ...Object.keys(bau).filter(id => bau[id] > 0)])].filter(id => id && ITEMS[id] && ITEMS[id].kind === 'equip');   /* equipadas, mochila e baú */ if (!eq.length) { aviso = '🔨 Você não tem peças para refinar.'; return; }
-      P.refine = P.refine || {}; for (const id of eq) P.refine[id] = Math.max(P.refine[id] || 0, C.refino);
+      P.refine = P.refine || {}; for (const id of eq) P.refine[id] = Math.max(P.refine[id] || 0, C.refino); Pecas.arruma();
       s.codigos[c] = Date.now(); salvar(); celebrar('Refinos devolvidos', `+${C.refino}`, '🔨 em tudo', `${eq.length} peças · desculpa pelo bug!`); log(`🔨 <b>Código aceito!</b> ${C.t}.`, 'gold'); if (typeof buildHotbar === 'function') buildHotbar(); aviso = '✅ ' + C.t; return; }
     if (C.gorro) { const G = Cos.CAT.gorro.items[C.gorro]; if (Date.now() >= G[3].ate) { aviso = '❌ Esse presente já passou do prazo.'; Audio8.sfx('miss'); return; } if (P.dead) { aviso = 'Levante primeiro!'; return; }
       s.codigos[c] = Date.now(); aviso = '✅ ' + C.t; Cos.dar('gorro', C.gorro); P.cos.gorroPend = C.gorro; salvar(); fechar(); log(`🎁 <b>Código aceito!</b> ${C.t}.`, 'gold');

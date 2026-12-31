@@ -42,7 +42,12 @@ const Formas = (() => {
   const corpos = {}, pecas = new Map();
   const gltf = url => new Promise((ok, no) => new THREE.GLTFLoader().load(url, ok, undefined, no));
   function corpo(cls) { return corpos[cls] || (corpos[cls] = gltf(`${URL0}${cls}/corpo.glb`).then(g => { let m = null; g.scene.traverse(o => { if (o.isSkinnedMesh) m = o; }); return { cena: g.scene, malha: m, clipes: typeof Andar !== 'undefined' ? Andar.troca(cls, g.scene, g.animations) : g.animations }; }).catch(e => { delete corpos[cls]; throw e; })); }
-  function textura(url, max) { return new Promise((ok, no) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { const k = Math.min(1, max / im.width), c = document.createElement('canvas'); c.width = im.width * k; c.height = im.height * k; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); const t = new THREE.CanvasTexture(c); t.flipY = false; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; t.onUpdate = () => { c.width = c.height = 1; }; ok(t); }; im.onerror = no; im.src = url; }); }
+  /* a cópia da imagem é solta assim que chega na placa de vídeo. Se o telefone tomar a placa (ligação), poeImagem() baixa de novo e põe na MESMA textura (volta.js) */
+  const vivas = new Set();
+  function poeImagem(t, url, max, w, h) { return new Promise((ok, no) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { if (t.fora) return ok(t); const k = Math.min(1, max / im.width), c = document.createElement('canvas'); c.width = w || im.width * k; c.height = h || im.height * k; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); if (t.refaz) { t.calma = true; t.dispose(); t.calma = false; }   /* o lugar na placa já nasceu com o tamanho da imagem vazia (1 × 1): larga e pede outro */ t.image = c; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; c.width = c.height = 1; }; t.refaz = () => poeImagem(t, url, max, w, h); if (!vivas.has(t)) { vivas.add(t); t.addEventListener('dispose', () => { if (t.calma) return; t.fora = true; vivas.delete(t); }); } ok(t); }; im.onerror = no; im.src = url; }); }
+  function textura(url, max) { const t = new THREE.Texture(); t.flipY = false; t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return poeImagem(t, url, max); }
+  if (window.Volta) Volta.refaz.push(refaz); else addEventListener('load', () => { if (window.Volta) Volta.refaz.push(refaz); });
+  function refaz() { for (const [k, f] of folhas) if (f.rt) { f.rt.dispose(); folhas.delete(k); } return Promise.all([...vivas].map(t => t.refaz().catch(() => { }))); }
   /* tudo de uma forma: { cor, brilho, asas (malhas) }. usos conta quem está usando */
   function peca(cls, f, grande) {
     const k = cls + n2(f) + (grande ? 'G' : 'P'); let p = pecas.get(k); if (p) { p.usos++; return p; }
@@ -154,7 +159,7 @@ const Formas = (() => {
   function folha(cls, fase) { let k = cls + fase, f = folhas.get(k); if (!f && TOUCH && folhas.size >= 9) { for (const q of folhas.values()) if (q.cls === cls && (!f || Math.abs(q.fase - fase) < Math.abs(f.fase - fase))) f = q; if (f) k = f.k; } if (!f) { f = { k, cls, fase, tex: null, uso: 0, L: fase >= 8 ? 1.75 : fase >= 5 ? 1.45 : fase >= 3 ? 1.25 : 1.12, alt: fase >= 8 ? 2.95 : fase >= 5 ? 2.45 : 2.2 }; folhas.set(k, f); pronta(f); } f.uso = performance.now(); return f; }
   const faz1 = f => { filaF.push(f); proximaF(); };
   /* baixa a folha pronta; no celular ela é reduzida antes de ir para a placa. Se faltar, fotografa aqui mesmo */
-  function pronta(f) { if (Formas_cel) { faz1(f); return; } const im = new Image(); im.crossOrigin = 'anonymous'; im.onerror = () => faz1(f); im.onload = () => { if (folhas.get(f.k) !== f) return; let q = im; if (TOUCH) { q = document.createElement('canvas'); q.width = 112 * DIR; q.height = 112 * QUA; const x = q.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, q.width, q.height); } const t = new THREE.Texture(q); t.encoding = THREE.sRGBEncoding; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; if (q !== im) t.onUpdate = () => { t.onUpdate = null; q.width = q.height = 0; };   /* já está na placa de vídeo: solta a cópia (4 MB cada no celular) */ f.tex = t; }; im.src = `${URL0}${f.cls}/${n2(f.fase)}_anda.webp?v=${FOLHAS_V}`; }
+  function pronta(f) { if (Formas_cel) { faz1(f); return; } const t = new THREE.Texture(), url = `${URL0}${f.cls}/${n2(f.fase)}_anda.webp?v=${FOLHAS_V}`; t.encoding = THREE.sRGBEncoding; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; poeImagem(t, url, 1e9, TOUCH ? 112 * DIR : 0, TOUCH ? 112 * QUA : 0).then(() => { if (folhas.get(f.k) !== f) { t.dispose(); return; } f.tex = t; }).catch(() => faz1(f)); }
   let Formas_cel = 0; const FOLHAS_V = 1;   /* subir quando as folhas forem refeitas */
   async function proximaF() {
     if (fazendo || !filaF.length) return; fazendo = true; const f = filaF.shift(), I = info(f.cls, f.fase); let p = null;
@@ -180,5 +185,5 @@ const Formas = (() => {
   /* folhas que ninguém usa há 2 minutos saem da memória */
   setInterval(() => { const t = performance.now(); for (const [k, f] of folhas) if (f.tex && t - f.uso > 120000) { (f.rt || f.tex).dispose(); folhas.delete(k); } }, 30000);
 
-  return { FORMAS, tem, info, ator, corpo, peca, solta, folhas, URL0, n2, /* gerador das folhas: */ _cel: n => { Formas_cel = n; }, _folha: folha, cena: (c, f, troca) => troca(), get texB() { return texB(); } };
+  return { FORMAS, tem, info, ator, corpo, peca, solta, folhas, URL0, n2, /* gerador das folhas: */ _cel: n => { Formas_cel = n; }, _folha: folha, cena: (c, f, troca, n, p, t, fim) => { if (!fim) troca(); }, get texB() { return texB(); } };
 })();

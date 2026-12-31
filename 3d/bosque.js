@@ -183,7 +183,7 @@ const Bosque = (() => {
   function mata(lista, op = {}) {
     const G = new Map(), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), eu = new THREE.Euler(), cena = op.cena || scene; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
     for (const t of lista) { const c = t.e + t.v; if (!G.has(c)) G.set(c, { e: t.e, v: t.v || 0, L: [], mt: [], foto: false }); const g = G.get(c); g.L.push(t); g.mt.push(m4.compose(new THREE.Vector3(t.x, t.y, t.z), q.setFromEuler(eu.set(0, t.ry, 0)), new THREE.Vector3(t.k, t.k * (.94 + (t.ry % .13)), t.k)).clone()); x0 = Math.min(x0, t.x); x1 = Math.max(x1, t.x); z0 = Math.min(z0, t.z); z1 = Math.max(z1, t.z); }
-    for (const g of G.values()) { const A = arvore(g.e, g.v), nova = (geo, mat, s) => { const im = new THREE.InstancedMesh(geo, mat, g.L.length); im.frustumCulled = false; im.castShadow = s; im.receiveShadow = true; im.count = 0; im.visible = false; cena.add(im); return im; }; g.pronta = A.pronta; g.tronco = nova(A.tronco, A.mat || Pintura3D.LITC, true); g.copa = nova(A.copa, matCopa(g.e), true); g.longe = nova(A.copa, matCopa(g.e), false); if (typeof TOUCH !== 'undefined' && TOUCH) { g.tronco.castShadow = g.copa.castShadow = false; g.sombra = nova(A.copa, matCopa(g.e), true); } if (typeof FOLIAGE !== 'undefined') FOLIAGE.push(g.sombra || g.copa); }
+    for (const g of G.values()) { const A = arvore(g.e, g.v), nova = (geo, mat, s) => { const im = new THREE.InstancedMesh(geo, mat, g.L.length); im.frustumCulled = false; im.castShadow = s; im.receiveShadow = true; im.count = 0; im.visible = false; cena.add(im); return im; }; g.pronta = A.pronta; g.tronco = nova(A.tronco, A.mat || (g.e === 'colossal' ? Pintura3D.LITC : Pintura3D.LITT), true); g.copa = nova(A.copa, matCopa(g.e), true); g.longe = nova(A.copa, matCopa(g.e), false); if (typeof TOUCH !== 'undefined' && TOUCH) { g.tronco.castShadow = g.copa.castShadow = false; g.sombra = nova(A.copa, matCopa(g.e), true); } if (typeof FOLIAGE !== 'undefined') FOLIAGE.push(g.sombra || g.copa); }
     const M = { G: [...G.values()], x0, x1, z0, z1, perto: op.perto || (typeof TOUCH !== 'undefined' && TOUCH ? (typeof MODO_LEVE !== 'undefined' && MODO_LEVE ? 15 : 36) : 58), px: 1e9, pz: 1e9, limpa: false, lista }; MATAS.push(M); return M;
   }
   /* a cada 4 m andados refaz as listas. Quem está longe da mata inteira não gasta nada */
@@ -200,5 +200,8 @@ const Bosque = (() => {
     }
   }
 
+  /* 31/12: as fotos das árvores de longe só existem na placa de vídeo. O telefone tomou a placa (ligação)? Fotografa de novo (volta.js) */
+  function refaz() { for (const [k, v] of [...cache]) if (/^f(carvalho|betula|choupo|salgueiro|pinheiro|colossal|antiga|coqueiro|bananeira|hibisco)\d/.test(k) && v && v.geo) { cache.delete(k); try { v.geo.dispose(); v.mat.dispose(); } catch (e) { } } for (const M of MATAS) { M.px = 1e9; for (const g of M.G) g.foto = false; } }
+  addEventListener('load', () => { if (window.Volta) Volta.refaz.push(refaz); });
   return { VENTO, SOL, mata, atualiza, MATAS, arvore, matCopa, foto, ramo, capim, flores, junco, ninfeia, folhagem, texP, cartoes, ESPECIES: ['carvalho', 'betula', 'choupo', 'salgueiro', 'pinheiro', 'colossal', 'antiga', 'coqueiro', 'bananeira', 'hibisco'] };
 })();

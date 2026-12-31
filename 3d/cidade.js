@@ -109,7 +109,7 @@ const Cidade = (() => {
   // ---------------------------------------------------------------- atravessar
   function blackout() { const f = document.getElementById('tfade'); if (!f) return; f.style.transition = 'none'; f.style.opacity = 1; void f.offsetWidth; f.style.transition = 'opacity 1.2s'; requestAnimationFrame(() => requestAnimationFrame(() => { f.style.opacity = 0; })); }
   function go(to) {
-    const t = to === 'cidade' ? { x: CGATE.x + 9, z: CGATE.z, face: Math.PI / 2 } : { x: VGATE_C.x, z: VGATE_C.z + 9, face: 0 };
+    const t = to === 'cidade' ? { x: CGATE.x + 8, z: CGATE.z, face: Math.PI / 2 } : { x: VGATE_C.x, z: VGATE_C.z + 9, face: 0 };
     P.x = t.x; P.z = t.z; P.y = groundY(P.x, P.z); P.vy = 0; P.face = t.face; camS.x = P.x; camS.z = P.z; camS.y = P.y; camS.yaw = P.face + Math.PI; camS.dist = Math.min(camS.dist, 12); camS.cur = 6;
     if (typeof AUTO !== 'undefined') { AUTO.cx = P.x; AUTO.cz = P.z; AUTO.chk = 0; AUTO.tgT = 0; }
     blackout(); Audio8.sfx('warp');

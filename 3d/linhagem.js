@@ -101,7 +101,7 @@ const Linhagem = (() => {
 
   // ---------------- 🧵 Retalho de Linhagem: quebrar as peças dos outros vira a sua
   if (PRONTAS.length) ITEMS.retalho = { name: 'Retalho de Linhagem', ic: '🧵', kind: 'mat', sell: 120, price: 0, ajuda: 'Sai das peças de linhagem que você quebra. O Ferreiro Doran junta e faz uma peça do seu herói que ainda falta.' };
-  const retalhos = i => ITEMS[i] && ITEMS[i].linha ? FAIXA[ITEMS[i].linha].da : 0, tem = i => (P.inv[i] || 0) > 0 || Object.values(P.equip || {}).includes(i);
+  const retalhos = i => ITEMS[i] && ITEMS[i].linha ? FAIXA[ITEMS[i].linha].da : 0, tem = i => Pecas.tem(i);
   function forja(volta) {
     const n = P.inv.retalho || 0, H = HEROI[P.cls]; if (!H) return volta && volta();
     const ops = PRONTAS.map(f => { const F = FAIXA[f], L = SLOTS.map(s => id(P.cls, f, s)), falta = L.filter(i => !tem(i)), cedo = P.lv < f, ok = !cedo && falta.length && n >= F.pede && P.zeny >= F.cr;
