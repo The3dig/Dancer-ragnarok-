@@ -182,8 +182,15 @@ const PvP = (() => {
   // ---------------- botão do modo PvP
   function init() {
     if ($('btn-pvp')) return;
-    const b = document.createElement('button'); b.id = 'btn-pvp'; b.title = 'Modo PvP'; b.textContent = '🗡️';
-    b.onclick = () => { P.pvpOn = !P.pvpOn; b.classList.toggle('on', P.pvpOn); Audio8.sfx('click'); log(P.pvpOn ? '🗡️ <b>Modo PvP ligado</b>: seus ataques podem acertar jogadores fora das cidades. Matar quem não está em combate deixa você <b style="color:#ff4040">vermelho (PK)</b>.' : '🗡️ Modo PvP desligado: você só ataca jogadores rosa ou vermelhos.', P.pvpOn ? 'bad' : 'sys'); };
+    const b = document.createElement('button'); b.id = 'btn-pvp'; b.title = 'Modo PVP'; b.textContent = '🗡️';
+    b.onclick = () => {
+      P.pvpOn = !P.pvpOn; b.classList.toggle('on', P.pvpOn); Audio8.sfx('click');
+      log(P.pvpOn ? '⚔️ <b>Modo PVP ligado</b>: seus ataques podem acertar jogadores fora das cidades. Matar quem não está em combate deixa você <b style="color:#ff4040">vermelho (PK)</b>.' : '⚔️ <b>Modo PVP desligado</b>: você só ataca jogadores rosa ou vermelhos.', P.pvpOn ? 'bad' : 'sys');
+      /* o Rone, 31/12: "E assim, avisa, você está entrando em modo PVP" */
+      if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ agora: true, img: `${window.GAME_BASE || ''}arte/ui/btn_pvp.webp`, ...(P.pvpOn
+        ? { cor: 'sangue', tag: 'CUIDADO', titulo: 'Você está entrando em modo PVP', sub: 'Fora das cidades, seus ataques acertam outros jogadores. Matar quem não está lutando deixa o seu nome vermelho.', som: 'boom', seg: 7 }
+        : { cor: 'azul', tag: 'MODO PVP DESLIGADO', titulo: 'Você saiu do modo PVP', sub: 'Agora você só ataca quem está com o nome rosa ou vermelho.', som: 'click', seg: 4 }) });
+    };
     $('menu').insertBefore(b, $('btn-help')); b.classList.toggle('on', !!P.pvpOn);
   }
   return { init, update, targets, hit, pres, state, color, guerra, safe, get connected() { return typeof Net !== 'undefined' && Net.connected; } };

@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/mapa-do-mundo-rb834e`** (versão 31/12 · 464, site v609). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/mapa-do-mundo-rb834e` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 465, site v610). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,11 +12,16 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 464**
-- `sw.js`: dancarina-v614 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v609
-- Último aviso em `3d/avisos.js`: **n455**
+- Tela de entrada: **versão 31/12 · 465**
+- `sw.js`: dancarina-v615 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v610
+- Último aviso em `3d/avisos.js`: **n456**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: PVP escrito e o aviso ao ligar (versão 31/12 · 465)
+Rone, por voz: "Sabe o ícone das duas espadinhas? É melhor escrever PVP nele" e "E assim, avisa, você está entrando em modo PVP".
+- `btn_pvp` virou a palavra PVP em ouro sobre fundo vermelho (o MVP é azul com coroa). As espadas soltas moram em `ui/ic_espadas` e seguem na Agenda, nas Tarefas e nos textos (⚔️).
+- Ligar e desligar o modo mostra a faixa grande (`Anuncio.mostrar({ agora: true, ... })`, em pvp.js). `agora` = resposta a um toque: passa na frente da fila e o evento que estava na tela volta depois.
 
 ## Feito em 31/12: ícones do menu e dos NPCs no nosso padrão (versão 31/12 · 463)
 Rone: "Muda o ícone do grupo", "esses foram feitos no Gemini pode revisar todos e deixar no seu padrão", "Mvp pode ser escrito".
