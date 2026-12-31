@@ -57,6 +57,30 @@ NPCS = {
             'heranca1': [('O golpe que você deu mil vezes não fica no aço.', .35), ('Fica na mão.', .35), ('Eu passo de uma peça para a outra.', 0)],
             'ascensao1': [('Aço bom não envelhece.', .4), ('Envelhece quem esquece dele.', 0)],
         }},
+    # 31/12, segunda leva (o Rone: "Amigo já vai fazendo e colocando no ar"): quem cura, quem viaja e a cartomante. O que dizem saiu das janelas deles.
+    # Uma voz serve a todas as curandeiras e aos guias (homens e mulheres separados): o jogo sobe ou desce um pouco o tom de cada pessoa (voz_npc.js, pessoa)
+    'curandeira': {
+        'voz': {'pf_dora': .65, 'af_heart': .35}, 'ritmo': .87, 'fita': 1.0, 'treme': 0, 'rouco': 0, 'sopro': .05,
+        'falas': {
+            'oi1': [('Deixe-me cuidar de você.', 0)],
+            'oi2': [('Que a luz guie os seus passos.', 0, .78)],
+            'curou1': [('Pronto.', .35), ('Que a luz guie os seus passos.', 0, .78)],
+            'curou2': [('Já passou.', .35), ('Até logo.', 0)],
+        }},
+    'guia_h': {
+        'voz': {'pm_alex': .7, 'im_nicola': .3}, 'ritmo': 1.02, 'fita': 1.02, 'treme': 0, 'rouco': .05, 'sopro': .03,
+        'falas': {'oi1': [('Para onde vamos?', 0)], 'oi2': [('Levo você a qualquer cidade que já visitou.', 0)], 'novo1': [('Agora você já sabe o caminho.', .3), ('Pode voltar quando quiser.', 0)], 'vai1': [('Faça boa viagem.', 0)]}},
+    'guia_m': {
+        'voz': {'pf_dora': .7, 'af_sky': .3}, 'ritmo': 1.0, 'fita': 1.03, 'treme': 0, 'rouco': 0, 'sopro': .04,
+        'falas': {'oi1': [('Para onde vamos?', 0)], 'oi2': [('Levo você a qualquer cidade que já visitou.', 0)], 'novo1': [('Agora você já sabe o caminho.', .3), ('Pode voltar quando quiser.', 0)], 'vai1': [('Faça boa viagem.', 0)]}},
+    'zaira': {
+        'voz': {'pf_dora': .75, 'af_nicole': .25}, 'ritmo': .92, 'fita': .88, 'treme': .006, 'rouco': .05, 'sopro': .12,
+        'falas': {
+            'oi1': [('Toda carta tem um pedaço de alma.', 0)],
+            'oi2': [('Carta que não serve, eu quebro', .1), ('e devolvo os fragmentos.', 0)],
+            'mesa1': [('Duas almas no mesmo papel brigam.', .4), ('Se eu acertar a dobra, elas dançam.', 0)],
+            'fusao1': [('Viu?', .35), ('Elas dançam.', 0)],
+        }},
 }
 
 

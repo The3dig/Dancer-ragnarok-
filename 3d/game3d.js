@@ -3808,9 +3808,10 @@ function talkBase(n) {
   const nm = `💬 ${n.name}`, eu = P.name, bv = P.gender === 'm' ? 'Bem-vindo' : 'Bem-vinda', heroi = P.gender === 'm' ? 'herói' : 'heroína';
   switch (n.id) {
     case 'healer':
-      dialog(nm, `Que a luz guie seus passos, <b>${eu}</b>. Deixe-me cuidar de você.`, [
-        { label: '✚ Curar (grátis)', fn: () => { P.hp = stats.maxHp(); P.sp = stats.maxSp(); Audio8.sfx('heal'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0xcfe8ff, 25, 3, 1); log(`${n.name} restaurou seu HP e SP.`, 'item'); } },
-        { label: 'Até logo' }]); break;
+      { const V = typeof VozNpc !== 'undefined' ? VozNpc : null, q = V && V.pessoa(n.name), v = V ? V.abre(q.v, ['oi1', 'oi2'], { tom: q.tom }) : '';   /* 🗣️ voz_npc.js */
+      dialog(nm, v ? `${v}Fique um pouco, <b>${eu}</b>. A cura é de graça.` : `Que a luz guie seus passos, <b>${eu}</b>. Deixe-me cuidar de você.`, [
+        { label: '✚ Curar (grátis)', fn: () => { P.hp = stats.maxHp(); P.sp = stats.maxSp(); Audio8.sfx('heal'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0xcfe8ff, 25, 3, 1); log(`${n.name} restaurou seu HP e SP.`, 'item'); if (V) setTimeout(() => V.diz(q.v, V.roda(q.v, ['curou1', 'curou2']), { tom: q.tom, folga: 60 }), 350); } },
+        { label: 'Até logo' }]); } break;
     case 'shop': {
       const shop = () => dialog(nm, `${bv}, <b>${eu}</b>! Poções fresquinhas.<br><small>Coroas: <b>${P.zeny} cr</b> · ${icoTxt('red')} ${P.inv.red} · ${icoTxt('blue')} ${P.inv.blue}</small>`, [
         { label: `${icoTxt('red')} Poção Vermelha — 25 cr cada · escolher quantidade (tem ${P.inv.red || 0})`, fn: () => { qty('red', shop); return true; } },

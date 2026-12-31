@@ -225,16 +225,17 @@ const Quests = (() => {
     P.zeny -= 50; const b = BOARDS[c]; P.x = b.x + 2.5; P.z = b.z + 2.5; P.y = groundY(P.x, P.z); P.vy = 0;
     Audio8.sfx('buff'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x80c0ff, 30, 4, 0.9); log(`🧭 Você viajou para <b>${CITY_N[c]}</b>.`, 'sys'); return true;
   }
-  function travel(from) {
+  function travel(from, nova) {
+    const V = typeof VozNpc !== 'undefined' ? VozNpc : null, g = V && NPCS.find(n => n.id === 'warp' && n.city === from), q = g && V.pessoa(g.name), fala = q ? V.abre(q.v, nova ? 'novo1' : ['oi1', 'oi2'], { tom: q.tom }) : '';   /* 🗣️ o guia da cidade fala (voz_npc.js) */
     const opts = Object.keys(BOARDS).filter(c => c !== from).map(c => P.warps[c]
-      ? { label: `🧭 ${CITY_N[c]} — 50 cr`, html: `<img class="dest-ic brasao" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${CITY_N[c]}</b><small>🪙 50 coroas</small></span>`, fn: () => { viaja(c); } }
+      ? { label: `🧭 ${CITY_N[c]} — 50 cr`, html: `<img class="dest-ic brasao" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${CITY_N[c]}</b><small>🪙 50 coroas</small></span>`, fn: () => { if (viaja(c) && q) setTimeout(() => V.diz(q.v, 'vai1', { tom: q.tom, folga: 60 }), 250); } }
       : { label: `🔒 ${CITY_N[c]} — fale com o Guia de lá uma vez`, html: `<img class="dest-ic brasao off" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${CITY_N[c]}</b><small>🔒 fale com o Guia de lá uma vez</small></span>`, fn: () => { travel(from); return true; } });
     if (typeof Central !== 'undefined' && Central) opts.unshift({ label: '🌀 Central das Masmorras (Limiar) — grátis', fn: () => { closeDialog(); Central.ir(); } });   /* Templo, Cripta, Arena e Catacumbas num lugar só (04/12) */
     opts.push({ label: 'Fechar' });
-    dialog('🧭 Viagem rápida', 'Leva você até outra cidade que você já visitou. <small>(Cidade nova: fale com o Guia de Viagem de lá uma vez.)</small>', opts);
+    dialog('🧭 Viagem rápida', fala + 'Leva você até outra cidade que você já visitou. <small>(Cidade nova: fale com o Guia de Viagem de lá uma vez.)</small>', opts);
   }
   // NPC de viagem em cada cidade (como a Kafra): registra a cidade e abre a viagem
-  function warp(city) { P.warps = P.warps || {}; P.warps[city] = 1; travel(city); }
+  function warp(city) { P.warps = P.warps || {}; const nova = !P.warps[city]; P.warps[city] = 1; travel(city, nova); }
   function mark(n) {
     const toHere = Object.keys(S().act).map(id => byId[id]).filter(q => q && (q.to || q.giver) === n.name);
     const r = toHere.find(ready); if (r) return '?:' + colorOf(r);
