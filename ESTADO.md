@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/grupo-skins-bots-2suxji`** (versão 31/12 · 452, site v597). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/grupo-skins-bots-2suxji` e juntar. Os ramos `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/defeitos-novos-mmo-bxrqap`** (versão 31/12 · 453, site v598). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/defeitos-novos-mmo-bxrqap` e juntar. Os ramos `claude/grupo-skins-bots-2suxji`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,11 +12,25 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 452**
-- `sw.js`: dancarina-v602 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v597
-- Último aviso em `3d/avisos.js`: **n443**
+- Tela de entrada: **versão 31/12 · 453**
+- `sw.js`: dancarina-v603 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v598
+- Último aviso em `3d/avisos.js`: **n444**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: refino por peça, volta depois de ligação e cinco defeitos (versão 31/12 · 453)
+O Rone: "Essas minhas armas estão com o mesmo refino e despertar", "Nenhuma notificação ou ligação deve fazer o jogo desligar", "ela fica por um tempo com aquela skill da evolução", "Robô anda pulando igual aos antigos", "O portal tá muito perto da tábua", "Ficou top o aviso da bolsa só deixa ele fora do mapa", e uma foto com pedaços cinza no ar em Campos Dourados.
+- **Refino, estrelas e ascensão são de cada peça (`3d/pecas.js`, novo; LER O CABEÇALHO antes de mexer em equipamento).** Peça melhorada ganha um número no nome (`espinho_soberano__pk3f9a`) e fica sozinha; as comuns continuam empilhadas. Os saves antigos passam sozinhos na entrada: a que está no corpo fica com tudo (dois anéis iguais no corpo ficam os dois), sem nenhuma no corpo fica a da mochila, depois baú, Livro e sacola. As outras iguais viram comuns, que é o que elas eram.
+  Quem mexer em equipamento usa: `Pecas.base(id)` (nome do tipo), `Pecas.tem(id)`, `Pecas.naBolsa(id)`, `Pecas.tira(id)` (a comum primeiro), `Pecas.separa(espaço)` ou `Pecas.propria(id)` antes de melhorar, `Pecas.guarda(id)` e `Pecas.devolve(registro)` para guardar uma peça inteira em outro lugar (Livro), `Pecas.LUGARES` para lugar novo. Troca, banca e leilão continuam levando a peça sem o refino, e agora avisam isso no botão. O servidor não mudou: recebe sempre o nome do tipo.
+- **Ligação e notificação (`3d/volta.js`, novo).** O iPhone congela a página que vai para trás, e nenhum jogo de navegador consegue impedir. O que mudou: (1) a imagem 3D que o telefone toma volta sem recarregar e sem ligar o Modo leve (`Volta.refaz`: folhas dos heróis e fotos das árvores são refeitas; quem guardar desenho só na placa de vídeo põe a função dele ali); (2) se o iPhone fechar a página, ao abrir de novo entra sozinho no mesmo herói e lugar, com a caça automática ou a caminhada ligada, e na Torre e no Abismo no mesmo andar (marca `reino-volta`, vale 2 h; "Escolher outro herói" sai dela; três voltas seguidas sem firmar 25 s e ela desiste); (3) a conexão que morreu calada é trocada em 2,5 s; (4) música e som religam; (5) o dedo que estava no joystick é solto. Trocar de herói, sair da conta e a caça offline apagam a marca.
+  **O que o iPhone não deixa:** jogar enquanto a tela está na ligação (o mundo espera), e tocar som antes do primeiro toque se ele tiver fechado a página. Nas masmorras (não na Torre), se ele fechar a página a volta é na porta, como sempre foi.
+- **Cena de evolução:** "Ver a cena" termina e o herói volta ao corpo dele; luzes e cristais acabam com ela (`formas_cena.js`, `degraus.js`). "Ver no meu herói" continua 1 minuto e sai com outro toque.
+- **Andar de pedra** (`criaturas.js`, `perna` e `queda`): Guardião do Eco, Sentinela sem Rosto, guardas da Torre e o Capataz da Mina têm coxa e canela, pé que fica no chão, quadril que desce no passo e pisada com som, poeira e tremor (só o Guardião e quem tiver `peso`). O passo anda junto com a distância.
+- **Refúgio Suspenso:** `CGATE` foi para a beira da ilha e a tábua para o norte (de 3 m para 9 m; 7 m de quem lê). Os outros quadros foram medidos: nenhum tem portal a menos de 16 m.
+- **Sacola caída:** o botão mora dentro da caixa do mapa, sempre do lado de fora dele.
+- **Pedaços cinza:** era o tronco da bétula entre a câmera e o herói; o recorte redondo tirava só o meio. Tronco fino agora some inteiro (`LITT`, em `pintura3d.js`); a sombra e a copa ficam.
+- **Testado** num WebKit de verdade, celular (844x390, 932x430, 667x331) e computador, com dois jogadores: migração de um save difícil (ataque e vida iguais antes e depois), refinar, despertar, herança, ascensão, quebrar, baú, Livro, leilão, banca, troca, sacola e desmontar; imagem 3D perdida e devolvida; página fechada caçando e na Torre; servidor mudo; a pé e no AUTO pelo portal novo. **Não testado:** ligação de verdade num iPhone, Mac e Android de verdade.
+- **Para voltar atrás:** NÃO desfazer o commit do refino (os saves já têm os números). `LIGADO = false` em `pecas.js` e publicar: tudo volta a ser por tipo, com o melhor de cada um. O resto: `git checkout 4f4e019 -- <arquivo>`.
 
 ## Feito em 31/12: o grupo, as skins vistas por todos e os bots fora do mundo (versão 31/12 · 452)
 O Rone: "As skin só os próprios usuários estão vendo e não os outos", "o tamanho do kravenox do lud tá bem maior", "Arruma os grupos no nossos padrões" ("toda área do grupo"), "o grupo tem que ser exatamente cmko estão vestidos", "Na torre [...] automaticamente todos do grupo são puxados pro novo andar", "Tira os bots do jogo só deixa bot assim no grup", "Do chat também".
