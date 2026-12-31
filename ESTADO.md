@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 466, site v611). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/livro-rank-aventureiro-wcpfer`** (versão 31/12 · 467, site v612). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/livro-rank-aventureiro-wcpfer` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,11 +12,20 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 466**
-- `sw.js`: dancarina-v616 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v611
-- Último aviso em `3d/avisos.js`: **n457**
+- Tela de entrada: **versão 31/12 · 467**
+- `sw.js`: dancarina-v617 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v612
+- Último aviso em `3d/avisos.js`: **n458**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: a aba Montaria do Livro virou A Jornada da Valtrion (versão 31/12 · 467)
+O Rone, por voz: "Por que que tem vários espaços nas montarias?" (os nove itens do ninho pareciam lugares de outras montarias), "caminho de evolução dela [...] que nem no dos personagens" e "Quando a pessoa clicar no caminho, vai mostrar o que ele precisa fazer, né?".
+- **`3d/jornada_ave.js` (novo; não confundir com `jornada.js`, que é a tela Minha Jornada):** dez paradas num caminho, uma por nível, com o retrato dela em cada um (`Ninho.foto`). O traço dourado anda conforme os itens vão sendo juntados.
+- **Tocar numa parada** mostra os itens com a conta (mochila mais ninho), a prova, onde fica e o botão que leva (`IrAtras.linhas`, `Ninho.caminho`). O item da irmã e a prova só têm botão no passo da vez; os dois materiais dá para juntar antes. Dá para deixar no ninho e ir até o Balhulk dali.
+- **Nada mudou nas regras:** quantidades, provas, coroas e bônus continuam no `ninho.js`. A aba ainda conta os mesmos 10 achados, com o mesmo título e o mesmo peso no rank.
+- **Última parada em mistério** até a pessoa chegar: sem retrato e sem dizer o que dá. **Quem não tem a ave** vê dez "?" e o caminho dos Amigos do Reino.
+- **Consertado junto:** uma vez, no teste, o retrato saiu só com a sombra no chão e ficaria guardado assim. O `Ninho.foto` agora confere e tenta de novo.
+- **Testado** no motor do iPhone, no computador (844×390 e 1440×860): `scripts/livro/t_jornada.js`, 23 conferências, e os botões apertados de verdade. **Não testado** em iPhone, Mac e Android de verdade. O nome da aba foi criado para o jogo.
 
 ## Feito em 31/12: os ícones pequenos das janelas (versão 31/12 · 466)
 - **83 ícones** de dentro das janelas (mochila, ficha, vagas vazias, masmorras, trajes, agenda, chefes, Livro, textos) refeitos aqui: `ui/ic_*`, `inv_*`, `st_*`, `slot_*`, `dg_*`, `tj_*`.

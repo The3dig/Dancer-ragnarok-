@@ -35,3 +35,5 @@ cd scripts/mascotes/laboratorio && C=700 bash roda.sh ../../livro/t_livro.js    
 Os erros contados no `RES` do fim são de imagem e som, que a simulação não tem.
 
 `t_guarda.js` (31/12) roda dentro do jogo aberto, no navegador de teste: guardar, bônus, rank, móveis e todas as fichas. Devolve a lista; o que falhou começa com `ERRO`. O laboratório que abre o jogo sem servidor está em `scripts/livro/laboratorio/`.
+
+`t_jornada.js` (31/12) confere a aba Montaria (`3d/jornada_ave.js`): sem a ave, os níveis 1 a 10, a conta dos itens, os botões e os retratos. Precisa de uns 10 segundos.
