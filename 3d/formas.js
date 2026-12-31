@@ -5,27 +5,30 @@
 //     o que acende), NN_asas.glb (asas e lâminas da forma). Quem prepara é o scripts/formas_heroi.py, a partir do kit que o
 //     outro Claude deixa em kravenox-jogar/kit-kravenox.
 //   - Formas.ator(cls, fase, eu) devolve um boneco com a mesma interface do SpriteKit.actor (root, h, update(dt, st)), então
-//     o resto do jogo não precisa saber que ele é 3D. O seu herói é o modelo de verdade; os outros jogadores usam fotos do
-//     modelo em 8 direções (uma folha por forma), para a cidade cheia não pesar no celular.
+//     o resto do jogo não precisa saber que ele é 3D. O seu herói é o modelo de verdade, e os outros jogadores que estão perto
+//     também (outro()); os de longe usam fotos do modelo em 8 direções (uma folha por forma), para a cidade cheia não pesar.
 //   - Formas.cena(cls, para) é a cena da evolução. Quem decide a fase (missões e poderes) é o degraus.js.
 // =====================================================================
 'use strict';
 const Formas = (() => {
   const URL0 = (window.GAME_BASE || '') + 'arte/formas/', PI = Math.PI, V = (x, y, z) => new THREE.Vector3(x, y, z), lerp1 = (a, b, k) => a + (b - a) * Math.min(1, Math.max(0, k)), liso = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   /* fase 0 = antes da primeira missão (a forma 1, menor e com os olhos quase apagados). luz: rachaduras; asa: ponta das lâminas; tam: altura */
+  /* 31/12 (o Rone: "o tamanho do kravenox do lud tá bem maior que os outros players"): antes o tam ia de 0,84 a 1,40 e o Kravenox do nível 281
+     tinha 2,4 m ao lado de gente de 1,5 m. Agora cada forma cresce só um pouco: os irmãos vão de 1,6 a 1,9 m, a Seraphyne e a Mãe de 1,6 a 1,8 m, e as
+     meninas de 1,4 a 1,7 m. Vale igual para como a pessoa se vê e para como os outros a veem. */
   const F = (luz, asa, tam, br) => ({ luz, asa, tam, br });
   const FORMAS = {
-    kravenox: [F(0x5a1a12, 0x5a1a12, 0.84, 0.28), F(0xff3018, 0xff3018, 0.90, 1), F(0xff3c1e, 0xff3c1e, 0.95, 1), F(0xff541c, 0xff5a18, 1.0, 1), F(0xff3c22, 0xff6a1c, 1.05, 1), F(0xff2c4a, 0xff3c58, 1.10, 1), F(0xfa3296, 0xff38a8, 1.15, 1), F(0xbe46ff, 0xb048ff, 1.20, 1), F(0x786eff, 0x6a7cff, 1.26, 1), F(0xff7022, 0xff8a20, 1.33, 1), F(0xffb03c, 0xffb030, 1.40, 1)],
+    kravenox: [F(0x5a1a12, 0x5a1a12, 0.9, 0.28), F(0xff3018, 0xff3018, 0.92, 1), F(0xff3c1e, 0xff3c1e, 0.94, 1), F(0xff541c, 0xff5a18, 0.96, 1), F(0xff3c22, 0xff6a1c, 0.98, 1), F(0xff2c4a, 0xff3c58, 1, 1), F(0xfa3296, 0xff38a8, 1.02, 1), F(0xbe46ff, 0xb048ff, 1.035, 1), F(0x786eff, 0x6a7cff, 1.05, 1), F(0xff7022, 0xff8a20, 1.065, 1), F(0xffb03c, 0xffb030, 1.08, 1)],
     /* Thornox: o mesmo corpo do irmão, em azul, com luz lisa e dourada (aprovado pelo Rone em 23/12: "com luz é melhor, pode fazer tudo") */
-    thornox: [F(0x2a4a8a, 0x2a4a8a, 0.84, 0.30), F(0x5c8cf0, 0xffb040, 0.90, 1), F(0xd89a40, 0xffb040, 0.95, 1), F(0xffa428, 0xffb040, 1.0, 1), F(0xffac30, 0xffbc48, 1.05, 1), F(0xffb434, 0xffc450, 1.10, 1), F(0xffbc3c, 0xffcc58, 1.14, 1), F(0xffc246, 0xffd264, 1.18, 1), F(0xffca50, 0xffd870, 1.23, 1), F(0xffd25c, 0xffe080, 1.29, 1), F(0xffe48c, 0xfff0b8, 1.36, 1)],
+    thornox: [F(0x2a4a8a, 0x2a4a8a, 0.87, 0.30), F(0x5c8cf0, 0xffb040, 0.89, 1), F(0xd89a40, 0xffb040, 0.91, 1), F(0xffa428, 0xffb040, 0.925, 1), F(0xffac30, 0xffbc48, 0.94, 1), F(0xffb434, 0xffc450, 0.955, 1), F(0xffbc3c, 0xffcc58, 0.97, 1), F(0xffc246, 0xffd264, 0.985, 1), F(0xffca50, 0xffd870, 1, 1), F(0xffd25c, 0xffe080, 1.015, 1), F(0xffe48c, 0xfff0b8, 1.03, 1)],
     /* Lyra (folha aprovada pelo Rone em 24/12: "está linda e fantástica"). É uma criança (livro I, cap. 10): vestido longo e nada justo em qualquer forma, traje ou efeito, e cresce pouco */
-    lyra: [F(0x4a6a94, 0x4a6a94, 0.80, 0.35), F(0x9cc8f0, 0x5aaeff, 0.84, 1), F(0x86c4ff, 0x4aa8ff, 0.86, 1), F(0x74bcff, 0x3ea2ff, 0.88, 1), F(0x68b6ff, 0x38a0ff, 0.90, 1), F(0x5cb2ff, 0x34a0ff, 0.93, 1), F(0x56b0ff, 0x30a0ff, 0.96, 1), F(0x5cb8ff, 0x3aa8ff, 0.99, 1), F(0x68c0ff, 0x48b2ff, 1.02, 1), F(0x7ccaff, 0x5cc0ff, 1.06, 1), F(0x9cdcff, 0x8fdcff, 1.10, 1)],
+    lyra: [F(0x4a6a94, 0x4a6a94, 0.84, 0.35), F(0x9cc8f0, 0x5aaeff, 0.86, 1), F(0x86c4ff, 0x4aa8ff, 0.87, 1), F(0x74bcff, 0x3ea2ff, 0.88, 1), F(0x68b6ff, 0x38a0ff, 0.89, 1), F(0x5cb2ff, 0x34a0ff, 0.9, 1), F(0x56b0ff, 0x30a0ff, 0.91, 1), F(0x5cb8ff, 0x3aa8ff, 0.925, 1), F(0x68c0ff, 0x48b2ff, 0.94, 1), F(0x7ccaff, 0x5cc0ff, 0.955, 1), F(0x9cdcff, 0x8fdcff, 0.97, 1)],
     /* Seraphyne (aprovada pelo Rone em 24/12): a marca vermelha da testa vira violeta e fica branca na última; o eclipse cresce atrás dela */
-    seraphyne: [F(0x3a2266, 0x3a2266, 0.86, 0.30), F(0x8f55f2, 0x9a5cff, 0.90, 1), F(0x8a50f0, 0x9658ff, 0.92, 1), F(0x8448f0, 0x9050ff, 0.95, 1), F(0x7c40f0, 0x8a4aff, 0.98, 1), F(0x7a3cf2, 0x8a48ff, 1.01, 1), F(0x7a38f2, 0x9050ff, 1.04, 1), F(0x8444f4, 0x9a5cff, 1.08, 1), F(0x9050f6, 0xa66cff, 1.12, 1), F(0x9a5cf8, 0xb47cff, 1.17, 1), F(0xb88cff, 0xdcb8ff, 1.23, 1)],
+    seraphyne: [F(0x3a2266, 0x3a2266, 0.9, 0.30), F(0x8f55f2, 0x9a5cff, 0.92, 1), F(0x8a50f0, 0x9658ff, 0.93, 1), F(0x8448f0, 0x9050ff, 0.94, 1), F(0x7c40f0, 0x8a4aff, 0.95, 1), F(0x7a3cf2, 0x8a48ff, 0.96, 1), F(0x7a38f2, 0x9050ff, 0.97, 1), F(0x8444f4, 0x9a5cff, 0.985, 1), F(0x9050f6, 0xa66cff, 1, 1), F(0x9a5cf8, 0xb47cff, 1.015, 1), F(0xb88cff, 0xdcb8ff, 1.03, 1)],
     /* Erya é uma criança de uns oito anos (livro II, cap. 1): vestido longo e largo, nada justo, em qualquer forma, traje ou efeito; cresce pouco. O livro dela abre e as portas aparecem */
-    erya: [F(0x1a5a3c, 0x1a5a3c, 0.78, 0.35), F(0x30c47c, 0x62e8a4, 0.82, 1), F(0x30ca80, 0x68eca8, 0.84, 1), F(0x32d084, 0x6cf0ac, 0.86, 1), F(0x36d488, 0x72f2b0, 0.88, 1), F(0x38d88a, 0x78f4b4, 0.90, 1), F(0x3cdc8e, 0x80f8ba, 0.93, 1), F(0x44e096, 0x88fcc0, 0.96, 1), F(0x50e6a0, 0x8dffc6, 0.99, 1), F(0x66ecb0, 0xa8ffd4, 1.02, 1), F(0x8cf4c8, 0xc8ffe4, 1.06, 1)],
+    erya: [F(0x1a5a3c, 0x1a5a3c, 0.86, 0.35), F(0x30c47c, 0x62e8a4, 0.88, 1), F(0x30ca80, 0x68eca8, 0.9, 1), F(0x32d084, 0x6cf0ac, 0.91, 1), F(0x36d488, 0x72f2b0, 0.92, 1), F(0x38d88a, 0x78f4b4, 0.93, 1), F(0x3cdc8e, 0x80f8ba, 0.945, 1), F(0x44e096, 0x88fcc0, 0.96, 1), F(0x50e6a0, 0x8dffc6, 0.975, 1), F(0x66ecb0, 0xa8ffd4, 0.99, 1), F(0x8cf4c8, 0xc8ffe4, 1, 1)],
     /* Mãe: tudo o que a prendia (correntes, cristal, tronco) passa a lutar com ela */
-    mae: [F(0x6a4034, 0x6a4034, 0.88, 0.35), F(0xff8a62, 0xffb090, 0.92, 1), F(0xff8c66, 0xffb494, 0.94, 1), F(0xff906c, 0xffba9c, 0.96, 1), F(0xff9472, 0xffc0a4, 0.98, 1), F(0xff9878, 0xffc6ac, 1.01, 1), F(0xff9c7e, 0xffccb4, 1.04, 1), F(0xffa286, 0xffd2bc, 1.08, 1), F(0xffaa90, 0xffd8c6, 1.12, 1), F(0xffb49c, 0xffe0d0, 1.17, 1), F(0xffc6b2, 0xffeade, 1.23, 1)],
+    mae: [F(0x6a4034, 0x6a4034, 0.9, 0.35), F(0xff8a62, 0xffb090, 0.92, 1), F(0xff8c66, 0xffb494, 0.93, 1), F(0xff906c, 0xffba9c, 0.94, 1), F(0xff9472, 0xffc0a4, 0.95, 1), F(0xff9878, 0xffc6ac, 0.96, 1), F(0xff9c7e, 0xffccb4, 0.97, 1), F(0xffa286, 0xffd2bc, 0.98, 1), F(0xffaa90, 0xffd8c6, 0.995, 1), F(0xffb49c, 0xffe0d0, 1.01, 1), F(0xffc6b2, 0xffeade, 1.025, 1)],
   };
   /* jeito de cada um. pecas: forma em que começam as peças além do corpo; sat, ganho, tom: pele; borda: luz de contorno; ac e ad: quanto as peças acendem (brilho da textura e a própria cor) */
   const JEITO = {
@@ -61,13 +64,15 @@ const Formas = (() => {
   // ---------------- o material: casca escura com brilho de vinil, borda acesa na cor da forma e as rachaduras respirando
   const novoU = () => ({ uBorda: { value: new THREE.Color(1, .2, .1) }, uPulso: { value: 1 }, uBranco: { value: 0 }, uDor: { value: 0 }, uTom: { value: new THREE.Vector4(0, 1, 1, 0) }, uMix: { value: new THREE.Vector4(1, 1, 1, 0) }, uElmo: { value: new THREE.Vector4(0, 0, 1, 0) }, uCorte: { value: new THREE.Vector4(-1.6, 0, 2.6, 0) }, uBojo: { value: new THREE.Vector4(-.7, 1, 1.3, 1.1) } });
   const nf = v => Number(v).toFixed(3);
+  const PELE = 'vec3 giraCor(vec3 c, float h){ const vec3 k = vec3(.57735); float a = cos(h); return c * a + cross(k, c) * sin(h) + k * dot(k, c) * (1. - a); }\nvec3 pele(vec3 c){ c = mix(c, vec3(1.) - c * .85, uTom.w); c = giraCor(c, uTom.x); float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, uTom.y) * uTom.z; return mix(c, uMix.rgb * (.12 + l * 1.3), uMix.w); }\n';
+  function tinge(u, q, t) { const T = u.uTom.value, M = u.uMix.value; T.set(q ? q.h || 0 : 0, q ? q.s ?? 1 : 1, q ? q.b ?? 1 : 1, q ? q.n || 0 : 0); if (q && q.anim) T.x = (t * .6) % 6.283; if (q && q.c !== undefined) { _c.setHex(q.c); M.set(_c.r, _c.g, _c.b, q.m || 0); } else M.w = 0; }
   function pinta(cls, map, emissiveMap, u, asa) { const J = JEITO[cls];
     const m = new THREE.MeshLambertMaterial({ map, emissiveMap, emissive: 0xffffff, side: asa ? THREE.DoubleSide : THREE.FrontSide });
     /* 27/12: elmo fechado (chapeus.js, INTEIRO): o que é preso na cabeça e está dentro dele não é desenhado (cabelo, espinho, chifre, tiara) */
     const cab = m.userData.cab = { value: new THREE.Vector4(-1, -1, -1, -1) };
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u, { uCab: cab });
       sh.vertexShader = 'uniform vec4 uCab; varying vec3 vMolde; varying float vCab;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vMolde = position; vCab = 0.;\n#ifdef USE_SKINNING\n for (int i = 0; i < 4; i++) vCab += dot(skinWeight, vec4(equal(skinIndex, vec4(uCab[i]))));\n#endif');
-      sh.fragmentShader = 'uniform vec4 uElmo, uCorte, uBojo; varying vec3 vMolde; varying float vCab; uniform vec3 uBorda; uniform float uPulso, uBranco, uDor; uniform vec4 uTom, uMix;\nvec3 giraCor(vec3 c, float h){ const vec3 k = vec3(.57735); float a = cos(h); return c * a + cross(k, c) * sin(h) + k * dot(k, c) * (1. - a); }\nvec3 pele(vec3 c){ c = mix(c, vec3(1.) - c * .85, uTom.w); c = giraCor(c, uTom.x); float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, uTom.y) * uTom.z; return mix(c, uMix.rgb * (.12 + l * 1.3), uMix.w); }\n' + sh.fragmentShader
+      sh.fragmentShader = 'uniform vec4 uElmo, uCorte, uBojo; varying vec3 vMolde; varying float vCab; uniform vec3 uBorda; uniform float uPulso, uBranco, uDor; uniform vec4 uTom, uMix;\n' + PELE + sh.fragmentShader
         .replace('#include <map_fragment>', `if (uElmo.w > .5 && vCab > .4) { vec3 qE = vec3(vMolde.x, vMolde.y - uElmo.x, vMolde.z - uElmo.y) / uElmo.z; float dE = dot(qE.xz, qE.xz); vec3 bE = (qE - vec3(0., uBojo.x, 0.)) / uBojo.yzw; if ((uElmo.w < 1.5 || dot(bE, bE) > 1. || qE.z < -.15) && qE.y > uCorte.x + uCorte.y * qE.z && qE.y < 2.4 && dE < uCorte.z) discard; if (uCorte.w > 0. && qE.y <= uCorte.x && sqrt(dE) > uCorte.w + (uCorte.x - qE.y) * 1.1) discard; }\n #include <map_fragment>\n ${asa ? 'diffuseColor.rgb = pele(diffuseColor.rgb * ' + nf(J.ad ? 1.7 : 1.15) + ' + .004);' : '{ vec3 d0 = diffuseColor.rgb; d0 = mix(vec3(dot(d0, vec3(.3, .59, .11))), d0, ' + nf(J.sat) + ') * vec3(' + J.tom.map(nf).join(',') + ') * ' + nf(J.ganho) + '; diffuseColor.rgb = pele(d0 + .003); }'}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n totalEmissiveRadiance = giraCor(totalEmissiveRadiance, uTom.x) * uPulso${asa ? ' * ' + nf(J.ac) + (J.ad ? ' + diffuseColor.rgb * (1. + .8 * uPulso) * ' + nf(J.ad) : '') : ' * .95'};`)
         .replace('#include <output_fragment>', `{ vec3 vF = normalize(vViewPosition), nF = normalize(normal); float fr = 1. - saturate(dot(nF, vF)), b1 = pow(fr, 3.1); vec3 luzA = reflectedLight.indirectDiffuse / max(diffuseColor.rgb, vec3(.01));
@@ -102,21 +107,21 @@ const Formas = (() => {
   // ---------------- o seu herói (modelo de verdade)
   const _q = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _v = V(0, 0, 0), _m4 = new THREE.Matrix4(), EX = V(1, 0, 0), EY = V(0, 1, 0), EZ = V(0, 0, 1);
   function ator(cls, fase, eu, op = {}) {
-    if (!tem(cls)) return null; if (!eu) return foto(cls, fase);
+    if (!tem(cls)) return null; if (!eu) return outro(cls, fase);
     const root = new THREE.Group(), giro = new THREE.Group(), I = info(cls, fase), u = novoU(), a = { root, fase, h: 1.8 * I.tam, t: Math.random() * 9, w: 0, wa: 0, wd: 0, ws: 0, wn: 0, abre: 1, morto: false, forma3d: true };
     root.add(giro); const sb = new THREE.Mesh(sombraG, sombraM); sb.position.y = .03; sb.renderOrder = -1; sb.scale.setScalar(I.tam); root.add(sb);
     const luz = new THREE.Sprite(new THREE.SpriteMaterial({ map: texH(), color: I.luz, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0 })); luz.center.set(.5, 0); luz.position.y = .04; luz.scale.set((2.4 + fase * .2) * I.tam, (2.3 + fase * .1) * I.tam, 1); luz.renderOrder = -.4; root.add(luz);
-    const br = fase >= 4 ? brasas(6 + (fase - 4) * 3, I.asa, 2.3 * I.tam) : null; if (br) root.add(br);
+    const br = fase >= 4 && !(op.outro && TOUCH) ? brasas(6 + (fase - 4) * 3, I.asa, 2.3 * I.tam) : null; if (br) root.add(br);
     /* enquanto o modelo não chega (primeira vez, internet lenta) aparece o desenho antigo */
-    let prov = null; const S0 = CLASSES[cls].sprite; const p = peca(cls, fase, true); let B = null;
+    let prov = null; const S0 = CLASSES[cls].sprite; const p = peca(cls, fase, !op.outro || TOUCH); let B = null;   /* o dos outros usa a pintura menor (no celular as duas são iguais: é a mesma) */
     const tarde = op.limpo ? 0 : setTimeout(() => { if (!B && !a.morto && typeof SpriteKit !== 'undefined') { prov = SpriteKit.actor(S0, { shadow: false }); root.add(prov.root); } }, 350);
-    Promise.all([corpo(cls), p.pronto]).then(([C, X]) => { clearTimeout(tarde); if (a.morto) return; B = monta(cls, C, X, u); a.B = B; giro.add(B.cena); if (prov) { root.remove(prov.root); prov.dispose(); prov = null; } }).catch(e => { console.warn('Forma 3D não carregou, fica o desenho', e); });
+    Promise.all([corpo(cls), p.pronto]).then(([C, X]) => { clearTimeout(tarde); if (a.morto) return; B = monta(cls, C, X, u); if (op.outro && TOUCH) for (const m of B.malhas) m.castShadow = false; a.B = B; giro.add(B.cena); if (prov) { root.remove(prov.root); prov.dispose(); prov = null; } }).catch(e => { console.warn('Forma 3D não carregou, fica o desenho', e); });
     const vira = (osso, eixo, ang) => { if (!osso || Math.abs(ang) < .001) return; giro.getWorldQuaternion(_q1); osso.parent.getWorldQuaternion(_q2); _q.setFromAxisAngle(eixo, ang); _q.premultiply(_q1).multiply(_q1.invert()); osso.quaternion.premultiply(_q.premultiply(_q2.clone().invert()).multiply(_q2)); };
     a.update = (dt, st = {}) => {
       a.t += dt; TEMPO.value = a.t % 1000; if (prov) prov.update(dt, st); const noite = Pintura3D.NOITE.value, k = I.br;
       const cor = st.dourado ? 0xffb428 : st.traje && (st.trajeK || 0) >= .2 ? st.traje : I.luz;   /* a marca de classe (fraquinha) não tinge a forma: só traje de verdade */ u.uBorda.value.setHex(cor).multiplyScalar((fase ? .55 : .16) + .25 * noite); if (st.fury) u.uBorda.value.setRGB(1.5, .1, .05);
       a.raiva = lerp1(a.raiva || 0, st.fury ? 1 : 0, dt * 6); const resp = .5 + .5 * Math.sin(a.t * 2.1); u.uPulso.value = k * (.92 + .28 * resp + .75 * a.wa + .9 * a.raiva) * (st.dead ? .25 : 1) * (1 + .15 * noite); u.uDor.value = st.flash ? 1 : Math.max(0, u.uDor.value - dt * 5); u.uBranco.value = a.branco || 0;
-      { const q = st.skin, T = u.uTom.value, M = u.uMix.value; T.set(q ? q.h || 0 : 0, q ? q.s ?? 1 : 1, q ? q.b ?? 1 : 1, q ? q.n || 0 : 0); if (q && q.anim) T.x = (a.t * .6) % 6.283; if (q && q.c !== undefined) { _c.setHex(q.c); M.set(_c.r, _c.g, _c.b, q.m || 0); } else M.w = 0; }
+      tinge(u, st.skin, a.t);
       const op = (.10 + .035 * fase) * (.75 + .25 * resp) * (.55 + .45 * noite) * (fase ? 1 : .3) * (1 + a.wa) * (st.dead ? .2 : 1); luz.material.opacity = Math.min(.75, op); luz.material.color.setHex(cor); if (br) br.material.uniforms.k.value = st.dead ? 0 : .8 + .4 * noite; sb.visible = !st.dead && st.nada === undefined && !(st.jump > 1);
       if (!B) return;
       /* misturar parado, andando e atacando */
@@ -167,18 +172,47 @@ const Formas = (() => {
   /* quadradinho próprio de cada jogador: a folha é a mesma para todos e só muda o pedaço que ele mostra (clonar a textura de uma foto tirada na placa dá imagem vazia) */
   const quadro = () => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0]), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(8), 2)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
   function foto(cls, fase) {
-    const root = new THREE.Group(), I = info(cls, fase), S0 = CLASSES[cls].sprite, f = folha(cls, fase), prov = SpriteKit.actor(S0); let spr = null, mat = null, cel = -1, halo = null; root.add(prov.root); prov.root.visible = false; /* o desenho antigo só aparece se a folha não chegar em 6 s */ const a = { root, fase, h: 1.8 * I.tam, t: Math.random() * 9, spr: prov.spr, mat: prov.mat, shadow: prov.shadow, set: S0 };
+    const root = new THREE.Group(), I = info(cls, fase), S0 = CLASSES[cls].sprite, f = folha(cls, fase), prov = SpriteKit.actor(S0); let spr = null, mat = null, cel = -1, halo = null; const uF = { uTom: { value: new THREE.Vector4(0, 1, 1, 0) }, uMix: { value: new THREE.Vector4(1, 1, 1, 0) } }; root.add(prov.root); prov.root.visible = false; /* o desenho antigo só aparece se a folha não chegar em 6 s */ const a = { root, fase, h: 1.8 * I.tam, t: Math.random() * 9, spr: prov.spr, mat: prov.mat, shadow: prov.shadow, set: S0 };
     a.update = (dt, st = {}) => { a.t += dt; f.uso = performance.now(); if (!f.tex) { a.esp = (a.esp || 0) + dt; prov.root.visible = a.esp > 6; prov.update(dt, st); return; }
-      if (!spr) { mat = new THREE.SpriteMaterial({ map: f.tex, alphaTest: .35, transparent: false, toneMapped: false }); spr = new THREE.Sprite(mat); spr.geometry = quadro(); const l = f.L * 2 * I.tam; spr.scale.set(l, f.alt * I.tam, 1); spr.center.set(.5, .06 / f.alt); root.remove(prov.root); const sb = new THREE.Mesh(sombraG, sombraM); sb.position.y = .03; sb.renderOrder = -1; sb.scale.setScalar(I.tam); root.add(spr, sb); if (fase >= 5) { halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texH(), color: I.luz, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0 })); halo.center.set(.5, 0); halo.position.y = .04; halo.scale.set((2.4 + fase * .2) * I.tam, (2.3 + fase * .1) * I.tam, 1); halo.renderOrder = -.4; root.add(halo); } a.spr = spr; a.mat = mat; a.sb = sb; }
+      if (!spr) { mat = new THREE.SpriteMaterial({ map: f.tex, alphaTest: .35, transparent: false, toneMapped: false }); mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, uF); sh.fragmentShader = 'uniform vec4 uTom, uMix;\n' + PELE + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = max(pele(diffuseColor.rgb), vec3(0.));'); }; mat.customProgramCacheKey = () => 'fotoForma'; spr = new THREE.Sprite(mat); spr.geometry = quadro(); const l = f.L * 2 * I.tam; spr.scale.set(l, f.alt * I.tam, 1); spr.center.set(.5, .06 / f.alt); root.remove(prov.root); const sb = new THREE.Mesh(sombraG, sombraM); sb.position.y = .03; sb.renderOrder = -1; sb.scale.setScalar(I.tam); root.add(spr, sb); if (fase >= 5) { halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: texH(), color: I.luz, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false, opacity: 0 })); halo.center.set(.5, 0); halo.position.y = .04; halo.scale.set((2.4 + fase * .2) * I.tam, (2.3 + fase * .1) * I.tam, 1); halo.renderOrder = -.4; root.add(halo); } a.spr = spr; a.mat = mat; a.sb = sb; }
+      tinge(uF, st.skin, a.t);   /* 31/12: a skin não chegava à foto: quem usava a branca era visto cinza pelos outros */
       root.getWorldPosition(_v); const rel = Math.atan2(camera.position.x - _v.x, camera.position.z - _v.z) - (st.face || 0), d = ((Math.round(rel / (PI * 2) * DIR) % DIR) + DIR) % DIR, atk = st.atk || 0, q = atk > .05 && !st.dead ? PAS + (atk > .55 ? 1 : 2) : st.moving && !st.sit ? 1 + Math.floor(a.t * PAS * Andar.ritmo(6.2, I.tam, 1)) % PAS : 0;
       if (cel !== d + q * DIR) { cel = d + q * DIR; const U = spr.geometry.attributes.uv, u0 = d / DIR, u1 = (d + 1) / DIR, v0 = q / QUA, v1 = (q + 1) / QUA; U.array.set([u0, v0, u1, v0, u1, v1, u0, v1]); U.needsUpdate = true; }
-      if (halo) { const dh = Math.abs(camera.position.x - _v.x) + Math.abs(camera.position.z - _v.z); halo.visible = dh < 26 && !st.dead; halo.material.opacity = (.08 + .03 * fase) * (.55 + .45 * Pintura3D.NOITE.value) * (.85 + .15 * Math.sin(a.t * 2)); }
+      if (halo) { const dh = Math.abs(camera.position.x - _v.x) + Math.abs(camera.position.z - _v.z); halo.visible = dh < 26 && !st.dead; halo.material.color.setHex(st.dourado ? 0xffb428 : st.traje && (st.trajeK || 0) >= .2 ? st.traje : I.luz); halo.material.opacity = (.08 + .03 * fase) * (.55 + .45 * Pintura3D.NOITE.value) * (.85 + .15 * Math.sin(a.t * 2)); }
       spr.position.y = (st.jump || 0) - (st.sit ? .22 : 0); mat.rotation = lerp1(mat.rotation, st.dead ? PI / 2 : 0, dt * 8); a.sb.visible = !st.dead && !(st.jump > 1); _c.copy(SpriteKit.light); if (st.flash) _c.setRGB(1, .35, .35); mat.color.copy(_c);
       /* quem passa colado na câmera some (igual aos desenhos) */ const cx = camera.position.x - _v.x, cz = camera.position.z - _v.z, dc = Math.hypot(cx, cz); let op = st.fade ?? 1; if (dc < 4 && Math.abs(_v.x - P.x) + Math.abs(_v.z - P.z) > .4 && cx * (P.x - camera.position.x) + cz * (P.z - camera.position.z) < 0) op *= Math.max(0, Math.min(1, (dc - 2) / 2)); mat.transparent = op < 1; mat.opacity = op; if ((st.gorro || a.gorro) && typeof Gorro !== 'undefined') Gorro.naFoto(a, st.gorro, cls, root, I.tam, d, DIR, dt, { ...st, fade: op }); };
     a.dispose = () => { if (a.gorro) Gorro.tira(a); prov.dispose(); if (mat) { mat.dispose(); spr.geometry.dispose(); } if (halo) halo.material.dispose(); }; return a;
   }
+  // ---------------- o outro jogador: de perto é o modelo de verdade, vestido como ele; de longe, a foto
+  /* 31/12 (o Rone, com o print do Ludi de skin branca e gorro: "só que os outros precisam ver"): a foto não mostrava a cor da skin nem fechava a cabeça
+     dentro do elmo. Os mais perto (o grupo antes) viram o próprio modelo 3D, igual ao que a pessoa vê nela mesma; os de longe continuam foto, com a cor da
+     skin. O modelo custa duas malhas e 18 ossos: menos memória que a folha de fotos. */
+  const VAGAS = () => TOUCH ? (typeof QUAL !== 'undefined' && QUAL.level === 0 ? 2 : 5) : 12, ALCANCE = () => TOUCH ? 24 : 38, outros = new Set(); let repT = 0;
+  function reparte() {
+    const t = performance.now(); if (t - repT < 350) return; repT = t; const L = [];
+    for (const a of outros) { if (t - a.visto > 1500) { a.quer = false; continue; } const d = a.dist - (a.amigo ? 12 : 0) - (a.quer ? 3 : 0); if (a.dist < ALCANCE() + (a.quer ? 4 : 0) && !a.longe) L.push([d, a]); else a.quer = false; }
+    L.sort((x, y) => x[0] - y[0]); const n = VAGAS(); L.forEach((x, i) => { x[1].quer = i < n; });
+  }
+  function outro(cls, fase) {
+    const root = new THREE.Group(), I = info(cls, fase), po = V(0, 0, 0), ant = V(0, 0, 0); let F = null, M = null, esp = 0, sem = 0, vel = 0, junta = 0, morto = false;
+    const a = { root, fase, h: 1.8 * I.tam, set: CLASSES[cls].sprite, outro: true, quer: false, amigo: false, longe: false, dist: 1e9, visto: performance.now(), get spr() { return (M || F || {}).spr; }, get mat() { return (M || F || {}).mat; }, get shadow() { return (M || F || {}).shadow; }, get B() { return M && M.B; } };
+    const tiraM = () => { if (!M) return; root.remove(M.root); M.root.traverse(o => { if (o.skeleton) o.skeleton.dispose(); }); M.dispose(); M = null; }, tiraF = () => { if (!F) return; root.remove(F.root); F.dispose(); F = null; };
+    a.update = (dt, st = {}) => {
+      if (morto) return; a.visto = performance.now(); root.getWorldPosition(po); a.dist = Math.hypot(po.x - P.x, po.z - P.z); reparte();
+      if (dt > 0) { const v = Math.min(12, Math.hypot(po.x - ant.x, po.z - ant.z) / dt); vel += (v - vel) * Math.min(1, dt * 5); } ant.copy(po);
+      if (a.quer) { sem = 0; if (!M) { M = ator(cls, fase, true, { limpo: 1, outro: 1 }); M.root.visible = false; root.add(M.root); } } else if (M && (sem += dt) > 4) tiraM();
+      if (M && M.B && a.quer) {
+        if (F) { if ((junta += dt) > 6) tiraF(); else F.root.visible = false; }   /* a foto espera uns segundos: quem fica indo e voltando não a baixa toda hora */
+        /* atrás da câmera não desenha; colado nela, na frente do seu herói, some para não tampar */
+        const cx = po.x - camera.position.x, cz = po.z - camera.position.z, dc = Math.hypot(cx, cz), fx = P.x - camera.position.x, fz = P.z - camera.position.z; M.root.visible = !a.longe && cx * fx + cz * fz > -2.5 * Math.hypot(fx, fz) && !(dc < 2.4 && a.dist > .4) && (st.fade ?? 1) > .3;
+        if (!M.root.visible) return; M.pula = (M.pula || 0) + dt; if (TOUCH && a.dist > 13 && (M.par = !M.par)) return; M.update(M.pula, { ...st, vel: Math.max(2.5, vel) }); M.pula = 0; return;
+      }
+      junta = 0; if (M) M.root.visible = false; if (!F) { if (a.quer && (esp += dt) < 1.4) return; F = foto(cls, fase); root.add(F.root); } F.root.visible = true; F.update(dt, st);
+    };
+    a.dispose = () => { morto = true; outros.delete(a); tiraM(); tiraF(); }; outros.add(a); return a;
+  }
   /* folhas que ninguém usa há 2 minutos saem da memória */
   setInterval(() => { const t = performance.now(); for (const [k, f] of folhas) if (f.tex && t - f.uso > 120000) { (f.rt || f.tex).dispose(); folhas.delete(k); } }, 30000);
 
-  return { FORMAS, tem, info, ator, corpo, peca, solta, folhas, URL0, n2, /* gerador das folhas: */ _cel: n => { Formas_cel = n; }, _folha: folha, cena: (c, f, troca) => troca(), get texB() { return texB(); } };
+  return { FORMAS, tem, info, ator, corpo, peca, solta, folhas, outros, URL0, n2, /* gerador das folhas: */ _cel: n => { Formas_cel = n; }, _folha: folha, cena: (c, f, troca) => troca(), get texB() { return texB(); } };
 })();
