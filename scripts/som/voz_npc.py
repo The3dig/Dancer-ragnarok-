@@ -63,8 +63,8 @@ NPCS = {
         'voz': {'pf_dora': .65, 'af_heart': .35}, 'ritmo': .87, 'fita': 1.0, 'treme': 0, 'rouco': 0, 'sopro': .05,
         'falas': {
             'oi1': [('Deixe-me cuidar de você.', 0)],
-            'oi2': [('Que a luz guie os seus passos.', 0, .78)],
-            'curou1': [('Pronto.', .35), ('Que a luz guie os seus passos.', 0, .78)],
+            'oi2': [('Que a luz acompanhe os seus passos.', 0)],
+            'curou1': [('Pronto.', .35), ('Vá com a luz.', 0)],
             'curou2': [('Já passou.', .35), ('Até logo.', 0)],
         }},
     'guia_h': {

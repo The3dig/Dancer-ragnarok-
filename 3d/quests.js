@@ -232,7 +232,7 @@ const Quests = (() => {
       : { label: `🔒 ${CITY_N[c]} — fale com o Guia de lá uma vez`, html: `<img class="dest-ic brasao off" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${CITY_N[c]}</b><small>🔒 fale com o Guia de lá uma vez</small></span>`, fn: () => { travel(from); return true; } });
     if (typeof Central !== 'undefined' && Central) opts.unshift({ label: '🌀 Central das Masmorras (Limiar) — grátis', fn: () => { closeDialog(); Central.ir(); } });   /* Templo, Cripta, Arena e Catacumbas num lugar só (04/12) */
     opts.push({ label: 'Fechar' });
-    dialog('🧭 Viagem rápida', fala + 'Leva você até outra cidade que você já visitou. <small>(Cidade nova: fale com o Guia de Viagem de lá uma vez.)</small>', opts);
+    dialog('🧭 Viagem rápida', (fala || 'Leva você até outra cidade que você já visitou. ') + '<small>Cidade nova: fale com o Guia de Viagem de lá uma vez.</small>', opts);
   }
   // NPC de viagem em cada cidade (como a Kafra): registra a cidade e abre a viagem
   function warp(city) { P.warps = P.warps || {}; const nova = !P.warps[city]; P.warps[city] = 1; travel(city, nova); }
