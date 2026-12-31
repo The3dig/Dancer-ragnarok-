@@ -906,10 +906,11 @@ body.touch #anuncio { top: calc(56px + env(safe-area-inset-top)); padding: 10px 
 #bestwin .bcol { width: 42%; } #bestwin .bcol .blist { width: 100%; flex: 1; min-height: 0; }
 
 
-/* ⏳ pedido do líder para seguir (30 s para recusar) */
-.seg-pedido { position: fixed; left: 50%; top: calc(60px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 60; max-width: min(560px, 92vw); padding: 9px 12px; border-radius: 12px; background: rgba(20,14,34,.95); border: 1px solid #f2c86a; color: #f0e8dc; font: 600 13px 'Nunito', sans-serif; box-shadow: 0 6px 22px rgba(0,0,0,.5); }
-.seg-pedido button { margin-left: 8px; padding: 5px 10px; border-radius: 9px; border: 1px solid #ffe3a0; background: linear-gradient(135deg, #f2c86a, #c98a2c); color: #1a1020; font-weight: 800; }
-.seg-pedido button[data-n] { background: rgba(255,255,255,.1); color: #f0e8dc; border-color: rgba(255,255,255,.3); }
+/* ⏳ avisos do grupo com contagem: o líder chamou para seguir (30 s) e a Torre puxando para o próximo andar (3 s) */
+.seg-pedido { position: fixed; left: 50%; top: calc(60px + env(safe-area-inset-top)); transform: translateX(-50%); z-index: 120; width: max-content; max-width: min(620px, 94vw); display: flex; align-items: center; gap: 12px; padding: 9px 12px; border-radius: 14px; border: 1.5px solid #b98a3a; background: linear-gradient(180deg, #5a3418, #2e180a); color: #efe3cc; font: 600 13.5px/1.3 'Nunito', sans-serif; box-shadow: 0 8px 26px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,214,140,.2); }
+.seg-pedido b { color: #ffe0a0; } .seg-pedido img { width: 34px; height: 34px; border-radius: 8px; flex: none; }
+.seg-pedido button { flex: none; min-height: 36px; padding: 0 13px; border-radius: 11px; border: 1px solid #ffe9b0; background: linear-gradient(180deg, #f8d67e, #c6872a); color: #2b1604; font: 800 13px 'Nunito', sans-serif; }
+.seg-pedido button[data-n] { background: rgba(60,36,20,.92); color: #ffe9c4; border-color: rgba(255,206,120,.5); }
 
 
 /* 💬 mensagens: tocar abre o quadro grande com o histórico (rola para cima) */

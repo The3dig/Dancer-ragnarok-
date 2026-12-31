@@ -18,7 +18,7 @@ const Jogadores = (() => {
   function pedidoSeguir(r) {
     if (pedSeg) { clearInterval(pedSeg.t); pedSeg.el.remove(); }
     const el = document.createElement('div'); el.className = 'seg-pedido'; document.body.appendChild(el);
-    let falta = 30; const desenha = () => { el.innerHTML = `📢 <b>${esc(r.n)}</b> (líder) chamou o grupo para segui-lo. Você começa a seguir em <b>${falta} s</b>. <button data-n>✋ Recusar</button><button data-s>🚶 Seguir já</button>`; };
+    let falta = 30; const desenha = () => { el.innerHTML = `<img src="${window.GAME_BASE || ''}arte/ui/ic_trombeta.webp" alt=""><span><b>${esc(r.n)}</b>, líder do grupo, chamou: você começa a seguir em <b>${falta}&nbsp;s</b></span><button data-n>Recusar</button><button data-s>Seguir já</button>`; };
     const fim = seguir => { clearInterval(pedSeg.t); el.remove(); pedSeg = null; if (!seguir) { log('📢 Você recusou seguir o líder.', 'sys'); return; } const rr = achar(r.peer); if (!rr) return; const fe = fechado(rr); if (fe) { naoDa(rr, fe); return; } seguindo = r.peer; banner(`📢 SEGUINDO ${String(r.n).toUpperCase()}`); log(`📢 Agora você está <b>seguindo</b> <b>${esc(r.n)}</b>. Mexa o personagem para parar.`, 'gold'); Audio8.sfx('buff'); };
     el.addEventListener('pointerdown', e => { if (e.target.closest('[data-n]')) { e.preventDefault(); fim(false); } else if (e.target.closest('[data-s]')) { e.preventDefault(); fim(true); } });
     desenha(); Audio8.sfx('buff');
@@ -32,22 +32,22 @@ const Jogadores = (() => {
       const fe = fechado(r); if (fe) { naoDa(r, fe); continue; }
       pedidoSeguir(r); }
   }, 700);
-  /* como a pessoa está vestida agora (vestido.js) */
-  function retrato(r) { const v = typeof Vestido !== 'undefined' ? Vestido.de(r.s || {}) : null, h = () => v ? Vestido.foto(v, () => { const e = document.querySelector('#dialog .jg-ft'); if (e && e.dataset.p === r.peer) e.innerHTML = h(); }) : '', i = h(); return i ? `<div class="jg-ft" data-p="${esc(r.peer)}">${i}</div>` : ''; }
+  /* 31/12: a mesma madeira e ouro da janela do grupo, com a pessoa desenhada como está vestida (grupo.js, janelinha) */
+  function quadroDe(r, titulo, h, opts, ic, menu) { Grupo.janelinha(titulo, h, opts.map(o => o.ic ? { ...o, html: `<img src="${window.GAME_BASE || ''}arte/ui/${o.ic}.webp" alt=""><span>${o.label}</span>` } : o), { ic, r }); if (menu) $('dialog').classList.add('menu'); }
   function menu(peer) {
     const r = achar(peer); if (!r) return; const s = r.s || {}, d = Math.round(Math.hypot(r.x - P.x, r.z - P.z));
     const meuGrupo = P.grupo && s.gp === P.grupo, minhaG = typeof Guilda !== 'undefined' && Guilda.minha();
     const opts = [
-      { label: '👤 Ver perfil', fn: () => { perfil(peer); return true; } },
-      { label: seguindo === peer ? '⏹️ Parar de seguir' : '🚶 Seguir', fn: () => { if (seguindo === peer) parar('🚶 Você parou de seguir.'); else if (fechado(r)) naoDa(r, fechado(r)); else { seguindo = peer; log(`🚶 Seguindo <b>${esc(r.n)}</b>. Mexa o personagem para parar.`, 'sys'); } } },
-      ...(meuGrupo && typeof Grupo !== 'undefined' && Grupo.souLider && Grupo.souLider() ? [{ label: '📢 Fazer ele me seguir', fn: () => { chamarSeguir([peer]); } }, { label: '👑 Passar a liderança para ele', fn: () => { Grupo.passarLider(r); } }] : []),
-      { label: '🤝 Trocar itens', fn: () => { if (typeof Vida !== 'undefined' && Vida.trocarCom) Vida.trocarCom(peer); return true; } },
-      { label: '😀 Mandar emoji', fn: () => { emojis(peer); return true; } },
-      ...(!meuGrupo && typeof Grupo !== 'undefined' ? [{ label: '👥 Chamar para o grupo', fn: () => { Grupo.convidar(r); } }] : []),
-      ...(minhaG && !s.gid && typeof Guilda !== 'undefined' && Guilda.podeConvidar() ? [{ label: '🛡️ Convidar para a guilda', fn: () => { Guilda.convidarNome(r.n); } }] : []),
-      { label: '🧭 Ir até', fn: () => { if (fechado(r)) { naoDa(r, fechado(r)); return; } P.qGo = { x: r.x, z: r.z, name: r.n }; if (typeof autoStart === 'function') autoStart(); } },
+      { ic: 'btn_heroi', label: 'Ver perfil', fn: () => { perfil(peer); return true; } },
+      { ic: 'ic_pegada', label: seguindo === peer ? 'Parar de seguir' : 'Seguir', fn: () => { if (seguindo === peer) parar('🚶 Você parou de seguir.'); else if (fechado(r)) naoDa(r, fechado(r)); else { seguindo = peer; log(`🚶 Seguindo <b>${esc(r.n)}</b>. Mexa o personagem para parar.`, 'sys'); } } },
+      ...(meuGrupo && typeof Grupo !== 'undefined' && Grupo.souLider && Grupo.souLider() ? [{ ic: 'ic_trombeta', label: 'Chamar para me seguir', fn: () => { chamarSeguir([peer]); } }, { ic: 'ic_coroa', label: 'Passar a liderança', fn: () => { Grupo.passarLider(r); } }] : []),
+      { ic: 'btn_trocar', label: 'Trocar itens', fn: () => { if (typeof Vida !== 'undefined' && Vida.trocarCom) Vida.trocarCom(peer); return true; } },
+      { ic: 'btn_chat', label: 'Mandar emoji', fn: () => { emojis(peer); return true; } },
+      ...(!meuGrupo && typeof Grupo !== 'undefined' ? [{ ic: 'btn_grupo', label: 'Chamar para o grupo', fn: () => { Grupo.convidar(r); } }] : []),
+      ...(minhaG && !s.gid && typeof Guilda !== 'undefined' && Guilda.podeConvidar() ? [{ ic: 'btn_guild', label: 'Convidar para a guilda', fn: () => { Guilda.convidarNome(r.n); } }] : []),
+      { ic: 'ic_mapa', label: 'Ir até', fn: () => { if (fechado(r)) { naoDa(r, fechado(r)); return; } P.qGo = { x: r.x, z: r.z, name: r.n }; if (typeof autoStart === 'function') autoStart(); } },
       { label: 'Fechar' }];
-    dialog(`👤 ${esc(r.n)}`, `${retrato(r)}Nv <b>${s.lv || '?'}</b> · ${esc(classe(s))}${s.gt ? ` · <b>[${esc(s.gt)}]</b>` : ''}${s.title ? `<br><small>« ${esc(s.title)} »</small>` : ''}<br><small>${d} m daqui · ❤️ ${s.hp ?? '?'}%${meuGrupo ? ' · 👥 do seu grupo' : ''}</small>`, opts);
+    quadroDe(r, esc(r.n), `Nv <b>${s.lv || '?'}</b> · ${esc(classe(s))}${s.gt ? ` · <b>[${esc(s.gt)}]</b>` : ''}${s.title ? `<br><small>« ${esc(s.title)} »</small>` : ''}<br><small>${d} m daqui · vida ${s.hp ?? '?'}%${meuGrupo ? ' · do seu grupo' : ''}</small>`, opts, 'btn_amigos', true);
   }
   // 🚫 lugares que não dá para seguir (Torre, Abismo, masmorras, casa, castelo, arena: ficam "fora do mapa")
   function fechado(r) {
@@ -62,8 +62,8 @@ const Jogadores = (() => {
   function naoDa(r, lugar) { const t = `🚫 <b>${esc(r.n)}</b> está ${lugar}: esse mapa não dá para seguir.`; P.qGo = null; if (typeof autoStop === 'function') autoStop(''); log(t, 'bad'); Audio8.sfx('miss'); if (typeof banner === 'function') banner('🚫 ESSE MAPA NÃO DÁ PARA SEGUIR'); }
   function perfil(peer) {
     const r = achar(peer); if (!r) return; const s = r.s || {};
-    const linhas = [`⭐ Nível <b>${s.lv || '?'}</b>`, `⚔️ Classe: <b>${esc(classe(s))}</b>`, s.gt ? `🛡️ Guilda: <b>[${esc(s.gt)}]</b>` : '🛡️ Sem guilda', s.title ? `🏅 Título: <b>« ${esc(s.title)} »</b>` : '', P.grupo && s.gp === P.grupo ? '👥 Está no seu grupo' : '', s.mt ? '🐦 Montado na Valtrion!' : ''].filter(Boolean);
-    dialog(`👤 Perfil de ${esc(r.n)}`, retrato(r) + linhas.join('<br>'), [{ label: '← Voltar', fn: () => { menu(peer); return true; } }, { label: 'Fechar' }]);
+    const linhas = [`Nível <b>${s.lv || '?'}</b>`, `Classe: <b>${esc(classe(s))}</b>`, s.gt ? `Guilda: <b>[${esc(s.gt)}]</b>` : 'Sem guilda', s.title ? `Título: <b>« ${esc(s.title)} »</b>` : '', P.grupo && s.gp === P.grupo ? 'Está no seu grupo' : '', s.mt ? 'Montado na Valtrion' : ''].filter(Boolean);
+    quadroDe(r, esc(r.n), linhas.join('<br>'), [{ label: 'Voltar', fn: () => { menu(peer); return true; } }, { label: 'Fechar' }], 'btn_heroi', true);
   }
   function emojis(peer) {
     const r = achar(peer); if (!r) return;
@@ -113,6 +113,24 @@ const Jogadores = (() => {
       } else if (sigo && andar(P) !== fl && andar(P) != null) { puxT = Date.now() + 3000; Tower.enter(fl, fl < andar(P)); log(`🗼 Você foi junto com <b>${esc(r.n)}</b> para o outro andar.`, 'sys'); return; }
     }
   }, 500);
+  // 🗼 31/12: alguém do grupo avançou na Torre (ou no Abismo): quem está no andar de onde ele saiu vai junto, sozinho. São 3 s de aviso, com o "Ficar
+  // aqui" para quem não quer. Vale lutando, com janela aberta e no AUTO. Caído, espera: se levantar ainda no andar, vai; se foi para a cidade, a porta da
+  // Torre oferece ir até o grupo (tower.js, idasAoGrupo). Voltar de andar não puxa ninguém, e quem está em outro andar ou fora não é arrastado
+  const avVistos = new Map(); let ida = null;
+  const largaIda = () => { if (ida && ida.el) ida.el.remove(); ida = null; };
+  setInterval(() => {
+    if (typeof running === 'undefined' || !running || typeof Net === 'undefined' || !Net.peers || typeof Tower === 'undefined') return;
+    const cu = andar(P); if (P.grupo && cu != null) for (const r of Net.peers()) {
+      const a = r.s && r.s.ta; if (!a || r.s.gp !== P.grupo || typeof a.de !== 'number' || typeof a.para !== 'number' || a.para !== a.de + 1 || avVistos.get(r.peer) === a.at) continue; avVistos.set(r.peer, a.at);
+      if (ida && ida.para === a.de) { ida.para = a.para; ida.n = r.n; continue; }   /* o amigo já subiu mais um enquanto o aviso estava na tela */
+      if (a.de !== cu || ida) continue; ida = { de: cu, para: a.para, n: r.n, ate: Date.now() + 3000, el: null }; if (!P.dead) Audio8.sfx('buff');
+    }
+    if (!ida) return; if (!P.grupo || cu !== ida.de) { if (P.grupo && !inTower(P.z)) log(`🗼 Seu grupo subiu sem você: a porta da Torre leva até o andar deles.`, 'sys'); largaIda(); return; }
+    if (P.dead) { ida.ate = Date.now() + 3000; if (ida.el) { ida.el.remove(); ida.el = null; } return; }
+    const falta = Math.ceil((ida.ate - Date.now()) / 1000);
+    if (falta > 0) { if (!ida.el) { ida.el = document.createElement('div'); ida.el.className = 'seg-pedido'; document.body.appendChild(ida.el); ida.el.addEventListener('pointerdown', e => { if (e.target.closest('[data-n]')) { e.preventDefault(); largaIda(); log('🗼 Você ficou neste andar.', 'sys'); } }); } const h = `<img src="${window.GAME_BASE || ''}arte/ui/dg_torre.webp" alt=""><span><b>${esc(ida.n)}</b> avançou: o grupo vai para o <b>${esc(Tower.nomeAndar(ida.para))}</b> em <b>${falta}&nbsp;s</b></span><button data-n>Ficar aqui</button>`; if (ida.el._h !== h) ida.el.innerHTML = ida.el._h = h; return; }
+    const { para, n } = ida; largaIda(); puxT = Date.now() + 3000; if (typeof autoStop === 'function') autoStop(''); if (!seguindo) P.qGo = null; Tower.enter(para); if (typeof AutoCaca !== 'undefined' && AutoCaca.recentra) AutoCaca.recentra(); log(`🗼 Você foi junto com <b>${esc(n)}</b> para o <b>${esc(Tower.nomeAndar(para))}</b>.`, 'gold');
+  }, 250);
   // ✨ Aura dos Irmãos (pedido do Rone): quem tem as 8 peças da Irmandade Eterna vestidas E o Valtrion ganha um círculo
   // dourado girando no chão, que todo mundo vê
   const temAura = () => { if (!P.equip || !(P.inv && P.inv.valtrion > 0)) return false; let n = 0; for (const sl in P.equip) { const I = ITEMS[P.equip[sl]]; if (I && I.set === 'amigos') n++; } return n >= 8; };

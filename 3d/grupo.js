@@ -15,6 +15,14 @@ const Grupo = (() => {
   // ---------------- masmorra em grupo com aceite (pedido do Rone): quem chama vira o líder; cada um do grupo
   // responde; todos aceitaram → o líder entra e o grupo entra junto; alguém recusou ou não respondeu → ninguém entra
   let pedido = null, resposta = null, pedidosVistos = new Set(), aguardando = null, pedT = 0, recebido = null;
+  /* as perguntas do grupo: a mesma madeira e ouro da janela (grupo_tela.js), com quem pergunta desenhado como está vestido. perg = duas respostas, a primeira em ouro */
+  const ui = (n, c = '') => `<img class="${c}" src="${window.GAME_BASE || ''}arte/ui/${n}.webp" alt="">`;
+  function janelinha(titulo, h, opts, { ic = 'btn_grupo', r = null, z = null, perg = false } = {}) {
+    const f = r && typeof Vestido !== 'undefined' ? Vestido.foto(Vestido.de(r.s || {}), () => { const e = document.querySelector('#dialog .gd-f'); if (e && e.dataset.p === r.peer) e.innerHTML = Vestido.foto(Vestido.de(r.s || {})); }) : '';
+    dialog(`${ui(ic)}<span>${titulo}</span>`, `${z ? `<div class="gd-z" style="background-image:url(${window.GAME_BASE || ''}arte/ui/${GrupoTela.fundo(z)}.webp)"></div>` : ''}${f ? `<div class="gd-q"><div class="gd-f" data-p="${esc(r.peer)}">${f}</div><div>${h}</div></div>` : h}`, opts); $('dialog').classList.add('madeira'); if (perg) $('dialog').classList.add('perg');
+  }
+  /* onde o companheiro está, em poucas palavras */
+  function lugar(r) { if (r.s && r.s.st === 'd') return 'caído'; if (inTower(r.z)) { const f = floorAt(r.x, r.z); if (f && typeof f.i === 'number' && !f.casa && !f.mina && typeof Tower !== 'undefined') return juntos(r.x, r.z, P.x, P.z) ? 'no mesmo andar' : Tower.nomeAndar(f.i); } if (juntos(r.x, r.z, P.x, P.z)) return perto(r) ? 'perto' : `a ${Math.round(Math.hypot(r.x - P.x, r.z - P.z))} m`; return (ZONES[zoneOf(r.x, r.z)] || {}).name || 'em outro lugar'; }
   function pedirMasmorra(o) {
     const M = membros(); if (!M.length) { o.comecar(); return; }
     pedido = { id: Math.random().toString(36).slice(2, 8), z: o.z, nome: o.nome, dif: o.dif || 1, comecar: o.comecar, ate: Date.now() + 30000, quem: M.map(r => ({ peer: r.peer, n: r.n })) };
@@ -23,10 +31,10 @@ const Grupo = (() => {
   const respDe = r => { const g = r && r.s && r.s.gr; return g && pedido && g.id === pedido.id ? g.ok : null; };
   function telaPedido() {
     if (!pedido) return;
-    const vivos = Net.peers(), linhas = pedido.quem.map(q => { const r = vivos.find(v => v.peer === q.peer); const ok = respDe(r); return `${ok === true ? '✅' : ok === false ? '❌' : r ? '⏳' : '📴'} <b>${esc(q.n)}</b>${ok === true ? ' aceitou' : ok === false ? ' recusou' : r ? ' ainda não respondeu' : ' saiu do jogo'}`; }).join('<br>');
-    const h = linhas + `<br><br><small>Tempo: ${Math.max(0, Math.ceil((pedido.ate - Date.now()) / 1000))} s</small>`;
+    const vivos = Net.peers(), linhas = pedido.quem.map(q => { const r = vivos.find(v => v.peer === q.peer); const ok = respDe(r); return `<div class="gd-l${ok === true ? ' sim' : ok === false || !r ? ' nao' : ''}"><span class="gd-f">${r && typeof Vestido !== 'undefined' ? Vestido.foto(Vestido.de(r.s)) : ''}</span><b>${esc(q.n)}</b><em>${ok === true ? 'aceitou' : ok === false ? 'recusou' : r ? 'esperando' : 'saiu do jogo'}</em></div>`; }).join('');
+    const h = `${linhas}<small class="gd-t">Entram quando todos aceitarem · ${Math.max(0, Math.ceil((pedido.ate - Date.now()) / 1000))} s</small>`;
     if (pedT && dialogOpen && $('dialog').dataset.ped === h) return;
-    dialog(`👥 ${esc(pedido.nome)} · nível ${pedido.dif}`, `Só entra se <b>todo o grupo aceitar</b>.<br><br>${h}`, [{ label: 'Cancelar o pedido', fn: () => { log('👥 Você cancelou o pedido.', 'sys'); pedido = null; } }]);
+    janelinha(`${esc(pedido.nome)} · nível ${pedido.dif}`, h, [{ label: 'Cancelar o pedido', fn: () => { log('👥 Você cancelou o pedido.', 'sys'); pedido = null; } }], { z: pedido.z });
     $('dialog').dataset.ped = h; pedT = 1;
   }
   function checarPedido() {
@@ -57,8 +65,8 @@ const Grupo = (() => {
     if (!recebido) return; const { g, r } = recebido;
     {
       const responder = ok => { recebido = null; resposta = { id: g.id, ok, ate: Date.now() + 40000 }; if (ok) { aguardando = { z: g.z, dif: g.dif, ate: Date.now() + 45000 }; log(`👥 Você aceitou. Quando todos aceitarem, você entra junto com <b>${esc(r.n)}</b>.`, 'gold'); } else log('👥 Você recusou o pedido.', 'sys'); };
-      dialog('👥 Masmorra em grupo', `<b>${esc(r.n)}</b> quer entrar em <b>${esc(g.nome)}</b> (nível ${g.dif}) com o grupo.<br><small>Só entram se todos aceitarem. Se você aceitar, entra sozinho junto quando o último aceitar.</small>`, [
-        { label: '✅ Aceitar', fn: () => responder(true) }, { label: '❌ Recusar', fn: () => responder(false) }]);
+      janelinha(esc(g.nome), `<b>${esc(r.n)}</b> quer entrar com o grupo, no nível <b>${g.dif}</b>.<br><small>Entram quando todos aceitarem. Você vai junto, sem precisar fazer mais nada.</small>`, [
+        { label: 'Aceitar', fn: () => responder(true) }, { label: 'Recusar', fn: () => responder(false) }], { r, z: g.z, perg: true });
     }
   }
   let convite = null, vistos = new Set(), nomesAntes = null, chkT = 0, envios = [], apoios = [], apoioVisto = new Set();
@@ -171,7 +179,7 @@ const Grupo = (() => {
     log('👥 Você saiu do grupo.', 'sys'); if (typeof save === 'function') save();
   }
   // ---------------- a janela (grupo_tela.js) e a ida para a masmorra
-  const semRede = () => dialog('👥 Grupo', 'O grupo funciona com os amigos on-line no mesmo mundo (precisa de internet).');
+  const semRede = () => janelinha('Grupo', 'O grupo funciona com os amigos on-line no mesmo mundo (precisa de internet).');
   function painel() { if (!online()) return semRede(); if (GrupoTela.aberta) GrupoTela.fecha(); else GrupoTela.abre(); }
   /* 31/12: as masmorras de grupo chamam aqui. Abre a janela para completar com gente ou bots; o "Entrar" dela pede o aceite de todos (pedirMasmorra) ou, só com bots, já entra */
   function montar(o) { if (!online()) return semRede(); GrupoTela.abre(o); }
@@ -204,9 +212,9 @@ const Grupo = (() => {
       const c = r.s.gc; if (!c || c.to !== Net.me || vistos.has(c.id)) continue; vistos.add(c.id);
       if (P.grupo === c.gp) continue;
       Audio8.sfx('buff'); log(`👥 <b>${r.n}</b> te chamou para o grupo!`, 'gold');
-      dialog('👥 Convite para o grupo', `<b>${r.n}</b> (Nv ${r.s.lv || '?'}) te chamou para caçar junto.<br><small>No grupo, quem está perto ganha XP e conta o monstro nas missões quando o outro mata.</small>`, [
-        { label: '✅ Entrar no grupo', fn: () => { P.grupo = c.gp; P.grupoLider = { n: r.n, at: 1 }; nomesAntes = null; log(`👥 Você entrou no grupo de <b>${r.n}</b>!`, 'gold'); if (typeof save === 'function') save(); } },
-        { label: 'Recusar' }]);
+      janelinha('Convite para o grupo', `<b>${esc(r.n)}</b> (Nv ${r.s.lv || '?'}) te chamou para o grupo.<br><small>No mesmo mapa vocês dividem o XP e os itens, e o monstro conta nas missões dos dois.</small>`, [
+        { label: 'Entrar no grupo', fn: () => { P.grupo = c.gp; P.grupoLider = { n: r.n, at: 1 }; nomesAntes = null; log(`👥 Você entrou no grupo de <b>${r.n}</b>!`, 'gold'); if (typeof save === 'function') save(); } },
+        { label: 'Recusar' }], { r, perg: true });
     }
     if (convite && Date.now() > convite.ate) convite = null;
     const nomes = membros().map(r => r.n).sort().join('|');
@@ -218,10 +226,12 @@ const Grupo = (() => {
     nomesAntes = nomes;
     const bv = $('t-voz'); if (bv) bv.style.display = nomes ? '' : 'none';
   }
-  // os companheiros no quadro de Missões
+  // os companheiros no quadro de Missões, durante o jogo: o retrato de cada um como está vestido, a vida e onde está (tocar abre a janela do grupo)
   function html() {
-    const M = membros(); if (!M.length) return '';
-    return `<div class="qi" data-grupo="1"><b style="color:#7dff6a">👥 Grupo</b><br>` + M.map(r => { const hp = Math.max(0, Math.min(100, r.s.hp ?? 100)); return `${r.n} <span style="display:inline-block;width:46px;height:6px;background:#3a2030;border-radius:3px;vertical-align:middle"><span style="display:block;width:${hp}%;height:6px;background:${hp > 40 ? '#5ae07a' : '#ff5a5a'};border-radius:3px"></span></span> <small>${perto(r) ? 'perto' : Math.round(Math.hypot(r.x - P.x, r.z - P.z)) + ' m'}</small>`; }).join('<br>') + '</div>';
+    const L = membros().map(r => ({ n: r.n, v: typeof Vestido !== 'undefined' ? Vestido.de(r.s) : null, hp: r.s.st === 'd' ? 0 : Math.max(0, Math.min(100, r.s.hp ?? 100)), onde: lugar(r).replace(/^a (\d+) m$/, (_, m) => `a ${Math.round(m / 5) * 5} m`), lid: r.n === lider() }));
+    if (typeof Bots !== 'undefined' && Bots.dentro) for (const r of Bots._vis.values()) if (!r.dono) { const b = Bots.info(r.i); L.push({ n: b.nome, v: { cls: b.cls, fase: b.fase, gorro: b.gorro }, hp: b.hp, onde: b.hp > 0 ? 'bot do grupo' : 'caído, já levanta' }); }
+    if (!L.length) return '';
+    return `<div class="qi grh" data-grupo="1">${L.map(g => `<div class="${g.hp <= 0 ? 'caiu' : ''}"><i>${g.v ? Vestido.foto(g.v) : ''}</i><span><b>${g.lid ? ui('ic_coroa') : ''}${esc(g.n)}</b><u><em style="width:${g.hp}%;background:${g.hp > 60 ? '#5ae07a' : g.hp > 30 ? '#ffd060' : '#ff5a5a'}"></em></u><small>${esc(g.onde)}</small></span></div>`).join('')}</div>`;
   }
   // ---------------- rádio do grupo: segure 🎤, fale e solte (até 10 s); chega só para o grupo
   let mic = null, rec = null, pedacos = [], recIni = 0, recTimer = null, vozN = 0;
@@ -290,5 +300,5 @@ const Grupo = (() => {
 
     if (!$('btn-grupo')) { const b = document.createElement('button'); b.id = 'btn-grupo'; b.title = 'Grupo'; b.textContent = '👥'; b.onclick = painel; $('menu').insertBefore(b, $('btn-help')); }
   }
-  return { lider, souLider, passarLider, montar, forca, avisarMorte, juntos, repartidor, pedirMasmorra, init, update, pres, painel, html, membros, doGrupo, convidar, sair, sortear, enviar, parteXp, quantosPerto, parteDoMatador, peso, apoio, PERTO };
+  return { lider, souLider, passarLider, montar, forca, janelinha, lugar, avisarMorte, juntos, repartidor, pedirMasmorra, init, update, pres, painel, html, membros, doGrupo, convidar, sair, sortear, enviar, parteXp, quantosPerto, parteDoMatador, peso, apoio, PERTO };
 })();
