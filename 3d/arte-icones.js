@@ -45,6 +45,12 @@ const ARTE_ICONES = [
   'lamina_rei_vazio', 'lamina_sem_historia', 'luvas_tinta', 'manoplas_cinzas_vivas', 'manoplas_sepulcrais', 'manto_ceu', 'manto_paginas', 'maos_calam', 'maos_escolhem', 'maos_estrela', 'memoria_engolida', 'pagina_livro',
   'passos_estrada', 'passos_nada', 'passos_sem_eco', 'pena_fim', 'pingente_porta', 'presa_noite', 'relicario_sepulcral', 'relogio_estante', 'sino_sem_badalo',   // esculpidos em 25/12 (kit-kravenox/equipamentos)
   'osso_oco', 'pluma_acorrentada', 'pena_espinho', 'pena_tinta', 'cinza_ninho', 'pena_breu', 'pena_estelar', 'lembranca_ninho', 'pena_sem_nome',   // o ninho da Valtrion (kit-kravenox/materiais)
+  'krav20_arma', 'krav20_capacete', 'krav20_armadura', 'krav20_luvas', 'krav20_botas', 'krav20_anel', 'krav20_colar',   // nível 20, só de cada herói (31/12, kit-kravenox/equipamentos, fonte/c_?20.py)
+  'thor20_arma', 'thor20_capacete', 'thor20_armadura', 'thor20_luvas', 'thor20_botas', 'thor20_anel', 'thor20_colar',
+  'lyra20_arma', 'lyra20_capacete', 'lyra20_armadura', 'lyra20_luvas', 'lyra20_botas', 'lyra20_anel', 'lyra20_colar',
+  'sera20_arma', 'sera20_capacete', 'sera20_armadura', 'sera20_luvas', 'sera20_botas', 'sera20_anel', 'sera20_colar',
+  'erya20_arma', 'erya20_capacete', 'erya20_armadura', 'erya20_luvas', 'erya20_botas', 'erya20_anel', 'erya20_colar',
+  'mae20_arma', 'mae20_capacete', 'mae20_armadura', 'mae20_luvas', 'mae20_botas', 'mae20_anel', 'mae20_colar',
   // </ids>
 ];
 function aplicarArteIcones() {

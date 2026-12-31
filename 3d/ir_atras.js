@@ -114,7 +114,7 @@ const IrAtras = (() => {
     return id ? `<button type="button" class="ia-l" data-ia="${id}">${dentro}<i>${d.bt || 'Ir'}</i></button>` : `<div class="ia-l${ok ? ' ok' : ''}">${dentro}${ok ? '<i class="ia-ok" aria-label="feito">✓</i>' : ''}</div>`;
   }
   const linhas = L => `<div class="ia">${L.map(linha).join('')}</div>`;
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ia]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const f = acoes.get(+b.dataset.ia); if (!f) return; Audio8.sfx('click'); if (typeof dialogOpen !== 'undefined' && dialogOpen) closeDialog(); for (const w of ['bestwin', 'formaswin']) if ($(w)) $(w).classList.add('hidden'); if (typeof Diario !== 'undefined' && Diario.aberto) Diario.fecha(); f(); }, true);
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ia]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const f = acoes.get(+b.dataset.ia); if (!f) return; Audio8.sfx('click'); if (typeof dialogOpen !== 'undefined' && dialogOpen) closeDialog(); for (const w of ['bestwin', 'formaswin', 'livrowin']) if ($(w)) $(w).classList.add('hidden'); if (typeof Diario !== 'undefined' && Diario.aberto) Diario.fecha(); f(); }, true);
 
   const css = document.createElement('style'); css.textContent = `
     .ia { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 2px; } .ia-l { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 5px 9px 5px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(0,0,0,.24); color: inherit; font: inherit; text-align: left; box-sizing: border-box; box-shadow: none; text-shadow: none; }
