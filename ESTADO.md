@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/livro-rank-aventureiro-wcpfer`** (versão 31/12 · 454, site v599). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/livro-rank-aventureiro-wcpfer` e juntar. Os ramos `claude/defeitos-novos-mmo-bxrqap`, `claude/grupo-skins-bots-2suxji`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/ir-ate-a-missao-a5qivz`** (versão 31/12 · 455, site v600). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/ir-ate-a-missao-a5qivz` e juntar. Os ramos `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,13 +12,13 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 454**
-- `sw.js`: dancarina-v604 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v599
-- Último aviso em `3d/avisos.js`: **n445**
+- Tela de entrada: **versão 31/12 · 455**
+- `sw.js`: dancarina-v605 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v600
+- Último aviso em `3d/avisos.js`: **n446**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Feito em 31/12: achar os NPCs das cidades (parte 2 de "ir atrás")
+## Feito em 31/12: achar os NPCs das cidades (versão 31/12 · 455)
 O Rone: "Os npc de coisas nas cidades estão difíceis de achar, pra achar npc de telefporte das cidades ou pro limiar está difícil acho q a gente podia identificar mais".
 - **Na tela:** dentro da cidade, uma placa "Viagem e Limiar", com a distância, fica no alto da tela enquanto o Guia de Viagem está à frente; um toque e o herói vai até ele. O Mórbio ganha a dele ("Limiar"), roxa, no dia em que está na cidade. No chão, em volta dos dois, um facho e um anel de luz (`guias` e `farol`, em `placas.js`). Loja, cura, forja, leilão e evolução têm o nome embaixo do ícone de longe.
 - **No minimapa:** os dois aparecem maiores e, fora do círculo, ficam na beirada com uma seta para o lado certo; loja, cura e forja também cresceram.
@@ -28,7 +28,7 @@ O Rone: "Os npc de coisas nas cidades estão difíceis de achar, pra achar npc d
 - **Testado** no WebKit do computador, nos dois tamanhos: a placa e o toque nas nove cidades (o herói para a uns 2,3 m do guia). **Não testado** em aparelho de verdade.
 - **Para voltar atrás:** `git revert` dos commits desta parte e publicar.
 
-## Feito em 31/12: parar ao lado do NPC, a provação no quadro Missões e o segundo botão da esquerda
+## Feito em 31/12: parar ao lado do NPC, a provação no quadro Missões e o segundo botão da esquerda (versão 31/12 · 455)
 O Rone, jogando a 450: "Faz o jogador parar perto dele também quando chega", "Tá indo pra perto da torre", "La na frente evolução coloquei na 2 e mandei seguir", "a quest dele não aparece aqui" (o quadro Missões) e "não sei é pra que serve esse segundo botão".
 - **A causa da Torre:** na janela das dez formas o texto dizia "Fale com o Vigia Morvan", mas o botão "Ir agora" levava para a caçada. Agora ela mostra o que falta, cada coisa com o seu Caçar, e o botão "Ir até o Vigia Morvan" leva mesmo até ele (`provacao` e `ateMorvan`, em `degraus.js`).
 - **Chegar:** o AUTO largava a 3 ou 4 m, de lado (a conversa só abre a menos de 3), e quem vinha de outro mapa nem parava: seguia para a missão da vez. Agora para a uns 2,4 m, de frente (`npcDoAlvo`, `alcanceNpc` e `chegouAlvo`, em `game3d.js`). E os dois moradores da Margem das Memórias que ficam ao lado da passagem mandavam o herói para outro mapa: consertado (`portaPerto` não vale quando o destino é uma pessoa).
