@@ -1,0 +1,41 @@
+from carimba import tira
+tira('castelo',x=-105,z=-74,r=22,N=768)
+tira('catedral',x=-105,z=72,r=20,N=768)
+tira('sitio',x=-182,z=-2,r=16,N=640)
+tira('kharum',x=120,z=55,r=34,N=768)
+from carimba import tira
+import sys
+S={'a':[('torre',dict(x=200,z=-28,r=22,N=768)),('cidadela',dict(x=188,z=4,r=26,N=768)),('ruinas',dict(x=130,z=-52,r=16,N=640)),('vigilia',dict(x=742,z=-742,r=17,N=640))],
+'b':[('acampamento',dict(x=-110,z=-668,r=20,N=640)),('clareira',dict(x=362,z=-748,r=17,N=640)),('praia',dict(x=-440,z=-760,r=30,N=768)),('fmorta',dict(x=420,z=-700,r=20,N=768))]}
+for n,o in S[sys.argv[1]]: tira(n,**o)
+from carimba import tira
+import sys
+S={'a':[('torre',dict(x=196,z=-30,r=20,N=1024,larg=112,cy=44,max=200,pz=-20)),('cidadela',dict(x=190,z=4,r=26,N=1024,max=34)),('vigilia',dict(x=742,z=-742,r=17,N=640,max=34)),('tumulos',dict(x=850,z=-760,r=13,N=1024,max=34)),('ponte',dict(x=900,z=-848,r=34,N=1024,max=80)),('arv1',dict(x=-10,z=40,r=26,N=1024,max=34)),('arv2',dict(x=-196,z=52,r=20,N=1024,max=34)),('riop',dict(x=22,z=0,r=14,N=640,max=34)),('desk',dict(x=100,z=-20,r=40,N=1024,max=34))],
+'b':[('acampamento',dict(x=-110,z=-668,r=20,N=768,max=34)),('valruinas',dict(x=85,z=-795,r=46,N=1280,max=100)),('valarv',dict(x=-40,z=-790,r=30,N=1024,max=34)),('praia',dict(x=-440,z=-760,r=30,N=1024,max=34)),('farol',dict(x=-505,z=-858,r=16,N=768,max=60)),('pier',dict(x=-556,z=-792,r=26,N=768,max=60)),('palmas',dict(x=-500,z=-800,r=30,N=1024,max=34)),('fmorta',dict(x=420,z=-700,r=30,N=1280,max=34)),('templo',dict(x=545,z=-832,r=30,N=1024,max=80)),('pilares',dict(x=470,z=-772,r=20,N=768,max=60))]}
+L=S[sys.argv[1]]; i,j=map(int,sys.argv[2].split(':')) if len(sys.argv)>2 else (0,99)
+for n,o in L[i:j]: tira(n,espera=1800,**o)
+from carimba import tira
+tira('torre',x=196,z=-30,r=20,N=1024,larg=112,cy=44,max=200,pz=6,espera=1800)
+tira('tumulos',x=850,z=-790,r=15,N=1024,max=90,espera=1800)
+tira('arco',x=84,z=-84,r=9,N=512,max=30,espera=1800)
+tira('muro',x=-105,z=0,r=46,N=1280,max=90,espera=1800)
+from carimba import tira,t
+tira('torre',x=196,z=-30,r=20,N=1024,larg=112,cy=44,max=30,pz=6,espera=1500)
+print(t.js("P.x=850;P.z=-785;P.y=groundY(850,-785);camS.x=850;camS.z=-785;await new Promise(s=>setTimeout(s,1500));const L=[]; const v=new THREE.Vector3(); scene.traverse(q=>{ if(q.isMesh&&q.visible){ q.geometry.computeBoundingSphere(); const s=q.geometry.boundingSphere; v.copy(s.center).applyMatrix4(q.matrixWorld); if(Math.hypot(v.x-850,v.z+785)<60&&s.radius>5) L.push([Math.round(v.x),Math.round(v.z),Math.round(s.radius),q.material.type,q.isInstancedMesh?q.count:0,q.name].join(','))}}); return L.join(' | ')"))
+from carimba import tira,t
+tira('tumulos',x=867,z=-799,r=19,N=1400,max=44,espera=1500,pz=-785)
+tira('montes2',x=799,z=-731,r=19,N=1400,max=44,espera=1500)
+from carimba import tira
+tira('solcasas',x=-105,z=-6,r=36,N=1400,max=16,espera=1500,semInst=1)
+tira('valr',x=85,z=-795,r=46,N=1400,max=42,espera=1500)
+tira('templo2',x=545,z=-834,r=30,N=1200,max=45,espera=1500,semInst=1)
+tira('ponte2',x=900,z=-850,r=34,N=1200,max=45,espera=1500)
+tira('pilares2',x=470,z=-772,r=20,N=900,max=30,espera=1500,semInst=1)
+tira('farol2',x=-505,z=-858,r=12,N=900,max=24,espera=1500)
+tira('pier2',x=-556,z=-792,r=26,N=1000,max=45,espera=1500)
+from carimba import tira
+tira('valr',x=85,z=-795,r=48,N=1400,max=130,espera=1500,semTerra=1,semInst=1)
+tira('templo2',x=545,z=-834,r=30,N=1200,max=130,espera=1500,semInst=1,semTerra=1)
+tira('farol2',x=-505,z=-858,r=14,N=900,max=90,espera=1500,semTerra=1)
+tira('pilares2',x=470,z=-772,r=20,N=900,max=90,espera=1500,semInst=1,semTerra=1)
+tira('cratera',x=-20,z=-64,r=26,N=1000,max=90,espera=1500,semTerra=1)

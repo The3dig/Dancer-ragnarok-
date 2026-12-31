@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/ir-ate-a-missao-a5qivz`** (versão 31/12 · 459, site v604). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/ir-ate-a-missao-a5qivz` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/mapa-do-mundo-rb834e`** (versão 31/12 · 460, site v605). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/mapa-do-mundo-rb834e` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,9 +12,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 459**
-- `sw.js`: dancarina-v609 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v604
-- Último aviso em `3d/avisos.js`: **n450**
+- Tela de entrada: **versão 31/12 · 460**
+- `sw.js`: dancarina-v610 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v605
+- Último aviso em `3d/avisos.js`: **n451**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -45,6 +45,18 @@ Rone: "Deixa o clique do mouse nos npc mais perfeito vc clica no npc e ele sai a
 - Último aviso em `3d/avisos.js`: **n448**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: o mapa grande ficou leve, com nomes inteiros, o Sítio redondo e desenho novo (versão 31/12 · 460)
+O Rone, com fotos do Mac: "Quero fazer caminhadas por ele é lento", "Olha o desenho do sítio que horrror", "Cortados", "Muito confuso".
+- **A causa da lentidão:** a cada passo do arrasto o jogo desenhava o mundo 3D inteiro atrás do mapa e, por cima, o mapa inteiro de novo. Agora (`BigMap`, em `game3d.js`) o desenho do lugar é uma folha pronta (`.bm-fundo`) que só desliza e cresce, os nomes ficam em outra folha do tamanho da janela (`.bm-nomes`), o VOCÊ é uma peça à parte que pulsa sozinha, e o 3D atrás é pulado enquanto a pessoa mexe no mapa (`BigMap.folga`, usado no `loop`). O jogo em si não para.
+- **Medido no laboratório** (sem placa de vídeo, só para comparar): arrastando, o tamanho do Mac foi de 0,8 para 5,5 quadros por segundo e o do iPhone de 2,2 para 6,2.
+- **No Mac:** dois dedos no trackpad agora passeiam pelo mapa ampliado (antes só ampliavam); a pinça e a roda do mouse ampliam; soltar com impulso faz o mapa deslizar.
+- **Nomes:** `nomesMundo` e `poe` procuram um lugar livre para cada nome, sempre inteiro dentro da janela; brasão, VOCÊ e nomes não se cobrem. O nível de cada terra e de cada bicho tem cor: amarelo na faixa da pessoa, verde mais fácil, vermelho perigoso (`nivel`, `COR_NV`). As linhas das passagens ficaram discretas; só o caminho da missão acende (`trajeto`).
+- **Cidade:** tocar no brasão abre um cartão com "Ir até lá" e "Ver o mapa" (`cartao`). Tocar numa terra continua abrindo o mapa dela.
+- **Sítio:** `arte/ui/selo_sitio.webp`, a foto da casa e do moinho na moldura redonda das outras cidades (`scripts/selos_cidades.js`).
+- **Desenho novo do mundo e do Vale dos Mortos:** feito com miniaturas do próprio jogo (`scripts/mapas`, ver o LEIA-ME de lá). Entram como `arte/mapas/mundo2.webp` e `vale_g.webp`, só no mapa grande; o minimapa segue com as fotos de cima. Posições, níveis e passagens iguais. **A arte antiga continua guardada** (`mundo.webp`, `vale.webp`): para voltar só o desenho, tirar o nome da lista `PINTADO` em `3d/mapas.js`.
+- **Testado** no WebKit do computador, nos dois tamanhos: abrir as sete terras, ir até as dez cidades, tocar num ponto com o mapa ampliado, arrastar sem clicar, pinça, trackpad. **Não testado** em Mac, iPhone e Android de verdade.
+- **Para voltar atrás em tudo:** `git revert` dos commits desta versão e publicar; nada mudou no servidor nem no personagem salvo.
 
 ## Feito em 31/12: Tarefas e as telas antigas numa moldura só (versão 31/12 · 458)
 O Rone, vendo a janela das Tarefas ainda rosa e roxa: "Nem sabia disso, isso já tá do nosso jeito ??" e "Então temos os ícones e as telas antigas pra arrumar".
