@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **Ícones novos no menu**: Todos os botões do menu e as placas dos NPCs ganharam ícones feitos à mão pelo nosso estúdio: a **Mochila**, as **Masmorras**, o **Grupo** com Kravenox, Thornox e Lyra, e o **MVP** agora escrito. Os NPCs que apareciam com o ícone cortado também foram arrumados.
 - **Os mapas das terras também mudaram**: O **Reino**, a **Praia de Cômodo**, **Valdora** e a **Floresta Morta** ganharam o mesmo desenho novo do Mapa do Mundo: estradas, casas e matas fáceis de ver, sem aquele monte de pontinhos. Toque num ponto e o seu herói vai sozinho até lá.
 - **Mais NPCs com voz**: As **curandeiras**, os **Guias de Viagem** de todas as cidades e a **Cartomante Zaíra** agora falam, cada pessoa com o seu tom. Toque na frase para ouvir de novo. O volume é o dos efeitos, no botão de som.
 - **O mapa ficou leve e bonito**: O **Mapa do Mundo** foi redesenhado e agora **desliza sem travar**: arraste com o dedo ou o mouse, amplie com a pinça ou a roda, e no Mac passeie com dois dedos no trackpad. Todos os **nomes** aparecem inteiros, e a cor do nível mostra o que é bom para você, o que é fácil e o que é perigoso. Toque numa **cidade** e escolha: **ir até lá** ou ver o mapa dela. O **Vale dos Mortos** também ganhou mapa novo.

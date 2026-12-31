@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/mapa-do-mundo-rb834e`** (versão 31/12 · 462, site v607). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/mapa-do-mundo-rb834e` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 463, site v608). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,11 +12,21 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 462**
-- `sw.js`: dancarina-v612 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v607
-- Último aviso em `3d/avisos.js`: **n453**
+- Tela de entrada: **versão 31/12 · 463**
+- `sw.js`: dancarina-v613 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v608
+- Último aviso em `3d/avisos.js`: **n454**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: ícones do menu e dos NPCs no nosso padrão (versão 31/12 · 463)
+Rone: "Muda o ícone do grupo", "esses foram feitos no Gemini pode revisar todos e deixar no seu padrão", "Mvp pode ser escrito".
+- **54 ícones esculpidos aqui:** 37 botões (`3d/arte/ui/btn_*.webp`, todos menos o `btn_kvx`) e 17 de NPC (`3d/arte/npc/`, redondos). O do MVP é a palavra em ouro.
+- **Oficina:** `scripts/icones/menu/` (`pecas.py`, `pecas2.py`, `formas2d.py` fazem a peça em Blender; `acaba.py` põe fundo, moldura e tamanho). Precisa do
+  `kit-kravenox` do kravenox-jogar (ramo `claude/project-thread-9p425r`) na variável `KIT`.
+- Os antigos estão em `3d/arte/originais/botoes_do_menu_ate_3112/` e `icones_npc_ate_3112/`.
+- **NPC com ícone quebrado:** sete eram quadrados e saíam cortados na placa redonda; Zaíra, Curandeiras e Nosferatur mostravam emoji no lugar do ícone.
+  Imagem que falha ao baixar agora some e tenta de novo sozinha (`placas.js`, `arte-icones.js`, `mapas.js`).
+- **Ainda do Gemini, sem pedido dele:** `ui/ic_*`, `inv_*`, `st_*`, `slot_*`, `dg_*`, `tj_*`, `bn_*` e alguns de `icones/`.
 
 ## Feito em 31/12: clique certeiro nos NPCs (versão 31/12 · 459)
 Rone: "Deixa o clique do mouse nos npc mais perfeito vc clica no npc e ele sai andando".
