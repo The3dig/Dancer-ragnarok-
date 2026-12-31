@@ -41,7 +41,7 @@ const MODO_LEVE = (() => {
 // o celular ficou sem memória de vídeo (o iPhone "perde" o desenho 3D): a imagem congelava pela metade e só o chat
 // continuava funcionando (bug da Lady Ingrid na Ponte dos Mortos). Agora o jogo avisa, salva, liga o modo leve e recarrega sozinho.
 renderer.domElement.addEventListener('webglcontextlost', e => {
-  e.preventDefault();
+  e.preventDefault(); if (window.Volta) return Volta.perdeu();   /* 31/12: espera a imagem voltar e segue de onde estava (volta.js); o resto daqui só vale enquanto o jogo ainda está abrindo */
   try { localStorage.setItem('modoLeve', '1'); } catch (er) { }
   const d = document.createElement('div'); d.id = 'perdeu3d';
   d.innerHTML = '<div><b>🔄 A imagem do jogo travou</b><br>O celular ficou sem memória de vídeo. Seu progresso está salvo.<br>Voltando em instantes, com o <b>🐢 Modo leve</b> ligado.</div>';
@@ -206,7 +206,7 @@ const POST = (() => {
 })();
 const QUAL = { level: MODO_LEVE ? 0 : TOUCH ? 1 : 2, acc: 0, frames: 0, slow: 0, leveFeito: false };
 let drawN = 0;
-const draw = () => { if ((typeof Chapeus !== 'undefined' && Chapeus.quadro()) || (typeof Mascotes !== 'undefined' && Mascotes.quadro()) || (typeof Livro !== 'undefined' && Livro && Livro.quadro()) || (typeof Vitrine !== 'undefined' && Vitrine.quadro()) || (typeof Amigos !== 'undefined' && Amigos.quadro())) return; if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsUpdate = true;   /* 22/12: sombra a cada 3 quadros no celular (era 2) */ return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
+const draw = () => { if ((typeof Chapeus !== 'undefined' && Chapeus.quadro()) || (typeof Mascotes !== 'undefined' && Mascotes.quadro()) || (typeof Livro !== 'undefined' && Livro && Livro.quadro()) || (typeof Vitrine !== 'undefined' && Vitrine.quadro()) || (typeof GrupoTela !== 'undefined' && GrupoTela.quadro()) || (typeof Amigos !== 'undefined' && Amigos.quadro())) return; if (TOUCH && (drawN++ % 3 === 0)) renderer.shadowMap.needsUpdate = true;   /* 22/12: sombra a cada 3 quadros no celular (era 2) */ return (POST && QUAL.level >= 1) ? POST.render() : renderer.render(scene, camera); };
 /* 05/12 (Solmira travando no celular): o que está inteiro além do fim da névoa não aparece, mas era desenhado (uns 300 objetos).
    A cada meio segundo esses objetos são escondidos; céu, horizonte e brilhos sem névoa (fog: false) ficam como estão. */
 const _ncS = new THREE.Sphere(), _vpA = new THREE.Vector3(), _vpB = new THREE.Vector3(); let vpT = 0;
@@ -409,9 +409,7 @@ function rectReal(el) {
   return { left: r.left * z, top: r.top * z, width: r.width * z, height: r.height * z, right: r.right * z, bottom: r.bottom * z };
 }
 let lastFit = '';
-// 🖤 tela preta com os botões em cima (print do Rone): o iPhone tirou a placa de vídeo do jogo por falta de memória.
-// Guarda o jogo e recarrega sozinho, voltando no mesmo lugar.
-addEventListener('load', () => { const cv = document.getElementById('cv3'); if (cv) cv.addEventListener('webglcontextlost', e => { e.preventDefault(); try { if (typeof running !== 'undefined' && running) save(); } catch (er) { } setTimeout(() => (window.recarregar || (() => location.reload()))(), 400); }); });
+// 🖤 tela preta com os botões em cima (o iPhone tirou a placa de vídeo do jogo): quem cuida agora é o volta.js
 function fitScreen() {
   const ae = document.activeElement; if (ae && ae.tagName === 'INPUT' && running) return;   // teclado aberto: mantém o tamanho
   measure();
@@ -631,7 +629,7 @@ const FGATE_V = { x: 586, z: -742 }, VALE_GATE = { x: 714, z: -742 };          /
 const VIGIL = { x: 742, z: -742 }, VPONTE = { x0: -836, z1: -872, x: 900 }, VGUARD = { x: 900, z: -868 };
 const inVale = (x, z) => z < -300 && x > 650 && x < 1000;
 // Cidade Submersa (livro I, caps. 9 e 10): ilhas de uma cidade suspensa no vazio (x > 1000), níveis 70–86
-const VGATE_C = { x: 900, z: -873 }, CGATE = { x: 1074, z: -760 };           // a queda no fim da Ponte dos Mortos e a chegada na Cidade
+const VGATE_C = { x: 900, z: -873 }, CGATE = { x: 1070.9, z: -758.4 };           // a queda no fim da Ponte dos Mortos e a chegada na Cidade
 const CREF = { x: 1084, z: -760 };
 // ilhas da cidade (centro e raio) e as pontes entre elas; o último trecho é o caminho invisível (livro I, cap. 10)
 const CILHAS = [{ x: 1084, z: -760, r: 16, n: 'Refúgio Suspenso' }, { x: 1140, z: -712, r: 19, n: 'Praça Quebrada' }, { x: 1190, z: -800, r: 17, n: 'Torres Rachadas' },
@@ -1689,7 +1687,7 @@ function bmul(k) { let v = 1 + (['atk', 'matk', 'aspd', 'speed'].includes(k) && 
 function badd(k) { let v = ['def', 'crit', 'regen'].includes(k) && typeof pas === 'function' ? pas(k) : 0; for (const id in P.buffs) { const m = P.buffs[id].mods; if (m && m[k] !== undefined) v += m[k]; } return v; }
 const gearB = k => (typeof Vida !== 'undefined' ? Vida.gear(k) : 0) + (typeof Mascotes !== 'undefined' ? Mascotes.bonus(k) : 0);   // equipamentos + mascote que está junto
 // vantagens da guilda (guilda.js): xp, cr, desc, hp, dano, drop
-const gBon = k => (typeof Chapeus !== 'undefined' && running ? Chapeus.bonus(k) : 0) + (k === 'dano' && typeof Renascer !== 'undefined' ? Renascer.bonus('dano') : 0) + (typeof Poderes !== 'undefined' && running ? Poderes.v(k) : 0) + (typeof Vida !== 'undefined' && Vida.cartaBonus && running ? Vida.cartaBonus(k) : 0) + (typeof Guilda !== 'undefined' && running ? (Guilda.bonus()[k] || 0) : 0) + (typeof Guerra !== 'undefined' && running ? Guerra.bonus(k) : 0) + (typeof Comodos !== 'undefined' && running ? Comodos.bonus(k) : 0);   // + 🏠 Descansado (conforto da casa)   // + a Fortaleza (guilda que venceu a guerra)
+const gBon = k => (typeof Chapeus !== 'undefined' && running ? Chapeus.bonus(k) : 0) + (typeof Livro !== 'undefined' && Livro && running ? Livro.bonus(k) : 0) + (k === 'dano' && typeof Renascer !== 'undefined' ? Renascer.bonus('dano') : 0) + (typeof Poderes !== 'undefined' && running ? Poderes.v(k) : 0) + (typeof Vida !== 'undefined' && Vida.cartaBonus && running ? Vida.cartaBonus(k) : 0) + (typeof Guilda !== 'undefined' && running ? (Guilda.bonus()[k] || 0) : 0) + (typeof Guerra !== 'undefined' && running ? Guerra.bonus(k) : 0) + (typeof Comodos !== 'undefined' && running ? Comodos.bonus(k) : 0);   // + 🏠 Descansado (conforto da casa)   // + a Fortaleza (guilda que venceu a guerra)
 /* caminhos de atributos (atributos.js, medido em 26/12, no ar em 27/12): VIT só aumentava 12% da resistência e custava um terço do dano, e do nível 110
    em diante o atributo principal valia menos que a DES, porque quase tudo vinha do equipamento. Agora cada ponto do principal dá +0,15% de dano e cada
    ponto de VIT dá +0,5% de vida, -0,2% de dano sofrido e +0,3% de cura, por cima do que já davam. Ninguém perde nada */
@@ -1702,7 +1700,7 @@ const stats = {
   /* VIT também é casca: tira 0,2% do dano sofrido por ponto, até 25%; e cura melhor quem tem corpo: +0,3% por ponto, em você e no grupo */
   casca: () => 1 - Math.min(.25, .002 * P.vit),
   cura: () => 1 + .003 * P.vit,
-  maxSp: () => Math.round(((25 + P.int * 7 + P.lv * 3) * CLS().sp + gearB('sp')) * (1 + pas('sp'))),
+  maxSp: () => Math.round(((25 + P.int * 7 + P.lv * 3) * CLS().sp + gearB('sp')) * (1 + pas('sp')) * (typeof Livro !== 'undefined' && Livro && running ? 1 + Livro.bonus('sp') : 1)),
   aspd: () => Math.max(0.2, CLS().aspd * (1 - P.agi * 0.009 - P.dex * 0.003)) / bmul('aspd') * (typeof Degraus !== 'undefined' ? Degraus.aspd() : 1) * (typeof Poderes !== 'undefined' ? Poderes.aspd() : 1),
   // recarga das habilidades (pedido do Wesley: "tipo a DEX servia pra isso" no Ragnarok): DEX tira 0,3% por ponto, INT 0,1%; no máximo 40% a menos
   cdMul: () => Math.max(0.6, 1 - P.dex * 0.003 - P.int * 0.001) * (typeof Poderes !== 'undefined' ? 1 - Poderes.v('recarga') : 1),
@@ -1931,6 +1929,7 @@ function dmgMob(m, base, crit, magic, color) {
   if (m.devora) dmg = Math.max(1, Math.round(dmg * Devorador.escudo()));   /* 🌑 a carapaça do Devorador */
   /* 🪤 captura ligada (mascotes.js): o golpe para em 5% da vida, venha de onde vier (espinhos, insígnias, companheiros), para o bicho não morrer */
   if (typeof Mascotes !== 'undefined' && Mascotes.cap) { dmg = Mascotes.segura(m, dmg); if (!(dmg > 0)) { m.flash = 0.12; m.state = 'chase'; m.lastHit = time; return 0; } }
+  if (typeof Bots !== 'undefined' && Bots.dentro) Bots.mede(dmg);   /* 🤖 os bots do grupo batem perto do que você bate */
   m.hp -= dmg; m.flash = 0.12; m.state = 'chase'; m.lastHit = time; Som.golpe(m, crit, magic);
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') Verme.addDmg(dmg);
   if (m.type === 'kravenox') { Kvx.addDmg(dmg); if (typeof Desafios !== 'undefined') Desafios.danoKvx(dmg); }
@@ -1949,6 +1948,13 @@ function dmgMob(m, base, crit, magic, color) {
   if (m.nid && typeof Partilha !== 'undefined') { Partilha.dano(m, dmg); if (m.hp <= 1 && !m.morrendo) m.morrendo = time; m.hp = Math.max(1, m.hp); return dmg; }
   if (m.hp <= 0) killMob(m);
   return dmg;
+}
+/* 🤖 31/12: golpe de um bot do grupo (bots.js). Não é golpe da pessoa: não rouba vida, não envenena, não dispara relíquia nem carta e não conta no recorde de dano */
+function dmgAjudante(m, base, cor) {
+  if (m.dead || m.invul || m.isPeer) return 0; const dmg = Math.max(1, Math.round(base)); m.hp -= dmg; m.flash = 0.12; m.lastHit = time; if (m.state !== 'chase') m.state = 'chase';
+  if (Math.hypot(m.x - P.x, m.z - P.z) < 24) { floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, dmg, 'ajuda'); burst(new THREE.Vector3(m.x, groundY(m.x, m.z) + m.model.h * 0.5, m.z), cor ?? 0xffffff, 3, 2.4, 0.3); }
+  if (m.nid && typeof Partilha !== 'undefined') { Partilha.dano(m, dmg); if (m.hp <= 1 && !m.morrendo) m.morrendo = time; m.hp = Math.max(1, m.hp); return dmg; }
+  if (m.hp <= 0) killMob(m); return dmg;
 }
 /* 26/12: cada golpe novo zerava o relógio, e quem batia mais de uma vez por segundo nunca queimava nem envenenava ninguém.
    Agora o relógio continua de onde estava e vale a queimadura mais forte */
@@ -2220,7 +2226,7 @@ function irSacola() {
 setInterval(() => {
   let b = $('btn-sacola'); const tem = typeof P !== 'undefined' && P.graves && P.graves.length && running;
   if (!tem) { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement('button'); b.id = 'btn-sacola'; b.title = 'Ir até a sua sacola'; b.onclick = () => { Audio8.sfx('click'); irSacola(); }; document.body.appendChild(b); }
+  if (!b) { b = document.createElement('button'); b.id = 'btn-sacola'; b.title = 'Ir até a sua sacola'; b.onclick = () => { Audio8.sfx('click'); irSacola(); }; ($('mapbox') || document.body).appendChild(b); }
   const n = P.graves.reduce((t, g) => t + Object.values(g.items || {}).reduce((a, c) => a + c, 0), 0); b.innerHTML = `🎒<small>${n}</small>`;
 }, 1500);
 function checkGrave() {
@@ -2822,7 +2828,7 @@ function updateMob(m, dt) {
   if (m.type === 'kravenox') Kvx.ai(m, dt);
   else if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') Verme.ai(m, dt);
   // chefe e mini-chefe que ficam presos (ex.: Primeiro Guardião na entrada da ponte) pulam até o jogador em vez de parar de atacar
-  if ((m.d.boss || m.d.mini || time - (m.lastHit || -99) < 6) && !m.d.world && !m.invul && !m.morrendo && !P.dead && m.type !== 'kravenox' && m.type !== 'vermeColosso' && !(m.nid && typeof Partilha !== 'undefined' && !Partilha.meu(m)) && !(typeof naCidadeXZ === 'function' && naCidadeXZ(P.x, P.z))) {   // comum apanhando e preso também salta (pedido do Balhuk)
+  if ((m.d.boss || m.d.mini || time - (m.lastHit || -99) < 6) && !m.d.world && !m.invul && !m.morrendo && !P.dead && !m.aj && m.type !== 'kravenox' && m.type !== 'vermeColosso' && !(m.nid && typeof Partilha !== 'undefined' && !Partilha.meu(m)) && !(typeof naCidadeXZ === 'function' && naCidadeXZ(P.x, P.z))) {   // comum apanhando e preso também salta (pedido do Balhuk)
     const dP = Math.hypot(m.x - P.x, m.z - P.z);
     // "preso" = a cada 1 s, não chegou nem meio metro mais perto (empurrão dos vizinhos não conta)
     if (!(m.state === 'chase' && !(m.stun > 0) && dP < 25 && dP > (m.d.rad || 1.6) + 3.5)) { m.presoT = 0; m.chkD = dP; m.chkT = 0; }
@@ -2841,7 +2847,7 @@ function updateMob(m, dt) {
   else {
     const dP = Math.hypot(m.x - P.x, m.z - P.z);
     if (m.state !== 'chase' && m.state !== 'return' && m.d.aggro && dP < m.d.aggro && !P.dead && !P.visita && !P.noAr) { m.state = 'chase'; Som.bicho(m, 'ataca'); }   /* voltando para casa não volta a perseguir: antes ia e voltava no mesmo quadro, ficava parado com 'Desviou' sem fim (Rone 08/12) */
-    const reach = (m.d.boss ? 4.2 : 1.6) + (m.esc ? m.d.rad : 0);
+    const reach = (m.d.boss ? 4.2 : 1.6) + (m.esc ? m.d.rad : 0), aj = typeof Bots !== 'undefined' && Bots.dentro && m.state === 'chase' ? Bots.alvoDe(m) : null;   /* 🤖 este está atrás de um bot do grupo */ if (!aj) m.aj = null;
     if (m.state === 'chase') {
       // longe demais de casa: volta (e se cura um pouco). Na Torre o salão é fechado: ninguém foge, ninguém se cura.
       // Também não se cura se acabou de apanhar (antes o chefe que saltava longe voltava a encher a vida a cada golpe).
@@ -2849,6 +2855,7 @@ function updateMob(m, dt) {
       const naCidade = m.towerFloor === undefined && !m.invasor && (naCidadeXZ(P.x, P.z) || naCidadeXZ(m.x, m.z));   // ...mas nunca entra em cidade
       const longeCasa = m.towerFloor === undefined && !brigando && Math.hypot(m.x - m.sx, m.z - m.sz) > (m.d.field ? 70 : 32);
       if (P.dead || naCidade || longeCasa) { m.state = 'return'; if (time - (m.voltaT || -99) > 12) { m.voltaT = time; m.retT = 0; } m.esquiva = longeCasa;   /* o tempo da volta não zera a cada ida e vinda */   /* só desvia quem foi puxado longe de casa (o abuso do Balhuk); na beira da cidade ficava 'Desviou' sem parar e travava o AUTO (pedido do Rone, 04/12) */ if (time - (m.lastHit || -99) > 6) { m.hp = Math.min(m.maxHp, m.hp + m.maxHp * 0.25); if (m.nid && typeof Partilha !== 'undefined') Partilha.cura(m); } }
+      else if (aj) { if (Math.hypot(m.x - aj.x, m.z - aj.z) > reach) stepMob(m, aj.x, aj.z, m.d.speed * 1.3, dt); else { m.face = Math.atan2(aj.x - m.x, aj.z - m.z); if (m.atkCd <= 0) { m.atkCd = 1.6; m.swing = 1; Som.bicho(m, 'ataca'); Bots.apanha(aj, m); } } }
       else if (dP > reach) stepMob(m, P.x, P.z, m.d.speed * 1.3, dt);
       else {
         m.face = Math.atan2(P.x - m.x, P.z - m.z);
@@ -3057,8 +3064,8 @@ function updateLabels() {
   $('pname').style.transform = `translate(${ps.x | 0}px,${ps.y | 0}px) translate(-50%,-100%)`;
   // o seu nome igual ao dos outros (pedido da Lady Ingrid): [guilda] nome, nível, classe e título
   { const G = typeof Guilda !== 'undefined' && Guilda.pres ? Guilda.pres() : {}, el = $('pname'), cor = el.querySelector('span') ? el.querySelector('span').style.color : '';
-    const tt = typeof Cos !== 'undefined' ? Cos.titulo() : P.title ? `« ${P.title} »` : '', tit = tt ? ' · ' + tt : '', h = [G.gt, P.name, P.lv, tierName(), tit, cor].join('|');
-    if (el.dataset.meu !== h) { el.dataset.meu = h; el.innerHTML = `<span style="${cor ? 'color:' + cor : ''}">${G.gt ? `<em class="gtag aliada">[${G.gt}]</em> ` : ''}${P.name}</span> <span class="lv">Nv ${P.lv}</span><small>${tierName()}${tit}</small>`; } }
+    const tt = typeof Cos !== 'undefined' ? Cos.titulo() : P.title ? `« ${P.title} »` : '', tit = tt ? ' · ' + tt : '', rk = typeof Livro !== 'undefined' && Livro ? Livro.selo(Livro.rank()) : '', h = [rk, G.gt, P.name, P.lv, tierName(), tit, cor].join('|');
+    if (el.dataset.meu !== h) { el.dataset.meu = h; el.innerHTML = `<span style="${cor ? 'color:' + cor : ''}">${G.gt ? `<em class="gtag aliada">[${G.gt}]</em> ` : ''}${rk}${P.name}</span> <span class="lv">Nv ${P.lv}</span><small>${tierName()}${tit}</small>`; } }
 }
 function updateHUD() {
   const pontoLivre = typeof Atributos !== 'undefined' ? Atributos.falta() : P.statPts > 0; $('btn-stat').classList.toggle('badge', pontoLivre); $('btn-skill').classList.toggle('badge', P.skillPts > 0);
@@ -3767,7 +3774,7 @@ function cartazCidade(z) {
 }
 function dialog(title, text, opts) {
   if (typeof Biblioteca !== 'undefined') opts = Biblioteca.vigia(title, opts);
-  const d = $('dialog'); delete d.dataset.ped;
+  const d = $('dialog'); delete d.dataset.ped; d.classList.remove('madeira', 'perg');   /* madeira: as perguntas do grupo (grupo.js, janelinha) */
   d.innerHTML = `<div class="wt">${title}<button class="x" aria-label="Fechar">✕</button></div><div class="dtext">${text}</div><div class="dopts"></div>`;
   const o = d.querySelector('.dopts');
   // ✕ no canto: fecha na hora, sem rolar até o "Fechar" (se a janela tem "Fechar"/"Sair", faz o mesmo que ele)
@@ -3782,17 +3789,17 @@ function dialog(title, text, opts) {
 }
 /* 🪟 a pergunta sempre por cima (27/12, o Rone: "deveria subir a janela em qual barra vai colocar e tá aparecendo por baixo"). O #dialog mora dentro do #hud (camada 2), e as telas
    cheias (mochila, atributos, leilão, livro...) ficam presas no body, na frente dele: com uma delas aberta o #hud sobe inteiro e só a pergunta aparece (body.dlg-cima, style3d.css) */
-const TELAS_CHEIAS = ['coswin', 'lojawin', 'mvpwin', 'masmwin', 'tarefaswin', 'trajwin', 'relwin', 'ninhowin', 'diario', 'quadro', 'agendawin'];
+const TELAS_CHEIAS = ['coswin', 'lojawin', 'mvpwin', 'masmwin', 'tarefaswin', 'trajwin', 'relwin', 'ninhowin', 'diario', 'quadro', 'agendawin', 'grupowin'];
 function dialogoNaFrente() {
   const d = $('dialog'), on = !d.classList.contains('hidden'), aberta = e => !e.classList.contains('hidden') && getComputedStyle(e).display !== 'none', poe = (e, c, v) => { if (e.classList.contains(c) !== v) e.classList.toggle(c, v); };   /* só mexe na classe se mudou: o vigia das janelas olha toda classe e entraria em laço */
   poe(document.body, 'dlg-cima', on && [...document.body.children].some(e => (e.classList.contains('win') || TELAS_CHEIAS.includes(e.id)) && aberta(e)));
-  poe(d, 'sobre', on && (document.body.classList.contains('dlg-cima') || ['skillwin', 'grupowin', 'guildwin', 'bauwin', 'somwin'].some(id => { const e = $(id); return e && aberta(e); })));
+  poe(d, 'sobre', on && (document.body.classList.contains('dlg-cima') || ['skillwin', 'guildwin', 'bauwin', 'somwin'].some(id => { const e = $(id); return e && aberta(e); })));
 }
 function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false; dialogoNaFrente(); if (typeof Retratos !== 'undefined') Retratos.some(); }
 function talk(n) {
   P.face = Math.atan2(n.x - P.x, n.z - P.z);
   if (typeof Quests !== 'undefined' && Quests.talk(n, () => talkBase(n))) return;
-  talkBase(n);
+  talkBase(n); if (typeof Quests !== 'undefined' && Quests.lembra && !n.falar) Quests.lembra(n);   /* 🧭 missão em andamento com esta pessoa: o que falta e o botão que leva */
 }
 function talkBase(n) {
   if (n.falar) { n.falar(); return; }   /* NPCs que trazem a própria conversa (pregoeiros da Central) */
@@ -4183,7 +4190,7 @@ function start(fromSave) {
   $('title').classList.add('hidden'); $('hud').classList.remove('hidden'); camera.clearViewOffset();
   if (fromSave) {
     const s = loadSave();
-    Object.assign(P, { race: 'humano', cls: 'dancarina', gender: 'f', hair: 0, skin: 0, dex: 3, luk: 3 }, s, { inv: { red: 0, blue: 0, ...s.inv } });
+    Object.assign(P, { race: 'humano', cls: 'dancarina', gender: 'f', hair: 0, skin: 0, dex: 3, luk: 3 }, s, { inv: { red: 0, blue: 0, ...s.inv } }); if (typeof Pecas !== 'undefined') Pecas.arruma();   /* 31/12: refino por peça (pecas.js) */
     if (!CLASSES[P.cls] || !CLASSES[P.cls].hero) { P.cls = OLD_TO_HERO[P.cls] || 'kravenox'; P.race = 'humano'; }
     P.gender = CLASSES[P.cls].gender;   /* o "Bem-vindo" ou "Bem-vinda" segue sempre o herói */
     if (inTower(P.z)) { if (zoneOf(P.x, P.z) === 'casa') { P.x = FARM.x - 11; P.z = FARM.z - 1; } else if (MASMORRAS[zoneOf(P.x, P.z)]) { const s = MASMORRAS[zoneOf(P.x, P.z)].saida; P.x = s.x; P.z = s.z; } else { P.x = CIT.x; P.z = CIT.z + 8; } }
@@ -4309,8 +4316,11 @@ function tickFundo() {
     if (typeof AutoCaca !== 'undefined' && AutoCaca._tick) try { AutoCaca._tick(); } catch (e) { }
   }
 }
+/* 31/12: o iPhone às vezes volta de uma ligação sem chamar mais o desenho: volta.js confere e chama de novo (cancela o pedido antigo, então nunca ficam dois) */
+let pedidoLoop = 0, ultimoLoop = 0;
+window.religaDesenho = () => { if (document.hidden || window.VR_ATIVO || performance.now() - ultimoLoop < 700) return; cancelAnimationFrame(pedidoLoop); pedidoLoop = requestAnimationFrame(loop); };
 function loop(now) {
-  if (!window.VR_ATIVO) requestAnimationFrame(loop);                  // no VR quem chama é o óculos (vr.js)
+  if (!window.VR_ATIVO) pedidoLoop = requestAnimationFrame(loop); ultimoLoop = performance.now();                  // no VR quem chama é o óculos (vr.js)
   if (document.hidden) return; if (window.ESCOLHA) { last = now; return; }   /* a tela de heróis cobre tudo (escolha/ponte.js): o mundo não é desenhado */
   if (FRAME_MS && now - lastFrame < FRAME_MS - 3) return;
   lastFrame = now;

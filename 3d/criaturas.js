@@ -16,6 +16,16 @@ const Criaturas3D = (() => {
     void rx(inout vec3 p, inout vec3 n, vec3 o, float a){ float s = sin(a), c = cos(a); p -= o; p = vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c) + o; n = vec3(n.x, n.y * c - n.z * s, n.y * s + n.z * c); }
     void ry(inout vec3 p, inout vec3 n, vec3 o, float a){ float s = sin(a), c = cos(a); p -= o; p = vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c) + o; n = vec3(n.x * c + n.z * s, n.y, -n.x * s + n.z * c); }
     void rz(inout vec3 p, inout vec3 n, vec3 o, float a){ float s = sin(a), c = cos(a); p -= o; p = vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z) + o; n = vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z); }
+    /* 31/12 (o Rone: "anda pulando igual aos antigos"): passo de verdade. Antes a perna era um pau só que balançava, e o corpo SUBIA justo quando as duas estavam
+       abertas: os dois pés saíam do chão. Agora: 60% da volta com o pé plantado, indo para trás na velocidade do corpo; joelho dobra; o quadril BAIXA com as pernas
+       abertas e sobe quando a perna de apoio está em pé. q: quadril, j e t: altura do joelho e do tornozelo, a: meio passo, w: quanto o ponto é da perna */
+    float queda(float L, float a){ return L - sqrt(L * L - a * a * (.52 + .48 * cos(2. * uPasso))) + .007 * L; }
+    void perna(inout vec3 p, inout vec3 n, float ld, vec3 q, float j, float t, float a, float w){
+      float L = q.y - t, l1 = q.y - j, l2 = j - t, f = fract(uPasso / 6.28318 + (ld > 0. ? 0. : .5)), u = clamp((f - .6) / .4, 0., 1.), z = f < .6 ? a * (1. - f / .3) : -a * cos(3.14159 * u), s = sin(3.14159 * u);
+      float y = L - queda(L, a) - s * L * .125, d = min(sqrt(z * z + y * y), (l1 + l2) * .9985), ca = acos(clamp((l1 * l1 + d * d - l2 * l2) / (2. * l1 * d), -1., 1.)), co = 3.14159 - acos(clamp((l1 * l1 + l2 * l2 - d * d) / (2. * l1 * l2), -1., 1.)), cx = atan(z, y) + ca, m = uMv * w;
+      float wj = smoothstep(j + .07, j - .05, p.y), wt = smoothstep(t + .05, t - .03, p.y);
+      rx(p, n, vec3(q.x, t, q.z), m * wt * (cx - co + .95 * s * (1. - u))); rx(p, n, vec3(q.x, j, q.z), m * wj * co); rx(p, n, q, -m * cx);
+    }
   `;
   const F = {
     /* flutua; o manto ondula e arrasta para trás; os dois braços sobem no golpe; o planeta na mão gira */
@@ -46,13 +56,13 @@ const Criaturas3D = (() => {
       float mt = capa * smoothstep(9.2, 1.2, p.y) * step(p.z, -1.3); p.z += (sin(uT * 1.15 + p.y * .7 + p.x * .5) * .16 - .10) * mt; p.x += sin(uT * .9 + p.y * .9) * .10 * mt;
       p += n * sin(uT * .95) * .022 * smoothstep(4.2, 7., p.y);` },
     /* marcha pesada; a capa voa; o braço da espada (lado direito da figura) desce no golpe */
-    semrosto: { h: 4.45, borda: [.40, .20, .72], ac: .95, mexe: `
-      float ld = sign(p.x), fr = smoothstep(-.42, -.12, p.z), pn = smoothstep(2.15, 1.55, p.y) * fr * step(abs(p.x), 1.);
-      rx(p, n, vec3(ld * .35, 2.05, 0.), pn * uMv * sin(uPasso + (ld > 0. ? 0. : 3.1416)) * .52);
+    semrosto: { h: 4.45, volta: 2.35, borda: [.40, .20, .72], ac: .95, mexe: `
+      float ld = sign(p.x), fr = smoothstep(-.42, -.12, p.z), pa = abs(p.x), pn = smoothstep(2.02, 1.72, p.y) * smoothstep(-.47, -.445, p.z) * smoothstep(.88, .79, pa) * max(smoothstep(.05, .16, pa), step(p.y, .55));
+      perna(p, n, ld, vec3(ld * .4, 1.9, 0.), 1.02, .22, .705, pn);
       float cp = smoothstep(-.10, -.45, p.z) * smoothstep(3.3, .3, p.y); p.x += sin(uT * 2.1 + p.y * 1.9) * .12 * cp; p.z += (sin(uT * 1.7 + p.y * 2.2 + p.x) * .13 - uMv * .55 * smoothstep(3., 0., p.y)) * cp;
-      float be = smoothstep(.72, .95, -p.x) * smoothstep(1.2, 1.6, p.y) * smoothstep(3.6, 3.2, p.y) * fr; rx(p, n, vec3(-.8, 3.1, 0.), be * uMv * sin(uPasso) * .34);
+      float be = smoothstep(.72, .95, -p.x) * smoothstep(1.2, 1.6, p.y) * smoothstep(3.6, 3.2, p.y) * fr; rx(p, n, vec3(-.8, 3.1, 0.), be * uMv * -cos(uPasso) * .32);
       float bd = smoothstep(.72, 1.0, p.x) * smoothstep(1.4, 1.8, p.y) * fr; rx(p, n, vec3(.8, 3.1, 0.), bd * (1.75 * uGolpe - .35 * uMv - .12 + sin(uT * 1.5) * .04)); rz(p, n, vec3(.8, 3.1, 0.), bd * (-.28 * uGolpe));
-      float al = smoothstep(1.7, 2.6, p.y); rx(p, n, vec3(0., 2.1, 0.), al * .22 * uGolpe); p.y += abs(sin(uPasso)) * .06 * uMv; p += n * sin(uT * 1.9) * .010 * al;` },
+      float al = smoothstep(1.7, 2.6, p.y); rx(p, n, vec3(0., 2.1, 0.), al * (.22 * uGolpe + .05 * uMv)); ry(p, n, vec3(0.), al * uMv * cos(uPasso) * .11); p.x += uMv * sin(uPasso) * .07 * smoothstep(0., 2., p.y); p.y -= uMv * queda(1.68, .705) * smoothstep(-.1, .25, p.y + (1. - cp)); p += n * sin(uT * 1.9) * .010 * al;` },
     /* rasteja em onda, a ninhada pulsa e a cabeça dá o bote */
     larvamae: { h: 3.12, borda: [.46, .22, .72], ac: .95, mexe: `
       float s = p.z, on = sin(uPasso * .8 - s * 1.5), am = .35 + .65 * uMv; p.y += max(0., on) * .20 * am * smoothstep(3.2, 1.2, abs(s)); p.x += sin(uPasso * .4 - s * 1.05) * .17 * am;
@@ -108,12 +118,12 @@ const Criaturas3D = (() => {
     fragmento: { comum: 1, h: 1.64, voa: .42, borda: [.10, .75, .80], ac: 1.05, mexe: `
       vec3 c = vec3(0., .82, 0.), d = p - c; float l = length(d); p += d * (.06 * sin(uT * 2.2 + l * 4.) + .42 * uGolpe) * smoothstep(.22, .75, l); ry(p, n, c, uT * (.7 + .0 * uMv) + uGolpe * 1.6); rz(p, n, c, sin(uT * .9) * .14); rx(p, n, c, .22 * uMv);` },
     /* armadura rachada: marcha, a capa voa e o braço da espada (lado +x) desce no golpe */
-    sentinela: { comum: 1, h: 2.46, borda: [.42, .22, .75], ac: 1.0, mexe: `
-      float ld = sign(p.x), a = abs(p.x), f = ld > 0. ? 0. : 3.1416, fr = smoothstep(-.30, -.16, p.z), pn = smoothstep(1.12, .82, p.y) * fr * smoothstep(.56, .46, a);
-      rx(p, n, vec3(ld * .2, 1.08, -.1), pn * uMv * sin(uPasso * 1.5 + f) * .55); float cp = smoothstep(-.16, -.32, p.z) * smoothstep(1.75, .2, p.y); p.x += sin(uT * 2.3 + p.y * 3.2) * .07 * cp; p.z += (sin(uT * 1.9 + p.y * 3.6 + p.x * 2.) * .07 - uMv * .34 * smoothstep(1.6, 0., p.y)) * cp;
-      float be = smoothstep(.44, .60, -p.x) * smoothstep(.45, .65, p.y) * smoothstep(1.62, 1.42, p.y) * fr; rx(p, n, vec3(-.5, 1.5, -.1), be * uMv * sin(uPasso * 1.5) * .40);
+    sentinela: { comum: 1, h: 2.46, volta: 1.30, borda: [.42, .22, .75], ac: 1.0, mexe: `
+      float ld = sign(p.x), a = abs(p.x), f = ld > 0. ? 0. : 3.1416, fr = smoothstep(-.30, -.16, p.z), pn = smoothstep(1.14, .94, p.y) * smoothstep(-.262, -.244, p.z) * smoothstep(.56, .48, a) * max(smoothstep(.03, .10, a), step(p.y, .55));
+      perna(p, n, ld, vec3(ld * .2, 1.06, 0.), .56, .13, .39, pn); float cp = smoothstep(-.16, -.32, p.z) * smoothstep(1.75, .2, p.y); p.x += sin(uT * 2.3 + p.y * 3.2) * .07 * cp; p.z += (sin(uT * 1.9 + p.y * 3.6 + p.x * 2.) * .07 - uMv * .34 * smoothstep(1.6, 0., p.y)) * cp;
+      float be = smoothstep(.44, .60, -p.x) * smoothstep(.45, .65, p.y) * smoothstep(1.62, 1.42, p.y) * fr; rx(p, n, vec3(-.5, 1.5, -.1), be * uMv * -cos(uPasso) * .36);
       float bd = smoothstep(.48, .66, p.x) * smoothstep(.75, .95, p.y) * fr; rx(p, n, vec3(.5, 1.5, -.1), bd * (1.55 * uGolpe - .28 * uMv - .08 + sin(uT * 1.5) * .04)); rz(p, n, vec3(.5, 1.5, -.1), bd * -.25 * uGolpe);
-      float al = smoothstep(.95, 1.4, p.y); rx(p, n, vec3(0., 1.1, -.1), al * .24 * uGolpe); p.y += abs(sin(uPasso * 1.5)) * .035 * uMv; p += n * sin(uT * 1.9) * .006 * al;` },
+      float al = smoothstep(.95, 1.4, p.y); rx(p, n, vec3(0., 1.1, -.1), al * (.24 * uGolpe + .05 * uMv)); ry(p, n, vec3(0.), al * uMv * cos(uPasso) * .12); p.x += uMv * sin(uPasso) * .035 * smoothstep(0., 1., p.y); p.y -= uMv * queda(.93, .39) * smoothstep(-.06, .12, p.y + (1. - cp)); p += n * sin(uT * 1.9) * .006 * al;` },
     /* pescoço que sai do chão e uma boca enorme: abre no golpe e morde */
     verme: { comum: 1, h: 1.43, borda: [.30, .42, .12], ac: 1.0, mexe: `
       float cb = smoothstep(-.45, .5, p.z); p.x += sin(uPasso * 1.2 - p.z * 2.4) * .10 * (.4 + .6 * uMv); p.y += (sin(uT * 1.7) * .045 + abs(sin(uPasso)) * .07 * uMv) * cb;
@@ -123,11 +133,13 @@ const Criaturas3D = (() => {
       float pe = smoothstep(.80, .35, p.y) * smoothstep(.34, .46, length(p.xz)), f = uPasso * 1.7 + (p.x * p.z > 0. ? 0. : 3.1416); p.y += max(0., sin(f)) * .13 * pe * uMv; p.z += cos(f) * .11 * pe * uMv;
       float es = 1. - pe; ry(p, n, vec3(0.), es * sin(uT * .9) * .18 * (1. - uMv)); p.y += (sin(uT * 2.2) * .03 + abs(sin(uPasso * 1.7)) * .03 * uMv - uGolpe * .12) * es; p.z += uGolpe * .24 * es;` },
     /* pedra de quatro braços, uma arma em cada mão */
-    soldado: { comum: 1, h: 2.57, borda: [.60, .34, .12], ac: 1.1, mexe: `
-      float ld = sign(p.x), a = abs(p.x), f = ld > 0. ? 0. : 3.1416, pn = smoothstep(.95, .74, p.y) * smoothstep(.56, .44, a) * smoothstep(.30, .16, p.z); rx(p, n, vec3(ld * .2, .92, -.1), pn * uMv * sin(uPasso * 1.5 + f) * .50);
+    soldado: { comum: 1, h: 2.57, volta: 1.30, borda: [.60, .34, .12], ac: 1.1, mexe: `
+      float ld = sign(p.x), a = abs(p.x), f = ld > 0. ? 0. : 3.1416, pn = smoothstep(.96, .84, p.y) * smoothstep(.56, .48, a) * max(smoothstep(.30, .20, p.z), step(p.y, .24)) * max(smoothstep(.05, .11, a), step(p.y, .42));
+      float ps = sin(uPasso + f), bq = exp(-7. * fract(uPasso / 3.14159)) * uMv; perna(p, n, ld, vec3(ld * .24, .92, -.1), .47, .15, .39, pn);
       float bc = smoothstep(.46, .62, a) * smoothstep(1.24, 1.38, p.y); rx(p, n, vec3(ld * .5, 1.35, -.1), bc * (1.30 * uGolpe * (ld > 0. ? 1. : .62) - .10 * uMv + sin(uT * 1.4 + ld) * .05));
-      float bb = smoothstep(.40, .55, a) * smoothstep(1.30, 1.16, p.y) * smoothstep(.30, .50, p.y); rx(p, n, vec3(ld * .45, 1.15, -.1), bb * (uMv * sin(uPasso * 1.5 + f + 3.1416) * .30 - .60 * uGolpe));
-      float al = smoothstep(.85, 1.2, p.y); rx(p, n, vec3(0., .95, -.1), al * .18 * uGolpe); p.y += abs(sin(uPasso * 1.5)) * .04 * uMv;` },
+      float bb = smoothstep(.40, .55, a) * smoothstep(1.30, 1.16, p.y) * smoothstep(.30, .50, p.y); rx(p, n, vec3(ld * .45, 1.15, -.1), bb * (uMv * cos(uPasso + f) * .34 - .60 * uGolpe));
+      float al = smoothstep(.85, 1.2, p.y); rx(p, n, vec3(0., .95, -.1), al * (.18 * uGolpe + .07 * uMv + .05 * bq)); ry(p, n, vec3(0., 0., -.1), al * uMv * cos(uPasso) * .13); rz(p, n, vec3(0., .9, 0.), al * uMv * sin(uPasso) * .045);
+      p.x += uMv * sin(uPasso) * .05 * smoothstep(0., .9, p.y); p.y -= uMv * queda(.77, .39) + bq * .035 * al;   /* o peso cai no pé que chega */` },
     /* serpente de asas de cristal: bate as asas e nada no ar */
     servo: { comum: 1, h: 1.89, voa: .55, borda: [.45, .70, .95], ac: 1.0, mexe: `
       float a = abs(p.x), as = smoothstep(.10, .45, a) * smoothstep(.62, .85, p.y), bt = sin(uT * 6.); rz(p, n, vec3(sign(p.x) * .06, .62, 0.), -sign(p.x) * as * (.34 + .36 * bt)); p.y += bt * -.05;
@@ -164,13 +176,16 @@ const Criaturas3D = (() => {
 
   // ---------------- pendurar no bicho: r.g, r.h e r.anim, como os outros modelos (modelos3d.js)
   function pendura(nome, type, r, H, antigo, V = {}) {
-    const D = F[nome], k = H / D.h, u = novoU(D, V), corpo = new THREE.Group(), ph = Math.random() * 10; r.g.add(corpo); r.m3 = true; r.mats = []; r.body = corpo; r.h = H + (D.voa || 0) * k * .5; let malha = null, ult = null, passo = ph, mv = 0, fora = false, velho = null;
+    const D = F[nome], k = H / D.h, u = novoU(D, V), corpo = new THREE.Group(), ph = Math.random() * 10; r.g.add(corpo); r.m3 = true; r.mats = []; r.body = corpo; r.h = H + (D.voa || 0) * k * .5; let malha = null, ult = null, passo = ph, mv = 0, fora = false, velho = null, ax = null, az = 0;
     r.g.addEventListener('removed', () => { fora = true; if (malha) malha.material.dispose(); });
     /* enquanto baixa, o modelo de antes */
     const espera = setTimeout(() => { if (malha || fora || !antigo) return; velho = { g: new THREE.Group() }; try { antigo(type, velho); r.g.add(velho.g); } catch (e) { velho = null; } }, 500);
     carrega(nome).then(X => { clearTimeout(espera); if (fora) return; if (velho) { r.g.remove(velho.g); velho = null; } malha = new THREE.Mesh(X.geo, material(nome, X, u)); malha.castShadow = !D.comum || !TOUCH; malha.scale.set(k, k, k * (V.z || 1)); if (!D.comum) malha.userData._nc = false; corpo.add(malha); }).catch(() => { });
     r.anim = (m, time) => {
-      const dt = ult === null ? 0 : Math.min(.1, time - ult); ult = time; if (velho && velho.anim) velho.anim(m, time); const sw = Math.min(1, m.swing || 0); mv += ((m.moving ? 1 : 0) - mv) * Math.min(1, dt * 6); passo += dt * (1.2 + (D.h > 5 ? 3.2 : 4.6) * mv);
+      const dt = ult === null ? 0 : Math.min(.1, time - ult); ult = time; if (velho && velho.anim) velho.anim(m, time); const sw = Math.min(1, m.swing || 0); mv += ((m.moving ? 1 : 0) - mv) * Math.min(1, dt * 6);
+      /* quem tem pernas (volta: quanto o corpo anda numa volta de dois passos) anda pelo chão que percorreu: o pé não escorrega, e quem é grande dá passos lentos */
+      if (D.volta) { const an = ax === null ? 0 : Math.hypot(m.x - ax, m.z - az), p0 = passo; ax = m.x; az = m.z; if (an < 2) passo += 6.28318 * an / (D.volta * k * (r.g.scale.x || 1)); if (V.peso && mv > .5 && Math.floor(passo / PI) !== Math.floor(p0 / PI)) pisada(m, r, k, Math.floor(passo / PI) % 2 ? -1 : 1); }
+      else passo += dt * (1.2 + (D.h > 5 ? 3.2 : 4.6) * mv);
       u.uT.value = (time + ph) % 1000; u.uPasso.value = passo; u.uMv.value = mv; u.uGolpe.value = Math.sin(sw * PI) * (sw > .5 ? 1 : .96); /* 25/12: a dor pisca, não fica acesa (no automático o Gigante passava a luta inteira rosa e branco) */ if (m.flash > 0 && !(r.dorT > time)) { const ch = m.d && (m.d.boss || m.d.mini); u.uDor.value = ch ? .3 : .8; r.dorT = time + (ch ? .6 : .26); } else u.uDor.value = Math.max(0, u.uDor.value - dt * 5); u.uPulso.value = D.ac * (.82 + .22 * Math.sin(time * 2 + ph) + .8 * u.uGolpe.value);
       corpo.position.y = D.voa ? (D.voa + Math.sin(time * 1.6 + ph) * .14) * k : D.afunda ? -D.afunda * H * (1 - .25 * mv) : 0;
     };
@@ -197,6 +212,12 @@ const Criaturas3D = (() => {
   for (const [t, [n, h]] of Object.entries(NOVOS)) if (typeof Modelos3D !== 'undefined') Modelos3D.registra(t, { float: !!F[n].voa, h, faz: (type, r) => pendura(n, type, r, h * (type.startsWith('alfa_') ? 1.6 : 1), null) });
   /* baixa com calma depois que o jogo abriu, para o chefe já aparecer pronto */
   setTimeout(function calma() { if (typeof running === 'undefined' || !running) return void setTimeout(calma, 4000); setTimeout(() => ['semrosto', 'larvamae'].forEach((n, i) => setTimeout(() => carrega(n).catch(() => { }), i * 3000)), 12000); }, 4000);
+  /* o pé de pedra que chega: baque, poeira e um tremor pequeno para quem está perto */
+  function pisada(m, r, k, ld) {
+    const d = Math.hypot(m.x - P.x, m.z - P.z); if (d > 26) return; const e = k * (r.g.scale.x || 1), f = r.g.rotation.y, x = m.x + Math.cos(f) * ld * .24 * e + Math.sin(f) * .38 * e, z = m.z - Math.sin(f) * ld * .24 * e + Math.cos(f) * .38 * e, y = r.g.position.y;
+    TREMOR = Math.max(TREMOR, .16 * (1 - d / 26)); try { Som.toca('terra', { x: m.x, z: m.z, vol: .34, tom: .8, alcance: 28, perto: 6 }); } catch (er) { }
+    for (let i = 0; i < (TOUCH ? 2 : 4); i++) try { VFX.particle(new THREE.Vector3(x + (Math.random() - .5) * .5 * e, y + .12, z + (Math.random() - .5) * .5 * e), 0xa89c88, { map: VFX.T.smoke, size: .5 * e, grow: 1.5, speed: .9, op: .34, life: .6 }); } catch (er) { }
+  }
   /* troca o corpo de um bicho que já nasceu (chefes de masmorra: o tipo dele, a vida e a rede continuam iguais) */
   function vestir(m, nome, H, V) { const r = { g: new THREE.Group(), mats: [] }; pendura(nome, 'chefe', r, H, null, V); r.g.position.copy(m.model.g.position); r.g.rotation.copy(m.model.g.rotation); scene.remove(m.model.g); scene.add(r.g); m.model = r; return r; }
   return { F, DE, NOVOS, escultura, vestir, punho, carrega, pendura, material, novoU, troca, BASE };

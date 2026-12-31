@@ -329,6 +329,7 @@ const Comodos = (() => {
     return linhas;
   }
   function livro() {
+    if (typeof Livro !== 'undefined' && Livro) return Livro.abre({ aba: 'moveis' });   /* 31/12: virou a aba Móveis do Livro do Colecionador; a janela de baixo fica para o caso de ele não carregar */
     const c = S(), ok = c.ok || {}, linhas = itensLivro();
     let total = 0, max = 0;
     const cel = (it, li, ii) => `<span class="lm-c ${it.tem ? 'tem' : ''}" title="${it.nome}" onclick="Comodos.verMovel(${li},${ii})"><span class="lm-f" data-k="${it.chave}">${FOTO[it.chave] ? `<img src="${FOTO[it.chave]}">` : `<b>${it.ic}</b>`}</span><small>${it.nome}</small>${it.tem ? '<i>✔</i>' : '<i class="lm-x">🔒</i>'}</span>`;
@@ -411,5 +412,5 @@ const Comodos = (() => {
   }
   function init() { abrePortas(-1);   /* cada cômodo é montado quando você entra nele */ completos(); if (P.larAte > Date.now() && typeof addBuff === 'function') addBuff('lar', Math.round((P.larAte - Date.now()) / 1000), {}, '🏠'); }
   const portas = () => { abertas = ''; abrePortas(salaAqui()); };
-  return { cartao, custoTxt, comoEsta, portas, faltaTxt, fonte, update, nearest, bonus, conforto, init, completos, livro, verMovel, qtd, podeMat, tirarMat, matTxt, optPref, SALAS, MOVEIS };
+  return { cartao, custoTxt, comoEsta, portas, faltaTxt, fonte, update, nearest, bonus, conforto, init, completos, livro, itensLivro, fotoMovel, foto: k => FOTO[k] || '', verMovel, qtd, podeMat, tirarMat, matTxt, optPref, SALAS, MOVEIS };
 })();

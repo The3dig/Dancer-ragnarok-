@@ -472,7 +472,7 @@ const Catacumba = (() => {
   }
   const semana = () => Math.floor((Date.now() / 864e5 + 3) / 7);
   const trocouSemana = () => !!(P.cataTroca && P.cataTroca.w === semana());
-  const tenho = id => (P.inv[id] || 0) > 0 || Object.values(P.equip || {}).includes(id);
+  const tenho = id => Pecas.tem(id);
 
   // ---------------------------------------------------------------- 🧙 Mórbio, o Coveiro: cada dia numa cidade
   const AGENDA = [['solmira', 'Vila de Solmira'], ['praia', 'Praia de Cômodo'], ['kharum', 'Oásis de Kharum'], ['cidadela', 'Cidadela do Cisma'], ['clareira', 'Clareira de Lira'], ['acampamento', 'Acampamento de Valdora'], ['vigilia', 'Vigília do Vale']];

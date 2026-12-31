@@ -23,7 +23,17 @@ const Templo = (() => {
   const loc = (S, x, z) => [x - S.x, z - S.z];
   const salaDe = (x, z) => { if (!inTower(z)) return null; const f = floorAt(x, z); return f && f.templo ? f.sala : null; };
   const dentro = () => salaDe(P.x, P.z) !== null;
-  const membrosNaSala = s => (typeof Grupo !== 'undefined' && run && run.grupo ? Grupo.membros().filter(r => r.s && r.s.st !== 'd' && salaDe(r.x, r.z) === s) : []);
+  const membrosNaSala = s => (typeof Grupo !== 'undefined' && run && run.grupo ? [...Grupo.membros(), ...(typeof Bots !== 'undefined' ? Bots.pos() : [])].filter(r => r.s && r.s.st !== 'd' && salaDe(r.x, r.z) === s) : []);
+  /* 🤖 31/12: onde cada bot do grupo fica em cada sala (bots.js). Armadilha é da pessoa: eles esperam na entrada e atravessam quando a porta abre. Nas
+     Quatro Alavancas vão para o par de quem já está numa placa certa (não contam a resposta); no Guardião acendem os pilares e lutam quando o escudo cai */
+  function postos(L) {
+    if (!run || !L.length) return null; const i = run.sala, s = salas[i], S = s && s.S; if (!S) return null; const em = (x, z) => ({ x: S.x + x, z: S.z + z }), fila = n => (n - (L.length - 1) / 2) * 1.5;
+    if (s.aberta) return L.map((r, n) => em(fila(n) * .8, PORTA + 1.9 + (n % 2) * .9)); if (i === 5) {
+      if (time < s.vulnAte) return L.map(() => null); const falta = s.pil.filter(p => time > p.aceso - 1.5), livres = L.filter(r => !r.caiu); const vai = new Map();
+      for (const p of falta) { if (Math.hypot(P.x - S.x - p.x, P.z - S.z - p.z) < 2.2) continue; let q = null, d0 = 1e9; for (const r of livres) if (!vai.has(r)) { const d = Math.hypot(r.x - S.x - p.x, r.z - S.z - p.z); if (d < d0) { d0 = d; q = r; } } if (q) vai.set(q, p); }
+      return L.map((r, n) => vai.has(r) ? em(vai.get(r).x, vai.get(r).z) : em(fila(n), 1.5)); }
+    if (i === 2) { const par = [s.ordem[s.prox], s.ordem[s.prox + 1]].map(k => s.pads[k]).filter(Boolean), gente = [{ x: P.x, z: P.z }, ...Grupo.membros()], tem = p => gente.some(r => Math.hypot(r.x - S.x - p.x, r.z - S.z - p.z) < 1.1), vazia = par.length === 2 && par.some(tem) ? par.find(p => !tem(p)) : null; return L.map((r, n) => n === 0 && vazia ? em(vazia.x, vazia.z) : em(fila(n), 9.5)); }
+    return L.map((r, n) => em(fila(n), ENTRA + (n % 2) * .8)); }
 
   // ---------------- materiais e peças comuns
   const pedra = PM('piso_templo.jpg', [2.5, 6], new THREE.Color(0.92, 0.9, 0.88)),   /* chão pintado pelo Gemini (06/12): lajotas com runas e veios de cristal */ pedraP = PM('parede_templo.jpg', [1, 1], new THREE.Color(0.8, 0.78, 0.76));   /* parede pintada pelo Gemini (06/12) */
@@ -321,8 +331,8 @@ const Templo = (() => {
   const nivel = () => run && run.dif && typeof DIFS !== 'undefined' ? DIFS[run.dif - 1].mob : Math.max(10, Math.min(100, P.lv));   // nível de dificuldade escolhido (1 a 5)
   function escalarGuardiao(m, L, n) {
     const d0 = m.d, kf = L / d0.lv;
-    m.d = { ...d0, name: 'Guardião do Eco', lv: L, hp: Math.round(d0.hp * Math.pow(kf, 1.6) * 30 * (n > 1 ? (1 + 0.8 * (n - 1)) * 1.3 : 1)), atk: Math.round(d0.atk * kf * 1.5), def: Math.round(d0.def * kf), xp: Math.round((typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : d0.xp) * 20), zeny: [Math.round(d0.zeny[0] * kf * 5), Math.round(d0.zeny[1] * kf * 5)], aggro: 40, respawn: 1e9, mini: true, drops: [['red', 1], ['blue', 1]] };
-    m.hp = m.maxHp = m.d.hp; m.noRespawn = true; m.towerFloor = 'templo'; m.templo = true; m.guardiaoEco = true; m.invul = true; if (typeof Criaturas3D !== 'undefined') Criaturas3D.vestir(m, 'soldado', 2.5, { sat: .55, tom: [1.75, 1.48, 1.08], bri: [.25, 1.9, 2.0], borda: [.15, .75, .80] });   /* quatro braços, quatro pilares */ m.model.g.scale.multiplyScalar(1.8);
+    m.d = { ...d0, name: 'Guardião do Eco', lv: L, hp: Math.round(d0.hp * Math.pow(kf, 1.6) * 30 * (n > 1 ? (1 + 0.8 * (n - 1)) * 1.3 : 1)), atk: Math.round(d0.atk * kf * 1.5), def: Math.round(d0.def * kf), xp: Math.round((typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : d0.xp) * 20), zeny: [Math.round(d0.zeny[0] * kf * 5), Math.round(d0.zeny[1] * kf * 5)], aggro: 40, respawn: 1e9, mini: true, speed: Math.max(1.9, Math.min(2.5, d0.speed || 2.4)), drops: [['red', 1], ['blue', 1]] };   /* speed: passo de pedra, pesado (31/12) */
+    m.hp = m.maxHp = m.d.hp; m.noRespawn = true; m.towerFloor = 'templo'; m.templo = true; m.guardiaoEco = true; m.invul = true; if (typeof Criaturas3D !== 'undefined') Criaturas3D.vestir(m, 'soldado', 2.5, { peso: 1, sat: .55, tom: [1.75, 1.48, 1.08], bri: [.25, 1.9, 2.0], borda: [.15, .75, .80] });   /* quatro braços, quatro pilares */ m.model.g.scale.multiplyScalar(1.8);
     const sp = m.lab.querySelector('span'); if (sp) sp.innerHTML = `Guardião do Eco <small>Nv ${L}</small>`;
   }
   function tipoGuardiao(L) { return Object.keys(MOBDEF).filter(t => { const d = MOBDEF[t]; return !d.boss && !d.mini && !d.alfa && !d.field && !d.world && d.drops; }).sort((a, b) => Math.abs(MOBDEF[a].lv - L) - Math.abs(MOBDEF[b].lv - L))[0]; }
@@ -340,7 +350,7 @@ const Templo = (() => {
     log(`☠ <b>O Guardião do Eco</b> despertou. Ele é <b>imune</b> enquanto os <b>4 pilares</b> não estiverem acesos <b>ao mesmo tempo</b>: fique 1 segundo na placa de cada pilar (cada um fica aceso por ${run.grupo ? 12 : 20} segundos; o nome dele mostra quantos estão acesos). Cuidado com os círculos no chão!`, 'bad');
   }
   function criarRemoto(o) {
-    const p = String(o.id).split(':'); if (p[1] !== 'eco' || p[2] !== P.grupo) return null;
+    const p = String(o.id).split(':'); if (p[1] !== 'eco' || !(run && run.grupo && String(o.id).startsWith(run.grupo.id + ':'))) return null;
     const m = spawnMob(o.type, null, { x: o.x, z: o.z }); escalarGuardiao(m, +p[4], +p[5]);
     m.nid = o.id; m.dg = p.slice(0, 4).join(':'); m.dono = o.dono; m.nx = o.x; m.nz = o.z; m.hp = Math.min(m.maxHp, o.hp ?? m.maxHp);
     return m;
@@ -430,12 +440,11 @@ const Templo = (() => {
     let grupo = null;
     if (modo === 'grupo') {
       const outra = corridaDoGrupo();
-      if (outra) grupo = { id: outra.id, n: outra.n, host: false, de: outra.nome };
+      if (outra) grupo = { id: outra.id, n: outra.n, g: outra.g, host: false, de: outra.nome };
       else {
-        const M_ = typeof Grupo !== 'undefined' ? Grupo.membros() : [];
-        if (!P.grupo || !M_.length || !Net.connected) { log('🏛️ Para ir em grupo, monte um grupo no 👥 (2 a 6 pessoas, todos on-line).', 'bad'); Audio8.sfx('miss'); return; }
-        if (!aceito && Grupo.pedirMasmorra) { Grupo.pedirMasmorra({ z: 'eco', nome: 'Templo do Eco Selado', dif, comecar: () => entrar(modo, dif, true) }); return; }   // todos do grupo precisam aceitar
-        grupo = { id: `dg:eco:${P.grupo}:${Date.now().toString(36)}`, n: Math.min(6, M_.length + 1), host: true };
+        if (!aceito) { Grupo.montar({ z: 'eco', nome: 'Templo do Eco Selado', dif, comecar: () => entrar(modo, dif, true) }); return; }   /* 31/12: a tela do grupo, para chamar gente ou bots (grupo.js) */
+        const F = Grupo.forca(); if (F.n < 2 || !Net.connected) { log('🏛️ Para ir em grupo são precisos 2 ou mais: chame gente ou bots.', 'bad'); Audio8.sfx('miss'); return; }
+        grupo = { id: `dg:eco:${P.grupo || 'b' + String(Net.me || 'x').slice(0, 8)}:${Date.now().toString(36)}`, n: F.n, g: F.g, host: true };
       }
     }
     if (typeof autoStop === 'function') autoStop('');
@@ -446,7 +455,7 @@ const Templo = (() => {
     const rnd = sorteador((grupo ? hashStr(grupo.id) : (Math.random() * 1e9) | 0) ^ 0x5bd1e995);
     run.ordem = [0, 1, 2, 3, 4].sort(() => rnd() - 0.5).concat(5); run.passo = 0;
     for (const L of salas[1].laminas) L.vel = 0.8 + rnd() * 0.5;   // e as lâminas mudam de velocidade
-    irPara(0);
+    irPara(0); if (grupo && grupo.host && grupo.n > grupo.g && typeof Bots !== 'undefined') Bots.entra('eco', grupo.n - grupo.g);   /* 🤖 */
     if (typeof Ranking !== 'undefined') Ranking.comecar('templo', dif);
     banner('🏛️ TEMPLO DO ECO SELADO'); Audio8.sfx('warp');
     log(`🏛️ <b>Templo do Eco Selado</b>${grupo ? ' (em grupo)' : ''}: 6 salas de armadilhas e enigmas. Não há pressa de desabar, mas o <b>tempo</b> e as <b>quedas</b> contam para o baú e para o 🏆 ranking. Entradas esta semana: <b>${usadas()} de ${LIMITE}</b>.`, 'gold');
@@ -494,7 +503,7 @@ const Templo = (() => {
     mg.fillStyle = '#f0e2c0'; mg.font = 'bold 11px sans-serif'; if (run) { mg.fillText(`Sala ${run.passo + 1}/6`, W / 2, H / 2 - 4); mg.fillText(`⏱️ ${Ranking.fmt((Date.now() - run.t0) / 1000)} · 💢 ${run.quedas}`, W / 2, H / 2 + 14); }
     mg.textAlign = 'left';
   }
-  function pres() { return run && run.grupo && run.grupo.host ? { id: run.grupo.id, z: 'eco', n: run.grupo.n, fim: run.t0 + 30 * 60e3, onda: run.passo, chefe: run.sala === 5, acabou: run.acabou, dif: run.dif } : null; }
+  function pres() { return run && run.grupo && run.grupo.host ? { id: run.grupo.id, z: 'eco', n: run.grupo.n, g: run.grupo.g, fim: run.t0 + 30 * 60e3, onda: run.passo, chefe: run.sala === 5, acabou: run.acabou, dif: run.dif } : null; }
 
   // ---------------- a entrada do Templo saiu de Solmira (04/12): agora é um portal na Central das Masmorras, no Limiar
   // (central.js). A Estudiosa Ilka continua na praça e também deixa entrar por lá.
@@ -504,7 +513,7 @@ const Templo = (() => {
       { label: '🌀 Me leve à Central das Masmorras (Limiar)', fn: () => { closeDialog(); if (typeof Central !== 'undefined' && Central) Central.ir(); } },
       { label: 'Até mais' }]);
   }
-  const api = { update, minimap, saida: SAIDA, pres, criarRemoto, entrar, sair, corridaDoGrupo, restam, npc, bloqueia, get run() { return run; }, _salas: () => salas, _t: { tracar, preparar3, preparar4, preparar5, simbolo3D } };
+  const api = { update, minimap, saida: SAIDA, postos, pres, criarRemoto, entrar, sair, corridaDoGrupo, restam, npc, bloqueia, get run() { return run; }, _salas: () => salas, _t: { tracar, preparar3, preparar4, preparar5, simbolo3D } };
   MASMORRAS.eco = api;
   return api;
 })();

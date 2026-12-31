@@ -211,6 +211,10 @@ const Vida = (() => {
   // 🌀 as peças das Fendas mais fundas pedem o nível da fenda (se o nível máximo do jogo for menor, pedem o máximo)
   { const LM = typeof LV_MAX !== 'undefined' ? LV_MAX : 200; for (const id of ['elmo_gigante_cinzas', 'couraca_brasas', 'manoplas_cinzas_vivas']) ITEMS[id].lvReq = Math.min(200, LM); ITEMS.lamina_rei_vazio.lvReq = Math.min(300, LM); }
   const SLOTS = { arma: 'Arma', capacete: 'Capacete', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel1: 'Anel', anel2: 'Anel', colar: 'Colar' };
+  /* 31/12 (o Rone: "a carta quando a gente clica nela fala pra ela dizer [...] hat, armadura, botas, luvas"): o lugar onde a carta entra, com o mesmo nome em toda tela.
+     O espaço do capacete aqui é "Chapéu", como no Livro. chipLugar = a etiqueta com o desenho; noLugar = "no chapéu", para frase */
+  const LUGAR = { arma: ['Arma', 'na arma', 'slot_arma'], capacete: ['Chapéu', 'no chapéu', 'slot_capacete'], armadura: ['Armadura', 'na armadura', 'slot_armadura'], luvas: ['Luvas', 'nas luvas', 'slot_luvas'], botas: ['Botas', 'nas botas', 'slot_botas'], anel: ['Anel', 'no anel', 'slot_joia'], colar: ['Colar', 'no colar', 'slot_joia'] };
+  const lug = x => LUGAR[String(x && x.cslot || x || '').replace(/\d$/, '')] || ['Peça', 'na peça', 'ic_carta'], lugarCarta = x => lug(x)[0], noLugar = x => lug(x)[1], chipLugar = (x, t) => `<span class="lg-cta"><img src="${window.GAME_BASE || ''}arte/ui/${lug(x)[2]}.webp" alt="">${t || lug(x)[0]}</span>`;
   const MODN = { pow: 'Dano', def: 'Defesa', hp: 'HP', sp: 'SP', crit: 'Crítico', spd: 'Velocidade' };
   /* a carta muda conforme quem usa (cartas_poder.js): para o mago, o crítico dela vira dano das magias */
   const cMods = I => (typeof CartasPoder !== 'undefined' && CartasPoder && CartasPoder.modsDe && I && I.kind === 'carta' ? CartasPoder.modsDe(I) : I && I.mods) || {};
@@ -745,13 +749,13 @@ const Vida = (() => {
   let usarSelo = false;
   function refine() {
     P.refine = P.refine || {};
-    const eq = Object.keys(SLOTS).map(sl => P.equip && P.equip[sl]).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i);
+    const vs = Object.keys(SLOTS).filter(sl => P.equip && P.equip[sl]), eq = vs.map(sl => P.equip[sl]);   /* 31/12: por espaço, e não por nome: dois anéis iguais são duas peças */
     const selos = P.inv.selo_forja || 0;
     const opts = [];
     opts.push({ label: P.forjaSemAnim ? '⏩ Animação do refino: DESLIGADA (mais rápido) — toque para ligar' : '🎬 Animação do refino: ligada — toque para desligar', fn: () => { P.forjaSemAnim = !P.forjaSemAnim; save(); refine(); return true; } });   // pedido do Rone: a animação deixava mais lento
     if (eq.some(id => refOf(id) >= REF_QUEBRA && refOf(id) < REF_MAX)) opts.push({ label: usarSelo ? `🔰 Selo da Forja: LIGADO (tem ${selos}) — a peça não quebra` : `▫️ Selo da Forja: desligado (tem ${selos}) — toque para usar`, fn: () => { if (!usarSelo && !selos) { log('Você não tem 🔰 <b>Selo da Forja Eterna</b>. Ele cai do <b>Capataz da Mina</b>, no fim da Mina da Forja.', 'bad'); Audio8.sfx('miss'); } else usarSelo = !usarSelo; refine(); return true; } });
-    for (const id of eq) {
-      const r = refOf(id);
+    for (const sl of vs) {
+      const id = P.equip[sl], r = refOf(id);
       if (r >= REF_MAX) { opts.push({ label: `${icoTxt(id)} +${r} ${it(id).name} — refino máximo`, fn: () => { refine(); return true; } }); continue; }
       const [z, ch, n] = REF[r], mat = matRef(id), arrisca = r >= REF_QUEBRA;
       const risco = arrisca ? (usarSelo ? ' · 🔰 protegida' : ' · ⚠️ se falhar, QUEBRA') : r >= 4 ? ' · se falhar, volta 1' : '';
@@ -761,25 +765,26 @@ const Vida = (() => {
         const selo = arrisca && usarSelo && (P.inv.selo_forja || 0) > 0;
         if (arrisca && !selo) {
           dialog('⚠️ A peça pode QUEBRAR', `Do <b>+${REF_QUEBRA}</b> para cima, se o refino falhar a peça <b>QUEBRA e some para sempre</b>.<br>Chance de dar certo: <b>${Math.round(ch * 100)}%</b>.<br><small>Para não correr esse risco, use o 🔰 <b>Selo da Forja Eterna</b> (cai do Capataz da Mina): com ele, se falhar, a peça só volta um nível.</small>`, [
-            { label: `🔨 Arriscar mesmo assim (${it(id).name})`, fn: () => { martelar(id, r, z, ch, n, mat, false); return true; } },
+            { label: `🔨 Arriscar mesmo assim (${it(id).name})`, fn: () => { martelar(sl, r, z, ch, n, mat, false); return true; } },
             { label: '← Voltar', fn: () => { refine(); return true; } }]);
           return true;
         }
-        martelar(id, r, z, ch, n, mat, selo); return true; } });
+        martelar(sl, r, z, ch, n, mat, selo); return true; } });
     }
     if (!eq.length) opts.push({ label: 'Equipe uma peça para refinar.', fn: () => { refine(); return true; } });
     opts.push({ label: '← Voltar', fn: () => { smith(); return true; } });
     dialog('🔨 Refinar (até +15)', `Até <b>+4</b> sempre dá certo. Do <b>+5 ao +10</b> pode falhar e a peça volta um nível. <b style="color:#ff7060">Do +11 ao +15, se falhar, a peça QUEBRA e some</b>, a não ser que você use o 🔰 <b>Selo da Forja Eterna</b>. Cada + soma 10% de dano, defesa e HP da peça.<br><small>Arma, anéis e colar usam 🔶 <b>Minério Rúnico</b>; capacete, armadura, luvas e botas usam 🔷 <b>Pedra de Têmpera</b>. Os dois caem na ⛏️ Mina da Forja.<br>Você tem: <b>${P.inv.minerio || 0} 🔶 · ${P.inv.tempera || 0} 🔷 · ${P.inv.selo_forja || 0} 🔰 · ${P.zeny.toLocaleString('pt-BR')} cr</b></small>`, opts);
   }
   // paga, sorteia e mostra o Doran martelando; o resultado só vale no fim da animação (mas já fica decidido aqui, para não dar para fugir)
-  function martelar(id, r, z, ch, n, mat, selo) {
+  function martelar(sl, r, z, ch, n, mat, selo) {
+    if (!P.equip || !P.equip[sl] || refOf(P.equip[sl]) !== r) { refine(); return; }   /* a peça mudou com a janela aberta: nada é gasto */
+    const id = Pecas.separa(sl);
     P.zeny -= z; add(mat, -n); if (selo) add('selo_forja', -1);
     const ok = Math.random() < ch, quebra = !ok && r >= REF_QUEBRA && !selo;
     let res;
     if (ok) { P.refine[id] = r + 1; res = 'sucesso'; }
     else if (quebra) {
-      for (const sl of Object.keys(P.equip || {})) if (P.equip[sl] === id) { P.equip[sl] = null; break; }
-      delete P.refine[id]; res = 'quebrou';
+      P.equip[sl] = null; for (const o of [P.refine, P.desp, P.asc]) if (o) delete o[id]; res = 'quebrou';
     } else { P.refine[id] = r >= 4 ? Math.max(4, r - 1) : r; res = 'falhou'; }
     try { save(); } catch (e) { }
     closeDialog();
@@ -794,19 +799,20 @@ const Vida = (() => {
   // ---------------- Despertar ★
   function despertar() {
     P.desp = P.desp || {};
-    const eq = Object.keys(SLOTS).map(sl => P.equip && P.equip[sl]).filter(Boolean).filter((v, i, a) => a.indexOf(v) === i);
+    const eq = Object.keys(SLOTS).filter(sl => P.equip && P.equip[sl]);
     const tem = id => P.inv[id] || 0, opts = [];
-    for (const id of eq) {
-      const s = despOf(id);
+    for (const sl of eq) {
+      let id = P.equip[sl]; const s = despOf(id);
       if (s >= DESP_MAX) { opts.push({ label: `${icoTxt(id)} ${nameOf(id)} — despertar máximo`, fn: () => { despertar(); return true; } }); continue; }
       const [fr, nu, la, z, ch] = DESP[s];
       const custo = [fr && `${fr} 🔺`, nu && `${nu} 🌑`, la && `${la} 🩸`].filter(Boolean).join(' + ');
       opts.push({ label: `${icoTxt(id)} ${nameOf(id)} → ★${s + 1} — ${custo} + ${z.toLocaleString('pt-BR')} cr · ${Math.round(ch * 100)}%`, fn: () => {
+        if (P.equip[sl] !== id) { despertar(); return true; }
         if (P.zeny < z) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); despertar(); return true; }
         const falta = [[fr, 'frag_cisma', 'na Torre do Cisma (guardiões e andares altos)'], [nu, 'nucleo_abismo', 'no Abismo do Cisma'], [la, 'lagrima_soberano', 'só do Primeiro Silêncio, no topo da Torre (sábado, 20h)']].find(([n, m]) => tem(m) < n);
         if (falta) { log(`Falta <b>${falta[0]} ${it(falta[1]).ic} ${it(falta[1]).name}</b> (você tem ${tem(falta[1])}). Cai ${falta[2]}.`, 'bad'); Audio8.sfx('miss'); despertar(); return true; }
         P.zeny -= z; add('frag_cisma', -fr); if (nu) add('nucleo_abismo', -nu); if (la) add('lagrima_soberano', -la);
-        const ok = Math.random() < ch; if (ok) P.desp[id] = s + 1;
+        const ok = Math.random() < ch; if (ok) { id = Pecas.separa(sl); P.desp[id] = s + 1; }
         try { save(); } catch (e) { }
         closeDialog();
         Forja.animar({ ic: it(id).ic, nome: it(id).name + (s ? ' ' + '★'.repeat(s) : ''), de: refOf(id), para: refOf(id), res: ok ? 'sucesso' : 'falhou', selo: false, desp: ok ? s + 1 : s }, () => {
@@ -827,10 +833,10 @@ const Vida = (() => {
     if (P.despDev || (devT -= dt) > 0) return; devT = 4;
     if (P.lv < 30) { if (P.lv < 5) P.despDev = 1; return; }
     if (dialogOpen || P.dead || inTower(P.z) || document.querySelector('.win:not(.hidden):not(#status):not(#quest):not(#chat)')) return;
-    const n = P.lv >= 150 ? 5 : P.lv >= 100 ? 4 : P.lv >= 60 ? 3 : 2, eq = [...new Set(Object.values(P.equip || {}).filter(id => id && ITEMS[id]))]; if (!eq.length) return;
+    const n = P.lv >= 150 ? 5 : P.lv >= 100 ? 4 : P.lv >= 60 ? 3 : 2, eq = Object.keys(P.equip || {}).filter(sl => P.equip[sl] && ITEMS[P.equip[sl]]); if (!eq.length) return;
     devT = 240;
     dialog('Ferreiro Doran', `<i>“${P.name}, eu te devo uma. As <b>★ do Despertar</b> se apagavam quando você ia embora, e eu só percebi agora. O fogo está consertado: <b>estrela acesa não apaga mais</b>.”</i><br><br>O que era seu volta: as <b>${eq.length} peças que você está vestindo</b> ficam com <b>★${n}</b>, sem gastar nada.<br><small>Vale uma vez só. Se quiser, vista as suas melhores peças antes: eu espero.</small>`, [
-      { label: `✨ Receber ★${n} nas peças vestidas`, fn: () => { P.despDev = 1; P.desp = P.desp || {}; for (const id of eq) P.desp[id] = Math.max(P.desp[id] || 0, n); Audio8.sfx('level'); banner(`★${n} EM ${eq.length} PEÇAS`); burst(new THREE.Vector3(P.x, P.y + 1.4, P.z), 0xffd060, 40, 4, 1); log(`✨ O Doran devolveu o seu Despertar: <b>★${n}</b> em ${eq.map(id => `<b>${ITEMS[id].name}</b>`).join(', ')}. Agora as estrelas ficam salvas.`, 'gold'); P.hp = stats.maxHp(); try { save(); } catch (e) { } } },
+      { label: `✨ Receber ★${n} nas peças vestidas`, fn: () => { P.despDev = 1; P.desp = P.desp || {}; for (const sl of eq) if (P.equip[sl]) { const id = Pecas.separa(sl); P.desp[id] = Math.max(P.desp[id] || 0, n); } Audio8.sfx('level'); banner(`★${n} EM ${eq.length} PEÇAS`); burst(new THREE.Vector3(P.x, P.y + 1.4, P.z), 0xffd060, 40, 4, 1); log(`✨ O Doran devolveu o seu Despertar: <b>★${n}</b> em ${eq.filter(sl => P.equip[sl]).map(sl => `<b>${it(P.equip[sl]).name}</b>`).join(', ')}. Agora as estrelas ficam salvas.`, 'gold'); P.hp = stats.maxHp(); try { save(); } catch (e) { } } },
       { label: 'Vou trocar de roupa antes' }]);
   }
   // vende ao NPC (materiais e colheita)
@@ -851,7 +857,7 @@ const Vida = (() => {
   const NV_SET = { couro: 1, areias: 10, sentinela: 16, cisma: 20, valdora: 28, floresta: 40, vale: 55, campeao: 60, cidade: 70, memorias: 86, amigos: 90, soberano: 90, primordial: 100, sepulcro: 125, vazio: 140 };
   const NV_RAR = [1, 10, 25, 45, 70, 95], NVC = {};
   function nivelItem(id) {
-    if (id in NVC) return NVC[id];
+    id = Pecas.base(id); if (id in NVC) return NVC[id];
     const I = ITEMS[id]; let n = 0;
     if (!I || I.kind !== 'equip') n = 0;
     else if (I.lvReq) n = I.lvReq;
@@ -972,12 +978,12 @@ const Vida = (() => {
     if (a === 'unequip') { const id = P.equip[v]; if (id) { add(id, 1); P.equip[v] = null; log(`Tirou <b>${it(id).name}</b>.`, 'sys'); } }
     if (a === 'use') { use(v); if (!P.inv[v]) sel = null; }
     if (a === 'card' && sel && ITEMS[sel] && ITEMS[sel].kind === 'carta') {
-      Audio8.sfx('anvil'); P.cards = P.cards || {}; if (P.cards[v]) add(P.cards[v], 1); P.cards[v] = sel; log(`🃏 Encaixou <b>${it(sel).name}</b> em ${SLOTS[v]}.`, 'gold'); Audio8.sfx('buff'); add(sel, -1); sel = 'eq:' + v; }
+      Audio8.sfx('anvil'); P.cards = P.cards || {}; if (P.cards[v]) add(P.cards[v], 1); P.cards[v] = sel; log(`🃏 Encaixou <b>${it(sel).name}</b> <b>${noLugar(v)}</b>: ${it(P.equip[v]).name}.`, 'gold'); Audio8.sfx('buff'); add(sel, -1); sel = 'eq:' + v; }
     if (a === 'cardlist') cardPick = v || null;
     else if (a !== 'cardpick') cardPick = null;
     if (a === 'cardpick' && cardPick && P.inv[v] > 0 && P.equip[cardPick]) {
       const sl = cardPick; P.cards = P.cards || {}; if (P.cards[sl]) add(P.cards[sl], 1); P.cards[sl] = v; add(v, -1);
-      Audio8.sfx('anvil'); Audio8.sfx('buff'); log(`🃏 Encaixou <b>${it(v).name}</b> em <b>${it(P.equip[sl]).name}</b>.`, 'gold'); cardPick = null; sel = 'eq:' + sl;
+      Audio8.sfx('anvil'); Audio8.sfx('buff'); log(`🃏 Encaixou <b>${it(v).name}</b> <b>${noLugar(sl)}</b>: ${it(P.equip[sl]).name}.`, 'gold'); cardPick = null; sel = 'eq:' + sl;
     }
     if (a === 'uncard') { const c = P.cards && P.cards[v]; if (c) { add(c, 1); P.cards[v] = null; log(`Tirou <b>${it(c).name}</b>.`, 'sys'); } }
     if (a === 'ninho') { closeInv(); return Ninho.abre(); }
@@ -988,7 +994,8 @@ const Vida = (() => {
     if (a === 'semchapeu') Chapeus.alterna();
     if (a === 'chapeus') { closeInv(); return Chapeus.abre(v ? { id: v } : {}); }
     if (a === 'mascotes') { closeInv(); return Mascotes.abre(v ? { aba: 'album', t: v.replace(/^isca_/, '') } : {}); }
-    if (a === 'ondecai') { closeInv(); return Manual.abre(v ? { item: v } : { busca: true }); }
+    if (a === 'livro') { closeInv(); return Livro.abre({ item: Pecas.base(v) }); }
+    if (a === 'ondecai') { closeInv(); return Manual.abre(v ? { item: Pecas.base(v) } : { busca: true }); }
     if (a === 'stall') { closeInv(); return st.stall ? closeStall() : stallSetup(); }
     P.hp = Math.min(P.hp, stats.maxHp()); P.sp = Math.min(P.sp, stats.maxSp());
     renderInv();
@@ -1014,28 +1021,31 @@ const Vida = (() => {
   const soloMsg = () => log('Troca e banca funcionam com os amigos online no mesmo mundo (precisa de internet).', 'sys');
   const near = (r, d) => Math.hypot(r.x - P.x, r.z - P.z) < d;
   const keyOf = (a, b) => JSON.stringify([a || {}, b || {}]);
-  const offerTxt = g => { const e = Object.entries(g || {}).filter(([k, n]) => n > 0); return e.length ? e.map(([k, n]) => k === 'z' ? `<b>${n} cr</b>` : `${it(k).ic} ${it(k).name} ×${n}`).join('<br>') : '<i>nada ainda</i>'; };
+  const offerTxt = g => { const e = Object.entries(g || {}).filter(([k, n]) => n > 0); return e.length ? e.map(([k, n]) => k === 'z' ? `<b>${n} cr</b>` : `${it(k).ic} ${nomeQ(k)}${semRef(k)} ×${n}`).join('<br>') : '<i>nada ainda</i>'; };
 
   function tradePick() {
     if (!online()) return soloMsg();
     const list = peers.filter(r => r.n && near(r, 10));
     if (!list.length) { dialog('🤝 Trocar', 'Chegue perto de outro jogador (até 10 m) para trocar.'); return; }
-    dialog('🤝 Trocar com…', 'Escolha o jogador:', [...list.map(r => ({ label: r.n, fn: () => { tr = { to: r.peer, id: Math.random().toString(36).slice(2, 8), give: {}, ok: false }; tradeWin(); return true; } })), { label: 'Cancelar' }]);
+    dialog('🤝 Trocar com…', 'Escolha o jogador:', [...list.map(r => ({ label: r.n, fn: () => { tr = { to: r.peer, id: Math.random().toString(36).slice(2, 8), give: {}, meu: {}, ok: false }; tradeWin(); return true; } })), { label: 'Cancelar' }]);
   }
-  function trocarCom(peer) { if (!online()) return soloMsg(); const r = peers.find(x => x.peer === peer); if (!r) return; if (!near(r, 10)) { log('🤝 Chegue mais perto (até 10 m) para trocar.', 'bad'); return; } tr = { to: r.peer, id: Math.random().toString(36).slice(2, 8), give: {}, ok: false }; tradeWin(); }
+  function trocarCom(peer) { if (!online()) return soloMsg(); const r = peers.find(x => x.peer === peer); if (!r) return; if (!near(r, 10)) { log('🤝 Chegue mais perto (até 10 m) para trocar.', 'bad'); return; } tr = { to: r.peer, id: Math.random().toString(36).slice(2, 8), give: {}, meu: {}, ok: false }; tradeWin(); }
+  /* 31/12: tr.meu é o que sai de verdade da mochila (com as peças melhoradas pelo número delas); tr.give é o que o outro vê, pelo tipo */
+  function oferece(k, n) { tr.meu[k] = (tr.meu[k] || 0) + n; tr.give = Pecas.paraFora(tr.meu); tr.ok = false; tradeWin(); return true; }
+  const semRef = id => Pecas.una(id) ? ' (vai sem o refino)' : '', nomeQ = id => it(id).kind === 'equip' ? nameOf(id) : it(id).name;
   function partnerOf() { return tr && peers.find(r => r.peer === tr.to); }
   function tradeWin() {
     const pr = partnerOf();
     if (!tr || !pr) { tr = null; dialog('🤝 Troca', 'A troca foi encerrada.'); return; }
     const their = (pr.s.tr && pr.s.tr.to === Net.me && pr.s.tr.id === tr.id) ? pr.s.tr : null;
     const opts = [];
-    for (const id of Mochila.porParte(Object.keys(P.inv).filter(id => P.inv[id] > (tr.give[id] || 0) && ITEMS[id] && !ITEMS[id].preso))) opts.push({ label: `+1 ${icoTxt(id)} ${it(id).name}`, fn: () => { tr.give[id] = (tr.give[id] || 0) + 1; tr.ok = false; tradeWin(); return true; } });
-    if (P.zeny >= (tr.give.z || 0) + 50) opts.push({ label: '+50 cr', fn: () => { tr.give.z = (tr.give.z || 0) + 50; tr.ok = false; tradeWin(); return true; } });
-    opts.push({ label: 'Limpar minha oferta', fn: () => { tr.give = {}; tr.ok = false; tradeWin(); return true; } });
+    for (const id of Mochila.porParte(Object.keys(P.inv).filter(id => P.inv[id] > (tr.meu[id] || 0) && ITEMS[id] && !ITEMS[id].preso))) opts.push({ label: `+1 ${icoTxt(id)} ${nomeQ(id)}${semRef(id)}`, fn: () => oferece(id, 1) });
+    if (P.zeny >= (tr.give.z || 0) + 50) opts.push({ label: '+50 cr', fn: () => oferece('z', 50) });
+    opts.push({ label: 'Limpar minha oferta', fn: () => { tr.give = {}; tr.meu = {}; tr.ok = false; tradeWin(); return true; } });
     opts.push({ label: tr.ok ? '⏳ Esperando o outro confirmar…' : '✅ Confirmar troca', fn: () => { if (their) tr.ok = keyOf(tr.give, their.give); tradeWin(); return true; } });
     opts.push({ label: '✖ Cancelar troca', fn: () => { tr = null; log('Troca cancelada.', 'sys'); } });
     const rolT = ($('dialog').querySelector('.dopts') || {}).scrollTop || 0, rolD = $('dialog').scrollTop || 0;   // não volta para o topo quando o outro mexe (pedido do Balhulk)
-    dialog(`🤝 Troca com ${pr.n}`, `<div class="trade"><div><b>Você dá</b><br>${offerTxt(tr.give)}</div><div><b>Você recebe</b><br>${their ? offerTxt(their.give) : '<i>esperando aceitar…</i>'}${their && their.ok ? '<br><em>✅ confirmou</em>' : ''}</div></div>`, opts);
+    dialog(`🤝 Troca com ${pr.n}`, `<div class="trade"><div><b>Você dá</b><br>${offerTxt(tr.meu)}</div><div><b>Você recebe</b><br>${their ? offerTxt(their.give) : '<i>esperando aceitar…</i>'}${their && their.ok ? '<br><em>✅ confirmou</em>' : ''}</div></div>`, opts);
     { const o = $('dialog').querySelector('.dopts'); if (o) o.scrollTop = rolT; $('dialog').scrollTop = rolD; }
   }
   function checkTrade() {
@@ -1047,7 +1057,7 @@ const Vida = (() => {
       declined.add(t.id);
       log(`🤝 <b>${r.n}</b> quer trocar com você.`, 'gold');
       dialog('🤝 Pedido de troca', `<b>${r.n}</b> quer trocar com você.`, [
-        { label: 'Aceitar', fn: () => { tr = { to: r.peer, id: t.id, give: {}, ok: false }; tradeWin(); return true; } }, { label: 'Recusar' }]);
+        { label: 'Aceitar', fn: () => { tr = { to: r.peer, id: t.id, give: {}, meu: {}, ok: false }; tradeWin(); return true; } }, { label: 'Recusar' }]);
     }
     if (!tr) return;
     const pr = partnerOf();
@@ -1058,9 +1068,9 @@ const Vida = (() => {
     const mine = keyOf(tr.give, their.give), theirs = keyOf(their.give, tr.give);
     if (tr.ok && tr.ok !== mine) tr.ok = false;                       // a oferta mudou: confirma de novo
     if (tr.ok === mine && (their.ok === theirs || their.done)) {
-      for (const [k, n] of Object.entries(tr.give)) if (k === 'z' ? P.zeny < n : !has(k, n)) { tr.ok = false; log('Você não tem mais o que ofereceu.', 'bad'); return; }
-      for (const [k, n] of Object.entries(tr.give)) k === 'z' ? P.zeny -= n : add(k, -n);
-      for (const [k, n] of Object.entries(their.give || {})) k === 'z' ? P.zeny += n : add(k, n);
+      for (const [k, n] of Object.entries(tr.meu)) if (k === 'z' ? P.zeny < n : !has(k, n)) { tr.ok = false; log('Você não tem mais o que ofereceu.', 'bad'); return; }
+      for (const [k, n] of Object.entries(tr.meu)) k === 'z' ? P.zeny -= n : add(k, -n);
+      for (const [k, n] of Object.entries(their.give || {})) k === 'z' ? P.zeny += n : add(Pecas.base(k), n);
       doneTr.add(tr.id); tr.done = now() + 30000; Audio8.sfx('level');   // fica 30 s à mostra (com 6 s, o outro às vezes não via a troca terminar e não recebia nada)
       log(`🤝 Troca com <b>${pr.n}</b> concluída!`, 'gold');
       if (dialogOpen && $('dialog').textContent.includes('Troca com')) closeDialog();
@@ -1074,21 +1084,21 @@ const Vida = (() => {
   function stallSetup(sel = {}) {
     if (!online()) return soloMsg();
     const mult = [0.8, 1, 1.5][stallMode], price = id => Math.max(1, Math.round(it(id).price * mult));
-    const opts = Mochila.porParte(Object.keys(P.inv).filter(id => P.inv[id] > (sel[id] || 0) && ITEMS[id] && !ITEMS[id].preso)).map(id => ({ label: `+1 ${icoTxt(id)} ${it(id).name} (${price(id)} cr)`, fn: () => { sel[id] = (sel[id] || 0) + 1; stallSetup(sel); return true; } }));
+    const opts = Mochila.porParte(Object.keys(P.inv).filter(id => P.inv[id] > (sel[id] || 0) && ITEMS[id] && !ITEMS[id].preso)).map(id => ({ label: `+1 ${icoTxt(id)} ${nomeQ(id)}${semRef(id)} (${price(id)} cr)`, fn: () => { sel[id] = (sel[id] || 0) + 1; stallSetup(sel); return true; } }));
     opts.push({ label: `Preço: ${['barato (80%)', 'normal', 'caro (150%)'][stallMode]} — mudar`, fn: () => { stallMode = (stallMode + 1) % 3; stallSetup(sel); return true; } });
     opts.push({ label: '🏪 Abrir banca', fn: () => {
-      const items = Object.entries(sel).filter(([, n]) => n > 0).map(([id, n]) => [id, n, price(id)]);
+      const items = Object.entries(Pecas.paraFora(sel)).filter(([, n]) => n > 0).map(([id, n]) => [id, n, price(id)]), pc = Object.keys(sel).filter(id => sel[id] > 0 && Pecas.una(id));
       if (!items.length) { log('Escolha pelo menos um item.', 'bad'); stallSetup(sel); return true; }
-      for (const [id, n] of items) add(id, -n);
-      st.stall = { t: `Banca de ${P.name}`, it: items }; P.sit = true; save();
+      for (const id in sel) add(id, -sel[id]);
+      st.stall = { t: `Banca de ${P.name}`, it: items, pc };   /* pc: as peças melhoradas que estão na banca. As comuns vendem primeiro; o que sobrar volta com o refino */ P.sit = true; save();
       log('🏪 Banca aberta! Fique parado: se andar, a banca fecha e os itens voltam para a mochila.', 'gold');
     } });
     opts.push({ label: 'Cancelar' });
-    dialog('🏪 Montar banca', `<div class="bag">${Object.entries(sel).map(([id, n]) => `<span class="bagi">${it(id).ic} ${it(id).name} ×${n}</span>`).join('') || '<i>Toque nos itens para pôr à venda.</i>'}</div>`, opts);
+    dialog('🏪 Montar banca', `<div class="bag">${Object.entries(sel).map(([id, n]) => `<span class="bagi">${it(id).ic} ${nomeQ(id)}${semRef(id)} ×${n}</span>`).join('') || '<i>Toque nos itens para pôr à venda.</i>'}</div>`, opts);
   }
   function closeStall(msg) {
     if (!st.stall) return;
-    for (const [id, n] of st.stall.it) if (n > 0) add(id, n);
+    for (let [id, n] of st.stall.it) if (n > 0) { for (const k of st.stall.pc || []) if (n > 0 && Pecas.base(k) === id) { add(k, 1); n--; } add(id, n); }
     st.stall = null; save(); log(msg || 'Banca fechada. Os itens voltaram para a mochila.', 'sys');
   }
   function viewStall(r) {
@@ -1117,7 +1127,7 @@ const Vida = (() => {
     for (const q of [...st.pend]) {
       const r = peers.find(p => p.peer === q.to);
       const ok = r && (r.s.sd || []).includes(q.id), no = !r || (r.s.rj || []).includes(q.id) || now() - q.at > 60000;
-      if (ok) { add(q.it, 1); log(`Recebeu ${it(q.it).ic} <b>${it(q.it).name}</b>.`, 'item'); Audio8.sfx('pick'); }
+      if (ok) { add(Pecas.base(q.it), 1); log(`Recebeu ${it(q.it).ic} <b>${it(q.it).name}</b>.`, 'item'); Audio8.sfx('pick'); }
       else if (no) { P.zeny += q.p; log(`Compra de ${it(q.it).name} não concluída: ${q.p} cr devolvidos.`, 'sys'); }
       if (ok || no) { st.pend = st.pend.filter(o => o !== q); buyReq = buyReq.filter(o => o.id !== q.id); save(); }
     }
@@ -1200,7 +1210,7 @@ const Vida = (() => {
   }
   function pickMsg(id, n) {
     const I = it(id);
-    if (I.kind === 'carta') { log(`🎉🃏 Você pegou a <b style="color:#ffb640">${I.name}</b>! (${cTxt(I)}) Encaixe pela mochila.`, 'item'); banner('🃏 ' + I.name); Audio8.sfx('level'); return true; }
+    if (I.kind === 'carta') { log(`🎉🃏 Você pegou a <b style="color:#ffb640">${I.name}</b>! (${cTxt(I)}) Ela vai <b>${noLugar(I)}</b>: encaixe pela mochila.`, 'item'); banner('🃏 ' + I.name); Audio8.sfx('level'); return true; }
     if (I.kind === 'equip') {
       log(`${I.rar >= 2 ? '🎉 ' : ''}Você pegou <b style="color:${RARITY[I.rar].c}">[${RARITY[I.rar].n}] ${I.ic} ${I.name}</b>!`, 'item');
       if (I.linha && I.cls !== P.cls) { log(`🧵 Esta peça é ${I.cls === 'kravenox' || I.cls === 'thornox' ? 'do' : 'da'} <b>${typeof className === 'function' ? className(I.cls, P.gender) : (CLASSES[I.cls].name.f || I.cls)}</b>. Venda para outro jogador ou quebre na mochila: os Retalhos viram uma peça sua no Ferreiro Doran.`, 'sys'); Audio8.sfx('pick'); return true; }
@@ -1312,28 +1322,25 @@ const Vida = (() => {
       const vivo3d = typeof Icones !== 'undefined' && Icones.retrato(sel) && typeof MVP !== 'undefined' && MVP.foto3d ? MVP.foto3d(sel) : '';
       det = `<div class="bs-palco${vivo3d ? ' duplo' : ''}">${foto(sel)}${vivo3d ? `<img class="bs-vivo" src="${vivo3d}" alt="">` : ''}${tag(sel) ? `<span class="bs-tag">${tag(sel)}</span>` : ''}</div>
         <div class="bs-nome"><b>${d.name}</b> <span class="mvp-nv">Nv ${d.lv}</span></div>
-        <div class="bs-onde">${uiIc('ic_mapa', 'bs-ic')} ${regiao(sel)}</div>
+        <div class="bs-onde bs-ir"><span>${uiIc('ic_mapa', 'bs-ic')} ${ondeFica(sel)}</span>${podeIr(sel) ? `<button class="mv-ir" data-bir="${sel}">${uiIc('ic_pegada', 'bs-ic')} ${rotuloIr(sel)}</button>` : ''}</div>
         <div class="bs-st"><div><small>${uiIc('st_hp', 'bs-ic')} Vida</small><b>${fmtN(d.hp)}</b></div><div><small>${uiIc('st_atk', 'bs-ic')} Ataque</small><b>${fmtN(d.atk)}</b></div><div><small>${uiIc('st_def', 'bs-ic')} Defesa</small><b>${fmtN(d.def)}</b></div>
           <div><small>${uiIc('ic_trofeu', 'bs-ic')} XP</small><b>${fmtN(d.xp)}</b></div><div><small>${uiIc('ic_coroa', 'bs-ic')} Coroas</small><b>${fmtN(z[0])}–${fmtN(z[1])}</b></div><div><small>${uiIc('st_speed', 'bs-ic')} Velocidade</small><b>${d.speed ? d.speed.toFixed(1).replace('.', ',') : '—'}</b></div></div>
         <div class="bs-caca"><div class="bs-caca-t"><b>Nível de caça ${c.lv}/10</b><small>${uiIc('st_atk', 'bs-ic')} ${fmtN(c.n)} abatidos${c.prox ? ` · próximo nível com ${fmtN(c.prox)}` : ` · ${uiIc('ic_trofeu', 'bs-ic')} máximo`}</small></div>
           <div class="bs-pips">${pips}</div><div class="lr-bar"><i style="width:${pc}%"></i></div>
           ${cd ? `<small>${cd ? `<img class="bs-ic bs-cartinha" src="${(typeof Icones !== 'undefined' && (Icones.retrato(sel) || Icones.mobPng(sel))) || ''}" alt="">` : ''} No nível 10 você ganha a <b>${cd.name}</b>${(P.bestCard || {})[sel] ? ' <b style="color:#6ad08a">(já recebida)</b>' : ''}. Cada nível deixa a carta <b>+10%</b> mais fácil de cair (agora: <b>+${c.lv * 10}%</b>).</small>` : ''}</div>
-        <div class="bs-bts">${podeIr(sel) ? `<button class="mv-ir" data-bir="${sel}">${uiIc('ic_pegada', 'bs-ic')} Ir caçar</button>` : ''}<button class="ms-b" data-b="regioes">${uiIc('ic_livro', 'bs-ic')} Ver a região</button></div>`;
+        <div class="bs-bts"><button class="ms-b" data-b="regioes">${uiIc('ic_livro', 'bs-ic')} Ver a região</button></div>`;
       det = `<div class="bs-esq">${det}</div><div class="bs-dir"><b class="bs-h">${uiIc('ic_presente', 'bs-ic')} O que ele solta</b><div class="bs-drops">${drops}</div></div>`;
-    } else det = `<div class="bs-esq"><div class="bs-palco desconhecido"><b class="bs-q">?</b></div><div class="bs-nome"><b>???</b> <span class="mvp-nv">Nv ${d.lv}</span></div><div class="bs-onde">${uiIc('ic_mapa', 'bs-ic')} ${regiao(sel)}</div><p class="bq">Derrote um para registrar a ficha completa: vida, ataque, XP e tudo o que ele solta.</p>${podeIr(sel) ? `<div class="bs-bts"><button class="mv-ir" data-bir="${sel}">${uiIc('ic_pegada', 'bs-ic')} Ir caçar</button></div>` : ''}</div>`;
+    } else det = `<div class="bs-esq"><div class="bs-palco desconhecido"><b class="bs-q">?</b></div><div class="bs-nome"><b>???</b> <span class="mvp-nv">Nv ${d.lv}</span></div><div class="bs-onde">${uiIc('ic_mapa', 'bs-ic')} ${ondeFica(sel)}</div><p class="bq">Derrote um para registrar a ficha completa: vida, ataque, XP e tudo o que ele solta.</p>${podeIr(sel) ? `<div class="bs-bts"><button class="mv-ir" data-bir="${sel}">${uiIc('ic_pegada', 'bs-ic')} ${rotuloIr(sel)}</button></div>` : ''}</div>`;
     const lsOld = w.querySelector('.blist'), sc = lsOld ? lsOld.scrollTop : null;
     w.innerHTML = `${topoBest('best')}<div class="bb"><div class="bcol"><input class="b-busca" placeholder="nome ou nível (ex.: 40 ou 30-50)" value="${(bestBusca || '').replace(/"/g, '')}" autocomplete="off"><div class="bs-filt">${filtros}</div><div class="blist">${list}</div></div>
       <div class="bdet">${det}</div></div>`;
     w.classList.remove('hidden'); filtrarBest(w);
     const ls = w.querySelector('.blist'); if (ls) { if (sc != null) ls.scrollTop = sc; else { const on = ls.querySelector('.bl.on'); if (on) ls.scrollTop = on.offsetTop - 80; } }
   }
-  const podeIr = t => SPAWNS.some(q => q.type === t && q.area) || (LUGAR_NOVO[t] && typeof Central !== 'undefined' && !!Central);
-  function irCacar(t) {
-    if (LUGAR_NOVO[t] && typeof Central !== 'undefined' && Central) { if (P.dead) return; $('bestwin').classList.add('hidden'); Central.ir(); log(`🧭 <b>${MOBDEF[t].name}</b> vive em <b>${LUGAR_NOVO[t]}</b>. O portal dos Capítulos do Livro fica aqui na Central.`, 'sys'); return; }
-    const sp = SPAWNS.find(q => q.type === t && q.area); if (!sp) return; const x = (sp.area[0] + sp.area[1]) / 2, z = (sp.area[2] + sp.area[3]) / 2;
-    $('bestwin').classList.add('hidden'); if (P.dead) return; P.caca = null; P.qGo = { x, z, name: MOBDEF[t].name };
-    if (typeof autoStart === 'function') autoStart(); log(`🧭 Indo caçar <b>${MOBDEF[t].name}</b> (${regiao(t)}).`, 'sys');
-  }
+  /* 🧭 31/12, o Rone na ficha da Sentinela do Vazio: "Não sei onde ir achar ele". Todo bicho tem o caminho (ir_atras.js); na Torre, com os andares em que ele aparece */
+  const podeIr = t => { const b = IrAtras.bicho(t); return !!(b && b.ir); }, rotuloIr = t => (IrAtras.bicho(t) || {}).bt === 'Ver' ? 'Ver quando aparece' : 'Ir caçar';
+  const ondeFica = t => { const r = regiao(t), b = IrAtras.bicho(t); return b && b.onde && (IrAtras.TORRE.includes(t) || r === '—' || r === 'Chefe') ? b.onde : r; };
+  function irCacar(t) { const b = IrAtras.bicho(t); if (P.dead || !b) return; $('bestwin').classList.add('hidden'); b.ir(); }
   // 🔎 busca no bestiário por nome ou por nível (pedido do Rone): "larva", "40" (39 a 41) ou "30-50"
   let bestBusca = '';
   function filtrarBest(w) {
@@ -1384,13 +1391,14 @@ const Vida = (() => {
   // (antes ficavam guardados pelo nome e a próxima peça igual que você pegava já vinha refinada)
   let limpaT = 0;
   function limparRefino() {
-    const banca = (typeof st !== 'undefined' && st.stall && st.stall.it) || {}, bau = (P.casa && P.casa.bau) || {};
+    if (P._duelo) return; Pecas.arruma();
+    const bau = (P.casa && P.casa.bau) || {};
     // 🎒 a sacola que caiu na morte (P.graves) também conta: antes o refino das peças da sacola era apagado
     // (Rone e amigos perderam todos os refinos ao morrer). Sem mochila carregada ou morto, não limpa nada.
     if (P.dead || !P.inv || !Object.keys(P.inv).length) return;
-    const sacola = JSON.stringify(P.graves || []) + JSON.stringify(P.grave || '') + JSON.stringify((P.casa && P.casa.bau) || {});
+    const guardadas = Pecas.guardadas() + JSON.stringify((typeof st !== 'undefined' && st.stall) || '');   /* sacola, baú, Livro, leilão, banca... (3d/pecas.js) */
     const livro = (P.chap && P.chap.a) || {};   /* 27/12: chapéu guardado no Livro continua seu: o refino, as estrelas e a ascensão esperam por ele (antes sumiam em 2 segundos) */
-    const usado = id => Object.values(P.equip || {}).includes(id) || (bau[id] > 0) || !!livro[id] || sacola.includes('"' + id + '"') || JSON.stringify(banca).includes('"' + id + '"');
+    const usado = id => Object.values(P.equip || {}).includes(id) || (bau[id] > 0) || !!livro[id] || guardadas.includes('"' + id + '"');
     for (const o of [P.refine, P.desp, P.asc]) if (o) for (const id of Object.keys(o)) if (!(P.inv[id] > 0) && !usado(id)) delete o[id];
   }
   function update(dt) {
@@ -1447,7 +1455,7 @@ const Vida = (() => {
   function pres() {
     const o = {};
     if (tr) o.tr = { to: tr.to, id: tr.id, give: tr.give, ok: tr.ok || false, done: !!tr.done };
-    if (st.stall) o.bk = st.stall;
+    if (st.stall) o.bk = { t: st.stall.t, it: st.stall.it };
     if (buyReq.length) o.by = buyReq;
     if (stallSold.length) o.sd = stallSold;
     if (stallRej.length) o.rj = stallRej;
@@ -1490,11 +1498,11 @@ const Vida = (() => {
     const inv = Object.keys(P.inv).filter(id => P.inv[id] > 0 && ITEMS[id] && !eq.includes(id));
     const ord = id => { const I = ITEMS[id]; return (I.kind === 'equip' ? 0 : I.kind === 'carta' ? 1 : 2) * 10 - (I.rar || 0); };
     const lista = [...eq.map(id => [id, true]), ...inv.sort((a, b) => ord(a) - ord(b)).map(id => [id, false])].slice(0, 40);
-    const opts = lista.map(([id, usando]) => { const I = ITEMS[id]; return { label: `${icoTxt(id)} ${I.name}${usando ? ' (equipado)' : P.inv[id] > 1 ? ' ×' + P.inv[id] : ''}`, fn: () => { fn(id); } }; });
+    const opts = lista.map(([id, usando]) => { const I = ITEMS[id]; return { label: `${icoTxt(id)} ${I.kind === 'equip' ? nameOf(id) : I.name}${usando ? ' (equipado)' : P.inv[id] > 1 ? ' ×' + P.inv[id] : ''}`, fn: () => { fn(Pecas.base(id)); } }; });
     opts.push({ label: 'Cancelar' });
     dialog('🎒 Mostrar um item no chat', 'Escolha o item: ele aparece na mensagem e quem tocar no nome vê a ficha completa.', opts);
   }
   /* o Manual do Caçador mostra a receita do ferreiro junto de quem solta */
   const receitaDe = id => { const r = FORGE.find(q => q.out === id); return r ? Object.entries(r.need).map(([m, n]) => `${n} ${it(m).name}`).join(', ') + ` e ${r.z.toLocaleString('pt-BR')} coroas` : null; };
-  return { receitaDe, SETS, modTxt, cTxt, nameOf, setCount, nivelItem, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
+  return { receitaDe, SETS, modTxt, cTxt, nameOf, setCount, nivelItem, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, lugarCarta, noLugar, chipLugar, SLOTS, RARITY, get stall() { return st.stall; } };
 })();

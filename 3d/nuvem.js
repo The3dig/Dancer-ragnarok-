@@ -111,7 +111,7 @@ const Nuvem = (() => {
 
   async function apagar(i) { await api('DELETE', '/conta/vaga/' + i); delete enviado[i]; base[i] = []; veio[i] = null; }
   async function nome(n, vaga) { await api('POST', '/conta/nome', { nome: n, vaga }); }
-  async function sair() { try { await enviar(atual(), true); await api('POST', '/conta/sair'); } catch (e) { } token = null; set('reino-token', null); set('reino-usuario', null); (window.recarregar || (() => location.reload()))(); }
+  async function sair() { if (window.Volta) Volta.esquece(); try { await enviar(atual(), true); await api('POST', '/conta/sair'); } catch (e) { } token = null; set('reino-token', null); set('reino-usuario', null); (window.recarregar || (() => location.reload()))(); }
   function avisoLogin() { token = null; set('reino-token', null); if (typeof log === 'function') log('🔑 Sua sessão acabou. Entre de novo com usuário e senha.', 'bad'); setTimeout(() => (window.recarregar || (() => location.reload()))(), 2500); }
   async function valida() { try { await api('GET', '/conta/valida'); return true; } catch (e) { if (e.status === 401) return false; return null; } }
   return { api, parar() { parado = true; }, get parado() { return parado; }, base: i => base[i] || [], repoe, entrar, baixar, enviar, apagar, nome, sair, valida, avisoLogin, WS, get logado() { return !!token; }, get token() { return token; }, get usuario() { return usuario; } };

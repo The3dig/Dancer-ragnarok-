@@ -33,7 +33,7 @@ const Amigos = (() => {
   const pct = d => { if (D().pronto(d)) return 100; const v = parte(d) * 100; return v > 0 ? Math.max(1, Math.min(99, Math.floor(v))) : 0; };   /* 100% só quando dá para receber */
   const pecaDe = id => { for (const d of D().MESTRES[id].lista) for (const e of d.da.e || []) return e; return null; };   /* o Balhulk não tem peça: o prêmio dele é segredo */
   const vestidas = () => prova ? 1 : Object.values(P.equip || {}).filter(id => ITEMS[id] && ITEMS[id].set === 'amigos').length;
-  const minha = id => { const d = D().MESTRES, M = Object.values(d).flatMap(m => m.lista).find(x => (x.da.e || []).includes(id)); return !!(M && feito(M)) || (P.inv && P.inv[id] || 0) > 0 || Object.values(P.equip || {}).includes(id); };
+  const minha = id => { const d = D().MESTRES, M = Object.values(d).flatMap(m => m.lista).find(x => (x.da.e || []).includes(id)); return !!(M && feito(M)) || !!P.inv && Pecas.tem(id); };
   const extras = id => { const k = Object.keys(D().MESTRES).find(q => D().MESTRES[q].saga === id); return k ? D().MESTRES[k].lista : []; };   /* o Rivas também tem os três desafios dele (zahir) */
   const doAmigo = (id, d) => D().MESTRES[id].lista.includes(d) || extras(id).includes(d);
   const seguindo = id => { const F = P.dsfFoco, d = F && [...D().MESTRES[id].lista, ...extras(id)].find(x => x.id === F.id); return d && !feito(d) ? d : null; };
@@ -59,14 +59,16 @@ const Amigos = (() => {
 
   // ---------------- a página do amigo
   function linha(d, l, livre) {
-    let im = '', nome = '', sub = '', bt = ''; const ok = l.tem >= l.n;
-    if (l.k === 'm') { im = `<img src="${Icones.retrato(l.id) || B() + 'arte/ui/ic_caveira.webp'}" alt="">`; nome = MOBDEF[l.id] ? MOBDEF[l.id].name : l.id; bt = ['cacar', l.id, 'Caçar']; }
-    else if (l.k === 'g') { const G = GRUPO[l.id] || GRUPO.campo; im = ui(G[0]); nome = G[1]; if (l.id === 'guardiao' || l.id === 'kravenox') bt = ['torre', '', 'Ir à Torre']; }
-    else if (l.k === 'i') { const q = D().quemDropa(l.id); im = icone(l.id); nome = ITEMS[l.id] ? ITEMS[l.id].name : l.id; sub = q ? `cai de ${MOBDEF[q].name}` : 'vem de chefe, pesca ou forja'; if (q) bt = ['cacar', q, 'Caçar']; }
-    else if (l.id === 'kvx') { im = ui('silencio_retrato'); nome = 'Dano no Primeiro Silêncio'; sub = 'topo da Torre, sábado das 20h às 2h'; bt = ['torre', '', 'Ir à Torre']; }
+    let im = '', nome = '', sub = ''; const ok = l.tem >= l.n, A = !ok && livre ? D().caminho(d, l) : null;   /* onde fica e o que leva até lá: o mesmo das outras conversas (ir_atras.js) */
+    if (l.k === 'm') { im = `<img src="${Icones.retrato(l.id) || B() + 'arte/ui/ic_caveira.webp'}" alt="">`; nome = MOBDEF[l.id] ? MOBDEF[l.id].name : l.id; }
+    else if (l.k === 'g') { const G = GRUPO[l.id] || GRUPO.campo; im = ui(G[0]); nome = G[1]; }
+    else if (l.k === 'i') { const q = D().quemDropa(l.id); im = icone(l.id); nome = ITEMS[l.id] ? ITEMS[l.id].name : l.id; sub = q ? `cai de ${MOBDEF[q].name}` : 'vem de chefe, pesca ou forja'; }
+    else if (l.id === 'kvx') { im = ui('silencio_retrato'); nome = 'Dano no Primeiro Silêncio'; sub = 'topo da Torre, sábado das 20h às 2h'; }
     else if (l.id === 'pesca') { im = ui('ic_anzol'); nome = 'Peixes pescados em Cômodo'; }
-    else { im = ui('bn_torre'); nome = l.n >= 90 ? 'Chegar ao topo da Torre' : `Chegar ao andar ${l.n} da Torre`; bt = ['torre', '', 'Ir à Torre']; }
-    return `<div class="am-l${ok ? ' ok' : ''}"><span class="am-li">${im}</span><span class="am-lt"><b>${nome}</b><small>${fmt(l.tem)} de ${fmt(l.n)}${sub && !ok ? ` · ${sub}` : ''}</small><span class="am-br"><u style="width:${l.n ? (l.tem / l.n * 100).toFixed(1) : 0}%"></u></span></span>${ok ? '<i class="am-ck">✓</i>' : livre && bt ? `<button class="am-b" data-a="${bt[0]}" data-v="${bt[1]}" data-d="${d.id}">${bt[2]}</button>` : ''}</div>`;
+    else { im = ui('bn_torre'); nome = l.n >= 90 ? 'Chegar ao topo da Torre' : `Chegar ao andar ${l.n} da Torre`; }
+    if (A && A.onde) sub = A.onde;
+    const vai = A ? ` data-a="vai" data-v="${l.k}:${l.id}" data-d="${d.id}"` : '';
+    return `<div class="am-l${ok ? ' ok' : A ? ' vai' : ''}"${vai}><span class="am-li">${im}</span><span class="am-lt"><b>${nome}</b><small>${fmt(l.tem)} de ${fmt(l.n)}${sub && !ok ? ` · ${sub}` : ''}</small><span class="am-br"><u style="width:${l.n ? (l.tem / l.n * 100).toFixed(1) : 0}%"></u></span></span>${ok ? '<i class="am-ck">✓</i>' : A ? `<button class="am-b"${vai}>${A.bt || 'Ir'}</button>` : ''}</div>`;
   }
   function premios(d, semPeca) {
     if (d.segredo && !feito(d)) return '<span class="am-z"><i class="am-q">?</i>Segredo: só quem completa descobre</span>'; const z = [];
@@ -118,8 +120,7 @@ const Amigos = (() => {
     if (a === 'etapa') { const pg = win.querySelector('.am-pg'), y = pg.scrollTop; sel = sel === v ? null : v; festa = null; desenha(); win.querySelector('.am-pg').scrollTop = y; return sel ? mostraSel() : 0; }
     if (prova) return;   /* olhando sem entrar no jogo: os botões que mexem em alguma coisa não fazem nada */
     if (a === 'ir') { const n = NPCS.find(q => q.name === amigo(quem)[1]); fecha(); if (n) D().irAte(n); return; }
-    if (a === 'torre') { fecha(); if (!inTower(P.z)) D().irAte({ x: Tower.door.x, z: Tower.door.z + 5, name: 'Torre do Cisma' }); return; }
-    if (a === 'cacar') { const d = acha(dId); fecha(); return D().cacar(v, d); }
+    if (a === 'vai') { const d = acha(dId), l = D().linhas(d).find(q => `${q.k}:${q.id}` === v), A = l && D().caminho(d, l); fecha(); if (A) A.ir(); return; }   /* a linha inteira é o botão */
     if (a === 'recebe') { const d = acha(v); if (d.segredo) { fecha(); return D().receber(d); }   /* a surpresa do Balhulk tem a cena dela */
       D().receber(d); if (!feito(d)) return desenha(); festa = d; sel = proxima(quem); desenha(); win.querySelector('.am-pg').scrollTop = 0; }
   }

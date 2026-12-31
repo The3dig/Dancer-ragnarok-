@@ -19,6 +19,7 @@ const EscolhaPonte = window.EscolhaPonte = (() => {
 
   /* se quem ficou sem memória foi o jogo aqui embaixo, ele recarrega sozinho (game3d.js): na volta, tela simples, para não repetir */
   if (typeof renderer !== 'undefined') renderer.domElement.addEventListener('webglcontextlost', () => { if (viva) { marca(true); presa = true; } });
+  if (typeof renderer !== 'undefined') renderer.domElement.addEventListener('webglcontextrestored', () => { if (viva && presa) { presa = false; marca(true); } });   /* 31/12: a imagem voltou sem recarregar (volta.js): não conta como falha da tela */
 
   function pode() {
     if (desisti || /telaantiga/.test(location.hash) || L.get('reino-tela-antiga') === '1') return false;   /* os testes de scripts/teste entram pela antiga */

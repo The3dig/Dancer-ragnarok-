@@ -102,7 +102,8 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **`MutationObserver` que vê classe:** `classList.add` de uma classe que já está lá também avisa. Quem mexe na janela que está vigiando só mexe se for mudar mesmo, senão trava o jogo num laço sem fim.
 - **Tira ou botão novo dentro de janela de outro arquivo:** usar `div` e classe própria. Um `<nav>` pegou o estilo dos botões da janela dos mascotes.
 - **Item novo entra sozinho no livro.** Se não cai de monstro, precisa de uma linha em `VEM` (`3d/livro.js`) dizendo de onde vem; `scripts/livro/t_livro.js` acusa.
-- **Prêmio de coleção é título, não força** (decidido com o Rone em 27/12). Não pôr bônus em aba nova.
+- **Prêmio de completar aba é título, não força** (27/12). As exceções são pedidos dele: chapéus, relíquias e, desde 31/12, as **cartas** (ganhar dá ataque e magia, guardar dá vida).
+- **Tamanho de desenho dentro de coluna flexível** (31/12): altura em % virou o tamanho natural da imagem no iPhone dele e cobriu o texto; no computador não acontecia. Medir o espaço que sobrou e dar a medida em pontos (`cabeArte`, `3d/livro.js`).
 
 ## Lições de 27/12 (Atributos claros)
 - **Trabalho parado de outra conversa sem salvar** dá para recuperar inteiro pelo registro dela (os arquivos que escreveu e os comandos que rodou), sem acordar ninguém. Encaixar no código de hoje, trecho por trecho, nunca colar o arquivo por cima.
@@ -153,3 +154,20 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **`typeof algo === 'function'` esconde nome errado para sempre:** `shake`, `blackout`, `Efeitos`, `DAY` e `Montaria.desce` nunca existiram e nada reclamava. Para achar: `eslint` com `no-undef` e `{ typeof: true }` nos arquivos todos, e conferir no jogo aberto se cada `Modulo.nome` do código existe.
 - **O site troca aos poucos:** logo depois de publicar, `sw.js` novo e arquivo velho podem sair juntos. Guardar só com a impressão digital conferida.
 - **Teste com dois heróis no mesmo ponto:** o golpe vai no outro jogador (PvP), não no alvo de treino. Separar uns 40 m.
+
+## O que os outros veem (31/12)
+- **Chave nova na presença: conferir antes se já existe.** `gr` era do chapéu e do grupo ao mesmo tempo, o segundo apagava o primeiro e ninguém via o chapéu de ninguém. Procurar em todos os `pres()` (`net.js` junta todos num objeto só).
+- **`Net.peers()` devolve objetos novos a cada chamada.** O que precisa durar (relógio de partícula, estado) fica em `r.fx`.
+- **Janela que mostra gente:** usar `Vestido.de(r.s)` / `Vestido.meu()` e `Vestido.foto(v, depois)`. Nunca o desenho antigo da classe nem a `_foto.webp` pura, que não têm skin nem chapéu.
+- **Conferir sempre com dois navegadores ao mesmo tempo**, um deles de celular: quase tudo desse pedido parecia certo na tela da própria pessoa.
+- Bot só existe dentro de masmorra de grupo (decisão do Rone). Nada novo pode depender de bot no mundo.
+
+## Lições de 31/12 (refino por peça, ligação e defeitos)
+- **Lugar novo onde uma peça pode ficar guardada:** ou guarda o registro de `Pecas.guarda(id)`, ou entra em `Pecas.LUGARES`. Sem isso a faxina do refino (`limparRefino`) apaga as melhorias dela. Comparar item sempre por `Pecas.base(id)`.
+- **`ITEMS` tem protótipo com Proxy** (peças numeradas e fusão de cartas). Quem puser outro precisa chamar o de antes, senão o item vira `undefined` e a força some sem erro.
+- **Textura que já foi para a placa não muda de tamanho:** `dispose()` antes de pôr a imagem nova, senão fica preta.
+- **Desenho que só existe na placa de vídeo** (WebGLRenderTarget, cópia solta depois de enviar) some quando o telefone toma a imagem: pôr a função que refaz em `Volta.refaz`.
+- **Para testar ligação sem iPhone:** `WEBGL_lose_context` (perde e devolve), `document.hidden` trocado na mão e o servidor local pausado. Está tudo no `ESTADO.md` de 31/12.
+- **Recorte redondo em volta do herói** só serve para coisa grande (casa, muro, copa). Coisa fina e alta corta ao meio e o resto fica no ar: tem que sumir inteira.
+- **Bicho pesado:** pé parado no chão 60% do passo, quadril que desce quando as pernas abrem e passo contado pela distância. Subir e descer o corpo inteiro parece pulo.
+- **Portal e quadro de missões:** pelo menos 7 m entre quem lê e o portal (o portal puxa a 2,6 m).

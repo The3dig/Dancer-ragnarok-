@@ -9,7 +9,7 @@
 const SERVIDOR_MMO = (typeof Nuvem !== 'undefined' ? Nuvem.WS : 'wss://kravenox-mmo.kravenox.workers.dev') + '/mundo/reino';
 // sala por WebSocket com a mesma cara da sala do Claude: presence() e onPeers()
 function salaServidor(url, aoMsg) {
-  let ws = null, me = null, cb = null, pend = null, espera = 1000, aberta = false, falhas = 0, parado = false;
+  let ws = null, me = null, cb = null, pend = null, espera = 1000, aberta = false, falhas = 0, parado = false, ouvi = 0, vez = 0;   /* ouvi: a última vez que o servidor falou */
   const uso = { in: 0, out: 0, t0: Date.now() };           // dados de internet desta sessão (bytes)
   const mandar = t => { try { ws.send(t); uso.out += t.length + 6; return true; } catch (e) { return false; } };
   const peers = new Map();
@@ -20,15 +20,15 @@ function salaServidor(url, aoMsg) {
     cb({ peers: list, joined, left });
   };
   function conectar() {
-    if (parado) return;
+    clearTimeout(vez); if (parado) return;
     const tk = typeof Nuvem !== 'undefined' && Nuvem.token ? (url.includes('?') ? '&' : '?') + 'token=' + Nuvem.token : '';
-    let este; try { este = ws = new WebSocket(url + tk); } catch (e) { setTimeout(conectar, espera = Math.min(espera * 2, 30000)); return; }
+    let este; try { este = ws = new WebSocket(url + tk); } catch (e) { vez = setTimeout(conectar, espera = Math.min(espera * 2, 30000)); return; }
     const velha = () => ws !== este;                                   // uma conexão antiga minha (a internet caiu e o jogo já abriu outra): os avisos dela não valem
-    ws.onopen = () => { aberta = true; espera = 1000; falhas = 0; if (pend) mandar(JSON.stringify({ t: 'p', s: pend })); };
+    ws.onopen = () => { if (velha()) return; ouvi = Date.now(); aberta = true; espera = 1000; falhas = 0; if (pend) mandar(JSON.stringify({ t: 'p', s: pend })); };
     // os nomes de personagem são únicos: alguém com o meu nome é uma conexão velha minha (o fantasma de mim mesmo)
     const souEu = s => !!(s && typeof P !== 'undefined' && P.name && s.n === P.name);
     ws.onmessage = e => {
-      if (velha()) return;
+      if (velha()) return; ouvi = Date.now();
       if (typeof tickFundo === 'function') try { tickFundo(); } catch (er) { }   // janela em segundo plano: cada mensagem do servidor também move o jogo
       uso.in += (e.data.length || 0) + 4;
       if (e.data === 'pong') return;
@@ -42,19 +42,24 @@ function salaServidor(url, aoMsg) {
     };
     ws.onclose = async ev => {
       if (velha()) return;
-      const eraAberta = aberta;
-      aberta = false; const left = [...peers.keys()].map(peer => ({ peer })); peers.clear(); me = null; emit([], left);
-      if (aoMsg) aoMsg({ t: 'caiu' });
+      const eraAberta = aberta; caiu();
       if (ev && ev.code === 4001) { parado = true; if (typeof Net !== 'undefined') Net.fora('Sua conta entrou em outro aparelho.'); return; }
       if (!eraAberta && ++falhas >= 3 && typeof Nuvem !== 'undefined') { const ok = await Nuvem.valida(); if (ok === false) { parado = true; Nuvem.avisoLogin(); return; } }
-      setTimeout(conectar, espera); espera = Math.min(espera * 2, 15000);        // cai a internet: tenta de novo, cada vez esperando mais
+      if (velha()) return; clearTimeout(vez); vez = setTimeout(conectar, espera); espera = Math.min(espera * 2, 15000);        // cai a internet: tenta de novo, cada vez esperando mais
     };
     ws.onerror = () => { };
   }
+  function caiu() { aberta = false; const left = [...peers.keys()].map(peer => ({ peer })); peers.clear(); me = null; emit([], left); if (aoMsg) aoMsg({ t: 'caiu' }); }
+  /* 31/12: a conexão que morreu calada (ligação, celular dormindo, Wi-Fi que virou 4G) parece aberta, mas ninguém responde. Larga e abre outra na hora */
+  function troca() { if (parado) return; const v = ws; if (aberta) caiu(); espera = 1000; falhas = 0; conectar(); try { if (v && v !== ws) v.close(); } catch (e) { } }
+  function acorda(fora) {
+    if (parado) return; if (!aberta) return troca(); if (fora < 4000) return;
+    const t = Date.now(), w = ws; mandar('ping'); setTimeout(() => { if (ws === w && ouvi < t && !document.hidden) troca(); }, 2500);
+  }
   conectar();
-  setInterval(() => { if (aberta) mandar('{"t":"hb"}'); }, 5000);   // "ainda estou aqui" (mantém o mundo acordado)
+  setInterval(() => { if (!aberta) return; mandar('{"t":"hb"}'); if (document.hidden) return; const q = Date.now() - ouvi; if (q > 26000) troca(); else if (q > 12000) mandar('ping'); }, 5000);   // "ainda estou aqui" (mantém o mundo acordado)
   return {
-    servidor: true, get aberta() { return aberta; },
+    servidor: true, acorda, get aberta() { return aberta; },
     presence(s) { pend = s; if (aberta) mandar(JSON.stringify({ t: 'p', s })); return Promise.resolve(); },
     send(o) { return aberta ? mandar(JSON.stringify(o)) : false; }, uso,
     onPeers(f) { cb = f; emit(); },
@@ -83,6 +88,7 @@ const Net = (() => {
   const esc = t => String(t || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c])).slice(0, 80);
 
   // ---------------- jogadores remotos
+  const solto = r => { try { if (r.L && r.L.sprite && r.L.sprite.dispose) r.L.sprite.dispose(); } catch (e) { } };   /* 31/12: quem saía ou mudava de forma deixava a pintura do boneco presa na memória */
   function upsert(p) {
     if (p.sameTab) return;
     const s = p.presence || {};
@@ -90,7 +96,7 @@ const Net = (() => {
     let r = remotes.get(p.peer);
     const lookKey = JSON.stringify(s.look || {});
     if (!r || r.lookKey !== lookKey) {
-      if (r) { scene.remove(r.g); if (r._dour) scene.remove(r._dour.m); r.lab.remove(); r.bub.remove(); }
+      if (r) { solto(r); scene.remove(r.g); if (r._dour) scene.remove(r._dour.m); r.lab.remove(); r.bub.remove(); }
       const g = new THREE.Group(); scene.add(g);
       const look = { race: 'humano', cls: 'dancarina', gender: 'f', hair: 0, skin: 0, ...(s.look || {}) };
       if (!RACES[look.race]) look.race = 'humano';
@@ -115,13 +121,13 @@ const Net = (() => {
   function drop(peer) {
     const r = remotes.get(peer); if (!r) return;
     if (r.s && r.s.n) log(`<b>${esc(r.s.n)}</b> saiu do mundo.`, 'sys');
-    scene.remove(r.g); if (r._dour) scene.remove(r._dour.m); r.lab.remove(); r.bub.remove(); remotes.delete(peer);
+    solto(r); scene.remove(r.g); if (r._dour) scene.remove(r._dour.m); r.lab.remove(); r.bub.remove(); remotes.delete(peer);
   }
   function updateBadge() {
     const el = $('online'); if (!el) return;
     if (!room) { el.textContent = '👤 Solo'; el.title = 'Jogando sozinho'; return; }
     if (room.servidor && !room.aberta) { el.textContent = '🌐 Conectando…'; el.title = 'Ligando ao servidor do Reino'; return; }
-    el.textContent = `👥 ${Math.max(1, remotes.size + 1) + (typeof Bots !== 'undefined' ? Bots.n : 0)} online`;   /* + jogadores simulados (bots.js, período de testes) */
+    el.textContent = `👥 ${Math.max(1, remotes.size + 1)} online`;   /* 31/12: só gente de verdade */
   }
 
   // ---------------- sem conexão: pausa o jogo com um aviso
@@ -133,9 +139,9 @@ const Net = (() => {
     if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; }
   }
   function fora(msg) {
-    foraMsg = msg; if (typeof Nuvem !== 'undefined') Nuvem.parar();
+    foraMsg = msg; if (window.Volta) { Volta.marca(); var volto = localStorage.getItem('reino-volta'); Volta.esquece(); } if (typeof Nuvem !== 'undefined') Nuvem.parar();
     pausaTela(true, `🔌 ${esc(msg)}<small>Pode ser outra aba, o atalho da Tela de Início ou outro celular com o seu usuário.</small><button id="volta-aqui" class="volta-aqui">▶️ Continuar jogando aqui</button>`);
-    setTimeout(() => { const b = document.getElementById('volta-aqui'); if (b) b.addEventListener('pointerdown', e => { e.stopPropagation(); try { save(); } catch (er) { } (window.recarregar || (() => location.reload()))(); }); }, 50);
+    setTimeout(() => { const b = document.getElementById('volta-aqui'); if (b) b.addEventListener('pointerdown', e => { e.stopPropagation(); try { save(); if (volto) localStorage.setItem('reino-volta', volto); } catch (er) { } (window.recarregar || (() => location.reload()))(); }); }, 50);
   }
   // ---------------- laço
   function update(dt) {
@@ -153,7 +159,7 @@ const Net = (() => {
       const pres = {
         n: P.name, lv: P.lv, x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +P.y.toFixed(2), f: +P.face.toFixed(2), st, k: P.atkSeq || 0,
         hp: Math.round(P.hp / stats.maxHp() * 100), look: { race: P.race, cls: P.cls, gender: P.gender, hair: P.hair, skin: P.skin, ...(typeof Degraus !== 'undefined' ? { fase: Degraus.fase() } : {}) },
-        kd: P.kvxDmg || null, fd: P.facDmg || null, fb: P.fb || null, ...(typeof Cos !== 'undefined' ? Cos.pres() : {}), ...(typeof Chapeus !== 'undefined' ? Chapeus.pres() : {}), ...(typeof Loja !== 'undefined' ? Loja.pres() : {}), ...(typeof PvP !== 'undefined' ? PvP.pres() : {}), title: P.title || null, say: P.say || null, tj: typeof Trajes !== 'undefined' ? Trajes.cor() || null : null, ...(typeof Jogadores !== 'undefined' ? Jogadores.pres() : {}), ...(typeof Montaria !== 'undefined' ? Montaria.pres() : {}), ...(typeof Anuncio !== 'undefined' && Anuncio.pres ? Anuncio.pres() : {}), ...(typeof Tower !== 'undefined' && Tower.pres ? Tower.pres() : {}),
+        kd: P.kvxDmg || null, fd: P.facDmg || null, fb: P.fb || null, ...(typeof Cos !== 'undefined' ? Cos.pres() : {}), ...(typeof Chapeus !== 'undefined' ? Chapeus.pres() : {}), ...(typeof Livro !== 'undefined' && Livro ? Livro.pres() : {}), ...(typeof Loja !== 'undefined' ? Loja.pres() : {}), ...(typeof Vestido !== 'undefined' ? Vestido.pres() : {}), ...(typeof Bots !== 'undefined' ? Bots.pres() : {}), ...(typeof PvP !== 'undefined' ? PvP.pres() : {}), title: P.title || null, say: P.say || null, tj: typeof Trajes !== 'undefined' ? Trajes.cor() || null : null, ...(typeof Jogadores !== 'undefined' ? Jogadores.pres() : {}), ...(typeof Montaria !== 'undefined' ? Montaria.pres() : {}), ...(typeof Anuncio !== 'undefined' && Anuncio.pres ? Anuncio.pres() : {}), ...(typeof Tower !== 'undefined' && Tower.pres ? Tower.pres() : {}),
         ...(typeof Vida !== 'undefined' ? Vida.pres() : {}), ...(typeof Res !== 'undefined' ? Res.pres() : {}), ...(typeof Guilda !== 'undefined' ? Guilda.pres() : {}), ...(typeof Grupo !== 'undefined' ? Grupo.pres() : {}), ...(typeof Verme !== 'undefined' ? Verme.pres() : {}), ...(typeof dgPres === 'function' ? dgPres() : {}),
       };
       const j = JSON.stringify(pres);
@@ -170,8 +176,9 @@ const Net = (() => {
       if (r.L.sprite) {
         if ((s.k || 0) !== r.k) { r.k = s.k || 0; r.atkT = 0.3; }
         r.atkT = Math.max(0, (r.atkT || 0) - dt);
+        r.L.sprite.amigo = !!P.grupo && s.gp === P.grupo; r.L.sprite.longe = !r.g.visible;   /* formas.js: o grupo vira o modelo 3D primeiro */
         const mt = typeof Montaria !== 'undefined' && Montaria.remoto(r, s, moving || s.st === 'm', dt);
-        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.SELA : 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, gorro: s.gr || s.ch || null, dourado: s.ir | 0, traje: (typeof Loja !== 'undefined' && s.sk && Loja.brilhoDe(s.sk)) || s.tj || 0, trajeK: s.sk ? 0.24 : undefined, skin: typeof Loja !== 'undefined' && s.sk ? Loja.fxDe(s.sk) : null });
+        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.SELA : 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, ...Vestido.st(Vestido.de(s)) });
       } else if (r.L.model) {
         const C = CLASSES[r.look.cls] || CLASSES.dancarina;
         let anim = s.st === 'd' ? 'Death' : s.st === 'r' ? 'Roll' : (moving || s.st === 'm') ? 'Run' : s.st === 's' ? 'Interact' : (C.ranged || C.weapon === 'ribbon' ? 'Idle' : 'Idle_Sword');
@@ -192,7 +199,7 @@ const Net = (() => {
       r.lab.style.display = sp.vis && near ? 'block' : 'none';
       r.lab.style.transform = `translate(${sp.x | 0}px,${sp.y | 0}px) translate(-50%,-100%)`;
       const pvc = typeof PvP !== 'undefined' && (s.fl === 'r' || s.fl === 'p') ? PvP.color(s.fl, (s.pk || 0) - Date.now()) : null;
-      const html = `<span style="${pvc ? 'color:' + pvc + ';font-weight:900' : ''}">${s.fl === 'r' ? '<b class="pktag">☠ PK</b> ' : ''}${s.gt ? `<em class="gtag${typeof Guilda !== 'undefined' && Guilda.aliado(s) ? ' aliada' : ''}">[${esc(s.gt)}]</em> ` : ''}${esc(s.n)}</span> <span class="lv">Nv ${s.lv | 0}</span><small>${esc(className(r.look.cls, r.look.gender))}${s.ct ? ' · ' + esc(s.ct) : s.title ? ' · « ' + esc(s.title) + ' »' : ''}</small>${s.bk ? `<em class="bk">🏪 ${esc(s.bk.t)}</em>` : ''}<i><b style="width:${Math.max(0, Math.min(100, s.hp | 0))}%"></b></i>`;
+      const html = `<span style="${pvc ? 'color:' + pvc + ';font-weight:900' : ''}">${s.fl === 'r' ? '<b class="pktag">☠ PK</b> ' : ''}${s.gt ? `<em class="gtag${typeof Guilda !== 'undefined' && Guilda.aliado(s) ? ' aliada' : ''}">[${esc(s.gt)}]</em> ` : ''}${typeof Livro !== 'undefined' && Livro ? Livro.selo(s.rk) : ''}${esc(s.n)}</span> <span class="lv">Nv ${s.lv | 0}</span><small>${esc(className(r.look.cls, r.look.gender))}${s.ct ? ' · ' + esc(s.ct) : s.title ? ' · « ' + esc(s.title) + ' »' : ''}</small>${s.bk ? `<em class="bk">🏪 ${esc(s.bk.t)}</em>` : ''}<i><b style="width:${Math.max(0, Math.min(100, s.hp | 0))}%"></b></i>`;
       if (r.lab.dataset.h !== html) { r.lab.innerHTML = html; r.lab.dataset.h = html; }
       if (r.bubT > 0) {
         r.bubT -= dt; r.bub.classList.remove('hidden');
@@ -239,10 +246,11 @@ const Net = (() => {
     else b.classList.add('hidden');
   }
   // jogadores remotos para o Sítio/troca/banca: { peer, n, x, z, s }
-  function peers() { return [...remotes.entries()].map(([peer, r]) => ({ peer, n: r.s && r.s.n, x: r.x, z: r.z, s: r.s || {}, g: r.g })); }
+  function peers() { return [...remotes.entries()].map(([peer, r]) => ({ peer, n: r.s && r.s.n, x: r.x, z: r.z, s: r.s || {}, g: r.g, fx: r.fx || (r.fx = {}) })); }   /* fx: guarda o relógio das partículas dele (o objeto daqui é novo a cada chamada) */
   return { peers, get me() { return myPeer; },
     init, update, kvxOthers, facOthers, fbOthers, perto, say, tickMyBubble, fora, jaConectou: false,
     on(t, f) { handlers[t] = f; }, economia, get uso() { return room && room.uso ? room.uso : { in: 0, out: 0, t0: Date.now() }; }, send(o) { return !!(room && room.send && room.send(o)); },
-    get pausa() { return !!room && room.servidor && (!room.aberta || !!foraMsg); },
+    acorda(fora) { if (room && room.acorda) room.acorda(fora || 0); },
+    get pausa() { return !!(window.Volta && Volta.parado) || !!room && room.servidor && (!room.aberta || !!foraMsg); },
     get connected() { return !!room && (!room.servidor || room.aberta); }, get count() { return remotes.size + 1; } };
 })();

@@ -132,9 +132,24 @@ const Contas = (() => {
   /* 27/12: avisa que está salvando (antes a tela ficava parada, sem dizer nada) e não espera mais de 8 s: se o envio não chegar, a cópia do aparelho sobe na volta (nuvem.js, _b) */
   let trocando = false;
   function trocar() {
-    if (trocando) return; trocando = true; document.body.appendChild(el('div', 'trocando', '', `<div>Salvando ${esc(P.name)}…<small>Já abre a tela dos seus heróis.</small></div>`));
+    if (trocando) return; trocando = true; if (window.Volta) Volta.esquece(); document.body.appendChild(el('div', 'trocando', '', `<div>Salvando ${esc(P.name)}…<small>Já abre a tela dos seus heróis.</small></div>`));
     let foi = false; const vai = () => { if (foi) return; foi = true; (window.recarregar || (() => location.reload()))(); }; setTimeout(vai, 8000);
     try { save(); } catch (e) { } Nuvem.enviar(slot, true).finally(vai);
   }
+  /* 31/12: o telefone fechou o jogo no meio (ligação, falta de memória): volta sozinho para o mesmo herói, sem passar pela entrada (volta.js) */
+  async function voltarJa(m) {
+    let desistiu = false; Volta.comeca(); intro.classList.add('hidden'); slots.classList.remove('hidden');
+    slots.innerHTML = `<div class="sl-wrap lg volta"><h2>Voltando para o jogo…</h2><p class="lg-sub"><b>${esc(m.n)}</b> está onde você deixou.<br><span class="vt-diz"></span></p><button class="sl-back">Escolher outro herói</button></div>`;
+    slots.querySelector('.sl-back').addEventListener('click', () => { desistiu = true; Volta.esquece(); });
+    const diz = t => { const e = slots.querySelector('.vt-diz'); if (e) e.textContent = t; };
+    for (; ;) {
+      try { await Nuvem.baixar(); break; }
+      catch (e) { if (desistiu) return; if (e.status === 401) { Volta.esquece(); return showLogin('Entre de novo com usuário e senha.'); } diz('Esperando a internet voltar…'); await new Promise(r => setTimeout(r, 2500)); if (desistiu) return; }
+    }
+    if (desistiu) return; const s = read(m.v); if (!s || s.name !== m.n) { Volta.esquece(); return showSlots(); } diz('');
+    const vai = () => { if (desistiu) return; if ($('btn-new').disabled) { diz($('btn-new').textContent.replace(/^[^\wÀ-ú]+/, '')); return setTimeout(vai, 250); } play(m.v); setTimeout(() => Volta.retoma(m), 400); };
+    if (typeof Avisos !== 'undefined') Avisos.seTiverNovo(vai); else vai();
+  }
+  { const m = window.Volta && Volta.tem(); if (m) voltarJa(m); }
   return { trocar, mostrar: showSlots, jogar: play, usar: useSlot, apagar, voltar, get slot() { return slot; } };
 })();

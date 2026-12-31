@@ -172,10 +172,20 @@ const Quests = (() => {
     for (const q of offers) opts.push({ label: `${marca(q)} ${q.title}`, html: `<span class="qo"><img src="${window.GAME_BASE || ''}arte/ui/${(Diario.TIPO[q.type] || ['', 'btn_missoes2'])[1]}.webp" alt=""><span><b>${q.title}</b><small>${(Diario.TIPO[q.type] || ['Missão'])[0]}${q.steps[0] ? ' · ' + stepTxt(q.steps[0], 0, q) : ''}</small></span></span>`, fn: () => { Quadro.pedido(API(), q, n.name, () => accept(q)); return true; } });
     if (base) opts.push({ label: 'Outros assuntos', fn: () => { setTimeout(base, 30); } });
     opts.push({ label: 'Tchau' });
+    const lem = pending.length ? lembrete(pending) : '';
     const intro = n.voz ? n.voz.fala[turn.length || pending.length || Object.keys(S().done).some(id => byId[id] && byId[id].giver === n.name) ? 1 : 0] : turn.length ? `Você voltou, <b>${P.name}</b>!` : `Olá, <b>${P.name}</b>. Tenho um pedido.`;   /* 📖 os personagens do livro falam como no livro */
-    dialog(`💬 ${n.name}`, intro + (pending.length ? `<br><small>Em andamento: ${pending.map(q => q.title).join(', ')}</small>` : ''), opts);
+    dialog(`💬 ${n.name}`, intro + lem, opts);
     return true;
   }
+  /* 🧭 31/12: o que ainda falta para quem está na sua frente, com o botão que leva até lá. Antes só aparecia o nome da missão */
+  const lembrete = L => `<div class="ia-lem">${L.slice(0, 2).map(q => `<small>Em andamento: ${q.title}</small>${q.steps.length ? IrAtras.linhas(q.steps.map((st, i) => ({ txt: stepTxt(st, i, q), tem: prog(q, i), n: need(st), de: st, onde: API().onde(q, i), bt: st.reach ? 'Ir' : 'Caçar', ir: () => API().passo(q, i) }))) : ''}`).join('')}</div>`;
+  /* quem só tem missão em andamento abre a conversa de sempre: o lembrete entra no fim dela */
+  function lembra(n) {
+    const L = Object.keys(S().act).map(id => byId[id]).filter(q => q && (q.to || q.giver) === n.name && !ready(q) && q.steps.length), d = $('dialog').querySelector('.dtext'); if (!L.length || !d || !dialogOpen || d.querySelector('.ia-lem')) return;
+    d.insertAdjacentHTML('beforeend', lembrete(L));
+  }
+  /* os bichos que as missões aceitas ainda pedem (a porta da Torre pergunta) */
+  const falta = () => Object.keys(S().act).map(id => byId[id]).filter(Boolean).flatMap(q => q.steps.filter((st, i) => st.kill && prog(q, i) < need(st)).map(st => st.kill));
   function boardTalk(city) {
     P.warps = P.warps || {}; P.warps[city] = 1;            // memória de viagem: só leva a cidades já visitadas
     Quadro.abre(API(), city);                               /* 26/12: o mural com cartazes (quadro.js) */
@@ -271,8 +281,11 @@ const Quests = (() => {
   /* o que o Diário e o Quadro de Caça (quadro.js) precisam saber */
   const API = () => ({ Q, byId, S, prog, need, ready, stepTxt, available, giverPos, colorOf, LIM: LIM_CACA, usadas: cacasUsadas, BOARDS, CITY_N,
       segue: q => { largaCaca(); follow(q.id); if (typeof Encomendas !== 'undefined' && Encomendas && Encomendas.leva(q)) { $('quest').dataset.h = ''; return; }   /* Torre, Catacumbas e Fendas têm caminho próprio */ if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = null; $('quest').dataset.h = ''; andar(); },
+      /* 🧭 31/12: ir atrás de UMA das tarefas da missão (ela vira a missão da seta e o herói sai andando; bicho: já chega caçando) */
+      passo: (q, i) => { const st = q.steps[i]; largaCaca(); if (q.cap && zoneOf(P.x, P.z) !== q.cap) { P.qFocus = q.id; vaiCap(q); return; } const a = !st.reach && !q.cap && IrAtras.de(st); if (!a) { API().segue(q); return; } P.qFocus = q.id; P.qGo = null; $('quest').dataset.h = ''; log(`🧭 Seguindo <b style="color:${colorOf(q)}">${q.title}</b>.`, 'sys'); a.ir(); },
+      onde: (q, i) => { const st = q.steps[i]; if (st.reach) return ''; const a = IrAtras.de(st); return a ? a.onde : ''; },
       busca: q => { largaCaca(); if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } const g = giverPos(q); if (!g) return; P.qGo = { ...g, qt: q.title, qc: colorOf(q) }; Audio8.sfx('click'); log(`🧭 A seta leva até <b>${g.name}</b> para pegar <b style="color:${colorOf(q)}">${q.title}</b>.`, 'sys'); $('quest').dataset.h = ''; andar(); },
-      pega: q => accept(q), recebe: q => finish(q), selo: c => brasaoCidade(c), viaja: c => viaja(c) });
+      larga: () => largaCaca(), pega: q => accept(q), recebe: q => finish(q), selo: c => brasaoCidade(c), viaja: c => viaja(c) });
   /* missão de Capítulo: quem abre os Capítulos é a Cronista Ilda, no Limiar */
   const largaCaca = () => { if (typeof AutoCaca !== 'undefined' && AutoCaca.on) AutoCaca.parar(''); };   /* 27/12: com a caça automática ligada, tocar em Seguir ou Entregar não tirava o herói do lugar */
   function vaiCap(q) { const C = typeof Capitulos !== 'undefined' && Capitulos.CAP.find(c => c.k === q.cap); log(`🟠 <b style="color:${colorOf(q)}">${q.title}</b> é no <b>Capítulo ${C ? C.rom + ' · ' + C.nome : 'do Livro'}</b>: fale com a <b>Cronista Ilda</b>, no Limiar.`, 'gold'); if (typeof Central === 'undefined' || !Central || (inTower(P.z) && !Central.noLimiar())) return; if (C && Capitulos.painel) Capitulos.painel(Capitulos.CAP.indexOf(C)); else if (Central.ir) Central.ir(); }   /* 27/12: já sai andando até o portal */
@@ -322,7 +335,7 @@ const Quests = (() => {
   }
 
   // ---------------- mundo: quadros de caça, tesouros e NPCs escondidos
-  const BOARDS = { margem: { x: MREF.x + 11, z: MREF.z - 1 }, solmira: { x: VIL.x - 9, z: VIL.z + 9 }, kharum: { x: OAS.x - 12, z: OAS.z - 18 }, cidadela: { x: 186, z: 5 }, acampamento: { x: VCAMP.x + 9, z: VCAMP.z + 3 }, clareira: { x: FCLAR.x + 9, z: FCLAR.z - 1 }, praia: { x: PVILA.x + 10, z: PVILA.z - 2 }, vigilia: { x: VIGIL.x + 9, z: VIGIL.z + 4 }, refugio: { x: CREF.x - 9, z: CREF.z - 3 } };
+  const BOARDS = { margem: { x: MREF.x + 11, z: MREF.z - 1 }, solmira: { x: VIL.x - 9, z: VIL.z + 9 }, kharum: { x: OAS.x - 12, z: OAS.z - 18 }, cidadela: { x: 186, z: 5 }, acampamento: { x: VCAMP.x + 9, z: VCAMP.z + 3 }, clareira: { x: FCLAR.x + 9, z: FCLAR.z - 1 }, praia: { x: PVILA.x + 10, z: PVILA.z - 2 }, vigilia: { x: VIGIL.x + 9, z: VIGIL.z + 4 }, refugio: { x: CREF.x - 8.7, z: CREF.z - 5.6 } };
   const opened = () => (P.secrets = P.secrets || {});
   const glintMats = [];
   // 🟣 mais baús escondidos (pedido do Rone): um no canto de metade das áreas de caça de todos os mapas (Reino, Valdora,
@@ -487,6 +500,6 @@ const Quests = (() => {
   }
   /* missões que chegam depois, de outros arquivos (vozes.js) */
   function junta(L) { for (const q of L) if (!byId[q.id]) { Q.push(q); byId[q.id] = q; } }
-  return { junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], pronta: id => !!byId[id] && !!ready(byId[id]), segue: id => byId[id] && API().segue(byId[id]), busca: id => byId[id] && API().busca(byId[id]), passo: (id, i) => stepTxt(byId[id].steps[i], i, byId[id]), byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
+  return { falta, lembra, junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], pronta: id => !!byId[id] && !!ready(byId[id]), segue: id => byId[id] && API().segue(byId[id]), busca: id => byId[id] && API().busca(byId[id]), passo: (id, i) => stepTxt(byId[id].steps[i], i, byId[id]), byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
 })();
 Quests.build();

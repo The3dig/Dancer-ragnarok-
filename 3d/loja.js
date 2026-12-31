@@ -86,7 +86,7 @@ const Loja = (() => {
     if (typeof running === 'undefined' || !running) return;
     passeDia();
     const u = S().usa; if (u && temSkin(u) && !P.dead) particulas(P, u, P.x, P.y, P.z, P.moving, dt);
-    if (typeof Net !== 'undefined' && Net.peers) for (const r of Net.peers()) { const id = r.s && r.s.sk; if (!id || !SKINS[id] || Math.hypot(r.x - P.x, r.z - P.z) > 35) continue; particulas(r, id, r.x, r.s.y || P.y, r.z, r.s.st === 'm' || r.s.st === 'r', dt); }
+    if (typeof Net !== 'undefined' && Net.peers) for (const r of Net.peers()) { const s = r.s; if (!s || !(s.sk || s.au || s.rs) || s.st === 'd' || !r.g || !r.g.visible || Math.hypot(r.x - P.x, r.z - P.z) > 35) continue; Vestido.solta(Vestido.de(s), r.fx, r.x, r.g.position.y, r.z, s.st === 'm' || s.st === 'r', dt); }   /* 31/12: a aura e o rastro dos outros nunca saíam (o relógio deles era zerado a cada quadro), e os da Loja de Visuais nem iam na presença */
   }
 
   // ---------------------------------------------------------------- 🎟️ Passe Mensal
@@ -280,7 +280,7 @@ const Loja = (() => {
     if (s.codigos[c]) { aviso = '❌ Você já usou esse código neste personagem.'; Audio8.sfx('miss'); return; }
     if (C.nomes && !C.nomes.includes(String(P.name || '').trim().toLowerCase())) { aviso = '❌ Esse código não é para este personagem.'; Audio8.sfx('miss'); return; }
     if (C.refino) { const bau = (P.casa && P.casa.bau) || {}, eq = [...new Set([...Object.values(P.equip || {}), ...Object.keys(P.inv || {}).filter(id => P.inv[id] > 0), ...Object.keys(bau).filter(id => bau[id] > 0)])].filter(id => id && ITEMS[id] && ITEMS[id].kind === 'equip');   /* equipadas, mochila e baú */ if (!eq.length) { aviso = '🔨 Você não tem peças para refinar.'; return; }
-      P.refine = P.refine || {}; for (const id of eq) P.refine[id] = Math.max(P.refine[id] || 0, C.refino);
+      P.refine = P.refine || {}; for (const id of eq) P.refine[id] = Math.max(P.refine[id] || 0, C.refino); Pecas.arruma();
       s.codigos[c] = Date.now(); salvar(); celebrar('Refinos devolvidos', `+${C.refino}`, '🔨 em tudo', `${eq.length} peças · desculpa pelo bug!`); log(`🔨 <b>Código aceito!</b> ${C.t}.`, 'gold'); if (typeof buildHotbar === 'function') buildHotbar(); aviso = '✅ ' + C.t; return; }
     if (C.gorro) { const G = Cos.CAT.gorro.items[C.gorro]; if (Date.now() >= G[3].ate) { aviso = '❌ Esse presente já passou do prazo.'; Audio8.sfx('miss'); return; } if (P.dead) { aviso = 'Levante primeiro!'; return; }
       s.codigos[c] = Date.now(); aviso = '✅ ' + C.t; Cos.dar('gorro', C.gorro); P.cos.gorroPend = C.gorro; salvar(); fechar(); log(`🎁 <b>Código aceito!</b> ${C.t}.`, 'gold');

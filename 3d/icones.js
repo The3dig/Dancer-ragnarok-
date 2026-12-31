@@ -161,7 +161,7 @@ const Icones = (() => {
     },
   };
   const RCOR = ['#9a9a9a', '#5ad07a', '#4a9aff', '#b46bff', '#ffb640', '#3dffd2', '#ffe9a0'];
-  function equip(id) {
+  function equip(id) { id = Pecas.base(id);
     if (cache[id]) return cache[id];
     const I = ITEMS[id]; if (!I || I.kind !== 'equip') return null;
     const c = document.createElement('canvas'); c.width = c.height = S; g = c.getContext('2d');
@@ -200,6 +200,6 @@ const Icones = (() => {
     const png = I.mob ? mobPng(I.mob) : null, pic = png ? `<img src="${png}" alt="">` : `<i>${I.arte || (I.mob && typeof iconeMob === 'function' ? iconeMob(I.mob) : '🃏')}</i>`;
     return `<span class="ico-carta c-${cartaTipo(I)} ${cls}"><span class="icc-pic">${pic}</span><span class="icc-gema"></span></span>`;
   }
-  function html(id, cls = '') { const c = carta(id, cls); if (c) return c; if (ITEMS[id] && ITEMS[id].img) return `<img class="ico-eq ${cls}${ITEMS[id].set === 'amigos' ? ' ico-lenda' : ''}" src="${ITEMS[id].img}" alt="">`;   /* itens dos amigos: aura dourada (pedido do Rone) */   /* ícone desenhado (triângulos das Catacumbas) */ const u = equip(id); return u ? `<img class="ico-eq ${cls}" src="${u}" alt="">` : `<span>${ITEMS[id] ? ITEMS[id].ic : '?'}</span>`; }
+  function html(id, cls = '') { id = Pecas.base(id); const c = carta(id, cls); if (c) return c; if (ITEMS[id] && ITEMS[id].img) return `<img class="ico-eq ${cls}${ITEMS[id].set === 'amigos' ? ' ico-lenda' : ''}" src="${ITEMS[id].img}" alt="">`;   /* itens dos amigos: aura dourada (pedido do Rone) */   /* ícone desenhado (triângulos das Catacumbas) */ const u = equip(id); return u ? `<img class="ico-eq ${cls}" src="${u}" alt="">` : `<span>${ITEMS[id] ? ITEMS[id].ic : '?'}</span>`; }
   return { equip, html, carta, cartaTipo, mobPng, retrato, RETRATOS };
 })();

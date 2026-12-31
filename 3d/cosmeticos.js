@@ -61,7 +61,8 @@ const Cos = (() => {
     festa50: 'ic_presente', aniv50: 'ic_coroa', leitor_fim: 'ic_livro', fundador: 'btn_recordes', da_historia: 'btn_missoes2',
     /* os do Livro do Colecionador (livro.js): o símbolo da aba */
     livro_chapeus: 'slot_capacete', livro_pets: 'ic_pegada', livro_armas: 'slot_arma', livro_armaduras: 'slot_armadura', livro_joias: 'slot_joia', livro_cartas: 'inv_cartas',
-    livro_reliquias: 'ic_olho_eco', livro_montaria: 'ic_passaro', livro_materiais: 'inv_material', livro_outros: 'inv_usaveis', livro_tudo: 'btn_manual' };
+    livro_reliquias: 'ic_olho_eco', livro_montaria: 'ic_passaro', livro_materiais: 'inv_material', livro_outros: 'inv_usaveis', livro_tudo: 'btn_manual', livro_moveis: 'btn_moveis',
+    rank_e: 'rank_e', rank_d: 'rank_d', rank_c: 'rank_c', rank_b: 'rank_b', rank_a: 'rank_a', rank_s: 'rank_s', rank_sm: 'rank_sm' };
   const HIST = 'da_historia', limpo = t => String(t || '').replace(/^«\s*|\s*»$/g, '');
   let tab = 'aura', sel = null, correndo = null;
   const lista = () => { const st = S(), L = Object.entries(CAT[tab].items).filter(([k, v]) => st.own[key(tab, k)] || tab !== 'gorro' && (v[2] != null || (v[3] || {}).desafio)); if (tab === 'titulo' && P.title) L.unshift([HIST, [`« ${P.title} »`, '', null, {}]]);
@@ -188,7 +189,7 @@ const Cos = (() => {
   }
   const eu = {};
   // para os outros jogadores (presença): o título e o brilho da Irmandade
-  function pres() { return { cn: null, ct: escolhido() || null, ir: nivelIrmandade() || null, gr: gorro() }; }
+  function pres() { return { cn: null, ct: escolhido() || null, ir: nivelIrmandade() || null, go: gorro() }; }   /* 31/12: o gorro ia como "gr", que é também o nome da resposta do grupo (grupo.js) e vem depois: era apagado, e ninguém via o gorro de ninguém */
   function init() {
     if (!$('btn-shop')) { const b = document.createElement('button'); b.id = 'btn-shop'; b.title = 'Loja de Visuais'; b.textContent = '🛍️'; b.onclick = open; $('menu').insertBefore(b, $('btn-help')); }
     // o Nome Âmbar (prêmio do Quebra-Chefes) foi colocado sozinho e parecia vermelho de PK: tira uma vez (continua na loja para usar)

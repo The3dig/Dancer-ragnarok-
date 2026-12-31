@@ -88,6 +88,15 @@ const Pintura3D = (() => {
   const LITM = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); LITM.onBeforeCompile = acabV;
   /* cenário que está tapando o herói agora (quem troca é o verPorTras, em game3d.js): só ele paga o desmanche */
   const LITC = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); LITC.onBeforeCompile = sh => { acabV(sh); verHeroi(sh); }; LITC.customProgramCacheKey = () => 'pinturaVer';
+  /* 31/12 (foto do Rone: "pedaços cinza" no ar em Campos Dourados): era o tronco da bétula entre a câmera e o herói. O recorte redondo tirava só o
+     meio dele e sobravam o alto pendurado e o toco no chão. Tronco fino agora afina e some INTEIRO quando entra na frente do herói (a sombra fica) */
+  const V_TRONCO = `#include <begin_vertex>
+    #ifdef USE_INSTANCING
+    if (uHeroi.w > 0.) { vec3 bT = (modelViewMatrix * instanceMatrix * vec4(0., 0., 0., 1.)).xyz, hT = uHeroi.xyz - uCima * dot(uHeroi.xyz, uCima); bT -= uCima * dot(bT, uCima);
+      float tT = clamp(dot(bT, hT) / max(.01, dot(hT, hT)), 0., 1.), rT = (.5 + 1.45 * tT) * max(1., uHeroi.w) * .92, kT = smoothstep(rT + .1, rT + .8, length(bT - tT * hT));
+      transformed *= mix(1., kT, smoothstep(.3, .9, (1. - tT) * length(hT))); }
+    #endif`;
+  const LITT = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }); LITT.onBeforeCompile = sh => { acabV(sh); verHeroi(sh); sh.vertexShader = 'uniform vec4 uHeroi; uniform vec3 uCima;\n' + sh.vertexShader.replace('#include <begin_vertex>', V_TRONCO); }; LITT.customProgramCacheKey = () => 'pinturaTronco';
   /* levou golpe: o mesmo desenho, aceso por um instante (é o mesmo programa, só muda a luz própria) */
   const LITF = new THREE.MeshLambertMaterial({ side: THREE.DoubleSide, emissive: 0x4a2418 }); LITF.onBeforeCompile = acabV;
 
@@ -285,5 +294,5 @@ const Pintura3D = (() => {
     return { sk, O };
   }
   const pisca = (malha, m) => { const mt = m.flash > 0 ? LITF : LITM; if (malha.material !== mt) malha.material = mt; };
-  return { TX, NOITE, HEROI, CIMA, verHeroi, M, B, GEO, DET, LITM, LITF, LITC, CENARIO: CEN, txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, emBlocos, obras, assar, esqueleto, pisca, detalhe, reduz, vagas, liso, sorteio, forma, get pendentes() { return fila.length; } };
+  return { TX, NOITE, HEROI, CIMA, verHeroi, M, B, GEO, DET, LITM, LITF, LITC, LITT, CENARIO: CEN, txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, emBlocos, obras, assar, esqueleto, pisca, detalhe, reduz, vagas, liso, sorteio, forma, get pendentes() { return fila.length; } };
 })();

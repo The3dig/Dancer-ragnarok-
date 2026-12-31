@@ -88,7 +88,7 @@ const CartasPoder = (() => {
     const I = { name: `Fusão: ${curto(A)} e ${curto(B)}`, ic: '🃏', kind: 'carta', fusao: [m[1], m[2]], cslot: A.cslot, mods: junta(A.mods, B.mods), poder, danoX: Math.round(((A.danoX || 0) + (B.danoX || 0)) * TETO * 100) / 100 || undefined, mob: A.mob, arte: A.arte, tier: Math.min(nivel(m[1]), nivel(m[2])), rar: 5, sell: (A.sell || 0) + (B.sell || 0), price: 0 };
     vivo(I); ITEMS[id] = I; return I;
   }
-  try { Object.setPrototypeOf(ITEMS, new Proxy({}, { get(_, k) { return typeof k === 'string' && k.startsWith('cf_') ? cria(k) : undefined; } })); } catch (e) { }
+  try { const antes = Object.getPrototypeOf(ITEMS); /* 31/12: a lista já responde pelas peças numeradas (pecas.js); aqui entra a fusão, sem tirar aquilo */ Object.setPrototypeOf(ITEMS, new Proxy({}, { get(_, k) { return typeof k !== 'string' ? undefined : k.startsWith('cf_') ? cria(k) : k.includes('__p') ? antes[k] : undefined; } })); } catch (e) { }
 
   // ---------------- as cartas encaixadas dão o poder delas
   Poderes.FONTES.push(() => { const o = {}; for (const sl in (P.cards || {})) { const c = P.cards[sl], eq = P.equip && P.equip[sl]; if (!c || !eq || Vida.nivelItem(eq) > P.lv) continue; const I = ITEMS[c], p = I && poderDe(I); if (p) for (const k in p) o[k] = (o[k] || 0) + p[k]; } return o; });
@@ -109,12 +109,12 @@ const CartasPoder = (() => {
   }
   function duas(volta, a) {
     const L = minhas().filter(comum).filter(id => !a || base(id) !== base(a)).sort((x, y) => nivel(y) - nivel(x));
-    if (!a) return dialog('Cartomante Zaíra', L.length > 1 ? 'Qual é a <b>primeira</b>? A carta nova encaixa no espaço dela.' : 'Para fundir, traga pelo menos duas cartas diferentes.', [...L.slice(0, 30).map(id => ({ label: ITEMS[id].name, html: linha(id, `<span class="cp-v">encaixa em ${ITEMS[id].cslot}</span>`), fn: () => { duas(volta, id); return true; } })), { label: '← Voltar', fn: () => { mesa(volta); return true; } }]);
+    if (!a) return dialog('Cartomante Zaíra', L.length > 1 ? 'Qual é a <b>primeira</b>? A carta nova encaixa no espaço dela.' : 'Para fundir, traga pelo menos duas cartas diferentes.', [...L.slice(0, 30).map(id => ({ label: ITEMS[id].name, html: linha(id, `<span class="cp-v">vai em ${Vida.chipLugar(ITEMS[id])}</span>`), fn: () => { duas(volta, id); return true; } })), { label: '← Voltar', fn: () => { mesa(volta); return true; } }]);
     dialog('Cartomante Zaíra', `Primeira: <b>${ITEMS[a].name}</b>. E a <b>segunda</b>?`, [...L.slice(0, 30).map(id => { const n = PEDE[Math.max(nivel(a), nivel(id))]; return { label: ITEMS[id].name, html: linha(id, `<span class="cp-v">${custo(n)}</span>`), fn: () => { confirma(volta, a, id, n); return true; } }; }), { label: '← Trocar a primeira', fn: () => { duas(volta); return true; } }]);
   }
   function confirma(volta, a, b, n) {
     const id = `cf_${a}__${b}`, I = ITEMS[id]; if (!I) return duas(volta);
-    dialog('Cartomante Zaíra', `<div class="cp-h">${ico(id)}<span class="cp-t"><b>${I.name}</b><small>Encaixa em ${I.cslot} · ${Vida.cTxt(I)}</small></span></div><br>✨ ${I.efeito}<br><br><small><b>${ITEMS[a].name}</b> e <b>${ITEMS[b].name}</b> somem para sempre, e ${f(n)} Fragmentos Arcanos também. Não dá para desfazer.</small>`, [
+    dialog('Cartomante Zaíra', `<div class="cp-h">${ico(id)}<span class="cp-t"><b>${I.name}</b><small>Vai em ${Vida.chipLugar(I)} ${Vida.cTxt(I)}</small></span></div><br>✨ ${I.efeito}<br><br><small><b>${ITEMS[a].name}</b> e <b>${ITEMS[b].name}</b> somem para sempre, e ${f(n)} Fragmentos Arcanos também. Não dá para desfazer.</small>`, [
       { label: `Fundir agora (${f(n)} fragmentos)`, fn: () => { if (frag() < n) { Audio8.sfx('miss'); log(`🃏 Faltam <b>${f(n - frag())} Fragmentos Arcanos</b>.`, 'bad'); duas(volta, a); return true; } if (!(P.inv[a] > 0) || !(P.inv[b] > 0)) { duas(volta); return true; } P.inv.frag_carta -= n; P.inv[a]--; P.inv[b]--; P.inv[id] = (P.inv[id] || 0) + 1; festa(id); mesa(volta); return true; } }, { label: '← Escolher outra', fn: () => { duas(volta, a); return true; } }]);
   }
   function festa(id) { Audio8.sfx('raro'); banner('FUSÃO'); log(`⚗️ Nasceu <b>${ITEMS[id].name}</b>. ${ITEMS[id].efeito}`, 'gold'); if (typeof burst === 'function') burst(new THREE.Vector3(P.x, P.y + 1.4, P.z), 0xc89aff, 46, 5, 1.1); try { save(); } catch (e) { } }

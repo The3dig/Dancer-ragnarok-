@@ -13,7 +13,7 @@ for (const [i, f] of [['const MOBDEF = {', '\n};'], ['const ITEMS = {', '\n'], [
 globalThis.LOG = []; globalThis.VISUAIS = [];
 roda(`var P = { x: 0, y: 0, z: 0, lv: 60, zeny: 0, inv: {}, equip: {}, bestiary: {}, name: 'Teste', cls: 'lyra' }, mobs = [], running = true, dialogOpen = false, time = 0, TOUCH = true, JANELAS = ['dialog'], T_IR = null;
   var $ = i => document.getElementById(i), Audio8 = { sfx() { } }, log = t => LOG.push(t), banner = t => LOG.push('FAIXA ' + t), save = () => LOG.push('SALVOU'), burst = () => 0, inTower = () => false, stats = { maxHp: () => 1 }, autoStart = () => 0;
-  var Cos = { exclusivo() { }, ganhar: (c, k) => VISUAIS.push(c + ':' + k), dar() { }, tem: () => true }, Tower = { door: { x: 5, z: 6 } }, Montaria = { tem: () => false, subir() { } }, BigMap = undefined, Ninho = undefined, THREE = { Vector3: function () { } };
+  var Cos = { exclusivo() { }, ganhar: (c, k) => VISUAIS.push(c + ':' + k), dar() { }, tem: () => true }, Tower = { door: { x: 5, z: 6 } }, Montaria = { tem: () => false, subir() { } }, IrAtras = { linhas: () => '', de: q => q && (q.kill || q.item || q.p === 'torre') ? { onde: '', bt: 'Caçar', t: q.kill, ir() { P.qGo = { x: 1, z: 1, name: q.kill || q.item || 'Torre' }; } } : null } /* o caminho de verdade mora em ir_atras.js */, BigMap = undefined, Ninho = undefined, THREE = { Vector3: function () { } };
   var fecharJanelas = ex => { for (const id of JANELAS) { if (id === ex) continue; const e = $(id); if (!e) continue; if (id === 'dialog') { if (dialogOpen) closeDialog(); continue; } e.classList.add('hidden'); } }, dialogoNaFrente = () => 0;
   function closeDialog() { $('dialog').classList.add('hidden'); dialogOpen = false; }`, 'mundo');
 roda(corta(G, 'function dialog(title, text, opts) {', '\n}'), 'dialog');
@@ -38,7 +38,7 @@ ok('Rivas mostra a etapa andando', /Etapa 1 de 7/.test(texto('.am-c[data-v="riva
 ok('retratos e peças existem', [...win().querySelectorAll('img')].every(i => fs.existsSync(R + i.getAttribute('src'))), [...win().querySelectorAll('img')].map(i => i.getAttribute('src')).filter(s => !fs.existsSync(R + s)).join()); tela('lista-nova');
 toca('[data-a="amigo"][data-v="rivas"]'); ok('página do Rivas', /Rivas/.test(texto('h2')) && win().querySelectorAll('.am-e').length === 10, win().querySelectorAll('.am-e').length); ok('os três desafios dele aparecem', /Senhor das Dunas/.test(win().textContent) && /Quebra-Chefes/.test(win().textContent)); tela('rivas');
 toca('[data-a="etapa"][data-v="d4"]'); ok('Senhor das Dunas 49 e 24 de 300', /49 de 300/.test(texto('.am-ed')) && /24 de 300/.test(texto('.am-ed')), texto('.am-ed')); tela('rivas-d4');
-toca('[data-a="cacar"]'); ok('Caçar fecha e segue', !aberta() && ev('P').dsfFoco.id === 'd4' && !!ev('P').qGo, JSON.stringify(ev('P').dsfFoco)); ok('caçar não muda o progresso', foto() === a);
+toca('[data-a="vai"]'); ok('Caçar fecha e segue', !aberta() && ev('P').dsfFoco.id === 'd4' && !!ev('P').qGo, JSON.stringify(ev('P').dsfFoco)); ok('caçar não muda o progresso', foto() === a);
 ev('Desafios.abrirFoco()'); ok('tocar no quadro de Missões abre na etapa', aberta() && win().querySelector('.am-e.sel').dataset.v === 'd4'); toca('[data-a="ir"]'); ok('Ir até ele', !aberta() && ev('P').qGo.name === 'Rivas', JSON.stringify(ev('P').qGo));
 
 // 2. cada etapa de cada amigo: abre sem erro, antes, pronta e depois; o prêmio é o mesmo de sempre e só uma vez

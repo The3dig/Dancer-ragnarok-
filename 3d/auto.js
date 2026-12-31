@@ -107,10 +107,12 @@ const AutoCaca = (() => {
   /* 26/12: o Manual do Caçador manda: vai até onde o bicho mora e, chegando, a caça automática começa nele. Mexer o personagem cancela */
   let missao = null;
   const perto = (t, r) => mobs.some(m => m.type === t && !m.dead && Math.hypot(m.x - P.x, m.z - P.z) < r);
-  function cacar(t) {
+  function cacar(t, onde) {   /* onde: o bicho vivo mais perto, quando já se sabe (ir_atras.js) */
     if (P.dead || !MOBDEF[t]) return; if (on) parar(''); missao = { t, at: Date.now(), parado: 0 };
-    if (!inTower(P.z) && perto(t, 45)) return chegou(); const o = Mascotes.ondeVive(t); if (o.x == null) { missao = null; return; } Mascotes.irPara(o.x, o.z, MOBDEF[t].name);
+    if (!inTower(P.z) && perto(t, 45) && !naCidade()) return chegou();   /* 31/12: dentro da cidade, com o bicho logo ali fora, a caça não ligava e o toque não fazia nada: agora anda até ele */ const o = onde || Mascotes.ondeVive(t); if (o.x == null) { missao = null; return; } Mascotes.irPara(o.x, o.z, MOBDEF[t].name);
   }
+  /* 31/12: já no lugar (um andar da Torre): caça estes tipos em volta do centro f */
+  function aqui(tipos, f) { missao = null; if (on) parar(''); if (typeof AUTO !== 'undefined' && AUTO.on) autoStop(''); P.qGo = null; cfg().bichos = tipos.slice(); comecar(); if (on && f) { centro = { x: f.x, z: f.z }; } }
   function chegou() { const t = missao.t, C = cfg(); missao = null; if (typeof AUTO !== 'undefined' && AUTO.on) autoStop(''); P.qGo = null; C.bichos = [t]; comecar(); }
   function vigiaMissao() {
     if (!missao || on) return; if (P.dead || mexeu()) { missao = null; return; } if (dialogOpen || naCidade()) return;
@@ -217,5 +219,7 @@ const AutoCaca = (() => {
     b.addEventListener('pointerdown', ir); tb.appendChild(b); marcar();
   }
   setInterval(() => { botao(); botaoToque(); }, 2000); botao(); botaoToque();
-  return { cacar, abrir, comecar, parar, _tick: tick, sessao: () => ({ kills: (P.kills || 0) - mortes0, seg: on ? (Date.now() - t0) / 1000 : 0, bichos: [...cfg().bichos] }), get on() { return on; } };
+  /* o grupo te puxou para outro andar (jogadores.js): o ponto de caça passa a ser aqui */
+  const recentra = () => { if (on) { centro = { x: P.x, z: P.z }; P.caca = null; } };
+  return { cacar, aqui, abrir, comecar, parar, recentra, _tick: tick, sessao: () => ({ kills: (P.kills || 0) - mortes0, seg: on ? (Date.now() - t0) / 1000 : 0, bichos: [...cfg().bichos] }), get on() { return on; } };
 })();
