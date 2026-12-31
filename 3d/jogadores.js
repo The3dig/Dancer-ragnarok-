@@ -8,6 +8,7 @@ const Jogadores = (() => {
   const EMOJIS = ['👋', '😂', '❤️', '👍', '🙏', '😮', '😢', '😡', '🎉', '🔥', '💤', '⚔️'];
   let emo = null, seguindo = null, segT = 0, segPresoD = null, segPresoT = 0;
   const esc = t => String(t || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
+  const medalha = s => typeof Livro !== 'undefined' && Livro ? Livro.selo(s.rk, 'gr') : '';   /* 31/12: o rank de aventureiro (livro.js) */
   const achar = peer => (typeof Net !== 'undefined' && Net.peers ? Net.peers() : []).find(r => r.peer === peer);
   const classe = s => { try { const c = CLASSES[s.look && s.look.cls]; return c ? (c.name[s.look.gender] || c.name.f) : '?'; } catch (e) { return '?'; } };
   // 📢 "me sigam": quem chama manda uma ordem na presença; o companheiro de grupo começa a seguir sozinho (mexer o joystick cancela)
@@ -45,7 +46,7 @@ const Jogadores = (() => {
       ...(minhaG && !s.gid && typeof Guilda !== 'undefined' && Guilda.podeConvidar() ? [{ label: '🛡️ Convidar para a guilda', fn: () => { Guilda.convidarNome(r.n); } }] : []),
       { label: '🧭 Ir até', fn: () => { if (fechado(r)) { naoDa(r, fechado(r)); return; } P.qGo = { x: r.x, z: r.z, name: r.n }; if (typeof autoStart === 'function') autoStart(); } },
       { label: 'Fechar' }];
-    dialog(`👤 ${esc(r.n)}`, `Nv <b>${s.lv || '?'}</b> · ${esc(classe(s))}${s.gt ? ` · <b>[${esc(s.gt)}]</b>` : ''}${s.title ? `<br><small>« ${esc(s.title)} »</small>` : ''}<br><small>${d} m daqui · ❤️ ${s.hp ?? '?'}%${meuGrupo ? ' · 👥 do seu grupo' : ''}</small>`, opts);
+    dialog(`👤 ${esc(r.n)}`, `${medalha(s)}Nv <b>${s.lv || '?'}</b> · ${esc(classe(s))}${s.gt ? ` · <b>[${esc(s.gt)}]</b>` : ''}${s.title ? `<br><small>« ${esc(s.title)} »</small>` : ''}<br><small>${d} m daqui · ❤️ ${s.hp ?? '?'}%${meuGrupo ? ' · 👥 do seu grupo' : ''}</small>`, opts);
   }
   // 🚫 lugares que não dá para seguir (Torre, Abismo, masmorras, casa, castelo, arena: ficam "fora do mapa")
   function fechado(r) {
@@ -60,7 +61,7 @@ const Jogadores = (() => {
   function naoDa(r, lugar) { const t = `🚫 <b>${esc(r.n)}</b> está ${lugar}: esse mapa não dá para seguir.`; P.qGo = null; if (typeof autoStop === 'function') autoStop(''); log(t, 'bad'); Audio8.sfx('miss'); if (typeof banner === 'function') banner('🚫 ESSE MAPA NÃO DÁ PARA SEGUIR'); }
   function perfil(peer) {
     const r = achar(peer); if (!r) return; const s = r.s || {};
-    const linhas = [`⭐ Nível <b>${s.lv || '?'}</b>`, `⚔️ Classe: <b>${esc(classe(s))}</b>`, s.gt ? `🛡️ Guilda: <b>[${esc(s.gt)}]</b>` : '🛡️ Sem guilda', s.title ? `🏅 Título: <b>« ${esc(s.title)} »</b>` : '', P.grupo && s.gp === P.grupo ? '👥 Está no seu grupo' : '', s.mt ? '🐦 Montado na Valtrion!' : ''].filter(Boolean);
+    const rk = typeof Livro !== 'undefined' && Livro && s.rk != null ? Livro.RANKS[s.rk | 0] : null, linhas = [rk ? `${medalha(s)}<b>Rank ${rk[0]}</b> · ${rk[1]}` : '', `⭐ Nível <b>${s.lv || '?'}</b>`, `⚔️ Classe: <b>${esc(classe(s))}</b>`, s.gt ? `🛡️ Guilda: <b>[${esc(s.gt)}]</b>` : '🛡️ Sem guilda', s.title ? `🏅 Título: <b>« ${esc(s.title)} »</b>` : '', P.grupo && s.gp === P.grupo ? '👥 Está no seu grupo' : '', s.mt ? '🐦 Montado na Valtrion!' : ''].filter(Boolean);
     dialog(`👤 Perfil de ${esc(r.n)}`, linhas.join('<br>'), [{ label: '← Voltar', fn: () => { menu(peer); return true; } }, { label: 'Fechar' }]);
   }
   function emojis(peer) {

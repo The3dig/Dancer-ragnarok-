@@ -211,6 +211,10 @@ const Vida = (() => {
   // 🌀 as peças das Fendas mais fundas pedem o nível da fenda (se o nível máximo do jogo for menor, pedem o máximo)
   { const LM = typeof LV_MAX !== 'undefined' ? LV_MAX : 200; for (const id of ['elmo_gigante_cinzas', 'couraca_brasas', 'manoplas_cinzas_vivas']) ITEMS[id].lvReq = Math.min(200, LM); ITEMS.lamina_rei_vazio.lvReq = Math.min(300, LM); }
   const SLOTS = { arma: 'Arma', capacete: 'Capacete', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel1: 'Anel', anel2: 'Anel', colar: 'Colar' };
+  /* 31/12 (o Rone: "a carta quando a gente clica nela fala pra ela dizer [...] hat, armadura, botas, luvas"): o lugar onde a carta entra, com o mesmo nome em toda tela.
+     O espaço do capacete aqui é "Chapéu", como no Livro. chipLugar = a etiqueta com o desenho; noLugar = "no chapéu", para frase */
+  const LUGAR = { arma: ['Arma', 'na arma', 'slot_arma'], capacete: ['Chapéu', 'no chapéu', 'slot_capacete'], armadura: ['Armadura', 'na armadura', 'slot_armadura'], luvas: ['Luvas', 'nas luvas', 'slot_luvas'], botas: ['Botas', 'nas botas', 'slot_botas'], anel: ['Anel', 'no anel', 'slot_joia'], colar: ['Colar', 'no colar', 'slot_joia'] };
+  const lug = x => LUGAR[String(x && x.cslot || x || '').replace(/\d$/, '')] || ['Peça', 'na peça', 'ic_carta'], lugarCarta = x => lug(x)[0], noLugar = x => lug(x)[1], chipLugar = (x, t) => `<span class="lg-cta"><img src="${window.GAME_BASE || ''}arte/ui/${lug(x)[2]}.webp" alt="">${t || lug(x)[0]}</span>`;
   const MODN = { pow: 'Dano', def: 'Defesa', hp: 'HP', sp: 'SP', crit: 'Crítico', spd: 'Velocidade' };
   /* a carta muda conforme quem usa (cartas_poder.js): para o mago, o crítico dela vira dano das magias */
   const cMods = I => (typeof CartasPoder !== 'undefined' && CartasPoder && CartasPoder.modsDe && I && I.kind === 'carta' ? CartasPoder.modsDe(I) : I && I.mods) || {};
@@ -972,12 +976,12 @@ const Vida = (() => {
     if (a === 'unequip') { const id = P.equip[v]; if (id) { add(id, 1); P.equip[v] = null; log(`Tirou <b>${it(id).name}</b>.`, 'sys'); } }
     if (a === 'use') { use(v); if (!P.inv[v]) sel = null; }
     if (a === 'card' && sel && ITEMS[sel] && ITEMS[sel].kind === 'carta') {
-      Audio8.sfx('anvil'); P.cards = P.cards || {}; if (P.cards[v]) add(P.cards[v], 1); P.cards[v] = sel; log(`🃏 Encaixou <b>${it(sel).name}</b> em ${SLOTS[v]}.`, 'gold'); Audio8.sfx('buff'); add(sel, -1); sel = 'eq:' + v; }
+      Audio8.sfx('anvil'); P.cards = P.cards || {}; if (P.cards[v]) add(P.cards[v], 1); P.cards[v] = sel; log(`🃏 Encaixou <b>${it(sel).name}</b> <b>${noLugar(v)}</b>: ${it(P.equip[v]).name}.`, 'gold'); Audio8.sfx('buff'); add(sel, -1); sel = 'eq:' + v; }
     if (a === 'cardlist') cardPick = v || null;
     else if (a !== 'cardpick') cardPick = null;
     if (a === 'cardpick' && cardPick && P.inv[v] > 0 && P.equip[cardPick]) {
       const sl = cardPick; P.cards = P.cards || {}; if (P.cards[sl]) add(P.cards[sl], 1); P.cards[sl] = v; add(v, -1);
-      Audio8.sfx('anvil'); Audio8.sfx('buff'); log(`🃏 Encaixou <b>${it(v).name}</b> em <b>${it(P.equip[sl]).name}</b>.`, 'gold'); cardPick = null; sel = 'eq:' + sl;
+      Audio8.sfx('anvil'); Audio8.sfx('buff'); log(`🃏 Encaixou <b>${it(v).name}</b> <b>${noLugar(sl)}</b>: ${it(P.equip[sl]).name}.`, 'gold'); cardPick = null; sel = 'eq:' + sl;
     }
     if (a === 'uncard') { const c = P.cards && P.cards[v]; if (c) { add(c, 1); P.cards[v] = null; log(`Tirou <b>${it(c).name}</b>.`, 'sys'); } }
     if (a === 'ninho') { closeInv(); return Ninho.abre(); }
@@ -988,6 +992,7 @@ const Vida = (() => {
     if (a === 'semchapeu') Chapeus.alterna();
     if (a === 'chapeus') { closeInv(); return Chapeus.abre(v ? { id: v } : {}); }
     if (a === 'mascotes') { closeInv(); return Mascotes.abre(v ? { aba: 'album', t: v.replace(/^isca_/, '') } : {}); }
+    if (a === 'livro') { closeInv(); return Livro.abre({ item: v }); }
     if (a === 'ondecai') { closeInv(); return Manual.abre(v ? { item: v } : { busca: true }); }
     if (a === 'stall') { closeInv(); return st.stall ? closeStall() : stallSetup(); }
     P.hp = Math.min(P.hp, stats.maxHp()); P.sp = Math.min(P.sp, stats.maxSp());
@@ -1200,7 +1205,7 @@ const Vida = (() => {
   }
   function pickMsg(id, n) {
     const I = it(id);
-    if (I.kind === 'carta') { log(`🎉🃏 Você pegou a <b style="color:#ffb640">${I.name}</b>! (${cTxt(I)}) Encaixe pela mochila.`, 'item'); banner('🃏 ' + I.name); Audio8.sfx('level'); return true; }
+    if (I.kind === 'carta') { log(`🎉🃏 Você pegou a <b style="color:#ffb640">${I.name}</b>! (${cTxt(I)}) Ela vai <b>${noLugar(I)}</b>: encaixe pela mochila.`, 'item'); banner('🃏 ' + I.name); Audio8.sfx('level'); return true; }
     if (I.kind === 'equip') {
       log(`${I.rar >= 2 ? '🎉 ' : ''}Você pegou <b style="color:${RARITY[I.rar].c}">[${RARITY[I.rar].n}] ${I.ic} ${I.name}</b>!`, 'item');
       if (I.linha && I.cls !== P.cls) { log(`🧵 Esta peça é ${I.cls === 'kravenox' || I.cls === 'thornox' ? 'do' : 'da'} <b>${typeof className === 'function' ? className(I.cls, P.gender) : (CLASSES[I.cls].name.f || I.cls)}</b>. Venda para outro jogador ou quebre na mochila: os Retalhos viram uma peça sua no Ferreiro Doran.`, 'sys'); Audio8.sfx('pick'); return true; }
@@ -1496,5 +1501,5 @@ const Vida = (() => {
   }
   /* o Manual do Caçador mostra a receita do ferreiro junto de quem solta */
   const receitaDe = id => { const r = FORGE.find(q => q.out === id); return r ? Object.entries(r.need).map(([m, n]) => `${n} ${it(m).name}`).join(', ') + ` e ${r.z.toLocaleString('pt-BR')} coroas` : null; };
-  return { receitaDe, SETS, modTxt, cTxt, nameOf, setCount, nivelItem, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, SLOTS, RARITY, get stall() { return st.stall; } };
+  return { receitaDe, SETS, modTxt, cTxt, nameOf, setCount, nivelItem, podeUsar, cartaBonus, trocarCom, tierCarta, bonusCarta, nivelCaca, ficha, escolherParaChat, use, smith, useSlot, init, update, nearest, onPeers, pres, sellAll, bag, talkFarm, gear, gearShop, dropMesh, pickMsg, bestiary, onKill, migrateEquip, lugarCarta, noLugar, chipLugar, SLOTS, RARITY, get stall() { return st.stall; } };
 })();
