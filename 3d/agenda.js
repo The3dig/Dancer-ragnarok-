@@ -163,5 +163,7 @@ const Agenda = (() => {
     setInterval(() => { if (typeof running !== 'undefined' && running) try { marca(); } catch (e) { } }, 5000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 600)); else setTimeout(init, 600);
-  return { abrir, fechar, lista, TIPOS, falta };
+  /* em poucas palavras, para quem só mostra o evento (grupo_fins.js) */
+  const quando = o => o.on ? 'agora' : `${quandoDia(o.t0)}, ${hora(o.t0, o)}`;
+  return { abrir, fechar, lista, TIPOS, falta, quando };
 })();

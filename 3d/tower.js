@@ -652,7 +652,7 @@ const Tower = (() => {
     g.fillStyle = '#b8a8d0'; g.font = '11px sans-serif'; if (cur < TOP) g.fillText(`monstros Nv ${lvOf(Math.max(0, cur))}`, W / 2, H / 2 + 41);
     g.textAlign = 'left';
   }
-  return { nearest, update, minimap, enter, corridor, selada, criarRemoto, pres, nomeAndar, lvOf, xpCampo, quantos: (i, t) => waveOf(i).filter(q => q === t).length, andares: t => Array.from({ length: 90 }, (_, i) => i).filter(i => waveOf(i).includes(t)), aberta: i => !!opened[i], get floor() { return cur; }, door: DOOR, roof };
+  return { nearest, update, minimap, enter, corridor, selada, criarRemoto, pres, nomeAndar, guardaDe: i => guardOf(i) || '', guardas: () => [...Object.keys(GUARD).map(Number), ...Object.keys(GUARD_AB).map(k => +k + 100)], lvOf, xpCampo, quantos: (i, t) => waveOf(i).filter(q => q === t).length, andares: t => Array.from({ length: 90 }, (_, i) => i).filter(i => waveOf(i).includes(t)), aberta: i => !!opened[i], get floor() { return cur; }, door: DOOR, roof };
 })();
 
 // ---------------------------------------------------------------- modelos dos inimigos do Reino Quebrado
