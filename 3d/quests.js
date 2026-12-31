@@ -293,13 +293,36 @@ const Quests = (() => {
   function andar() { if (typeof autoStart === 'function' && !inTower(P.z)) { if (AUTO.on) autoStop(''); autoStart(); } }
   function follow(id) { if (!byId[id]) return; P.qFocus = id; { const q = byId[id]; if (q.cap && zoneOf(P.x, P.z) === q.cap) { P.qGo = null; const t = target0(); if (t) { P.qGo = { x: t.x, z: t.z, name: q.title, clique: true }; if (typeof autoStart === 'function') autoStart(true); } } } Audio8.sfx('click'); log(`🧭 Seguindo <b style="color:${colorOf(byId[id])}">${byId[id].title}</b>.`, 'sys'); }
   function readyCount() { return Object.keys(S().act).map(id => byId[id]).filter(q => q && ready(q)).length; }
+  /* 31/12 (o Rone: "a quest dele não aparece aqui", com a foto do quadro Missões): a provação do Vigia Morvan em andamento, em qualquer evolução, fica
+     no alto do quadro, nos dois tamanhos dele. A contagem sobe durante a caçada e o toque vai atrás; pronta, leva de volta ao Morvan. */
+  let evT = 0, evH = '', evF = false;
+  const evoCacando = L => { const v = IrAtras.viagem, B = typeof AutoCaca !== 'undefined' && AutoCaca.on && P.autoCfg ? P.autoCfg.bichos : []; return L.find(l => l.tem < l.n && l.de && l.de.kill && ((v && v.t === l.de.kill) || B.includes(l.de.kill))); };
+  function evo(compact) {
+    if (typeof Evo === 'undefined' || !Evo.diario || !Evo.card) return ''; const agora = performance.now(); if (agora - evT < 250) return evH; evT = agora; evH = ''; evF = false;
+    const c = Evo.card(), D = c && c.k !== 'go' ? Evo.diario() : null; if (!D) return ''; const ic = `<img class="q-ic" src="${window.GAME_BASE || ''}arte/ui/btn_evo.webp" alt="">`, nm = `<b style="color:#d9b8ff">${ic} ${D.title}</b>`;
+    if (c.k === 'done') return evH = `<div class="qi" data-evo="m">${nm}<br>✅ Volte ao Vigia Morvan</div>`;
+    const F = D.L.map((l, i) => ({ l, i })).filter(q => q.l.tem < q.l.n), v = evoCacando(D.L); if (v) { evF = true; F.sort((a, b) => (b.l === v) - (a.l === v)); }
+    const lim = compact || TOUCH ? 1 : 3, ls = F.slice(0, lim), mais = F.length - ls.length;
+    return evH = `<div class="qi${evF ? ' focus' : ''}" data-evo="${ls.length ? ls[0].i : 'm'}">${nm}<br>${ls.map(({ l, i }) => `<span data-evo="${i}">${l.txt.replace(/^(Derrote|Traga|Vença) ([\d.]+ )?(vezes )?(a |o )?/, '').replace(/^./, x => x.toUpperCase())} <b>${l.tem.toLocaleString('pt-BR')}/${l.n.toLocaleString('pt-BR')}</b></span>`).join('<br>')}${mais > 0 ? ` <small>· e mais ${mais}</small>` : ''}</div>`;
+  }
+  /* toque na provação: vai atrás do que falta (ou volta ao Morvan); tocar de novo com o herói indo para ele parar */
+  function evoVai(k) {
+    if (AUTO.on || (typeof AutoCaca !== 'undefined' && AutoCaca.on)) { if (AUTO.on) autoStop('🚶 Parou.'); if (AutoCaca.on) AutoCaca.parar('🚶 Parou.'); P.qGo = null; evT = 0; return; }
+    Audio8.sfx('click'); if (k === 'm') { Degraus.ateMorvan(); return; } const D = Evo.diario(), l = D && D.L[+k], a = l && (l.ir ? l : IrAtras.de(l.de)); largaCaca(); if (a) a.ir(); evT = 0;
+  }
+  /* toque numa missão do quadro: na rua anda até o lugar, como sempre; dentro da Torre, do Limiar ou de uma masmorra, pergunta se quer sair e ir (antes só dizia que não tinha lugar) */
+  function quadroVai(id) {
+    const q = byId[id]; if (!q) return; Audio8.sfx('click'); if (inTower(P.z) && !q.cap) { const i = ready(q) ? -1 : q.steps.findIndex((s, k) => prog(q, k) < need(s)), n = i < 0 && !q.board && npcByName(q.to || q.giver); if (i >= 0 && !q.steps[i].reach && IrAtras.de(q.steps[i])) return API().passo(q, i); if (n) { P.qFocus = q.id; return IrAtras.livre(n.name, () => IrAtras.anda(n.x, n.z, n.name)); } }
+    API().segue(q);
+  }
   function html(compact) {
     // principal primeiro, depois as mais novas (a última aceita aparece sempre); o resto vira "+N"
     const all = Object.keys(S().act).map(id => byId[id]).filter(Boolean), main = all.filter(q => q.type === 'principal'), rest = all.filter(q => q.type !== 'principal').reverse();
     const ord = main.concat(rest), fq = ord.find(q => q.id === focusId()), act = (fq ? [fq, ...ord.filter(q => q !== fq)] : ord).slice(0, compact ? 1 : 4), more = all.length - act.length;
     const G = P.qGo && P.qGo.qt ? P.qGo : null, pegar = G ? `<div class="qi focus" data-qgo="1"><b style="color:${G.qc || 'var(--gold)'}">Pegar: ${G.qt}</b><br>com ${G.name}</div>` : '';
-    if (!act.length) return `<div class="wt"><img class="q-ic" src="${window.GAME_BASE || ''}arte/ui/btn_missoes2.webp" alt=""> Missões${typeof AUTO !== 'undefined' && AUTO.on ? ' <small>andando</small>' : ''}</div><div class="wb">${pegar}<div class="qi qmore">${G ? 'Ver o diário' : 'Nenhuma ativa · toque para ver as disponíveis'}</div></div>`;
-    return `<div class="wt"><img class="q-ic" src="${window.GAME_BASE || ''}arte/ui/btn_missoes2.webp" alt=""> Missões${typeof AUTO !== 'undefined' && AUTO.on ? ' <small>andando</small>' : ' <small>diário</small>'}</div><div class="wb">` + pegar + act.map(q => q !== fq && act.length > 2 ? compact(q) : `<div class="qi${q.id === focusId() && !G ? ' focus' : ''}" data-q="${q.id}"><b style="color:${colorOf(q)}">${marca(q)} ${q.title}</b><br>${ready(q) ? `✅ Volte a ${q.board ? 'o Quadro de Caça' : (q.to || q.giver)}` : q.steps.length ? q.steps.map((st, i) => `${stepTxt(st, i, q)} <b>${prog(q, i)}/${need(st)}</b>`).join('<br>') : `Fale com ${q.to || q.giver}`}</div>`).join('') + (more > 0 ? `<div class="qi qmore">+${more} ${more > 1 ? 'missões' : 'missão'} </div>` : '') + `</div>`;
+    const ev = evo(compact);
+    if (!act.length) return `<div class="wt"><img class="q-ic" src="${window.GAME_BASE || ''}arte/ui/btn_missoes2.webp" alt=""> Missões${typeof AUTO !== 'undefined' && AUTO.on ? ' <small>andando</small>' : ''}</div><div class="wb">${ev}${pegar}<div class="qi qmore">${G ? 'Ver o diário' : 'Nenhuma ativa · toque para ver as disponíveis'}</div></div>`;
+    return `<div class="wt"><img class="q-ic" src="${window.GAME_BASE || ''}arte/ui/btn_missoes2.webp" alt=""> Missões${typeof AUTO !== 'undefined' && AUTO.on ? ' <small>andando</small>' : ' <small>diário</small>'}</div><div class="wb">` + ev + pegar + act.map(q => q !== fq && act.length > 2 ? compact(q) : `<div class="qi${q.id === focusId() && !G && !evF ? ' focus' : ''}" data-q="${q.id}"><b style="color:${colorOf(q)}">${marca(q)} ${q.title}</b><br>${ready(q) ? `✅ Volte a ${q.board ? 'o Quadro de Caça' : (q.to || q.giver)}` : q.steps.length ? q.steps.map((st, i) => `${stepTxt(st, i, q)} <b>${prog(q, i)}/${need(st)}</b>`).join('<br>') : `Fale com ${q.to || q.giver}`}</div>`).join('') + (more > 0 ? `<div class="qi qmore">+${more} ${more > 1 ? 'missões' : 'missão'} </div>` : '') + `</div>`;
   }
   // destino da seta: missão principal ativa (ou a primeira)
   // destino em outra região (painel de MVP, missão, qualquer "ir até"): vai passagem por passagem.
@@ -313,10 +336,10 @@ const Quests = (() => {
   function target0() {
     if (P.qGo && P.qGo.reg) {                        // indo para outro mapa (Mapa do Mundo): passagem por passagem até chegar
       const G = P.qGo, aqui = inTower(P.z) ? 'torre' : mapaDe(P.x, P.z);
-      if (aqui === G.reg || (G.reg === 'torre' && Math.hypot(P.x - Tower.door.x, P.z - Tower.door.z) < 6)) { if (G.fim && Math.hypot(P.x - G.fim.x, P.z - G.fim.z) > 4) { G.x = G.fim.x; G.z = G.fim.z; G.name = `o ponto marcado (${G.regN})`; return G; } log(`🧭 Você chegou: <b>${G.regN}</b>.`, 'sys'); P.qGo = null; return null; }
+      if (aqui === G.reg || (G.reg === 'torre' && Math.hypot(P.x - Tower.door.x, P.z - Tower.door.z) < 6)) { const n = npcDoAlvo(G); if (G.fim && Math.hypot(P.x - G.fim.x, P.z - G.fim.z) > (n ? AUTO.on ? alcanceNpc(n) : 4 : 4)) { G.x = G.fim.x; G.z = G.fim.z; G.name = n ? n.name : `o ponto marcado (${G.regN})`; return G; } log(`🧭 Você chegou: <b>${n ? n.name : G.regN}</b>.`, 'sys'); chegouAlvo(G, ''); return null; }   /* parava a seta sem parar o AUTO: ele passava direto pela pessoa e ia para a missão da vez */
       const w = BigMap.rota(aqui, G.reg); G.x = w.x; G.z = w.z; G.name = `${w.name}, caminho para ${G.regN}`; return G;
     }
-    if (P.qGo) { if (!P.qGo.grave && Math.hypot(P.x - P.qGo.x, P.z - P.qGo.z) < (P.qGo.quadro ? 1.1 : P.qGo.name === 'o ponto marcado' ? 1.3 : 4)) { if (!P.qGo.seguir) log(`🧭 Você chegou: <b>${P.qGo.name}</b>.`, 'sys'); const seg = P.qGo.seguir; P.qGo = null; if (!seg && typeof autoStop === 'function' && typeof AUTO !== 'undefined' && AUTO.on) { autoStop(''); return null; } } else return P.qGo; }
+    if (P.qGo) { if (!P.qGo.grave && Math.hypot(P.x - P.qGo.x, P.z - P.qGo.z) < (P.qGo.quadro ? 1.1 : P.qGo.name === 'o ponto marcado' ? 1.3 : AUTO.on && npcDoAlvo(P.qGo) ? .1 : 4)) { if (!P.qGo.seguir) log(`🧭 Você chegou: <b>${P.qGo.name}</b>.`, 'sys'); const seg = P.qGo.seguir; P.qGo = null; if (!seg && typeof autoStop === 'function' && typeof AUTO !== 'undefined' && AUTO.on) { autoStop(''); return null; } } else return P.qGo; }
     const act = Object.keys(S().act).map(id => byId[id]).filter(Boolean);
     const q = byId[focusId()]; if (!q || (q.cap && zoneOf(P.x, P.z) !== q.cap)) return null;   /* missão de Capítulo só tem seta dentro dele */
     if (ready(q) || !q.steps.length) { if (q.board) return frenteQuadro(BOARDS[q.board]); const n = npcByName(q.to || q.giver); return n ? { x: n.x, z: n.z } : null; }
@@ -500,6 +523,6 @@ const Quests = (() => {
   }
   /* missões que chegam depois, de outros arquivos (vozes.js) */
   function junta(L) { for (const q of L) if (!byId[q.id]) { Q.push(q); byId[q.id] = q; } }
-  return { falta, lembra, junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], pronta: id => !!byId[id] && !!ready(byId[id]), segue: id => byId[id] && API().segue(byId[id]), busca: id => byId[id] && API().busca(byId[id]), passo: (id, i) => stepTxt(byId[id].steps[i], i, byId[id]), byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
+  return { falta, lembra, evoVai, quadroVai, junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], pronta: id => !!byId[id] && !!ready(byId[id]), segue: id => byId[id] && API().segue(byId[id]), busca: id => byId[id] && API().busca(byId[id]), passo: (id, i) => stepTxt(byId[id].steps[i], i, byId[id]), byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
 })();
 Quests.build();

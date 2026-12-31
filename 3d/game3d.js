@@ -268,6 +268,11 @@ function autoStart(quieto) {
   Object.assign(AUTO, { on: true, chk: 0, cx: P.x, cz: P.z, hp: P.hp, tgT: 0, fuga: null, stuck: 0 }); document.body.classList.add('walking');
   if (!quieto) log('🚶 Andando sozinho até o objetivo. Mexa o joystick para parar.', 'sys');
 }
+/* 31/12 (o Rone, indo até o Vigia Morvan: "Faz o jogador parar perto dele também quando chega"): quem vai até um morador para ao lado, de
+   frente e no alcance da conversa. Antes o AUTO largava a 3 ou 4 m, de lado (a conversa abre a menos de 3), e, vindo de outro mapa, nem parava. */
+function npcDoAlvo(T) { if (!T || T.quadro || T.name === 'o ponto marcado') return null; if (T.npcN) return NPCS.find(n => n.name === T.npcN) || null; const q = T.fim || T; let b = null, bd = 1.8; for (const n of NPCS) if (!n.hidden) { const d = Math.hypot(n.x - q.x, n.z - q.z); if (d < bd) { bd = d; b = n; } } return b; }
+const alcanceNpc = n => (n.raio || 3) - .6;
+function chegouAlvo(T, msg) { const n = npcDoAlvo(T); if (n) P.face = Math.atan2(n.x - P.x, n.z - P.z); if (T === P.qGo && !T.seguir) P.qGo = null; autoStop(msg); }
 function autoStop(msg) { if (!AUTO.on) return; AUTO.on = false; document.body.classList.remove('walking'); if (msg) log(msg, 'sys'); $('quest').dataset.h = ''; }
 // 🏰 muralha de Solmira (pedido do Rone: o AUTO ficava indo e voltando no muro): se você e o alvo estão de lados diferentes
 // do muro, passa pelo portão (leste ou oeste) que der o caminho mais curto: primeiro até a frente dele, depois atravessa
@@ -342,8 +347,11 @@ function autoDir(dt) {
   if (P.noAr) return null;   /* quem leva é o ninho.js */
   // levar um golpe não para mais a caminhada; só para se a vida ficar baixa (aí é hora de lutar ou tomar poção)
   if (P.hp < stats.maxHp() * 0.3) { autoStop('⚠️ Vida baixa: parou de andar sozinho. Lute ou tome uma poção.'); return null; }   // (era 50%: parava demais no meio da missão)
-  const pt = portaPerto(T), W0 = autoWaypoint(pt || T), W = pt && W0.end ? { x: pt.x, z: pt.z } : W0, dx = W.x - P.x, dz = W.z - P.z, d = Math.hypot(dx, dz);
-  if (W.end && (d < (T.quadro ? 1.1 : T.name === 'o ponto marcado' ? 1.2 : 3) || (T.quadro && Math.hypot(P.x - T.quadro.x, P.z - T.quadro.z) < 2.3 && P.z > T.quadro.z))) { if (T.quadro) P.face = Math.atan2(T.quadro.x - P.x, T.quadro.z - P.z); if (T === P.qGo && !T.seguir) P.qGo = null; autoStop(T.quadro ? '' : '🚶 Você chegou.'); return null; }   // chegou
+  const pt = npcDoAlvo(T) ? null : portaPerto(T) /* quem mora ao lado de uma passagem (os dois da Margem) é a pessoa, não a passagem */, W0 = autoWaypoint(pt || T), W = pt && W0.end ? { x: pt.x, z: pt.z } : W0, dx = W.x - P.x, dz = W.z - P.z, d = Math.hypot(dx, dz);
+  const nA = W.end ? npcDoAlvo(T) : null;
+  if (nA) { const dn = Math.hypot(nA.x - P.x, nA.z - P.z), rA = alcanceNpc(nA); if (dn < rA + 1.6 && dn > rA) { if (AUTO.pn !== nA || dn < AUTO.pd - .12) { AUTO.pn = nA; AUTO.pd = dn; AUTO.pt = time; } } else AUTO.pn = null;
+    if (dn <= rA || (AUTO.pn === nA && time - AUTO.pt > .9)) { chegouAlvo(T, `🧭 Você chegou: <b>${nA.name}</b>.`); AUTO.pn = null; return null; } }   /* balcão ou gente no meio: não chega mais perto, então já está ao lado dele */
+  else if (W.end && (d < (T.quadro ? 1.1 : T.name === 'o ponto marcado' ? 1.2 : 3) || (T.quadro && Math.hypot(P.x - T.quadro.x, P.z - T.quadro.z) < 2.3 && P.z > T.quadro.z))) { if (T.quadro) P.face = Math.atan2(T.quadro.x - P.x, T.quadro.z - P.z); if (T === P.qGo && !T.seguir) P.qGo = null; autoStop(T.quadro ? '' : '🚶 Você chegou.'); return null; }   // chegou
   let a = Math.atan2(dx, dz);
   const free = ang => !blocked(P.x + Math.sin(ang) * 1.3, P.z + Math.cos(ang) * 1.3) && !blocked(P.x + Math.sin(ang) * 0.6, P.z + Math.cos(ang) * 0.6);
   // 🧭 caminho de verdade (pedido do Rone: o AUTO travava em carroça, barraca, cerca "em qualquer lugar"):
@@ -1700,7 +1708,7 @@ const stats = {
   /* VIT também é casca: tira 0,2% do dano sofrido por ponto, até 25%; e cura melhor quem tem corpo: +0,3% por ponto, em você e no grupo */
   casca: () => 1 - Math.min(.25, .002 * P.vit),
   cura: () => 1 + .003 * P.vit,
-  maxSp: () => Math.round(((25 + P.int * 7 + P.lv * 3) * CLS().sp + gearB('sp')) * (1 + pas('sp'))),
+  maxSp: () => Math.round(((25 + P.int * 7 + P.lv * 3) * CLS().sp + gearB('sp')) * (1 + pas('sp')) * (typeof Livro !== 'undefined' && Livro && running ? 1 + Livro.bonus('sp') : 1)),
   aspd: () => Math.max(0.2, CLS().aspd * (1 - P.agi * 0.009 - P.dex * 0.003)) / bmul('aspd') * (typeof Degraus !== 'undefined' ? Degraus.aspd() : 1) * (typeof Poderes !== 'undefined' ? Poderes.aspd() : 1),
   // recarga das habilidades (pedido do Wesley: "tipo a DEX servia pra isso" no Ragnarok): DEX tira 0,3% por ponto, INT 0,1%; no máximo 40% a menos
   cdMul: () => Math.max(0.6, 1 - P.dex * 0.003 - P.int * 0.001) * (typeof Poderes !== 'undefined' ? 1 - Poderes.v('recarga') : 1),
@@ -2088,7 +2096,7 @@ function evoCard(dt) {
   let el = $('evocard');
   if (!el) {
     el = document.createElement('div'); el.id = 'evocard'; $('hud').appendChild(el);
-    el.addEventListener('click', () => { const t = Evo.target(); if (!t) return; Audio8.sfx('click'); const c = Evo.card(); if (c) P.evoMini = c.k; P.qGo = { ...t }; log(`🧭 A seta leva até <b>${t.name}</b>.`, 'sys'); if (typeof autoStart === 'function' && !inTower(P.z)) autoStart(); $('quest').dataset.h = ''; evoT = 0; });
+    el.addEventListener('click', () => { Audio8.sfx('click'); const c = Evo.card(); if (!c) return; P.evoMini = c.k; evoT = 0; if (c.k !== 'hunt') { Degraus.ateMorvan(); return; } const t = Evo.target(); if (!t) return; P.qGo = { ...t }; log(`🧭 A seta leva até <b>${t.name}</b>.`, 'sys'); if (typeof autoStart === 'function' && !inTower(P.z)) autoStart(); $('quest').dataset.h = ''; evoT = 0; });
   }
   const c = Evo.card();
   if (!c || dialogOpen || !$('chatbox').classList.contains('hidden')) { el.classList.add('hidden'); return; }                       // não cobre as janelas de conversa
@@ -2134,15 +2142,16 @@ function railTick(dt) {
     document.body.classList.toggle('com-janela', larg > 0);
     /* tela cheia (Ficha, Bestiário...): analógico, AUTO, botões e barra não ficam desenhados por cima */
     document.body.classList.toggle('com-janela-cheia', larg > innerWidth * 0.7); }
-  P.ui = P.ui || { kvx: false, evo: false, quest: false };
+  P.ui = P.ui || { kvx: false, evo: false, quest: false }; P.ui.evo = false;
   let r = $('rail');
   if (!r) {
     r = document.createElement('div'); r.id = 'rail'; $('hud').appendChild(r);
-    r.innerHTML = '<button data-p="quest" title="Missões"><i>📜</i><b></b></button><button data-p="evo" title="Evolução de classe"><i>⭐</i><b></b></button><button data-p="amigos" title="Amigos"><i>🤝</i><b></b></button><button data-p="kvx" title="Kravenox"><i>☠️</i><b></b></button>';
+    r.innerHTML = '<button data-p="quest" title="Missões"><i>📜</i><b></b></button><button data-p="evo" title="Evolução do seu herói"><i>⭐</i><b></b></button><button data-p="amigos" title="Amigos do Reino"><i>🤝</i><b></b></button><button data-p="kvx" title="O Primeiro Silêncio"><i>☠️</i><b></b></button>';
     r.addEventListener('pointerdown', e => { const b = e.target.closest('[data-p]'); if (!b) return; e.preventDefault(); e.stopPropagation(); Audio8.sfx('click');
       const k = b.dataset.p; if (k === 'quest') { if (typeof Quests !== 'undefined') Quests.journal(); return; } if (k === 'amigos') { if (typeof Desafios !== 'undefined') Desafios.amigos(); railT = 0; return; }
+      /* 31/12 (o Rone: "Sabe o que não sei é pra que serve esse segundo botão"): só ligava um cartãozinho; agora abre a janela da evolução, na forma da vez, com o que falta */
+      if (k === 'evo') { P.ui.evo = false; if (typeof Degraus !== 'undefined') Degraus.painel(true); railT = 0; return; }
       const was = P.ui[k]; P.ui.kvx = P.ui.evo = false; P.ui[k] = !was;
-      if (k === 'evo' && P.ui.evo && typeof Evo !== 'undefined') { const c = Evo.card(); if (c) P.evoMini = c.k; }
       $('quest').dataset.h = ''; evoT = 0; railT = 0; });
   }
   const st = $('status').getBoundingClientRect();
@@ -2692,7 +2701,7 @@ function updatePlayer(dt) {
   if ((ix || iz) && AUTO.on) autoStop('');
   if ((ix || iz) && P.caca) P.caca = null;
   if ((ix || iz) && P.falarCom) P.falarCom = null;
-  if (P.falarCom && !dialogOpen && Math.hypot(P.falarCom.x - P.x, P.falarCom.z - P.z) < 3.2) { const n = P.falarCom; P.falarCom = null; if (AUTO.on) autoStop(''); talk(n); }
+  if (P.falarCom && !dialogOpen && Math.hypot(P.falarCom.x - P.x, P.falarCom.z - P.z) < (P.falarCom.raio || 3) - .3) { const n = P.falarCom; P.falarCom = null; if (AUTO.on) autoStop(''); talk(n); }
   if (!ix && !iz && P.caca && !dialogOpen) {                       // PC: monstro clicado — vai até ele e ataca até cair
     const m = P.caca, d = Math.hypot(m.x - P.x, m.z - P.z);
     const limite = typeof AutoCaca !== 'undefined' && AutoCaca.on ? 140 : 45;   // na caça automática o raio pode ser grande (antes largava o bicho a 45 m, escolhia de novo e ficava parado)
@@ -3096,11 +3105,11 @@ function updateHUD() {
   const qt = questTarget(), qd = qt ? Math.round(Math.hypot(qt.x - P.x, qt.z - P.z)) : 0;
   const qh = q ? `<div class="wt">📜 Missão</div><div class="wb">${q.txt}<br><b>${Math.min(P.qcount, q.n)} / ${q.n}</b>${P.qcount >= q.n ? ' — fale com a Mestra Odete' : ''}${qt && qd > 5 ? `<br><span class="qd">📍 ${qd} m · siga a seta dourada</span>` : ''}</div>` : '';
   const ui = P.ui || {};
-  const qh2 = (ui.quest && typeof Evo !== 'undefined' && Evo.active ? Evo.html() : '') + (typeof Quests !== 'undefined' ? Quests.html(!ui.quest) : qh) || `<div class="wt">📜 Missões</div><div class="wb">Todas concluídas!</div>`;
+  const qh2 = (typeof Quests !== 'undefined' ? Quests.html(!ui.quest) : qh) || `<div class="wt">📜 Missões</div><div class="wb">Todas concluídas!</div>`;
   const dsf = (typeof Grupo !== 'undefined' ? Grupo.html() : '') + (typeof Desafios !== 'undefined' && Desafios.painel ? Desafios.painel() : '');                // etapa dos amigos/desafios que você está caçando
   const qh3 = dsf ? (qh2.endsWith('</div></div>') ? qh2.slice(0, -6) + dsf + '</div>' : qh2 + `<div class="wb">${dsf}</div>`) : qh2;
   if ($('quest').dataset.h !== qh3) { $('quest').innerHTML = qh3; $('quest').dataset.h = qh3; }
-  if (!$('quest').dataset.on) { $('quest').dataset.on = 1; $('quest').addEventListener('pointerdown', e => { if (e.target.closest('[data-grupo]') && typeof Grupo !== 'undefined') { Grupo.painel(); return; } if (e.target.closest('[data-dsf]') && typeof Desafios !== 'undefined') { Desafios.abrirFoco(); return; } if (e.target.closest('[data-qgo]')) { if (AUTO.on) autoStop('🚶 Parou.'); else autoStart(); $('quest').dataset.h = ''; return; } if (e.target.closest('.wt, .qmore') && typeof Quests !== 'undefined') { Audio8.sfx('click'); Quests.journal(); return; } const t = e.target.closest('[data-q]'); if (t && typeof Quests !== 'undefined') { const same = P.qFocus === t.dataset.q; if (same && AUTO.on) autoStop('🚶 Parou.'); else { if (!same) Quests.follow(t.dataset.q); else Audio8.sfx('click'); P.qFocus = t.dataset.q; autoStart(); } $('quest').dataset.h = ''; } }); }
+  if (!$('quest').dataset.on) { $('quest').dataset.on = 1; $('quest').addEventListener('pointerdown', e => { if (e.target.closest('[data-grupo]') && typeof Grupo !== 'undefined') { Grupo.painel(); return; } { const ev = e.target.closest('[data-evo]'); if (ev && typeof Quests !== 'undefined') { Quests.evoVai(ev.dataset.evo); $('quest').dataset.h = ''; return; } } if (e.target.closest('[data-dsf]') && typeof Desafios !== 'undefined') { Desafios.abrirFoco(); return; } if (e.target.closest('[data-qgo]')) { if (AUTO.on) autoStop('🚶 Parou.'); else autoStart(); $('quest').dataset.h = ''; return; } if (e.target.closest('.wt, .qmore') && typeof Quests !== 'undefined') { Audio8.sfx('click'); Quests.journal(); return; } const t = e.target.closest('[data-q]'); if (t && typeof Quests !== 'undefined') { const same = P.qFocus === t.dataset.q; if (same && AUTO.on) autoStop('🚶 Parou.'); else Quests.quadroVai(t.dataset.q); $('quest').dataset.h = ''; } }); }
   if (!$('statwin').classList.contains('hidden')) renderStats();
 }
 // indicador de ritmo
@@ -3262,13 +3271,13 @@ const BigMap = (() => {
     const rvm = vm && REG.find(r => r.id === vm);
     titulo(view ? view.n : (REG.find(r => r.id === (vm || regDe())) || { n: 'Mapa do Reino' }).n, 'arte/' + (lim ? 'ui/ic_porta' : view ? brasao(view.z) : 'ui/ic_mapa'));
     box.querySelector('.bm-back').innerHTML = !view || lim ? `<img src="${window.GAME_BASE || ''}arte/ui/ic_globo.webp" alt="">Mundo` : '← ' + (REG.find(r => r.id === (vm || regDe())) || { n: 'Voltar' }).n;
-    const list = box.querySelector('.bm-list');
+    const list = box.querySelector('.bm-list'); list.dataset.mundo = '';
     if (lim) { list.style.display = ''; list.innerHTML = '<h4>Para onde você quer ir?</h4>' + Central.portas().map((d, i) => `<div class="bm-npc" data-porta="${i}"><img src="${window.GAME_BASE || ''}arte/${d.ic}.webp" alt=""><b>${d.nome}<small style="color:${d.css}">${d.lv}</small></b><em>ir ›</em></div>`).join(''); }
-    else if (view) { list.style.display = ''; list.innerHTML = '<h4>Moradores</h4>' + npcsOf(view).map(n => { const T = typeof Placas !== 'undefined' && Placas.tipo(n); return `<div class="bm-npc" data-npc="${NPCS.indexOf(n)}">${T ? `<img src="${window.GAME_BASE || ''}arte/${T[1]}.webp" alt="">` : ''}<b>${n.name}${T ? `<small style="color:${T[2]}">${T[0]}</small>` : ''}</b><em>ir ›</em></div>`; }).join('') || '<i>Ninguém aqui.</i>'; }
+    else if (view) { list.style.display = ''; list.innerHTML = Placas.lista(npcsOf(view)) || '<i>Ninguém aqui.</i>'; list.scrollTop = 0; }
     else list.style.display = 'none';
     box.querySelector('.bm-leg').innerHTML = view ? '<span>Toque num morador (na lista ou no mapa) e o seu herói vai sozinho até ele.</span>' : '<span>Toque num ponto: o seu herói vai sozinho até lá, mesmo em outro mapa. Toque numa cidade para abrir o mapa dela. Pinça ou + amplia; arraste para mover.</span>';
-    const A = area(), listW = view ? Math.min(220, innerWidth * 0.3) : 0;
-    const baixo = innerHeight < 480, r = Math.min((innerWidth - (baixo ? 28 : 40) - listW) / A.w, (innerHeight - (baixo ? 58 : 100)) / A.h);
+    const A = area(), listW = view ? larguraLista() : 0, LT = innerWidth / zHud(), AT = innerHeight / zHud();
+    const baixo = innerHeight < 480, r = Math.min((LT - (baixo ? 36 : 48) - listW) / A.w, (AT - (baixo ? 58 : 100)) / A.h); if (view) { list.style.width = listW + 'px'; list.style.maxHeight = Math.round(A.h * r) + 'px'; }
     tam = { w: Math.round(A.w * r), h: Math.round(A.h * r), rf: devicePixelRatio > 1 ? 1.5 : 1 }; zoom = 1;
     wrap.style.margin = view ? '' : '0 auto';   // mapa estreito (Valdora) no meio, não encostado no canto
     box.classList.remove('hidden'); document.body.classList.add('com-mapa'); open = true; ajustar();
@@ -3318,13 +3327,18 @@ const BigMap = (() => {
     wrap.addEventListener('wheel', e => { e.preventDefault(); zoomEm(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0025)), e.clientX, e.clientY, true); }, { passive: false });
   }
   function titulo(t, ic) { box.querySelector('.bm-n').innerHTML = `<img src="${window.GAME_BASE || ''}${ic}.webp" alt="">${t}`; }
+  /* no computador a tela do jogo é ampliada (zoom do #hud): a conta do mapa era feita sem isso e o título, o ✕ e a lista ficavam cortados */
+  const zHud = () => parseFloat(getComputedStyle($('hud')).zoom) || 1, larguraLista = () => Math.min(250, innerWidth / zHud() * .3);
   function showMundo() {
-    view = 'mundo';
+    view = 'mundo'; const LT = innerWidth / zHud(), AT = innerHeight / zHud();
     box.querySelector('.bm-back').style.display = 'none';
     titulo('Mapa do Mundo', 'arte/ui/ic_globo');
-    box.querySelector('.bm-list').style.display = 'none';
+    /* 31/12 (o Rone: "achar npc de teleporte das cidades ou pro limiar está difícil"): um toque no minimapa já mostra, ao lado do mundo, quem leva a
+       outro lugar, a loja e a cura da cidade em que a pessoa está (ou da mais perto); no segundo toque o herói vai sozinho */
+    { const l = box.querySelector('.bm-list'), estreita = LT < 620, c = inTower(P.z) || estreita ? null : cities().slice().sort((a, b) => Math.hypot(a.c.x - P.x, a.c.z - P.z) - Math.hypot(b.c.x - P.x, b.c.z - P.z))[0];
+      l.style.display = c ? '' : 'none'; l.dataset.mundo = c ? '1' : ''; if (c) { const dentro = Math.hypot(c.c.x - P.x, c.c.z - P.z) < c.R * 1.5; l.innerHTML = `<div class="bm-aqui"><b>${c.n}</b><small>${dentro ? 'você está aqui' : 'a cidade mais perto'}</small></div>${Placas.lista(npcsOf(c), true)}<button class="bm-abre">Ver o mapa da cidade</button>`; l.querySelector('.bm-abre').onclick = e => { e.stopPropagation(); Audio8.sfx('click'); show(c); }; l.scrollTop = 0; } }
     box.querySelector('.bm-leg').innerHTML = '<span>Toque num lugar para abrir o mapa dele e escolher para onde ir. Pinça ou + amplia; arraste para mover. Os Guias de Viagem levam de uma cidade para outra.</span>';
-    const r = Math.min((innerWidth - 28) / 16, (innerHeight - (innerHeight < 480 ? 58 : 110)) / 9);
+    const lst = box.querySelector('.bm-list'), lw = lst.dataset.mundo ? larguraLista() : 0, r = Math.min((LT - 44 - lw) / 16, (AT - (innerHeight < 480 ? 58 : 110)) / 9); if (lw) { lst.style.width = lw + 'px'; lst.style.maxHeight = Math.round(9 * r) + 'px'; }
     tam = { w: Math.round(16 * r), h: Math.round(9 * r), rf: devicePixelRatio > 1 ? 2 : 1, max: 2400 }; zoom = 1;
     wrap.style.margin = '0 auto';
     box.classList.remove('hidden'); document.body.classList.add('com-mapa'); open = true; ajustar();
@@ -3361,8 +3375,9 @@ const BigMap = (() => {
     }
     for (const m of mobs) { if (m.dead || !(m.d.boss || m.d.alfa) || m.x < A.x0 || m.x > A.x0 + A.w || m.z < A.z0 || m.z > A.z0 + A.h) continue; const x = X(m.x), y = Z(m.z); if (m.d.boss) Mapas.icone(g, 'ui/ic_caveira', x, y, f * .85, '#ff4a4a'); else Mapas.estrela(g, x, y, f * .5); }
     if (lim) for (const d of Central.portas()) { const x = X(d.x), y = Z(d.z), r = f * 1.05, fs = f * .68, F0 = '800 §px Nunito, sans-serif'; if (y > H + r) continue; Mapas.icone(g, d.ic, x, y, r, d.css); ocupa(x, y, r * 2, r * 2); const nm = { cata: 'Catacumbas', fcinzas: 'Cinzas', ftrono: 'Trono', fsinos: 'Campanário', cripta: 'Cripta', templo: 'Templo', mina: 'Mina', arena: 'Duelos', jfliper: 'Fliperama', jcorrida: 'Trilha', jblocos: 'Blocos', capitulos: 'Capítulos', facc: 'Facções' }[d.id] || d.nome, w = larg(nm, fs, F0); letra(nm, x, y + r + fs, fs, '#fff4d8', F0); ocupa(x, y + r + fs * .65, w, fs); }
-    else if (view) for (const n of npcsOf(view)) { const x = X(n.x), y = Z(n.z), T = typeof Placas !== 'undefined' && Placas.tipo(n), r = f * .92; if (T) Mapas.icone(g, T[1], x, y, r, T[2]); else { g.beginPath(); g.arc(x, y, r * .4, 0, TAU); g.fillStyle = '#ffcf40'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#120a1c'; g.stroke(); } ocupa(x, y, r * 2, r * 2); }
-    if (view && !lim) for (const n of npcsOf(view)) { const x = X(n.x), y = Z(n.z), fs = f * .62, F0 = '800 §px Nunito, sans-serif', w = larg(n.name, fs, F0), r = f * .92; for (const ly of [y + r + fs * 1.0, y - r - fs * .45]) if (cabe(x, ly - fs * .35, w, fs)) { letra(n.name, x, ly, fs, '#fff4d8', F0); ocupa(x, ly - fs * .35, w + 4, fs); break; } }
+    else if (view) for (const n of npcsOf(view)) { const x = X(n.x), y = Z(n.z), T = typeof Placas !== 'undefined' && Placas.tipo(n), r = f * (Placas.leva(n) ? 1.35 : .92); if (T) { if (Placas.leva(n)) { g.beginPath(); g.arc(x, y, r * 1.35, 0, TAU); g.fillStyle = T[2] + '55'; g.fill(); } Mapas.icone(g, T[1], x, y, r, T[2]); } else { g.beginPath(); g.arc(x, y, r * .4, 0, TAU); g.fillStyle = '#ffcf40'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#120a1c'; g.stroke(); } ocupa(x, y, r * 2, r * 2); }
+    /* primeiro quem leva a outro lugar, depois os serviços (pelo que fazem) e, onde couber, o nome dos outros */
+    if (view && !lim) for (const n of npcsOf(view).sort((a, b) => (Placas.leva(b) ? 2 : Placas.curto(b) ? 1 : 0) - (Placas.leva(a) ? 2 : Placas.curto(a) ? 1 : 0))) { const cu = Placas.curto(n), le = Placas.leva(n), nm = cu || n.name, x = X(n.x), y = Z(n.z), fs = f * (le ? .86 : cu ? .72 : .58), F0 = '900 §px Nunito, sans-serif', w = larg(nm, fs, F0), r = f * (le ? 1.35 : .92); for (const ly of [y + r + fs * 1.0, y - r - fs * .45]) if (cabe(x, ly - fs * .35, w, fs)) { letra(nm, x, ly, fs, cu ? Placas.tipo(n)[2] : '#fff4d8', F0); ocupa(x, ly - fs * .35, w + 4, fs); break; } }
     if (typeof Net !== 'undefined' && Net.peers) for (const r of Net.peers()) { g.fillStyle = r.s && r.s.gp && r.s.gp === P.grupo ? '#7dff6a' : '#6ab0ff'; g.beginPath(); g.arc(X(r.x), Z(r.z), 2.2 * k / u, 0, TAU); g.fill(); }
     const qt = questTarget(), px = X(P.x), pz = Z(P.z);
     if (qt) {
@@ -3969,7 +3984,7 @@ function cliqueMundo(cx, cy) {
   { const pr = jogadorNoToque(cx, cy); if (pr && typeof Jogadores !== 'undefined') { Jogadores.menu(pr); return; } }   // clicou em outro jogador: menu dele
   const alvo = soMouse(cx, cy);
   if (alvo && alvo.tipo === 'mob') { if (AUTO.on) autoStop(''); P.alvo = alvo.o; P.caca = alvo.o; P.face = Math.atan2(alvo.o.x - P.x, alvo.o.z - P.z); return; }        // clicou no monstro: vai até ele e ataca até cair
-  if (alvo && alvo.tipo === 'npc') { const n = alvo.o; P.caca = null; const rn = n.raio || 3, dn = Math.hypot(n.x - P.x, n.z - P.z); if (dn < rn + .2) talk(n); else { const kn = n.raio ? (n.raio - .5) / dn : 0; P.qGo = { x: n.x + (P.x - n.x) * kn, z: n.z + (P.z - n.z) * kn, name: n.name, clique: inTower(n.z) || undefined }; P.falarCom = n; if (typeof autoStart === 'function') autoStart(); } return; }
+  if (alvo && alvo.tipo === 'npc') { const n = alvo.o; P.caca = null; const rn = n.raio || 3, dn = Math.hypot(n.x - P.x, n.z - P.z); if (dn < rn + .2) talk(n); else { const kn = n.raio ? (n.raio - .5) / dn : 0; P.qGo = { x: n.x + (P.x - n.x) * kn, z: n.z + (P.z - n.z) * kn, name: n.name, npcN: n.name, clique: inTower(n.z) || undefined }; P.falarCom = n; if (typeof autoStart === 'function') autoStart(); } return; }
   // clicou no chão: anda até lá
   const r = cvEl.getBoundingClientRect(); _ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   _ray.setFromCamera(_ndc, camera);
@@ -4111,8 +4126,8 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest && e.target.closest('#rail [data-p]'); if (!b) return;
-  const k = b.dataset.p; if (k === 'evo') return;
-  fecharJanelas(k === 'kvx' ? 'kvx' : 'dialog');
+  const k = b.dataset.p;
+  fecharJanelas(k === 'kvx' ? 'kvx' : k === 'evo' ? 'formaswin' : 'dialog');
 }, true);
 // ---------------- chat: 🌍 mundo todo, 👥 grupo e 🛡️ guilda, com histórico só das conversas
 const CHAT_HIST = []; let chatCanal = 'mundo', chatNovas = 0;
