@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **Teleporte pelo mapa**: Abra o **Mapa do Mundo** e toque numa **cidade que você já visitou**: o botão **Teleportar** leva você na hora, pelas mesmas **50 coroas** do Guia de Viagem. Ele pergunta antes de gastar. Cidade nova: fale uma vez com o Guia de lá. Em luta ou dentro de masmorra e da Torre, não funciona.
 - **Ícones novos no menu**: Todos os botões do menu e as placas dos NPCs ganharam ícones feitos à mão pelo nosso estúdio: a **Mochila**, as **Masmorras**, o **Grupo** com Kravenox, Thornox e Lyra, e o **MVP** agora escrito. Os NPCs que apareciam com o ícone cortado também foram arrumados.
 - **Os mapas das terras também mudaram**: O **Reino**, a **Praia de Cômodo**, **Valdora** e a **Floresta Morta** ganharam o mesmo desenho novo do Mapa do Mundo: estradas, casas e matas fáceis de ver, sem aquele monte de pontinhos. Toque num ponto e o seu herói vai sozinho até lá.
 - **Mais NPCs com voz**: As **curandeiras**, os **Guias de Viagem** de todas as cidades e a **Cartomante Zaíra** agora falam, cada pessoa com o seu tom. Toque na frase para ouvir de novo. O volume é o dos efeitos, no botão de som.
