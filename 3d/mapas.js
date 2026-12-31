@@ -110,9 +110,12 @@ const Mapas = (() => {
     for (const [x, z] of portais()) { const a = X(x), b = Z(z); if (Math.hypot(a - M2, b - M2) < M2) portal(g, a, b, 9); }
     if (typeof Kvx !== 'undefined' && Kvx.active) { const a = X(TOWER.x), b = Z(TOWER.z); if (Math.hypot(a - M2, b - M2) < M2) icone(g, 'ui/ic_caveira', a, b, 13, '#ff4040'); }
     bichos(g, X, Z, M2);
-    for (const n of NPCS) { if (n.hidden) continue; const x = X(n.x), y = Z(n.z); if (Math.hypot(x - M2, y - M2) > M2 - 6) continue; const mk = n.markK || '', nova = mk.startsWith('!'), pronta = mk.startsWith('?') && !mk.endsWith('#7a7a88'); if (nova || pronta) selo(g, x, y, 10.5, nova ? '!' : '?', nova ? '#ffd23c' : '#5ab0ff', '#1a0c02'); else { const T = typeof Placas !== 'undefined' && Placas.tipo && Placas.tipo(n); if (T) icone(g, T[1], x, y, 8.5, T[2]); else { g.beginPath(); g.arc(x, y, 4.6, 0, TAU); g.fillStyle = '#ffcf40'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#120a1c'; g.stroke(); } } }
+    const leva = []; for (const n of NPCS) { if (n.hidden) continue; const x = X(n.x), y = Z(n.z), T0 = typeof Placas !== 'undefined' && Placas.tipo ? Placas.tipo(n) : null; if (T0 && Placas.leva(n)) { if (Math.hypot(n.x - P.x, n.z - P.z) < 130) leva.push([n, x, y, T0]); continue; } if (Math.hypot(x - M2, y - M2) > M2 - 6) continue; const mk = n.markK || '', nova = mk.startsWith('!'), pronta = mk.startsWith('?') && !mk.endsWith('#7a7a88'); if (nova || pronta) selo(g, x, y, 10.5, nova ? '!' : '?', nova ? '#ffd23c' : '#5ab0ff', '#1a0c02'); else { const T = T0; if (T) icone(g, T[1], x, y, Placas.curto(n) ? 13 : 9.5, T[2]); else { g.beginPath(); g.arc(x, y, 4.6, 0, TAU); g.fillStyle = '#ffcf40'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#120a1c'; g.stroke(); } } }
+    /* 31/12: quem leva a outra cidade ou ao Limiar aparece grande e, quando está fora do círculo, fica na beirada, do lado em que está */
+    for (const [n, x, y, T] of leva) { const d = Math.hypot(x - M2, y - M2), a = Math.atan2(y - M2, x - M2), longe = d > M2 - 30, u = longe ? M2 + Math.cos(a) * (M2 - 32) : x, w = longe ? M2 + Math.sin(a) * (M2 - 32) : y; if (longe) seta(g, M2 + Math.cos(a) * (M2 - 11), M2 + Math.sin(a) * (M2 - 11), a, 10, T[2]); g.beginPath(); g.arc(u, w, 22, 0, TAU); g.fillStyle = T[2] + '66'; g.fill(); icone(g, T[1], u, w, 17, T[2]); const mk = n.markK || ''; if (mk.startsWith('!') || (mk.startsWith('?') && !mk.endsWith('#7a7a88'))) selo(g, u + 13, w - 13, 8, mk[0], mk[0] === '!' ? '#ffd23c' : '#5ab0ff', '#1a0c02'); }
     gente(g, X, Z, P.x, P.z, k); if (fim) { if (fim[2] < lim) estrela(g, fim[0], fim[1], 13); else seta(g, M2 + Math.cos(fim[3]) * (lim + 2), M2 + Math.sin(fim[3]) * (lim + 2), fim[3], 13, '#ffd23c'); } eu(g, M2, M2, 12);
   }
+  const cidade = z => ZONA_CIDADE.has(z);
   const ZONA_CIDADE = new Set(['solmira', 'kharum', 'cidadela', 'sitio', 'acampamento', 'praia', 'clareira', 'vigilia', 'refugio', 'margem']);
 
   /* oito vezes por segundo no celular basta (antes era a cada quadro) */
@@ -122,5 +125,5 @@ const Mapas = (() => {
     mg.textAlign = 'left'; mg.drawImage(moldura(), 0, 0);
   }
   const falhou = id => !!(F[id] && F[id].erro), estado = (id, c) => (foto(id) ? '1' : '0') + (c && c.z ? (foto('c_' + c.z) ? '1' : '0') : '') + (falhou(id) ? 'x' : '');
-  return { mini, foto, fundo, falhou, estado, icone, selo, portal, estrela, eu, img, pedaco, N };
+  return { mini, cidade, foto, fundo, falhou, estado, icone, selo, portal, estrela, eu, img, pedaco, N };
 })();
