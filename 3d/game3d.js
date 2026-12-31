@@ -3273,13 +3273,13 @@ const BigMap = (() => {
     const rvm = vm && REG.find(r => r.id === vm);
     titulo(view ? view.n : (REG.find(r => r.id === (vm || regDe())) || { n: 'Mapa do Reino' }).n, 'arte/' + (lim ? 'ui/ic_porta' : view ? brasao(view.z) : 'ui/ic_mapa'));
     box.querySelector('.bm-back').innerHTML = !view || lim ? `<img src="${window.GAME_BASE || ''}arte/ui/ic_globo.webp" alt="">Mundo` : '← ' + (REG.find(r => r.id === (vm || regDe())) || { n: 'Voltar' }).n;
-    const list = box.querySelector('.bm-list');
+    const list = box.querySelector('.bm-list'); list.dataset.mundo = '';
     if (lim) { list.style.display = ''; list.innerHTML = '<h4>Para onde você quer ir?</h4>' + Central.portas().map((d, i) => `<div class="bm-npc" data-porta="${i}"><img src="${window.GAME_BASE || ''}arte/${d.ic}.webp" alt=""><b>${d.nome}<small style="color:${d.css}">${d.lv}</small></b><em>ir ›</em></div>`).join(''); }
-    else if (view) { list.style.display = ''; list.innerHTML = '<h4>Moradores</h4>' + npcsOf(view).map(n => { const T = typeof Placas !== 'undefined' && Placas.tipo(n); return `<div class="bm-npc" data-npc="${NPCS.indexOf(n)}">${T ? `<img src="${window.GAME_BASE || ''}arte/${T[1]}.webp" alt="">` : ''}<b>${n.name}${T ? `<small style="color:${T[2]}">${T[0]}</small>` : ''}</b><em>ir ›</em></div>`; }).join('') || '<i>Ninguém aqui.</i>'; }
+    else if (view) { list.style.display = ''; list.innerHTML = Placas.lista(npcsOf(view)) || '<i>Ninguém aqui.</i>'; list.scrollTop = 0; }
     else list.style.display = 'none';
     box.querySelector('.bm-leg').innerHTML = view ? '<span>Toque num morador (na lista ou no mapa) e o seu herói vai sozinho até ele.</span>' : '<span>Toque num ponto: o seu herói vai sozinho até lá, mesmo em outro mapa. Toque numa cidade para abrir o mapa dela. Pinça ou + amplia; arraste para mover.</span>';
-    const A = area(), listW = view ? Math.min(220, innerWidth * 0.3) : 0;
-    const baixo = innerHeight < 480, r = Math.min((innerWidth - (baixo ? 28 : 40) - listW) / A.w, (innerHeight - (baixo ? 58 : 100)) / A.h);
+    const A = area(), listW = view ? larguraLista() : 0, LT = innerWidth / zHud(), AT = innerHeight / zHud();
+    const baixo = innerHeight < 480, r = Math.min((LT - (baixo ? 36 : 48) - listW) / A.w, (AT - (baixo ? 58 : 100)) / A.h); if (view) { list.style.width = listW + 'px'; list.style.maxHeight = Math.round(A.h * r) + 'px'; }
     tam = { w: Math.round(A.w * r), h: Math.round(A.h * r), rf: devicePixelRatio > 1 ? 1.5 : 1 }; zoom = 1;
     wrap.style.margin = view ? '' : '0 auto';   // mapa estreito (Valdora) no meio, não encostado no canto
     box.classList.remove('hidden'); document.body.classList.add('com-mapa'); open = true; ajustar();
@@ -3329,13 +3329,18 @@ const BigMap = (() => {
     wrap.addEventListener('wheel', e => { e.preventDefault(); zoomEm(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0025)), e.clientX, e.clientY, true); }, { passive: false });
   }
   function titulo(t, ic) { box.querySelector('.bm-n').innerHTML = `<img src="${window.GAME_BASE || ''}${ic}.webp" alt="">${t}`; }
+  /* no computador a tela do jogo é ampliada (zoom do #hud): a conta do mapa era feita sem isso e o título, o ✕ e a lista ficavam cortados */
+  const zHud = () => parseFloat(getComputedStyle($('hud')).zoom) || 1, larguraLista = () => Math.min(250, innerWidth / zHud() * .3);
   function showMundo() {
-    view = 'mundo';
+    view = 'mundo'; const LT = innerWidth / zHud(), AT = innerHeight / zHud();
     box.querySelector('.bm-back').style.display = 'none';
     titulo('Mapa do Mundo', 'arte/ui/ic_globo');
-    box.querySelector('.bm-list').style.display = 'none';
+    /* 31/12 (o Rone: "achar npc de teleporte das cidades ou pro limiar está difícil"): um toque no minimapa já mostra, ao lado do mundo, quem leva a
+       outro lugar, a loja e a cura da cidade em que a pessoa está (ou da mais perto); no segundo toque o herói vai sozinho */
+    { const l = box.querySelector('.bm-list'), estreita = LT < 620, c = inTower(P.z) || estreita ? null : cities().slice().sort((a, b) => Math.hypot(a.c.x - P.x, a.c.z - P.z) - Math.hypot(b.c.x - P.x, b.c.z - P.z))[0];
+      l.style.display = c ? '' : 'none'; l.dataset.mundo = c ? '1' : ''; if (c) { const dentro = Math.hypot(c.c.x - P.x, c.c.z - P.z) < c.R * 1.5; l.innerHTML = `<div class="bm-aqui"><b>${c.n}</b><small>${dentro ? 'você está aqui' : 'a cidade mais perto'}</small></div>${Placas.lista(npcsOf(c), true)}<button class="bm-abre">Ver o mapa da cidade</button>`; l.querySelector('.bm-abre').onclick = e => { e.stopPropagation(); Audio8.sfx('click'); show(c); }; l.scrollTop = 0; } }
     box.querySelector('.bm-leg').innerHTML = '<span>Toque num lugar para abrir o mapa dele e escolher para onde ir. Pinça ou + amplia; arraste para mover. Os Guias de Viagem levam de uma cidade para outra.</span>';
-    const r = Math.min((innerWidth - 28) / 16, (innerHeight - (innerHeight < 480 ? 58 : 110)) / 9);
+    const lst = box.querySelector('.bm-list'), lw = lst.dataset.mundo ? larguraLista() : 0, r = Math.min((LT - 44 - lw) / 16, (AT - (innerHeight < 480 ? 58 : 110)) / 9); if (lw) { lst.style.width = lw + 'px'; lst.style.maxHeight = Math.round(9 * r) + 'px'; }
     tam = { w: Math.round(16 * r), h: Math.round(9 * r), rf: devicePixelRatio > 1 ? 2 : 1, max: 2400 }; zoom = 1;
     wrap.style.margin = '0 auto';
     box.classList.remove('hidden'); document.body.classList.add('com-mapa'); open = true; ajustar();
@@ -3372,8 +3377,9 @@ const BigMap = (() => {
     }
     for (const m of mobs) { if (m.dead || !(m.d.boss || m.d.alfa) || m.x < A.x0 || m.x > A.x0 + A.w || m.z < A.z0 || m.z > A.z0 + A.h) continue; const x = X(m.x), y = Z(m.z); if (m.d.boss) Mapas.icone(g, 'ui/ic_caveira', x, y, f * .85, '#ff4a4a'); else Mapas.estrela(g, x, y, f * .5); }
     if (lim) for (const d of Central.portas()) { const x = X(d.x), y = Z(d.z), r = f * 1.05, fs = f * .68, F0 = '800 §px Nunito, sans-serif'; if (y > H + r) continue; Mapas.icone(g, d.ic, x, y, r, d.css); ocupa(x, y, r * 2, r * 2); const nm = { cata: 'Catacumbas', fcinzas: 'Cinzas', ftrono: 'Trono', fsinos: 'Campanário', cripta: 'Cripta', templo: 'Templo', mina: 'Mina', arena: 'Duelos', jfliper: 'Fliperama', jcorrida: 'Trilha', jblocos: 'Blocos', capitulos: 'Capítulos', facc: 'Facções' }[d.id] || d.nome, w = larg(nm, fs, F0); letra(nm, x, y + r + fs, fs, '#fff4d8', F0); ocupa(x, y + r + fs * .65, w, fs); }
-    else if (view) for (const n of npcsOf(view)) { const x = X(n.x), y = Z(n.z), T = typeof Placas !== 'undefined' && Placas.tipo(n), r = f * .92; if (T) Mapas.icone(g, T[1], x, y, r, T[2]); else { g.beginPath(); g.arc(x, y, r * .4, 0, TAU); g.fillStyle = '#ffcf40'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#120a1c'; g.stroke(); } ocupa(x, y, r * 2, r * 2); }
-    if (view && !lim) for (const n of npcsOf(view)) { const x = X(n.x), y = Z(n.z), fs = f * .62, F0 = '800 §px Nunito, sans-serif', w = larg(n.name, fs, F0), r = f * .92; for (const ly of [y + r + fs * 1.0, y - r - fs * .45]) if (cabe(x, ly - fs * .35, w, fs)) { letra(n.name, x, ly, fs, '#fff4d8', F0); ocupa(x, ly - fs * .35, w + 4, fs); break; } }
+    else if (view) for (const n of npcsOf(view)) { const x = X(n.x), y = Z(n.z), T = typeof Placas !== 'undefined' && Placas.tipo(n), r = f * (Placas.leva(n) ? 1.35 : .92); if (T) { if (Placas.leva(n)) { g.beginPath(); g.arc(x, y, r * 1.35, 0, TAU); g.fillStyle = T[2] + '55'; g.fill(); } Mapas.icone(g, T[1], x, y, r, T[2]); } else { g.beginPath(); g.arc(x, y, r * .4, 0, TAU); g.fillStyle = '#ffcf40'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#120a1c'; g.stroke(); } ocupa(x, y, r * 2, r * 2); }
+    /* primeiro quem leva a outro lugar, depois os serviços (pelo que fazem) e, onde couber, o nome dos outros */
+    if (view && !lim) for (const n of npcsOf(view).sort((a, b) => (Placas.leva(b) ? 2 : Placas.curto(b) ? 1 : 0) - (Placas.leva(a) ? 2 : Placas.curto(a) ? 1 : 0))) { const cu = Placas.curto(n), le = Placas.leva(n), nm = cu || n.name, x = X(n.x), y = Z(n.z), fs = f * (le ? .86 : cu ? .72 : .58), F0 = '900 §px Nunito, sans-serif', w = larg(nm, fs, F0), r = f * (le ? 1.35 : .92); for (const ly of [y + r + fs * 1.0, y - r - fs * .45]) if (cabe(x, ly - fs * .35, w, fs)) { letra(nm, x, ly, fs, cu ? Placas.tipo(n)[2] : '#fff4d8', F0); ocupa(x, ly - fs * .35, w + 4, fs); break; } }
     if (typeof Net !== 'undefined' && Net.peers) for (const r of Net.peers()) { g.fillStyle = r.s && r.s.gp && r.s.gp === P.grupo ? '#7dff6a' : '#6ab0ff'; g.beginPath(); g.arc(X(r.x), Z(r.z), 2.2 * k / u, 0, TAU); g.fill(); }
     const qt = questTarget(), px = X(P.x), pz = Z(P.z);
     if (qt) {
