@@ -99,12 +99,14 @@ const VozNpc = (() => {
     'A Mulher sem Rosto': ['semrosto', { oi1: r('"Visitantes\\."<br>', '', /"Visitantes/), oi2: r('"Aqui vocês descobrem quem podem ser\\."(<br><br>)?', '', /descobrem quem podem/) }],
     'Liora': ['liora', { oi1: r('"Eu precisava encontrar vocês\\." ', '', /precisava encontrar/), oi2: r('"Alguém precisava lembrar\\."(<br><br>)?', '', /"Alguém precisava lembrar/) }],
   };
+  /* ⏸️ 31/12, 20:50: o Rone reprovou o sotaque e a entonação (ouviu a curandeira). Quem saiu na 469 fica calado até ele aprovar a gravação nova: aprovou, SEGURA = false */
+  const SEGURA = true, ANTIGOS = ['curandeira', 'guia_h', 'guia_m', 'zaira', 'morvan', 'doran'], calada = v => SEGURA && !ANTIGOS.includes(v);
   const nomeDe = t => String(t || '').replace(/<[^>]*>/g, '').replace(/^[^A-Za-zÀ-ÿ]+/, '').trim();
   const cura = n => /^(Curandeira |Irmã Celina$|Eremita Odila$)/.test(n);
   let com = '', fimEm = 0, grata = '';   /* com quem é a conversa aberta, quando ela fechou e quem acabou de receber uma missão pronta */
   /* o dialog() passa por aqui: devolve o texto com a fala na frente. Janela seguinte da mesma conversa não repete, nem a que já traz a fala dela */
   function conversa(titulo, texto) {
-    const nome = nomeDe(titulo), G = GENTE[nome], q = !G && cura(nome) ? pessoa(nome) : null; if (!G && !q) return texto;
+    const nome = nomeDe(titulo), G = GENTE[nome] && !calada(GENTE[nome][0]) ? GENTE[nome] : null, q = !G && cura(nome) ? pessoa(nome) : null; if (!G && !q) return texto;
     const mesma = com === nome && (fimEm ? seg() - fimEm < .5 : janela()), obrigado = grata === nome; com = nome; fimEm = 0; if (/data-vz=/.test(texto)) return texto; if (mesma && !obrigado) return texto;
     if (q) return PEDE.test(texto) ? abre(q.v, ['oi1', 'oi2'], { tom: q.tom }) + texto : texto;
     const [v, C = {}, fim] = G; if (obrigado) { grata = ''; if (tem(v, 'grato1')) return abre(v, 'grato1', { folga: 60 }) + texto; if (mesma) return texto; }
@@ -112,7 +114,7 @@ const VozNpc = (() => {
     const f = roda(v, L), c = C[f]; if (c && c[0]) texto = texto.replace(c[0], c[1]); const h = abre(v, f); return fim && f === 'oi1' ? texto.replace(/(E seu nome\?)|$/, (a, b) => (b || '') + (b ? h : '')) : h + texto;
   }
   /* missão entregue: quem recebeu agradece na janela que abrir logo depois ou, se nenhuma abrir, só com a voz */
-  function grato(nome) { const G = GENTE[nome]; if (!G || !tem(G[0], 'grato1')) return; grata = nome; setTimeout(() => { if (grata !== nome) return; grata = ''; diz(G[0], 'grato1', { folga: 60 }); }, 220); }
+  function grato(nome) { const G = GENTE[nome]; if (!G || calada(G[0]) || !tem(G[0], 'grato1')) return; grata = nome; setTimeout(() => { if (grata !== nome) return; grata = ''; diz(G[0], 'grato1', { folga: 60 }); }, 220); }
   const fecha = () => { fimEm = seg(); if (atual && atual.janela) cala(); };
   document.addEventListener('click', e => { const q = e.target.closest && e.target.closest('[data-vz]'); if (!q) return; const i = q.dataset.vz.lastIndexOf('_'); diz(q.dataset.vz.slice(0, i), q.dataset.vz.slice(i + 1), { janela: true, ja: true, tom: +q.dataset.tom || 0 }); });
 
