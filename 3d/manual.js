@@ -45,7 +45,7 @@ const Manual = (() => {
     if (c && typeof Capitulos !== 'undefined') { const i = Capitulos.CAP.findIndex(k => k.k === c[1]), C = Capitulos.CAP[i]; if (C) return { n: `Capítulo ${C.rom} · ${C.nome}`, ir: () => Capitulos.painel(i) }; }
     if (t === 'cap_caos') return { n: 'aparece de surpresa nos Capítulos do Livro', ir: () => Capitulos.painel(0) };
     if (D.alfa) { const b = t.slice(5), o = lugar(b); return { n: `${o.n}, versão Alfa`, ir: o.ir }; }
-    if (TORRE.includes(t)) return { n: 'andares da Torre do Cisma', ir: () => anda(Tower.door.x, Tower.door.z, 'a Torre do Cisma') };
+    if (TORRE.includes(t)) return { n: `Torre do Cisma, ${IrAtras.faixa(t)}`, ir: () => IrAtras.torre(t) };   /* 31/12: já entra no andar certo */
     if (t === 'kravenox') return { n: 'topo da Torre, sábado das 20h às 2h', ir: mvp('kvx') };
     if (t === 'vermeColosso') return { n: 'fundo do Abismo da Cratera, com dia marcado', ir: mvp('verme') };
     if (t === 'devorador1') return { n: 'Noite Vermelha, às 12h, 17h e 22h', ir: mvp('noite') };

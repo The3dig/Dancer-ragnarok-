@@ -2,6 +2,12 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 31/12
+
+- **Toque no que falta e vá atrás**: Na conversa do **Vigia Morvan**, nos **desafios**, nos **Amigos do Reino** e no **Diário de Missões**, cada coisa que falta agora é um botão: toque e o seu herói vai até o lugar e começa a caçar. Se for na **Torre do Cisma**, ele já entra no andar certo. A **evolução de classe** também aparece no Diário, e o **Bestiário** diz onde cada monstro vive e leva até ele.
+- **Amigos do Reino de cara nova**: A janela **Amigos do Reino** foi refeita. Cada amigo aparece com o **retrato** dele, onde mora, em que **etapa** da aventura você está e a peça da **Irmandade Eterna** que ele dá. Quem tem **prêmio pronto** brilha. Toque num amigo para ver as sete etapas, **Caçar** o que falta e receber o prêmio ali mesmo. Seu progresso e os prêmios continuam os mesmos.
+- **Verme Colossal: mudou de domingo**: Agora dá para ir nos dois! O Verme Colossal **não acorda mais em 3 de janeiro**: ele passa para **domingo, 10 de janeiro, às 20h**, e segue de 15 em 15 dias. A **Batalha das Facções** continua em 3 de janeiro, às 20h. É um domingo de cada, e as datas estão na Agenda de eventos.
+
 ## 28/12
 
 - **Agenda de eventos: tudo o que acontece, com dia e hora**: Toque no **relógio dourado**, na barra de cima, ao lado da coroa. A agenda mostra o que está acontecendo **agora**, quanto falta para o próximo evento, a **semana inteira** e uma aba só da **guilda**, com o que tem para fazer em cada noite. Toque num evento para ver onde é, como chegar e ir direto para lá.
