@@ -3840,6 +3840,7 @@ function cartazCidade(z) {
 }
 function dialog(title, text, opts) {
   if (typeof Biblioteca !== 'undefined') opts = Biblioteca.vigia(title, opts);
+  if (typeof VozNpc !== 'undefined') text = VozNpc.conversa(title, text);   /* 🗣️ quem tem voz fala ao abrir a conversa (voz_npc.js) */
   const d = $('dialog'); delete d.dataset.ped; d.classList.remove('madeira', 'perg');   /* madeira: as perguntas do grupo (grupo.js, janelinha) */
   d.innerHTML = `<div class="wt">${title}<button class="x" aria-label="Fechar">✕</button></div><div class="dtext">${text}</div><div class="dopts"></div>`;
   const o = d.querySelector('.dopts');
