@@ -18,6 +18,16 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: os NPCs falam (Vigia Morvan e Ferreiro Doran)
+O Rone: "dar voz aos npc que nem o marvin das quest de classe", "uma fala pra cada evolução, uma frase de sabedoria pra começar e quando termina ele meio que dá uns parabéns do seu jeito" e "coloca voz no ferreiro".
+- **No jogo:** `3d/voz_npc.js`. `VozNpc.abre('<npc>', '<fala>')` devolve a legenda para o começo do texto do `dialog()` e toca a fala; `VozNpc.forja(o)` é o comentário do Doran no refino. O texto da legenda vem de `3d/som/npcs.js`, então o que se lê é sempre o que ele diz.
+- **Morvan:** `sab1` a `sab10` ao oferecer a provação da evolução N, `par1` a `par10` ao terminar, `falta1` a `falta3` quando ainda falta (1 e 2 em `evolucao.js`, 3 em `renascer.js`, 4 a 10 em `degraus.js`). As frases servem para os seis heróis e foram criadas para o jogo, não estão no livro. A frase própria de cada herói (`E.fala`) continua escrita logo abaixo.
+- **Doran:** cumprimento, Herança e Ascensão (o texto que já existia) e o refino que deu certo, falhou ou quebrou. No refino ele comenta no máximo a cada 25 s; peça quebrada e +7 para cima, sempre.
+- **Regras:** a mesma fala não volta sozinha antes de 4 minutos; tocar na legenda repete; fechar a janela cala; usa o volume dos efeitos e abaixa a música enquanto fala. Cada mp3 (12 a 75 KB) só desce na hora. Sem som ou sem internet fica a legenda.
+- **Gravar ou trocar uma fala:** `scripts/som/voz_npc.py` (o jeito está no topo dele): programa livre Kokoro, grátis. As falas cruas estão em `scripts/som/vozes/`. NPC novo é uma entrada em `NPCS`, com outra voz.
+- **Lição:** o Kokoro engole palavra curta solta ("soltar.", "Eu vi.", "Cinza é"): conferir por transcrição e reescrever a frase, em vez de insistir na velocidade.
+- **Testado** em WebKit no computador (844x390 e 1366x700), sem o servidor: as 23 falas do Morvan e as do Doran tocam na hora certa. **Não testado** em iPhone, Android ou Mac de verdade, e ninguém ouviu dentro do jogo.
+
 ## Feito em 31/12: achar os NPCs das cidades (versão 31/12 · 455)
 O Rone: "Os npc de coisas nas cidades estão difíceis de achar, pra achar npc de telefporte das cidades ou pro limiar está difícil acho q a gente podia identificar mais".
 - **Na tela:** dentro da cidade, uma placa "Viagem e Limiar", com a distância, fica no alto da tela enquanto o Guia de Viagem está à frente; um toque e o herói vai até ele. O Mórbio ganha a dele ("Limiar"), roxa, no dia em que está na cidade. No chão, em volta dos dois, um facho e um anel de luz (`guias` e `farol`, em `placas.js`). Loja, cura, forja, leilão e evolução têm o nome embaixo do ícone de longe.
