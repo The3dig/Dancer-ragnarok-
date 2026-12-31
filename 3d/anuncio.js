@@ -7,8 +7,12 @@
 // =====================================================================
 'use strict';
 const Anuncio = (() => {
-  const fila = []; let el = null, ativo = false, tHide = null;
-  function mostrar(o) { fila.push(o); if (!ativo) proximo(); }
+  const fila = []; let el = null, ativo = false, tHide = null, tProx = null;
+  /* agora: true = resposta a um toque (ligar o modo PVP): aparece na hora, na frente da fila, e troca o anterior do mesmo tipo */
+  function mostrar(o) {
+    if (o.agora) { for (let i = fila.length - 1; i >= 0; i--) if (fila[i].agora) fila.splice(i, 1); if (el && el._o && !el._o.agora) fila.unshift(el._o); clearTimeout(tProx); clearTimeout(tHide); fila.unshift(o); proximo(); return; }
+    fila.push(o); if (!ativo) proximo();
+  }
   // brasão pintado (folha do Gemini) conforme o tipo do aviso; sem brasão fica o emoji
   const BRASOES = [[/FESTA NO REINO|aniversário/, 'trofeu'], [/CATACUMBAS|Mórbio/, 'lanterna'], [/Silêncio|SILÊNCIO/, 'silencio'], [/Kravenox/, 'demonio'], [/Verme/, 'verme'], [/CHEFE DE CAMPO/, 'vento'], [/MVP/, 'coroa'], [/ALFA|Alfa/, 'lobo'],
     [/EM 2 MINUTOS/, 'ampulheta'], [/Hora Dourada/, 'sol'], [/Invasão/, 'espadas'], [/Chuva de Estrelas/, 'estrelas'], [/Mercador/, 'bau'], [/BRINCADEIRA/, 'trofeu'],
@@ -39,7 +43,7 @@ const Anuncio = (() => {
     el.classList.add('on'); try { Audio8.sfx(o.som || 'level'); } catch (e) { }
     clearTimeout(tHide); tHide = setTimeout(fechar, (o.seg || 7) * 1000);
   }
-  function fechar() { if (!el) return; el._o = null; el.classList.remove('on'); clearTimeout(tHide); setTimeout(proximo, 450); }
+  function fechar() { if (!el) return; el._o = null; el.classList.remove('on'); clearTimeout(tHide); clearTimeout(tProx); tProx = setTimeout(proximo, 450); }
   // avisos de 5 minutos antes dos chefes e da guerra (horário do aparelho)
   const ditos = new Set();
   setInterval(() => {

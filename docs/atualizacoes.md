@@ -4,6 +4,8 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **Ícones novos em todas as janelas**: Depois do menu, foi a vez dos ícones de dentro: **Mochila**, **Atributos**, **Masmorras**, **Chefes**, **Agenda**, **Livro** e o resto agora usam desenhos do nosso estúdio, mais fáceis de ver na tela pequena.
+- **O botão agora diz PVP**: As duas espadas do menu viraram a palavra **PVP**. Ao tocar, aparece o aviso **Você está entrando em modo PVP**: fora das cidades, os seus ataques passam a acertar outros jogadores. Toque de novo para sair.
 - **Teleporte pelo mapa**: Abra o **Mapa do Mundo** e toque numa **cidade que você já visitou**: o botão **Teleportar** leva você na hora, pelas mesmas **50 coroas** do Guia de Viagem. Ele pergunta antes de gastar. Cidade nova: fale uma vez com o Guia de lá. Em luta ou dentro de masmorra e da Torre, não funciona.
 - **Ícones novos no menu**: Todos os botões do menu e as placas dos NPCs ganharam ícones feitos à mão pelo nosso estúdio: a **Mochila**, as **Masmorras**, o **Grupo** com Kravenox, Thornox e Lyra, e o **MVP** agora escrito. Os NPCs que apareciam com o ícone cortado também foram arrumados.
 - **Os mapas das terras também mudaram**: O **Reino**, a **Praia de Cômodo**, **Valdora** e a **Floresta Morta** ganharam o mesmo desenho novo do Mapa do Mundo: estradas, casas e matas fáceis de ver, sem aquele monte de pontinhos. Toque num ponto e o seu herói vai sozinho até lá.
