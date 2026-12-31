@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n459', data: '31/12', im: 'equipamento20', t: 'Equipamento só do seu herói', d: 'Do <b>nível 20</b> em diante, cada herói tem o <b>conjunto só dele</b>: são 7 peças, com um poder próprio quando junta 5 ou 7. Cada peça cai de <b>um bicho só</b>, e a arma cai de um chefe: o <b>Manual do Caçador</b> mostra qual. Já entregou missões que davam peça de Valdora? As suas peças novas estão na mochila. Achou a de outro herói? Venda, troque ou quebre: com os <b>Retalhos</b>, o Ferreiro Doran faz uma sua.' },
     { id: 'n458', data: '31/12', im: 'ninho', t: 'A Jornada da Valtrion', d: 'A aba <b>Montaria</b> do Livro virou um <b>caminho</b>: são os dez níveis da mesma ave, com a cara dela em cada um. Toque num nível para ver os <b>itens que faltam</b>, a prova e onde fica cada coisa, com o botão que leva até lá.' },
     { id: 'n457', data: '31/12', im: 'icones', t: 'Ícones novos em todas as janelas', d: 'Depois do menu, foi a vez dos ícones de dentro: <b>Mochila</b>, <b>Atributos</b>, <b>Masmorras</b>, <b>Chefes</b>, <b>Agenda</b>, <b>Livro</b> e o resto agora usam desenhos do nosso estúdio, mais fáceis de ver na tela pequena.' },
     { id: 'n456', data: '31/12', t: 'O botão agora diz PVP', d: 'As duas espadas do menu viraram a palavra <b>PVP</b>. Ao tocar, aparece o aviso <b>Você está entrando em modo PVP</b>: fora das cidades, os seus ataques passam a acertar outros jogadores. Toque de novo para sair.' },
