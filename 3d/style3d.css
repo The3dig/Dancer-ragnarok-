@@ -503,7 +503,7 @@ body.touch #evocard.mini { font-size: 9px; } body.touch #evocard.mini .wt { font
 /* barra de ícones com bolinhas (estilo Ragnarok) */
 #rail { position: absolute; display: flex; gap: 6px; z-index: 5; pointer-events: auto; }
 #rail button { position: relative; width: 38px; height: 38px; border-radius: 10px; font-size: 19px; line-height: 1; padding: 0; background: rgba(18,12,28,.82); border: 1px solid rgba(242,200,106,.45); color: #fff; }
-#rail button.on { background: rgba(242,200,106,.28); border-color: #f2c86a; }
+#rail button.on { background-color: rgba(242,200,106,.28); border-color: #f2c86a; }   /* só a cor: o atalho background apagava o tamanho do desenho e o botão ligado ficava vazio */
 #rail button b { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; border-radius: 8px; background: #d0302a; color: #fff; font: 800 10px/16px Nunito, sans-serif; padding: 0 3px; box-shadow: 0 0 0 2px rgba(0,0,0,.4); }
 body.touch #rail button { width: 32px; height: 32px; font-size: 16px; }
 #kvx { transform-origin: top left; }

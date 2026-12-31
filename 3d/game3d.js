@@ -268,6 +268,11 @@ function autoStart(quieto) {
   Object.assign(AUTO, { on: true, chk: 0, cx: P.x, cz: P.z, hp: P.hp, tgT: 0, fuga: null, stuck: 0 }); document.body.classList.add('walking');
   if (!quieto) log('🚶 Andando sozinho até o objetivo. Mexa o joystick para parar.', 'sys');
 }
+/* 31/12 (o Rone, indo até o Vigia Morvan: "Faz o jogador parar perto dele também quando chega"): quem vai até um morador para ao lado, de
+   frente e no alcance da conversa. Antes o AUTO largava a 3 ou 4 m, de lado (a conversa abre a menos de 3), e, vindo de outro mapa, nem parava. */
+function npcDoAlvo(T) { if (!T || T.quadro || T.name === 'o ponto marcado') return null; if (T.npcN) return NPCS.find(n => n.name === T.npcN) || null; const q = T.fim || T; let b = null, bd = 1.8; for (const n of NPCS) if (!n.hidden) { const d = Math.hypot(n.x - q.x, n.z - q.z); if (d < bd) { bd = d; b = n; } } return b; }
+const alcanceNpc = n => (n.raio || 3) - .6;
+function chegouAlvo(T, msg) { const n = npcDoAlvo(T); if (n) P.face = Math.atan2(n.x - P.x, n.z - P.z); if (T === P.qGo && !T.seguir) P.qGo = null; autoStop(msg); }
 function autoStop(msg) { if (!AUTO.on) return; AUTO.on = false; document.body.classList.remove('walking'); if (msg) log(msg, 'sys'); $('quest').dataset.h = ''; }
 // 🏰 muralha de Solmira (pedido do Rone: o AUTO ficava indo e voltando no muro): se você e o alvo estão de lados diferentes
 // do muro, passa pelo portão (leste ou oeste) que der o caminho mais curto: primeiro até a frente dele, depois atravessa
@@ -342,8 +347,11 @@ function autoDir(dt) {
   if (P.noAr) return null;   /* quem leva é o ninho.js */
   // levar um golpe não para mais a caminhada; só para se a vida ficar baixa (aí é hora de lutar ou tomar poção)
   if (P.hp < stats.maxHp() * 0.3) { autoStop('⚠️ Vida baixa: parou de andar sozinho. Lute ou tome uma poção.'); return null; }   // (era 50%: parava demais no meio da missão)
-  const pt = portaPerto(T), W0 = autoWaypoint(pt || T), W = pt && W0.end ? { x: pt.x, z: pt.z } : W0, dx = W.x - P.x, dz = W.z - P.z, d = Math.hypot(dx, dz);
-  if (W.end && (d < (T.quadro ? 1.1 : T.name === 'o ponto marcado' ? 1.2 : 3) || (T.quadro && Math.hypot(P.x - T.quadro.x, P.z - T.quadro.z) < 2.3 && P.z > T.quadro.z))) { if (T.quadro) P.face = Math.atan2(T.quadro.x - P.x, T.quadro.z - P.z); if (T === P.qGo && !T.seguir) P.qGo = null; autoStop(T.quadro ? '' : '🚶 Você chegou.'); return null; }   // chegou
+  const pt = npcDoAlvo(T) ? null : portaPerto(T) /* quem mora ao lado de uma passagem (os dois da Margem) é a pessoa, não a passagem */, W0 = autoWaypoint(pt || T), W = pt && W0.end ? { x: pt.x, z: pt.z } : W0, dx = W.x - P.x, dz = W.z - P.z, d = Math.hypot(dx, dz);
+  const nA = W.end ? npcDoAlvo(T) : null;
+  if (nA) { const dn = Math.hypot(nA.x - P.x, nA.z - P.z), rA = alcanceNpc(nA); if (dn < rA + 1.6 && dn > rA) { if (AUTO.pn !== nA || dn < AUTO.pd - .12) { AUTO.pn = nA; AUTO.pd = dn; AUTO.pt = time; } } else AUTO.pn = null;
+    if (dn <= rA || (AUTO.pn === nA && time - AUTO.pt > .9)) { chegouAlvo(T, `🧭 Você chegou: <b>${nA.name}</b>.`); AUTO.pn = null; return null; } }   /* balcão ou gente no meio: não chega mais perto, então já está ao lado dele */
+  else if (W.end && (d < (T.quadro ? 1.1 : T.name === 'o ponto marcado' ? 1.2 : 3) || (T.quadro && Math.hypot(P.x - T.quadro.x, P.z - T.quadro.z) < 2.3 && P.z > T.quadro.z))) { if (T.quadro) P.face = Math.atan2(T.quadro.x - P.x, T.quadro.z - P.z); if (T === P.qGo && !T.seguir) P.qGo = null; autoStop(T.quadro ? '' : '🚶 Você chegou.'); return null; }   // chegou
   let a = Math.atan2(dx, dz);
   const free = ang => !blocked(P.x + Math.sin(ang) * 1.3, P.z + Math.cos(ang) * 1.3) && !blocked(P.x + Math.sin(ang) * 0.6, P.z + Math.cos(ang) * 0.6);
   // 🧭 caminho de verdade (pedido do Rone: o AUTO travava em carroça, barraca, cerca "em qualquer lugar"):
@@ -2082,7 +2090,7 @@ function evoCard(dt) {
   let el = $('evocard');
   if (!el) {
     el = document.createElement('div'); el.id = 'evocard'; $('hud').appendChild(el);
-    el.addEventListener('click', () => { const t = Evo.target(); if (!t) return; Audio8.sfx('click'); const c = Evo.card(); if (c) P.evoMini = c.k; P.qGo = { ...t }; log(`🧭 A seta leva até <b>${t.name}</b>.`, 'sys'); if (typeof autoStart === 'function' && !inTower(P.z)) autoStart(); $('quest').dataset.h = ''; evoT = 0; });
+    el.addEventListener('click', () => { Audio8.sfx('click'); const c = Evo.card(); if (!c) return; P.evoMini = c.k; evoT = 0; if (c.k !== 'hunt') { Degraus.ateMorvan(); return; } const t = Evo.target(); if (!t) return; P.qGo = { ...t }; log(`🧭 A seta leva até <b>${t.name}</b>.`, 'sys'); if (typeof autoStart === 'function' && !inTower(P.z)) autoStart(); $('quest').dataset.h = ''; evoT = 0; });
   }
   const c = Evo.card();
   if (!c || dialogOpen || !$('chatbox').classList.contains('hidden')) { el.classList.add('hidden'); return; }                       // não cobre as janelas de conversa
@@ -2128,15 +2136,16 @@ function railTick(dt) {
     document.body.classList.toggle('com-janela', larg > 0);
     /* tela cheia (Ficha, Bestiário...): analógico, AUTO, botões e barra não ficam desenhados por cima */
     document.body.classList.toggle('com-janela-cheia', larg > innerWidth * 0.7); }
-  P.ui = P.ui || { kvx: false, evo: false, quest: false };
+  P.ui = P.ui || { kvx: false, evo: false, quest: false }; P.ui.evo = false;
   let r = $('rail');
   if (!r) {
     r = document.createElement('div'); r.id = 'rail'; $('hud').appendChild(r);
-    r.innerHTML = '<button data-p="quest" title="Missões"><i>📜</i><b></b></button><button data-p="evo" title="Evolução de classe"><i>⭐</i><b></b></button><button data-p="amigos" title="Amigos"><i>🤝</i><b></b></button><button data-p="kvx" title="Kravenox"><i>☠️</i><b></b></button>';
+    r.innerHTML = '<button data-p="quest" title="Missões"><i>📜</i><b></b></button><button data-p="evo" title="Evolução do seu herói"><i>⭐</i><b></b></button><button data-p="amigos" title="Amigos do Reino"><i>🤝</i><b></b></button><button data-p="kvx" title="O Primeiro Silêncio"><i>☠️</i><b></b></button>';
     r.addEventListener('pointerdown', e => { const b = e.target.closest('[data-p]'); if (!b) return; e.preventDefault(); e.stopPropagation(); Audio8.sfx('click');
       const k = b.dataset.p; if (k === 'quest') { if (typeof Quests !== 'undefined') Quests.journal(); return; } if (k === 'amigos') { if (typeof Desafios !== 'undefined') Desafios.amigos(); railT = 0; return; }
+      /* 31/12 (o Rone: "Sabe o que não sei é pra que serve esse segundo botão"): só ligava um cartãozinho; agora abre a janela da evolução, na forma da vez, com o que falta */
+      if (k === 'evo') { P.ui.evo = false; if (typeof Degraus !== 'undefined') Degraus.painel(true); railT = 0; return; }
       const was = P.ui[k]; P.ui.kvx = P.ui.evo = false; P.ui[k] = !was;
-      if (k === 'evo' && P.ui.evo && typeof Evo !== 'undefined') { const c = Evo.card(); if (c) P.evoMini = c.k; }
       $('quest').dataset.h = ''; evoT = 0; railT = 0; });
   }
   const st = $('status').getBoundingClientRect();
@@ -2686,7 +2695,7 @@ function updatePlayer(dt) {
   if ((ix || iz) && AUTO.on) autoStop('');
   if ((ix || iz) && P.caca) P.caca = null;
   if ((ix || iz) && P.falarCom) P.falarCom = null;
-  if (P.falarCom && !dialogOpen && Math.hypot(P.falarCom.x - P.x, P.falarCom.z - P.z) < 3.2) { const n = P.falarCom; P.falarCom = null; if (AUTO.on) autoStop(''); talk(n); }
+  if (P.falarCom && !dialogOpen && Math.hypot(P.falarCom.x - P.x, P.falarCom.z - P.z) < (P.falarCom.raio || 3) - .3) { const n = P.falarCom; P.falarCom = null; if (AUTO.on) autoStop(''); talk(n); }
   if (!ix && !iz && P.caca && !dialogOpen) {                       // PC: monstro clicado — vai até ele e ataca até cair
     const m = P.caca, d = Math.hypot(m.x - P.x, m.z - P.z);
     const limite = typeof AutoCaca !== 'undefined' && AutoCaca.on ? 140 : 45;   // na caça automática o raio pode ser grande (antes largava o bicho a 45 m, escolhia de novo e ficava parado)
@@ -3089,11 +3098,11 @@ function updateHUD() {
   const qt = questTarget(), qd = qt ? Math.round(Math.hypot(qt.x - P.x, qt.z - P.z)) : 0;
   const qh = q ? `<div class="wt">📜 Missão</div><div class="wb">${q.txt}<br><b>${Math.min(P.qcount, q.n)} / ${q.n}</b>${P.qcount >= q.n ? ' — fale com a Mestra Odete' : ''}${qt && qd > 5 ? `<br><span class="qd">📍 ${qd} m · siga a seta dourada</span>` : ''}</div>` : '';
   const ui = P.ui || {};
-  const qh2 = (ui.quest && typeof Evo !== 'undefined' && Evo.active ? Evo.html() : '') + (typeof Quests !== 'undefined' ? Quests.html(!ui.quest) : qh) || `<div class="wt">📜 Missões</div><div class="wb">Todas concluídas!</div>`;
+  const qh2 = (typeof Quests !== 'undefined' ? Quests.html(!ui.quest) : qh) || `<div class="wt">📜 Missões</div><div class="wb">Todas concluídas!</div>`;
   const dsf = (typeof Grupo !== 'undefined' ? Grupo.html() : '') + (typeof Desafios !== 'undefined' && Desafios.painel ? Desafios.painel() : '');                // etapa dos amigos/desafios que você está caçando
   const qh3 = dsf ? (qh2.endsWith('</div></div>') ? qh2.slice(0, -6) + dsf + '</div>' : qh2 + `<div class="wb">${dsf}</div>`) : qh2;
   if ($('quest').dataset.h !== qh3) { $('quest').innerHTML = qh3; $('quest').dataset.h = qh3; }
-  if (!$('quest').dataset.on) { $('quest').dataset.on = 1; $('quest').addEventListener('pointerdown', e => { if (e.target.closest('[data-grupo]') && typeof Grupo !== 'undefined') { Grupo.painel(); return; } if (e.target.closest('[data-dsf]') && typeof Desafios !== 'undefined') { Desafios.abrirFoco(); return; } if (e.target.closest('[data-qgo]')) { if (AUTO.on) autoStop('🚶 Parou.'); else autoStart(); $('quest').dataset.h = ''; return; } if (e.target.closest('.wt, .qmore') && typeof Quests !== 'undefined') { Audio8.sfx('click'); Quests.journal(); return; } const t = e.target.closest('[data-q]'); if (t && typeof Quests !== 'undefined') { const same = P.qFocus === t.dataset.q; if (same && AUTO.on) autoStop('🚶 Parou.'); else { if (!same) Quests.follow(t.dataset.q); else Audio8.sfx('click'); P.qFocus = t.dataset.q; autoStart(); } $('quest').dataset.h = ''; } }); }
+  if (!$('quest').dataset.on) { $('quest').dataset.on = 1; $('quest').addEventListener('pointerdown', e => { if (e.target.closest('[data-grupo]') && typeof Grupo !== 'undefined') { Grupo.painel(); return; } { const ev = e.target.closest('[data-evo]'); if (ev && typeof Quests !== 'undefined') { Quests.evoVai(ev.dataset.evo); $('quest').dataset.h = ''; return; } } if (e.target.closest('[data-dsf]') && typeof Desafios !== 'undefined') { Desafios.abrirFoco(); return; } if (e.target.closest('[data-qgo]')) { if (AUTO.on) autoStop('🚶 Parou.'); else autoStart(); $('quest').dataset.h = ''; return; } if (e.target.closest('.wt, .qmore') && typeof Quests !== 'undefined') { Audio8.sfx('click'); Quests.journal(); return; } const t = e.target.closest('[data-q]'); if (t && typeof Quests !== 'undefined') { const same = P.qFocus === t.dataset.q; if (same && AUTO.on) autoStop('🚶 Parou.'); else Quests.quadroVai(t.dataset.q); $('quest').dataset.h = ''; } }); }
   if (!$('statwin').classList.contains('hidden')) renderStats();
 }
 // indicador de ritmo
@@ -3962,7 +3971,7 @@ function cliqueMundo(cx, cy) {
   { const pr = jogadorNoToque(cx, cy); if (pr && typeof Jogadores !== 'undefined') { Jogadores.menu(pr); return; } }   // clicou em outro jogador: menu dele
   const alvo = soMouse(cx, cy);
   if (alvo && alvo.tipo === 'mob') { if (AUTO.on) autoStop(''); P.alvo = alvo.o; P.caca = alvo.o; P.face = Math.atan2(alvo.o.x - P.x, alvo.o.z - P.z); return; }        // clicou no monstro: vai até ele e ataca até cair
-  if (alvo && alvo.tipo === 'npc') { const n = alvo.o; P.caca = null; const rn = n.raio || 3, dn = Math.hypot(n.x - P.x, n.z - P.z); if (dn < rn + .2) talk(n); else { const kn = n.raio ? (n.raio - .5) / dn : 0; P.qGo = { x: n.x + (P.x - n.x) * kn, z: n.z + (P.z - n.z) * kn, name: n.name, clique: inTower(n.z) || undefined }; P.falarCom = n; if (typeof autoStart === 'function') autoStart(); } return; }
+  if (alvo && alvo.tipo === 'npc') { const n = alvo.o; P.caca = null; const rn = n.raio || 3, dn = Math.hypot(n.x - P.x, n.z - P.z); if (dn < rn + .2) talk(n); else { const kn = n.raio ? (n.raio - .5) / dn : 0; P.qGo = { x: n.x + (P.x - n.x) * kn, z: n.z + (P.z - n.z) * kn, name: n.name, npcN: n.name, clique: inTower(n.z) || undefined }; P.falarCom = n; if (typeof autoStart === 'function') autoStart(); } return; }
   // clicou no chão: anda até lá
   const r = cvEl.getBoundingClientRect(); _ndc.set((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
   _ray.setFromCamera(_ndc, camera);
@@ -4104,8 +4113,8 @@ document.addEventListener('click', e => {
 }, true);
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest && e.target.closest('#rail [data-p]'); if (!b) return;
-  const k = b.dataset.p; if (k === 'evo') return;
-  fecharJanelas(k === 'kvx' ? 'kvx' : 'dialog');
+  const k = b.dataset.p;
+  fecharJanelas(k === 'kvx' ? 'kvx' : k === 'evo' ? 'formaswin' : 'dialog');
 }, true);
 // ---------------- chat: 🌍 mundo todo, 👥 grupo e 🛡️ guilda, com histórico só das conversas
 const CHAT_HIST = []; let chatCanal = 'mundo', chatNovas = 0;

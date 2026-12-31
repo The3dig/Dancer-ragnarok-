@@ -18,6 +18,14 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: parar ao lado do NPC, a provação no quadro Missões e o segundo botão da esquerda
+O Rone, jogando a 450: "Faz o jogador parar perto dele também quando chega", "Tá indo pra perto da torre", "La na frente evolução coloquei na 2 e mandei seguir", "a quest dele não aparece aqui" (o quadro Missões) e "não sei é pra que serve esse segundo botão".
+- **A causa da Torre:** na janela das dez formas o texto dizia "Fale com o Vigia Morvan", mas o botão "Ir agora" levava para a caçada. Agora ela mostra o que falta, cada coisa com o seu Caçar, e o botão "Ir até o Vigia Morvan" leva mesmo até ele (`provacao` e `ateMorvan`, em `degraus.js`).
+- **Chegar:** o AUTO largava a 3 ou 4 m, de lado (a conversa só abre a menos de 3), e quem vinha de outro mapa nem parava: seguia para a missão da vez. Agora para a uns 2,4 m, de frente (`npcDoAlvo`, `alcanceNpc` e `chegouAlvo`, em `game3d.js`). E os dois moradores da Margem das Memórias que ficam ao lado da passagem mandavam o herói para outro mapa: consertado (`portaPerto` não vale quando o destino é uma pessoa).
+- **Quadro Missões:** a provação em andamento, em qualquer evolução, fica no alto do quadro, com a contagem subindo; o toque vai atrás, e pronta leva de volta ao Morvan (`evo` e `evoVai`, em `quests.js`). No celular, uma linha só. Tocar numa missão de dentro da Torre ou do Limiar agora pergunta "Sair e ir".
+- **Segundo botão da esquerda (Evolução):** abre direto a janela da evolução da vez. O desenho sumia com o botão ligado porque `#rail button.on` usava `background` e apagava o tamanho da imagem: ali só `background-color`.
+- **Testado** no WebKit do computador: 61 de 61 NPCs dos mapas (ao lado, de frente e parado); o Morvan vindo da Cidadela, de Kharum, de Valdora, do Limiar, da Torre e montado; o quadro com a 3ª classe, o Grande Ciclo e a 5ª evolução, e a contagem subindo na caçada. **Não testado** em aparelho de verdade.
+
 ## Feito em 31/12: ir atrás da missão, do bicho e do item (versão 31/12 · 450; a parte 2 são os NPCs das cidades)
 O Rone, na conversa do Vigia Morvan: "To fazendo a quest podia clicar ali no traga 5 lascas e ir atrás né", "Tá vendo não tem um c seguir"; no Bestiário: "Não sei onde ir achar ele"; e "Não sei se é o Morvan que faz lra todo mundo se for já ajeita pra todos". O exemplo dele de como tem que ser é a janela do Rivas ("Tá vendo aqui vai").
 - **Tudo mora em `3d/ir_atras.js`.** `IrAtras.de(pedido)` responde onde fica e como chegar; `IrAtras.linhas(L)` desenha as tarefas: a feita com o ✓, a que falta é o próprio botão (retrato, lugar, contagem e "Caçar", "Ir" ou "Ver"). **Lista nova de tarefas em qualquer conversa: usar `IrAtras.linhas`.**
