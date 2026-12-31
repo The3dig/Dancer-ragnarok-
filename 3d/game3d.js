@@ -3395,7 +3395,7 @@ const BigMap = (() => {
   /* a folha do fundo: pintada uma vez, quando a foto chega ou quando se abre outro lugar. A folha dos nomes: a cada gesto e duas vezes por segundo (gente e bichos andando) */
   function fundo() {
     const mundo = view === 'mundo', A = mundo ? null : area(), lim = view && view.limiar, reg = mundo ? 'mundo' : lim ? 'limiar' : vm || regDe(), cid = mundo || lim ? null : view, chave = [reg, cid && cid.z, A && A.x0 | 0, A && A.z0 | 0, tam.w, Mapas.estado(reg, cid)].join('|'); if (chave === fundoChave) return; fundoChave = chave;
-    const c = fundoEl, x = c.getContext('2d'), im = Mapas.foto(reg); let W = cid ? 1400 : mundo ? (im ? im.naturalWidth : 800) : im ? im.naturalWidth : 800; W = Math.min(W, 2600, lim ? 1200 : 9999); c.width = W; c.height = Math.round(W * tam.h / tam.w); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    const c = fundoEl, x = c.getContext('2d'), im = Mapas.foto(cid ? reg : Mapas.grande(reg)); let W = cid ? 1400 : mundo ? (im ? im.naturalWidth : 800) : im ? im.naturalWidth : 800; W = Math.min(W, 2600, lim ? 1200 : 9999); c.width = W; c.height = Math.round(W * tam.h / tam.w); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
     if (mundo && im) { x.drawImage(im, 0, 0, c.width, c.height); return; } if (!mundo && Mapas.fundo(x, c.width, c.height, reg, vmMap(), A, cid)) return;
     x.fillStyle = mundo ? '#143a58' : '#1a1424'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#f2c86a'; x.font = `700 ${Math.round(W / 34)}px Cinzel, Georgia, serif`; x.textAlign = 'center'; x.fillText(Mapas.falhou(reg) ? 'Sem internet para abrir o mapa' : 'Abrindo o mapa...', W / 2, c.height / 2);
   }

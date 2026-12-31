@@ -23,13 +23,15 @@ const Mapas = (() => {
     }
     f.uso = performance.now(); return f.ok ? f.im : null;
   }
+  /* 31/12: o mapa grande usa o desenho novo (miniaturas do próprio jogo, scripts/mapas); o minimapa continua com a foto de cima. Para voltar um deles à arte antiga, é só tirar o nome daqui: os arquivos antigos continuam em arte/mapas */
+  const PINTADO = { mundo: 'mundo2', vale: 'vale_g' }, grande = id => PINTADO[id] || id;
   /* desenha o pedaço [x0, z0, w, h] (em metros) da foto que cobre [m0x, m0z, mw, mh] no retângulo [dx, dy, dw, dh]; o que cai fora da foto fica com a cor do fundo */
   function pedaco(g, im, C, x0, z0, w, h, dx, dy, dw, dh) {
     const a = Math.max(x0, C[0]), b = Math.max(z0, C[1]), c = Math.min(x0 + w, C[0] + C[2]), d = Math.min(z0 + h, C[1] + C[3]); if (c <= a || d <= b) return;
     const ex = im.naturalWidth / C[2], ez = im.naturalHeight / C[3], kx = dw / w, kz = dh / h; g.drawImage(im, (a - C[0]) * ex, (b - C[1]) * ez, (c - a) * ex, (d - b) * ez, dx + (a - x0) * kx, dy + (b - z0) * kz, (c - a) * kx, (d - b) * kz);
   }
   function fundo(g, W, H, reg, M, A, cidade) {
-    const im = foto(reg), c = cidade && foto('c_' + cidade.z); if (!im && !c) return false; g.fillStyle = FUNDO[reg] || '#1a1424'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    const im = foto(cidade ? reg : grande(reg)), c = cidade && foto('c_' + cidade.z); if (!im && !c) return false; g.fillStyle = FUNDO[reg] || '#1a1424'; g.fillRect(0, 0, W, H); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
     if (im) pedaco(g, im, [M.x0, M.z0, M.w, M.h], A.x0, A.z0, A.w, A.h, 0, 0, W, H); if (c) pedaco(g, c, [cidade.c.x - cidade.R * 1.6, cidade.c.z - cidade.R, cidade.R * 3.2, cidade.R * 2], A.x0, A.z0, A.w, A.h, 0, 0, W, H); return cidade ? (c ? 2 : 1) : 2;
   }
 
@@ -124,6 +126,6 @@ const Mapas = (() => {
     try { if (inTower(P.z)) dentro(mg, zn); else fora(mg, zn); } catch (e) { if (!mini.avisou) { mini.avisou = true; console.warn('minimapa', zn, e); } }
     mg.textAlign = 'left'; mg.drawImage(moldura(), 0, 0);
   }
-  const falhou = id => !!(F[id] && F[id].erro), estado = (id, c) => (foto(id) ? '1' : '0') + (c && c.z ? (foto('c_' + c.z) ? '1' : '0') : '') + (falhou(id) ? 'x' : '');
-  return { mini, cidade, foto, fundo, falhou, estado, icone, selo, portal, estrela, eu, img, pedaco, N };
+  const falhou = id => !!(F[grande(id)] && F[grande(id)].erro), estado = (id, c) => (foto(c && c.z ? id : grande(id)) ? '1' : '0') + (c && c.z ? (foto('c_' + c.z) ? '1' : '0') : '') + (falhou(id) ? 'x' : '');
+  return { mini, cidade, foto, grande, fundo, falhou, estado, icone, selo, portal, estrela, eu, img, pedaco, N };
 })();
