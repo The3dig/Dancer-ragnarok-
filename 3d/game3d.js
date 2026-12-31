@@ -3726,51 +3726,38 @@ function describe(s, L) {
   if (s.cd) { const m = stats.cdMul(), f = v => (Math.round(v * 10) / 10).toString().replace('.', ','); bits.push(m < 0.995 ? `⏱️ recarga ${f(s.cd)}s → <b>${f(s.cd * m)}s</b> com a sua DEX` : `⏱️ recarga ${f(s.cd)}s`); }
   return bits.join(' · ');
 }
+/* 31/12: na moldura escura com dourado (padrao.js), como a mochila: o caminho das quatro classes à esquerda e a ficha da habilidade tocada à direita */
+function skFalta(i) {
+  const s = SKILLS[i], reqs = []; if (P.lv < s.lv && !s.fase) reqs.push(`nível ${s.lv}`);
+  if (s.pre && (P.skillLv[s.pre[0]] || 0) < s.pre[1]) { const ps = SKILLS.find(o => o.id === s.pre[0]); if (ps) reqs.push(`${ps.name} Nv ${s.pre[1]}`); }
+  if (!tierOk(s)) reqs.push(s.fase ? 'a última evolução (nível 300, com o Vigia Morvan)' : s.tier >= 3 ? `4ª classe (${TIERS[P.cls][s.tier]}): renascer no Grande Ciclo e chegar de novo ao 110` : `${s.tier === 1 ? '2ª' : '3ª'} classe (${TIERS[P.cls][s.tier]})`);
+  for (const [j, lv] of (SK_REQ[i] || [])) if ((P.skillLv[SKILLS[j].id] || 0) < lv) reqs.push(`${SKILLS[j].name} Nv ${lv}`);
+  return reqs;
+}
 function renderSkills() {
-  const w = $('skillwin');
-  const node = (i, cls) => {
-    const s = SKILLS[i], L = P.skillLv[s.id] || 0;
-    const reqs = [];
-    if (P.lv < s.lv && !s.fase) reqs.push(`nível ${s.lv}`);
-    if (s.pre && (P.skillLv[s.pre[0]] || 0) < s.pre[1]) { const ps = SKILLS.find(o => o.id === s.pre[0]); if (ps) reqs.push(`${ps.name} Nv ${s.pre[1]}`); }
-    if (!tierOk(s)) reqs.push(s.fase ? 'a última evolução (nível 300, com o Vigia Morvan)' : s.tier >= 3 ? `4ª classe (${TIERS[P.cls][s.tier]}): renascer no Grande Ciclo e chegar de novo ao 110` : `${s.tier === 1 ? '2ª' : '3ª'} classe (${TIERS[P.cls][s.tier]})`);
-    for (const [j, lv] of (SK_REQ[i] || [])) if ((P.skillLv[SKILLS[j].id] || 0) < lv) reqs.push(`${SKILLS[j].name} Nv ${lv}`);
-    const novo = skRasc && L > (skRasc.lv[s.id] || 0);
-    return `<div class="snode ${cls} ${L ? 'learned' : ''} ${reqs.length && !L ? 'locked' : ''} ${i === skSel ? 'sel' : ''} ${novo ? 'novo' : ''}" data-sel="${i}">
-      <span class="si2">${skIco(s)}</span>
-      <div class="sb"><div class="sn">${s.name}${s.type === 'passiva' ? ' <small style="color:#8affb0">· passiva</small>' : ''}</div><div class="sl2">Nv ${L}/${s.max || SK_MAX}${novo ? ` <b class="sk-mais">+${L - (skRasc.lv[s.id] || 0)}</b>` : ''}</div>
-      <div class="sd">${s.desc}<br>${L ? 'Atual: ' + describe(s, L) : 'Nv 1: ' + describe(s, 1)}${L && L < (s.max || SK_MAX) ? '<br>Próximo: ' + describe(s, L + 1) : ''}</div>
-      ${reqs.length ? `<div class="req">Requer: ${reqs.join(', ')}</div>` : ''}</div>
-      <button data-learn="${i}" ${canLearn(i) ? '' : 'disabled'}>+</button>${L && tierOk(s) && s.type !== 'passiva' ? `<button class="spin" data-pin="${i}" title="Pôr/tirar da barra de atalhos">${naBarra('s:' + s.id) ? '✖' : '📌'}</button>` : ''}</div>`;
-  };
-  // as habilidades novas (passivas e ativas) de cada classe, embaixo das antigas
-  const extras = t => { const l = SKILLS.map((s, i) => [s, i]).filter(([s, i]) => i >= 8 && (s.tier || 0) === t); return l.length ? `<div class="stree">${l.map(([s, i]) => node(i, s.type === 'passiva' ? 'pas' : '')).join('')}</div>` : ''; };
-  // detalhe da habilidade tocada (as caixas ficam pequenas para caber o caminho todo)
-  const det = (() => { const i = Math.min(skSel, SKILLS.length - 1), s = SKILLS[i]; if (!s) return ''; const L = P.skillLv[s.id] || 0, d = document.createElement('div'); d.innerHTML = node(i, ''); const rq = d.querySelector('.req');
-    return `<div class="sk-det"><span class="si2">${skIco(s)}</span><div><b>${s.name}</b>${s.type === 'passiva' ? ' <small style="color:#8affb0">· passiva</small>' : ''} <small>· Nível ${L}/${s.max || SK_MAX}</small><div class="sd">${s.desc}<br>${L ? 'Atual: ' + describe(s, L) : 'Nv 1: ' + describe(s, 1)}${L && L < SK_MAX ? '<br>Próximo: ' + describe(s, L + 1) : ''}</div>${rq ? rq.outerHTML : ''}</div>
-      <button data-learn="${i}" ${canLearn(i) ? '' : 'disabled'}>+</button>${L && tierOk(s) && s.type !== 'passiva' ? `<button class="spin" data-pin="${i}" title="Pôr/tirar da barra de atalhos">${naBarra('s:' + s.id) ? '✖' : '📌'}</button>` : ''}</div>`; })();
-  const usados = skRasc ? skRasc.pts - P.skillPts : 0;
-  const html = `<div class="wt">📜 Habilidades — ${className(P.cls, P.gender)} <button class="x" data-close>×</button></div>
-    <div class="spts${skRasc ? ' sk-conf' : ''}">Pontos de habilidade: <b style="color:#f2c86a">${P.skillPts}</b> ${skRasc ? `<small>· você colocou <b>${usados}</b> ponto${usados > 1 ? 's' : ''}, confira o caminho</small><button data-skok>Confirmar</button><button data-skvolta>Desfazer</button>` : `<small>(1 por nível · toque numa habilidade para ver o que ela faz)</small> ${botaoReset('hab')}`}</div>
-    ${det}
-    <div class="sk-cols"><div class="sk-col">
-    <div class="stier">1ª classe — <b>${TIERS[P.cls] ? TIERS[P.cls][0] : ''}</b></div>
-    <div class="stree">${node(0, 'root')}<div class="sarrow">▼ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ▼</div>${node(1, '')}${node(2, '')}<div class="sarrow">▼</div>${node(3, 'ult')}</div>${extras(0)}
-    </div>${SKILLS.length > 4 ? `<div class="sk-col"><div class="stier ${(P.tier || 0) >= 1 ? '' : 'off'}">2ª classe — <b>${TIERS[P.cls][1]}</b> ${(P.tier || 0) >= 1 ? '<small class="st-ok">liberada</small>' : '<small>bloqueada: provação a partir do nível 20 (fale com o Vigia Morvan, na Cidadela)</small>'}</div>
-    <div class="stree">${node(4, '')}${node(5, '')}</div>${extras(1)}</div><div class="sk-col">
-    <div class="stier ${(P.tier || 0) >= 2 ? '' : 'off'}">3ª classe — <b>${TIERS[P.cls][2]}</b> ${(P.tier || 0) >= 2 ? '<small class="st-ok">liberada</small>' : '<small>bloqueada: provação a partir do nível 40</small>'}</div>
-    <div class="stree">${node(6, '')}${node(7, 'ult')}</div>${extras(2)}</div>
-    <div class="sk-col"><div class="stier ${(P.tier || 0) >= 3 ? '' : 'off'}">4ª classe — <b>${TIERS[P.cls][3] || '?'}</b> ${(P.tier || 0) >= 3 ? '<small class="st-ok">liberada</small>' : '<small>bloqueada: renascer no Grande Ciclo e chegar de novo ao 110</small>'}</div>${extras(3)}</div>` : ''}</div>`;
-  // trocar o conteúdo sem a janela pular (pedido do Rone: ao tocar no + a tela descia)
-  if (w.dataset.h !== html) { const rol = w.scrollTop, cols = [...w.querySelectorAll('.sk-col')].map(c => c.scrollTop); w.innerHTML = html; w.dataset.h = html; w.scrollTop = rol; w.querySelectorAll('.sk-col').forEach((c, k) => { c.scrollTop = cols[k] || 0; }); }
+  const w = $('skillwin'), ic = Padrao.ic; if (w.parentNode !== document.body) document.body.appendChild(w);   /* tela cheia mora no body, como a mochila: a pergunta do jogo abre por cima dela */
+  const max = s => s.max || SK_MAX, nova = s => skRasc ? (P.skillLv[s.id] || 0) - (skRasc.lv[s.id] || 0) : 0; skSel = Math.min(skSel, SKILLS.length - 1);
+  const no = i => { const s = SKILLS[i], L = P.skillLv[s.id] || 0, n = nova(s);
+    return `<div class="pd-l sk-n${L ? ' tem' : skFalta(i).length ? ' trava' : ''}${i === skSel ? ' sel' : ''}${n ? ' novo' : ''}" data-sel="${i}"><span class="sk-i">${skIco(s)}</span><span class="sk-t"><b>${s.name}</b><small>${L}/${max(s)}${n ? ` <u>+${n}</u>` : ''}${s.type === 'passiva' ? ' <em>passiva</em>' : ''}</small></span>${canLearn(i) ? `<button class="sk-m" data-learn="${i}" aria-label="Colocar 1 ponto">+</button>` : ''}</div>`; };
+  const classe = (t, nome, abre) => { const on = (P.tier || 0) >= t, L = SKILLS.map((s, i) => [s, i]).filter(([s, i]) => i < 8 ? (i < 4 ? 0 : i < 6 ? 1 : 2) === t : (s.tier || 0) === t).map(([, i]) => i);
+    return `<div class="sk-c${on ? '' : ' off'}"><h4><small>${t + 1}ª classe</small>${nome}${on ? '' : `<i>${abre}</i>`}</h4>${L.map(no).join('')}</div>`; };
+  const T = TIERS[P.cls] || [], cols = [classe(0, T[0] || '', '')]; if (SKILLS.length > 4) cols.push(classe(1, T[1], 'a partir do nível 20, com o Vigia Morvan, na Cidadela'), classe(2, T[2], 'provação a partir do nível 40'), classe(3, T[3] || '?', 'renasça no Grande Ciclo e chegue de novo ao 110'));
+  const i = skSel, s = SKILLS[i], L = s ? P.skillLv[s.id] || 0 : 0, falta = s ? skFalta(i) : [], usados = skRasc ? skRasc.pts - P.skillPts : 0, g = resetGratisRestam('hab'), tr = P.inv[RESET_INFO.hab.item] || 0;
+  const ficha = s ? `<div class="sk-r pd-r"><div class="sk-top"><span class="sk-g">${skIco(s)}</span><div><b>${s.name}</b><small>Nível ${L} de ${max(s)}${s.type === 'passiva' ? ' · <em>passiva</em>' : ''}</small></div></div>
+      <div class="sk-pp">${Array.from({ length: max(s) }, (_, q) => `<i class="${q < L - nova(s) ? 'on' : q < L ? 'nv' : ''}"></i>`).join('')}</div><p>${s.desc}</p>
+      <div class="sk-ef"><small>${L ? 'Agora' : 'No nível 1'}</small><span>${describe(s, Math.max(1, L)).replace(/⏱️ ?/, '')}</span></div>${L && L < max(s) ? `<div class="sk-ef px"><small>No próximo nível</small><span>${describe(s, L + 1).replace(/⏱️ ?/, '')}</span></div>` : ''}
+      ${s.type === 'passiva' ? '<p class="sk-nt">Passiva: funciona sozinha, sem tocar em nada.</p>' : ''}${falta.length ? `<div class="sk-fa"><small>Precisa de</small>${falta.map(q => `<span>${q}</span>`).join('')}</div>` : ''}</div>
+    <div class="sk-b">${canLearn(i) ? `<button class="pd-b" data-learn="${i}">Colocar 1 ponto</button>` : `<span class="sk-nt">${L >= max(s) ? 'Já está no nível máximo.' : falta.length ? 'Ainda não dá para aprender.' : P.skillPts > 0 ? '' : 'Sem pontos agora: cada nível dá 1.'}</span>`}${L && tierOk(s) && s.type !== 'passiva' ? `<button class="pd-b s" data-pin="${i}">${ic('ic_alfinete')}${naBarra('s:' + s.id) ? 'Tirar da barra' : 'Pôr na barra'}</button>` : ''}</div>` : '';
+  Padrao.janela(w, { icone: 'btn_skill', titulo: 'Habilidades', classe: 'sk-m0', topo: skRasc ? `<span class="sk-av">${usados} ponto${usados > 1 ? 's' : ''} colocado${usados > 1 ? 's' : ''}<small>sobra${P.skillPts === 1 ? '' : 'm'} ${P.skillPts}</small></span><button class="pd-b sk-ok" data-skok>Confirmar</button><button class="pd-b s" data-skvolta>Desfazer</button>`
+    : `<span class="pd-t sk-pt"><b>${P.skillPts}</b> ponto${P.skillPts === 1 ? '' : 's'} para usar</span><button class="pd-b s" data-reset="hab" title="Devolve todos os pontos para escolher de novo">${ic('ic_ciclo')}Resetar${g ? ` (${g} grátis)` : tr ? ` (tem ${tr})` : ''}</button>`, corpo: [['sk-cs pd-r', cols.join('')], ['sk-d', ficha]] });
 }
 $('skillwin').addEventListener('click', e => {
-  if (e.target.closest('[data-close]')) return toggleSkills();
+  if (e.target === $('skillwin') || e.target.closest('[data-fechar]')) return toggleSkills();
   if (e.target.closest('[data-reset]')) return pedirReset('hab');
   if (e.target.closest('[data-skok]')) return skConfirmar();
   if (e.target.closest('[data-skvolta]')) return skDesfazer();
   const b = e.target.closest('[data-learn]'); if (b) { learn(+b.dataset.learn); return; }
-  const sn = e.target.closest('[data-sel]'); if (sn && !e.target.closest('button')) { skSel = +sn.dataset.sel; Audio8.sfx('click'); renderSkills(); return; }
+  const sn = e.target.closest('[data-sel]'); if (sn && !e.target.closest('button')) { skSel = +sn.dataset.sel; Audio8.sfx('click'); const r = $('skillwin').querySelector('.sk-r'); if (r) r.scrollTop = 0; renderSkills(); return; }
   const pn = e.target.closest('[data-pin]'); if (pn) { const s = SKILLS[+pn.dataset.pin], r = barToggle('s:' + s.id, () => renderSkills()); Audio8.sfx('click'); if (r === true) log(`📌 <b>${s.name}</b> foi para a barra de atalhos.`, 'sys'); renderSkills(); }
 });
 function toggleSkills() {

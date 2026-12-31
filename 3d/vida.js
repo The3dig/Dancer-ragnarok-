@@ -1268,10 +1268,9 @@ const Vida = (() => {
     const types = tiposBest(), seen = P.bestiary || {}, con = types.filter(t => seen[t]).length, ab = types.reduce((a, t) => a + (seen[t] || 0), 0);
     const cartas = types.filter(t => (P.bestCard || {})[t]).length, totC = types.filter(t => ITEMS['carta_' + t]).length;
     const R = regioes(), regOk = Object.keys(R).filter(r => nivelReg(R[r]) >= 5).length, regTot = Object.keys(R).length;
-    return `<div class="mv-topo"><b>${uiIc('ic_bestiario', 'bs-tic')} Bestiário</b>
-      <span class="bs-chips"><span>${uiIc('ic_bestiario', 'bs-ic')} <b>${con}/${types.length}</b> conhecidos</span><span>${uiIc('st_atk', 'bs-ic')} <b>${fmtN(ab)}</b> abatidos</span><span>${typeof Icones !== 'undefined' ? `<img class="bs-ic bs-cartinha" src="${Icones.retrato('kravenox')}" alt="">` : ''} <b>${cartas}/${totC}</b> cartas do bestiário</span><span>${uiIc('ic_globo', 'bs-ic')} <b>${regOk}/${regTot}</b> regiões completas</span></span>
-      <button class="x" data-b="x">✕</button></div>
-      <div class="bs-abas"><button class="${aba === 'best' ? 'on' : ''}" data-b="${tiposBest()[0]}">${uiIc('ic_lobo', 'bs-ic')} Monstros</button><button class="${aba === 'reg' ? 'on' : ''}" data-b="regioes">${uiIc('ic_globo', 'bs-ic')} Livro das Regiões</button></div>`;
+    /* 31/12: na moldura escura com dourado (padrao.js). Devolve o que vai na faixa de cima */
+    const chip = (i, a, b) => `<span class="pd-t">${Padrao.ic(i)}<b>${a}</b><i>${b}</i></span>`;
+    return `<nav class="pd-as"><button class="pd-a${aba === 'best' ? ' on' : ''}" data-b="${tiposBest()[0]}">${Padrao.ic('ic_lobo')}Monstros</button><button class="pd-a${aba === 'reg' ? ' on' : ''}" data-b="regioes">${Padrao.ic('ic_globo')}Regiões</button></nav><span class="pd-k bs-chips">${chip('ic_bestiario', `${con}/${types.length}`, 'conhecidos')}${chip('st_atk', fmtN(ab), 'abatidos')}${chip('inv_cartas', `${cartas}/${totC}`, 'cartas')}${chip('ic_globo', `${regOk}/${regTot}`, 'regiões')}</span>`;
   }
   /* desenho do bicho (foto do modelo 3D ou o sprite) e ícones pintados dos prêmios (05/12, Rone: "revisa os ícones") */
   const fotoB = t => { const pt = typeof Icones !== 'undefined' && Icones.retrato(t); if (pt) return `<img class="bl-pt" src="${pt}" alt="" loading="lazy" decoding="async">`; let u = ''; try { if (typeof MVP !== 'undefined' && MVP.foto) u = MVP.foto(t); } catch (e) { } if (!u && typeof Icones !== 'undefined') u = Icones.mobPng(t); return u ? `<img src="${u}" alt="">` : '<b class="bs-q">?</b>'; };
@@ -1287,14 +1286,14 @@ const Vida = (() => {
         <div class="lr-bar"><i style="width:${pc}%"></i></div><div class="lr-bs">${bichos}</div>
         <small>${lv >= 5 ? `${uiIc('ic_trofeu', 'bs-ic')} Região completa!` : `Próximo (★${lv + 1}): ${lv === 0 ? 'derrotar <b>todos os tipos</b> da região' : `<b>${meta.toLocaleString('pt-BR')} de cada</b> (o que você menos caçou: ${m.toLocaleString('pt-BR')})`}${falta.length && falta.length <= 4 ? ` · faltam: ${falta.map(t => (P.bestiary || {})[t] ? MOBDEF[t].name : '???').join(', ')}` : ''}<br>${uiIc('ic_presente', 'bs-ic')} Prêmio: ${premioHtml(premioReg(l, lv + 1))}`}</small></div>`;
     }).join('');
-    w.innerHTML = `${topoBest('reg')}<div class="bs-reg"><p class="bs-exp">Complete cada região: <b>★1</b> derrote todos os tipos de bicho · <b>★2</b> 100 de cada · <b>★3</b> 500 · <b>★4</b> 1.500 · <b>★5</b> 5.000. Cada estrela dá um prêmio, maior nas regiões fortes; na ★4 e ★5, uma <b>carta</b> de um bicho da região. Toque num bicho para ver a ficha dele.</p><div class="lr-lista">${linhas}</div></div>`;
+    Padrao.janela(w, { icone: 'ic_bestiario', titulo: 'Bestiário', classe: 'bs-m0 reg', topo: topoBest('reg'), corpo: [['bs-reg pd-r', `<p class="bs-exp">Complete cada região: <b>★1</b> derrote todos os tipos de bicho · <b>★2</b> 100 de cada · <b>★3</b> 500 · <b>★4</b> 1.500 · <b>★5</b> 5.000. Cada estrela dá um prêmio, maior nas regiões fortes; na ★4 e ★5, uma <b>carta</b> de um bicho da região. Toque num bicho para ver a ficha dele.</p><div class="lr-lista">${linhas}</div>`], ['bs-fora', '']] });
     w.classList.remove('hidden');
   }
   function bestiary(sel) {
     let w = $('bestwin');
     if (!w) {
       w = document.createElement('div'); w.id = 'bestwin'; w.className = 'win hidden'; document.body.appendChild(w);
-      w.addEventListener('click', e => { const f = e.target.closest('[data-bf]'); if (f) { Audio8.sfx('click'); bestFiltro = f.dataset.bf; return bestiary(); }
+      w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-fechar]')) { Audio8.sfx('click'); w.classList.add('hidden'); return; } const f = e.target.closest('[data-bf]'); if (f) { Audio8.sfx('click'); bestFiltro = f.dataset.bf; return bestiary(); }
         const ir = e.target.closest('[data-bir]'); if (ir) { Audio8.sfx('click'); return irCacar(ir.dataset.bir); }
         const t = e.target.closest('[data-b]'); if (!t) return; Audio8.sfx('click'); if (t.dataset.b === 'x') w.classList.add('hidden'); else bestiary(t.dataset.b); });
     }
@@ -1322,21 +1321,20 @@ const Vida = (() => {
       const pips = Array.from({ length: 10 }, (_, i) => `<i class="${i < c.lv ? 'on' : ''}"></i>`).join('');
       const vivo3d = typeof Icones !== 'undefined' && Icones.retrato(sel) && typeof MVP !== 'undefined' && MVP.foto3d ? MVP.foto3d(sel) : '';
       det = `<div class="bs-palco${vivo3d ? ' duplo' : ''}">${foto(sel)}${vivo3d ? `<img class="bs-vivo" src="${vivo3d}" alt="">` : ''}${tag(sel) ? `<span class="bs-tag">${tag(sel)}</span>` : ''}</div>
-        <div class="bs-nome"><b>${d.name}</b> <span class="mvp-nv">Nv ${d.lv}</span></div>
-        <div class="bs-onde bs-ir"><span>${uiIc('ic_mapa', 'bs-ic')} ${ondeFica(sel)}</span>${podeIr(sel) ? `<button class="mv-ir" data-bir="${sel}">${uiIc('ic_pegada', 'bs-ic')} ${rotuloIr(sel)}</button>` : ''}</div>
+        <div class="bs-nome"><b>${d.name}</b> <small>Nv ${d.lv}</small></div>
+        <div class="bs-onde bs-ir"><span>${uiIc('ic_mapa', 'bs-ic')} ${ondeFica(sel)}</span>${podeIr(sel) ? `<button class="pd-b" data-bir="${sel}">${uiIc('ic_pegada', 'bs-ic')} ${rotuloIr(sel)}</button>` : ''}</div>
         <div class="bs-st"><div><small>${uiIc('st_hp', 'bs-ic')} Vida</small><b>${fmtN(d.hp)}</b></div><div><small>${uiIc('st_atk', 'bs-ic')} Ataque</small><b>${fmtN(d.atk)}</b></div><div><small>${uiIc('st_def', 'bs-ic')} Defesa</small><b>${fmtN(d.def)}</b></div>
-          <div><small>${uiIc('ic_trofeu', 'bs-ic')} XP</small><b>${fmtN(d.xp)}</b></div><div><small>${uiIc('ic_coroa', 'bs-ic')} Coroas</small><b>${fmtN(z[0])}–${fmtN(z[1])}</b></div><div><small>${uiIc('st_speed', 'bs-ic')} Velocidade</small><b>${d.speed ? d.speed.toFixed(1).replace('.', ',') : '—'}</b></div></div>
+          <div><small>${uiIc('ic_trofeu', 'bs-ic')} XP</small><b>${fmtN(d.xp)}</b></div><div><small>${uiIc('ic_coroa', 'bs-ic')} Coroas</small><b>${fmtN(z[0])}–${fmtN(z[1])}</b></div><div><small>${uiIc('st_speed', 'bs-ic')} Velocidade</small><b>${d.speed ? d.speed.toFixed(1).replace('.', ',') : '0'}</b></div></div>
         <div class="bs-caca"><div class="bs-caca-t"><b>Nível de caça ${c.lv}/10</b><small>${uiIc('st_atk', 'bs-ic')} ${fmtN(c.n)} abatidos${c.prox ? ` · próximo nível com ${fmtN(c.prox)}` : ` · ${uiIc('ic_trofeu', 'bs-ic')} máximo`}</small></div>
           <div class="bs-pips">${pips}</div><div class="lr-bar"><i style="width:${pc}%"></i></div>
           ${cd ? `<small>${cd ? `<img class="bs-ic bs-cartinha" src="${(typeof Icones !== 'undefined' && (Icones.retrato(sel) || Icones.mobPng(sel))) || ''}" alt="">` : ''} No nível 10 você ganha a <b>${cd.name}</b>${(P.bestCard || {})[sel] ? ' <b style="color:#6ad08a">(já recebida)</b>' : ''}. Cada nível deixa a carta <b>+10%</b> mais fácil de cair (agora: <b>+${c.lv * 10}%</b>).</small>` : ''}</div>
-        <div class="bs-bts"><button class="ms-b" data-b="regioes">${uiIc('ic_livro', 'bs-ic')} Ver a região</button></div>`;
-      det = `<div class="bs-esq">${det}</div><div class="bs-dir"><b class="bs-h">${uiIc('ic_presente', 'bs-ic')} O que ele solta</b><div class="bs-drops">${drops}</div></div>`;
-    } else det = `<div class="bs-esq"><div class="bs-palco desconhecido"><b class="bs-q">?</b></div><div class="bs-nome"><b>???</b> <span class="mvp-nv">Nv ${d.lv}</span></div><div class="bs-onde">${uiIc('ic_mapa', 'bs-ic')} ${ondeFica(sel)}</div><p class="bq">Derrote um para registrar a ficha completa: vida, ataque, XP e tudo o que ele solta.</p>${podeIr(sel) ? `<div class="bs-bts"><button class="mv-ir" data-bir="${sel}">${uiIc('ic_pegada', 'bs-ic')} ${rotuloIr(sel)}</button></div>` : ''}</div>`;
-    const lsOld = w.querySelector('.blist'), sc = lsOld ? lsOld.scrollTop : null;
-    w.innerHTML = `${topoBest('best')}<div class="bb"><div class="bcol"><input class="b-busca" placeholder="nome ou nível (ex.: 40 ou 30-50)" value="${(bestBusca || '').replace(/"/g, '')}" autocomplete="off"><div class="bs-filt">${filtros}</div><div class="blist">${list}</div></div>
-      <div class="bdet">${det}</div></div>`;
-    w.classList.remove('hidden'); filtrarBest(w);
-    const ls = w.querySelector('.blist'); if (ls) { if (sc != null) ls.scrollTop = sc; else { const on = ls.querySelector('.bl.on'); if (on) ls.scrollTop = on.offsetTop - 80; } }
+        <div class="bs-bts"><button class="pd-b s" data-b="regioes">${uiIc('ic_livro', 'bs-ic')} Ver a região</button></div>`;
+      det = `<div class="bs-esq pd-r">${det}</div><div class="bs-dir pd-r">${Padrao.faixa('ic_presente', 'O que ele solta', dropsJ.length)}<div class="bs-drops">${drops}</div></div>`;
+    } else det = `<div class="bs-esq pd-r"><div class="bs-palco desconhecido"><b class="bs-q">?</b></div><div class="bs-nome"><b>???</b> <small>Nv ${d.lv}</small></div><div class="bs-onde">${uiIc('ic_mapa', 'bs-ic')} ${ondeFica(sel)}</div><p class="bq">Derrote um para registrar a ficha completa: vida, ataque, XP e tudo o que ele solta.</p>${podeIr(sel) ? `<div class="bs-bts"><button class="pd-b" data-bir="${sel}">${uiIc('ic_pegada', 'bs-ic')} ${rotuloIr(sel)}</button></div>` : ''}</div>`;
+    const nova = !w.querySelector('.blist'), troca = w.dataset.ficha !== sel; w.dataset.ficha = sel;
+    Padrao.janela(w, { icone: 'ic_bestiario', titulo: 'Bestiário', classe: 'bs-m0', topo: topoBest('best'), corpo: [['bcol', `<input class="b-busca" placeholder="Nome ou nível" value="${(bestBusca || '').replace(/"/g, '')}" autocomplete="off"><div class="bs-filt">${filtros}</div><div class="blist pd-r">${list}</div>`], ['bdet', det]] });
+    w.classList.remove('hidden'); filtrarBest(w); if (troca) w.querySelectorAll('.bdet .pd-r').forEach(r => { r.scrollTop = 0; });
+    if (nova) { const ls = w.querySelector('.blist'), on = ls && ls.querySelector('.bl.on'); if (on) ls.scrollTop = on.offsetTop - 80; }
   }
   /* 🧭 31/12, o Rone na ficha da Sentinela do Vazio: "Não sei onde ir achar ele". Todo bicho tem o caminho (ir_atras.js); na Torre, com os andares em que ele aparece */
   const podeIr = t => { const b = IrAtras.bicho(t); return !!(b && b.ir); }, rotuloIr = t => (IrAtras.bicho(t) || {}).bt === 'Ver' ? 'Ver quando aparece' : 'Ir caçar';

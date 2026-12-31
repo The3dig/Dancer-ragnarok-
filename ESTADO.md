@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-3zkhiq`** (versão 31/12 · 457, site v602). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-3zkhiq` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/tarefas-no-padrao-3ea8ce`** (versão 31/12 · 458, site v603). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/tarefas-no-padrao-3ea8ce` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -31,6 +31,15 @@
 - Último aviso em `3d/avisos.js`: **n448**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: Tarefas e as telas antigas numa moldura só (versão 31/12 · 458)
+O Rone, vendo a janela das Tarefas ainda rosa e roxa: "Nem sabia disso, isso já tá do nosso jeito ??" e "Então temos os ícones e as telas antigas pra arrumar".
+- **`3d/padrao.js` (novo) é a moldura única**, a cara da mochila: fundo escuro, topo roxo, borda dourada, ícone pintado. `Padrao.janela(w, { icone, titulo, topo, corpo, classe })`; as peças estão no topo do arquivo (`pd-f` faixa, `pd-c` cartão, `pd-b` botão, `pd-a` aba, `pd-br` barra). Emoji que sobra num texto vira ícone sozinho (`Padrao.pinta`). **Janela nova: usar esta, não inventar outra.**
+- **Refeitas com ela:** Tarefas, Masmorras da semana, Chefes, Agenda, Habilidades, Bestiário, Trajes, Guilda, Maiores níveis, Som e Mais jogos. **Só a moldura e as cores:** conversas e perguntas (`#dialog`, menos as do grupo), gaveta Mais, As dez formas e baú da casa. Prêmios, contagens, regras e o que cada um já pegou não mudaram.
+- **Consertado junto:** a Guilda às vezes precisava de dois toques para abrir (contava como aberta depois que outra janela a fechava), e o texto que a pessoa escrevia no mural se perdia quando um membro entrava ou saía.
+- **Cuidado:** o começo dos nomes de CSS das janelas é compartilhado (`gd-` é do grupo, `gl-` é do Guardião do Limiar, `gui-` é da guilda): conferir com grep antes de criar um.
+- **Testado** no motor do iPhone (WebKit do computador), em 844x390 e 1366x768, com o servidor local: pegar cada prêmio uma vez, bônus e semana; aprender, desfazer e confirmar habilidade; filtros do bestiário; guilda com dois jogadores (criar, convidar, aceitar, promover, mural, chamado); abrir e fechar tudo. **Não testado** em iPhone, Mac e Android de verdade.
+- **Para voltar atrás:** `git revert` dos commits desta versão; nada mudou no servidor nem no personagem salvo.
 
 ## Feito em 31/12: os NPCs falam, Vigia Morvan e Ferreiro Doran (versão 31/12 · 457)
 O Rone: "dar voz aos npc que nem o marvin das quest de classe", "uma fala pra cada evolução, uma frase de sabedoria pra começar e quando termina ele meio que dá uns parabéns do seu jeito" e "coloca voz no ferreiro".

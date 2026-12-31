@@ -90,10 +90,10 @@ const Agenda = (() => {
   function pagAgora() {
     const n = Date.now(), M = lista(n, n + 15 * DIA, MARCADOS), on = M.filter(o => o.on), caiu = M.filter(o => o.caiu && o.t0 <= n), prox = M.filter((o, i) => o.t0 > n && !M.some((q, j) => j < i && q.k === o.k && q.t0 > n)), H = lista(n, n + 2 * 3600e3, HORA), V = lista(n, n + 1, VILA);
     const hr = HORA.map(k => H.find(o => o.k === k)).filter(Boolean);
-    return `<div class="ag-dois"><section><h4>Acontecendo agora</h4>${on.map(o => cartao(o, acaba(o))).join('')}${caiu.map(o => `<div class="ag-vz">✅ <b>${o.nome}</b> já caiu desta vez.</div>`).join('')}${on.length || caiu.length ? '' : prox[0] ? `<div class="ag-vz">Nenhum evento de hora marcada neste momento.<br>O próximo é <b>${prox[0].nome}</b>, em <b>${falta(prox[0].t0 - n)}</b>.</div>` : ''}
-        <h4>Hoje, o dia inteiro</h4>${V.map(o => cartao(o, o.conta ? `<b>${o.conta}</b><small>achados</small>` : '<small>até a meia-noite</small>')).join('')}
-        <h4>Toda hora</h4>${hr.map(o => cartao(o, o.on ? acaba(o) : `<b>${falta(o.t0 - n)}</b><small>às ${hora(o.t0, o)}</small>`)).join('')}</section>
-      <section><h4>A seguir</h4>${prox.map(o => cartao(o, vem(o))).join('')}</section></div>`;
+    return `<div class="ag-dois"><section class="pd-r">${Padrao.faixa('btn_agenda', 'Acontecendo agora')}${on.map(o => cartao(o, acaba(o))).join('')}${caiu.map(o => `<div class="ag-vz">✅ <b>${o.nome}</b> já caiu desta vez.</div>`).join('')}${on.length || caiu.length ? '' : prox[0] ? `<div class="ag-vz">Nenhum evento de hora marcada neste momento.<br>O próximo é <b>${prox[0].nome}</b>, em <b>${falta(prox[0].t0 - n)}</b>.</div>` : ''}
+        ${Padrao.faixa('tj_sol', 'Hoje, o dia inteiro')}${V.map(o => cartao(o, o.conta ? `<b>${o.conta}</b><small>achados</small>` : '<small>até a meia-noite</small>')).join('')}
+        ${Padrao.faixa('ic_ciclo', 'Toda hora')}${hr.map(o => cartao(o, o.on ? acaba(o) : `<b>${falta(o.t0 - n)}</b><small>às ${hora(o.t0, o)}</small>`)).join('')}</section>
+      <section class="pd-r">${Padrao.faixa('btn_tarefas', 'A seguir')}${prox.map(o => cartao(o, vem(o))).join('')}</section></div>`;
   }
   function pagSemana() {
     const L = lista(meiaNoite(0), meiaNoite(7), MARCADOS), V = lista(meiaNoite(0), meiaNoite(7), VILA); let h = '';
@@ -101,7 +101,7 @@ const Agenda = (() => {
       h += `<div class="ag-dia${i ? '' : ' hoje'}"><div class="ag-dt"><b>${i ? CURTO[d.getDay()] : 'hoje'}</b><small>${i ? '' : CURTO[d.getDay()] + ' '}${d.getDate()}/${d.getMonth() + 1}</small></div>
         ${L.filter(no).map(o => `<button class="ag-ev g-${o.g}${o.on ? ' on' : ''}${o.foi ? ' foi' : ''}" data-ev="${o.id}"><span>${img(o.img)}<b>${hora(o.t0, o)}</b></span><em>${o.curto || o.nome}</em></button>`).join('')}
         <div class="ag-pe">${V.filter(o => o.t0 === a).map(o => `<button class="ag-ev g-vila" data-ev="${o.id}"><em>${o.curto || o.nome}</em></button>`).join('')}</div></div>`; }
-    return `<div class="ag-leg"><span class="g-guilda">da guilda</span><span class="g-mundo">de todo o Reino</span><span class="g-vila">o dia inteiro</span><em>Toque num evento para ver onde é e o que se faz.</em></div><div class="ag-sem">${h}</div>`;
+    return `<div class="ag-leg"><span class="g-guilda">da guilda</span><span class="g-mundo">de todo o Reino</span><span class="g-vila">o dia inteiro</span><em>Toque num evento para ver onde é e o que se faz.</em></div><div class="ag-sem pd-r">${h}</div>`;
   }
   function pagGuilda() {
     const n = Date.now(), G = Object.keys(TIPOS).filter(k => TIPOS[k].g === 'guilda'), L = lista(meiaNoite(0), meiaNoite(7), G), M = lista(meiaNoite(0), meiaNoite(7), ['silencio', 'invasao']), on = L.find(o => o.on), px = on || L.find(o => o.t0 > n), I = temGuilda() && Guilda.info ? Guilda.info() : null; let h = '';
@@ -110,28 +110,24 @@ const Agenda = (() => {
       h += E.map(o => `<button class="ag-g${o.on ? ' on' : ''}${o.foi ? ' foi' : ''}${i ? '' : ' hoje'}" data-ev="${o.id}">${cab}<span class="ag-gh">${hora(o.t0, o)}<small>às ${hora(o.t1, o)}</small></span>${img(o.img)}<span class="ag-tx"><b>${o.nome}</b><small>${o.faz}</small></span></button>`).join('')
         || `<div class="ag-g livre${i ? '' : ' hoje'}">${cab}<span class="ag-tx"><b>Sem evento só da guilda</b><small>${J.length ? `É noite de ir junto: ${J.map(o => `<u data-ev="${o.id}">${o.nome}, às ${hora(o.t0, o)}</u>`).join(' e ')}.` : 'Dia livre para caçar junto.'}</small></span></div>`; }
     const lado = temGuilda() ? `<div class="ag-gc">${img('btn_guild')}<b>${esc(I ? I.nome : 'Sua guilda')}</b>${I && I.sigla ? `<small>[${esc(I.sigla)}]</small>` : ''}</div>
-        ${px ? `<div class="ag-gp${on ? ' on' : ''}"><small>${on ? 'Acontecendo agora' : 'O próximo da guilda'}</small><b>${px.nome}</b><span>${on ? `acaba em ${falta(px.t1 - n)}` : `em ${falta(px.t0 - n)}`}</span><button class="mv-ir" data-ir="${px.id}">${px.irTxt}</button></div>` : ''}
+        ${px ? `<div class="ag-gp${on ? ' on' : ''}"><small>${on ? 'Acontecendo agora' : 'O próximo da guilda'}</small><b>${px.nome}</b><span>${on ? `acaba em ${falta(px.t1 - n)}` : `em ${falta(px.t0 - n)}`}</span><button class="pd-b" data-ir="${px.id}">${px.irTxt}</button></div>` : ''}
         ${typeof Castelo !== 'undefined' && Castelo.pontos ? `<div class="ag-gp"><small>Seus pontos no castelo hoje</small><b class="ag-num">${Castelo.pontos()}</b><span>a cada 5, um prêmio</span></div>` : ''}`
-      : `<div class="ag-gc">${img('btn_guild')}<b>Você ainda não tem guilda</b></div><div class="ag-gp"><span>Estes eventos são só para quem é de uma guilda. Entre numa, ou crie a sua, e participe já na próxima noite.</span><button class="mv-ir" data-guilda>Entrar ou criar guilda</button></div>`;
-    return `<div class="ag-gui"><aside>${lado}</aside><section>${h}</section></div>`;
+      : `<div class="ag-gc">${img('btn_guild')}<b>Você ainda não tem guilda</b></div><div class="ag-gp"><span>Estes eventos são só para quem é de uma guilda. Entre numa, ou crie a sua, e participe já na próxima noite.</span><button class="pd-b" data-guilda>Entrar ou criar guilda</button></div>`;
+    return `<div class="ag-gui"><aside class="pd-r">${lado}</aside><section class="pd-r">${h}</section></div>`;
   }
   function detalhe() {
     if (!det) return ''; const [k, t] = det.split('|'), o = TIPOS[k] && lista(+t - 5 * MIN, +t + 5 * MIN, [k]).sort((a, b) => Math.abs(a.t0 - t) - Math.abs(b.t0 - t))[0]; if (!o) { det = null; return ''; } const n = Date.now();
     const st = o.caiu ? 'já caiu desta vez' : o.on ? o.dia ? 'é hoje' : `acontecendo agora, acaba em ${falta(o.t1 - n)}` : o.t0 > n ? `falta${/^(1 |1h)/.test(falta(o.t0 - n)) ? '' : 'm'} ${falta(o.t0 - n)}` : 'já acabou';
-    return `<div class="ag-fun" data-volta><div class="ag-det g-${o.g}"><div class="ag-dc">${img(o.img)}<div><b>${o.nome}</b><small class="${o.on ? 'on' : ''}">${st}</small></div><button class="x" data-volta>✕</button></div>
+    return `<div class="ag-fun" data-volta><div class="ag-det g-${o.g}"><div class="ag-dc">${img(o.img)}<div><b>${o.nome}</b><small class="${o.on ? 'on' : ''}">${st}</small></div><button class="pd-x" data-volta aria-label="Voltar">✕</button></div>
       <div class="ag-dl"><i>Quando</i><span><b>${maiuscula(quandoDia(marco(o.t0, o).getTime()))}</b>, ${horario(o).replace(/^O/, 'o')}${o.dia ? '' : ` (${dura(o)})`}${emBR(o)}<br><small>${o.rep}</small></span><i>Onde</i><span><b>${o.onde}</b><br><small>${o.como}</small></span><i>O que se faz</i><span>${o.faz}${o.mais ? `<br><small>${o.mais}</small>` : ''}</span></div>
-      <div class="ag-db">${o.ir ? `<button class="mv-ir" data-ir="${o.id}">${o.irTxt || 'Ir para lá'}</button>` : ''}<button class="ag-vt" data-volta>Voltar</button></div></div></div>`;
+      <div class="ag-db">${o.ir ? `<button class="pd-b" data-ir="${o.id}">${o.irTxt || 'Ir para lá'}</button>` : ''}<button class="pd-b s" data-volta>Voltar</button></div></div></div>`;
   }
   function desenhar() {
     const w = janela(); if (w.classList.contains('hidden')) return; const d = new Date(), torto = typeof Net !== 'undefined' && Math.abs(Net.dif || 0) > 5 * MIN;
-    /* cada parte só é refeita quando muda: abrir um evento não pisca o resto da tela nem perde o lugar da rolagem */
-    const poe = (sel, h) => { const e = w.querySelector(sel); if (e._h === h) return false; e.innerHTML = h; e._h = h; return true; };
-    if (!w.firstChild) w.innerHTML = '<div class="mv-topo"></div><div class="ag-aviso"></div><div class="ag-corpo"></div><div class="ag-frente"></div>';
-    poe('.mv-topo', `<b>${img('btn_agenda')} Agenda</b><nav class="ag-abas">${ABAS.map(([k, ic, nm]) => `<button data-aba="${k}" class="${aba === k ? 'on' : ''}">${img(ic)}${nm}</button>`).join('')}</nav><small class="ag-rel">${SEM[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1}<b>${hm(d)}</b></small><button class="x" data-fechar>✕</button>`);
-    poe('.ag-aviso', torto ? `<div class="ag-torto">O relógio do seu aparelho está ${falta(Math.abs(Net.dif))} ${Net.dif > 0 ? 'adiantado' : 'atrasado'}. Acerte a hora dele para não perder os eventos.</div>` : '');
-    const c = w.querySelector('.ag-corpo'), R = () => [...c.querySelectorAll('section,aside,.ag-sem')], S = R().map(e => e.scrollTop), mesma = w._aba === aba; c.className = 'ag-corpo ag-' + aba; w._aba = aba;
-    if (poe('.ag-corpo', aba === 'semana' ? pagSemana() : aba === 'guilda' ? pagGuilda() : pagAgora()) && mesma) R().forEach((e, i) => { if (S[i]) e.scrollTop = S[i]; });
-    poe('.ag-frente', detalhe());
+    /* na moldura escura com dourado (padrao.js); cada parte só é refeita quando muda: abrir um evento não pisca o resto da tela nem perde o lugar da rolagem */
+    Padrao.janela(w, { icone: 'btn_agenda', titulo: 'Agenda', classe: 'ag-m0', topo: `<nav class="pd-as">${ABAS.map(([k, ic, nm]) => `<button data-aba="${k}" class="pd-a${aba === k ? ' on' : ''}">${Padrao.ic(ic)}${nm}</button>`).join('')}</nav><span class="pd-k"></span><span class="ag-rel">${SEM[d.getDay()]}, ${d.getDate()}/${d.getMonth() + 1}<b>${hm(d)}</b></span>`, corpo: [
+      ['ag-aviso', torto ? `<div class="ag-torto">O relógio do seu aparelho está ${falta(Math.abs(Net.dif))} ${Net.dif > 0 ? 'adiantado' : 'atrasado'}. Acerte a hora dele para não perder os eventos.</div>` : ''],
+      ['ag-corpo ag-' + aba, aba === 'semana' ? pagSemana() : aba === 'guilda' ? pagGuilda() : pagAgora()], ['ag-frente', detalhe()]] });
   }
   function acha(id) { const [k, t] = id.split('|'); return lista(+t - 1, +t + 1, [k]).find(o => o.id === id) || lista(+t - 5 * MIN, +t + 5 * MIN, [k])[0]; }
   function janela() {
@@ -139,11 +135,11 @@ const Agenda = (() => {
     w = document.createElement('div'); w.id = 'agendawin'; w.className = 'hidden'; document.body.appendChild(w);
     w.addEventListener('click', e => {
       const q = s => e.target.closest(s), a = q('[data-aba]'), i = q('[data-ir]'), v = q('[data-ev]');
-      if (q('[data-fechar]')) { Audio8.sfx('click'); return fechar(); }
+      if (e.target === w || q('[data-fechar]')) { Audio8.sfx('click'); return fechar(); }
       if (i) { Audio8.sfx('click'); const o = acha(i.dataset.ir); if (o && o.ir) o.ir(); return; }
       if (q('[data-guilda]')) { Audio8.sfx('click'); fechar(); if (typeof Guilda !== 'undefined') Guilda.abrir(true); return; }
       if (e.target.matches('[data-volta]')) { Audio8.sfx('click'); det = null; return desenhar(); }
-      if (a) { Audio8.sfx('click'); aba = a.dataset.aba; det = null; return desenhar(); }
+      if (a) { Audio8.sfx('click'); aba = a.dataset.aba; det = null; Padrao.zera(w); return desenhar(); }
       if (v) { Audio8.sfx('click'); det = v.dataset.ev; desenhar(); }
     });
     if (typeof JANELAS !== 'undefined' && !JANELAS.includes('agendawin')) JANELAS.push('agendawin');
