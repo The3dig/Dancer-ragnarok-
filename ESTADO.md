@@ -12,9 +12,23 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 458**
-- `sw.js`: dancarina-v608 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v603
-- Último aviso em `3d/avisos.js`: **n449**
+- Tela de entrada: **versão 31/12 · 455**
+- `sw.js`: dancarina-v605 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v600
+- Último aviso em `3d/avisos.js`: **n446**
+
+(O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: achar os NPCs das cidades (versão 31/12 · 455)
+
+- Tela de entrada: **versão 31/12 · 456**
+- `sw.js`: dancarina-v606 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v601
+- Último aviso em `3d/avisos.js`: **n447**
+
+(O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+- Tela de entrada: **versão 31/12 · 457**
+- `sw.js`: dancarina-v607 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v602
+- Último aviso em `3d/avisos.js`: **n448**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
