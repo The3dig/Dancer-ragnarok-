@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 471, site v615). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/grupo-skins-bots-2suxji`** (versão 31/12 · 472, site v617). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/grupo-skins-bots-2suxji` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,8 +14,8 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 471**
-- `sw.js`: dancarina-v619 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v615
+- Tela de entrada: **versão 31/12 · 472**
+- `sw.js`: dancarina-v622 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v617
 - Último aviso em `3d/avisos.js`: **n460**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
@@ -147,7 +147,7 @@ O Rone: "dar voz aos npc que nem o marvin das quest de classe", "uma fala pra ca
 - **Lição:** o Kokoro engole palavra curta solta ("soltar.", "Eu vi.", "Cinza é"): conferir por transcrição e reescrever a frase, em vez de insistir na velocidade.
 - **Testado** em WebKit no computador (844x390 e 1366x700), sem o servidor: as falas tocam na hora certa e o texto de cada janela foi conferido um por um; todas passaram por transcrição automática, também com som de celular. **Não testado** em iPhone, Android ou Mac de verdade, e ninguém ouviu dentro do jogo.
 
-## Feito em 31/12: todos do mesmo tamanho na janela do grupo, e onde cada um está
+## Feito em 31/12: todos do mesmo tamanho na janela do grupo, e onde cada um está (versão 31/12 · 472)
 O Rone, com a foto do Mac: "Ficou muito ruim olha o tamanho dos personagens, tem que ser uniforme igual ao primeiro só estavam muito pequenos agora ficou totalmente desigual". E: "ali fala onde ele está isso acontece pra todos pq é muito bom isso".
 - **Seis vagas iguais, sempre**, cheias ou vazias, e **todos com a mesma altura de corpo** (pés ao alto da cabeça), em qualquer herói e forma. Asa, espinho, chapéu e arma não entram na conta: passam por trás do vizinho. A escala não muda quando alguém entra. No Mac ficam uns 40% maiores que na 452.
 - `mira()` em `3d/grupo_tela.js` decide tudo. `TOPO` é a altura da cabeça de cada modelo; **herói novo precisa de uma linha ali**. `PASSA` é quanto o corpo mais largo pode sair da vaga. O arranjo da 456 (`mede`, vagas estreitas) saiu.
