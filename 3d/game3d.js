@@ -3144,7 +3144,7 @@ mm.addEventListener('click', e => { e.stopPropagation(); Audio8.sfx('click'); fe
 /* o desenho do minimapa está em mapas.js (fotos de cima de cada mapa e a planta dos andares) */
 // ---------------------------------------------------------------- mapa grande (toque no minimapa)
 const BigMap = (() => {
-  let open = false, box = null, cv = null, g = null, view = null, vm = null;   // vm: lugar aberto no mapa (null = onde a pessoa está)   // view: null = reino inteiro; senão a cidade aberta
+  let open = false, box = null, cv = null, g = null, fundoEl = null, euEl = null, view = null, vm = null;   // vm: lugar aberto no mapa (null = onde a pessoa está)   // view: null = reino inteiro; senão a cidade aberta
   const PLACES = [[VIL, 'Vila de Solmira'], [FARM, 'Sítio'], [OAS, 'Oásis de Kharum'], [CIT, 'Cidadela do Cisma'], [TOWER, 'Torre do Cisma'], [LAIR, 'Cratera do Cisma ↓ Abismo'], [RUIN, 'Ruínas'], [VGATE_R, 'Passagem do Norte ↑']];
   const CITIES = [{ c: VIL, z: 'solmira', n: 'Vila de Solmira', R: 32 }, { c: OAS, z: 'kharum', n: 'Oásis de Kharum', R: 36 }, { c: CIT, z: 'cidadela', n: 'Cidadela do Cisma', R: 34 }, { c: FARM, z: 'sitio', n: 'Sítio de Solmira', R: 24 }];
   // área mostrada (em coordenadas do mundo)
@@ -3215,31 +3215,68 @@ const BigMap = (() => {
     if (T.id === 'torre') { if (aqui === 'torre') { log(/^(torre|topo)$/.test(zoneOf(P.x, P.z)) ? 'Você já está na Torre do Cisma.' : 'Você está num lugar fechado: saia primeiro pelo portal.', 'sys'); return; } if (aqui === 'reino') go(Tower.door.x, Tower.door.z + 5, 'a porta da Torre do Cisma'); else { const w = rota(aqui, 'torre'); go(w.x, w.z, `${w.name}, caminho para a Torre do Cisma`, { reg: 'torre', regN: 'Torre do Cisma' }); } return; }
     show(null, T.id === aqui ? null : T.id);
   }
-  // ---------------- Mapa do Mundo: a imagem pronta e, por cima, os nomes, os brasões, as passagens e você
-  function drawMundo() {
-    const W = cv.width, H = cv.height, aqui = regDe(), t = performance.now() / 1000, pc = W / (tam.w * zoom), f = Math.max(11.5 * pc, W / 66), im = Mapas.foto('mundo'), L = layout(W, H); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.lineJoin = 'round'; g.textAlign = 'center';
-    if (im) g.drawImage(im, 0, 0, W, H); else { g.fillStyle = '#143a58'; g.fillRect(0, 0, W, H); }
-    const letra = (tx, x, y, fs, cor, fonte = '800 §px Cinzel, Georgia, serif') => { g.font = fonte.replace('§', Math.round(fs)); g.lineWidth = Math.max(2.5, fs * .3); g.strokeStyle = 'rgba(20,10,26,.88)'; g.strokeText(tx, x, y); g.fillStyle = cor; g.fillText(tx, x, y); };
-    /* passagens: o caminho de um mapa para o outro */
-    const PAS = [[VGATE_R, 'reino', VGATE_V, 'valdora'], [RGATE_P, 'reino', PGATE, 'praia'], [VGATE_VF, 'valdora', FGATE, 'floresta'], [FGATE_V, 'floresta', VALE_GATE, 'vale'], [VGATE_C, 'vale', CGATE, 'cidade'], [MGATE_C, 'cidade', MGATE, 'memorias']];
-    for (const [a, ra, b, rb] of PAS) { const A = ptQ(L[ra], a.x, a.z), B = ptQ(L[rb], b.x, b.z), mx = (A[0] + B[0]) / 2 + (B[1] - A[1]) * .14, my = (A[1] + B[1]) / 2 - (B[0] - A[0]) * .14; g.save(); g.setLineDash([f * .4, f * .32]); g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.quadraticCurveTo(mx, my, B[0], B[1]); g.lineWidth = Math.max(3, f * .26); g.strokeStyle = 'rgba(20,8,24,.7)'; g.stroke(); g.lineWidth = Math.max(1.6, f * .13); g.strokeStyle = '#bfe8ff'; g.stroke(); g.restore(); Mapas.portal(g, A[0], A[1], f * .32); Mapas.portal(g, B[0], B[1], f * .32); }
-    /* cidades (o brasão) e a Torre */
-    for (const T of Object.values(L)) for (const c of (T.id === 'reino' ? CITIES : (T.M && T.M.cities) || [])) { const [x, y] = ptQ(T, c.c.x, c.c.z), s = Mapas.img(brasao(c.z)), r = f * .92; if (s) g.drawImage(s, x - r, y - r, r * 2, r * 2); if (f * .62 > 9.4 * pc) letra(curto(c), x, y + r + f * .55, f * .62, '#fff4d8'); }
-    { const T = L.torre; Mapas.icone(g, 'ui/dg_torre', T.cx, T.cy - f * 1.7, f * .85, '#c89aff'); }
-    for (const id of [...TERR, 'cidade', 'memorias']) { const T = L[id], R = REG.find(q => q.id === id), alto = { cidade: -.92, memorias: -.62, reino: -.42, praia: .42, valdora: -.02, floresta: .34, vale: .2 }[id]; letra(R.n, T.cx + ({ reino: f * 3.4, praia: f * .6 }[id] || 0), T.cy + T.ry * alto, f * 1.12, '#ffe6a8'); letra(R.lv.replace(/ na beira do mar$/, ''), T.cx + ({ reino: f * 3.4, praia: f * .6 }[id] || 0), T.cy + T.ry * alto + f * .95, f * .72, '#ffd0c0', '800 §px Nunito, sans-serif'); }
-    const T = L[aqui], zn = zoneOf(P.x, P.z), naTorre = /^(torre|topo|abismo|abfundo)$/.test(zn), pxy = aqui === 'torre' ? (naTorre ? [L.torre.cx, L.torre.cy - f * 1.7] : null) : T ? ptQ(T, P.x, P.z) : null;
-    if (pxy) { const [px, py] = pxy, pul = 1 + Math.sin(t * 5) * .25; g.fillStyle = 'rgba(255,70,140,.34)'; g.beginPath(); g.arc(px, py, f * 1.1 * pul, 0, TAU); g.fill(); g.fillStyle = '#ff3d86'; g.beginPath(); g.arc(px, py, f * .42, 0, TAU); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = Math.max(2, f * .14); g.stroke(); voce(px, py + f * 1.75, f * .7, H); }
-    else letra(`Você está em: ${noLim() ? 'Limiar' : (ZONES[zn] || {}).name || 'lugar fechado'} (fora deste mapa)`, W * .36, H - f * 1.3, f * .9, '#ffd0e4', '800 §px Nunito, sans-serif');
+  /* 31/12 (o Rone: "não tá legal ainda", "lento", "cortados", "muito confuso"): o desenho do lugar é uma folha pronta que só desliza e cresce (a placa de
+     vídeo faz isso sozinha) e os nomes ficam numa segunda folha, do tamanho da janela do mapa. Por isso arrastar ficou leve, a letra não cresce junto e
+     nenhum nome sai cortado na beirada nem em cima do outro. */
+  const PAS = [[VGATE_R, 'reino', VGATE_V, 'valdora'], [RGATE_P, 'reino', PGATE, 'praia'], [VGATE_VF, 'valdora', FGATE, 'floresta'], [FGATE_V, 'floresta', VALE_GATE, 'vale'], [VGATE_C, 'vale', CGATE, 'cidade'], [MGATE_C, 'cidade', MGATE, 'memorias']];
+  /* as letras já contornadas ficam guardadas prontas: escrever de novo a cada quadro do arrasto era o que mais pesava */
+  const F_N = '800 §px Cinzel, Georgia, serif', F_L = '800 §px Nunito, sans-serif', LET = new Map(); let esc = 1;
+  const medir = (t, fs, fonte = F_N) => letreiro(t, fs, '#fff', fonte).w;
+  function letreiro(t, fs, cor, fonte) {
+    fs = Math.round(fs * 2) / 2; const k = t + '|' + fs + '|' + cor + '|' + fonte + '|' + esc; let L = LET.get(k); if (L) return L; if (LET.size > 260) LET.clear();
+    const c = document.createElement('canvas'), x = c.getContext('2d'), fo = fonte.replace('§', fs * esc), b = Math.max(2.4, fs * .26) * esc; x.font = fo; const w = x.measureText(t).width; c.width = Math.ceil(w + b * 2 + 2); c.height = Math.ceil(fs * esc * 1.5 + b);
+    x.font = fo; x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = b; x.strokeStyle = 'rgba(20,10,26,.9)'; const by = fs * esc * 1.12 + b / 2; x.strokeText(t, c.width / 2, by); x.fillStyle = cor; x.fillText(t, c.width / 2, by); L = { c, w: w / esc, by: by / esc }; LET.set(k, L); return L;
   }
-  function voce(x, y, fs, H) { g.font = `900 ${Math.round(fs)}px Nunito, sans-serif`; g.textAlign = 'center'; const tw = g.measureText('VOCÊ').width / 2 + fs * .5, ly = Math.min(H - 8, y); g.fillStyle = 'rgba(214,40,104,.96)'; g.beginPath(); if (g.roundRect) g.roundRect(x - tw, ly - fs * .95, tw * 2, fs * 1.3, fs * .5); else g.rect(x - tw, ly - fs * .95, tw * 2, fs * 1.3); g.fill(); g.fillStyle = '#fff'; g.fillText('VOCÊ', x, ly); }
+  const letra = (t, x, y, fs, cor, fonte = F_N) => { const L = letreiro(t, fs, cor, fonte), W = L.c.width / esc; g.drawImage(L.c, Math.round((x - W / 2) * esc) / esc, Math.round((y - L.by) * esc) / esc, W, L.c.height / esc); };
+  /* quem já ocupou lugar na folha dos nomes: [x, y do meio, largura, altura] */
+  let usados = []; const cabe = (x, y, w, h) => !usados.some(o => Math.abs(o[0] - x) < (o[2] + w) / 2 && Math.abs(o[1] - y) < (o[3] + h) / 2), ocupa = (x, y, w, h) => usados.push([x, y, w, h]);
+  const nivel = lv => { const m = String(lv).match(/(\d+)\D+(\d+)/); return !m ? 0 : P.lv < +m[1] - 3 ? 2 : P.lv > +m[2] + 6 ? 1 : 0; }, COR_NV = ['#ffd75e', '#a9d98c', '#ff8f7c'];   /* 0 na sua faixa, 1 mais fácil, 2 perigoso */
+  /* até onde a missão (ou o "ir até lá") leva: as passagens do caminho ficam acesas */
+  let trajT = 0, traj = null; function trajeto(aqui) {
+    const t = performance.now(); if (t - trajT < 600) return traj; trajT = t; traj = null; try {
+      const q = P.qGo || (typeof Quests !== 'undefined' && Quests.target && Quests.target()); if (!q || inTower(P.z)) return null; const fim = q.fim || q, la = q.reg || (inTower(fim.z) ? null : mapaDe(fim.x, fim.z)); if (!la) return null;
+      const pas = new Set(), ant = { [aqui]: null }, fila = [aqui]; while (fila.length) { const r = fila.shift(); if (r === la) break; PAS.forEach(([, a, , b], i) => { const n = a === r ? b : b === r ? a : null; if (n && !(n in ant)) { ant[n] = [r, i]; fila.push(n); } }); } for (let r = la; ant[r]; r = ant[r][0]) pas.add(ant[r][1]);
+      traj = { pas, la, x: q.fim || !q.reg ? fim.x : null, z: fim.z };
+    } catch (e) { } return traj;
+  }
+  // ---------------- Mapa do Mundo: por cima da imagem pronta, os nomes, os brasões, as passagens e você
+  function nomesMundo() {
+    const W = tam.w, H = tam.h, w2 = W * zoom, h2 = H * zoom, aqui = regDe(), f = Math.max(11.5, W / 66) * Math.min(1.3, 1 + (zoom - 1) * .12), L = layout(w2, h2), pt = (T, x, z) => { const q = ptQ(T, x, z); return [q[0] + mx, q[1] + my]; }, vis = (x, y, m) => x > -m && y > -m && x < W + m && y < H + m;
+    const tj = trajeto(aqui);
+    /* passagens: discretas; só o caminho da missão fica aceso */
+    PAS.forEach(([a, ra, b, rb], i) => { const A = pt(L[ra], a.x, a.z), B = pt(L[rb], b.x, b.z), cx = (A[0] + B[0]) / 2 + (B[1] - A[1]) * .14, cy = (A[1] + B[1]) / 2 - (B[0] - A[0]) * .14, on = tj && tj.pas.has(i); g.save(); g.lineCap = 'round'; g.setLineDash(on ? [f * .5, f * .45] : [.1, f * .5]); g.beginPath(); g.moveTo(A[0], A[1]); g.quadraticCurveTo(cx, cy, B[0], B[1]); if (on) { g.lineWidth = f * .3; g.strokeStyle = 'rgba(30,12,0,.7)'; g.stroke(); } g.lineWidth = f * (on ? .17 : .13); g.strokeStyle = on ? '#ffdc5a' : 'rgba(214,240,255,.5)'; g.stroke(); g.restore(); for (const q of [A, B]) if (vis(q[0], q[1], f)) Mapas.portal(g, q[0], q[1], f * (on ? .36 : .27)); });
+    /* você */
+    const zn = zoneOf(P.x, P.z), naTorre = /^(torre|topo|abismo|abfundo)$/.test(zn), T = L[aqui], eu = aqui === 'torre' ? (naTorre ? [L.torre.cx + mx, L.torre.cy + my - f * 1.7] : null) : T ? pt(T, P.x, P.z) : null;
+    /* brasões primeiro (todos, para nenhum nome cair em cima de um), depois os nomes */
+    const br = []; for (const T of Object.values(L)) for (const c of (T.id === 'reino' ? CITIES : (T.M && T.M.cities) || [])) { const [x, y] = pt(T, c.c.x, c.c.z); br.push({ c, x, y, reg: T.id }); }
+    const r = f * 1.02; for (const b of br) { const s = Mapas.img(brasao(b.c.z)); if (s && vis(b.x, b.y, r)) g.drawImage(s, b.x - r, b.y - r, r * 2, r * 2); ocupa(b.x, b.y, r * 2, r * 2); } brasoes = br;
+    const tor = [L.torre.cx + mx, L.torre.cy + my - f * 1.7]; if (vis(tor[0], tor[1], f)) Mapas.icone(g, 'ui/dg_torre', tor[0], tor[1], f * .85, '#c89aff'); ocupa(tor[0], tor[1], f * 1.9, f * 1.9);
+    if (eu) { ocupa(eu[0], eu[1], f * 1.3, f * 1.3); marca(eu[0], eu[1], f); } else marca();
+    const fs = Math.max(9.5, f * .64); for (const b of br) { const nm = curto(b.c), w = medir(nm, fs), L4 = [[b.x, b.y + r + fs * .62], [b.x, b.y - r - fs * .55], [b.x + r + w / 2 + 3, b.y], [b.x - r - w / 2 - 3, b.y]], inteiro = q => q[0] - w / 2 > 8 && q[0] + w / 2 < W - 8 && q[1] > fs * .7 + 6 && q[1] < H - fs * .7 - 6, q = L4.find(q => inteiro(q) && cabe(q[0], q[1], w + 2, fs)); if (!q || !vis(b.x, b.y, r * .5)) continue; ocupa(q[0], q[1], w + 4, fs * 1.15); letra(nm, q[0], q[1] + fs * .36, fs, '#fff4d8'); }
+    /* o nome da terra e o nível dela, sempre inteiros e dentro do pedaço da terra que está à vista */
+    const fn = f * 1.1, fl = Math.max(10, f * .74), ALTO = { cidade: -.92, memorias: -.62, reino: -.42, praia: .42, valdora: -.02, floresta: .34, vale: .2 }, LADO = { reino: 3.4, praia: .6 };
+    for (const id of [...TERR, 'cidade', 'memorias']) { const T = L[id], R = REG.find(q => q.id === id), w = Math.max(medir(R.n, fn), 40), h = fn * 1.05 + fl * 1.45, x0 = Math.max(4, T.cx + mx - T.rx), x1 = Math.min(W - 4, T.cx + mx + T.rx), y0 = Math.max(4, T.cy + my - T.ry * 1.02), y1 = Math.min(H - 4, T.cy + my + T.ry); if (x1 - x0 < w * .62 || y1 - y0 < h) continue;
+      const px = T.cx + mx + (LADO[id] || 0) * f, py = T.cy + my + T.ry * ALTO[id], dx = x => Math.max(w / 2 + 13, Math.min(W - w / 2 - 13, x)), dy = y => Math.max(h / 2 + 10, Math.min(H - h / 2 - 9, y)); let ach = null; for (let a = 0; a < 6 && !ach; a++) for (let k = 0; k < (a ? 10 : 1); k++) { const an = k / 10 * TAU, x = dx(px + Math.cos(an) * a * f * 1.5), y = dy(py + Math.sin(an) * a * f * 1.1); if (x > x0 && x < x1 && y > y0 && y < y1 && cabe(x, y, w + 8, h + fn * .3)) { ach = [x, y]; break; } } if (!ach) continue;
+      const [x, y] = ach, lv = R.lv.replace(/ na beira do mar$/, ''), cr = COR_NV[nivel(lv)], wl = medir(lv, fl, F_L) + fl * 1.1, yl = y + h / 2 - fl * .72; ocupa(x, y, w + 6, h); letra(R.n, x, y - h / 2 + fn * .86, fn, '#ffe6a8'); g.beginPath(); g.roundRect(x - wl / 2, yl - fl * .68, wl, fl * 1.36, fl * .68); g.fillStyle = 'rgba(18,10,26,.82)'; g.fill(); g.lineWidth = 1.2; g.strokeStyle = cr; g.stroke(); letra(lv, x, yl + fl * .35, fl, cr, F_L); }
+    if (tj && tj.x !== null && tj.x !== undefined && L[tj.la]) { const q = pt(L[tj.la], tj.x, tj.z); if (vis(q[0], q[1], f)) Mapas.estrela(g, q[0], q[1], f * .5); }
+    if (!eu) letra(`Você está em: ${noLim() ? 'Limiar' : (ZONES[zn] || {}).name || 'lugar fechado'} (fora deste mapa)`, W * .36, H - f * .9, f * .86, '#ffd0e4', F_L);
+  }
+  let brasoes = [];
+  /* o VOCÊ é uma pecinha à parte, que pulsa sozinha: o mapa não precisa ser redesenhado por causa dela. A placa vai para o lado que estiver livre */
+  function marca(x, y, f) {
+    euEl.classList.toggle('so', view !== 'mundo');
+    if (x === undefined || x < -f || y < -f || x > tam.w + f || y > tam.h + f) { euEl.style.display = 'none'; return; }
+    const fs = f * .72, w = fs * 3.7, h = fs * 1.35, D = f * 1.45, L = [[0, D], [0, -D], [D + w / 2 - f * .6, 0], [-D - w / 2 + f * .6, 0], [0, D * 2.2], [0, -D * 2.2]].filter(q => x + q[0] - w / 2 > 3 && x + q[0] + w / 2 < tam.w - 3 && y + q[1] - h / 2 > 3 && y + q[1] + h / 2 < tam.h - 3), q = L.find(q => cabe(x + q[0], y + q[1], w, h)) || L[0] || [0, D];
+    ocupa(x + q[0], y + q[1], w + 4, h + 2); euEl.style.display = ''; euEl.style.transform = `translate(${x}px,${y}px)`; euEl.style.setProperty('--f', f + 'px'); const b = euEl.lastChild; b.style.transform = `translate(-50%,-50%) translate(${q[0]}px,${q[1]}px)`;
+  }
   function show(city, reg) {
     if (reg !== undefined || city === 'mundo') vm = reg || null;
     if (city === 'mundo' && reg === undefined && show.abrindo && noLim()) city = vistaLimiar();   /* quem está no Limiar vê primeiro a ilha */
     const lim = city && city.limiar, mundo = !lim && (city === 'mundo' || (inTower(P.z) && !vm));
     if (!box) {
       box = document.createElement('div'); box.id = 'bigmap';
-      box.innerHTML = '<div class="bm-in"><div class="bm-t"><button class="bm-back">← Reino</button><span class="bm-n">Mapa do Reino</span><span class="bm-zoom"><button class="bm-zm" title="Diminuir">−</button><button class="bm-zp" title="Ampliar">+</button></span><button class="bm-x" title="Fechar">✕</button></div><div class="bm-body"><div class="bm-cv"><canvas></canvas></div><div class="bm-list"></div></div><div class="bm-leg"></div></div>';
-      $('hud').appendChild(box); cv = box.querySelector('canvas'); g = cv.getContext('2d'); prepararZoom();
+      box.innerHTML = '<div class="bm-in"><div class="bm-t"><button class="bm-back">← Reino</button><span class="bm-n">Mapa do Reino</span><span class="bm-zoom"><button class="bm-zm" title="Diminuir">−</button><button class="bm-zp" title="Ampliar">+</button></span><button class="bm-x" title="Fechar">✕</button></div><div class="bm-body"><div class="bm-cv"><canvas class="bm-fundo"></canvas><canvas class="bm-nomes"></canvas><div class="bm-eu"><i></i><b>VOCÊ</b></div></div><div class="bm-list"></div></div><div class="bm-leg"></div></div>';
+      $('hud').appendChild(box); fundoEl = box.querySelector('.bm-fundo'); cv = box.querySelector('.bm-nomes'); euEl = box.querySelector('.bm-eu'); g = cv.getContext('2d'); prepararZoom();
       box.addEventListener('click', e => {
         if (e.target.closest('.bm-zp')) { Audio8.sfx('click'); zoomBotao(1.5); return; }
         if (e.target.closest('.bm-zm')) { Audio8.sfx('click'); zoomBotao(1 / 1.5); return; }
@@ -3248,10 +3285,12 @@ const BigMap = (() => {
         const pt = e.target.closest('[data-porta]'); if (pt) { irPorta(Central.portas()[+pt.dataset.porta]); return; }
         const it = e.target.closest('[data-npc]'); if (it) { const n = NPCS[+it.dataset.npc]; go(n.x, n.z, n.name); return; }
       });
-      cv.addEventListener('click', e => {
+      wrap.addEventListener('click', e => {
+        if (e.target.closest('.bm-cartao')) return;
         if (arrastou) { arrastou = false; return; }                              // foi arrasto ou pinça no mapa ampliado, não clique
-        if (view === 'mundo') { const r = rectReal(cv); cliqueMundo((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); return; }
-        const r = rectReal(cv), A = area(), wx = A.x0 + (e.clientX - r.left) / r.width * A.w, wz = A.z0 + (e.clientY - r.top) / r.height * A.h;
+        const { r, k } = escala(), ox = (e.clientX - r.left) / k, oy = (e.clientY - r.top) / k, fx = (ox - mx) / (tam.w * zoom), fy = (oy - my) / (tam.h * zoom);
+        if (view === 'mundo') { const raio = Math.max(17, tam.w / 58), b = brasoes.map(b => [Math.hypot(b.x - ox, b.y - oy), b]).sort((a, b) => a[0] - b[0])[0]; if (b && b[0] < raio) { cartao(b[1]); return; } cartao(null); cliqueMundo(fx, fy); return; }
+        const A = area(), wx = A.x0 + fx * A.w, wz = A.z0 + fy * A.h;
         if (!view) { const c = cities().find(c => Math.hypot(wx - c.c.x, wz - c.c.z) < 14); if (c) { Audio8.sfx('click'); show(c); return; } }
         if (view && view.limiar) { const d = Central.portas().find(d => Math.hypot(d.x - wx, d.z - wz) < 15); irPorta(d || { px: wx, pz: wz, nome: 'o ponto marcado' }); return; }
         if (view) { const n = npcsOf(view).find(n => Math.hypot(n.x - wx, n.z - wz) < 2.5); if (n) { go(n.x, n.z, n.name); return; } }
@@ -3265,8 +3304,7 @@ const BigMap = (() => {
       });
     }
     if (mundo) return showMundo();
-    cv.style.margin = '';
-    view = city || null;
+    cartao(null); view = city || null;
     box.querySelector('.bm-back').style.display = '';
     const rvm = vm && REG.find(r => r.id === vm);
     titulo(view ? view.n : (REG.find(r => r.id === (vm || regDe())) || { n: 'Mapa do Reino' }).n, 'arte/' + (lim ? 'ui/ic_porta' : view ? brasao(view.z) : 'ui/ic_mapa'));
@@ -3278,7 +3316,7 @@ const BigMap = (() => {
     box.querySelector('.bm-leg').innerHTML = view ? '<span>Toque num morador (na lista ou no mapa) e o seu herói vai sozinho até ele.</span>' : '<span>Toque num ponto: o seu herói vai sozinho até lá, mesmo em outro mapa. Toque numa cidade para abrir o mapa dela. Pinça ou + amplia; arraste para mover.</span>';
     const A = area(), listW = view ? larguraLista() : 0, LT = innerWidth / zHud(), AT = innerHeight / zHud();
     const baixo = innerHeight < 480, r = Math.min((LT - (baixo ? 36 : 48) - listW) / A.w, (AT - (baixo ? 58 : 100)) / A.h); if (view) { list.style.width = listW + 'px'; list.style.maxHeight = Math.round(A.h * r) + 'px'; }
-    tam = { w: Math.round(A.w * r), h: Math.round(A.h * r), rf: devicePixelRatio > 1 ? 1.5 : 1 }; zoom = 1;
+    tam = { w: Math.round(A.w * r), h: Math.round(A.h * r) }; zoom = 1; mx = my = 0;
     wrap.style.margin = view ? '' : '0 auto';   // mapa estreito (Valdora) no meio, não encostado no canto
     box.classList.remove('hidden'); document.body.classList.add('com-mapa'); open = true; ajustar();
   }
@@ -3291,40 +3329,50 @@ const BigMap = (() => {
     if (typeof autoStart === 'function') autoStart(); $('quest').dataset.h = '';
   }
   function hide() { if (box) box.classList.add('hidden'); document.body.classList.remove('com-mapa'); open = false;
-    if (cv) cv.width = cv.height = 1; if (fundoCv) { fundoCv.width = fundoCv.height = 1; fundoChave = ''; } }   // fechou: devolve a memória das imagens grandes do mapa (no iPhone ela é pouca)
-  // 🔍 zoom no mapa (pedido do Rone: no celular as letras ficavam pequenas demais para ler).
-  // Pinça com dois dedos, ➕/➖, roda do mouse ou pinça do trackpad; com um dedo (ou o mouse) arrasta o mapa ampliado.
-  // Durante o gesto só estica o desenho (rápido); quando solta, redesenha nítido no tamanho novo.
-  let zoom = 1, tam = null, wrap = null, arrastou = false, tNitido = 0;
-  const ZMAX = 4;
-  function ajustar(soEsticar) {
-    if (!tam || !wrap) return;
-    wrap.style.width = tam.w + 'px'; wrap.style.height = tam.h + 'px';
-    cv.style.width = Math.round(tam.w * zoom) + 'px'; cv.style.height = Math.round(tam.h * zoom) + 'px';
-    box.querySelector('.bm-zm').disabled = zoom <= 1.001; box.querySelector('.bm-zp').disabled = zoom >= ZMAX - 0.001;
-    if (soEsticar) { clearTimeout(tNitido); tNitido = setTimeout(() => ajustar(), 220); return; }
-    const W = tam.w * zoom * (zoom > 1.4 ? Math.min(tam.rf, 1.25) : tam.rf), lim = Math.min(1, 3000 / W, 3000 / (W * tam.h / tam.w));   // ampliado já fica grande: menos pixels por ponto (o mapa é redesenhado a cada quadro)
-    cv.width = Math.round(W * lim); cv.height = Math.round(cv.width * tam.h / tam.w); draw(true);
+    cancelAnimationFrame(anim); anim = dedos = 0; if (cv) cv.width = cv.height = fundoEl.width = fundoEl.height = 1; fundoChave = ''; LET.clear(); }   // fechou: devolve a memória das imagens grandes do mapa (no iPhone ela é pouca)
+  /* tocou no brasão de uma cidade no mapa do mundo: quem é, o nível da terra e as duas coisas que dá para fazer */
+  function cartao(b) {
+    let e = wrap && wrap.querySelector('.bm-cartao'); if (!b) { if (e) e.remove(); return; } Audio8.sfx('click'); if (!e) { e = document.createElement('div'); e.className = 'bm-cartao'; wrap.appendChild(e); }
+    const R = REG.find(q => q.id === b.reg), c = b.c, perto = !inTower(P.z) && Math.hypot(c.c.x - P.x, c.c.z - P.z) < c.R * 1.2; e.innerHTML = `<img src="${window.GAME_BASE || ''}arte/${brasao(c.z)}.webp" alt=""><b>${c.n}<small>${perto ? 'você está aqui' : `${R.n} · ${R.lv.replace(/ na beira do mar$/, '')}`}</small></b>${perto || inTower(P.z) ? '' : '<button data-c="ir">Ir até lá</button>'}<button data-c="ver">Ver o mapa</button>`;
+    e.onpointerdown = ev => ev.stopPropagation(); e.onclick = ev => { const q = ev.target.closest('[data-c]'); if (!q) return; ev.stopPropagation(); Audio8.sfx('click'); if (q.dataset.c === 'ver') { const reg = b.reg; cartao(null); vm = reg === regDe() ? null : reg; show(c); return; } const n = npcsOf(c).find(n => Placas.leva(n)) || npcsOf(c)[0] || c.c; go(n.x, n.z, c.n); };
   }
-  const escala = () => { const r = rectReal(wrap); return { r, k: r.width / (wrap.clientWidth || 1) }; };   // pixels de tela por pixel do mapa (a barra pode estar com zoom)
-  function zoomEm(novo, cx, cy, soEsticar) {
-    novo = Math.max(1, Math.min(ZMAX, novo)); if (Math.abs(novo - zoom) < 1e-3) return;
-    const { r, k } = escala(), ox = (cx - r.left) / k, oy = (cy - r.top) / k, px = (wrap.scrollLeft + ox) / zoom, py = (wrap.scrollTop + oy) / zoom;
-    zoom = novo; ajustar(soEsticar); wrap.scrollLeft = px * zoom - ox; wrap.scrollTop = py * zoom - oy;   // o ponto debaixo dos dedos fica parado
+  // 🔍 zoom e arrasto. No celular: um dedo arrasta, dois ampliam. No Mac: dois dedos no trackpad arrastam o mapa ampliado, a pinça e a roda do mouse
+  // ampliam, e o mouse arrasta segurando. A folha do fundo só recebe a conta nova da posição; nada é redesenhado nela durante o gesto.
+  let zoom = 1, mx = 0, my = 0, tam = null, wrap = null, arrastou = false, anim = 0, quadro = 0, tGesto = 0, dedos = 0;   /* mx, my: onde está o canto do mapa dentro da janela */
+  const ZMAX = 4, gesto = () => { tGesto = performance.now(); };
+  const prende = () => { mx = Math.max(tam.w * (1 - zoom), Math.min(0, mx)); my = Math.max(tam.h * (1 - zoom), Math.min(0, my)); };
+  function aplica() { prende(); fundoEl.style.transform = `translate3d(${mx}px,${my}px,0) scale(${zoom})`; box.querySelector('.bm-zm').disabled = zoom <= 1.001; box.querySelector('.bm-zp').disabled = zoom >= ZMAX - .001; wrap.classList.toggle('solto', zoom > 1.001); }
+  const pede = () => { gesto(); if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; if (open) { aplica(); nomes(); } }); };   /* um desenho por quadro da tela, por mais avisos que o trackpad mande */
+  function ajustar() {
+    wrap.style.width = tam.w + 'px'; wrap.style.height = tam.h + 'px'; for (const c of [fundoEl, cv]) { c.style.width = tam.w + 'px'; c.style.height = tam.h + 'px'; }
+    esc = Math.max(1, Math.min(2, (devicePixelRatio || 1) * zHud())); cv.width = Math.round(tam.w * esc); cv.height = Math.round(tam.h * esc); fundoChave = ''; aplica(); draw(true);
   }
-  function zoomBotao(f) { const { r } = escala(); zoomEm(zoom * f, r.left + r.width / 2, r.top + r.height / 2); }
+  const escala = () => { const r = rectReal(wrap); return { r, k: r.width / (wrap.offsetWidth || 1) }; };   // pixels de tela por pixel do mapa (a barra pode estar com zoom)
+  function zoomEm(novo, cx, cy) {
+    novo = Math.max(1, Math.min(ZMAX, novo)); if (Math.abs(novo - zoom) < 1e-4) return; const { r, k } = escala(), ox = (cx - r.left) / k, oy = (cy - r.top) / k; mx = ox - (ox - mx) / zoom * novo; my = oy - (oy - my) / zoom * novo; zoom = novo; prende(); pede();   // o ponto debaixo dos dedos fica parado
+  }
+  function zoomBotao(f) {   /* + e −: cresce macio, em vez de pular */
+    const { r } = escala(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, z0 = zoom, z1 = Math.max(1, Math.min(ZMAX, zoom * f)), t0 = performance.now(); cancelAnimationFrame(anim); const passo = () => { const u = Math.min(1, (performance.now() - t0) / 200), e = 1 - (1 - u) ** 3; zoomEm(z0 + (z1 - z0) * e, cx, cy); anim = u < 1 && open ? requestAnimationFrame(passo) : 0; }; passo();
+  }
   function prepararZoom() {
-    wrap = box.querySelector('.bm-cv'); const pts = new Map(); let ini = null, pin = null;
-    const recomeca = () => { const [a] = [...pts.values()]; ini = a ? { x: a.x, y: a.y, sl: wrap.scrollLeft, st: wrap.scrollTop } : null; };
-    wrap.addEventListener('pointerdown', e => { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 1) { arrastou = false; recomeca(); }
-      if (pts.size === 2) { const [a, b] = [...pts.values()]; pin = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: zoom }; arrastou = true; } });
-    wrap.addEventListener('pointermove', e => { const q = pts.get(e.pointerId); if (!q) return; q.x = e.clientX; q.y = e.clientY;
-      if (pts.size >= 2 && pin) { const [a, b] = [...pts.values()]; zoomEm(pin.z * Math.hypot(a.x - b.x, a.y - b.y) / pin.d, (a.x + b.x) / 2, (a.y + b.y) / 2, true); return; }
-      if (ini && pts.size === 1) { const dx = q.x - ini.x, dy = q.y - ini.y; if (Math.hypot(dx, dy) > 7) arrastou = true;
-        if (arrastou && zoom > 1) { const { k } = escala(); wrap.scrollLeft = ini.sl - dx / k; wrap.scrollTop = ini.st - dy / k; } } });
-    const solta = e => { if (!pts.delete(e.pointerId)) return; if (pts.size < 2) pin = null; recomeca(); };
-    wrap.addEventListener('pointerup', solta); wrap.addEventListener('pointercancel', solta); wrap.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') solta(e); });
-    wrap.addEventListener('wheel', e => { e.preventDefault(); zoomEm(zoom * Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0025)), e.clientX, e.clientY, true); }, { passive: false });
+    wrap = box.querySelector('.bm-cv'); const pts = new Map(); let ini = null, pin = null, vel = [0, 0], ult = null;
+    const recomeca = () => { const [a] = [...pts.values()]; ini = a ? { x: a.x, y: a.y, mx, my } : null; ult = a ? [a.x, a.y, performance.now()] : null; vel = [0, 0]; };
+    wrap.addEventListener('pointerdown', e => { cancelAnimationFrame(anim); anim = 0; pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); dedos = pts.size; if (pts.size === 1) { arrastou = false; recomeca(); }
+      if (pts.size === 2) { const [a, b] = [...pts.values()]; pin = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: zoom, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; arrastou = true; } });
+    const mexe = e => { const q = pts.get(e.pointerId); if (!q) return; q.x = e.clientX; q.y = e.clientY; const { k } = escala();
+      if (pts.size >= 2 && pin) { const [a, b] = [...pts.values()], cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2; mx += (cx - pin.cx) / k; my += (cy - pin.cy) / k; pin.cx = cx; pin.cy = cy; zoomEm(pin.z * Math.hypot(a.x - b.x, a.y - b.y) / pin.d, cx, cy); pede(); return; }
+      if (ini && pts.size === 1) { const dx = q.x - ini.x, dy = q.y - ini.y; if (!arrastou && Math.hypot(dx, dy) > 7) { arrastou = true; try { wrap.setPointerCapture(e.pointerId); } catch (x) { } }
+        if (arrastou && zoom > 1) { mx = ini.mx + dx / k; my = ini.my + dy / k; const t = performance.now(), d = Math.max(4, t - ult[2]); vel = [vel[0] * .6 + (q.x - ult[0]) / k / d * .4, vel[1] * .6 + (q.y - ult[1]) / k / d * .4]; ult = [q.x, q.y, t]; pede(); } } };
+    wrap.addEventListener('pointermove', mexe);
+    const solta = e => { if (!pts.delete(e.pointerId)) return; dedos = pts.size; const um = !pin && !pts.size; if (pts.size < 2) pin = null;
+      if (um && arrastou && zoom > 1 && ult && performance.now() - ult[2] < 60 && Math.hypot(...vel) > .12) { let [vx, vy] = vel, t = performance.now(); const passo = () => { const n = performance.now(), d = Math.min(40, n - t); t = n; mx += vx * d; my += vy * d; prende(); const q = Math.exp(-d / 170); vx *= q; vy *= q; pede(); anim = open && Math.hypot(vx, vy) > .02 ? requestAnimationFrame(passo) : 0; }; passo(); }   /* solta e o mapa ainda desliza um pouco */
+      recomeca(); };
+    wrap.addEventListener('pointerup', solta); wrap.addEventListener('pointercancel', solta);
+    /* roda: a do mouse amplia. No trackpad, dois dedos passeiam pelo mapa ampliado; com o mapa inteiro na tela, eles ampliam. O gesto não muda de função no meio */
+    let modo = null, tRoda = 0; wrap.addEventListener('wheel', e => { e.preventDefault(); cancelAnimationFrame(anim); anim = 0; const t = performance.now(), wd = Math.abs(e.wheelDeltaY || 0), mouse = e.deltaMode === 1 || (!e.deltaX && wd >= 120 && wd % 120 === 0); if (t - tRoda > 220) modo = null; tRoda = t; if (e.ctrlKey) modo = 'pinca'; else if (!modo || modo === 'pinca') modo = mouse || zoom <= 1.001 ? 'amplia' : 'passeia';
+      if (modo === 'passeia') { mx -= e.deltaX; my -= e.deltaY; pede(); } else zoomEm(zoom * Math.exp(-Math.max(-60, Math.min(60, e.deltaY * (e.deltaMode === 1 ? 16 : 1))) * (e.ctrlKey ? .012 : .0045)), e.clientX, e.clientY); }, { passive: false });
+    /* a pinça do trackpad no Safari do Mac chega por outro aviso */
+    let z0 = 1; const g1 = e => { if (pts.size) return; e.preventDefault(); if (e.type === 'gesturestart') z0 = zoom; else if (e.scale) zoomEm(z0 * e.scale, e.clientX, e.clientY); }; if (!TOUCH) for (const n of ['gesturestart', 'gesturechange', 'gestureend']) wrap.addEventListener(n, g1, { passive: false });
   }
   function titulo(t, ic) { box.querySelector('.bm-n').innerHTML = `<img src="${window.GAME_BASE || ''}${ic}.webp" alt="">${t}`; }
   /* no computador a tela do jogo é ampliada (zoom do #hud): a conta do mapa era feita sem isso e o título, o ✕ e a lista ficavam cortados */
@@ -3337,67 +3385,69 @@ const BigMap = (() => {
        outro lugar, a loja e a cura da cidade em que a pessoa está (ou da mais perto); no segundo toque o herói vai sozinho */
     { const l = box.querySelector('.bm-list'), estreita = LT < 620, c = inTower(P.z) || estreita ? null : cities().slice().sort((a, b) => Math.hypot(a.c.x - P.x, a.c.z - P.z) - Math.hypot(b.c.x - P.x, b.c.z - P.z))[0];
       l.style.display = c ? '' : 'none'; l.dataset.mundo = c ? '1' : ''; if (c) { const dentro = Math.hypot(c.c.x - P.x, c.c.z - P.z) < c.R * 1.5; l.innerHTML = `<div class="bm-aqui"><b>${c.n}</b><small>${dentro ? 'você está aqui' : 'a cidade mais perto'}</small></div>${Placas.lista(npcsOf(c), true)}<button class="bm-abre">Ver o mapa da cidade</button>`; l.querySelector('.bm-abre').onclick = e => { e.stopPropagation(); Audio8.sfx('click'); show(c); }; l.scrollTop = 0; } }
-    box.querySelector('.bm-leg').innerHTML = '<span>Toque num lugar para abrir o mapa dele e escolher para onde ir. Pinça ou + amplia; arraste para mover. Os Guias de Viagem levam de uma cidade para outra.</span>';
+    box.querySelector('.bm-leg').innerHTML = `<span>Toque numa cidade para ir até ela, ou numa terra para abrir o mapa dela. Pinça ou + amplia; arraste para passear.</span><span class="bm-nv"><i style="background:${COR_NV[0]}"></i>bom para o seu nível <i style="background:${COR_NV[1]}"></i>mais fácil <i style="background:${COR_NV[2]}"></i>perigoso</span>`;
     const lst = box.querySelector('.bm-list'), lw = lst.dataset.mundo ? larguraLista() : 0, r = Math.min((LT - 44 - lw) / 16, (AT - (innerHeight < 480 ? 58 : 110)) / 9); if (lw) { lst.style.width = lw + 'px'; lst.style.maxHeight = Math.round(9 * r) + 'px'; }
-    tam = { w: Math.round(16 * r), h: Math.round(9 * r), rf: devicePixelRatio > 1 ? 2 : 1, max: 2400 }; zoom = 1;
+    tam = { w: Math.round(16 * r), h: Math.round(9 * r) }; zoom = 1; mx = my = 0; cartao(null);
     wrap.style.margin = '0 auto';
     box.classList.remove('hidden'); document.body.classList.add('com-mapa'); open = true; ajustar();
   }
-  let fundoCv = null, fundoChave = '';
-  let ultDraw = 0;
+  let fundoChave = '', ultDraw = 0, tFundo3d = 0;
+  /* a folha do fundo: pintada uma vez, quando a foto chega ou quando se abre outro lugar. A folha dos nomes: a cada gesto e duas vezes por segundo (gente e bichos andando) */
+  function fundo() {
+    const mundo = view === 'mundo', A = mundo ? null : area(), lim = view && view.limiar, reg = mundo ? 'mundo' : lim ? 'limiar' : vm || regDe(), cid = mundo || lim ? null : view, chave = [reg, cid && cid.z, A && A.x0 | 0, A && A.z0 | 0, tam.w, Mapas.estado(reg, cid)].join('|'); if (chave === fundoChave) return; fundoChave = chave;
+    const c = fundoEl, x = c.getContext('2d'), im = Mapas.foto(reg); let W = cid ? 1400 : mundo ? (im ? im.naturalWidth : 800) : im ? im.naturalWidth : 800; W = Math.min(W, 2600, lim ? 1200 : 9999); c.width = W; c.height = Math.round(W * tam.h / tam.w); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    if (mundo && im) { x.drawImage(im, 0, 0, c.width, c.height); return; } if (!mundo && Mapas.fundo(x, c.width, c.height, reg, vmMap(), A, cid)) return;
+    x.fillStyle = mundo ? '#143a58' : '#1a1424'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#f2c86a'; x.font = `700 ${Math.round(W / 34)}px Cinzel, Georgia, serif`; x.textAlign = 'center'; x.fillText(Mapas.falhou(reg) ? 'Sem internet para abrir o mapa' : 'Abrindo o mapa...', W / 2, c.height / 2);
+  }
   function draw(forca) {
-    if (!open) return;
-    const agora = performance.now(); if (!forca && zoom > 1 && agora - ultDraw < 150) return; ultDraw = agora;   // ampliado: redesenha só ~7 vezes por segundo (é só o "VOCÊ" piscando)
-    if (view === 'mundo') return drawMundo();
-    const A = area(), k = cv.width / A.w, X = x => (x - A.x0) * k, Z = z => (z - A.z0) * k, u = view ? 3 : 1;
-    const lim = view && view.limiar, M = vmMap(), reg = lim ? 'limiar' : vm || regDe(), pc = cv.width / (tam.w * zoom), /* pontos do desenho por ponto da tela */ f = Math.max(12 * pc, cv.width / (view ? 46 : 62)), W = cv.width, H = cv.height; g.imageSmoothingEnabled = true;
-    // 🗺️ 25/12: o fundo é a foto do lugar vista de cima (mapas.js). Fica guardado pronto; se a foto falhar, volta o desenho de pergaminho
-    const chave = [reg, view && view.z, A.x0 | 0, A.z0 | 0, A.w | 0, W, H, Mapas.estado(reg, lim ? null : view)].join('|');
-    if (fundoChave !== chave) { fundoChave = chave; fundoCv = fundoCv || document.createElement('canvas'); fundoCv.width = W; fundoCv.height = H; const g0 = g; g = fundoCv.getContext('2d');
-      if (Mapas.fundo(g, W, H, reg, M, A, lim ? null : view || null)) moldura(W, H);
-      else { g.fillStyle = '#1a1424'; g.fillRect(0, 0, W, H); g.fillStyle = '#f2c86a'; g.font = `700 ${Math.round(f)}px Cinzel, Georgia, serif`; g.textAlign = 'center'; g.fillText(Mapas.falhou(reg) ? 'Sem internet para abrir o mapa' : 'Abrindo o mapa...', W / 2, H / 2); }
-      g = g0; }
-    g.drawImage(fundoCv, 0, 0); g.textAlign = 'center'; g.lineJoin = 'round';
-    const usados = [], cabe = (x, y, w, h) => !usados.some(o => Math.abs(o.x - x) < (o.w + w) / 2 && Math.abs(o.y - y) < (o.h + h) / 2), ocupa = (x, y, w, h) => usados.push({ x, y, w, h });
-    const letra = (t, x, y, fs, cor, fonte = '800 §px Cinzel, Georgia, serif') => { g.font = fonte.replace('§', Math.round(fs)); g.lineWidth = Math.max(3, fs * .28); g.strokeStyle = 'rgba(20,10,26,.9)'; g.strokeText(t, x, y); g.fillStyle = cor; g.fillText(t, x, y); };
-    const larg = (t, fs, fonte = '800 §px Cinzel, Georgia, serif') => { g.font = fonte.replace('§', Math.round(fs)); return g.measureText(t).width; };
-    if (!inTower(P.z) && !(vm && vm !== regDe())) ocupa(X(P.x), Z(P.z) + f * .6, f * 3.4, f * 3.2);
+    if (!open || !tam) return; const agora = performance.now(); if (!forca && (agora - ultDraw < 500 || agora - tGesto < 120)) return; ultDraw = agora; fundo(); nomes();
+  }
+  function nomes() {
+    g.setTransform(esc, 0, 0, esc, 0, 0); g.clearRect(0, 0, tam.w, tam.h); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.lineJoin = 'round'; g.textAlign = 'center'; usados = [];
+    if (view === 'mundo') return nomesMundo();
+    const A = area(), k = tam.w * zoom / A.w, X = x => mx + (x - A.x0) * k, Z = z => my + (z - A.z0) * k, W = tam.w, H = tam.h, cresce = Math.min(1.3, 1 + (zoom - 1) * .12);
+    const lim = view && view.limiar, reg = lim ? 'limiar' : vm || regDe(), f = Math.max(12, W / (view ? 46 : 62)) * cresce, vis = (x, y, m) => x > -m && y > -m && x < W + m && y < H + m;
+    rosa(W, H); const euAqui = lim || !(inTower(P.z) || (vm && vm !== regDe()));
     for (const m of mobs) if (!m.dead && (m.d.boss || m.d.alfa)) ocupa(X(m.x), Z(m.z), f * 1.8, f * 1.8);
-    if (!view) for (const c of cities()) ocupa(X(c.c.x), Z(c.c.z) + f * .3, f * 2.9, f * 3.6);
+    if (!view) for (const c of cities()) ocupa(X(c.c.x), Z(c.c.z), f * 2.7, f * 2.7);
+    if (euAqui) { ocupa(X(P.x), Z(P.z), f * 1.4, f * 1.4); marca(X(P.x), Z(P.z), f); } else marca();
+    /* escreve no primeiro lugar livre (o ponto é o meio da letra), sempre inteiro dentro da janela; sem lugar, não escreve */
+    const poe = (t, L, fs, cor, fonte = F_N) => { const w = medir(t, fs, fonte); for (const [a, b] of L) { const x = Math.max(w / 2 + 11, Math.min(W - w / 2 - 11, a)), y = Math.max(fs * .7 + 8, Math.min(H - fs * .7 - 8, b)); if (Math.abs(x - a) > w * .62 + f || Math.abs(y - b) > f * 1.5 || !cabe(x, y, w + 2, fs)) continue; letra(t, x, y + fs * .36, fs, cor, fonte); ocupa(x, y, w + 6, fs * 1.18); return true; } return false; };
+    const volta = (x, y, r, fs, w) => [[x, y + r + fs * .68], [x, y - r - fs * .6], [x + r + w / 2 + 4, y], [x - r - w / 2 - 4, y]];
     /* passagens para outros mapas */
-    for (const [q, d] of saidas(reg)) { const x = X(q.x), y = Z(q.z); if (x < -f || y < -f || x > W + f || y > H + f) continue; const r = f * .62, xx = Math.max(r * 1.6, Math.min(W - r * 1.6, x)), yy = Math.max(r * 1.6, Math.min(H - r * 1.6, y)); Mapas.portal(g, xx, yy, r); ocupa(xx, yy, r * 2.4, r * 2.4); const fs = f * .72, w = larg(d, fs), lx = Math.max(w / 2 + f * .6, Math.min(W - w / 2 - f * .6, xx)), L2 = [[lx, yy + r + fs * 1.15], [lx, yy - r * 1.5], [xx + r * 1.7 + w / 2, yy + fs * .35], [xx - r * 1.7 - w / 2, yy + fs * .35]].filter(q => q[0] - w / 2 > f * .4 && q[0] + w / 2 < W - f * .4 && q[1] > fs * 1.4 && q[1] < H - f * .5), [px0, ly] = L2.find(q => cabe(q[0], q[1] - fs * .35, w, fs)) || L2[0] || [lx, yy]; letra(d, px0, ly, fs, '#bfe4ff'); ocupa(px0, ly - fs * .35, w + 8, fs * 1.2); }
+    const sai = saidas(reg).map(([q, d]) => { const x = X(q.x), y = Z(q.z), r = f * .62; if (!vis(x, y, f)) return null; const a = Math.max(r * 1.5, Math.min(W - r * 1.5, x)), b = Math.max(r * 1.5, Math.min(H - r * 1.5, y)); Mapas.portal(g, a, b, r); ocupa(a, b, r * 2.2, r * 2.2); return [a, b, r, d]; }).filter(Boolean);
     if (!view) {
       /* cidades com o brasão delas; os outros lugares só com o nome */
-      for (const c of cities()) { const x = X(c.c.x), y = Z(c.c.z), s = Mapas.img(brasao(c.z)), r = f * 1.35; if (s) g.drawImage(s, x - r, y - r, r * 2, r * 2); const fs = f * .98, nc = curto(c), w = larg(nc, fs), lx = Math.max(w / 2 + f * .6, Math.min(W - w / 2 - f * .6, x)); letra(nc, lx, y + r + fs * .9, fs, '#ffe6a8'); ocupa(lx, y + r + fs * .55, w + 8, fs * 1.2); }
-      const cid = cities(); for (const [p, n] of places()) { if (cid.some(c => Math.hypot(c.c.x - p.x, c.c.z - p.z) < 12) || /[←→↑↓⬆⬇]/.test(n) || saidas(reg).some(q => q[1] === n)) continue; const fs = f * .85, w = larg(n, fs), lx = Math.min(W - w / 2 - f * .6, Math.max(w / 2 + f * .6, X(p.x))); let ly = Math.min(H - f, Math.max(f * 1.6, Z(p.z) + fs * .35)); for (let q = 0; q < 6 && !cabe(lx, ly - fs * .35, w, fs * 1.1); q++) ly += (q % 2 ? 1 : -1) * (q + 1) * fs * .75; letra(n, lx, ly, fs, '#fff4d8'); ocupa(lx, ly - fs * .35, w + 6, fs * 1.2); }
-      /* que monstro vive onde, com o nível */
-      for (const [nm, mx, mz, lv] of bichosDe(reg)) { const fs = f * .66, F0 = '800 §px Nunito, sans-serif', tx = `${nm}  Nv ${lv}`, w = larg(tx, fs, F0), lx = Math.min(W - w / 2 - f * .5, Math.max(w / 2 + f * .5, X(mx))), y0 = Z(mz); let ok = false, ly = y0; for (let q = 0; q < 13 && !ok; q++) { ly = Math.max(f * 1.4, Math.min(H - f * .8, y0 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * fs * 1.25)); ok = cabe(lx, ly - fs * .35, w, fs * 1.05); } if (!ok) continue; letra(tx, lx, ly, fs, P.lv >= lv - 6 ? '#ffc9b8' : '#ff8a7a', F0); ocupa(lx, ly - fs * .35, w + 6, fs * 1.15); }
+      for (const c of cities()) { const x = X(c.c.x), y = Z(c.c.z), s = Mapas.img(brasao(c.z)), r = f * 1.35, fs = f * .98, nc = curto(c); if (!vis(x, y, r)) continue; if (s) g.drawImage(s, x - r, y - r, r * 2, r * 2); poe(nc, volta(x, y, r, fs, medir(nc, fs)), fs, '#ffe6a8'); }
+    }
+    for (const [a, b, r, d] of sai) { const fs = f * .72; poe(d, volta(a, b, r * 1.1, fs, medir(d, fs)), fs, '#bfe4ff'); }
+    if (!view) {
+      const cid = cities(), em = (x, y, fs, n) => { const L = [[x, y]]; for (let q = 1; q < n; q++) L.push([x, y + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * fs * 1.22]); return L; };
+      for (const [p, n] of places()) { if (cid.some(c => Math.hypot(c.c.x - p.x, c.c.z - p.z) < 12) || /[←→↑↓⬆⬇]/.test(n) || saidas(reg).some(q => q[1] === n)) continue; const fs = f * .85, x = X(p.x), y = Z(p.z); if (vis(x, y, 0)) poe(n, em(x, y, fs, 7), fs, '#fff4d8'); }
+      /* que monstro vive onde, com o nível: uma plaquinha escura, para ler por cima de qualquer chão */
+      for (const [nm, bx, bz, lv] of bichosDe(reg)) { const fs = f * .68, x = X(bx), y = Z(bz), tx = `${nm}  Nv ${lv}`, w = medir(tx, fs, F_L) + fs * 1.1, h = fs * 1.5; if (!vis(x, y, 0)) continue; const q = em(x, y, fs * 1.2, 11).map(([a, b]) => [Math.max(w / 2 + 10, Math.min(W - w / 2 - 10, a)), Math.max(h / 2 + 9, Math.min(H - h / 2 - 9, b))]).find(q => cabe(q[0], q[1], w + 2, h)); if (!q) continue; const cor = COR_NV[P.lv >= lv - 3 ? P.lv > lv + 12 ? 1 : 0 : 2]; ocupa(q[0], q[1], w + 4, h + 2); g.beginPath(); g.roundRect(q[0] - w / 2, q[1] - h / 2, w, h, h / 2); g.fillStyle = 'rgba(18,10,26,.74)'; g.fill(); letra(tx, q[0], q[1] + fs * .36, fs, cor, F_L); }
     }
     for (const m of mobs) { if (m.dead || !(m.d.boss || m.d.alfa) || m.x < A.x0 || m.x > A.x0 + A.w || m.z < A.z0 || m.z > A.z0 + A.h) continue; const x = X(m.x), y = Z(m.z); if (m.d.boss) Mapas.icone(g, 'ui/ic_caveira', x, y, f * .85, '#ff4a4a'); else Mapas.estrela(g, x, y, f * .5); }
-    if (lim) for (const d of Central.portas()) { const x = X(d.x), y = Z(d.z), r = f * 1.05, fs = f * .68, F0 = '800 §px Nunito, sans-serif'; if (y > H + r) continue; Mapas.icone(g, d.ic, x, y, r, d.css); ocupa(x, y, r * 2, r * 2); const nm = { cata: 'Catacumbas', fcinzas: 'Cinzas', ftrono: 'Trono', fsinos: 'Campanário', cripta: 'Cripta', templo: 'Templo', mina: 'Mina', arena: 'Duelos', jfliper: 'Fliperama', jcorrida: 'Trilha', jblocos: 'Blocos', capitulos: 'Capítulos', facc: 'Facções' }[d.id] || d.nome, w = larg(nm, fs, F0); letra(nm, x, y + r + fs, fs, '#fff4d8', F0); ocupa(x, y + r + fs * .65, w, fs); }
+    if (lim) for (const d of Central.portas()) { const x = X(d.x), y = Z(d.z), r = f * 1.05, fs = f * .68; if (!vis(x, y, r)) continue; Mapas.icone(g, d.ic, x, y, r, d.css); ocupa(x, y, r * 2, r * 2); const nm = { cata: 'Catacumbas', fcinzas: 'Cinzas', ftrono: 'Trono', fsinos: 'Campanário', cripta: 'Cripta', templo: 'Templo', mina: 'Mina', arena: 'Duelos', jfliper: 'Fliperama', jcorrida: 'Trilha', jblocos: 'Blocos', capitulos: 'Capítulos', facc: 'Facções' }[d.id] || d.nome; poe(nm, volta(x, y, r, fs, medir(nm, fs, F_L)), fs, '#fff4d8', F_L); }
     else if (view) for (const n of npcsOf(view)) { const x = X(n.x), y = Z(n.z), T = typeof Placas !== 'undefined' && Placas.tipo(n), r = f * (Placas.leva(n) ? 1.35 : .92); if (T) { if (Placas.leva(n)) { g.beginPath(); g.arc(x, y, r * 1.35, 0, TAU); g.fillStyle = T[2] + '55'; g.fill(); } Mapas.icone(g, T[1], x, y, r, T[2]); } else { g.beginPath(); g.arc(x, y, r * .4, 0, TAU); g.fillStyle = '#ffcf40'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#120a1c'; g.stroke(); } ocupa(x, y, r * 2, r * 2); }
     /* primeiro quem leva a outro lugar, depois os serviços (pelo que fazem) e, onde couber, o nome dos outros */
-    if (view && !lim) for (const n of npcsOf(view).sort((a, b) => (Placas.leva(b) ? 2 : Placas.curto(b) ? 1 : 0) - (Placas.leva(a) ? 2 : Placas.curto(a) ? 1 : 0))) { const cu = Placas.curto(n), le = Placas.leva(n), nm = cu || n.name, x = X(n.x), y = Z(n.z), fs = f * (le ? .86 : cu ? .72 : .58), F0 = '900 §px Nunito, sans-serif', w = larg(nm, fs, F0), r = f * (le ? 1.35 : .92); for (const ly of [y + r + fs * 1.0, y - r - fs * .45]) if (cabe(x, ly - fs * .35, w, fs)) { letra(nm, x, ly, fs, cu ? Placas.tipo(n)[2] : '#fff4d8', F0); ocupa(x, ly - fs * .35, w + 4, fs); break; } }
-    if (typeof Net !== 'undefined' && Net.peers) for (const r of Net.peers()) { g.fillStyle = r.s && r.s.gp && r.s.gp === P.grupo ? '#7dff6a' : '#6ab0ff'; g.beginPath(); g.arc(X(r.x), Z(r.z), 2.2 * k / u, 0, TAU); g.fill(); }
+    if (view && !lim) for (const n of npcsOf(view).sort((a, b) => (Placas.leva(b) ? 2 : Placas.curto(b) ? 1 : 0) - (Placas.leva(a) ? 2 : Placas.curto(a) ? 1 : 0))) { const cu = Placas.curto(n), le = Placas.leva(n), nm = cu || n.name, x = X(n.x), y = Z(n.z), fs = f * (le ? .86 : cu ? .72 : .58), F0 = '900 §px Nunito, sans-serif', r = f * (le ? 1.35 : .92); if (vis(x, y, r)) poe(nm, volta(x, y, r, fs, medir(nm, fs, F0)), fs, cu ? Placas.tipo(n)[2] : '#fff4d8', F0); }
+    if (typeof Net !== 'undefined' && Net.peers) for (const r of Net.peers()) { g.fillStyle = r.s && r.s.gp && r.s.gp === P.grupo ? '#7dff6a' : '#6ab0ff'; g.beginPath(); g.arc(X(r.x), Z(r.z), f * .24, 0, TAU); g.fill(); }
     const qt = questTarget(), px = X(P.x), pz = Z(P.z);
     if (qt) {
-      const tx = X(qt.x), tz = Z(qt.z), q = k / u;
-      g.save(); g.setLineDash([4 * q, 3 * q]); g.strokeStyle = 'rgba(255,220,90,.95)'; g.lineWidth = 1.7 * q; g.beginPath(); g.moveTo(px, pz); if (AUTO.on && AUTO.rota && AUTO.rota.pts && AUTO.rota.pts.length) for (const w of AUTO.rota.pts) g.lineTo(X(w.x), Z(w.z)); else g.lineTo(tx, tz); g.stroke();
-      g.setLineDash([]); g.fillStyle = '#ffcf40'; g.strokeStyle = '#000'; g.lineWidth = 1; g.beginPath();
-      for (let i = 0; i < 10; i++) { const r = (i % 2 ? 2.2 : 5.5) * q, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(tx + Math.cos(a) * r, tz + Math.sin(a) * r); }
-      g.closePath(); g.fill(); g.stroke(); g.restore();
+      const tx = X(qt.x), tz = Z(qt.z), q = f * .15;
+      g.save(); g.lineCap = 'round'; g.beginPath(); g.moveTo(px, pz); if (AUTO.on && AUTO.rota && AUTO.rota.pts && AUTO.rota.pts.length) for (const w of AUTO.rota.pts) g.lineTo(X(w.x), Z(w.z)); else g.lineTo(tx, tz); g.setLineDash([4 * q, 3 * q]); g.lineWidth = 2.6 * q; g.strokeStyle = 'rgba(40,20,0,.6)'; g.stroke(); g.lineWidth = 1.5 * q; g.strokeStyle = '#ffdc5a'; g.stroke(); g.restore(); if (vis(tx, tz, f)) Mapas.estrela(g, tx, tz, f * .55);
     }
     if (!lim && (inTower(P.z) || (vm && vm !== regDe()))) return;   /* olhando o mapa de outro lugar: você não está nele */
-    { const pul = 1 + Math.sin(performance.now() / 200) * 0.25; g.fillStyle = 'rgba(255,70,140,.32)'; g.beginPath(); g.arc(px, pz, f * 1.2 * pul, 0, TAU); g.fill(); Mapas.eu(g, px, pz, f * .62);
-      voce(px, pz + f * 1.9, f * .7, H); }
+    Mapas.eu(g, px, pz, f * .62);
   }
   const curto = c => ({ solmira: 'Solmira', kharum: 'Kharum', cidadela: 'Cidadela', sitio: 'Sítio', acampamento: 'Acampamento', clareira: 'Clareira', vigilia: 'Vigília', refugio: 'Refúgio', margem: 'Margem', praia: 'Vila de Cômodo' })[c.z] || c.n;
-  const brasao = z => z === 'sitio' ? 'ui/ic_broto' : 'ui/selo_' + z;
-  /* moldura e rosa dos ventos por cima da foto */
-  function moldura(W, H) {
-    const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .42, W / 2, H / 2, Math.max(W, H) * .68); vg.addColorStop(0, 'rgba(20,8,28,0)'); vg.addColorStop(1, 'rgba(20,8,28,.62)'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
-    const l = Math.max(5, W / 170), q = g.createLinearGradient(0, 0, W, H); q.addColorStop(0, '#ffe2a0'); q.addColorStop(.4, '#b87f2c'); q.addColorStop(.7, '#7a4e18'); q.addColorStop(1, '#f2c86a'); g.strokeStyle = '#1c1008'; g.lineWidth = l * 2.2; g.strokeRect(0, 0, W, H); g.strokeStyle = q; g.lineWidth = l; g.strokeRect(l * .7, l * .7, W - l * 1.4, H - l * 1.4); g.strokeStyle = 'rgba(255,236,180,.5)'; g.lineWidth = 1.2; const m = l * 2.1; g.strokeRect(m, m, W - m * 2, H - m * 2);
-    const x = W - l * 6.5, y = H - l * 7, r = l * 3.6; for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * .55 : r; g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, -rr); g.lineTo(r * .16, 0); g.lineTo(-r * .16, 0); g.closePath(); g.fillStyle = k % 2 ? '#c98f34' : '#ffe6a8'; g.fill(); g.strokeStyle = '#2a1608'; g.lineWidth = 1; g.stroke(); g.restore(); } g.font = `800 ${Math.round(l * 2.6)}px Cinzel, Georgia, serif`; g.textAlign = 'center'; g.lineWidth = l * .8; g.strokeStyle = '#1c1008'; g.strokeText('N', x, y - r - l * .5); g.fillStyle = '#ffe6a8'; g.fillText('N', x, y - r - l * .5);
+  const brasao = z => 'ui/selo_' + z;
+  /* a rosa dos ventos, parada no canto (a moldura do mapa está no style3d.css: não cresce nem sai cortada com o zoom) */
+  let ROSA = null; function rosa(W, H) {
+    const l = Math.max(3.4, Math.min(6, W / 200)), T = l * 11; if (!ROSA || ROSA.l !== l || ROSA.e !== esc) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = Math.ceil(T * esc); g.scale(esc, esc); ROSA = { c, l, e: esc }; const x = T / 2, y = T * .58, r = l * 3.6;
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, rr = k % 2 ? r * .55 : r; g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(0, -rr); g.lineTo(r * .16, 0); g.lineTo(-r * .16, 0); g.closePath(); g.fillStyle = k % 2 ? '#c98f34' : '#ffe6a8'; g.fill(); g.strokeStyle = '#2a1608'; g.lineWidth = 1; g.stroke(); g.restore(); } g.font = `800 ${l * 2.6}px Cinzel, Georgia, serif`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = l * .8; g.strokeStyle = '#1c1008'; g.strokeText('N', x, y - r - l * .4); g.fillStyle = '#ffe6a8'; g.fillText('N', x, y - r - l * .4); }
+    g.drawImage(ROSA.c, W - T - 4, H - T - 4, T, T); ocupa(W - T / 2 - 4, H - T / 2 - 4, T * .8, T * .9);
   }
   /* as passagens de cada mapa: [lugar, para onde leva] */
   const saidas = reg => ({ reino: [[VGATE_R, 'Valdora'], [RGATE_P, 'Praia de Cômodo'], [Tower.door, 'Torre do Cisma'], [LAIR, 'Abismo']], praia: [[PGATE, 'Reino']], valdora: [[VGATE_V, 'Reino'], [VGATE_VF, 'Floresta Morta']], floresta: [[FGATE, 'Valdora'], [FGATE_V, 'Vale dos Mortos']], vale: [[VALE_GATE, 'Floresta Morta'], [VGATE_C, 'Cidade Submersa']], cidade: [[CGATE, 'Vale dos Mortos'], [MGATE_C, 'Rio das Memórias']], memorias: [[MGATE, 'Cidade Submersa']] })[reg] || [];
@@ -3405,7 +3455,9 @@ const BigMap = (() => {
   const bichosDe = reg => { const L = []; for (const s of SPAWNS) { const D = MOBDEF[s.type]; if (!D || !s.area || D.boss || s.type.endsWith('_alfa')) continue; const x = (s.area[0] + s.area[1]) / 2, z = (s.area[2] + s.area[3]) / 2; if (mapaDe(x, z) !== reg || L.some(q => q[0] === D.name)) continue; const n = L.filter(q => Math.abs(q[1] - x) < 1 && Math.abs(q[2] - z) < 1).length; L.push([D.name, x, z, D.lv]); } return L.sort((a, b) => a[3] - b[3]); };
   // prepara o mapa do mundo em segundo plano, um pouco depois que o jogo abre (assim ele abre na hora)
   /* 25/12: não desenha mais o mapa do mundo 12 s depois de entrar (travava 0,7 s bem no começo do jogo): só quando a pessoa abre o mapa */
-  return { rota, show: () => { show.abrindo = true; show('mundo'); show.abrindo = false; }, regiao: () => show(null, null), hide, draw, get open() { return open; } };
+  return { rota, show: () => { show.abrindo = true; show('mundo'); show.abrindo = false; }, regiao: () => show(null, null), hide, draw, get open() { return open; }, /* para os testes */ _b: () => brasoes, _e: () => ({ z: zoom, mx, my, w: tam.w, h: tam.h }),
+    /* com o mapa aberto o mundo 3D, escurecido lá atrás, é desenhado poucas vezes por segundo, e nenhuma enquanto a pessoa mexe no mapa: era ele que segurava o arrasto. O jogo em si não para */
+    folga: () => { if (!open) return false; const t = performance.now(); if ((dedos && arrastou) || anim || t - tGesto < 260 || t - tFundo3d < 200) return true; tFundo3d = t; return false; } };
 })();
 function entradaDe(t) {
   const z = zoneOf(t.x, t.z), quem = t.name ? ` (${t.name} está lá dentro)` : '';
@@ -4350,6 +4402,7 @@ function loop(now) {
     Net.update(dt); sky.position.copy(camera.position); draw();
   } else if (running) {
     passoJogo(dt); lastLogic = performance.now();
+    if (BigMap.open && BigMap.folga()) { ultimoDesenho = performance.now(); BigMap.draw(); return; }
     sky.position.copy(camera.position); draw(); ultimoDesenho = performance.now();
     updateLabels(); if (typeof Placas !== 'undefined') Placas.segue(); updateHUD(); drawBeat(); drawMinimap(); if (BigMap.open) BigMap.draw();
   } else {
