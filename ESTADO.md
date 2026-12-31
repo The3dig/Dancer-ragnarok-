@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-qyeiob`** (versão 31/12 · 449, site v594). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-qyeiob` e juntar. Os ramos `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/ir-ate-a-missao-a5qivz`** (versão 31/12 · 450, site v595). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/ir-ate-a-missao-a5qivz` e juntar. Os ramos `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,16 +12,16 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 449**
-- `sw.js`: dancarina-v599 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v594
-- Último aviso em `3d/avisos.js`: **n440**
+- Tela de entrada: **versão 31/12 · 450**
+- `sw.js`: dancarina-v600 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v595
+- Último aviso em `3d/avisos.js`: **n441**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Feito em 31/12: ir atrás da missão, do bicho e do item (parte 1; a parte 2 são os NPCs das cidades)
+## Feito em 31/12: ir atrás da missão, do bicho e do item (versão 31/12 · 450; a parte 2 são os NPCs das cidades)
 O Rone, na conversa do Vigia Morvan: "To fazendo a quest podia clicar ali no traga 5 lascas e ir atrás né", "Tá vendo não tem um c seguir"; no Bestiário: "Não sei onde ir achar ele"; e "Não sei se é o Morvan que faz lra todo mundo se for já ajeita pra todos". O exemplo dele de como tem que ser é a janela do Rivas ("Tá vendo aqui vai").
 - **Tudo mora em `3d/ir_atras.js`.** `IrAtras.de(pedido)` responde onde fica e como chegar; `IrAtras.linhas(L)` desenha as tarefas: a feita com o ✓, a que falta é o próprio botão (retrato, lugar, contagem e "Caçar", "Ir" ou "Ver"). **Lista nova de tarefas em qualquer conversa: usar `IrAtras.linhas`.**
-- **Onde vale:** Morvan (2ª e 3ª classe em `evolucao.js`, da 4ª à 10ª evolução em `degraus.js`, Grande Ciclo em `renascer.js`), todos os desafios (`desafios.js`), a conversa de quem deu a missão (`Quests.lembra` põe o que falta no fim da conversa), o Diário (cada tarefa), o Quadro de Caça e o Bestiário (botão ao lado do lugar, para todo bicho que tem lugar).
+- **Onde vale:** Morvan (2ª e 3ª classe em `evolucao.js`, da 4ª à 10ª evolução em `degraus.js`, Grande Ciclo em `renascer.js`), todos os desafios (`desafios.js`) e a janela Amigos do Reino (`Desafios.caminho(d, linha)`), a conversa de quem deu a missão (`Quests.lembra` põe o que falta no fim da conversa), o Diário (cada tarefa), o Quadro de Caça e o Bestiário (botão ao lado do lugar, para todo bicho que tem lugar).
 - **A provação do Morvan entrou no Diário de Missões** (ele procurou lá e não estava). Não é missão do `quests.js`: `Diario` cola ela por cima da lista (`cola`), com os dados de `Evo.diario()`.
 - **Torre:** o caminho parava a quatro passos da porta. Agora anda até lá, entra no andar liberado que tem mais daquele bicho (e que combina com o nível) e liga a caça. Quem ainda não abriu o caminho escolhe entre subir sozinho, andar por andar, ou por conta própria. A janela da porta mostra primeiro o andar do que a missão pede. O lugar diz os andares ("do 11º ao 50º").
 - **Quem está no Limiar, numa masmorra ou em casa** recebe a pergunta "Sair e ir".
