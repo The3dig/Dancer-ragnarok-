@@ -102,7 +102,8 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **`MutationObserver` que vê classe:** `classList.add` de uma classe que já está lá também avisa. Quem mexe na janela que está vigiando só mexe se for mudar mesmo, senão trava o jogo num laço sem fim.
 - **Tira ou botão novo dentro de janela de outro arquivo:** usar `div` e classe própria. Um `<nav>` pegou o estilo dos botões da janela dos mascotes.
 - **Item novo entra sozinho no livro.** Se não cai de monstro, precisa de uma linha em `VEM` (`3d/livro.js`) dizendo de onde vem; `scripts/livro/t_livro.js` acusa.
-- **Prêmio de coleção é título, não força** (decidido com o Rone em 27/12). Não pôr bônus em aba nova.
+- **Prêmio de completar aba é título, não força** (27/12). As exceções são pedidos dele: chapéus, relíquias e, desde 31/12, as **cartas** (ganhar dá ataque e magia, guardar dá vida).
+- **Tamanho de desenho dentro de coluna flexível** (31/12): altura em % virou o tamanho natural da imagem no iPhone dele e cobriu o texto; no computador não acontecia. Medir o espaço que sobrou e dar a medida em pontos (`cabeArte`, `3d/livro.js`).
 
 ## Lições de 27/12 (Atributos claros)
 - **Trabalho parado de outra conversa sem salvar** dá para recuperar inteiro pelo registro dela (os arquivos que escreveu e os comandos que rodou), sem acordar ninguém. Encaixar no código de hoje, trecho por trecho, nunca colar o arquivo por cima.

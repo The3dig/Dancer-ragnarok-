@@ -46,7 +46,7 @@ const Cartas = (() => {
   // - MONTA cartas de monstro que já existem (as Cartas Arcanas não: essas só caem na Cripta), por muitos e muitos fragmentos;
   //   a carta montada sai Simples, Forte, Invocada ou Suprema, sorteada como no drop.
   // - QUEBRA cartas que você não quer: cada uma vira fragmentos (mais quanto mais rara).
-  const SLOT_NOME = { arma: 'Arma', capacete: 'Capacete', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel: 'Anel', colar: 'Colar' };
+  const SLOT_NOME = { arma: 'Arma', capacete: 'Chapéu', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel: 'Anel', colar: 'Colar' };
   const modTxt = m => Object.entries(m).map(([k, v]) => ({ pow: 'Dano', def: 'Defesa', hp: 'HP', sp: 'SP', crit: 'Crítico', spd: 'Velocidade' }[k] + ' +' + (['crit', 'spd'].includes(k) ? Math.round(v * 100) + '%' : v))).join(' · ');
   const deMonstro = () => Object.keys(ITEMS).filter(id => { const I = ITEMS[id]; return I.kind === 'carta' && !I.arcana && !I.tier && !I.mestre && !I.fusao && I.mob && MOBDEF[I.mob] && !/^alfa_/.test(I.mob); });
   // preço para montar: caro de verdade (de ~300 a milhares de 🧩); carta de chefe custa 3x

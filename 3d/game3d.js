@@ -1689,7 +1689,7 @@ function bmul(k) { let v = 1 + (['atk', 'matk', 'aspd', 'speed'].includes(k) && 
 function badd(k) { let v = ['def', 'crit', 'regen'].includes(k) && typeof pas === 'function' ? pas(k) : 0; for (const id in P.buffs) { const m = P.buffs[id].mods; if (m && m[k] !== undefined) v += m[k]; } return v; }
 const gearB = k => (typeof Vida !== 'undefined' ? Vida.gear(k) : 0) + (typeof Mascotes !== 'undefined' ? Mascotes.bonus(k) : 0);   // equipamentos + mascote que está junto
 // vantagens da guilda (guilda.js): xp, cr, desc, hp, dano, drop
-const gBon = k => (typeof Chapeus !== 'undefined' && running ? Chapeus.bonus(k) : 0) + (k === 'dano' && typeof Renascer !== 'undefined' ? Renascer.bonus('dano') : 0) + (typeof Poderes !== 'undefined' && running ? Poderes.v(k) : 0) + (typeof Vida !== 'undefined' && Vida.cartaBonus && running ? Vida.cartaBonus(k) : 0) + (typeof Guilda !== 'undefined' && running ? (Guilda.bonus()[k] || 0) : 0) + (typeof Guerra !== 'undefined' && running ? Guerra.bonus(k) : 0) + (typeof Comodos !== 'undefined' && running ? Comodos.bonus(k) : 0);   // + 🏠 Descansado (conforto da casa)   // + a Fortaleza (guilda que venceu a guerra)
+const gBon = k => (typeof Chapeus !== 'undefined' && running ? Chapeus.bonus(k) : 0) + (typeof Livro !== 'undefined' && Livro && running ? Livro.bonus(k) : 0) + (k === 'dano' && typeof Renascer !== 'undefined' ? Renascer.bonus('dano') : 0) + (typeof Poderes !== 'undefined' && running ? Poderes.v(k) : 0) + (typeof Vida !== 'undefined' && Vida.cartaBonus && running ? Vida.cartaBonus(k) : 0) + (typeof Guilda !== 'undefined' && running ? (Guilda.bonus()[k] || 0) : 0) + (typeof Guerra !== 'undefined' && running ? Guerra.bonus(k) : 0) + (typeof Comodos !== 'undefined' && running ? Comodos.bonus(k) : 0);   // + 🏠 Descansado (conforto da casa)   // + a Fortaleza (guilda que venceu a guerra)
 /* caminhos de atributos (atributos.js, medido em 26/12, no ar em 27/12): VIT só aumentava 12% da resistência e custava um terço do dano, e do nível 110
    em diante o atributo principal valia menos que a DES, porque quase tudo vinha do equipamento. Agora cada ponto do principal dá +0,15% de dano e cada
    ponto de VIT dá +0,5% de vida, -0,2% de dano sofrido e +0,3% de cura, por cima do que já davam. Ninguém perde nada */
@@ -3066,8 +3066,8 @@ function updateLabels() {
   $('pname').style.transform = `translate(${ps.x | 0}px,${ps.y | 0}px) translate(-50%,-100%)`;
   // o seu nome igual ao dos outros (pedido da Lady Ingrid): [guilda] nome, nível, classe e título
   { const G = typeof Guilda !== 'undefined' && Guilda.pres ? Guilda.pres() : {}, el = $('pname'), cor = el.querySelector('span') ? el.querySelector('span').style.color : '';
-    const tt = typeof Cos !== 'undefined' ? Cos.titulo() : P.title ? `« ${P.title} »` : '', tit = tt ? ' · ' + tt : '', h = [G.gt, P.name, P.lv, tierName(), tit, cor].join('|');
-    if (el.dataset.meu !== h) { el.dataset.meu = h; el.innerHTML = `<span style="${cor ? 'color:' + cor : ''}">${G.gt ? `<em class="gtag aliada">[${G.gt}]</em> ` : ''}${P.name}</span> <span class="lv">Nv ${P.lv}</span><small>${tierName()}${tit}</small>`; } }
+    const tt = typeof Cos !== 'undefined' ? Cos.titulo() : P.title ? `« ${P.title} »` : '', tit = tt ? ' · ' + tt : '', rk = typeof Livro !== 'undefined' && Livro ? Livro.selo(Livro.rank()) : '', h = [rk, G.gt, P.name, P.lv, tierName(), tit, cor].join('|');
+    if (el.dataset.meu !== h) { el.dataset.meu = h; el.innerHTML = `<span style="${cor ? 'color:' + cor : ''}">${G.gt ? `<em class="gtag aliada">[${G.gt}]</em> ` : ''}${rk}${P.name}</span> <span class="lv">Nv ${P.lv}</span><small>${tierName()}${tit}</small>`; } }
 }
 function updateHUD() {
   const pontoLivre = typeof Atributos !== 'undefined' ? Atributos.falta() : P.statPts > 0; $('btn-stat').classList.toggle('badge', pontoLivre); $('btn-skill').classList.toggle('badge', P.skillPts > 0);

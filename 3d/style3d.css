@@ -1953,3 +1953,7 @@ body.touch:not(.pc) #status, body.touch:not(.pc) #quest, body.touch:not(.pc) #ch
   .ag-gui { gap: 10px; } .ag-gc img { width: 48px; height: 48px; } .ag-gc b { font-size: 15px; } .ag-gp { padding: 7px 9px; margin-top: 7px; } #agendawin .ag-gp .mv-ir, #agendawin .ag-db .mv-ir, .ag-vt { font-size: 13.5px; } .ag-g { font-size: 13px; padding: 5px 9px; gap: 9px; margin-bottom: 5px; } .ag-g img { width: 34px; height: 34px; } .ag-gdia { width: 88px; } .ag-gh { width: 62px; } .ag-det { padding: 9px 13px; } .ag-dc img { width: 42px; height: 42px; } .ag-dc b { font-size: 17px; } .ag-dl { margin: 7px 0; gap: 6px 10px; }
 }
 @media (max-width: 720px) { .ag-rel { font-size: 0 !important; } .ag-leg em { display: none; } .ag-ev em { hyphens: auto; } }
+/* 31/12: o lugar de cada carta (vida.js, chipLugar) e a medalha do rank de aventureiro do lado do nome (livro.js, selo) */
+.lg-cta { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px 2px 3px; border-radius: 10px; background: linear-gradient(180deg, #f8d67e, #c6872a) !important; border: 1px solid #ffe9b0 !important; color: #2b1604 !important; font: 800 12.5px/1.15 'Nunito', sans-serif; vertical-align: middle; white-space: nowrap; }
+.lg-cta img { width: 19px !important; height: 19px !important; border-radius: 5px; object-fit: contain; flex: none; }
+.rk-s { width: 19px; height: 19px; margin: 0 3px 0 1px; vertical-align: -4px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.7)); } .rk-s.gr { width: 46px; height: 46px; margin: 0 9px 0 0; vertical-align: middle; }
