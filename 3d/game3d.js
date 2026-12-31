@@ -1708,7 +1708,7 @@ const stats = {
   /* VIT também é casca: tira 0,2% do dano sofrido por ponto, até 25%; e cura melhor quem tem corpo: +0,3% por ponto, em você e no grupo */
   casca: () => 1 - Math.min(.25, .002 * P.vit),
   cura: () => 1 + .003 * P.vit,
-  maxSp: () => Math.round(((25 + P.int * 7 + P.lv * 3) * CLS().sp + gearB('sp')) * (1 + pas('sp'))),
+  maxSp: () => Math.round(((25 + P.int * 7 + P.lv * 3) * CLS().sp + gearB('sp')) * (1 + pas('sp')) * (typeof Livro !== 'undefined' && Livro && running ? 1 + Livro.bonus('sp') : 1)),
   aspd: () => Math.max(0.2, CLS().aspd * (1 - P.agi * 0.009 - P.dex * 0.003)) / bmul('aspd') * (typeof Degraus !== 'undefined' ? Degraus.aspd() : 1) * (typeof Poderes !== 'undefined' ? Poderes.aspd() : 1),
   // recarga das habilidades (pedido do Wesley: "tipo a DEX servia pra isso" no Ragnarok): DEX tira 0,3% por ponto, INT 0,1%; no máximo 40% a menos
   cdMul: () => Math.max(0.6, 1 - P.dex * 0.003 - P.int * 0.001) * (typeof Poderes !== 'undefined' ? 1 - Poderes.v('recarga') : 1),

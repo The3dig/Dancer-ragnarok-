@@ -144,7 +144,7 @@ const Mochila = (() => {
     if (I.sell > 0 && I.use !== 'pot') { T.push(az('sell1', id, 'ic_moedas', n > 1 ? 'Vender 1' : 'Vender', num(I.sell))); if (n > 1) T.push(az('sellall', id, 'ic_moedas', 'Vender todas', num(I.sell * n))); }
     if (typeof Leilao !== 'undefined' && Leilao.pode(id)) T.push(az('leilao', id, 'ic_balanca', 'Leilão', I.kind === 'isca' ? (n < 5 ? 'junte 5' : `5 por ${num(Leilao.preco(id) * 5)}`) : num(Leilao.preco(id))));
     if (I.kind === 'isca') T.push(az('mascotes', id, 'ic_pegada', 'Ver no Álbum')); else if (I.kind !== 'ninho' && I.kind !== 'montaria') T.push(az('ondecai', id, 'ic_lanterna', 'Quem solta')); if (typeof Chapeus !== 'undefined' && Chapeus.eh(id)) T.push(az('chapeus', id, 'slot_capacete', 'Ver no herói', Chapeus.estado(id) === 'arq' ? 'no Livro' : 'e guardar'));
-    if (I.kind === 'carta' && typeof Livro !== 'undefined' && Livro && Livro.guardavel(id)) T.push(az('livro', id, 'ic_livro', Livro.guardado(id) ? 'Ver no Livro' : 'Pôr no Livro', Livro.guardado(id) ? 'já tem uma lá' : 'dá vida'));
+    if (typeof Livro !== 'undefined' && Livro && Livro.guardavel(id)) T.push(az('livro', id, 'ic_livro', Livro.guardado(id) ? 'Ver no Livro' : 'Pôr no Livro', Livro.guardado(id) ? 'já tem uma lá' : `dá ${Livro.DA[Livro.abaDe(Livro.base(id))][1].replace(' e magia', '')}`));
     if (I.kind !== 'montaria') T.push(az('trash', id, 'ic_proibido', 'Destruir', '', 'mal'));
     return ficha(arte, cab, corpo, A.join('') + `<div class="mo-azs">${T.join('')}</div>`);
   }
