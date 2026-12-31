@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/mapa-do-mundo-rb834e`** (versão 31/12 · 460, site v605). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/mapa-do-mundo-rb834e` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-3zkhiq`** (versão 31/12 · 461, site v606). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-3zkhiq` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/mapa-do-mundo-rb834e`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,9 +12,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 460**
-- `sw.js`: dancarina-v610 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v605
-- Último aviso em `3d/avisos.js`: **n451**
+- Tela de entrada: **versão 31/12 · 461**
+- `sw.js`: dancarina-v611 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v606
+- Último aviso em `3d/avisos.js`: **n452**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -73,15 +73,16 @@ O Rone, vendo a janela das Tarefas ainda rosa e roxa: "Nem sabia disso, isso já
 - **Testado** no motor do iPhone (WebKit do computador), em 844x390 e 1366x768, com o servidor local: pegar cada prêmio uma vez, bônus e semana; aprender, desfazer e confirmar habilidade; filtros do bestiário; guilda com dois jogadores (criar, convidar, aceitar, promover, mural, chamado); abrir e fechar tudo. **Não testado** em iPhone, Mac e Android de verdade.
 - **Para voltar atrás:** `git revert` dos commits desta versão; nada mudou no servidor nem no personagem salvo.
 
-## Feito em 31/12: os NPCs falam, Vigia Morvan e Ferreiro Doran (versão 31/12 · 457)
+## Feito em 31/12: os NPCs falam (versões 31/12 · 457 e 461)
 O Rone: "dar voz aos npc que nem o marvin das quest de classe", "uma fala pra cada evolução, uma frase de sabedoria pra começar e quando termina ele meio que dá uns parabéns do seu jeito" e "coloca voz no ferreiro".
 - **No jogo:** `3d/voz_npc.js`. `VozNpc.abre('<npc>', '<fala>')` devolve a legenda para o começo do texto do `dialog()` e toca a fala; `VozNpc.forja(o)` é o comentário do Doran no refino. O texto da legenda vem de `3d/som/npcs.js`, então o que se lê é sempre o que ele diz.
 - **Morvan:** `sab1` a `sab10` ao oferecer a provação da evolução N, `par1` a `par10` ao terminar, `falta1` a `falta3` quando ainda falta (1 e 2 em `evolucao.js`, 3 em `renascer.js`, 4 a 10 em `degraus.js`). As frases servem para os seis heróis e foram criadas para o jogo, não estão no livro. A frase própria de cada herói (`E.fala`) continua escrita logo abaixo.
 - **Doran:** cumprimento, Herança e Ascensão (o texto que já existia) e o refino que deu certo, falhou ou quebrou. No refino ele comenta no máximo a cada 25 s; peça quebrada e +7 para cima, sempre.
+- **Curandeiras, guias e Zaíra (461; o Rone: "Amigo já vai fazendo e colocando no ar"):** as nove que curam falam ao receber e depois de curar; o guia de cada cidade pergunta para onde, recebe quem chega pela primeira vez e deseja boa viagem; a Zaíra fala ao receber, na mesa de fusão e quando a fusão sai. Curandeiras dividem uma voz e guias duas (homem e mulher), com o tom de cada pessoa em `pessoa()` (`voz_npc.js`).
 - **Regras:** a mesma fala não volta sozinha antes de 4 minutos; tocar na legenda repete; fechar a janela cala; usa o volume dos efeitos e abaixa a música enquanto fala. Cada mp3 (12 a 75 KB) só desce na hora. Sem som ou sem internet fica a legenda.
 - **Gravar ou trocar uma fala:** `scripts/som/voz_npc.py` (o jeito está no topo dele): programa livre Kokoro, grátis. As falas cruas estão em `scripts/som/vozes/`. NPC novo é uma entrada em `NPCS`, com outra voz.
 - **Lição:** o Kokoro engole palavra curta solta ("soltar.", "Eu vi.", "Cinza é"): conferir por transcrição e reescrever a frase, em vez de insistir na velocidade.
-- **Testado** em WebKit no computador (844x390 e 1366x700), sem o servidor: as 23 falas do Morvan e as do Doran tocam na hora certa. **Não testado** em iPhone, Android ou Mac de verdade, e ninguém ouviu dentro do jogo.
+- **Testado** em WebKit no computador (844x390 e 1366x700), sem o servidor: as falas dos cinco tocam na hora certa. **Não testado** em iPhone, Android ou Mac de verdade, e ninguém ouviu dentro do jogo.
 
 ## Feito em 31/12: grupos abertos, personagens maiores e a liderança que passa (versão 31/12 · 456)
 O Rone: "Pode deixar eles maiores um pouco pra pegar mais a tela", "cria um botão pra tipo a pessoa ver se tem outros grupos solicitando pra outras masmorras", "Party para matar Boss, party pra eventos party pra matar o chefe da torre essas coisas".

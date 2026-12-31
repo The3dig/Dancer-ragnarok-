@@ -55,7 +55,8 @@ const Cartas = (() => {
   const rendeQuebrar = id => { const I = ITEMS[id]; if (I.arcana) return 150; if (I.fusao) return rendeQuebrar(I.fusao[0]) + rendeQuebrar(I.fusao[1]); const D = MOBDEF[I.mob] || {}; return [4, 4, 12, 35, 100][I.tier || 1] * (D.boss || D.mini || D.world ? 2 : 1); };
   const frag = () => P.inv.frag_carta || 0;
   function npc(eu) {
-    dialog('💬 Cartomante Zaíra', `${eu ? `Ah, <b>${eu}</b>... ` : ''}Toda carta tem um pedaço de alma. Traga os 🧩 <b>Fragmentos Arcanos</b> da <b>Cripta das Cartas</b> e eu monto a carta do monstro que você quiser. Carta que não serve, eu quebro e devolvo os fragmentos.<br><small>As <b>Cartas Arcanas</b> eu não sei fazer: só a Cripta dá, e muito raramente. Você tem <b>${frag()} 🧩</b>.</small>`, [
+    const v = typeof VozNpc !== 'undefined' ? VozNpc.abre('zaira', ['oi1', 'oi2']) : '';   /* 🗣️ voz_npc.js */
+    dialog('💬 Cartomante Zaíra', `${v || 'Toda carta tem um pedaço de alma.<br><br>'}${eu ? `Ah, <b>${eu}</b>... ` : ''}Traga os 🧩 <b>Fragmentos Arcanos</b> da <b>Cripta das Cartas</b> e eu monto a carta do monstro que você quiser. A que não serve vira fragmento de novo.<br><small>As <b>Cartas Arcanas</b> eu não sei fazer: só a Cripta dá, e muito raramente. Você tem <b>${frag()} 🧩</b>.</small>`, [
       { label: '🃏 Montar carta de monstro', fn: () => { montar(); return true; } },
       ...(typeof CartasPoder !== 'undefined' && CartasPoder ? [{ label: '⚗️ Fusão: juntar iguais ou fundir duas cartas', fn: () => { CartasPoder.mesa(() => npc()); return true; } }] : []),
       { label: '💔 Quebrar cartas (viram 🧩 fragmentos)', fn: () => { quebrar(); return true; } },
