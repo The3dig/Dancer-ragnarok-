@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/ir-ate-a-missao-a5qivz`** (versão 31/12 · 455, site v600). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/ir-ate-a-missao-a5qivz` e juntar. Os ramos `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/mapa-do-mundo-rb834e`** (versão 31/12 · 460, site v605). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/mapa-do-mundo-rb834e` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-3zkhiq`, `claude/grupo-skins-bots-2suxji`, `claude/defeitos-novos-mmo-bxrqap`, `claude/livro-rank-aventureiro-wcpfer`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -12,13 +12,85 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 455**
-- `sw.js`: dancarina-v605 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v600
-- Último aviso em `3d/avisos.js`: **n446**
+- Tela de entrada: **versão 31/12 · 460**
+- `sw.js`: dancarina-v610 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v605
+- Último aviso em `3d/avisos.js`: **n451**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: clique certeiro nos NPCs (versão 31/12 · 459)
+Rone: "Deixa o clique do mouse nos npc mais perfeito vc clica no npc e ele sai andando".
+- **Causa principal:** a menos de 4 m do NPC, `Quests.target()` apagava o destino ("já chegou") antes de o AUTO ligar, e o AUTO, sem destino,
+  ia para a missão da vez. Agora `autoStart` (game3d.js) não liga se o destino acabou de ser alcançado, e com `P.falarCom` o alcance é o do NPC.
+- **O que conta como clicar na pessoa** (`gentePerto`, usada por `soMouse`): corpo, placa (`n.plR`, medida em placas.js), ícone, `!` e a luz do chão.
+  Bicho, NPC e jogador juntos: ganha quem está mais no meio do cursor. O alvo é escolhido quando o botão desce (`drag.alvo`).
+- `vaiFalar(n)`: perto abre na hora; longe vai, para de frente e abre sozinho (em `chegouAlvo`). O aviso "Falar com" também virou botão.
+- **Quem passeia** (moradores, vendedores, guardas): `Solmira.povo()` e `Cidades.povo()`; `vaiPovo` para a pessoa, vira para o herói e ela responde
+  num balão. Falas `OLA` (game3d.js), `VIGIA` (solmira.js) e a da Guardiã Ondina: criadas para o jogo, não estão no livro.
+- Celular: tocar no NPC ou no morador faz o mesmo. Mac: cursor de mão e anel dourado no pé (`miraNpc`) antes do clique.
+- Testado neste computador (1366×700 com mouse, 844×390 com toque): 61 de 61 NPCs a 3,7 e 5,5 m, Cidadela com Vex, Dravo e Imperio, jogador colado,
+  bicho ao lado, clique no chão e ataque. **Não testado** em Mac nem iPhone de verdade.
+- Desfazer: `git revert` do commit "Clique no NPC: placa, ícone e luz do chão valem como a pessoa".
+
 ## Feito em 31/12: achar os NPCs das cidades (versão 31/12 · 455)
+
+- Tela de entrada: **versão 31/12 · 456**
+- `sw.js`: dancarina-v606 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v601
+- Último aviso em `3d/avisos.js`: **n447**
+
+(O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+- Tela de entrada: **versão 31/12 · 457**
+- `sw.js`: dancarina-v607 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v602
+- Último aviso em `3d/avisos.js`: **n448**
+
+(O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: o mapa grande ficou leve, com nomes inteiros, o Sítio redondo e desenho novo (versão 31/12 · 460)
+O Rone, com fotos do Mac: "Quero fazer caminhadas por ele é lento", "Olha o desenho do sítio que horrror", "Cortados", "Muito confuso".
+- **A causa da lentidão:** a cada passo do arrasto o jogo desenhava o mundo 3D inteiro atrás do mapa e, por cima, o mapa inteiro de novo. Agora (`BigMap`, em `game3d.js`) o desenho do lugar é uma folha pronta (`.bm-fundo`) que só desliza e cresce, os nomes ficam em outra folha do tamanho da janela (`.bm-nomes`), o VOCÊ é uma peça à parte que pulsa sozinha, e o 3D atrás é pulado enquanto a pessoa mexe no mapa (`BigMap.folga`, usado no `loop`). O jogo em si não para.
+- **Medido no laboratório** (sem placa de vídeo, só para comparar): arrastando, o tamanho do Mac foi de 0,8 para 5,5 quadros por segundo e o do iPhone de 2,2 para 6,2.
+- **No Mac:** dois dedos no trackpad agora passeiam pelo mapa ampliado (antes só ampliavam); a pinça e a roda do mouse ampliam; soltar com impulso faz o mapa deslizar.
+- **Nomes:** `nomesMundo` e `poe` procuram um lugar livre para cada nome, sempre inteiro dentro da janela; brasão, VOCÊ e nomes não se cobrem. O nível de cada terra e de cada bicho tem cor: amarelo na faixa da pessoa, verde mais fácil, vermelho perigoso (`nivel`, `COR_NV`). As linhas das passagens ficaram discretas; só o caminho da missão acende (`trajeto`).
+- **Cidade:** tocar no brasão abre um cartão com "Ir até lá" e "Ver o mapa" (`cartao`). Tocar numa terra continua abrindo o mapa dela.
+- **Sítio:** `arte/ui/selo_sitio.webp`, a foto da casa e do moinho na moldura redonda das outras cidades (`scripts/selos_cidades.js`).
+- **Desenho novo do mundo e do Vale dos Mortos:** feito com miniaturas do próprio jogo (`scripts/mapas`, ver o LEIA-ME de lá). Entram como `arte/mapas/mundo2.webp` e `vale_g.webp`, só no mapa grande; o minimapa segue com as fotos de cima. Posições, níveis e passagens iguais. **A arte antiga continua guardada** (`mundo.webp`, `vale.webp`): para voltar só o desenho, tirar o nome da lista `PINTADO` em `3d/mapas.js`.
+- **Testado** no WebKit do computador, nos dois tamanhos: abrir as sete terras, ir até as dez cidades, tocar num ponto com o mapa ampliado, arrastar sem clicar, pinça, trackpad. **Não testado** em Mac, iPhone e Android de verdade.
+- **Para voltar atrás em tudo:** `git revert` dos commits desta versão e publicar; nada mudou no servidor nem no personagem salvo.
+
+## Feito em 31/12: Tarefas e as telas antigas numa moldura só (versão 31/12 · 458)
+O Rone, vendo a janela das Tarefas ainda rosa e roxa: "Nem sabia disso, isso já tá do nosso jeito ??" e "Então temos os ícones e as telas antigas pra arrumar".
+- **`3d/padrao.js` (novo) é a moldura única**, a cara da mochila: fundo escuro, topo roxo, borda dourada, ícone pintado. `Padrao.janela(w, { icone, titulo, topo, corpo, classe })`; as peças estão no topo do arquivo (`pd-f` faixa, `pd-c` cartão, `pd-b` botão, `pd-a` aba, `pd-br` barra). Emoji que sobra num texto vira ícone sozinho (`Padrao.pinta`). **Janela nova: usar esta, não inventar outra.**
+- **Refeitas com ela:** Tarefas, Masmorras da semana, Chefes, Agenda, Habilidades, Bestiário, Trajes, Guilda, Maiores níveis, Som e Mais jogos. **Só a moldura e as cores:** conversas e perguntas (`#dialog`, menos as do grupo), gaveta Mais, As dez formas e baú da casa. Prêmios, contagens, regras e o que cada um já pegou não mudaram.
+- **Consertado junto:** a Guilda às vezes precisava de dois toques para abrir (contava como aberta depois que outra janela a fechava), e o texto que a pessoa escrevia no mural se perdia quando um membro entrava ou saía.
+- **Cuidado:** o começo dos nomes de CSS das janelas é compartilhado (`gd-` é do grupo, `gl-` é do Guardião do Limiar, `gui-` é da guilda): conferir com grep antes de criar um.
+- **Testado** no motor do iPhone (WebKit do computador), em 844x390 e 1366x768, com o servidor local: pegar cada prêmio uma vez, bônus e semana; aprender, desfazer e confirmar habilidade; filtros do bestiário; guilda com dois jogadores (criar, convidar, aceitar, promover, mural, chamado); abrir e fechar tudo. **Não testado** em iPhone, Mac e Android de verdade.
+- **Para voltar atrás:** `git revert` dos commits desta versão; nada mudou no servidor nem no personagem salvo.
+
+## Feito em 31/12: os NPCs falam, Vigia Morvan e Ferreiro Doran (versão 31/12 · 457)
+O Rone: "dar voz aos npc que nem o marvin das quest de classe", "uma fala pra cada evolução, uma frase de sabedoria pra começar e quando termina ele meio que dá uns parabéns do seu jeito" e "coloca voz no ferreiro".
+- **No jogo:** `3d/voz_npc.js`. `VozNpc.abre('<npc>', '<fala>')` devolve a legenda para o começo do texto do `dialog()` e toca a fala; `VozNpc.forja(o)` é o comentário do Doran no refino. O texto da legenda vem de `3d/som/npcs.js`, então o que se lê é sempre o que ele diz.
+- **Morvan:** `sab1` a `sab10` ao oferecer a provação da evolução N, `par1` a `par10` ao terminar, `falta1` a `falta3` quando ainda falta (1 e 2 em `evolucao.js`, 3 em `renascer.js`, 4 a 10 em `degraus.js`). As frases servem para os seis heróis e foram criadas para o jogo, não estão no livro. A frase própria de cada herói (`E.fala`) continua escrita logo abaixo.
+- **Doran:** cumprimento, Herança e Ascensão (o texto que já existia) e o refino que deu certo, falhou ou quebrou. No refino ele comenta no máximo a cada 25 s; peça quebrada e +7 para cima, sempre.
+- **Regras:** a mesma fala não volta sozinha antes de 4 minutos; tocar na legenda repete; fechar a janela cala; usa o volume dos efeitos e abaixa a música enquanto fala. Cada mp3 (12 a 75 KB) só desce na hora. Sem som ou sem internet fica a legenda.
+- **Gravar ou trocar uma fala:** `scripts/som/voz_npc.py` (o jeito está no topo dele): programa livre Kokoro, grátis. As falas cruas estão em `scripts/som/vozes/`. NPC novo é uma entrada em `NPCS`, com outra voz.
+- **Lição:** o Kokoro engole palavra curta solta ("soltar.", "Eu vi.", "Cinza é"): conferir por transcrição e reescrever a frase, em vez de insistir na velocidade.
+- **Testado** em WebKit no computador (844x390 e 1366x700), sem o servidor: as 23 falas do Morvan e as do Doran tocam na hora certa. **Não testado** em iPhone, Android ou Mac de verdade, e ninguém ouviu dentro do jogo.
+
+## Feito em 31/12: grupos abertos, personagens maiores e a liderança que passa (versão 31/12 · 456)
+O Rone: "Pode deixar eles maiores um pouco pra pegar mais a tela", "cria um botão pra tipo a pessoa ver se tem outros grupos solicitando pra outras masmorras", "Party para matar Boss, party pra eventos party pra matar o chefe da torre essas coisas".
+- **Personagens maiores** (`3d/grupo_tela.js`): `mede()` desenha cada um pequeno, sozinho, e olha até onde vai de verdade (chapéu, asa, espinho); `mira()` faz o mais alto encher do nome até a barra de vida, todos na mesma escala, sem cortar. As vagas ficam estreitas. As listas viraram uma gaveta em cima da barra de baixo: fechada, o palco fica maior.
+- **Grupos abertos:** na janela do grupo, botão "Grupos abertos". O líder toca em "Abrir" e escolhe para que é (Masmorras, Chefes, Torre e Abismo, Eventos, Caça e missões). Quem está on-line, em qualquer mapa, vê na lista com a figura do objetivo, o líder, o nível e as vagas, filtra por tipo e pede para entrar. O líder responde numa janela. Só gente de verdade.
+  - `3d/grupo_fins.js` (novo) é o catálogo: lê chefes, guardiões e eventos de onde o jogo já os tem. **Chefe ou evento novo entra sozinho; masmorra nova precisa de uma linha em `DG`.**
+  - Vai pela presença, sem mexer no servidor: `gb` = anúncio do líder, `gq` = pedido, `gy` = respostas (`3d/grupo.js`).
+  - Sai da lista quando enche (6), quando o líder fecha ou sai do jogo, quando a masmorra começa ou depois de 40 minutos. Castelo e Guerra ficam de fora (são da guilda); na Batalha das Facções só entra quem é do mesmo lado; nível baixo demais aparece escrito e não deixa pedir.
+  - Os pregoeiros da Central mostram "Ver 1 grupo aberto para cá" quando há um para aquela masmorra.
+- **Liderança:** se o líder sai do jogo, depois de 1 minuto passa para o de maior nível (25 s se a pessoa ficou sozinha). Se ele voltar, volta como membro. `herdar()` em `grupo.js`.
+- **Conferido com dois jogadores ao mesmo tempo:** abrir, ver, pedir, recusar, aceitar, grupo cheio, lado contrário, mapas diferentes (cidade e Torre), líder que sai. Janela com 1 e com 6, no tamanho do celular (844 e 667 de largura) e do computador. **Não testado:** iPhone, Mac e Android de verdade.
+- **Clarão no teste:** com a janela aberta dentro da Torre, o navegador de teste às vezes pinta um quadro errado (fundo claro em oval). A lista de comandos mandada à placa é idêntica à do quadro certo: é defeito da placa simulada, não do jogo.
+- **Para voltar atrás:** `git revert` do commit desta versão; nada mudou no servidor nem no personagem salvo.
+
+## Feito em 31/12: achar os NPCs das cidades (parte 2 de "ir atrás")
 O Rone: "Os npc de coisas nas cidades estão difíceis de achar, pra achar npc de telefporte das cidades ou pro limiar está difícil acho q a gente podia identificar mais".
 - **Na tela:** dentro da cidade, uma placa "Viagem e Limiar", com a distância, fica no alto da tela enquanto o Guia de Viagem está à frente; um toque e o herói vai até ele. O Mórbio ganha a dele ("Limiar"), roxa, no dia em que está na cidade. No chão, em volta dos dois, um facho e um anel de luz (`guias` e `farol`, em `placas.js`). Loja, cura, forja, leilão e evolução têm o nome embaixo do ícone de longe.
 - **No minimapa:** os dois aparecem maiores e, fora do círculo, ficam na beirada com uma seta para o lado certo; loja, cura e forja também cresceram.

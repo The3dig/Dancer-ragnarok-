@@ -97,7 +97,6 @@ const MVP = (() => {
   const ABAS = [
     { id: 'mvp', ic: '👑', img: 'btn_mvp', nome: 'MVP' }, { id: 'mini', ic: '💀', img: 'ic_caveira', nome: 'Mini' }, { id: 'alfa', ic: '⭐', img: 'ic_lobo', nome: 'Alfas' },
     { id: 'kvx', ic: '☠️', img: 'btn_silencio', nome: 'Silêncio' }, { id: 'noite', ic: '🌑', img: 'ic_noite', nome: 'Noite Vermelha' }, { id: 'verme', ic: '🐛', img: 'ic_verme', nome: 'Cratera' }, { id: 'cata', ic: '⚰️', img: 'ic_lanterna', nome: 'Catacumba' }];
-  const icA = a => `<img class="mv-aimg" src="${(window.GAME_BASE || '')}arte/ui/${a.img}.webp" alt="">`;   // ícones pintados (folhas do Gemini)
   let aba = 'mvp', sel = null;
   const EXP = {
     mvp: '<b>Chefes de campo (MVP):</b> aparecem de 2 em 2 horas, sempre na mesma ordem, para todos ao mesmo tempo, e ficam 17 min. Vida enorme e dividida: junte um grupo.',
@@ -158,7 +157,7 @@ const MVP = (() => {
       [['cataRei', 'Salão do trono, 10º andar', 'Rei'], ['cataGuardiao', 'Guarda a escada de cada andar (1º ao 9º)', 'Guardião']].forEach(([t, lug, tag]) => { const D = MOBDEF[t]; if (!D) return; const h = estado['cx:' + t] || {};
         out.push({ k: 'cx:' + t, foto: t, em: '⚰️', nome: D.name, lv: t === 'cataRei' ? '140' : '110–137', lugar: 'Catacumbas · ' + lug, vivo: false, D, tag,
           tempo: ['cada um', 'tem o seu'], status: `🗝️ Cada jogador enfrenta o seu. Renasce <b>${t === 'cataRei' ? '10' : '5'} min</b> depois de cair. Entrada pela <b>Central das Masmorras</b> (Limiar).`,
-          matou: h.matou, quando: h.quando, vidaTxt: `Fica mais forte a cada andar (Nv 110 a 140)`, ir: irC, irTxt: '🌀 Ir à Central' }); });
+          matou: h.matou, quando: h.quando, vidaTxt: `Fica mais forte a cada andar (Nv 110 a 140)`, ir: irC, irTxt: 1 }); });
     }
     return out;
   }
@@ -167,15 +166,15 @@ const MVP = (() => {
   const SLOTS_EQ = { arma: 'Arma', capacete: 'Capacete', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel1: 'Anel', anel2: 'Anel', colar: 'Colar' };
   async function verEquip(nome) {
     const w = janela(); let o = w.querySelector('.mv-eq'); if (o) o.remove();
-    o = document.createElement('div'); o.className = 'mv-eq'; w.appendChild(o);
-    const caixa = h => { o.innerHTML = `<div class="mv-eqc"><div class="mv-eqt"><b>🗡️ ${esc(nome)}</b><button class="x" data-eqx>✕</button></div>${h}</div>`; };
+    o = document.createElement('div'); o.className = 'mv-eq'; w.querySelector('.pd-w').appendChild(o);
+    const caixa = h => { o.innerHTML = `<div class="mv-eqc"><div class="mv-eqt">${Padrao.ic('st_atk')}<b>${esc(nome)}</b><button class="pd-x" data-eqx aria-label="Fechar">✕</button></div>${h}</div>`; };
     caixa('<p class="mv-mut">Buscando os equipamentos…</p>');
     let j; try { j = await Nuvem.api('GET', '/conta/equip?nome=' + encodeURIComponent(nome)); } catch (e) { caixa(`<p>${esc(e.message || 'Não deu para buscar agora.')}</p>`); return; }
     if (!o.isConnected) return;
     let cl = '?'; try { const c = CLASSES[j.cls]; cl = c ? (c.name[j.gender] || c.name.f) : '?'; } catch (e) { }
     const sl = Object.entries(SLOTS_EQ).map(([k, nm]) => { const id = j.equip && j.equip[k], I = id && ITEMS[id], rf = id && j.refine && j.refine[id], cd = j.cards && j.cards[k] && ITEMS[j.cards[k]];
       return `<div class="mv-es${I ? ' r' + (I.rar || 0) : ''}"><span class="mv-ei">${I ? icItem(id) : uiIc('slot_' + ({ anel1: 'joia', anel2: 'joia', colar: 'joia' }[k] || k), 'ui-ic slot-vazio')}</span>
-        <span><small>${nm}</small><b>${I ? (rf ? '+' + rf + ' ' : '') + I.name : '<i>vazio</i>'}</b>${cd ? `<small class="mv-ec">🃏 ${cd.name}</small>` : ''}</span></div>`; }).join('');
+        <span><small>${nm}</small><b>${I ? (rf ? '+' + rf + ' ' : '') + I.name : '<i>vazio</i>'}</b>${cd ? `<small class="mv-ec">${cd.name}</small>` : ''}</span></div>`; }).join('');
     caixa(`<p class="mv-eqi">Nv <b>${j.lv || '?'}</b> · ${esc(cl)}${j.title ? ` · « ${esc(j.title)} »` : ''}</p><div class="mv-eqg">${sl}</div>`);
   }
   function janela() {
@@ -186,10 +185,10 @@ const MVP = (() => {
         const a = e.target.closest('[data-aba]'), l = e.target.closest('[data-it]');
         const q = e.target.closest('[data-quem]'); if (q) { Audio8.sfx('click'); return verEquip(q.dataset.quem); }
         if (e.target.closest('[data-eqx]')) { Audio8.sfx('click'); const o = w.querySelector('.mv-eq'); if (o) o.remove(); return; }
-        if (e.target.closest('[data-fechar]')) { Audio8.sfx('click'); return fechar(); }
-        if (a) { Audio8.sfx('click'); aba = a.dataset.aba; sel = null; const ls = w.querySelector('.mv-lista'); if (ls) ls.scrollTop = 0; return desenhar(); }
+        if (e.target === w || e.target.closest('[data-fechar]')) { Audio8.sfx('click'); return fechar(); }
+        if (a) { Audio8.sfx('click'); aba = a.dataset.aba; sel = null; Padrao.zera(w); return desenhar(); }
         if (e.target.closest('[data-ir]')) { Audio8.sfx('click'); const it = itens().find(o => o.k === sel) || itens()[0]; if (it && it.ir) it.ir(); return; }
-        if (l) { Audio8.sfx('click'); sel = l.dataset.it; return desenhar(); }
+        if (l) { Audio8.sfx('click'); sel = l.dataset.it; const r = w.querySelector('.mv-rol'); if (r) r.scrollTop = 0; return desenhar(); }
       });
       if (typeof JANELAS !== 'undefined' && !JANELAS.includes('mvpwin')) JANELAS.push('mvpwin');
     }
@@ -203,32 +202,41 @@ const MVP = (() => {
     if (tirarFila()) setTimeout(() => { if (aberto) desenhar(); }, 60);
     const L = itens(); if (!L.find(o => o.k === sel)) sel = L.length ? L[0].k : null;
     const it = L.find(o => o.k === sel), A = ABAS.find(a => a.id === aba);
-    const fotoG = it ? fotoMob(it.foto) : '';
-    const tabs = ABAS.map(a => `<button class="mv-aba${a.id === aba ? ' on' : ''}" data-aba="${a.id}">${icA(a)}<small>${a.nome}</small></button>`).join('');
-    const card = it ? `<div class="mv-card ${it.vivo ? 'vivo' : ''} mv-${aba}">
-        <div class="mv-palco"><span class="mv-st">${it.vivo ? (aba === 'kvx' || aba === 'verme' ? 'Acordado' : aba === 'noite' ? 'No chão' : 'Vivo') : aba === 'noite' ? 'Lá em cima' : aba === 'cata' ? 'Masmorra' : aba === 'kvx' || aba === 'verme' ? 'Dormindo' : aba === 'alfa' ? 'Escondido' : 'Não está'}</span>${it.tag ? `<span class="mv-tag">${it.tag}</span>` : ''}
-          ${fotoG ? `<img src="${fotoG}">` : `<b class="mv-em">${it.em}</b>`}</div>
-        <div class="mv-info"><div><b class="mv-nm">${it.nome}</b> <span class="mvp-nv">Nv ${it.lv}</span></div>
-          <div>📍 ${it.lugar}</div><div>${it.status}</div>
-          <div>🗡️ Último a derrotar: ${it.matou ? `<b class="mv-quem" data-quem="${esc(it.matou)}">${esc(it.matou)}</b>${quandoTxt(it.quando)}` : '<i>ninguém ainda</i>'}</div>
-          <div class="mv-mut">${it.vidaTxt}</div>
-          <button class="mv-ir" data-ir>${it.irTxt || '🧭 Ir até lá'}</button></div></div>` : '<div class="mv-card"><i>Nada aqui.</i></div>';
+    /* 31/12: na moldura escura com dourado (padrao.js); os emojis dos textos viram os ícones pintados lá dentro */
+    const fotoG = it ? fotoMob(it.foto) : '', ic = Padrao.ic, pct = ch => ch >= 1 ? '100' : (ch * 100).toFixed(ch < .01 ? 2 : 1).replace('.', ',');
+    const tabs = ABAS.map(a => `<button class="mv-aba${a.id === aba ? ' on' : ''}" data-aba="${a.id}">${ic(a.img)}<small>${a.nome}</small></button>`).join('');
+    const st = it && (it.vivo ? (aba === 'kvx' || aba === 'verme' ? 'Acordado' : aba === 'noite' ? 'No chão' : 'Vivo') : aba === 'noite' ? 'Lá em cima' : aba === 'cata' ? 'Masmorra' : aba === 'kvx' || aba === 'verme' ? 'Dormindo' : aba === 'alfa' ? 'Escondido' : 'Não está');
+    const drops = it ? dropsIds(it.D).slice(0, 14).map(([id, ch]) => `<span class="pd-t">${icItem(id)}${ITEMS[id].name} <b>${pct(ch)}%</b></span>`).join('') : '';
+    const card = it ? `<div class="mv-rol pd-r"><div class="mv-palco ${it.vivo ? 'vivo ' : ''}mv-${aba}">${fotoG ? `<img src="${fotoG}" alt="">` : ''}<span class="mv-st">${st}</span>${it.tag ? `<span class="mv-tag">${it.tag}</span>` : ''}<div class="mv-nm"><b>${it.nome}</b><small>Nv ${it.lv}</small></div></div>
+        <div class="mv-info"><p>${ic('ic_mapa')}<span>${it.lugar}</span></p><p class="mv-sit"><span>${it.status}</span></p><p>${ic('st_atk')}<span>Último a derrotar: ${it.matou ? `<b class="mv-quem" data-quem="${esc(it.matou)}">${esc(it.matou)}</b>${quandoTxt(it.quando)}` : 'ninguém ainda'}</span></p><p class="mv-mut"><span>${it.vidaTxt}</span></p></div>
+        ${drops ? `<div class="mv-drops"><b>Pode soltar</b><div>${drops}</div></div>` : ''}</div><div class="mv-pe"><button class="pd-b" data-ir>${ic(it.irTxt ? 'ic_galaxia' : 'ic_pegada')}${it.irTxt ? 'Ir à Central' : 'Ir até lá'}</button></div>` : '<p class="mv-nada">Nada aqui.</p>';
     const linhas = L.map(o => { const dr = dropsIds(o.D).slice(0, 5);
-      return `<div class="mv-l${o.vivo ? ' vivo' : ''}${o.k === sel ? ' sel' : ''}" data-it="${o.k}">${icone(o.foto, o.em)}
-        <span class="mv-ln"><span class="mv-lt"><b>${o.nome}</b><small>Nv ${o.lv}</small></span><span class="mv-dr">${dr.map(([id, ch]) => `<span class="mv-d" title="${ITEMS[id].name} · ${ch >= 1 ? '100' : (ch * 100).toFixed(1).replace('.', ',')}%">${icItem(id)}</span>`).join('')}</span>
-</span>
-        <span class="mv-k">${o.matou ? `<small>🗡️ último a derrotar${o.quando ? ' · há ' + tempo(Date.now() - o.quando) : ''}</small><b data-quem="${esc(o.matou)}">${esc(o.matou)}</b>` : '<small>ninguém derrotou ainda</small>'}</span>
-        <span class="mvp-t${o.vivo ? ' vivo' : ''}">${o.tempo.map((t, i) => i === (o.tempo.length > 1 && !o.vivo ? 1 : 0) ? `<b>${t}</b>` : `<small>${t}</small>`).join('')}</span></div>`; }).join('');
-    const drops = it ? dropsIds(it.D).slice(0, 14).map(([id, ch]) => `<span class="mvp-d">${icItem(id)} ${ITEMS[id].name} <small>${ch >= 1 ? '100' : (ch * 100).toFixed(ch < 0.01 ? 2 : 1).replace('.', ',')}%</small></span>`).join('') : '';
-    const html = `<div class="mv-topo"><b>${icA(A)} ${A.nome}</b><small>${EXP[aba]}</small><button class="x" data-fechar>✕</button></div>
-      <div class="mv-corpo"><nav class="mv-abas">${tabs}</nav>
-        <section class="mv-meio">${card}${drops ? `<div class="mv-drops"><b>Pode soltar:</b><div class="mvp-drops">${drops}</div></div>` : ''}</section>
-        <section class="mv-lista">${linhas || '<i>—</i>'}</section></div>`;
-    if (w.dataset.h === html) return;
-    const ls = w.querySelector('.mv-lista'), ms = w.querySelector('.mv-meio'), r1 = ls ? ls.scrollTop : 0, r2 = ms ? ms.scrollTop : 0;
-    const eq = w.querySelector('.mv-eq'); w.innerHTML = html; w.dataset.h = html; if (eq) w.appendChild(eq);
-    const ls2 = w.querySelector('.mv-lista'), ms2 = w.querySelector('.mv-meio'); if (ls2) ls2.scrollTop = r1; if (ms2) ms2.scrollTop = r2;
+      return `<div class="pd-l mv-l${o.vivo ? ' vivo' : ''}${o.k === sel ? ' sel' : ''}" data-it="${o.k}"><span class="pd-q mv-q">${FOTO[o.foto] ? `<img src="${FOTO[o.foto]}" alt="">` : (o.foto in FOTO || fila.add(o.foto), ic(A.img))}</span>
+        <span class="mv-ln"><span class="mv-lt"><b>${o.nome}</b><small>Nv ${o.lv}</small></span><span class="mv-dr">${dr.map(([id, ch]) => `<span class="mv-d" title="${ITEMS[id].name} · ${pct(ch)}%">${icItem(id)}</span>`).join('')}</span></span>
+        <span class="mv-k">${o.matou ? `<small>último a derrotar${o.quando ? ' · há ' + tempo(Date.now() - o.quando) : ''}</small><b data-quem="${esc(o.matou)}">${esc(o.matou)}</b>` : '<small>ninguém derrotou ainda</small>'}</span>
+        <span class="mv-t">${o.tempo.map((t, i) => i === (o.tempo.length > 1 && !o.vivo ? 1 : 0) ? `<b>${t}</b>` : `<small>${t}</small>`).join('')}</span></div>`; }).join('');
+    const vv = L.filter(o => o.vivo).length;
+    Padrao.janela(w, { icone: 'btn_mvp', titulo: 'Chefes', classe: 'mv-m0', topo: vv ? `<span class="mv-av">${vv} ${vv > 1 ? 'vivos' : 'vivo'} agora</span>` : '', corpo: [['mv-abas pd-r', tabs], ['mv-meio', card],
+      ['mv-lista pd-r', `${Padrao.faixa(A.img, { mvp: 'Chefes de campo (MVP)', mini: 'Chefes do mapa', alfa: 'Alfas', kvx: 'O Primeiro Silêncio', noite: 'O Primeiro Devorador', verme: 'Verme Colossal', cata: 'Catacumbas' }[aba], L.length > 1 ? L.length : '')}<p class="mv-ex">${EXP[aba].replace(/^<b>[^<]*<\/b> ?/, '').replace(/^./, c => c.toUpperCase())}</p>${linhas}`]] });
   }
+  const css = document.createElement('style'); css.textContent = `
+    .mv-m0 { display: grid; grid-template-columns: 96px minmax(0, 380px) minmax(0, 1fr); position: relative; } .mv-av { padding: 4px 13px; border-radius: 15px; background: linear-gradient(180deg, #4fae68, #2b7040); font-weight: 800; color: #eafff0; white-space: nowrap; }
+    .mv-abas { display: flex; flex-direction: column; gap: 6px; padding: 10px 8px; border-right: 1px solid rgba(217,170,72,.3); background: rgba(0,0,0,.2); scrollbar-width: none; } .mv-aba { flex: 1 1 0; min-height: 52px; max-height: 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 4px 2px; border-radius: 11px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); } .mv-aba .pd-i { width: 38px; height: 38px; border-radius: 9px; } .mv-aba small { font-size: 11px !important; font-weight: 700; line-height: 1.05; text-align: center; color: #c9bcd6; } .mv-aba.on { background: linear-gradient(180deg, rgba(242,200,106,.34), rgba(242,200,106,.1)); border-color: #f2c86a; } .mv-aba.on small { color: #ffe6ac; }
+    .mv-meio { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid rgba(217,170,72,.3); } .mv-rol { flex: 1; display: flex; flex-direction: column; } .mv-rol > * { flex: none; } .mv-nada { padding: 20px; text-align: center; color: #a99cb8; }
+    .mv-palco { position: relative; height: 236px; overflow: hidden; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 44%, rgba(140,92,190,.6), rgba(24,14,34,.96) 72%); } .mv-mvp { background: radial-gradient(circle at 50% 44%, rgba(214,110,60,.6), rgba(34,14,20,.96) 72%); } .mv-alfa { background: radial-gradient(circle at 50% 44%, rgba(236,190,80,.5), rgba(36,24,14,.96) 72%); } .mv-kvx, .mv-verme, .mv-noite { background: radial-gradient(circle at 50% 44%, rgba(210,44,60,.55), rgba(26,8,16,.96) 72%); } .mv-cata { background: radial-gradient(circle at 50% 44%, rgba(90,200,120,.4), rgba(12,20,18,.96) 72%); }
+    .mv-palco > img { height: 186px; max-width: 80%; object-fit: contain; margin-bottom: 26px; border-radius: 12px; filter: drop-shadow(0 8px 14px rgba(0,0,0,.65)); } .mv-st, .mv-tag { position: absolute; top: 10px; padding: 3px 11px; border-radius: 11px; font-weight: 800; font-size: 12px; background: rgba(12,7,14,.75); color: #e6d9c0; border: 1px solid rgba(255,206,120,.4); } .mv-st { left: 10px; } .mv-tag { right: 10px; color: #ffd98a; } .vivo .mv-st { background: linear-gradient(180deg, #4fae68, #2b7040); color: #eafff0; border-color: #a9efb8; }
+    .mv-nm { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 9px; text-align: center; background: linear-gradient(180deg, transparent, rgba(12,7,14,.9) 62%); line-height: 1.15; } .mv-nm b { display: block; font: 800 20px/1.1 Cinzel, Georgia, serif; color: #ffe6a8; text-shadow: 0 2px 5px #000; } .mv-nm small { font-weight: 800; color: #ffd98a; }
+    .mv-info { padding: 11px 14px 4px; display: flex; flex-direction: column; gap: 7px; } .mv-info p { display: flex; align-items: flex-start; gap: 8px; line-height: 1.36; font-size: 13.5px; } .mv-info p > .pd-i { width: 21px; height: 21px; } .mv-info b { color: #ffe0a0; } .mv-sit { padding: 8px 11px; border-radius: 11px; background: rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.08); } .mv-mut { color: #cbbfd8; font-size: 12.5px !important; } .mv-quem { text-decoration: underline; cursor: pointer; }
+    .mv-drops { padding: 7px 14px 12px; } .mv-drops > b { display: block; margin-bottom: 6px; font: 800 13.5px Cinzel, Georgia, serif; color: #ffd98a; } .mv-drops > div { display: flex; flex-wrap: wrap; gap: 5px; } .mv-drops .pd-t { white-space: normal; } .mv-drops .pd-t b { color: #ffe0a0; } .mv-pe { flex: none; padding: 9px 14px 11px; border-top: 1px solid rgba(217,170,72,.3); background: rgba(0,0,0,.24); } .mv-pe .pd-b { width: 100%; } .mv-pe .pd-i { width: 23px; height: 23px; }
+    .mv-lista { display: flex; flex-direction: column; gap: 7px; padding: 0 13px 13px; } .mv-lista > * { flex: none; } .mv-lista .pd-f { margin: 11px -2px 0; } .mv-ex { padding: 0 4px 3px; font-size: 12.7px; line-height: 1.38; color: #cbbfd8; } .mv-l.vivo { border-color: rgba(111,224,127,.6); background: linear-gradient(90deg, rgba(60,150,80,.26), rgba(0,0,0,.24)); } .mv-l.vivo.sel { border-color: #ffe08a; }
+    .mv-q { width: 62px; height: 62px; } .mv-ln { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; } .mv-lt { display: flex; gap: 8px; align-items: baseline; } .mv-lt b { font: 800 14.5px/1.15 Cinzel, Georgia, serif; color: #ffe0a0; } .mv-lt small { font-weight: 800; color: #ffd98a; white-space: nowrap; } .mv-dr { display: flex; gap: 4px; } .mv-d { flex: none; width: 31px; height: 31px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: rgba(0,0,0,.34); border: 1px solid rgba(217,170,72,.35); } .mv-d img { width: 27px !important; height: 27px !important; object-fit: contain; }
+    .mv-k { flex: none; width: 128px; text-align: center; line-height: 1.2; } .mv-k small { display: block; font-size: 11px; } .mv-k b { color: #ffe0a0; text-decoration: underline; overflow-wrap: anywhere; } .mv-t { flex: none; width: 94px; padding: 5px 6px; border-radius: 10px; text-align: center; background: rgba(0,0,0,.36); border: 1px solid rgba(255,255,255,.08); line-height: 1.15; } .mv-t b { display: block; font-size: 14px; color: #ffe6ac; } .mv-t small { display: block; font-size: 10.5px; } .vivo .mv-t { background: linear-gradient(180deg, #4fae68, #2b7040); border-color: #a9efb8; } .vivo .mv-t b, .vivo .mv-t small { color: #f2fff5; }
+    .mv-eq { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; background: rgba(6,3,12,.8); } .mv-eqc { width: min(620px, 94%); max-height: 94%; overflow-y: auto; border: 2px solid #b98a3a; border-radius: 15px; background: #130d1a radial-gradient(120% 90% at 18% 0%, #2c2036, #130d1a 70%); padding: 0 0 13px; } .mv-eqt { display: flex; align-items: center; gap: 9px; padding: 7px 9px 7px 13px; background: linear-gradient(180deg, #41264e, #251631); border-bottom: 1.5px solid #b98a3a; } .mv-eqt b { flex: 1; font: 800 17px Cinzel, Georgia, serif; color: #ffe0a0; } .mv-eqt .pd-i { width: 25px; height: 25px; } .mv-eqc > p { padding: 9px 14px; }
+    .mv-eqg { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; padding: 0 13px; } .mv-es { display: flex; align-items: center; gap: 9px; padding: 5px 9px 5px 5px; border-radius: 11px; background: rgba(0,0,0,.3); border: 1.5px solid rgba(255,255,255,.12); } .mv-es > span:last-child { min-width: 0; } .mv-es small, .mv-es b { display: block; line-height: 1.2; } .mv-es i { font-style: normal; color: #a99cb8; } .mv-es.r1 { border-color: #4a90ff; } .mv-es.r2 { border-color: #a565ff; } .mv-es.r3 { border-color: #ffa52e; } .mv-es.r4 { border-color: #ff5252; } .mv-es.r5 { border-color: #3dffd2; } .mv-es.r6 { border-color: #ffe9a0; } .mv-ei { flex: none; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; } .mv-ei img { width: 40px !important; height: 40px !important; object-fit: contain; } .mv-ei .slot-vazio { opacity: .35; filter: grayscale(.6); }
+    @media (max-width: 1150px) { .mv-k { display: none; } }
+    @media (max-height: 520px) { .mv-m0 { grid-template-columns: 62px minmax(0, 36%) minmax(0, 1fr); } .mv-abas { padding: 5px; gap: 4px; } .mv-aba { min-height: 43px; padding: 2px 1px; gap: 1px; border-radius: 9px; } .mv-aba .pd-i { width: 25px; height: 25px; border-radius: 6px; } .mv-aba small { font-size: 8.7px !important; } .mv-palco { height: 122px; } .mv-palco > img { height: 98px; margin-bottom: 18px; } .mv-st, .mv-tag { top: 5px; font-size: 10px; padding: 1px 7px; } .mv-st { left: 6px; } .mv-tag { right: 6px; } .mv-nm { padding: 18px 8px 5px; } .mv-nm b { font-size: 14.5px; } .mv-info { padding: 6px 9px 2px; gap: 4px; } .mv-info p { font-size: 11.8px; line-height: 1.28; gap: 6px; } .mv-info p > .pd-i { width: 17px; height: 17px; } .mv-sit { padding: 5px 8px; } .mv-mut { font-size: 11px !important; } .mv-drops { padding: 5px 9px 8px; } .mv-drops > b { font-size: 12px; margin-bottom: 4px; } .mv-pe { padding: 5px 9px 7px; }
+      .mv-lista { padding: 0 8px 8px; gap: 5px; } .mv-lista .pd-f { margin-top: 6px; } .mv-ex { font-size: 11.2px; line-height: 1.3; } .mv-q { width: 44px; height: 44px; border-radius: 9px; } .mv-ln { gap: 3px; } .mv-lt b { font-size: 12.3px; } .mv-d { width: 24px; height: 24px; border-radius: 6px; } .mv-d img { width: 20px !important; height: 20px !important; } .mv-t { width: 76px; padding: 4px; } .mv-t b { font-size: 12.3px; } .mv-t small { font-size: 9.3px; } .mv-eqg { gap: 5px; padding: 0 9px; } .mv-ei { width: 32px; height: 32px; } .mv-ei img { width: 30px !important; height: 30px !important; } .mv-eqc > p { padding: 6px 11px; } }`;
+  document.head.appendChild(css);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 500)); else setTimeout(init, 500);
   return { abrir, lista, lugar: nomeLugar, foto: fotoMob, foto3d };
 })();

@@ -33,19 +33,21 @@ const Evo = (() => {
   const tarefas = () => { if (!P.evo) return []; const N = Q[P.evo.t].need, junto = N.filter(r => r.kill && prog(r) < r.n).map(r => r.kill); return N.map(r => ({ txt: r.txt, tem: prog(r), n: r.n, de: r.item ? { item: r.item, junto } : r })); }, falta = () => tarefas().filter(l => l.tem < l.n && l.de.kill).map(l => l.de.kill);
   /* a provação em andamento, para o Diário de Missões */
   const diario = () => P.evo ? { title: Q[P.evo.t].title, txt: `Prove o seu valor ao Vigia Morvan e abra o caminho para a ${P.evo.t + 1}ª classe: ${(TIERS[P.cls] || [])[P.evo.t]}.`, L: tarefas() } : null;
+  /* 🗣️ 31/12: o Morvan fala (voz_npc.js): a sabedoria ao oferecer, o parabéns ao terminar. A legenda é o que ele diz */
+  const voz = (f, reserva = '') => (typeof VozNpc !== 'undefined' && VozNpc.abre('morvan', f)) || reserva;
   function talk(eu) {
     const t = next(), q = Q[t]; if (!q) return false;
     const names = TIERS[P.cls] || [];
     if (!P.evo) {
       if (P.lv < q.lv) return false;
-      dialog('💬 Vigia Morvan', `${eu}, sinto a Essência crescer em você. Está na hora de deixar de ser apenas <b>${names[t - 1]}</b>.<br><br>
+      dialog('💬 Vigia Morvan', `${voz('sab' + t)}${eu}, sinto a Essência crescer em você. Está na hora de deixar de ser apenas <b>${names[t - 1]}</b>.<br><br>
         Prove o seu valor e eu abro o caminho para a <b>${t + 1 === 2 ? '2ª' : '3ª'} classe: ${names[t]}</b>.<br><br>${IrAtras.linhas(q.need.map(r => ({ txt: r.txt, tem: r.item ? Math.min(r.n, P.inv[r.item] || 0) : 0, n: r.n, de: r, trava: 1 })))}
         <br><small>As novas habilidades já aparecem na sua árvore (📜) para você ler.</small>`,
         [{ label: 'Aceito a provação', fn: () => { P.evo = { t, k: {} }; log(`⚔️ <b>${q.title}</b> começou. Veja o progresso no canto da tela.`, 'gold'); save(); } }, { label: 'Agora não' }]);
       return true;
     }
-    if (!done()) { dialog('💬 Vigia Morvan', `Ainda não, ${eu}. Toque no que falta e eu mostro o caminho.${IrAtras.linhas(tarefas())}`); return true; }
-    dialog('💬 Vigia Morvan', `Você conseguiu, ${eu}. A Torre do Cisma reconhece a sua força.<br><br>Ajoelhe-se… e levante como <b>${names[t]}</b>.`, [{ label: `✨ Evoluir para ${names[t]}`, fn: () => evolve(t) }]);
+    if (!done()) { dialog('💬 Vigia Morvan', `${voz(['falta1', 'falta2'], 'Ainda não.<br>')}${eu}, toque no que falta e eu mostro o caminho.${IrAtras.linhas(tarefas())}`); return true; }
+    dialog('💬 Vigia Morvan', `${voz('par' + t)}Você conseguiu, ${eu}. A Torre do Cisma reconhece a sua força.<br><br>Ajoelhe-se… e levante como <b>${names[t]}</b>.`, [{ label: `✨ Evoluir para ${names[t]}`, fn: () => evolve(t) }]);
     return true;
   }
   function evolve(t) {

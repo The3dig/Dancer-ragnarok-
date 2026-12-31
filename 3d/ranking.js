@@ -74,12 +74,12 @@ const Ranking = (() => {
       { cat: 'torre', ic: '🗼', quem: 'a porta da Torre', nome: 'Torre do Cisma', onde: 'na Cidadela do Cisma (extremo leste)', nivel: '18 a 150', sem: 'sem limite', txt: '90 andares subindo, com guardiões a cada 5 e ponto de retorno a cada 10. No topo, o Primeiro Silêncio desce aos sábados, às 20h. 🔺 Fragmentos do Cisma para o Despertar.', pos: () => typeof Tower !== 'undefined' && Tower.door ? { x: Tower.door.x, z: Tower.door.z + 5 } : null },
       { cat: 'arena', ic: '⚔️', quem: 'Mestre Brakus', nome: 'Arena de Duelos', onde: 'portal na Central das Masmorras (Limiar) ou o Mestre Brakus, na praça de Solmira', nivel: '15+', sem: 'sem limite', txt: 'PvP livre num coliseu, sem penalidade (morrer não tira XP nem itens). Cada vitória conta no placar da temporada (um mês).', pos: () => npcPos('arena') },
       { cat: 'forte', ic: '🏰', quem: 'Comandante Varek', nome: 'Guerra de Guildas', onde: 'Comandante Varek, ao sul da praça de Solmira', nivel: 'membro de guilda', sem: 'domingo, 18h às 19h', txt: 'A Fortaleza das Bandeiras: a guilda que causar mais dano no Coração da Fortaleza domina a semana inteira (+10% de XP e de drop para os membros).', pos: () => npcPos('guerra') },
-      { cat: 'abismo', ic: '🕳️', quem: 'a boca da Cratera', nome: 'Abismo do Cisma', onde: 'na Cratera do Cisma, perto de Solmira', nivel: '58+', sem: 'sem limite', txt: '30 andares descendo, bem mais perigosos que a Torre. No Fundo, o Verme Colossal acorda de 15 em 15 dias. 🌑 Núcleos do Abismo.', pos: () => typeof LAIR !== 'undefined' ? { x: LAIR.x, z: LAIR.z + 8 } : null },
+      { cat: 'abismo', ic: '🕳️', quem: 'a boca da Cratera', nome: 'Abismo do Cisma', onde: 'na Cratera do Cisma, perto de Solmira', nivel: '58+', sem: 'sem limite', txt: '30 andares descendo, bem mais perigosos que a Torre. No Fundo, o Verme Colossal acorda de 15 em 15 dias.', pos: () => typeof LAIR !== 'undefined' ? { x: LAIR.x, z: LAIR.z + 8 } : null },
     ];
   };
   // 🏰 tela grande das masmorras (pedido do Rone 04/12: "página grande, explicações, botões de entrar, a quantidade disponível")
   const EXTRA = {
-    templo: { npc: 'templo', cor: '#5fd8e8', grupo: 'Sozinho ou em grupo', dura: 'Sem relógio: quanto mais rápido e com menos quedas, melhor o baú', premios: [], premioTxt: '🥇 Baú de ouro, 🥈 prata ou 🥉 bronze (pelo tempo e pelas quedas), com equipamentos e materiais.' },
+    templo: { npc: 'templo', cor: '#5fd8e8', grupo: 'Sozinho ou em grupo', dura: 'Sem relógio: quanto mais rápido e com menos quedas, melhor o baú', premios: [], premioTxt: 'Baú de ouro, prata ou bronze (pelo tempo e pelas quedas), com equipamentos e materiais.' },
     cripta: { npc: 'cartas', cor: '#c890ff', grupo: 'Sozinho ou em grupo', dura: '8 minutos (3 ondas e o chefe)', premios: ['frag_carta'], premioTxt: 'Fragmentos Arcanos para montar cartas e, raramente, uma Carta Arcana.' },
     minas: { npc: 'smith', cor: '#ffb050', grupo: 'Sozinho ou em grupo', dura: '8 minutos (3 ondas e o Capataz)', premios: ['minerio', 'tempera', 'selo_forja'], premioTxt: 'Materiais do refino: Minério, Têmpera e Selo da Forja.' },
     torre: { cor: '#ff6a6a', grupo: 'Sozinho ou com quem estiver junto', dura: '90 andares, guardiões a cada 5', premios: ['frag_cisma'], premioTxt: 'Fragmentos do Cisma (para o Despertar) e XP. No topo, o Primeiro Silêncio aos sábados.' },
@@ -93,7 +93,6 @@ const Ranking = (() => {
   };
   // arte pintada (folha do Gemini de 05/12): ícone e faixa de cada masmorra
   const ART = { templo: ['dg_templo', 'bn_templo'], cripta: ['dg_cartas', 'bn_cripta'], minas: ['dg_mina', 'bn_mina'], torre: ['dg_torre', 'bn_torre'], arena: ['dg_arena', 'bn_arena'], forte: ['dg_guerra', 'bn_forte'], abismo: ['dg_cratera', 'bn_abismo'], cata: ['dg_catacumbas', 'bn_cata'], fsinos: ['dg_cratera', 'bn_abismo'], fcinzas: ['dg_cratera', 'bn_abismo'], ftrono: ['dg_cratera', 'bn_abismo'] };   /* 🌀 Fendas: arte provisória (o pedido da pintura está em arte/PEDIDOS_GEMINI.md) */
-  const icM = (m, cls) => ART[m.cat] ? uiIc(ART[m.cat][0], cls) : m.ic;
   let selM = 'templo';
   const MASM2 = () => [...MASM(), { cat: 'cata', ic: '⚰️', quem: 'a entrada das Catacumbas', nome: 'Catacumbas do Ossário', onde: 'Limiar do Ossário (a passagem é com o Mórbio, perto do Guia de Viagem)', nivel: '110+', sem: 'sem limite', txt: '10 andares de labirinto, cada um com o seu tema, o seu Guardião e, no último, o Rei. Depois dele, a Porta Final.', pos: () => null, ir: () => { fecharM(); if (typeof Central !== 'undefined' && Central && Central.ir) Central.ir(); else if (typeof Catacumba !== 'undefined') Catacumba.irLimiar(); } },
     ...(typeof Fendas !== 'undefined' && Fendas ? Fendas.FENDAS.filter(F => MASMORRAS[F.zona]).map(F => { const D = MASMORRAS[F.zona], Lm = D.nivelMin();
@@ -106,9 +105,9 @@ const Ranking = (() => {
     w = document.createElement('div'); w.id = 'masmwin'; w.className = 'hidden'; document.body.appendChild(w);
     w.addEventListener('click', e => {
       const it = e.target.closest('[data-m]'), a = e.target.closest('[data-ac]');
-      if (e.target.closest('[data-fechar]')) { Audio8.sfx('click'); return fecharM(); }
+      if (e.target === w || e.target.closest('[data-fechar]')) { Audio8.sfx('click'); return fecharM(); }
       if (a) { Audio8.sfx('click'); return acaoM(a.dataset.ac); }
-      if (it) { Audio8.sfx('click'); selM = it.dataset.m; desenharM(); }
+      if (it) { Audio8.sfx('click'); selM = it.dataset.m; const d = w.querySelector('.ms-rol'); if (d) d.scrollTop = 0; desenharM(); }
     });
     if (typeof JANELAS !== 'undefined' && !JANELAS.includes('masmwin')) JANELAS.push('masmwin');
     return w;
@@ -124,36 +123,37 @@ const Ranking = (() => {
   function desenharM() {
     const w = janelaM(); if (w.classList.contains('hidden')) return;
     const L = MASM2(); if (!L.find(o => o.cat === selM)) selM = L[0].cat;
-    const lista = L.map(m => { const v = vagas(m), X = EXTRA[m.cat] || {};
-      return `<div class="ms-l${m.cat === selM ? ' sel' : ''}${v && !v.r ? ' esgot' : ''}" data-m="${m.cat}" style="--c:${X.cor || '#f2c86a'}"><span class="ms-ic">${icM(m, 'ms-ici')}</span>
-        <span class="ms-ln"><b>${m.nome}</b><small>Nível ${m.nivel}</small></span>
-        <span class="ms-v">${v ? `<b>${v.r}/${v.lim}</b><small>esta semana</small>` : `<small>${esc2(m.sem)}</small>`}</span></div>`; }).join('');
+    /* 31/12: na moldura escura com dourado (padrao.js), igual à mochila e às Tarefas */
+    const ic = Padrao.ic, arte = m => ART[m.cat] ? ic(ART[m.cat][0]) : m.ic;
+    const lista = L.map(m => { const v = vagas(m);
+      return `<button class="pd-l ms-l${m.cat === selM ? ' sel' : ''}${v && !v.r ? ' esgot' : ''}" data-m="${m.cat}"><span class="pd-q ms-q">${arte(m)}</span><span class="ms-ln"><b>${m.nome}</b><small>Nível ${m.nivel}</small></span>
+        <span class="ms-v">${v ? `<b>${v.r}/${v.lim}</b><small>na semana</small>` : `<small>${esc2(m.sem)}</small>`}</span></button>`; }).join('');
     const m = L.find(o => o.cat === selM), X = EXTRA[m.cat] || {}, v = vagas(m);
-    const pips = v ? `<div class="ms-pips">${Array.from({ length: v.lim }, (_, i) => `<i class="${i < v.r ? 'on' : ''}"></i>`).join('')}<span>${v.r ? `restam <b>${v.r} de ${v.lim}</b> entradas esta semana` : '<b>sem entradas</b>: abre de novo na segunda-feira'}</span></div>` : '';
-    const prem = (X.premios || []).filter(id => ITEMS[id]).map(id => `<span class="tf-pr">${icoTxt(id)} <small>${ITEMS[id].name}</small></span>`).join('');
-    const rec = m.cat === 'forte' || m.cat === 'cata' || /^f(sinos|cinzas|trono)$/.test(m.cat) ? '' : `<button class="ms-b" data-ac="rank">${uiIc('ic_trofeu', 'ms-bi')} ${m.cat === 'arena' ? 'Placar da temporada' : 'Ranking'}</button>`;
-    const html = `<div class="mv-topo"><b>${uiIc('ic_caveira', 'ms-tic')} Masmorras</b><small>Todas as masmorras do Reino. Escolha uma para ver como funciona, quantas entradas restam e entrar.${typeof Eventos !== 'undefined' ? ` · ⚡ Eventos: ${Eventos.resumo()}` : ''}</small><button class="x" data-fechar>✕</button></div>
-      <div class="ms-corpo"><section class="ms-lista">${lista}</section>
-        <section class="ms-det" style="--c:${X.cor || '#f2c86a'}">
-          <div class="ms-capa"${ART[m.cat] ? ` style="--bn:url(${(window.GAME_BASE || '')}arte/ui/${ART[m.cat][1]}.webp)"` : ''}><span class="ms-big">${icM(m, 'ms-bigi')}</span><div><b class="ms-nm">${m.nome}</b><small>Nível ${m.nivel}</small></div></div>
-          ${pips}
+    const prem = (X.premios || []).filter(id => ITEMS[id]).map(id => `<span class="pd-t">${icoTxt(id)}${ITEMS[id].name}</span>`).join('');
+    const rec = m.cat === 'forte' || m.cat === 'cata' || /^f(sinos|cinzas|trono)$/.test(m.cat) ? '' : `<button class="pd-b s" data-ac="rank">${ic('ic_trofeu')}${m.cat === 'arena' ? 'Placar da temporada' : 'Ranking'}</button>`;
+    const fic = (i, t, h) => `<div>${ic(i)}<span><small>${t}</small><b>${h}</b></span></div>`;
+    Padrao.janela(w, { icone: 'btn_masmorras', titulo: 'Masmorras', classe: 'ms-m0', topo: typeof Eventos !== 'undefined' ? `<span class="pd-t ms-ev">${ic('ic_faisca')}${Eventos.resumo()}</span>` : '', corpo: [['ms-lista pd-r', lista],
+      ['ms-det', `<div class="ms-rol pd-r"><div class="ms-capa"${ART[m.cat] ? ` style="--bn:url(${window.GAME_BASE || ''}arte/ui/${ART[m.cat][1]}.webp)"` : ''}><span class="pd-q ms-big">${arte(m)}</span><div><h3>${m.nome}</h3><small>Nível ${m.nivel}</small></div></div>
+          ${v ? `<div class="ms-pips">${Array.from({ length: v.lim }, (_, i) => `<i class="${i < v.r ? 'on' : ''}"></i>`).join('')}<span>${v.r ? `Restam <b>${v.r} de ${v.lim}</b> entradas esta semana` : '<b>Sem entradas</b>: abre de novo na segunda-feira'}</span></div>` : ''}
           <p class="ms-txt">${m.txt}</p>
-          <div class="ms-fichas">
-            <div><small>${uiIc('ic_guilda', 'ms-fi')} Quem vai</small><b>${X.grupo || '—'}</b></div>
-            <div><small>${uiIc('ic_lanterna', 'ms-fi')} Como é</small><b>${X.dura || '—'}</b></div>
-            <div><small>${uiIc('ic_mapa', 'ms-fi')} Onde fica</small><b>${m.onde}</b></div>
-            <div><small>${uiIc('ic_lua', 'ms-fi')} Limite</small><b>${m.sem || 'sem limite'}</b></div>
-          </div>
-          <div class="ms-prem"><small>${uiIc('ic_presente', 'ms-fi')} O que ganha</small><p>${X.premioTxt || ''}</p>${prem ? `<div class="tf-prs">${prem}</div>` : ''}</div>
-          <div class="ms-bts">${X.npc ? `<button class="ms-b ms-entrar" data-ac="entrar"${v && !v.r ? ' disabled' : ''}>${uiIc('st_atk', 'ms-bi')} Entrar agora</button>` : ''}<button class="ms-b" data-ac="ir">${uiIc('ic_pegada', 'ms-bi')} ${m.ir ? 'Ir à Central' : 'Ir até lá'}</button>${rec}</div>
-          ${X.npc ? '<small class="ms-dica">"Entrar agora" abre a conversa de quem leva até lá: ali você escolhe o nível (de 1 a 5) e se vai sozinho ou com o grupo.</small>' : ''}
-        </section></div>`;
-    if (w.dataset.h === html) return; const ls = w.querySelector('.ms-lista'), sc = ls ? ls.scrollTop : 0;
-    w.innerHTML = html; w.dataset.h = html; const l2 = w.querySelector('.ms-lista'); if (l2) l2.scrollTop = sc;
+          <div class="ms-fichas">${fic('btn_grupo', 'Quem vai', X.grupo || 'Todos')}${fic('btn_agenda', 'Como é', X.dura || 'Sem tempo marcado')}${fic('ic_mapa', 'Onde fica', m.onde)}${fic('ic_bilhete', 'Limite', m.sem || 'sem limite')}</div>
+          <div class="ms-prem">${Padrao.faixa('ic_presente', 'O que ganha')}<p>${X.premioTxt || ''}</p>${prem ? `<div class="ms-ps">${prem}</div>` : ''}</div></div>
+        <div class="ms-bts">${X.npc ? `<button class="pd-b" data-ac="entrar"${v && !v.r ? ' disabled' : ''}>${ic('st_atk')}Entrar agora</button>` : ''}<button class="pd-b${X.npc ? ' s' : ''}" data-ac="ir">${ic('ic_pegada')}${m.ir ? 'Ir à Central' : 'Ir até lá'}</button>${rec}${X.npc ? '<small>Ao entrar, você escolhe o nível (de 1 a 5) e se vai sozinho ou com o grupo.</small>' : ''}</div>`]] });
   }
+  const css = document.createElement('style'); css.textContent = `
+    .ms-m0 { display: grid; grid-template-columns: minmax(0, 390px) minmax(0, 1fr); } .ms-ev { padding: 3px 12px 3px 5px; overflow: hidden; text-overflow: ellipsis; }
+    .ms-lista { display: flex; flex-direction: column; gap: 7px; padding: 12px; border-right: 1px solid rgba(217,170,72,.3); } .ms-l { flex: none; } .ms-l.esgot { opacity: .55; } .ms-q { width: 50px; height: 50px; } .ms-ln { flex: 1; min-width: 0; } .ms-ln b { display: block; font: 800 14.5px/1.2 Cinzel, Georgia, serif; color: #ffe0a0; } .ms-v { flex: none; max-width: 40%; text-align: right; line-height: 1.15; } .ms-v b { display: block; font: 800 18px/1 Cinzel, Georgia, serif; color: #ffe6ac; } .ms-v small { font-size: 11px; }
+    .ms-det { min-width: 0; min-height: 0; display: flex; flex-direction: column; } .ms-rol { flex: 1; display: flex; flex-direction: column; gap: 11px; padding: 12px 14px; } .ms-rol > * { flex: none; }
+    .ms-capa { position: relative; display: flex; align-items: center; gap: 16px; min-height: 132px; padding: 14px 18px; border-radius: 14px; border: 1.5px solid #b98a3a; background: linear-gradient(90deg, rgba(19,13,26,.86) 0%, rgba(19,13,26,.45) 55%, rgba(19,13,26,.08) 100%), var(--bn, none) center / cover no-repeat; box-shadow: inset 0 0 26px rgba(0,0,0,.5); } .ms-big { width: 88px; height: 88px; border-radius: 14px; } .ms-capa h3 { margin: 0; font: 800 26px/1.1 Cinzel, Georgia, serif; color: #ffe6a8; text-shadow: 0 2px 8px #000; } .ms-capa small { font-size: 14px; font-weight: 800; color: #ffd98a; text-shadow: 0 1px 4px #000; }
+    .ms-pips { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; } .ms-pips i { width: 19px; height: 19px; border-radius: 50%; border: 2px solid rgba(255,220,160,.3); background: rgba(0,0,0,.4); } .ms-pips i.on { border-color: #fff1c4; background: radial-gradient(circle at 38% 32%, #fff0bd, #d0922f 70%); box-shadow: 0 0 8px rgba(255,200,90,.6); } .ms-pips span { margin-left: 5px; font-size: 14px; } .ms-pips b { color: #ffe0a0; }
+    .ms-txt { font-size: 14.5px; line-height: 1.42; } .ms-fichas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .ms-fichas div { display: flex; align-items: center; gap: 10px; padding: 8px 11px 8px 8px; border-radius: 12px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.08); } .ms-fichas .pd-i { width: 34px; height: 34px; border-radius: 8px; } .ms-fichas span { min-width: 0; } .ms-fichas small, .ms-fichas span > b { display: block; line-height: 1.25; } .ms-fichas b { font-size: 13.5px; }
+    .ms-prem { display: flex; flex-direction: column; gap: 7px; } .ms-prem p { padding: 0 4px; line-height: 1.4; } .ms-ps { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ms-bts { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 9px; padding: 9px 14px 11px; border-top: 1px solid rgba(217,170,72,.3); background: rgba(0,0,0,.24); } .ms-bts .pd-b .pd-i { width: 23px; height: 23px; } .ms-bts .pd-b.s { min-height: 40px; border-radius: 12px; font-size: 13.5px; } .ms-bts small { flex: 1; min-width: 150px; }
+    @media (max-height: 520px) { .ms-m0 { grid-template-columns: minmax(0, 36%) minmax(0, 1fr); } .ms-lista { padding: 7px; gap: 5px; } .ms-q { width: 36px; height: 36px; border-radius: 9px; } .ms-ln b { font-size: 12px; } .ms-ln small { font-size: 10.5px; } .ms-v b { font-size: 15px; } .ms-v small { font-size: 9.5px; } .ms-rol { padding: 7px 9px; gap: 7px; } .ms-capa { min-height: 74px; padding: 7px 12px; gap: 11px; border-radius: 11px; } .ms-big { width: 56px; height: 56px; border-radius: 11px; } .ms-capa h3 { font-size: 18px; } .ms-capa small { font-size: 12px; } .ms-pips i { width: 14px; height: 14px; } .ms-pips span { font-size: 12px; } .ms-txt { font-size: 12.3px; line-height: 1.34; } .ms-fichas { gap: 5px; } .ms-fichas div { padding: 5px 7px 5px 5px; gap: 7px; border-radius: 10px; } .ms-fichas .pd-i { width: 25px; height: 25px; } .ms-fichas small { font-size: 10px; } .ms-fichas b { font-size: 11.5px; } .ms-bts { padding: 6px 9px 7px; gap: 6px; } .ms-bts .pd-b.s { min-height: 34px; font-size: 12px; border-radius: 10px; } .ms-bts small { font-size: 10.5px; line-height: 1.2; } }`;
+  document.head.appendChild(css);
   function masmorras() {
     if (typeof dialogOpen !== 'undefined' && dialogOpen) closeDialog();
-    const w = janelaM(); if (typeof fecharJanelas === 'function') fecharJanelas('masmwin'); w.classList.remove('hidden'); delete w.dataset.h; desenharM();
+    const w = janelaM(); if (typeof fecharJanelas === 'function') fecharJanelas('masmwin'); w.classList.remove('hidden'); desenharM();
     clearInterval(relM); relM = setInterval(() => { if (w.classList.contains('hidden')) { clearInterval(relM); relM = null; } else desenharM(); }, 1000);
   }
   function detalhe(m) { selM = m.cat; masmorras(); }
