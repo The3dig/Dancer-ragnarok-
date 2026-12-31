@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/grupo-skins-bots-2suxji`** (versão 31/12 · 472, site v617). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/grupo-skins-bots-2suxji` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 31/12 · 473, site v618). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,24 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 472**
-- `sw.js`: dancarina-v622 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v617
-- Último aviso em `3d/avisos.js`: **n460**
+- Tela de entrada: **versão 31/12 · 473**
+- `sw.js`: dancarina-v623 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v618
+- Último aviso em `3d/avisos.js`: **n461**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: entradas especiais e a aba Raros da Loja do Reino (versão 31/12 · 473)
+Rone, por voz: "aquela aba do diamante, você pode melhorar muito ela com coisas extraordinárias ali, mas que vão ser caras e compradas somente com diamante", "só vai ser beleza", "Pode fazer tudo. Fica à vontade".
+- **O que é:** um espetáculo de uns 4 s quando a pessoa **se teleporta ou chega à cidade** (e ao entrar no jogo dentro da cidade). Todos em volta veem e ouvem. São dez, em `3d/entradas.js` (`CENAS` e `LISTA`).
+- **Regras de quando toca** (`vigia`): salto de mais de 14 m ao ar livre ou no Limiar, no máximo uma a cada 12 s; a pé, na porta da cidade, uma a cada 3 min. Não toca em luta (golpe há menos de 4 s, PvP), masmorra, casa, nem ao levantar de uma queda.
+- **Só beleza:** não protege, não prende e não muda nenhum número do herói.
+- **Loja** (`3d/loja.js`): aba **Raros**. `RAROS` tem as categorias (hoje só `entrada`); preço por raridade em `PRECO_RARO` (épica 600, lendária 1.200, mítica 2.500 diamantes). Fica salvo em `P.loja.raros['entrada:<id>']` e `P.loja.eq.entrada`. A compra agora pergunta antes (`pede`): o Sim só vale depois de meio segundo. Vale também para as skins. Passe, caça offline e preços em reais não mudaram.
+- **Os outros veem** pela presença `et: [qual, hora do servidor]`, por 8 s. No celular, no máximo duas cenas de outros ao mesmo tempo.
+- **Peças reaproveitáveis:** `CeuVivo.visita(nome, { trilho, k, fogo, urra })` faz o dragão ou a águia passar fora das cenas do relógio; `Vitrine.mostra({ entrada, longe })` mostra a cena no palco da loja.
+- **Testado** no WebKit do computador (844×390 e 1366×700) com dois jogadores: compra, toque duplo, sem saldo, recarregar, teleporte, a pé, Limiar, luta, queda, e o outro vendo. **Não testado** em iPhone, Mac e Android de verdade.
+- **Testar:** `Entradas.chego('dragao')` no jogo; `scripts/teste/loja/`. O `scripts/teste/servidor_sem_wrangler.mjs` liga o servidor local só com o Node.
+- **Fotos dos cartões:** `3d/arte/raros/entrada_<id>.webp`, tiradas do próprio jogo por `scripts/teste/loja/carta.py`.
+- **Faltam, em lotes:** skins e montarias novas, gestos e visual de arma, casas temáticas, moldura do nome e balão.
 
 ## Feito em 31/12: botões refeitos depois de ele jogar (versão 31/12 · 471)
 Rone: "Olha os botões alguns ficaram simples demais aquele da agenda parece o Google", "o do relógio não dá pra saber o que é", "o ícone de opções também está estranho".
