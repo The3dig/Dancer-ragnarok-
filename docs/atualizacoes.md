@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **A Cartomante Zaíra ganhou vida**: A cartomante de Solmira foi **esculpida de novo**: o mesmo cabelo preto, a tiara de pedra violeta, as moedas na saia e o orbe na mão, agora com olhar que acompanha você e a **boca que mexe** quando ela fala.
 - **Skins que mudam a forma do herói**: As duas primeiras chegaram à **Loja do Reino**, aba Skins. O **Kravenox** vira o **Imperador Dragão**, com armadura de escamas, chifres, capa e asas. A **Lyra** vira a **Mariposa da Lua**, com vestido de pétalas, antenas e asas. As asas crescem com a evolução, todo mundo vê, e é **só beleza**: não dá força nenhuma. Toque em **Provar** para usar por 20 segundos.
 - **A Mestra Odete ganhou vida**: A mestra de Solmira foi **esculpida de novo**: o mesmo coque, a flor e o cajado, agora com olhar que acompanha você e a **boca que mexe** quando ela fala. E na forja do Ferreiro Doran a tela **parou de tremer** durante o refino.
 - **Quadro de Caça novo**: O **Quadro de Caça** das cidades foi refeito: os cartazes mostram os contratos de verdade, com o retrato de cada bicho, e a janela ganhou o visual novo. Em Solmira, a **Cartomante Zaíra** foi para mais longe dele.
