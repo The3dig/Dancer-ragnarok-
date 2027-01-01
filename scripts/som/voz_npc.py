@@ -6,6 +6,11 @@
         /tmp/voz/amb/bin/python scripts/som/voz_npc.py fala morvan
    2) o acabamento (idade, rouquidão, alto-falante do celular) vira um mp3 por fala
         /tmp/voz/amb/bin/python scripts/som/voz_npc.py pronta morvan        ->  3d/som/npc/morvan_*.mp3 e a lista 3d/som/npcs.js (o jogo toca pelo 3d/voz_npc.js)
+   31/12, 20:44: o Rone ouviu a curandeira e reprovou ("tudo o que tem acento eles não sabem falar direito", "a entonação ta horrível"). Causa, medida na gravação: um terço da voz era
+   de uma americana (af_heart), o Kokoro recebia "t/d" chiado e ditongo partidos em dois sons, e a sílaba forte do fim ("vo-CÊ") saía fraca, rouca e com a vogal errada. Quem tem 'st' é dito
+   por outro programa livre, o Supertonic 3 (modelo OpenRAIL-M, pode em jogo vendido), que lê o texto com acento direto e fala com melodia de gente:
+        sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2, da página oficial do sherpa-onnx no GitHub (releases, tts-models), em /tmp/voz/novas; pip install sherpa-onnx
+   O acabamento dele é leve (limpo()): nada de fita, tremor nem rouquidão. Não usar as vozes dii e miro do Piper: a licença proíbe uso comercial.
    As frases nunca têm o nome do jogador. NPC novo = uma entrada em NPCS, com outra mistura de vozes."""
 import json, os, subprocess, sys
 import numpy as np
@@ -60,7 +65,7 @@ NPCS = {
     # 31/12, segunda leva (o Rone: "Amigo já vai fazendo e colocando no ar"): quem cura, quem viaja e a cartomante. O que dizem saiu das janelas deles.
     # Uma voz serve a todas as curandeiras e aos guias (homens e mulheres separados): o jogo sobe ou desce um pouco o tom de cada pessoa (voz_npc.js, pessoa)
     'curandeira': {
-        'voz': {'pf_dora': .65, 'af_heart': .35}, 'ritmo': .87, 'fita': 1.0, 'treme': 0, 'rouco': 0, 'sopro': .05,
+        'st': 2, 'ritmo': .95,
         'falas': {
             'oi1': [('Deixe-me cuidar de você.', 0)],
             'oi2': [('Que a luz acompanhe os seus passos.', 0)],
@@ -151,7 +156,38 @@ NPCS = {
 
 
 SOA = {'Visitantes.': 'Visitantes!'}   # o que o programa lê errado: a legenda fica com o texto certo e ele recebe este
+ST = os.environ.get('SUPERTONIC', '/tmp/voz/novas/sherpa-onnx-supertonic-3-tts-int8-2026-05-11') + '/'
+def motor_st():
+    import sherpa_onnx as s
+    return s.OfflineTts(s.OfflineTtsConfig(model=s.OfflineTtsModelConfig(num_threads=4, supertonic=s.OfflineTtsSupertonicModelConfig(duration_predictor=ST + 'duration_predictor.int8.onnx', text_encoder=ST + 'text_encoder.int8.onnx',
+        vector_estimator=ST + 'vector_estimator.int8.onnx', vocoder=ST + 'vocoder.int8.onnx', tts_json=ST + 'tts.json', unicode_indexer=ST + 'unicode_indexer.bin', voice_style=ST + 'voice.bin'))))
+
+
+def nota(x, sr):
+    """quanto a tomada é fala boa: voz limpa (sem ranger) nas vogais, a última vogal com força e a melodia que sobe e desce. Serve para escolher entre tomadas, não para aprovar"""
+    x = signal.resample_poly(x, 16000, sr); o, e, c = [], [], []
+    for i in range(0, len(x) - 640, 160):
+        q = x[i:i + 640] * np.hanning(640); a = np.fft.irfft(np.abs(np.fft.rfft(q, 4096)) ** 2); j = 40 + np.argmax(a[40:246]); e.append(np.sqrt((q * q).mean())); c.append(a[j] / (a[0] + 1e-12)); o.append(16000 / j)
+    o, e, c = map(np.array, (o, e, c)); ok = e > e.max() * .1; v = ok & (c > .45); g = [k for k in np.split(np.arange(len(e)), np.nonzero(np.diff(ok.astype(int)))[0] + 1) if ok[k[0]] and (c[k] > .45).sum() >= 6]
+    if not g: return -9
+    st = 12 * np.log2(o[v] / np.median(o[v])); vai = np.percentile(st, 92) - np.percentile(st, 8); u = g[-1]; return round(float((c[ok] > .6).mean() * 4 + (c[u] > .6).mean() * 3 + min(0, 12 + 20 * np.log10(e[u].max() / e.max())) * .3 - abs(vai - 9) * .2), 2)
+
+
+def fala_st(quem, tomadas=4):
+    import soundfile as sf, sherpa_onnx
+    m = motor_st()
+    for npc in quem:
+        n = NPCS[npc]
+        for f, partes in n['falas'].items():
+            g = sherpa_onnx.GenerationConfig(); g.sid = n['st']; g.speed = n['ritmo']; g.num_steps = 16; g.extra = {'lang': 'pt'}   # a fala inteira de uma vez: a pausa e a melodia entre as frases são dele
+            L = [(nota(x, a.sample_rate), x, a.sample_rate) for a in (m.generate(' '.join(q[0] for q in partes), g) for _ in range(tomadas)) for x in [np.array(a.samples, np.float32)]]; b = max(L, key=lambda q: q[0]); print(npc, f, [q[0] for q in L], flush=True)
+            sf.write(f'{CRU}/{npc}_{f}_st.wav', b[1], b[2], subtype='PCM_16')
+
+
 def fala(*quem):
+    if [q for q in quem if 'st' in NPCS[q]]: fala_st([q for q in quem if 'st' in NPCS[q]])
+    quem = [q for q in quem if 'st' not in NPCS[q]]
+    if not quem: return
     import soundfile as sf
     from kokoro_onnx import Kokoro
     k = Kokoro(MOD + '/kokoro-v1.0.onnx', MOD + '/voices-v1.0.bin')
@@ -179,14 +215,26 @@ def humano(x, n, R):
     y = p(y); y = y + .45 * fil(fil(y, 'high', 350), 'low', 1000) + 2.5 * fil(fil(y, 'high', 1300), 'low', 4600) - .25 * fil(fil(y, 'high', 100), 'low', 220); return fil(p(np.tanh(1.35 * p(y))), 'high', 85)
 
 
+def grava(npc, f, y, sai, kb='64k'): subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', kb, f'{sai}/{npc}_{f}.mp3'], input=(np.clip(y, -1, 1) * 32000).astype('<i2').tobytes(), check=True)
+
+
+def limpo(n):
+    """acabamento leve: tira o grave que o celular não toca, um pouco de presença nos médios, nivela devagar e um fio de sala"""
+    import soundfile as sf
+    x, sr = sf.read(n); x = signal.resample_poly(x, SR, sr) if sr != SR else x; e = np.convolve(np.abs(x), np.ones(900) / 900, 'same'); k = np.nonzero(e > .004)[0]; x = x[max(0, k[0] - 1500):k[-1] + 4500]; x[:300] *= np.linspace(0, 1, 300); x[-2500:] *= np.linspace(1, 0, 2500)
+    y = fil(x, 'high', 90); y = y + .55 * fil(fil(y, 'high', 1800), 'low', 5200); w = np.sqrt(np.convolve(y * y, np.hanning(6600) / np.hanning(6600).sum(), 'same')); alvo = np.percentile(w, 90); y = y * (np.maximum(w, alvo * .12) / alvo) ** -.28
+    y = np.concatenate([np.zeros(int(.03 * SR)), y, np.zeros(int(.25 * SR))]); R = np.random.default_rng(5); k = int(.22 * SR); ir = R.standard_normal(k) * np.exp(-np.arange(k) / SR * 6.9 / .22); ir[:int(.012 * SR)] = 0; s = fil(signal.fftconvolve(y, ir)[:len(y)], 'low', 3000); y = y + .035 * s / np.abs(s).max() * np.abs(y).max()
+    at = np.abs(y) > .1 * np.abs(y).max(); y = y / np.sqrt((y[at] ** 2).mean()) * .26; a = np.abs(y); return np.where(a > .7, np.sign(y) * (.7 + .25 * np.tanh((a - .7) / .25)), y)   # só o pico passa pelo limitador
+
+
 def pronta(npc, sai):
     os.makedirs(sai, exist_ok=True); n = NPCS[npc]; R = np.random.default_rng(11); curva = {}
     for f, partes in n['falas'].items():
+        if 'st' in n: y = limpo(f'{CRU}/{npc}_{f}_st.wav'); grava(npc, f, y, sai, '96k'); curva[f] = [round(len(y) / SR, 2), ' '.join(q[0] for q in partes), []]; continue
         y = np.zeros(int(.03 * SR)); ini = []
         for i, (t, pausa, *_) in enumerate(partes): ini.append(round(len(y) / SR, 2)); y = np.concatenate([y, humano(le(f'{npc}_{f}_{i + 1}'), n, R), np.zeros(int(SR * pausa))])
         seca = y.copy(); y = np.concatenate([y, np.zeros(int(.35 * SR))]); k = int(.32 * SR); ir = R.standard_normal(k) * np.exp(-np.arange(k) / SR * 6.9 / .30); ir[:int(.011 * SR)] = 0; w = fil(fil(signal.fftconvolve(y, ir)[:len(y)], 'low', 2600), 'high', 220)
-        y = y + .10 * w / np.max(np.abs(w)) * np.max(np.abs(y)); at = np.abs(seca) > .02; r = np.sqrt((seca[at] ** 2).mean()); y = np.tanh(y / r * .29); y[-2000:] *= np.linspace(1, 0, 2000); pcm = (np.clip(y, -1, 1) * 32000).astype('<i2').tobytes()
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 's16le', '-ar', str(SR), '-ac', '1', '-i', '-', '-b:a', '64k', f'{sai}/{npc}_{f}.mp3'], input=pcm, check=True)
+        y = y + .10 * w / np.max(np.abs(w)) * np.max(np.abs(y)); at = np.abs(seca) > .02; r = np.sqrt((seca[at] ** 2).mean()); y = np.tanh(y / r * .29); y[-2000:] *= np.linspace(1, 0, 2000); grava(npc, f, y, sai)
         curva[f] = [round(len(y) / SR, 2), ' '.join(q[0] for q in partes), ini]
         X = np.abs(np.fft.rfft(y)) ** 2; h = np.fft.rfftfreq(len(y), 1 / SR); T = X.sum(); fx = lambda a, b: round(100 * X[(h >= a) & (h < b)].sum() / T); print(f'{f:9s} {len(y) / SR:5.2f} s {os.path.getsize(f"{sai}/{npc}_{f}.mp3") // 1024:3d} KB | <250 {fx(0, 250)}% 250-1k {fx(250, 1000)}% 1-4k {fx(1000, 4000)}% | pico {np.abs(y).max():.2f}')
     L = A + '/../../3d/som/npcs.js'; tudo = json.loads(open(L, encoding='utf8').read().split('VOZES_NPC = ')[1].rstrip().rstrip(';')) if os.path.exists(L) else {}; tudo[npc] = {f: c[:2] for f, c in curva.items()}
