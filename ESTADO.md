@@ -20,6 +20,15 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: Ferreiro Doran esculpido (versão VERSAO)
+O segundo da fila do Rone ("vamos fazer mais coisas daquela"). É o MESMO Doran: careca com testeira de couro e cravos, barba ruiva comprida com o anel de latão, avental vermelho, mangas arregaçadas, martelo e tenaz.
+- **No jogo:** o corpo dele é da `ferraria.js`, com ossos e rotina próprios. `3d/esculpidos.js` só troca a pele (embrulha o `Ferraria.update`): martelar, temperar, olhar a lâmina, a cena do refino, a placa e o toque não mudaram.
+  Os ossos saem de dentro da pele antiga, senão a lâmina em brasa (que pende da mão) some junto com ela. `luz`, `ganho`, `abre`, `alcance` e `depois`, na `LISTA`, são os ajustes de cada um.
+- **Na conversa:** `arte/falas/ferreiro-doran.webp` e `ferreiro-doran_boca.webp` (5 bocas e o piscar). Não refazer com o `retratos_npc.js`.
+- **Oficina:** `scripts/npcs/doran.py`. Novo no `ossos.py`: `Corpo`, que leva peças feitas no corpo padrão para outro esqueleto (gordo, baixo), osso por osso. Novo no `exporta.py`: `conserta()`, que endireita a ilha de textura que abriu torta (era a mancha na bochecha).
+- **Peso:** igual ao de antes (celular perto 228 para 232 desenhos e 668 para 676 mil triângulos na cena inteira; longe diminuiu). Arquivos: 1 MB, só perto.
+- **Testado** na bancada sem navegador, 844×390 e 1366×700: rotina inteira, cena do refino, conversa, toque, e a boca com a gravação `doran_oi1` (acompanha 0,88). **Não testado** em iPhone, Mac nem navegador.
+
 ## Feito em 31/12: dez montarias raras e doze skins de matéria na Loja do Reino (versão 31/12 · 477)
 Rone, por voz: "criar outros tipos de montarias mas elas teriam a mesma evolução", "uns 10 tipos de montaria. Uma quimera", "Não coloca só montaria. Se você tiver mais skins que você imagina, pode fazer", "só vai ser beleza".
 - **Montarias** (`3d/montarias_raras.js` = esqueleto, pele, arreio, animação, rastro e a `LISTA`; `3d/raras_bichos.js` = a escultura de cada uma): Quimera do Cisma, Draco Rubro, Arraia das Profundezas, Tartaruga-Fortaleza (míticas, 4.000 diamantes); Corcel de Cinzas, Lobo da Lua Negra, Cervo da Floresta Morta, Carneiro de Cristal, Pantera do Vazio, Escorpião de Kharum (lendárias, 2.000). Criadas para o jogo, não estão no livro.

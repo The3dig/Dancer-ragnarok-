@@ -20,7 +20,7 @@ def pesos(parte, v):
     if p in ('dente2', 'lingua'): return [('queixo', u)]
     if p in ('dente', 'bigode', 'cabelo', 'elmo', 'orelha', 'testeira', 'cravo'): return [('cabeca', u)]
     if p == 'sobr': return [('sobr', u)]
-    if p in ('barba', 'anel'): q = queixo(v, False); return [('queixo', q), ('cabeca', 1 - q)]
+    if p in ('barba', 'anel'): q = queixo(v, False) * (.04 + .96 * rampa(z, 1.43, 1.55)); return [('queixo', q), ('cabeca', 1 - q)]
     if p == 'capuz': c = rampa(z, 1.470, 1.610); return [('cabeca', c), ('peito', 1 - c)]
     if p == 'ombreira': b = .20 + .55 * rampa(z, 1.42, 1.30); return [('braco' + L, b), ('peito', 1 - b)]
     if p in ('manga', 'nu', 'barra'): a = rampa(z, 1.180, 1.075); o = .55 * rampa(z, 1.350, 1.420); m = .8 * rampa(z, .935, .890); return [('peito', o), ('braco' + L, (1 - o) * (1 - a)), ('ante' + L, a * (1 - m)), ('mao' + L, a * m)]
