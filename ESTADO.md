@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 480, site v625). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/npcs-esculpidos-qty1pb`** (versão 31/12 · 481, site v626). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/npcs-esculpidos-qty1pb` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -20,6 +20,14 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: Ferreiro Doran esculpido (versão 31/12 · 481)
+O segundo da fila do Rone ("vamos fazer mais coisas daquela"). É o MESMO Doran: careca com testeira de couro e cravos, barba ruiva comprida com o anel de latão, avental vermelho, mangas arregaçadas, martelo e tenaz.
+- **No jogo:** o corpo dele é da `ferraria.js`, com ossos e rotina próprios. `3d/esculpidos.js` só troca a pele (embrulha o `Ferraria.update`): martelar, temperar, olhar a lâmina, a cena do refino, a placa e o toque não mudaram.
+  Os ossos saem de dentro da pele antiga, senão a lâmina em brasa (que pende da mão) some junto com ela. `luz`, `ganho`, `abre`, `alcance` e `depois`, na `LISTA`, são os ajustes de cada um.
+- **Na conversa:** `arte/falas/ferreiro-doran.webp` e `ferreiro-doran_boca.webp` (5 bocas e o piscar). Não refazer com o `retratos_npc.js`.
+- **Oficina:** `scripts/npcs/doran.py`. Novo no `ossos.py`: `Corpo`, que leva peças feitas no corpo padrão para outro esqueleto (gordo, baixo), osso por osso. Novo no `exporta.py`: `conserta()`, que endireita a ilha de textura que abriu torta (era a mancha na bochecha).
+- **Peso:** igual ao de antes (celular perto 228 para 232 desenhos e 668 para 676 mil triângulos na cena inteira; longe diminuiu). Arquivos: 1 MB, só perto.
+- **Testado** na bancada sem navegador, 844×390 e 1366×700: rotina inteira, cena do refino, conversa, toque, e a boca com a gravação `doran_oi1` (acompanha 0,88). **Não testado** em iPhone, Mac nem navegador.
 ## Feito em 31/12: molduras das cartas, cenas dos avisos, estandartes e barracas (versão 31/12 · 480)
 Rone: "Pode tirar tudo que era do Gemini". Só o desenho mudou.
 - **Molduras das cartas** `ui/carta_*` (prata, bronze, ouro, arcana), **estandartes** da Arena e das facções, **rosácea** da Catedral e **tábua** do Templo: `scripts/icones/menu/molduras.py`. A moldura tem o mesmo recorte da antiga; se mudar o vão, mexer também no `padding` do `.ico-carta`.

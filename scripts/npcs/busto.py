@@ -11,7 +11,7 @@ def caixa(c): x0, y0, x1, y1 = c; return [round(x0 * W), round(y0 * H), round(x1
 
 
 def cena(fala, pisca):
-    limpa(); P = N.partes(); M = N.materiais(True); K = ossos.matrizes(N.pose(fala, pisca, **B['pose'])); [objeto(k, (ossos.posa(k, m[0], K), m[1], m[2]), M[k]) for k, m in P.items() if k not in B.get('fora', ())]
+    limpa(); P = N.partes(); M = N.materiais(True); CO = getattr(N, 'CORPO', ossos.PADRAO); K = ossos.matrizes(N.pose(fala, pisca, **B['pose']), CO); [objeto(k, (ossos.posa(k, m[0], K, CO), m[1], m[2]), M[k]) for k, m in P.items() if k not in B.get('fora', ())]
     c = (B['x'], 0, B['z']); v = B['alt']; w = bpy.data.worlds.new('m'); bpy.context.scene.world = w; w.use_nodes = True; w.node_tree.nodes['Background'].inputs[0].default_value = cor(B.get('mundo', '#5a5674')); w.node_tree.nodes['Background'].inputs[1].default_value = B.get('f_mundo', .8)
     for t, p, f, k, s in B['luzes']: luz(t, p, (0, -.05, 1.60) if t == 'AREA' else p, f, k, s)
     return c, v

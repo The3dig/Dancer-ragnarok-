@@ -21,7 +21,7 @@ def so_a_cor(m):
         for i, x in enumerate(q): (li(x, c.inputs[i]) if hasattr(x, 'links') else setattr(c.inputs[i], 'default_value', x))
         return c.outputs[0]
     def valor(k): return ent(k) or p.inputs[k].default_value
-    n = ent('Normal'); ge = no('ShaderNodeNewGeometry'); sp = no('ShaderNodeSeparateXYZ'); li(n or ge.outputs['Normal'], sp.inputs[0]); nx, ny, nz = sp.outputs; ao = no('ShaderNodeAmbientOcclusion', samples=10); ao.inputs['Distance'].default_value = .11; a2 = no('ShaderNodeAmbientOcclusion', samples=6); a2.inputs['Distance'].default_value = .02; som = conta('MULTIPLY', conta('ADD', conta('MULTIPLY', conta('POWER', ao.outputs['AO'], 1.25), .80), .20), conta('ADD', conta('MULTIPLY', a2.outputs['AO'], .35), .65)); me = valor('Metallic')
+    n = ent('Normal'); ge = no('ShaderNodeNewGeometry'); sp = no('ShaderNodeSeparateXYZ'); li(n or ge.outputs['Normal'], sp.inputs[0]); nx, ny, nz = sp.outputs; ao = no('ShaderNodeAmbientOcclusion', samples=10); ao.inputs['Distance'].default_value = .11; a2 = no('ShaderNodeAmbientOcclusion', samples=6); a2.inputs['Distance'].default_value = .02; som = conta('MAXIMUM', .30, conta('MULTIPLY', conta('ADD', conta('MULTIPLY', conta('POWER', ao.outputs['AO'], 1.25), .80), .20), conta('ADD', conta('MULTIPLY', a2.outputs['AO'], .35), .65))); me = valor('Metallic')
     if n: li(n, ao.inputs['Normal'])
     liso_ = conta('ADD', .74, conta('MULTIPLY', nz, .26))      # pano e pele: um pouco mais claro em cima
     r = no('ShaderNodeValToRGB'); e = r.color_ramp.elements; pts = ((0, .16), (.30, .30), (.46, .42), (.54, 1.35), (.66, .80), (.80, 1.05), (.92, 2.3), (1, 2.6)); e[0].position, e[1].position = pts[0][0], pts[-1][0]; [e.new(a) for a, _ in pts[1:-1]]
@@ -71,10 +71,22 @@ def ilhas(b, dirs=14, alisa=.55, minimo=16, inteiras=()):
             r_ = G[q]
             if r_.nnz: d = r_.indices[np.argmax(r_.data * 1000 + n[r_.indices] * .001)]; novo[q] = novo[d] if n[d] >= n[q] else novo[q]
         il = novo[il]
-    pc = pega(me.attributes['peca'].data, 'value', 1, np.int32); [il.__setitem__(pc == q, il.max() + 1) for q in inteiras]; k_ = il[a] == il[c]; il = comp(); cost = np.zeros(len(me.edges), bool); cost[ed[il[a] != il[c]]] = True; me.edges.foreach_set('use_seam', cost); return il.max() + 1
+    pc = pega(me.attributes['peca'].data, 'value', 1, np.int32); [il.__setitem__(pc == q, il.max() + 1) for q in inteiras]; k_ = il[a] == il[c]; il = comp(); cost = np.zeros(len(me.edges), bool); cost[ed[il[a] != il[c]]] = True; me.edges.foreach_set('use_seam', cost); me.attributes.new('ilha', 'INT', 'FACE').data.foreach_set('value', il.astype(np.int32)); return il.max() + 1
 
 
-SOLTO = lambda k: k.startswith(('solta', 'soltb')); BRACO = lambda k: k[:-1] in ('manga', 'mao', 'braca', 'costas', 'cotovelo'); vizinho = lambda k: 'solto' + k[:5] if SOLTO(k) else 'braco' if BRACO(k) else 'corpo'
+def conserta(b):
+    """ilha que se abriu torta (um triângulo gigante e os outros amassados num ponto) vira uma projeção reta: sem mancha e sem gastar a folha"""
+    me = b.data; il = pega(me.attributes['ilha'].data, 'value', 1, np.int32); v, f = pega(me.vertices, 'co', 3), pega(me.loops, 'vertex_index', 1, np.int32).reshape(-1, 3); uv = pega(me.uv_layers.active.data, 'uv', 2).reshape(-1, 3, 2); t = v[f]; cr = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]); A3 = np.linalg.norm(cr, axis=1) / 2 + 1e-12; a, c = uv[:, 1] - uv[:, 0], uv[:, 2] - uv[:, 0]; A2 = (a[:, 0] * c[:, 1] - a[:, 1] * c[:, 0]) / 2; r = np.abs(A2) / A3; ruins = 0
+    for q in range(il.max() + 1):
+        s = np.where(il == q)[0]
+        if not len(s): continue
+        m = np.abs(A2[s]).sum() / A3[s].sum(); w = A3[s] / A3[s].sum()
+        if w[(r[s] < m * .12) | (r[s] > m * 7)].sum() < .10 and r[s].max() < m * 40 and m > 1e-9: continue
+        n = cr[s].sum(0); n /= np.linalg.norm(n) + 1e-12; e = np.cross(n, (0, 0, 1) if abs(n[2]) < .9 else (1, 0, 0)); e /= np.linalg.norm(e) + 1e-12; p = t[s] - t[s].mean((0, 1)); uv[s] = np.stack([p @ e, p @ np.cross(n, e)], -1) + (q % 20, q // 20); ruins += 1
+    me.uv_layers.active.data.foreach_set('uv', uv.ravel()); return ruins
+
+
+SOLTO = lambda k: k.startswith(('solta', 'soltb', 'naD', 'naE')); BRACO = lambda k: k[:-1] in ('manga', 'mao', 'braca', 'costas', 'cotovelo', 'nu', 'barra'); vizinho = lambda k: 'solto' + k.split('_')[0] if SOLTO(k) else 'braco' if BRACO(k) else 'corpo'
 def escondidas(b, ordem, livre=()):
     """faces que ninguém vê (avesso das chapas, corpo embaixo da roupa): saem. Uma face fica se algum raio dela escapa, sem contar os que vão para o chão"""
     from mathutils.bvhtree import BVHTree
@@ -93,12 +105,12 @@ def escondidas(b, ordem, livre=()):
                 if ve > 1: break
             if ve < 2: fora.append(int(i))
     bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in fora], context='FACES'); bm.to_mesh(me); bm.free(); return len(fora)
-FATIA = arg('fatia'); PREP = f'{N.CACHE}/prep.pkl'; COTA = N.COTA
+CORPO = getattr(N, 'CORPO', ossos.PADRAO); FATIA = arg('fatia'); PREP = f'{N.CACHE}/prep.pkl'; COTA = N.COTA
 def prepara():
     """as peças leves juntas numa malha só, com a folha de textura arrumada; o rosto ganha mais espaço"""
     P = N.partes(); ordem = [k for k in P if COTA.get(k, 0) > 0]; leves = {k: leve(k, P[k], COTA[k]) for k in ordem}; diz('leves', sum(len(o.data.polygons) for o in leves.values()), {k: len(o.data.polygons) for k, o in leves.items()})
     for i, k in enumerate(ordem): me = leves[k].data; me.attributes.new('peca', 'INT', 'FACE').data.foreach_set('value', np.full(len(me.polygons), i, np.int32)); [me.uv_layers.remove(u) for u in list(me.uv_layers)]; me.uv_layers.new(name='uv')
-    so([leves[k] for k in ordem]); bpy.ops.object.join(); b = bpy.context.view_layer.objects.active; b.name = 'corpo'; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.quads_convert_to_tris(); bpy.ops.object.mode_set(mode='OBJECT'); diz('escondidas', escondidas(b, ordem, N.LIVRE)); diz('ilhas', ilhas(b, inteiras=[i for i, k in enumerate(ordem) if k.startswith('olho')])); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=.002); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT'); bpy.ops.object.shade_smooth()
+    so([leves[k] for k in ordem]); bpy.ops.object.join(); b = bpy.context.view_layer.objects.active; b.name = 'corpo'; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.mesh.quads_convert_to_tris(); bpy.ops.object.mode_set(mode='OBJECT'); diz('escondidas', escondidas(b, ordem, N.LIVRE)); diz('ilhas', ilhas(b, inteiras=[i for i, k in enumerate(ordem) if k.startswith('olho')])); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.unwrap(method='ANGLE_BASED', margin=.002); bpy.ops.object.mode_set(mode='OBJECT'); diz('ilhas tortas', conserta(b)); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT'); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode='OBJECT'); bpy.ops.object.shade_smooth()
     reparte(b, [N.DETALHE.get(k, 1.0) for k in ordem], .75); me = b.data; pickle.dump(dict(ordem=ordem, v=pega(me.vertices, 'co', 3), f=pega(me.loops, 'vertex_index', 1, np.int32).reshape(-1, 3), uv=pega(me.uv_layers.active.data, 'uv', 2), pc=pega(me.attributes['peca'].data, 'value', 1, np.int32)), open(PREP, 'wb')); return b, ordem
 def malha_leve(R, quais=None, nome_='pedaco'):
     s = np.ones(len(R['f']), bool) if quais is None else np.isin(R['pc'], quais); f = R['f'][s]; u, inv = np.unique(f, return_inverse=True); me = bpy.data.meshes.new(nome_); me.from_pydata(R['v'][u].tolist(), [], inv.reshape(-1, 3).tolist()); me.uv_layers.new(name='uv').data.foreach_set('uv', R['uv'].reshape(-1, 3, 2)[s].ravel()); me.shade_smooth(); o = bpy.data.objects.new(nome_, me); S.collection.objects.link(o); return o
@@ -128,20 +140,20 @@ from PIL import Image
 for qual, fundo in () if arg('forma') else (('cor', (.02, .02, .03)), ('brilho', (0, 0, 0)), ('relevo', (.5, .5, 1))):
     Y, A = np.zeros((TEX, TEX, 3), F), np.zeros((TEX, TEX), bool)
     for i in range(de): x = np.load(f'{N.CACHE}/assado-{qual}-{i}.npy').astype(F); k = x[..., 3] > .5; Y[k] = x[..., :3][k]; A |= k
-    d, ix = ndimage.distance_transform_edt(~A, return_indices=True); Y = Y[ix[0], ix[1]]; Y[d > 24] = fundo; L_ = Y @ np.array((.3, .59, .11), F); me = np.stack([ndimage.median_filter(Y[..., k], 5) for k in range(3)], -1) if qual == 'cor' else Y; k = (L_ < .30 * (me @ np.array((.3, .59, .11), F))) if qual == 'cor' else np.zeros_like(A); Y[k] = me[k]      # a borda de cada ilha escorre para fora: sem risco na emenda. O pontinho preto perdido vira a cor em volta
+    d, ix = ndimage.distance_transform_edt(~A, return_indices=True); Y = Y[ix[0], ix[1]]; Y[d > 70] = fundo; L_ = Y @ np.array((.3, .59, .11), F); me = np.stack([ndimage.median_filter(Y[..., k], 5) for k in range(3)], -1) if qual == 'cor' else Y; k = (L_ < .30 * (me @ np.array((.3, .59, .11), F))) if qual == 'cor' else np.zeros_like(A); Y[k] = me[k]      # a borda de cada ilha escorre para fora: sem risco na emenda. O pontinho preto perdido vira a cor em volta
     if qual == 'cor': Y = np.where(Y <= .0031308, Y * 12.92, 1.055 * np.clip(Y, 0, None) ** (1 / 2.4) - .055)
     q = Image.fromarray((np.clip(Y, 0, 1) * 255 + .5).astype(np.uint8)); q = q.resize((TEX // 2,) * 2, Image.LANCZOS) if qual == 'brilho' else q; q.save(f'{SAI}/{nome}_{qual}.webp', quality=dict(cor=88, brilho=80, relevo=86)[qual], method=6)
 diz('texturas')
 # ---- a forma: pontos com o peso de cada osso, em dois tamanhos
 def forma(o):
     me = o.data; me.calc_loop_triangles(); v, lv, uv = pega(me.vertices, 'co', 3), pega(me.loops, 'vertex_index', 1, np.int32), pega(me.uv_layers.active.data, 'uv', 2); no = np.array([c.vector for c in me.corner_normals], F); T_ = pega(me.loop_triangles, 'loops', 3, np.int32); pf = pega(me.attributes['peca'].data, 'value', 1, np.int32)[pega(me.loop_triangles, 'polygon_index', 1, np.int32)]; pl = np.zeros(len(lv), np.int32); pl[T_] = pf[:, None]
-    ch = np.c_[lv, np.round(uv * 8192).astype(int), np.round(no * 24).astype(int)]; _, pri, inv = np.unique(ch, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); W = np.zeros((len(pri), len(ossos.NOMES)), F)
+    ch = np.c_[lv, np.round(uv * 8192).astype(int), np.round(no * 24).astype(int)]; _, pri, inv = np.unique(ch, axis=0, return_index=True, return_inverse=True); inv = inv.ravel(); W = np.zeros((len(pri), len(CORPO.nomes)), F)
     for i, k in enumerate(ordem):
         s = pl[pri] == i
-        if s.any(): W[s] = ossos.tabela(k, v[lv[pri]][s])
+        if s.any(): W[s] = CORPO.tabela(k, v[lv[pri]][s])
     q = np.argsort(-W, 1)[:, :4]; w = np.take_along_axis(W, q, 1); w /= w.sum(1, keepdims=True); w8 = np.floor(w * 255 + .5).astype(int); w8[:, 0] += 255 - w8.sum(1); q[w8 == 0] = 0; p = v[lv[pri]]; I = inv[T_]; I = I[(I[:, 0] != I[:, 1]) & (I[:, 1] != I[:, 2]) & (I[:, 0] != I[:, 2])]
     return dict(p=np.stack([p[:, 0], p[:, 2], -p[:, 1]], 1), n=np.stack([no[pri][:, 0], no[pri][:, 2], -no[pri][:, 1]], 1), u=np.clip(uv[pri] * (1, -1) + (0, 1), 0, 1), q=q.astype(np.uint8), w=w8.astype(np.uint8), i=I.astype(np.uint16))
-L = [forma(b)]; q = b.modifiers.new('d', 'DECIMATE'); q.ratio = LONGE; q.use_collapse_triangulate = True; so([b]); bpy.ops.object.modifier_apply(modifier='d'); L.append(forma(b)); RA = float(max(np.abs(l['p']).max() for l in L)); cab = {'raio': RA, 'ossos': [[n, ossos.PAI[i]] + [round(float(x), 5) for x in (ossos.POS[i][0], ossos.POS[i][2], -ossos.POS[i][1])] for i, n in enumerate(ossos.NOMES)], 'formas': []}; D = b''
+L = [forma(b)]; q = b.modifiers.new('d', 'DECIMATE'); q.ratio = LONGE; q.use_collapse_triangulate = True; so([b]); bpy.ops.object.modifier_apply(modifier='d'); L.append(forma(b)); RA = float(max(np.abs(l['p']).max() for l in L)); cab = {'raio': RA, 'ossos': [[n, CORPO.pai[i]] + [round(float(x), 5) for x in (CORPO.pos[i][0], CORPO.pos[i][2], -CORPO.pos[i][1])] for i, n in enumerate(CORPO.nomes)], 'formas': []}; D = b''
 for l in L:
     f = {'n': len(l['p']), 't': len(l['i'])}
     for k, x in (('p', np.round(l['p'] / RA * 32767).astype('<i2')), ('nn', np.c_[np.round(l['n'] * 127), np.zeros(len(l['n']))].astype('i1')), ('u', np.round(l['u'] * 65535).astype('<u2')), ('q', l['q']), ('w', l['w']), ('i', l['i'].astype('<u2'))): D += b'\0' * (-len(D) % 4); f['o_' + k] = len(D); D += x.tobytes()
