@@ -2,8 +2,8 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-68jtq6`** (versão 01/01 · 496, site v641). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-68jtq6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-6eb5ip`** (versão 01/01 · 497, site v642). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-6eb5ip` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,9 +14,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 496**
-- `sw.js`: dancarina-v646 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v641
-- Último aviso em `3d/avisos.js`: **n479**
+- Tela de entrada: **versão 01/01 · 497**
+- `sw.js`: dancarina-v647 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v642
+- Último aviso em `3d/avisos.js`: **n481**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -33,7 +33,7 @@ Rone: "deveria ter um lugar que mostrasse os combos dos equips no próprio livro
   Conta do `scripts/teste/balanco/sozinho.py` (8 abates por minuto; no jogo de verdade, nível 24 no automático, deu de 5 a 7: muda as horas, não o nível em que fecha). **Ao ligar as faixas 40, 60 e 85, medir do mesmo jeito.**
 - **Junto:** peça guardada no Livro conta como sua no Manual (antes ele mandava caçar de novo); o bônus do conjunto no Manual está em palavras; o Retalho ganhou desenho (era o emoji do carretel); o Campeão Sombrio ganhou o botão que abre a guilda.
 - **Testado** no WebKit deste computador (844×390 e 1366×700): `scripts/livro/t_conjuntos.js`, 62 conferências nos seis heróis e sete níveis, e a caça que começa no botão. **Não testado:** iPhone e Mac de verdade.
-- **Desfazer só a queda:** `CHANCE[20]` e `pede` no `linhagem.js`.
+- **Desfazer só a queda:** `CHANCE[20]` e `pede` no `linhagem.js`. Desfazer tudo: `git revert bce18e7` e publicar.
 
 ## Feito em 01/01: castelo e Guerra de Guildas no nível de cada um (versão 01/01 · 496)
 Continuação da revisão dos eventos. Um jogador (nível máximo) contou que o chefe da guilda tinha pouca vida, e o Rone: "O problema é que o ludi tem muito equip bom e a gente que tá começando não tem". **Nunca medir pelo mais forte.**
