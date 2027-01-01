@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 31/12 · 485, site v630). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/livro-rank-aventureiro-wcpfer`** (versão 31/12 · 486, site v631). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/livro-rank-aventureiro-wcpfer` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,18 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 485**
-- `sw.js`: dancarina-v635 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v630
+- Tela de entrada: **versão 31/12 · 486**
+- `sw.js`: dancarina-v636 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v631
 - Último aviso em `3d/avisos.js`: **n471**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: "Equipada" na peça do Livro (versão 31/12 · 486)
+O Rone, por voz, com o Espinho do Soberano: "tem uma arma aqui que já não dá pra guardar" e "vai estar escrito na peça que ela está equipada".
+- **`3d/livro.js`, `emUso`:** a arma, armadura ou joia que está no corpo mostra **Equipada**, e a carta em uso mostra **Encaixada**, na lista (embaixo do nome) e na ficha. No Duelo da Guilda não aparece, porque as peças são emprestadas.
+- **O Espinho do Soberano guarda normalmente** quando está na mochila, comum ou melhorado. No corpo não guarda, e a ficha diz para tirar antes.
+- **Consertado junto:** peça no baú da casa aparecia como "Já foi sua". Agora diz que está no baú e que precisa ir para a mochila.
+- **Testado** no motor do iPhone, no computador (844×390 e 1366×700): `scripts/livro/t_guarda.js`, 62 conferências. **Não testado** em aparelho de verdade.
 
 ## Feito em 31/12: seis vagas iguais de verdade, e cada um dentro da sua (versão 31/12 · 484)
 O Rone, com a foto da 472: "É maior o primeiro e o último do que os outros do meio. Eles têm que ser mais regular. Pode diminuir um pouco o boneco, não tem problema, mas tem que caber certinho dentro da aba."
