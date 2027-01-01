@@ -20,6 +20,23 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 01/01: castelo e Guerra de Guildas no nível de cada um (versão 01/01 · NNN)
+Continuação da revisão dos eventos. Um jogador (nível máximo) contou que o chefe da guilda tinha pouca vida, e o Rone: "O problema é que o ludi tem muito equip bom e a gente que tá começando não tem". **Nunca medir pelo mais forte.**
+- **`3d/forca.js` (novo), a régua dos eventos:** `regua(L)` (dano por segundo de um herói fraco), `medidor()` (o dano vira "segundos de luta", pela raiz: quem bate dez vezes mais rende três), `veste(m, L, {seg, fere})` (bicho no nível
+  de quem joga) e `m.fere = .05` (o golpe tira 5% da vida de quem está começando; com equipamento bom, até menos da metade; a conta é na hora, tirar a armadura só piora). O `hurtPlayer` lê `m.fere`; `m.inv` + `m.leva(v)` é quem conta o golpe.
+- **Chefe da Guilda:** a vida era 30000 x (nível/20)^1,7 do primeiro que chegava, até o 150. Agora é uma só no servidor, em segundos de luta (10 minutos de um herói fraco; cada pessoa a mais aumenta 60%), e cada jogo mostra no seu nível.
+  Medido, um sozinho no automático: nível 15 passou de 2 min para 6; nível 30, de 52 s para 9 min; 300 comum, de um golpe para 6 min; 300 forte, de um golpe para 3,5 min. Os três juntos: uns 4 min, e todos ganham os mesmos pontos.
+  Golpes que avisam no chão, reforços em 65% e 30%, 1 ponto a cada 5% e 12 na queda. Quem ajuda leva 3 emblemas e o saque do nível.
+- **Caçada:** em ondas (1 ponto por onda, capitão a cada 5 vale 3); antes os 30 pontos saíam em um minuto no nível alto. **Baús:** antes dava no máximo 22 pontos dos 30; agora ficam 6 escondidos e abrir um faz nascer outro; baú nobre e mímico
+  com dentes (`corpoBau`, peças do `props.js`). **Duelo:** derrubada vale 2, rodada inteira vale 2, e sozinho aparece a Armadura Viva (monstro com nome de monstro, criada para o jogo). O prêmio do Duelo era calculado no nível 100 de mentira: agora é o de verdade.
+- **Guerra de Guildas (`guerra.js`, refeita):** um nível 200 sozinho derrubava o Coração em 12 s. Agora dura uns 15 min com qualquer número de pessoas (a parte de cada um é dividida por quem está dentro), racha aos 20 min ou nos últimos 15 da hora, 5 prêmios
+  no caminho e um no fim para quem lutou, derrubada vale 20 segundos de Coração, e quem cai volta em 8 s. Placar das guildas (`gw` na presença). Fortaleza com muralha, torres, panos e barricadas. Ícone `ui/ic_coracao_forte`.
+- **Cair no castelo ou na Fortaleza não custa nada** (antes perdia XP e itens na Caçada e no Chefe).
+- **AUTO nos eventos:** `m.evento` e `Castelo.brinca()` / `Guerra.brinca()`: o automático luta no que é do evento sem escolher bicho.
+- **Defeitos achados no caminho:** no Duelo dava para acertar gente de outra guilda, que nem aparece na tela (`outroCastelo`, pvp.js); dois jogos que criavam o mesmo chefe ao mesmo tempo ficavam com um chefe cada (`Partilha.confere`);
+  o número do prêmio saía cortado no anúncio do celular ("3…").
+- **Testado** no WebKit deste computador, com até três jogadores ao mesmo tempo (30, 300 comum e 300 forte na mesma guilda; duas guildas na guerra até o fim). **Não testado:** iPhone e Mac de verdade. O servidor não mudou.
+
 ## Feito em 01/01: Desafio dos Bonecos refeito e prêmios do castelo por nível (versão 01/01 · 494)
 Rone, sobre os eventos: "Isso é uma coisa que não atacamos", "Sim e veja as recompensas elas podem estar ultrapassado ou com ícones ruins". Revisão dos eventos, um por um; este é o primeiro.
 - **O defeito:** um ponto valia nível x 120 de dano. Do nível 110 para cima o herói faz de 600 mil a 160 milhões por segundo: o primeiro golpe dava os 12 pontos e o evento acabava, com 2 dos 6 prêmios.

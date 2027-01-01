@@ -18,7 +18,16 @@ def ic_boneco():
     objeto('costura', solta([tubo_([(x - .05, -.285, .70 - .05), (x + .05, -.285, .70 + .05)], [.018, .018], 7, 3) for x in (-.11, .11)] + [tubo_([(x - .05, -.285, .70 + .05), (x + .05, -.285, .70 - .05)], [.018, .018], 7, 3) for x in (-.11, .11)] + [tubo_([(x, -.268, .545), (x + .012, -.268, .475)], [.013, .013], 7, 3) for x in (-.10, -.05, 0, .05, .10)] + [tubo_([(-.13, -.264, .51), (0, -.274, .508), (.13, -.264, .51)], [.011, .011, .011], 7, 4)]), m_liso('#1a0c06', .8, 0, 0))
     antes = set(bpy.data.objects); espada(-40, .42, m_lamina('#8a94a8', '#e4ecf8', '#ffffff', sujo='#2a3040'), OURO_C(), m_couro('#200608', '#7a161a', '#e06058'), m_luz('#ff1c10', 1.0))
     fecha(1.5, lado=-16, cima=8)
-NOVOS6 = ['ic_boneco']
+def ic_coracao_forte():
+    """Coração da Fortaleza (Guerra de Guildas): um coração de cristal azul preso em dois anéis de ouro, sobre as ameias da muralha"""
+    gelo = m_liquido('#04384c', '#2ad0e8', 1.15, 2, .1, '#e8ffff'); pedra = m_cera('#4a4650', '#a49cac', '#1c1a22')
+    objeto('cristal', coracao((0, 0, .22), (0, 0, 0), 1.02, .016), gelo)
+    q = np.random.RandomState(5); objeto('lascas', solta([poe(gema(q.uniform(.07, .12), .9, 6, .5), (math.sin(a) * .80, -.10, .22 + math.cos(a) * .80), (90, 0, math.degrees(a))) for a in (.5, 1.25, -.5, -1.25)]), m_luz('#9af6ff', 1.3))
+    objeto('anel', solta([poe(aro((0, 0, 0), .93, .055), (0, 0, .22), (72, 14, 0)), poe(aro((0, 0, 0), .84, .045), (0, 0, .22), (78, -32, 0))]), OURO_C())
+    V = Volume((-1.1, -.5, -1.2), (1.1, .5, -.3), .016); V.caixa((0, 0, -.92), (.80, .30, .16), .04); [V.caixa((x, 0, -.68), (.13, .28, .14), .035) for x in (-.66, -.22, .22, .66)]; V.D += .012 * V.ruido(.10, 3, 4); objeto('muralha', V.malha(), pedra)
+    objeto('friso', solta([poe(aro((0, 0, 0), .10, .03, 'y'), (x, -.33, -.92)) for x in (-.5, 0, .5)]), OURO_C())
+    fecha(1.45, lado=-12, cima=7)
+NOVOS6 = ['ic_boneco', 'ic_coracao_forte']
 PECAS.update({k: globals()[k] for k in NOVOS6})
 if __name__ == '__main__':
     if arg('peca'): limpa(); PECAS[arg('peca')]()
