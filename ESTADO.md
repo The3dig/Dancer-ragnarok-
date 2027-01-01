@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 482, site v627). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 31/12 · 483, site v628). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,21 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 482**
-- `sw.js`: dancarina-v631 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v627
-- Último aviso em `3d/avisos.js`: **n468**
+- Tela de entrada: **versão 31/12 · 483**
+- `sw.js`: dancarina-v633 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v628
+- Último aviso em `3d/avisos.js`: **n470**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: casas temáticas, molduras de nome e balões na Loja do Reino (versão 31/12 · 483)
+Lote 4, o último do pedido do Rone ("coisas extraordinárias", caras, só com diamante, "só vai ser beleza"). Nada dá conforto, força nem bônus.
+- **Casas (`3d/casas_raras.js`, categoria `casa`, 1.800 e 3.500):** sete temas para a sala da casa do Sítio. Usam o mesmo `Moveis3D.sala`, com portas e janelas no lugar: móveis, baú, bancada e colisão não mudam.
+  `Casa.partes` diz o que o tema troca (sala, forro, lustre, luz, paisagem das janelas). Nos outros cômodos entram só as partículas. Tema novo: uma linha em `LISTA` (`sala`, `forro`, `luz`, `ceu`, `decor`, `vivo`, `po`).
+- **Dois cuidados:** peça copiada do Casas3D religa o próprio `visible`, então para esconder é preciso tirar do grupo; e a sala não pode fazer sombra (`castShadow`), porque custava metade do quadro.
+- **Molduras do nome (`nome`, 300, 700 e 1.500) e balões (`balao`, 300 e 700):** `3d/nomes_raros.js`. São classes de CSS na plaquinha e no balão de sempre, com um enfeite esculpido (`arte/raros/enfeite_*`).
+  A cor de PK continua mandando na cor do nome. Presença `nm` e `bl`.
+- Oficina: `scripts/teste/loja/` (`enfeites.js` e `enfeites.py`; `fotos_das_salas.py`).
+- Testado em dois navegadores (celular e computador): compra, toque duplo, recusa, força e conforto iguais, outro jogador vendo, sala voltando ao normal, peso da sala igual. Não testado em iPhone, Mac ou Android de verdade.
 
 ## Feito em 31/12: Torre, Templo, seis chefes das cartas e as nove arcanas (versão 31/12 · 482)
 Rone: "Pode tirar tudo que era do Gemini". Último lote dessa troca; só o desenho mudou.
