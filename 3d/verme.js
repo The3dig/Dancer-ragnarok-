@@ -6,13 +6,14 @@
 //  - O Fundo tem 8 buracos. Ele sai de um, ataca e mergulha; a terra treme
 //    (círculo vermelho) no buraco por onde vai sair de novo. Debaixo da terra
 //    ele é imune: corra até o próximo buraco.
-//  - A vida é a mesma para todos (o dano de cada um vai na presença, igual
-//    ao Kravenox). Só ganha o prêmio quem causou pelo menos MIN_DANO.
+//  - A vida é a mesma para todos, contada em segundos de luta (Forca.coletivo, igual ao Primeiro Silêncio): TEMPO segundos de um herói comum
+//    sozinho, do nível que for. Só ganha o prêmio quem lutou pelo menos MINIMO segundos. (01/01/2027: eram 4 milhões de vida fixa, que um herói
+//    comum do 300 tirava em 3 segundos mesmo com o escudo fechado)
 // =====================================================================
 'use strict';
 const Verme = (() => {
   const REF = new Date(2027, 0, 10, 20, 0, 0).getTime();   // domingo, 10/01/2027, 20h, e daí de 14 em 14 dias (até 20/12 a conta saía de 22/11/2026)
-  const CICLO = 14 * 864e5, JANELA = 2 * 3600e3, MIN_DANO = 12000, VIDA = 4000000;   // feito para MUITA gente (antes 900 mil: dava para um só)
+  const CICLO = 14 * 864e5, JANELA = 2 * 3600e3, TEMPO = 450, MINIMO = 45, luta = Forca.coletivo({ campo: 'vermeDmg', rede: 'vd', cheia: () => TEMPO, gente: .6 }); let redeT = 0;
   const forced = () => /verme/i.test(location.hash);
   const ciclo = (t = Date.now()) => Math.floor((t - REF) / CICLO);
   const inicio = c => REF + c * CICLO;
@@ -27,11 +28,9 @@ const Verme = (() => {
   const fundo = () => FL(AB_FUNDO);
   const naArena = () => inTower(P.z) && Tower.floor === AB_FUNDO;
 
-  // ---------------- Escudo do Abismo: como o Kravenox, com pouca gente no Fundo ele quase não sente o dano
-  const ESCUDO = [0.05, 0.05, 0.14, 0.27, 0.42, 0.58, 0.74, 0.88, 1];
+  /* o Escudo do Abismo saiu em 01/01/2027, pelo mesmo motivo do Escudo do Cisma (kravenox.js). Embaixo da barra fica quanto falta lutar para ganhar o prêmio */
   let nArena = 1, nT = 0;
-  const escudo = () => ESCUDO[Math.min(ESCUDO.length - 1, nArena)];
-  const txtEscudo = () => escudo() >= 1 ? `⚔️ ${nArena} no Fundo: o Escudo do Abismo caiu!` : `🛡️ Escudo: só <b>${Math.round(escudo() * 100)}%</b> do dano entra · ${nArena} no Fundo (8 quebram)`;
+  const txtLuta = () => { const fl = Math.ceil(MINIMO - luta.lutou()), gt = nArena > 1 ? ` · ${nArena} lutando aqui` : ''; return fl > 0 ? `Lute mais <b>${fl} s</b> para ganhar o prêmio${gt}` : `Seu prêmio está garantido quando ele cair${gt}`; };
   // ---------------- os 8 buracos do Fundo
   const BUR = [{ x: 0, z: 0 }, ...Array.from({ length: 7 }, (_, k) => ({ x: Math.sin(k / 7 * TAU) * 17, z: Math.cos(k / 7 * TAU) * 17 }))];
   let buracos = null;
@@ -118,51 +117,48 @@ const Verme = (() => {
     if (!naArena()) return;
     const vivas = mobs.filter(o => o.servoVerme && !o.dead).length; n = Math.min(n, 10 - vivas);
     for (let i = 0; i < n; i++) {
-      const a = rand(0, TAU), x = m.x + Math.sin(a) * 5, z = m.z + Math.cos(a) * 5, t = ['larvaAbismo', 'larvaAntiga', 'larvaCristal'][i % 3], c = spawnMob(t, null, { x, z }), d0 = c.d, kf = 92 / d0.lv;
-      c.d = { ...d0, name: 'Cria do Verme', lv: 92, hp: Math.round(d0.hp * Math.pow(kf, 1.5) * 3), atk: Math.round(d0.atk * kf * 1.5), def: Math.round(d0.def * kf), xp: Math.round(d0.xp * kf * 0.5), aggro: 40, respawn: 1e9, perfura: 0.5,
-        drops: [['nucleo_abismo', 0.08], ['frag_cisma', 0.15], ['red', 0.2]] };
-      c.hp = c.maxHp = c.d.hp; c.state = 'chase'; c.noRespawn = true; c.towerFloor = AB_FUNDO; c.servoVerme = true;
-      const sp = c.lab.querySelector('span'); if (sp) sp.innerHTML = `Cria do Verme <small>Nv 92</small>`;
+      const a = rand(0, TAU), x = m.x + Math.sin(a) * 5, z = m.z + Math.cos(a) * 5, t = ['larvaAbismo', 'larvaAntiga', 'larvaCristal'][i % 3], c = spawnMob(t, null, { x, z });
+      Forca.veste(c, Math.max(3, P.lv), { nome: 'Cria do Verme', seg: 2.6, fere: .03, xp: .5 }); Object.assign(c.d, { aggro: 40, perfura: .5, drops: [['nucleo_abismo', .08], ['frag_cisma', .15]] });   /* 01/01: no nível de quem joga */
+      c.state = 'chase'; c.noRespawn = true; c.towerFloor = AB_FUNDO; c.servoVerme = c.evento = true;
       burst(new THREE.Vector3(x, groundY(x, z) + 1, z), 0x8a5a3a, 16, 3, 0.7);
     }
   }
   function limparCrias() { for (const o of mobs.filter(o => o.servoVerme)) { o.dead = true; scene.remove(o.model.g); o.lab.remove(); } mobs = mobs.filter(o => !o.servoVerme); }
   // ---------------- vida compartilhada
-  function addDmg(d) { const w = cicloId(); if (!P.vermeDmg || P.vermeDmg.w !== w) P.vermeDmg = { w, d: 0 }; P.vermeDmg.d += d; }
-  const meuDano = () => P.vermeDmg && P.vermeDmg.w === cicloId() ? P.vermeDmg.d : 0;
-  function danoOutros() { let t = 0; if (typeof Net === 'undefined' || !Net.peers) return 0; for (const r of Net.peers()) { const v = r.s && r.s.vd; if (v && v.w === cicloId() && typeof v.d === 'number') t += Math.max(0, Math.min(5e6, v.d)); } return t; }
-  const pres = () => ({ vd: P.vermeDmg && P.vermeDmg.w === cicloId() ? P.vermeDmg : null });
-  const mortoNesteCiclo = () => P.vermeCiclo === cicloId() || (VIDA - meuDano() - danoOutros() <= 0);
+  const addDmg = d => { if (boss) luta.bate(boss, d); };
+  const pres = () => ({ vd: P.vermeDmg && P.vermeDmg.c === cicloId() ? P.vermeDmg : null });
+  const mortoNesteCiclo = () => P.vermeCiclo === cicloId() || luta.falta.x <= 0;
 
+  /* no nível de quem joga (e de novo se a pessoa sobe de nível com ele acordado) */
+  function veste() { const m = boss, L = Math.max(10, P.lv); Forca.veste(m, L, { nome: MOBDEF.vermeColosso.name, seg: TEMPO, fere: .07, xp: 40, cr: 0 }); Object.assign(m.d, { boss: true, world: true, perfura: .6, zeny: [0, 0], drops: [], aggro: 0, speed: 0 }); m.vestL = L; m.evento = true; const sp = m.lab.querySelector('span'); if (sp) sp.textContent = m.d.name; }
   function acordar() {
-    const F = fundo(), b0 = BUR[irand(1, BUR.length - 1)];
+    const F = fundo(), b0 = BUR[irand(1, BUR.length - 1)]; luta.abre(cicloId()); luta.junta(); redeT = .5; if (luta.falta.x <= 0) return;   /* já caiu no jogo dos outros */
     boss = spawnMob('vermeColosso', null, { x: F.x + b0.x, z: F.z + b0.z });
-    boss.noRespawn = true; boss.hp = boss.maxHp = VIDA; boss.est = 'viaja'; boss.estT = 2.5; boss.prox = { x: boss.x, z: boss.z }; boss.sobe = 0; boss.invul = true;
+    veste();
+    boss.noRespawn = true; boss.est = 'viaja'; boss.estT = 2.5; boss.prox = { x: boss.x, z: boss.z }; boss.sobe = 0; boss.invul = true;
     aviso(boss.x, boss.z, 7, 2.5, 2.6);
     banner('🐛 O VERME COLOSSAL ACORDOU 🐛'); if (!naArena()) typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '🐛', cor: 'sangue', tag: 'CHEFE DO MUNDO', titulo: 'O Verme Colossal acordou!', sub: 'No Fundo do Abismo do Cisma. Corra para lá!', som: 'boom', seg: 9 }); Audio8.sfx('boom'); setTimeout(() => Audio8.sfx('boom'), 350);
     log('🐛 <b style="color:#ff7a40">O VERME COLOSSAL ACORDOU</b> no Fundo do Abismo! Ele sai de um buraco, ataca e mergulha: corra até o <b>círculo vermelho</b>, onde a terra treme.', 'bad');
   }
   function sumir() { if (boss) { mobs = mobs.filter(o => o !== boss); scene.remove(boss.model.g); boss.lab.remove(); } boss = null; limparAvisos(); limparCrias(); }
-  /* a mesma conta do onKill(), só para mostrar na janela dos chefes (mvp.js): [item, chance, quantos]. Mudou o prêmio? Mudar aqui também */
-  const premios = () => [...['presa_primordial', 'elmo_primordial', 'carapaca_primordial', 'anel_primordial', 'coracao_verme'].map(i => [i, .46, 1]), ['carta_vermeColosso', .1, 1], ['brasa_ancestral', 1, 12], ['lagrima_soberano', 1, 1], ['selo_forja', 1, 3], ['nucleo_abismo', 1, 20], ['frag_cisma', 1, 15], ['quitina_colossal', 1, 5], ['presa_verme', 1, 15], ['essencia', 1, 10]];
+  /* o prêmio, no nível de quem ganha. 01/01: eram 120 mil coroas para todo mundo */
+  const doFim = L => { const d = L >= 200, [r, b] = Premios.pot(L); return { cr: 8000 * L, xp: Premios.xp(L, 15), brasa_ancestral: 12, lagrima_soberano: 1, selo_forja: 3, nucleo_abismo: 20, frag_cisma: 15, frag_fenda: d ? 10 : 6, quitina_colossal: 5, presa_verme: 15, essencia: 10, [r]: 15, [b]: 12 }; }, MITICOS = ['presa_primordial', 'elmo_primordial', 'carapaca_primordial', 'anel_primordial', 'coracao_verme'];
+  /* para a janela dos chefes (mvp.js): [item, chance, quantos] */
+  const premios = () => [...MITICOS.map(i => [i, .46, 1]), ['carta_vermeColosso', .1, 1], ...Object.entries(doFim(P.lv)).filter(([k]) => k !== 'cr' && k !== 'xp').map(([k, n]) => [k, 1, n])];
   function onKill(m) {
-    boss = null; limparAvisos(); setTimeout(limparCrias, 1500);
-    if (meuDano() < MIN_DANO && !forced()) { banner('🐛 O VERME COLOSSAL CAIU'); log(`🐛 O Verme Colossal caiu, mas você não lutou o bastante para o prêmio (pelo menos ${MIN_DANO.toLocaleString('pt-BR')} de dano).`, 'sys'); P.vermeCiclo = cicloId(); return; }
-    P.vermeCiclo = cicloId(); P.vermeKills = (P.vermeKills || 0) + 1;
+    boss = null; limparAvisos(); setTimeout(limparCrias, 1500); const f = luta.abre(cicloId());
+    if (f.s < MINIMO && !forced()) { banner('O VERME COLOSSAL CAIU'); log(`O Verme Colossal caiu. Para ganhar o prêmio é preciso lutar pelo menos ${MINIMO} segundos contra ele.`, 'sys'); P.vermeCiclo = cicloId(); return; }
+    if (f.pago) return; f.pago = 1; P.vermeCiclo = cicloId(); P.vermeKills = (P.vermeKills || 0) + 1;
     if (typeof Net !== 'undefined' && Net.send && !forced()) Net.send({ t: 'mvpmorte', id: 'vm:verme', nome: 'Verme Colossal' });   // 👑 painel: quem derrubou
-    banner('🏆 O VERME COLOSSAL FOI DERROTADO! 🏆'); Audio8.sfx('level');
-    // 2 peças PRIMORDIAIS garantidas (às vezes 3), as melhores do jogo; completar as 5 leva várias vitórias
-    const MIT = ['presa_primordial', 'elmo_primordial', 'carapaca_primordial', 'anel_primordial', 'coracao_verme'].sort(() => Math.random() - 0.5), ids = MIT.slice(0, Math.random() < 0.3 ? 3 : 2), id = ids[0];
-    for (const k of ids) P.inv[k] = (P.inv[k] || 0) + 1; P.inv.quitina_colossal = (P.inv.quitina_colossal || 0) + 5; P.inv.presa_verme = (P.inv.presa_verme || 0) + 15;
-    P.inv.nucleo_abismo = (P.inv.nucleo_abismo || 0) + 20; P.inv.frag_cisma = (P.inv.frag_cisma || 0) + 15; P.inv.selo_forja = (P.inv.selo_forja || 0) + 3; P.inv.lagrima_soberano = (P.inv.lagrima_soberano || 0) + 1;   /* materiais do ✨ Despertar */
-    P.zeny += 120000; P.inv.essencia = (P.inv.essencia || 0) + 10;   /* 22/12: estava dentro do comentário e ninguém recebia */
-    if (Math.random() < 0.1) { const c = Vida.tierCarta('carta_vermeColosso'); P.inv[c] = (P.inv[c] || 0) + 1; log(`🃏 E uma raridade: <b>${ITEMS[c].name}</b>!`, 'gold'); }
+    banner('O VERME COLOSSAL FOI DERROTADO!'); Audio8.sfx('level'); P.title = 'Matador do Verme'; $('pname').innerHTML = `${P.name}<small>« ${P.title} »</small>`;
+    log(`🏆 <b>O VERME COLOSSAL FOI DERROTADO!</b> Você recebeu o título <b>« Matador do Verme »</b>. Vitórias: ${P.vermeKills}.`, 'gold');
+    const o = doFim(P.lv); log(`Do <b>Verme Colossal</b>: ${Premios.da(o)}.`, 'gold'); Premios.aviso({ img: 'ic_coroa', tag: 'CHEFE DO MUNDO', titulo: 'O Verme Colossal caiu!', seg: 10 }, o);
+    for (const id of MITICOS.slice().sort(() => Math.random() - .5).slice(0, Math.random() < .3 ? 3 : 2)) { Premios.da({ [id]: 1 }); log(`${Premios.ico(id)} Peça Primordial: <b style="color:#ff6a5a">${ITEMS[id].name}</b>!`, 'gold'); }   /* duas certas, às vezes três: completar as cinco leva várias vitórias */
+    if (Math.random() < 0.1) { const c = Vida.tierCarta('carta_vermeColosso'); Premios.da({ [c]: 1 }); log(`${Premios.ico(c)} E uma raridade: <b>${ITEMS[c].name}</b>!`, 'gold'); }
     if (typeof CartasPoder !== 'undefined' && CartasPoder) setTimeout(() => CartasPoder.tenta('mestre_verme'), 6000);
-    if (typeof Arsenal !== 'undefined' && Arsenal) Arsenal.brasas(12, 'Do Verme Colossal'); if (typeof Reliquias !== 'undefined') setTimeout(() => Reliquias.ganha('fossil_verme', 3), 4000);
-    P.title = 'Matador do Verme'; $('pname').innerHTML = `${P.name}<small>« ${P.title} »</small>`;
-    log(`🏆 <b>O VERME COLOSSAL FOI DERROTADO!</b> Você recebeu ${ids.map(k => `<b>${ITEMS[k].ic} ${ITEMS[k].name}</b>`).join(' e ')}, 20 🌑 Núcleos do Abismo, 15 🔺 Fragmentos, 3 🔰 Selos, 1 🩸 Lágrima do Soberano, 5 Quitinas Colossais, 15 Presas do Abismo, 10 Essências e <b>120.000 cr</b>. Título: « Matador do Verme ». Vitórias: ${P.vermeKills}.`, 'gold');
+    if (typeof Reliquias !== 'undefined') setTimeout(() => Reliquias.ganha('fossil_verme', 3), 4000);
     log(`🐛 Ele volta a acordar em 15 dias: <b>${fmtData(proximo())}, às 20h</b>.`, 'sys');
-    for (let i = 0; i < 16; i++) drops.push(makeDrop('zeny', irand(800, 1600), m.x + rand(-7, 7), m.z + rand(-7, 7)));
+    for (let i = 0; i < 16; i++) drops.push(makeDrop('zeny', irand(8, 16) * P.lv, m.x + rand(-7, 7), m.z + rand(-7, 7)));
     for (let i = 0; i < 6; i++) setTimeout(() => ring(m.x, m.z, 4 + i * 3, [0xffcf40, 0xff6020][i % 2], 0.8), i * 200);
     save();
   }
@@ -178,17 +174,21 @@ const Verme = (() => {
       checkT = 1;
       const deve = aqui && acordado() && !mortoNesteCiclo();
       if (deve && !boss) acordar();
-      if (!deve && boss && !boss.dead) { const venceram = mortoNesteCiclo(); sumir(); if (aqui && venceram) log('🏆 Outro grupo derrubou o Verme Colossal neste ciclo.', 'sys'); else if (aqui) log('🌑 O Verme Colossal voltou a dormir. Só daqui a 15 dias.', 'sys'); }
+      if (!deve && boss && !boss.dead) { const venceram = mortoNesteCiclo(); if (venceram && luta.lutou() >= MINIMO && P.vermeCiclo !== cicloId()) { killMob(boss); return; } sumir(); if (aqui && venceram) log('🏆 Outro grupo derrubou o Verme Colossal neste ciclo.', 'sys'); else if (aqui) log('🌑 O Verme Colossal voltou a dormir. Só daqui a 15 dias.', 'sys'); }
       const txt = acordado() && !mortoNesteCiclo() ? 'acordado' : '';
       if (txt !== ultimoAviso) { ultimoAviso = txt; if (txt && !aqui) log('🐛 <b>O Verme Colossal acordou</b> no Fundo do Abismo do Cisma (pela Cratera, perto de Solmira)! Fica acordado até as 22h.', 'gold'); }
     }
     if (boss && boss.dead) boss = null;
     if (boss) {
-      if ((nT -= dt) <= 0) { nT = 1; const F = fundo(); nArena = (aqui ? 1 : 0) + (typeof Net !== 'undefined' && Net.perto ? Net.perto(F.x, F.z, 45) : 0); nArena = Math.max(1, nArena); }
-      boss.hp = Math.min(boss.maxHp, VIDA - meuDano() - danoOutros());
-      if (boss.hp <= 0 && !boss.dead) { boss.hp = 0; killMob(boss, meuDano() >= MIN_DANO || forced() ? {} : { semPremio: true }); if (meuDano() < MIN_DANO && !forced()) onKill(boss); }
+      if ((nT -= dt) <= 0) { nT = 1; const F = fundo(); nArena = (aqui ? 1 : 0) + (typeof Net !== 'undefined' && Net.perto ? Net.perto(F.x, F.z, 45) : 0); nArena = Math.max(1, nArena); if (!boss.dead && boss.vestL !== Math.max(10, P.lv)) veste(); }
+      if (aqui) luta.passo(dt, 'x', nArena); if ((redeT -= dt) <= 0) { redeT = .5; luta.abre(cicloId()); luta.junta(); }
+      boss.hp = Math.max(1, boss.maxHp * luta.falta.x);
+      if (luta.falta.x <= 0 && !boss.dead) { boss.hp = 0; const b = boss, lutou = luta.lutou() >= MINIMO || forced(); killMob(b, lutou ? {} : { semPremio: true }); if (!lutou) onKill(b); }
     }
     tickAvisos(dt);
   }
-  return { premios, modelo, ocasioes, ai, update, addDmg, onKill, pres, escudo, txtEscudo, msgFundo, acordado, proximo, get ativo() { return !!boss; } };
+  /* o automático luta aqui sem ter que escolher bicho (auto.js) e sai dos círculos (desvio.js) */
+  const brinca = () => boss && !boss.dead && naArena() ? { nome: 'O Verme Colossal', img: 'ic_coroa' } : null;
+  if (typeof Desvio !== 'undefined') Desvio.fontes.push(() => avisos.map(a => ({ x: a.x, z: a.z, falta: a.t, idade: a.max - a.t, tem: (x, z) => Math.hypot(x - a.x, z - a.z) < a.r + .4 })));
+  return { brinca, luta, premios, modelo, ocasioes, ai, update, addDmg, onKill, pres, txtLuta, msgFundo, acordado, proximo, get ativo() { return !!boss; } };
 })();

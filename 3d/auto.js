@@ -41,7 +41,7 @@ const AutoCaca = (() => {
   /* já vem escolhido: os mesmos da última caçada, se estiverem por perto; senão, os que têm a ver com o seu nível */
   const serve = t => { const d = (MOBDEF[t].lv || 1) - P.lv; return d <= 10 && d >= -20; };   /* nem forte demais, nem fraco demais para dar XP */
   /* 01/01: num evento (brincadeira do castelo, Guerra de Guildas) o alvo é o do evento, sem ter que escolher bicho: entre uma onda e outra não há nenhum na tela para marcar */
-  const evento = () => (typeof Castelo !== 'undefined' && Castelo.brinca && Castelo.brinca()) || (typeof Guerra !== 'undefined' && Guerra.brinca && Guerra.brinca()) || (inTower(P.z) && (MASMORRAS[zoneOf(P.x, P.z)] || {}).C && MASMORRAS[zoneOf(P.x, P.z)].brinca ? MASMORRAS[zoneOf(P.x, P.z)].brinca() : null) || null;
+  const evento = () => (typeof ArenaFac !== 'undefined' && ArenaFac && ArenaFac.brinca()) || (typeof Kvx !== 'undefined' && Kvx.brinca()) || (typeof Verme !== 'undefined' && Verme.brinca()) || (typeof Castelo !== 'undefined' && Castelo.brinca && Castelo.brinca()) || (typeof Guerra !== 'undefined' && Guerra.brinca && Guerra.brinca()) || (inTower(P.z) && (MASMORRAS[zoneOf(P.x, P.z)] || {}).C && MASMORRAS[zoneOf(P.x, P.z)].brinca ? MASMORRAS[zoneOf(P.x, P.z)].brinca() : null) || null;
   const naCidade = () => typeof naCidadeXZ === 'function' ? naCidadeXZ(P.x, P.z) : !!(ZONES[zoneOf(P.x, P.z)] || {}).town;
   function escolhe() { const C = cfg(), T = pertoTipos(); C.bichos = C.bichos.filter(t => T[t]); if (C.bichos.length) return; const M = typeof Manual !== 'undefined' ? Manual.marcados.map(m => m.t).filter(t => T[t]) : [], u = M.length ? M : (C.ult || []).filter(t => T[t]); C.bichos = u.length ? u : Object.keys(T).filter(t => !ehChefe(T[t]) && !T[t].d.alfa && serve(t)); }
   function abrir() {
@@ -161,7 +161,7 @@ const AutoCaca = (() => {
       if ((m.desvT && time - m.desvT < 6) || (m.semDano && time - m.semDano < 30)) continue;   /* desviando ou sem tomar dano: outro bicho */
       const chefe = C.chefes && ehChefe(m);
       if (chefe && (m.invul || meuProtetor(m))) continue;                    // Verme debaixo da terra ou protetor do seu lado: espera
-      if (m.dead || m.isPeer || (m.d.world && !chefe && !C.bichos.includes(m.type)) || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < CLS().range + .4))) continue;   // não deu para chegar: tenta outro por 30 s
+      if (m.dead || m.isPeer || (m.d.world && !chefe && !m.evento && !C.bichos.includes(m.type)) || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < CLS().range + .4))) continue;   // não deu para chegar: tenta outro por 30 s
       const dP = Math.hypot(m.x - P.x, m.z - P.z), dC = Math.hypot(m.x - centro.x, m.z - centro.z);
       const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && (chefe || !ehChefe(m)) : m.evento || (C.bichos.includes(m.type) || chefe) && dC < C.raio || alfaMeu(m) && dC < C.raio + 14;   /* seguindo: qualquer bicho perto de você e de quem você segue */
       if (!ameaca && (!quero || !m.d.alfa && !m.evento && perigo(m))) continue;

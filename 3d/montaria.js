@@ -97,6 +97,20 @@ const Montaria = (() => {
   let selaT = 0; function sela() { const ag = performance.now(); if (ag < selaT) return; selaT = ag + 700; if (!P.inv) return; const quer = !tem() && !!R3() && Object.keys(R3().LISTA).some(temRara); if (quer && !(P.inv[SELA_RARA] > 0)) { P.inv[SELA_RARA] = 1; if (typeof buildHotbar === 'function') buildHotbar(); } else if (!quer && P.inv[SELA_RARA]) delete P.inv[SELA_RARA]; }
   /* altura de quem está montado: o = a montaria desenhada (a sua ou a de outro jogador) */
   const altura = o => o && o.rara ? R3().altura(o) : SELA;
+  /* 01/01 (o Rone: "Deveria ter pernas"): quem montava ficava com as pernas dentro do bicho. Aqui o bicho é medido uma vez, em volta da sela (meia dúzia de milissegundos):
+     topo = onde a pessoa senta; alto(x) = altura do lombo a x metros do meio; largo(y) = meia largura na altura y. Tudo contado de altura(o), então acompanha o lombo que sobe e desce.
+     Quem põe a perna de cada lado é o formas.js */
+  function assento(o) {
+    if (!o) return null; if (o.assento) return o.assento; const A0 = altura(o), q = new THREE.Vector3(), r = new THREE.Vector3(), b = new THREE.Vector3(), inv = new THREE.Matrix4(), D = .05, N = 36, alto = new Float32Array(N).fill(-9), larg = new Float32Array(40), meio = [], col = Array.from({ length: N }, () => []), lin = Array.from({ length: 40 }, () => []); o.raiz.updateMatrixWorld(true); inv.copy(o.raiz.matrixWorld).invert();
+    const conta = (x, y, z) => { if (z < -.10 || z > .30) return; x = Math.abs(x); y -= A0; if (y > .55 || y < -1.2) return; if (x < .16 && z < .18) meio.push(y); const i = Math.floor(x / D); if (i < N) col[i].push(y); const j = Math.floor((y + 1.2) / D); if (j >= 0 && j < 40) lin[j].push(x); };
+    o.raiz.traverse(m => {
+      if (!m.isMesh || !m.visible || !m.geometry.attributes.position) return; const G = m.geometry.attributes, P = G.position, J = G.skinIndex, W = G.skinWeight, n = P.count, X = new Float32Array(n * 3), w8 = W && W.array instanceof Uint8Array && !W.normalized ? 255 : 1, E = W ? ['X', 'Y', 'Z', 'W'].slice(0, W.itemSize) : [], MB = m.isSkinnedMesh ? m.skeleton.bones.map((bo, i) => new THREE.Matrix4().multiplyMatrices(bo.matrixWorld, m.skeleton.boneInverses[i])) : null;
+      for (let i = 0; i < n; i++) { b.fromBufferAttribute(P, i); if (MB) { q.set(0, 0, 0); let t = 0; for (const e of E) { const w = W['get' + e](i) / w8; if (!(w > 0)) continue; q.addScaledVector(r.copy(b).applyMatrix4(MB[J['get' + e](i)]), w); t += w; } if (t < .01) { X[i * 3 + 2] = 99; continue; } q.multiplyScalar(1 / t); } else q.copy(b).applyMatrix4(m.matrixWorld); q.applyMatrix4(inv); X[i * 3] = q.x; X[i * 3 + 1] = q.y; X[i * 3 + 2] = q.z; conta(q.x, q.y, q.z); }
+      const I = m.geometry.index ? m.geometry.index.array : null, L = I ? I.length : n; for (let k = 0; k + 2 < L; k += 3) { const a = (I ? I[k] : k) * 3, c = (I ? I[k + 1] : k + 1) * 3, d = (I ? I[k + 2] : k + 2) * 3; if (Math.min(X[a + 2], X[c + 2], X[d + 2]) > .30 || Math.max(X[a + 2], X[c + 2], X[d + 2]) < -.10) continue; conta((X[a] + X[c]) / 2, (X[a + 1] + X[c + 1]) / 2, (X[a + 2] + X[c + 2]) / 2); conta((X[c] + X[d]) / 2, (X[c + 1] + X[d + 1]) / 2, (X[c + 2] + X[d + 2]) / 2); conta((X[a] + X[c] + X[d]) / 3, (X[a + 1] + X[c + 1] + X[d + 1]) / 3, (X[a + 2] + X[c + 2] + X[d + 2]) / 3); } });
+    /* fivela, arção, ponta de cristal e espinho não contam como lombo: vale o ponto abaixo do qual está quase tudo */
+    const cume = (L, k) => { L.sort((a, c) => a - c); return L.length ? L[Math.min(L.length - 1, Math.floor(L.length * k))] : null; }, topo = cume(meio, .80) ?? 0; let ant = topo; for (let i = 0; i < N; i++) { const v = cume(col[i], .84); alto[i] = v === null ? -9 : i * D < .60 ? Math.min(v, ant + .01) : v; if (v !== null) ant = alto[i]; } for (let j = 0; j < 40; j++) larg[j] = cume(lin[j], .93) ?? 0;
+    return o.assento = { topo, alto: x => { const i = Math.abs(x) / D; return i >= N ? -9 : alto[Math.floor(i)]; }, largo: y => { const j = Math.floor((y + 1.2) / D); return j < 0 || j >= 40 ? 0 : larg[j]; } };
+  }
   function renova() { if (minha) { scene.remove(minha.raiz); minha = null; } }
   const mult = () => (P.montado && tem() ? (typeof Ninho !== 'undefined' && Ninho ? Ninho.vel() : VEL) : 1);
   const pres = () => (P.montado ? { mt: aparencia(), ...(nivelMeu() > 1 ? { ml: nivelMeu() } : {}) } : {});
@@ -110,5 +124,5 @@ const Montaria = (() => {
     if (r.mont) r.mont.raiz.visible = false;
     return false;
   }
-  return { ID, SELA, altura, aparencia, nomeDe, pode, get minha() { return minha; }, criar, animar, renova, subir, descer, alternar, update, mult, pres, remoto, tem, podeAqui };
+  return { ID, SELA, altura, assento, aparencia, nomeDe, pode, get minha() { return minha; }, criar, animar, renova, subir, descer, alternar, update, mult, pres, remoto, tem, podeAqui };
 })();

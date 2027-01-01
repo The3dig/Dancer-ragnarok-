@@ -1,5 +1,8 @@
 // Setas para encolher os quadros da tela (o de mensagens, à esquerda, e o de missões, à direita).
 // Tocou na seta: o quadro some e fica só a seta; tocou de novo: ele volta. O jogo lembra a escolha.
+// 01/01 (o Rone, com foto do quadro de missões por cima do botão de correr: "embolou [...] podia deixar a gente colocar ali em cima e ajustar sozinhos"):
+// o quadro de missões pode ser arrastado pela barra do título. Ele fica onde a pessoa deixou (guardado no aparelho), nunca passa por cima dos botões
+// redondos (o que não cabe, rola por dentro) e uma segunda setinha devolve ao lugar de antes.
 const Encolher = (() => {
   const QUADROS = [{ id: 'chat', lado: 'esq', nome: 'mensagens' }, { id: 'quest', lado: 'dir', nome: 'missões' }];
   const chave = id => 'encolher-' + id;
@@ -55,7 +58,39 @@ const Encolher = (() => {
     const p = pos[q.id]; if (!p || some) { b.style.display = 'none'; return; }
     const f = ler(q.id), top = Math.max(0, p.top), left = q.lado === 'esq' ? (f ? p.l : p.r - 22) : (f ? p.r - 22 : p.l - 25);
     if (cobre(left, top)) { b.style.display = 'none'; return; }
-    b.style.display = ''; b.style.top = top + 'px'; b.style.left = left + 'px';
+    /* arrastado para a beirada, a seta passa para o outro lado do quadro */
+    const esq = left < 2 && q.lado === 'dir' && !f ? p.r + 3 : left;
+    b.style.display = ''; b.style.top = top + 'px'; b.style.left = esq + 'px';
+    if (q.id === 'quest') { volta.style.display = !f && lugar() ? '' : 'none'; volta.style.top = (top + 28) + 'px'; volta.style.left = esq + 'px'; }
+  }
+  // ---------------- arrastar o quadro de missões
+  const LUG = 'quadro-missoes', zoomHud = () => { const h = document.getElementById('hud'); return parseFloat((h && h.style.zoom) || '1') || 1; }, real = el => typeof rectReal === 'function' ? rectReal(el) : el.getBoundingClientRect();
+  let lug = null, arrasta = null; try { lug = JSON.parse(localStorage.getItem(LUG) || 'null'); } catch (e) { }
+  const lugar = () => lug && lug.x >= 0 && lug.y >= 0 ? lug : null, volta = document.createElement('button');
+  /* x e y guardados de 0 a 1 (do espaço que sobra na tela): o quadro continua no mesmo canto quando a janela muda de tamanho */
+  function arruma() {
+    const el = document.getElementById('quest'); if (!el || getComputedStyle(el).display === 'none') return; const r0 = real(el); if (!r0.width) return;
+    const W = innerWidth, H = innerHeight, w = r0.width, z = zoomHud(), L = lugar(), MIN = 96 * z; let x, y;
+    if (L) { x = L.x * (W - w); y = L.y * (H - MIN); } else { x = null; const m = document.getElementById('mapbox'), b = m && real(m); y = b && b.height ? b.bottom + 7 * z : r0.top; }
+    const X = x === null ? r0.left : x; let teto = H - 6;
+    for (const b of document.querySelectorAll('#tbtns button, #hotbar')) { if (b.classList.contains('hidden')) continue; const o = real(b); if (!o.width || o.right < X + 4 || o.left > X + w - 4 || o.bottom < y) continue; teto = Math.min(teto, o.top - 7 * z); }
+    y = Math.max(4, Math.min(y, teto - MIN));
+    const S = el.style, t = (y / z).toFixed(1) + 'px', h = Math.max(60, (teto - y) / z).toFixed(1) + 'px', l = x === null ? '' : (x / z).toFixed(1) + 'px';
+    if (S.top !== t) S.top = t; if (S.maxHeight !== h) S.maxHeight = h; if (S.left !== l) { S.left = l; S.right = l ? 'auto' : ''; }
+    const wb = el.querySelector('.wb'); if (wb) wb.classList.toggle('rola', wb.scrollHeight - wb.clientHeight - wb.scrollTop > 6);   /* tem mais embaixo: a última linha some aos poucos */
+  }
+  /* toque de verdade: encostou e soltou no mesmo lugar. Arrastar pela barra do título muda o quadro de lugar; arrastar por dentro rola a lista */
+  function toque(el, fn) {
+    let t = null, x0 = 0, y0 = 0, dx = 0, dy = 0, pego = null;
+    el.addEventListener('pointerdown', e => { if (e.button > 0) return; t = e.target; x0 = e.clientX; y0 = e.clientY; pego = e.pointerId; const r = real(el); dx = x0 - r.left; dy = y0 - r.top; arrasta = null; if (t.closest('.wt')) e.preventDefault(); });
+    addEventListener('pointermove', e => {
+      if (!t || e.pointerId !== pego || (!arrasta && Math.hypot(e.clientX - x0, e.clientY - y0) < 8)) return;
+      if (!arrasta) { if (!t.closest('.wt') && !t.dataset.barra) { t = null; return; } arrasta = true; el.classList.add('arrasta'); }
+      const r = real(el), W = innerWidth, H = innerHeight, z = zoomHud(), x = Math.max(4, Math.min(W - r.width - 4, e.clientX - dx)), y = Math.max(4, Math.min(H - 96 * z, e.clientY - dy));
+      lug = { x: x / Math.max(1, W - r.width), y: y / Math.max(1, H - 96 * z) }; arruma(); posicionar(QUADROS[1]); e.preventDefault();
+    }, { passive: false });
+    const fim = (e, vale) => { if (!t || e.pointerId !== pego) return; const a = t; t = null; if (arrasta) { arrasta = null; el.classList.remove('arrasta'); try { localStorage.setItem(LUG, JSON.stringify(lug)); } catch (x) { } return; } if (vale) fn({ target: a }); };
+    addEventListener('pointerup', e => fim(e, true)); addEventListener('pointercancel', e => fim(e, false));
   }
   function iniciar() {
     for (const q of QUADROS) {
@@ -63,9 +98,11 @@ const Encolher = (() => {
       b.addEventListener('click', e => { e.stopPropagation(); const el = document.getElementById(q.id); if (el) el.classList.remove('grande'); gravar(q.id, !ler(q.id)); if (typeof Audio8 !== 'undefined') Audio8.sfx('click'); aplicar(q); });
       document.body.appendChild(b); aplicar(q);
     }
-    setInterval(() => { for (const q of QUADROS) posicionar(q); }, 150);
-    addEventListener('resize', () => { for (const q of QUADROS) posicionar(q); });
+    volta.className = 'enc-seta enc-volta'; volta.type = 'button'; volta.title = 'Devolver o quadro de missões ao lugar de antes'; volta.style.display = 'none'; volta.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 9h9a5 5 0 0 1 0 10H8M9 5 5 9l4 4"/></svg>';
+    volta.addEventListener('click', e => { e.stopPropagation(); lug = null; try { localStorage.removeItem(LUG); } catch (x) { } if (typeof Audio8 !== 'undefined') Audio8.sfx('click'); arruma(); posicionar(QUADROS[1]); }); document.body.appendChild(volta);
+    let n = 0; setInterval(() => { if (!arrasta && ++n % 4 === 0) arruma(); for (const q of QUADROS) posicionar(q); }, 150);
+    addEventListener('resize', () => { arruma(); for (const q of QUADROS) posicionar(q); });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
-  return { aplicar: () => QUADROS.forEach(aplicar) };
+  return { aplicar: () => QUADROS.forEach(aplicar), arruma, toque };
 })();

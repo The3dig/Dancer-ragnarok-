@@ -17,6 +17,7 @@ const Faccoes = (() => {
   const lado = (cls) => LADO[cls || (typeof P !== 'undefined' && P && P.cls)] || null;
   const logado = () => typeof Nuvem !== 'undefined' && Nuvem.logado;
   let fila = 0, placar = null, ultBusca = 0, avisou = false, avisoBat = null;
+  const SELO = (window.GAME_BASE || '') + 'arte/ui/selo_dg_facc.webp', ditos = {};
   const ouvintes = [];
   const avisar = () => { for (const f of ouvintes) { try { f(placar); } catch (e) { } } };
 
@@ -55,10 +56,12 @@ const Faccoes = (() => {
     enviar();
     /* ⚔️ hora da batalha: aviso grande para todo mundo, esteja onde estiver */
     if (placar) { const t = agora();
+      if (typeof ArenaFac !== 'undefined' && ArenaFac && ArenaFac.confere) ArenaFac.confere(placar);   /* o prêmio de quem lutou e saiu antes do fim */
+      for (const m of [15, 5]) { const falta = placar.batalha - t; if (falta <= m * 60e3 && falta > (m - 2) * 60e3 && !ditos[placar.ciclo + '|' + m]) { ditos[placar.ciclo + '|' + m] = 1; const q = Math.max(1, Math.round(falta / 60e3)); if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ img: SELO, cor: 'sangue', tag: `EM ${q} MINUTOS`, titulo: 'Batalha das Facções', sub: 'Luz contra Escuridão, na arena ao sul do Limiar. Vale para qualquer nível, e cair não custa nada.' }); } }
       if (t >= placar.batalha - 35 * 60e3 && t < placar.fimBatalha) buscar();
       if (t >= placar.batalha && t < placar.fimBatalha && !placar.resultado && avisoBat !== placar.ciclo) {
         avisoBat = placar.ciclo;
-        if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ ic: '⚔️', cor: 'sangue', tag: 'GUERRA DAS FACÇÕES', titulo: 'A batalha começou!', sub: 'Arena das Facções: na Central das Masmorras, siga a ponte ao sul.' });
+        if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ img: SELO, cor: 'sangue', tag: 'BATALHA DAS FACÇÕES', titulo: 'A batalha começou!', sub: 'Arena das Facções: na Central das Masmorras, siga a ponte ao sul.' });
         log('⚔️ <b>A Batalha das Facções começou!</b> Vá à <b>Central das Masmorras</b> e siga a ponte ao sul até a Arena.', 'gold');
       } }
   }, 60e3);

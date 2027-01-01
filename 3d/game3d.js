@@ -1942,8 +1942,6 @@ function dmgMob(m, base, crit, magic, color) {
   let dmg = Math.max(1, Math.round(base * (1 + Math.min(2, gapLv * 0.04)) * rand(0.9, 1.1) - m.d.def * (magic ? 0.4 : 1) * (typeof Poderes !== 'undefined' ? 1 - Poderes.v('perfura') : 1)));
   if (crit) dmg = Math.round(dmg * (1.8 + stats.critSobra() + (typeof Poderes !== 'undefined' ? Poderes.v('critDano') : 0)));
   if (m.d.facLado && typeof Faccoes !== 'undefined' && Faccoes.lado() === m.d.facLado) { floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, 'É o seu protetor!', 'miss'); return 0; }   /* ⚔️ ninguém bate no protetor do próprio lado */
-  if (m.type === 'kravenox') dmg = Math.max(1, Math.round(dmg * Kvx.escudo()));
-  if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') dmg = Math.max(1, Math.round(dmg * Verme.escudo()));   // o Verme tem o mesmo escudo   // Escudo do Cisma: com pouca gente na arena ele quase não sente
   if (m.devora) dmg = Math.max(1, Math.round(dmg * Devorador.escudo()));   /* 🌑 a carapaça do Devorador */
   /* 🪤 captura ligada (mascotes.js): o golpe para em 5% da vida, venha de onde vier (espinhos, insígnias, companheiros), para o bicho não morrer */
   if (typeof Mascotes !== 'undefined' && Mascotes.cap) { dmg = Mascotes.segura(m, dmg); if (!(dmg > 0)) { m.flash = 0.12; m.state = 'chase'; m.lastHit = time; return 0; } }
@@ -2129,7 +2127,7 @@ function bossBar(dt) {
   if (!bar) { bar = document.createElement('div'); bar.id = 'bossbar'; bar.className = 'hidden'; bar.innerHTML = '<div class="kn"></div><div class="kt"><b></b><em></em></div><div class="kesc"></div>'; $('hud').appendChild(bar); }
   let best = null, bd = 1e9;
   for (const m of mobs) {
-    if (m.dead || m.type === 'kravenox' || m.servoKvx || m.servoVerme || !(m.d.boss || m.d.mini || m.d.field || m.d.alfa || m.towerGuard)) continue;
+    if (m.dead || m.type === 'kravenox' || m.servoKvx || m.servoVerme || m.d.facLado || !(m.d.boss || m.d.mini || m.d.field || m.d.alfa || m.towerGuard)) continue;
     const d = Math.hypot(m.x - P.x, m.z - P.z); if (m.d.alfa && d > 14 && m.state !== 'chase' && m.hp >= m.maxHp) continue;   /* o alfa mora ali: a barra só na luta ou bem perto (de longe, quem avisa é o alfas.js) */
     if (d < 40 && d < bd) { bd = d; best = m; }
   }
@@ -2138,9 +2136,9 @@ function bossBar(dt) {
   const kn = `${best.d.alfa ? '⭐' : '☠'} ${best.d.name.toUpperCase()} <small>Nv ${best.d.lv}</small>`;
   if (bar.dataset.n !== kn) { bar.querySelector('.kn').innerHTML = kn; bar.dataset.n = kn; }
   bar.querySelector('.kt b').style.width = pct + '%';
-  bar.querySelector('.kt em').textContent = `${Math.max(0, Math.ceil(best.hp)).toLocaleString('pt-BR')} / ${best.maxHp.toLocaleString('pt-BR')} (${pct < 1 && pct > 0 ? '<1' : Math.round(pct)}%)`;
+  bar.querySelector('.kt em').textContent = best.type === 'vermeColosso' ? `${Math.max(1, Math.ceil(pct))}%` : `${Math.max(0, Math.ceil(best.hp)).toLocaleString('pt-BR')} / ${best.maxHp.toLocaleString('pt-BR')} (${pct < 1 && pct > 0 ? '<1' : Math.round(pct)}%)`;
   bar.classList.toggle('alfa', !!best.d.alfa); bar.classList.remove('hidden');
-  const ke = bar.querySelector('.kesc'), et = best.type === 'vermeColosso' && typeof Verme !== 'undefined' ? Verme.txtEscudo() : '';
+  const ke = bar.querySelector('.kesc'), et = best.type === 'vermeColosso' && typeof Verme !== 'undefined' ? Verme.txtLuta() : '';
   if (ke.dataset.t !== et) { ke.dataset.t = et; ke.innerHTML = et; }
   const ev = $('evocard'), er = ev && !ev.classList.contains('hidden') && !ev.classList.contains('mini') ? ev.getBoundingClientRect() : null;
   bar.style.top = er && er.height ? (er.bottom + 4) + 'px' : '';                       // não fica embaixo do aviso grande de evolução
@@ -2195,6 +2193,7 @@ function onDeath() {
   if (typeof Arena !== 'undefined' && inTower(P.z) && zoneOf(P.x, P.z) === 'arena') { Arena.morreu(); return; }
   if (inTower(P.z) && zoneOf(P.x, P.z) === 'forte') { Guerra.morreu(); return; }   // ⚔️ na arena não se perde nada
   if (P.z > 300 && MASMORRAS[zoneOf(P.x, P.z)] && MASMORRAS[zoneOf(P.x, P.z)].morreu) { MASMORRAS[zoneOf(P.x, P.z)].morreu(); return; }   /* 🔴 lugar onde cair não custa nada (carmesim.js) */
+  if (typeof ArenaFac !== 'undefined' && ArenaFac && ArenaFac.batalhaEm(P.x, P.z)) { ArenaFac.morreu(); return; }   /* ⚔️ batalha das facções */
   P.mortes = (P.mortes || 0) + 1;
   const lost = Math.min(P.xp, Math.floor(xpNeed(P.lv) * 0.05));
   P.xp -= lost; P.deathXp = lost;
@@ -2680,8 +2679,9 @@ function updatePlayer(dt) {
     P.deadT -= dt;
     if (P.deadT <= 0) {
       P.dead = false; P.hp = Math.round(stats.maxHp() * 0.5); P.sp = Math.round(stats.maxSp() * 0.5);
-      const h = P.voltaCastelo && typeof Castelo !== 'undefined' ? Castelo.volta() : P.voltaForte && typeof Guerra !== 'undefined' ? Guerra.volta() : P.voltaArena && typeof Arena !== 'undefined' ? Arena.volta() : typeof Carmesim !== 'undefined' && Carmesim && Carmesim.dentro() ? Carmesim.volta() : inMem(P.x, P.z) ? { x: MREF.x + 3, z: MREF.z + 7 } : inCidade(P.x, P.z) ? { x: CREF.x + 3, z: CREF.z + 7 } : homePos();   /* nas terras do fundo, volta para a cidade de lá */
+      const h = P.voltaFac ? ArenaFac.volta() : P.voltaCastelo && typeof Castelo !== 'undefined' ? Castelo.volta() : P.voltaForte && typeof Guerra !== 'undefined' ? Guerra.volta() : P.voltaArena && typeof Arena !== 'undefined' ? Arena.volta() : typeof Carmesim !== 'undefined' && Carmesim && Carmesim.dentro() ? Carmesim.volta() : inMem(P.x, P.z) ? { x: MREF.x + 3, z: MREF.z + 7 } : inCidade(P.x, P.z) ? { x: CREF.x + 3, z: CREF.z + 7 } : homePos();   /* nas terras do fundo, volta para a cidade de lá */
       if (P.voltaForte) { P.voltaForte = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); }
+      if (P.voltaFac) { P.voltaFac = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); }
       if (P.voltaCastelo) { P.voltaCastelo = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); }   /* 22/12: esta linha estava dentro do comentário: quem morria no Duelo uma vez voltava sempre para o castelo */
       P.x = h.x; P.z = h.z; P.y = groundY(P.x, P.z);
     }
@@ -2989,7 +2989,7 @@ function animateSprite(dt) {
   const mont = !!P.montado && typeof Montaria !== 'undefined';
   if (mont) Montaria.update(dt); else if (typeof Montaria !== 'undefined') Montaria.update(dt);
   const nd = typeof Nado !== 'undefined' && Nado.ativo;
-  L.sprite.update(dt, { nada: nd ? Nado.S.ang : undefined, vel: stats.speed(), face: P.face, moving: nd ? Nado.S.mexe : P.moving && P.onGround && !mont, jump: mont ? Montaria.altura(Montaria.minha) : P.flutua || 0, plana: P.planaT > 0, atk: Math.max(P.attackAnim, P.cast), gorro: typeof Chapeus !== 'undefined' ? Chapeus.visual() : null, dead: P.dead, flash: P.hurtT > 0, fury: !!P.buffs.furia, sit: P.sit || mont, gesto: typeof Gestos !== 'undefined' && !mont ? Gestos.meu() : null, dourado: typeof Cos !== 'undefined' && Cos.nivelIrmandade ? Cos.nivelIrmandade() : 0, traje: typeof Loja !== 'undefined' && Loja.meu() ? Loja.brilhoDe(Loja.meu()) : typeof Trajes !== 'undefined' ? Trajes.cor() : 0, trajeK: typeof Loja !== 'undefined' && Loja.meu() ? 0.24 : typeof Trajes !== 'undefined' ? Trajes.forca() : 0, skin: (typeof Loja !== 'undefined' && Loja.fxDe(Loja.meu())) || ((P.tier || 0) >= 3 && !L.sprite.forma3d ? FX_QUARTA[P.cls] || FX_QUARTA.erya : null), gy: (running ? groundY(P.x, P.z) : P.y) - P.y });
+  L.sprite.update(dt, { nada: nd ? Nado.S.ang : undefined, vel: stats.speed(), face: P.face, moving: nd ? Nado.S.mexe : P.moving && P.onGround && !mont, jump: mont ? Montaria.altura(Montaria.minha) : P.flutua || 0, mt: mont ? Montaria.minha : null, plana: P.planaT > 0, atk: Math.max(P.attackAnim, P.cast), gorro: typeof Chapeus !== 'undefined' ? Chapeus.visual() : null, dead: P.dead, flash: P.hurtT > 0, fury: !!P.buffs.furia, sit: P.sit || mont, gesto: typeof Gestos !== 'undefined' && !mont ? Gestos.meu() : null, dourado: typeof Cos !== 'undefined' && Cos.nivelIrmandade ? Cos.nivelIrmandade() : 0, traje: typeof Loja !== 'undefined' && Loja.meu() ? Loja.brilhoDe(Loja.meu()) : typeof Trajes !== 'undefined' ? Trajes.cor() : 0, trajeK: typeof Loja !== 'undefined' && Loja.meu() ? 0.24 : typeof Trajes !== 'undefined' ? Trajes.forca() : 0, skin: (typeof Loja !== 'undefined' && Loja.fxDe(Loja.meu())) || ((P.tier || 0) >= 3 && !L.sprite.forma3d ? FX_QUARTA[P.cls] || FX_QUARTA.erya : null), gy: (running ? groundY(P.x, P.z) : P.y) - P.y });
   lyra.visible = true;
 }
 function animateModel(dt) {
@@ -3125,8 +3125,8 @@ function updateHUD() {
   const qh2 = (typeof Quests !== 'undefined' ? Quests.html(!ui.quest) : qh) || `<div class="wt">📜 Missões</div><div class="wb">Todas concluídas!</div>`;
   const dsf = (typeof Grupo !== 'undefined' ? Grupo.html() : '') + (typeof Desafios !== 'undefined' && Desafios.painel ? Desafios.painel() : '');                // etapa dos amigos/desafios que você está caçando
   const qh3 = dsf ? (qh2.endsWith('</div></div>') ? qh2.slice(0, -6) + dsf + '</div>' : qh2 + `<div class="wb">${dsf}</div>`) : qh2;
-  if ($('quest').dataset.h !== qh3) { $('quest').innerHTML = qh3; $('quest').dataset.h = qh3; }
-  if (!$('quest').dataset.on) { $('quest').dataset.on = 1; $('quest').addEventListener('pointerdown', e => { if (e.target.closest('[data-grupo]') && typeof Grupo !== 'undefined') { Grupo.painel(); return; } { const ev = e.target.closest('[data-evo]'); if (ev && typeof Quests !== 'undefined') { Quests.evoVai(ev.dataset.evo); $('quest').dataset.h = ''; return; } } if (e.target.closest('[data-dsf]') && typeof Desafios !== 'undefined') { Desafios.abrirFoco(); return; } if (e.target.closest('[data-qgo]')) { if (AUTO.on) autoStop('🚶 Parou.'); else autoStart(); $('quest').dataset.h = ''; return; } if (e.target.closest('.wt, .qmore') && typeof Quests !== 'undefined') { Audio8.sfx('click'); Quests.journal(); return; } const t = e.target.closest('[data-q]'); if (t && typeof Quests !== 'undefined') { const same = P.qFocus === t.dataset.q; if (same && AUTO.on) autoStop('🚶 Parou.'); else Quests.quadroVai(t.dataset.q); $('quest').dataset.h = ''; } }); }
+  if ($('quest').dataset.h !== qh3) { const Q = $('quest'), w = Q.querySelector('.wb'), st = w ? w.scrollTop : 0; Q.innerHTML = qh3; Q.dataset.h = qh3; if (st) { const n = Q.querySelector('.wb'); if (n) n.scrollTop = st; } Encolher.arruma(); }
+  if (!$('quest').dataset.on) { $('quest').dataset.on = 1; Encolher.toque($('quest'), e => { if (e.target.closest('[data-grupo]') && typeof Grupo !== 'undefined') { Grupo.painel(); return; } { const ev = e.target.closest('[data-evo]'); if (ev && typeof Quests !== 'undefined') { Quests.evoVai(ev.dataset.evo); $('quest').dataset.h = ''; return; } } if (e.target.closest('[data-dsf]') && typeof Desafios !== 'undefined') { Desafios.abrirFoco(); return; } if (e.target.closest('[data-qgo]')) { if (AUTO.on) autoStop('🚶 Parou.'); else autoStart(); $('quest').dataset.h = ''; return; } if (e.target.closest('.wt, .qmore') && typeof Quests !== 'undefined') { Audio8.sfx('click'); Quests.journal(); return; } const t = e.target.closest('[data-q]'); if (t && typeof Quests !== 'undefined') { const same = P.qFocus === t.dataset.q; if (same && AUTO.on) autoStop('🚶 Parou.'); else Quests.quadroVai(t.dataset.q); $('quest').dataset.h = ''; } }); }
   if (!$('statwin').classList.contains('hidden')) renderStats();
 }
 // indicador de ritmo

@@ -3,7 +3,8 @@
 //  novo. Tá no modelo velho ainda".
 //    Mural3D.monta(cidade, contratos)   devolve o quadro pronto (frente = +z, chão = y 0). contratos: as caças daquela cidade (quests.js)
 //  O corpo é um só para as nove cidades. Os cartazes da frente são os contratos DE VERDADE da cidade, com o retrato do bicho; eles só são
-//  pintados quando alguém chega perto. Atrás ficam os avisos do povo. Arte nossa; criado para o jogo, não está no livro.
+//  pintados quando alguém chega perto. Os dois lados são iguais (01/01, o Rone, com foto das costas: "Quadro sem arrumar": quem vinha da praça
+//  só via bilhetes miúdos): letreiro e contratos em cima, avisos do povo embaixo. Arte nossa; criado para o jogo, não está no livro.
 //  Mudar o tamanho: conferir PE (a colisão, em quests.js) e a altura do "!" (ALTO).
 // =====================================================================
 'use strict';
@@ -41,8 +42,8 @@ const Mural3D = (() => {
     o.p(caixa, CARVE, 0, 2.86, 0, 2.5, .2, .16); for (const k of [-1, 1]) for (let i = 0; i < 9; i++) o.p(bola, OURO, -1.0 + i * .25, 2.86, k * .085, .03, .03, .018);
     /* telhado de ardósia roxa, com a cumeeira de latão velho, e a caveira */
     o.em(0, 0, 0, PI / 2, 1, () => C.telhado(o, TELHA, 1.34, 3.34, .58, 3.06, { fil: 5, esp: .055, cede: .06, abre: .07, nz: 6 })); o.em(0, 3.58, .1, 0, .86, () => caveira(o));
-    /* letreiro na frente do beiral (de cima, o telhado tapava as letras), preso por ferros, com florão nas pontas */
-    o.p(caixa, CARVE, 0, 3.1, .84, 2.3, .4, .08); for (const k of [-1, 1]) { o.p(caixa, OURO, 0, 3.1 + k * .2, .85, 2.38, .038, .1); o.p(caixa, OURO, k * 1.16, 3.1, .85, .038, .42, .1); o.p(torno([[0, -.07], [.06, 0], [.03, .05], [.012, .15], [0, .16]], 6), OURO, k * 1.19, 3.1, .86, 1, 1, 1, 0, 0, -k * PI / 2); o.p(afila([[k * .8, 3.24, .8], [k * .8, 3.3, .6], [k * .8, 3.34, .42]], .022, .022, 4, 5), FERRO); }
+    /* letreiro nos dois beirais (de cima, o telhado tapava as letras), preso por ferros, com florão nas pontas */
+    for (const f of [1, -1]) { o.p(caixa, CARVE, 0, 3.1, .84 * f, 2.3, .4, .08); for (const k of [-1, 1]) { o.p(caixa, OURO, 0, 3.1 + k * .2, .85 * f, 2.38, .038, .1); o.p(caixa, OURO, k * 1.16, 3.1, .85 * f, .038, .42, .1); o.p(torno([[0, -.07], [.06, 0], [.03, .05], [.012, .15], [0, .16]], 6), OURO, k * 1.19, 3.1, .86 * f, 1, 1, 1, 0, 0, -k * PI / 2); o.p(afila([[k * .8, 3.24, .8 * f], [k * .8, 3.3, .6 * f], [k * .8, 3.34, .42 * f]], .022, .022, 4, 5), FERRO); } }
     /* prateleira da direita, com o livro de registro, a vela e a pena */
     o.p(caixa, CARV, .74, .99, .24, .7, .05, .32); for (const s of [-1, 1]) o.p(afila([[.74 + s * .26, .97, .34], [.74 + s * .26, .84, .28], [.74 + s * .26, .72, .12]], .025, .025, 4, 5), FERRO); C.livro(o, .68, 1.015, .25, .25, ROXO, 1); o.p(cil6, PAPEL, .98, 1.07, .22, .032, .11, .032); o.p(GEO.cone, CHAMA, .98, 1.16, .22, .016, .07, .016); o.p(torno([[0, 0], [.05, 0], [.055, .05], [.025, .075], [0, .075]], 8), FERRO, .48, 1.015, .28); o.p(afila([[.48, 1.07, .28], [.44, 1.2, .27], [.37, 1.31, .25]], .004, .02, 4, 4), PAPEL);
     /* ao pé do quadro: cesto com contratos enrolados, lanças e escudo encostados */
@@ -94,25 +95,24 @@ const Mural3D = (() => {
   }
   const malha = (G, mat) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(G.p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(G.u, 2)); g.setIndex(G.i); g.computeVertexNormals(); const m = new THREE.Mesh(g, mat); m.receiveShadow = true; return m; };
   let letra = null;
-  function letreiro() {
+  function letreiro(lado) {
     if (!letra) { const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const x = c.getContext('2d'), t = textura(c); letra = new THREE.MeshLambertMaterial({ map: t, transparent: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .45, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); letra.onBeforeCompile = sh => verHeroi(sh); letra.customProgramCacheKey = () => 'muralLetra';
       const pinta = () => { x.clearRect(0, 0, 1024, 160); x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; cabe(x, 'QUADRO DE CAÇA', 960, 104); x.lineWidth = 16; x.strokeStyle = '#1c0f07'; x.strokeText('QUADRO DE CAÇA', 512, 84); const g = x.createLinearGradient(0, 36, 0, 130); g.addColorStop(0, '#ffeeb8'); g.addColorStop(.55, '#ecbc50'); g.addColorStop(1, '#b87a24'); x.fillStyle = g; x.fillText('QUADRO DE CAÇA', 512, 84); t.needsUpdate = true; }; pinta(); fontes().then(pinta); }
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.24, 2.24 * 160 / 1024), letra); m.position.set(0, 3.1, .884); return m;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2.24, 2.24 * 160 / 1024), letra); m.position.set(0, 3.1, .884 * lado); m.rotation.y = lado > 0 ? 0 : PI; return m;
   }
   function monta(cidade, contratos) {
     const g = new THREE.Group(), rd = (() => { let h = 0; for (const ch of cidade) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return sorteio(h % 9973 + 1); })(), ordem = AVISOS.map((_, i) => i).sort(() => rd() - .5); let prox = 0;
-    g.add(C.peca('mural', corpo, {}, [3.4, 4.3, 1.7])); g.add(letreiro());
+    g.add(C.peca('mural', corpo, {}, [3.4, 4.3, 1.7])); g.add(letreiro(1), letreiro(-1));
     const uvA = () => { const q = ordem[prox++ % ordem.length], a = q % AL, b = Math.floor(q / AL); return [a / AL, b / AA, (a + 1) / AL, (b + 1) / AA]; }, P = { p: [], u: [], i: [] };
-    for (const [x, y] of [[-.84, 1.25], [-.4, 1.23], [.05, 1.25]]) folha(P, x, y, .33, .41, (rd() - .5) * .2, 1, uvA(), .03 + rd() * .03);
-    for (const [x, y, k] of [[-.72, 2.02, .5], [-.1, 2.06, .54], [.6, 2.0, .5], [-.42, 1.38, .46], [.28, 1.36, .48], [.84, 1.34, .36]]) folha(P, x + (rd() - .5) * .08, y + (rd() - .5) * .06, k, k * 1.25, (rd() - .5) * .24, -1, uvA(), .02 + rd() * .04);
+    for (const lado of [1, -1]) for (const [x, y] of lado > 0 ? [[-.84, 1.25], [-.4, 1.23], [.05, 1.25]] : [[-.66, 1.25], [-.2, 1.23], [.26, 1.25], [.72, 1.24]]) folha(P, x, y, .33, .41, (rd() - .5) * .12, lado, uvA(), .03 + rd() * .03);
     g.add(malha(P, avisos())); FALTA.push({ g, contratos, rd }); return g;
   }
   /* os cartazes: só quando o herói chega a 70 m (a lista de caças de alguns lugares só fica completa depois de o mapa carregar) */
   const FALTA = [];
   function prega({ g, contratos, rd }) {
     const L = contratos().slice(0, 4), n = L.length, F = { p: [], u: [], i: [] }, w = n > 3 ? .54 : .72, passo = n > 3 ? .555 : .755;
-    if (!n) { [7, 4, 1].forEach((q, i) => folha(F, (i - 1) * .74, 1.97, .6, .75, (rd() - .5) * .12, 1, [q % AL / AL, Math.floor(q / AL) / AA, (q % AL + 1) / AL, (Math.floor(q / AL) + 1) / AA], .04)); g.add(malha(F, avisos())); return; }   /* cidade sem contrato (a Praia): só avisos do povo */
-    L.forEach((q, i) => folha(F, (i - (n - 1) / 2) * passo, 1.98 + (rd() - .5) * .05, w, w * CH / CW, (rd() - .5) * .09, 1, [i * CW / 1024, 0, (i + 1) * CW / 1024, CH / 512], .02 + rd() * .03));
+    if (!n) { for (const lado of [1, -1]) [7, 4, 1].forEach((q, i) => folha(F, (i - 1) * .74, 1.97, .6, .75, (rd() - .5) * .08, lado, [q % AL / AL, Math.floor(q / AL) / AA, (q % AL + 1) / AL, (Math.floor(q / AL) + 1) / AA], .04)); g.add(malha(F, avisos())); return; }   /* cidade sem contrato (a Praia): só avisos do povo */
+    for (const lado of [1, -1]) L.forEach((q, i) => folha(F, (i - (n - 1) / 2) * passo * lado, 1.98 + (rd() - .5) * .03, w, w * CH / CW, (rd() - .5) * .05, lado, [i * CW / 1024, 0, (i + 1) * CW / 1024, CH / 512], .02 + rd() * .03));
     const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const mat = material(textura(c)); cartazes(L, mat); g.add(malha(F, mat));
   }
   setInterval(() => { if (typeof P === 'undefined' || typeof running === 'undefined' || !running) return; for (let i = FALTA.length - 1; i >= 0; i--) if (Math.hypot(FALTA[i].g.position.x - P.x, FALTA[i].g.position.z - P.z) < 70) { const f = FALTA.splice(i, 1)[0]; try { prega(f); } catch (e) { console.warn('quadro de caça', e); } } }, 600);

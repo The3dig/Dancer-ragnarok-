@@ -263,5 +263,5 @@ const Floresta = (() => {
   }
   // para o AUTO: está dentro do Templo (túnel ou sala)? e onde fica a boca do túnel, do lado de fora
   const noTemplo = (x, z) => z < MONTE + 1 && (naSala(x, z) || noTunel(x, z));
-  return { h, out, zona, update, map, G, noTemplo, escuro, entrada: { x: WALL.x, z: WALL.z + 4 }, get dentro() { return dentro; } };
+  return { h, out, zona, update, map, G, dRoad, noTemplo, escuro, entrada: { x: WALL.x, z: WALL.z + 4 }, get dentro() { return dentro; } };
 })();

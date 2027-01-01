@@ -2,7 +2,7 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 505, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 506, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,11 +12,21 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 505**
-- `sw.js`: dancarina-v651 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v646
-- Último aviso em `3d/avisos.js`: **n485**
+- Tela de entrada: **versão 01/01 · 506**
+- `sw.js`: dancarina-v656 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v651
+- Último aviso em `3d/avisos.js`: o do alto da lista `NOVIDADES`
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## FILA DE AGORA: o que o Rone mandou jogando no Mac (01/01, à noite). Palavras dele entre aspas
+Ele: "Tem muita coisa pra fazer vai anotando", "Se precisar de ajuda pede pra outra conversa". Cada pedido novo entra aqui na hora; risca quando vai ao ar. Os riscados estão em "Feito em 01/01 (506)".
+1. ~~Pernas ("Deveria ter pernas")~~ · ~~"Na montaria a tela fica quebrando"~~ · ~~"Barraquinha bem na entrada"~~ · ~~setas na página do amigo~~ · ~~"Baú que não abre"~~ · ~~comparar cartas~~ · ~~"Quadro sem arrumar"~~ · ~~painel de
+   Missões por cima do botão de correr ("podia deixar a gente colocar ali em cima e ajustar sozinhos eu levantaria")~~: no ar, versão 506.
+2. **Janela dos chefes** (MVP, Mini, Alfas...), com três fotos: "Coloca na sequência de lvl, bem simples os ícones, legal de mostrar onde precisa mas podia aumentar um pouco a tela e fazer em baixo do bicho a história dele e as informações
+   e sobre as quest em uma terceira parte no final depois dos Mvp veja a melhor forma de reformular revisa tudo essa janela". **A FAZER** (`mvp.js`, `chefes_uso.js`). Ícones pedidos à conversa dos desenhos: `kravenox-jogar`, ramo
+   `claude/new-session-7fm2ni`, `kit-kravenox/icones-chefes/` (sete de aba: chefes_mvp, _mini, _alfas, _silencio, _noite, _cratera, _catacumba; três de bloco: chefes_historia, _saque, _missao).
+3. Depois disto: seguir a revisão dos eventos, abaixo.
+4. Para a próxima revisão do AUTO: na Floresta Morta às vezes um bicho se enfia entre as árvores, num lugar aonde o herói não chega, e o AUTO fica uns 18 s parado olhando para ele (já era assim em 25/12; `caminhos.js floresta` mostra em `bichoRuim`).
 
 ## PASSAGEM: revisão dos eventos, para quem continuar (01/01/2027)
 Pedido do Rone (01/01): "Isso é uma coisa que não atacamos", "Sim e veja as recompensas elas podem estar ultrapassado ou com ícones ruins". Um por um: rodar de verdade, consertar, comparar o prêmio com o
@@ -25,7 +35,7 @@ que o nível usa hoje, trocar emoji e ícone ruim. Em 01/01 ele pediu para as ou
 **Regras dele:** nunca medir a dificuldade pelo Ludi ("o ludi tem muito equip bom e a gente que tá começando não tem"). Perguntar antes de mudar dia ou hora de evento. Nada de pagar para ganhar, bots só no grupo
 das masmorras, arte só da nossa oficina, não tirar o que alguém já ganhou, não mandar foto: só uma linha quando entrar no ar, juntando os eventos num aviso só.
 
-**Prontos e no ar:** Desafio dos Bonecos (494); Caçada, Baús, Chefe da Guilda, Duelo e Guerra de Guildas (496); as três Fendas, com o Rei do Vazio (502). O servidor não precisou mudar.
+**Prontos e no ar:** Desafio dos Bonecos (494); Caçada, Baús, Chefe da Guilda, Duelo e Guerra de Guildas (496); as três Fendas, com o Rei do Vazio (502); Batalha das Facções, Primeiro Silêncio, Verme e o prêmio da Fortaleza (506). O servidor não precisou mudar.
 
 **Como medir:** `scripts/teste/eventos/LEIAME.md` (roteiros prontos). Três perfis: comum, forte e os dois juntos. Chefe: 3 a 6 minutos para o comum sozinho, mais de um minuto para o forte, comum sem cair no automático.
 Ferramentas: `3d/forca.js` (vida em segundos de luta e golpe em parte da vida), `3d/premios.js` (entrega, ícones e placar), `3d/desvio.js` (o automático sai do círculo: quem cria aviso no chão põe a zona em
@@ -35,18 +45,34 @@ Ferramentas: `3d/forca.js` (vida em segundos de luta e golpe em parte da vida), 
 `scripts/teste/eventos/invasao_pela_metade.patch`. Não estão no jogo.
 
 **O que falta, na ordem da urgência:**
-1. **Batalha das Facções** (`arena_faccoes.js`, domingo 3/1 às 20h): protetor com vida fixa de 6 milhões; um herói comum do 300 tira 26 milhões por segundo, cai num golpe. Prêmio fixo: 80 mil coroas e poções pequenas.
-2. **Primeiro Silêncio** (`kravenox.js`, sábado 2/1 às 20h): rodar inteiro com o relógio adiantado; prêmio fixo de 100 mil coroas e poções pequenas, um emoji de item.
-3. **Invasão da Fortaleza** (`carmesim_invasao.js`, sábado 2/1 às 21h, estreia): a vida já é por "braços"; só rodar e conferir prêmio e ícone.
-4. **Devorador** (`devorador.js`, todo dia 12h, 17h e 22h): prêmio já é por nível. O golpe tira perto de metade da vida do comum do 200 para cima (pôr `m.fere`), falta `Partilha.confere` ao criar e poção por `Premios.pot`.
-5. **Chefes de campo** (`chefes.js`, primeira metade): vida de 60 a 200 mil, feitos para o nível 10 a 20. Quem é forte derruba num golpe e o iniciante fica sem. Ideia: contar o dano de cada um em segundos de luta. A
+1. **Devorador** (`devorador.js`, todo dia 12h, 17h e 22h): prêmio já é por nível. O golpe tira perto de metade da vida do comum do 200 para cima (pôr `m.fere`), falta `Partilha.confere` ao criar e poção por `Premios.pot`.
+2. **Chefes de campo** (`chefes.js`, primeira metade): vida de 60 a 200 mil, feitos para o nível 10 a 20. Quem é forte derruba num golpe e o iniciante fica sem. Ideia: contar o dano de cada um em segundos de luta. A
    segunda metade saiu do arquivo: os Alfas moram em `3d/alfas.js` desde a 500.
-6. **Invasão, Chuva e Mercador** (`eventos.js`): hoje o invasor para no nível 100, a estrela dá poção pequena, e o estoque do Orlo volta cheio ao recarregar a página (guardar no personagem). Emoji nas mensagens.
+3. **Invasão, Chuva e Mercador** (`eventos.js`): hoje o invasor para no nível 100, a estrela dá poção pequena, e o estoque do Orlo volta cheio ao recarregar a página (guardar no personagem). Emoji nas mensagens.
    Hora Dourada: só conferir o +50%.
-7. **Verme** (`verme.js`, 10/1): vida fixa de 4 milhões, prêmio fixo de 120 mil coroas, um emoji de item.
-8. **Festas do dia e Mórbio** (`festas.js`, `catacumbas.js`): ainda não olhados; `festas.js` tem sete emojis de item nas mensagens.
+4. **Festas do dia e Mórbio** (`festas.js`, `catacumbas.js`): ainda não olhados; `festas.js` tem sete emojis de item nas mensagens.
 
 Nada disto foi visto num iPhone ou Mac de verdade: só no WebKit daqui, nos dois tamanhos de tela.
+
+## Feito em 01/01: pernas, comparar cartas, quadros arrumados e três eventos no nível de cada um (versão 01/01 · 506)
+**Pernas e montaria**
+- `formas.js`: Lyra, Erya e Mãe eram só vestido, com a pontinha do sapato. `calca()` sobe a barra, esculpe perna e bota e dá ossos novos ao corpo (`pano`, `tor_e`, `tor_d`). Medidas de cada uma em `PERNAS`. Elas são crianças: vestido longo e largo,
+  nada justo; em toda pose a saia cobre e só aparecem a bota e a meia grossa. Os pontos das pernas começam em `userData.pernas` (a tela de escolha, `escolha/pano.js`, não trata perna como pano).
+- Montar: `naSela()` mede o bicho (`Montaria.assento`) e põe uma perna de cada lado, nos seis heróis. Mudou o corpo ou o andar: `scripts/folhas_outros.js` e subir `FOLHAS_V` (está em 2).
+- `vitrine.js`: a cor do fundo troca na hora e o pedestal não pula entre uma montaria e outra. Coroas abertas menores e mais baixas (`ENCAIXE.aro` em `chapeus.js`).
+**Telas**
+- `mochila.js`: carta ou peça tocada aparece embaixo da que está em uso, com a diferença de cada número; os botões ficam no rodapé. Nos anéis mostra as duas cartas.
+- `encolher.js`: o quadro de Missões é arrastado pela barra do título (guardado no aparelho, `quadro-missoes`), a segunda setinha devolve ao lugar, e ele nunca cobre os botões redondos nem a barra de atalhos: o que não cabe, rola. `toque()` trocou o
+  "vale ao encostar" por "vale ao soltar". Uma linha por alvo (`linhaQ` em `quests.js`), sem "(entregar)" nem "faltam".
+- `amigos.js`: setas, teclado e dedo passam para o próximo amigo.
+**Mundo**
+- `mural3d.js`: letreiro e contratos nos dois lados do Quadro de Caça (quem vinha da praça via as costas).
+- `cidades.js`: barraca nunca cai em estrada nem em portão (`estrada()`, `noPortao()`), nas oito cidades. `vale.js`: o chão sobe com os montes de terra.
+- `quests.js`: o "baú que não abre" era um baú antigo já aberto, desenhado fechado (nascia antes de o personagem carregar). `s.acerta()` confere sempre.
+**Eventos** (a vida é tempo de luta, do nível de cada um: `Forca.coletivo`; cada um publica na presença os segundos que lutou)
+- Batalha das Facções: 3,5 a 5 minutos, três prêmios no caminho e um no fim para os dois lados; cair não custa nada. Primeiro Silêncio: uns 12 minutos sozinho. Verme: uns 8. Com mais gente, menos. Só ganha quem lutou 45 s (20 s nas Facções); a linha
+  embaixo da barra diz quanto falta. Os escudos "com 8 na arena" saíram. Fortaleza: mesmo prêmio, entregue por `premios.js`.
+- Medido aqui com três jogos ligados, heróis comuns dos níveis 40 a 300 no automático: ninguém caiu, prêmios entregues uma vez só.
 
 ## Feito em 01/01: a loja com as cores certas e a Lâmina da Aurora nova (versão 01/01 · 504)
 - **Skins de cor** (16: as 12 das Cores do Reino e as quatro do Passe): a skin girava a cor do herói, e cada um caía numa cor (a "Jade" deixava o Thornox vermelho e a Erya roxa; o "Vazio" pintava o rosto das meninas de vermelho). Agora é tinta (`q: 20` na `MATERIA` do `formas.js`): a cor do nome no corpo, a segunda no dourado e no brilho,

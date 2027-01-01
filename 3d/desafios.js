@@ -282,7 +282,7 @@ const Desafios = (() => {
     const opts = [];
     if (!feito && ok) opts.push({ label: '🏆 Receber o prêmio', fn: () => { receber(d); return; } });
     const silencio = !feito && ((d.pede.p && d.pede.p.kvx) || (d.pede.g && d.pede.g.kravenox));
-    const nota = silencio ? '<br><br><small>🤫 <b>O Primeiro Silêncio</b> é quem está no topo da Torre agora, no lugar do Kravenox: 90 andares acima, todo sábado das 20h às 2h. Chame os amigos: com 8 na arena, o escudo dele cai.</small>' : '';
+    const nota = silencio ? '<br><br><small>🤫 <b>O Primeiro Silêncio</b> é quem está no topo da Torre agora, no lugar do Kravenox: 90 andares acima, todo sábado das 20h às 2h. Ele fica do seu nível, e com os amigos cai mais depressa.</small>' : '';
     opts.push({ label: '← Voltar', fn: () => { talk(n); return true; } });
     dialog(`🏆 ${d.t}`, `${trava ? '🔒 <b>Termine a etapa anterior primeiro.</b><br><br>' : ''}${prog}${nota}<br>🎁 Prêmio (só existe aqui):<br>${premioTxt(d)}${feito ? '<br><br>✅ <b>Você já concluiu este desafio.</b>' : ''}`, opts);
   }
@@ -306,8 +306,7 @@ const Desafios = (() => {
   function painel() {
     const F = P.dsfFoco; if (!F) return ''; const d = TODOS.find(q => q.id === F.id); if (!d || S().feito[d.id]) return '';
     const L = linhas(d), ok = L.every(l => l.tem >= l.n);
-    return `<div class="qi focus" data-dsf="${d.id}"><b style="color:#ffcf40">🎯 ${d.t}</b> <small>(${d.mestre})</small><br>` + (ok ? '🏆 <b>Pronto!</b> Toque para receber o prêmio' :
-      L.map(l => l.tem >= l.n ? `✅ <s>${l.txt.replace(/^(?!<)\S+ /, '')}</s>` : `${l.txt.replace(/^(?!<)\S+ /, '')} <b>${l.tem}/${l.n}</b> <small>· faltam ${(l.n - l.tem).toLocaleString('pt-BR')}</small>`).join('<br>')) + `</div>`;
+    return `<div class="qi focus" data-dsf="${d.id}"><b style="color:#ffcf40">🎯 ${d.t}</b> <small>(${d.mestre})</small><br>` + (ok ? '🏆 <b>Pronto!</b> Toque para receber o prêmio' : ((F, U) => F.map(l => U.linhaQ(U.icAlvo(l.de), l.de && l.de.item && ITEMS[l.de.item] ? ITEMS[l.de.item].name : l.txt.replace(/^(?!<)\S+ /, ''), l.tem, l.n)).join('') + U.prontosQ(L.length - F.length, L.length))(L.filter(l => l.tem < l.n), Quests)) + `</div>`;
   }
   function abrirFoco() { const F = P.dsfFoco; if (!F) return; const d = TODOS.find(q => q.id === F.id); if (!d) return; const id = Object.keys(MESTRES).find(k => MESTRES[k].lista.some(q => q.id === d.id)); const a = AMIGOS.find(x => x[0] === id); Audio8.sfx('click'); if (amigoDe(id) && nova({ id: amigoDe(id), etapa: d.id })) return; ver({ dsf: id, remoto: true, npcNome: a ? a[1] : MESTRES[id].nome }, d); }
   // ---------------- 🤝 Amigos: as grandes aventuras dos amigos (cada um dá uma peça da Irmandade Eterna)

@@ -105,7 +105,7 @@ const PvP = (() => {
         if (kb.fl === 'w' && !guerra(P.x, P.z)) venceu(r.n, 'w');
         else if (zoneOf(P.x, P.z) === 'arena' && typeof Arena !== 'undefined') Arena.vitoria(r.n);
         else if (zoneOf(P.x, P.z) === 'castelo' && duelo()) Castelo.pvpKill(r.n);
-        else if (zoneOf(P.x, P.z) === 'forte' && typeof Guerra !== 'undefined') Guerra.pvpKill(r.n);
+        else if (zoneOf(P.x, P.z) === 'forte' && typeof Guerra !== 'undefined') Guerra.pvpKill(r.n); else if (facArena(P.x, P.z)) ArenaFac.pvpKill(r.n);
         else venceu(r.n, kb.fl);
       }
       // aviso de PK no território
@@ -150,6 +150,7 @@ const PvP = (() => {
     log(`💀 Você foi derrotado por <b>${r.n}</b>.`, 'bad');
     if (typeof Arena !== 'undefined' && inTower(P.z) && zoneOf(P.x, P.z) === 'arena') { Arena.morreu(); P.pvpDeath = true; return; }
     if (inTower(P.z) && zoneOf(P.x, P.z) === 'forte') { P.pvpDeath = true; Guerra.morreu(); return; }
+    if (facArena(P.x, P.z)) { P.pvpDeath = true; ArenaFac.morreu(); return; }   /* 01/01: caía a mochila (e, para quem estava vermelho, tudo) numa batalha com hora marcada */
     if (inTower(P.z) && zoneOf(P.x, P.z) === 'castelo') { P.pvpDeath = true; P.voltaCastelo = true; P.deadT = 2; log('🗡️ Você caiu no Duelo da Guilda. Volta no saguão em 2 segundos, sem perder nada.', 'sys'); return; }   // 🏰 na guerra também não se perde nada   // ⚔️ na arena ninguém perde nada (nem o PK)
     if (state() === 'r') {                                         // PK morto: derruba tudo
       const items = {};

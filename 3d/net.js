@@ -178,7 +178,7 @@ const Net = (() => {
         r.atkT = Math.max(0, (r.atkT || 0) - dt);
         r.L.sprite.amigo = !!P.grupo && s.gp === P.grupo; r.L.sprite.longe = !r.g.visible;   /* formas.js: o grupo vira o modelo 3D primeiro */
         const mt = typeof Montaria !== 'undefined' && Montaria.remoto(r, s, moving || s.st === 'm', dt);
-        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.altura(r.mont) : r.fx && r.fx.flut || 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, gesto: !mt && typeof Gestos !== 'undefined' ? Gestos.de(s) : null, ...Vestido.st(Vestido.de(s)) });
+        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.altura(r.mont) : r.fx && r.fx.flut || 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, mt: mt ? r.mont : null, gesto: !mt && typeof Gestos !== 'undefined' ? Gestos.de(s) : null, ...Vestido.st(Vestido.de(s)) });
       } else if (r.L.model) {
         const C = CLASSES[r.look.cls] || CLASSES.dancarina;
         let anim = s.st === 'd' ? 'Death' : s.st === 'r' ? 'Roll' : (moving || s.st === 'm') ? 'Run' : s.st === 's' ? 'Interact' : (C.ranged || C.weapon === 'ribbon' ? 'Idle' : 'Idle_Sword');
@@ -211,18 +211,6 @@ const Net = (() => {
     }
     updateBadge();
   }
-  // dano que os outros jogadores já causaram no Kravenox nesta semana
-  function kvxOthers(week) {
-    let t = 0;
-    for (const r of remotes.values()) { const kd = r.s && r.s.kd; if (kd && kd.w === week && typeof kd.d === 'number') t += Math.max(0, Math.min(2e7, kd.d)); }
-    return t;
-  }
-  // ⚔️ dano que os outros já causaram no protetor de um lado, neste ciclo (Arena das Facções)
-  function facOthers(ciclo, lado) {
-    let t = 0;
-    for (const r of remotes.values()) { const fd = r.s && r.s.fd; if (fd && fd.c === ciclo && typeof fd[lado] === 'number') t += Math.max(0, Math.min(3e7, fd[lado])); }
-    return t;
-  }
   // quantos outros jogadores estão perto de um ponto (ex.: na arena do Kravenox)
   function perto(x, z, r) { let n = 0; for (const rm of remotes.values()) if (Math.hypot(rm.tx - x, rm.tz - z) < r) n++; return n; }
   // dano que os outros jogadores já causaram no chefe de campo desta janela
@@ -249,7 +237,7 @@ const Net = (() => {
   // jogadores remotos para o Sítio/troca/banca: { peer, n, x, z, s }
   function peers() { return [...remotes.entries()].map(([peer, r]) => ({ peer, n: r.s && r.s.n, x: r.x, z: r.z, s: r.s || {}, g: r.g, fx: r.fx || (r.fx = {}), a: r.L && r.L.sprite })); }   /* fx: guarda o relógio das partículas dele (o objeto daqui é novo a cada chamada) */
   return { peers, get me() { return myPeer; },
-    init, update, kvxOthers, facOthers, fbOthers, perto, say, tickMyBubble, fora, jaConectou: false,
+    init, update, fbOthers, perto, say, tickMyBubble, fora, jaConectou: false,
     on(t, f) { handlers[t] = f; }, economia, get uso() { return room && room.uso ? room.uso : { in: 0, out: 0, t0: Date.now() }; }, send(o) { return !!(room && room.send && room.send(o)); },
     acorda(fora) { if (room && room.acorda) room.acorda(fora || 0); },
     get pausa() { return !!(window.Volta && Volta.parado) || !!room && room.servidor && (!room.aberta || !!foraMsg); },

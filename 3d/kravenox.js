@@ -195,27 +195,29 @@ const Kvx = (() => {
   }
   const mortoNoServidor = () => !forced && srv && srv.morto;
   const killedThisWeek = () => P.kvxWeek === semanaAtual() || !!mortoNoServidor();
-  const MIN_DANO = 15000;                                       // só ganha o prêmio quem lutou de verdade
-  // ---------------- Escudo do Cisma: o Kravenox foi feito para MUITA gente junta.
-  // Quanto menos jogadores na arena, menos dano ele sente (sozinho, só 5%). Com 8 ou mais, o escudo cai.
-  const ESCUDO = [0.05, 0.05, 0.14, 0.27, 0.42, 0.58, 0.74, 0.88, 1];
+  /* 01/01/2027: a vida dele era fixa (10 milhões). Com o escudo fechado, um herói comum do 300 derrubava sozinho em 8 segundos, e um forte em 1. Agora a vida
+     são SEGUNDOS DE LUTA (Forca.coletivo): TEMPO de um herói comum sozinho, do nível que for; com mais gente ele cai mais depressa. Quem chega atrasado ainda alcança */
+  const TEMPO = 700, MINIMO = 45, luta = Forca.coletivo({ campo: 'kvxDmg', rede: 'kd', cheia: () => TEMPO, gente: .6 }); let redeT = 0;   /* MINIMO: só ganha o prêmio quem lutou de verdade */
+  /* o Escudo do Cisma (com pouca gente só entrava 5% do golpe) saiu em 01/01/2027: quem regula a luta agora é a vida em segundos, e o escudo só fazia o número do golpe parecer fraco */
   let naArenaN = 1, arenaT = 0;
   function contarArena() { const A = AR(); naArenaN = 1 + (typeof Net !== 'undefined' && Net.perto ? Net.perto(A.x, A.z, 42) : 0); }
-  function escudo() { return ESCUDO[Math.min(ESCUDO.length - 1, naArenaN)]; }
 
   function init() {
     forced = forcedByLink();
     addEventListener('hashchange', () => { forced = forcedByLink(); checkT = 0; });
     const el = document.createElement('div'); el.id = 'kvx'; el.className = 'win'; $('hud').appendChild(el);
     const bar = document.createElement('div'); bar.id = 'kvxbar'; bar.className = 'hidden';
-    bar.innerHTML = '<div class="kn">O PRIMEIRO SILÊNCIO <small>Nv 160 · Chefe Mundial</small></div><div class="kt"><b></b><em></em></div><div class="kesc"></div>'; $('hud').appendChild(bar);
+    bar.innerHTML = '<div class="kn">O PRIMEIRO SILÊNCIO <small>Chefe do mundo</small></div><div class="kt"><b></b><em></em></div><div class="kesc"></div>'; $('hud').appendChild(bar);
     if (P.title) $('pname').innerHTML = `${P.name}<small>« ${P.title} »</small>`;
     checkT = 0;
   }
 
+  /* no nível de quem joga (e de novo se a pessoa sobe de nível ou troca de herói com ele acordado) */
+  function vesteBoss() { const m = boss, L = Math.max(10, P.lv); Forca.veste(m, L, { nome: MOBDEF.kravenox.name, seg: TEMPO, fere: .085, xp: 40, cr: 0 }); Object.assign(m.d, { boss: true, world: true, perfura: .65, zeny: [0, 0], drops: [], aggro: 40, speed: 3.4 }); m.vestL = L; m.evento = true; const sp = m.lab.querySelector('span'); if (sp) sp.textContent = m.d.name; }
   function wake() {
     if (boss) return;
     boss = spawnMob('kravenox', null, { x: AR().x, z: AR().z - 6 });
+    vesteBoss(); luta.abre(semanaAtual()); redeT = 0;
     boss.sx = AR().x; boss.sz = AR().z - 6; boss.face = 0; boss.state = 'idle'; boss.specT = 5; boss.addT = 20; boss.meleeT = 2;
     active = true;
     const jaEstava = srv && agoraSrv() - srv.inicio > 90e3;               // quem entra depois das 20h: aviso grande de que ele ESTÁ acordado
@@ -405,11 +407,9 @@ const Kvx = (() => {
     for (let i = 0; i < n; i++) {
       const a = a0 + i / n * TAU, r = chefe ? 14 : rand(8, 20); let x = A.x + Math.sin(a) * r, z = A.z + Math.cos(a) * r; if (blocked(x, z)) { x = A.x; z = A.z + 4; }
       const t = tipo || SERVOS[irand(0, SERVOS.length - 1)], c = spawnMob(t, null, { x, z }), d0 = c.d, kf = lv / d0.lv;
-      c.d = { ...d0, lv, hp: chefe ? (nome === 'Eco do Soberano' ? 250000 : 350000) : Math.round(d0.hp * Math.pow(kf, 1.5) * 4), atk: Math.round(d0.atk * kf * (chefe ? 2.2 : 1.6)), perfura: 0.5, def: Math.round(d0.def * kf), xp: Math.round(d0.xp * kf * (chefe ? 3 : 0.6)), aggro: 40, respawn: 1e9,
-        drops: chefe ? [['essencia', 1], ['red', 1], ['blue', 1], ['minerio', 1], ['tempera', 1], ['selo_forja', 0.25], ['frag_cisma', 1], ['frag_cisma', 1], ['nucleo_abismo', 1], ['lagrima_soberano', 0.2]] : [['red', 0.2], ['frag_cisma', 0.15]] };
-      if (chefe) { c.d.name = nome; c.d.mini = true; c.model.g.scale.multiplyScalar(1.5); }
-      c.hp = c.maxHp = c.d.hp; c.state = 'chase'; c.noRespawn = true; c.towerFloor = TOP; c.servoKvx = true; c.sx = A.x; c.sz = A.z;
-      const sp = c.lab.querySelector('span'); if (sp) sp.innerHTML = `${c.d.name} <small>Nv ${lv}</small>`;
+      Forca.veste(c, Math.max(3, P.lv), { nome: chefe ? nome : d0.name, seg: chefe ? (nome === 'Eco do Soberano' ? 9 : 14) : 2.6, fere: chefe ? .05 : .03, xp: chefe ? 3 : .6, cr: chefe ? 60 : 12, escala: chefe ? 1.5 : 1 });   /* 01/01: no nível de quem joga (era fixo no 80 e poucos: caía num golpe) */
+      Object.assign(c.d, { aggro: 40, perfura: .5, mini: !!chefe, drops: chefe ? [['essencia', 1], ['minerio', 1], ['tempera', 1], ['selo_forja', .25], ['frag_cisma', 1], ['frag_cisma', 1], ['nucleo_abismo', 1], ['lagrima_soberano', .2]] : [['frag_cisma', .15]] }); c.evento = true;
+      c.state = 'chase'; c.noRespawn = true; c.towerFloor = TOP; c.servoKvx = true; c.sx = A.x; c.sz = A.z;
       if (naArena()) { burst(new THREE.Vector3(x, groundY(x, z) + 1, z), 0xb01020, 24, 4, 0.8); ring(x, z, 3, 0xff2a2a, 0.6); }
     }
   }
@@ -552,48 +552,38 @@ const Kvx = (() => {
     if (fase >= 4) { m.chuvaT = (m.chuvaT || 0) - dt; if (m.chuvaT <= 0) { m.chuvaT = 1.4; const A = AR(), a = rand(0, TAU), r = rand(0, 30); meteoro(A.x + Math.sin(a) * r, A.z + Math.cos(a) * r, 1.5); } }
   }
 
-  function curWeek() { return semanaAtual() + '-v2'; }                // -v2: zera o dano que os bots deram por você
-  function addDmg(d) { const w = curWeek(); if (!P.kvxDmg || P.kvxDmg.w !== w) P.kvxDmg = { w, d: 0 }; P.kvxDmg.d += d; }
-  function sharedHp(m) {
-    const w = curWeek(), mine = P.kvxDmg && P.kvxDmg.w === w ? P.kvxDmg.d : 0;
-    return m.maxHp - mine - Net.kvxOthers(w);
-  }
+  const addDmg = d => { if (boss) luta.bate(boss, d); };
   // caiu, mas você não lutou o bastante: sem prêmio
   function caiuSemVoce(por) {
     boss = null; active = false; limparServos();
     banner('O PRIMEIRO SILÊNCIO FOI DERROTADO');
-    log(`🏆 <b>O Primeiro Silêncio foi derrotado${por ? ' por ' + por : ''}!</b> Você não lutou o bastante para ganhar o prêmio (é preciso causar pelo menos ${MIN_DANO.toLocaleString('pt-BR')} de dano). Ele volta no próximo sábado, às 20h.`, 'sys');
+    log(`🏆 <b>O Primeiro Silêncio foi derrotado${por ? ' por ' + por : ''}!</b> Para ganhar o prêmio é preciso lutar pelo menos ${MINIMO} segundos contra ele. Ele volta no próximo sábado, às 20h.`, 'sys');
     allies.forEach(al => { scene.remove(al.g); al.lab.remove(); }); allies = [];
     teles.forEach(t => { scene.remove(t.fill); scene.remove(t.edge); }); teles = [];
     panel();
   }
-  /* a mesma conta do onKill(), só para mostrar na janela dos chefes (mvp.js): [item, chance, quantos]. Mudou o prêmio? Mudar aqui também */
-  const premios = () => [...['arma_soberano', 'coroa_soberano', 'manto_soberano', 'olho_kravenox'].map(i => [i, .57, 1]), ...(P.lv >= 120 && typeof Arsenal !== 'undefined' && Arsenal ? Arsenal.DO_SET.silencio.map((i, k, A) => [i, 1.25 / A.length, 1]) : []), ['brasa_ancestral', 1, 8], ['lagrima_soberano', 1, 3], ['fragmento_dourado', 1, 5], ['selo_forja', 1, 3], ['nucleo_abismo', 1, 10], ['frag_cisma', 1, 25], ['essencia', 1, 15]];
-  function onKill(m) {
-    boss = null; active = false; setTimeout(limparServos, 1500);
+  /* o prêmio, no nível de quem ganha. 01/01: eram 100 mil coroas e poções pequenas para todo mundo */
+  const doFim = L => { const d = L >= 200, [r, b] = Premios.pot(L); return { cr: 8000 * L, xp: Premios.xp(L, 15), lagrima_soberano: 3, brasa_ancestral: 8, frag_cisma: 25, nucleo_abismo: 10, frag_fenda: d ? 10 : 6, selo_forja: 3, fragmento_dourado: 5, essencia: 15, [r]: 15, [b]: 12 }; }, MITICOS = ['arma_soberano', 'coroa_soberano', 'manto_soberano', 'olho_kravenox'];
+  /* para a janela dos chefes (mvp.js): [item, chance, quantos] */
+  const premios = () => [...MITICOS.map(i => [i, .57, 1]), ...(P.lv >= 120 && typeof Arsenal !== 'undefined' && Arsenal ? Arsenal.DO_SET.silencio.map((i, k, A) => [i, 1.25 / A.length, 1]) : []), ...Object.entries(doFim(P.lv)).filter(([k]) => k !== 'cr' && k !== 'xp').map(([k, n]) => [k, 1, n])];
+  /* de = 'rede' quando quem viu a queda foi outro jogo (o servidor avisou): o prêmio é o mesmo para quem lutou */
+  function onKill(m, de = '') {
+    boss = null; active = false; setTimeout(limparServos, 1500); const f = luta.abre(semanaAtual()); if (f.pago) return; f.pago = 1;
     if (naArena()) { tremer(2); flashTela('rgba(255,220,120,.6)', 2.5); }
     P.kvxWeek = semanaAtual(); P.kvxKills = (P.kvxKills || 0) + 1;
-    if (!forced && typeof Nuvem !== 'undefined') Nuvem.api('POST', '/conta/kvx/morto', { semana: P.kvxWeek, nome: P.name }).then(r => { srv = { ...srv, ...r, dif: r.agora - Date.now() }; }).catch(() => { });
+    if (!forced && !de && typeof Nuvem !== 'undefined') Nuvem.api('POST', '/conta/kvx/morto', { semana: P.kvxWeek, nome: P.name }).then(r => { srv = { ...srv, ...r, dif: r.agora - Date.now() }; }).catch(() => { });
     P.title = 'Quem Quebrou o Silêncio';
     $('pname').innerHTML = `${P.name}<small>« ${P.title} »</small>`;
-    banner('🏆 O SILÊNCIO FOI QUEBRADO! 🏆');
-    if (Net.count > 1) log(`🤝 Vitória em grupo com ${Net.count - 1} amigo(s)!`, 'gold');
-    log(`🏆 <b>O PRIMEIRO SILÊNCIO FOI DERROTADO!</b> Você recebeu o título <b>« Quem Quebrou o Silêncio »</b>. Vitórias: ${P.kvxKills}.`, 'gold');
-    log('Ele volta no próximo sábado, às 20h (fica acordado até as 2h).', 'sys');
-    // prêmio à altura do pior do jogo: um Mítico garantido (às vezes dois), coroas, Essência e poções
-    const MIT = ['arma_soberano', 'coroa_soberano', 'manto_soberano', 'olho_kravenox'].sort(() => Math.random() - 0.5), got = MIT.slice(0, Math.random() < 0.3 ? 3 : 2);   // o chefe mais difícil do jogo: 2 Míticos garantidos (às vezes 3)
-    for (const id of got) { P.inv[id] = (P.inv[id] || 0) + 1; log(`🔴 <b style="color:#ff4a4a">MÍTICO!</b> Você recebeu <b>${ITEMS[id].ic} ${ITEMS[id].name}</b>!`, 'gold'); }
-    if (typeof Arsenal !== 'undefined' && Arsenal) { if (P.lv >= 120) { Arsenal.peca('silencio', 'Do Primeiro Silêncio'); if (Math.random() < .25) Arsenal.peca('silencio', 'E mais uma do Primeiro Silêncio'); } Arsenal.brasas(8, 'Do Primeiro Silêncio'); }   /* 25/12: o conjunto dele, uma peça certa por sábado */
+    banner('O SILÊNCIO FOI QUEBRADO!');
+    log(`🏆 <b>O PRIMEIRO SILÊNCIO FOI DERROTADO!</b> Você recebeu o título <b>« Quem Quebrou o Silêncio »</b>. Vitórias: ${P.kvxKills}. Ele volta no próximo sábado, às 20h.`, 'gold');
+    const o = doFim(P.lv); if (Math.random() < .5) o.lagrima_soberano += 2; log(`Do <b>Primeiro Silêncio</b>: ${Premios.da(o)}.`, 'gold'); Premios.aviso({ img: 'ic_coroa', tag: 'CHEFE DO MUNDO', titulo: 'O Silêncio foi quebrado!', seg: 10 }, o);
+    for (const id of MITICOS.slice().sort(() => Math.random() - .5).slice(0, Math.random() < .3 ? 3 : 2)) { Premios.da({ [id]: 1 }); log(`${Premios.ico(id)} Peça do Soberano: <b style="color:#ff6a5a">${ITEMS[id].name}</b>!`, 'gold'); }   /* duas certas, às vezes três */
+    if (typeof Arsenal !== 'undefined' && Arsenal && P.lv >= 120) { Arsenal.peca('silencio', 'Do Primeiro Silêncio'); if (Math.random() < .25) Arsenal.peca('silencio', 'E mais uma do Primeiro Silêncio'); }   /* 25/12: o conjunto dele, uma peça certa por sábado */
     if (typeof CartasPoder !== 'undefined' && CartasPoder) setTimeout(() => CartasPoder.tenta('mestre_silencio'), 6000);
     if (typeof Reliquias !== 'undefined') setTimeout(() => Reliquias.ganha('fragmento_silencio', 2), 4000);
-    // materiais do Despertar ★: a Lágrima do Soberano só cai dele (por isso todo sábado vale a pena)
-    const lag = 3 + (Math.random() < 0.5 ? 2 : 0);
-    P.inv.lagrima_soberano = (P.inv.lagrima_soberano || 0) + lag; P.inv.frag_cisma = (P.inv.frag_cisma || 0) + 25; P.inv.nucleo_abismo = (P.inv.nucleo_abismo || 0) + 10; P.inv.selo_forja = (P.inv.selo_forja || 0) + 3;
-    log(`🩸 <b>${lag} Lágrimas do Soberano</b>, 25 🔺 Fragmentos do Cisma, 10 🌑 Núcleos do Abismo e 3 🔰 Selos da Forja (para o ✨ Despertar com o Doran).`, 'gold');
-    P.inv.essencia = (P.inv.essencia || 0) + 15; P.inv.red += 60; P.inv.blue += 40; P.zeny += 100000; P.inv.fragmento_dourado = (P.inv.fragmento_dourado || 0) + 5;
-    log('💰 Tesouro do Soberano: <b>100.000 cr</b>, 15 Essências, 5 Fragmentos Dourados, 60 poções vermelhas e 40 azuis.', 'gold'); buildHotbar();
+    if (!m) { save(); panel(); return; }
     for (let i = 0; i < 8; i++) setTimeout(() => { ring(m.x, m.z, 4 + i * 2, [0xffcf40, 0xff4fa3, 0x4fd1ff][i % 3], 0.8); Audio8.sfx(i % 2 ? 'level' : 'coin'); }, i * 200);
-    for (let i = 0; i < 20; i++) drops.push(makeDrop('zeny', irand(600, 1200), m.x + rand(-6, 6), m.z + rand(-6, 6)));
+    for (let i = 0; i < 20; i++) drops.push(makeDrop('zeny', irand(6, 12) * P.lv, m.x + rand(-6, 6), m.z + rand(-6, 6)));
     teles.forEach(t => { scene.remove(t.fill); scene.remove(t.edge); }); teles = [];
     allies.forEach(al => floater(al.x, groundY(al.x, al.z) + 2.4, al.z, 'Vitória!', 'lvl'));
     setTimeout(() => { allies.forEach(al => { scene.remove(al.g); al.lab.remove(); }); allies = []; }, 12000);
@@ -606,8 +596,9 @@ const Kvx = (() => {
     if (srvT <= 0) { srvT = acordadoAgora() || (srv && proximoAgora() - Date.now() < 120e3) ? 20 : 120; sincronizar(); }
     if (checkT <= 0) {
       checkT = 1;
-      if (boss && !boss.dead && mortoNoServidor() && P.kvxWeek !== semanaAtual()) {        // outro grupo derrubou: ele some para todos
-        mobs = mobs.filter(o => o !== boss); scene.remove(boss.model.g); boss.lab.remove(); caiuSemVoce(srv.morto.por);
+      if (mortoNoServidor() && P.kvxWeek !== semanaAtual()) {   /* outro grupo derrubou: ele some para todos, e quem lutou leva o prêmio, mesmo que já tenha saído daqui. Antes ficava sem nada */
+        const f = P.kvxDmg, lutou = f && f.v === 2 && f.c === semanaAtual() && !f.pago && f.s >= MINIMO, b = boss; if (b && !b.dead) { mobs = mobs.filter(o => o !== b); scene.remove(b.model.g); b.lab.remove(); }
+        if (lutou) onKill(b, 'rede'); else if (b) caiuSemVoce(srv.morto.por); if (b && !lutou) P.kvxWeek = semanaAtual();
       }
       const should = (forced || acordadoAgora()) && !killedThisWeek();
       if (should && !boss) wake();
@@ -616,12 +607,12 @@ const Kvx = (() => {
     }
     if (boss && boss.dead) boss = null;
     if (boss) {
-      arenaT -= dt; if (arenaT <= 0) { arenaT = 1; contarArena(); }
-      boss.hp = Math.min(boss.maxHp, sharedHp(boss));
-      if (boss.hp <= 0 && !boss.dead) {
-        boss.hp = 0; const meu = P.kvxDmg && P.kvxDmg.w === curWeek() ? P.kvxDmg.d : 0;
-        if (meu >= MIN_DANO || forced) killMob(boss);                                   // lutou: prêmio
-        else { const b = boss; killMob(b, { semPremio: true }); caiuSemVoce(''); }      // só estava por perto: sem prêmio
+      arenaT -= dt; if (arenaT <= 0) { arenaT = 1; contarArena(); if (!boss.dead && boss.vestL !== Math.max(10, P.lv)) vesteBoss(); }
+      luta.passo(dt, 'x', naArenaN); if ((redeT -= dt) <= 0) { redeT = .5; luta.abre(semanaAtual()); luta.junta(); }
+      boss.hp = Math.max(1, boss.maxHp * luta.falta.x);
+      if (luta.falta.x <= 0 && !boss.dead) {
+        boss.hp = 0; if (luta.lutou() >= MINIMO || forced) killMob(boss);                // lutou: prêmio
+        else { killMob(boss, { semPremio: true }); caiuSemVoce(''); }                     // só estava por perto: sem prêmio
       }
     }
     updateAllies(dt); updateTeles(dt);
@@ -638,10 +629,10 @@ const Kvx = (() => {
     if (boss && Math.hypot(P.x - boss.x, P.z - boss.z) < 60) {
       bar.classList.remove('hidden');
       bar.querySelector('b').style.width = (boss.hp / boss.maxHp * 100) + '%';
-      bar.querySelector('em').textContent = `${Math.max(0, Math.ceil(boss.hp)).toLocaleString('pt-BR')} / ${boss.maxHp.toLocaleString('pt-BR')}`;
+      bar.querySelector('em').textContent = `${Math.max(1, Math.ceil(luta.falta.x * 100))}%`;
       bar.classList.toggle('enraged', !!boss.enraged);
-      const esc = escudo(), ke = bar.querySelector('.kesc');
-      const txt = esc >= 1 ? `⚔️ ${naArenaN} na arena: o Escudo do Cisma caiu!` : `🛡️ Escudo: só <b>${Math.round(esc * 100)}%</b> do dano entra · ${naArenaN} na arena (8 quebram)`;
+      const ke = bar.querySelector('.kesc'), fl = Math.ceil(MINIMO - luta.lutou()), gt = naArenaN > 1 ? ` · ${naArenaN} lutando aqui` : '';
+      const txt = fl > 0 ? `Lute mais <b>${fl} s</b> para ganhar o prêmio${gt}` : `Seu prêmio está garantido quando ele cair${gt}`;
       if (ke.dataset.t !== txt) { ke.dataset.t = txt; ke.innerHTML = txt; }
     } else bar.classList.add('hidden');
   }
@@ -667,5 +658,8 @@ const Kvx = (() => {
   }
   // 👑 para o painel de MVP: acordado, quando acorda, quem derrubou nesta semana
   function info() { const ag = Date.now(); return { acordado: !!boss || acordadoAgora(), fim: fimAgora() - ag, prox: proximoAgora() - ag, morto: killedThisWeek(), por: mortoNoServidor() ? srv.morto.por : '' }; }
-  return { premios, init, ocasioes, update, ai, onKill, minimap, addDmg, escudo, meteoro, weekId, windowNow, nextStart, info, get active() { return !!boss; } };
+  /* o automático luta aqui sem ter que escolher bicho (auto.js) e sai dos círculos, da faixa do raio e, no eclipse, corre para a luz (desvio.js) */
+  const brinca = () => boss && !boss.dead && naArena() ? { nome: 'O Primeiro Silêncio', img: 'ic_coroa' } : null;
+  if (typeof Desvio !== 'undefined') Desvio.fontes.push(() => { const L = teles.map(t => ({ x: t.x, z: t.z, falta: t.t, idade: t.max - t.t, seguro: !t.line && !t.mult, tem: t.line ? (x, z) => inLine({ ...t, w: t.w + 1 }, x, z) : t.mult ? (x, z) => Math.hypot(x - t.x, z - t.z) < t.r + .4 : (x, z) => Math.hypot(x - t.x, z - t.z) < t.r - .6 })), luz = L.find(z => z.seguro); if (luz) L.push({ x: 0, z: 0, falta: luz.falta, idade: luz.idade, seguro: false, tem: () => true }); return L; });
+  return { brinca, luta, premios, init, ocasioes, update, ai, onKill, minimap, addDmg, meteoro, weekId, windowNow, nextStart, info, get active() { return !!boss; } };
 })();

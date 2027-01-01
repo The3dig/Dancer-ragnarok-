@@ -112,7 +112,7 @@ const MVP = (() => {
     mvp: '<b>Chefes de campo (MVP):</b> aparecem de 2 em 2 horas, sempre na mesma ordem, para todos ao mesmo tempo, e ficam 17 min. Vida enorme e dividida: junte um grupo.',
     mini: '<b>Chefes do mapa:</b> moram sempre no mesmo lugar e voltam sozinhos. Toque num deles para ver para que ele serve.',
     alfa: '<b>Alfas:</b> versões maiores dos bichos comuns, só para você. Cada um mora sempre no mesmo lugar, espera por você e renasce 10 minutos depois de cair.',
-    kvx: '<b>O Primeiro Silêncio:</b> desce no topo (90 andares) da Torre do Cisma, todo sábado das 20h às 2h (Brasília). Precisa de muita gente: 8 na arena quebram o escudo.',
+    kvx: '<b>O Primeiro Silêncio:</b> desce no topo (90 andares) da Torre do Cisma, todo sábado das 20h às 2h (Brasília). Ele fica do seu nível: todo mundo pode bater, e com mais gente cai bem mais depressa.',
     noite: '<b>O Primeiro Devorador:</b> todo dia às 12h, 17h e 22h o céu fica vermelho e ele pousa num mapa aberto, por 20 minutos. A vida é uma só para o Reino inteiro e ele se ajusta ao seu nível: todo mundo pode bater. Toque nas três memórias azuis para abrir a carapaça.',
     verme: '<b>Verme Colossal:</b> dorme no Fundo do Abismo, na Cratera do Cisma. Acorda de 15 em 15 dias, no domingo às 20h, e fica 2 horas.',
     cata: '<b>Catacumbas:</b> 10 andares, cada um com o seu Guardião, e o Rei no salão do trono do último. Cada um tem o seu: renascem 5 min (Guardião) e 10 min (Rei) depois.'
@@ -151,7 +151,7 @@ const MVP = (() => {
         quedas: [...D.drops, ...(Kvx.premios ? Kvx.premios() : [])], nota: 'Duas peças do Soberano sempre vêm, às vezes três. Para ganhar é preciso lutar de verdade.',
         tempo: I.acordado ? ['ACORDADO', 'dorme em ' + ate('kf', I.fim)] : ['acorda em', ate('kp', I.prox || 0), 'sábado, 20h'],
         status: I.acordado ? `🔴 <b>Acordado agora!</b> Vai dormir em <b>${ate('kf', I.fim)}</b>. Suba a Torre do Cisma até o topo.` : I.morto ? `✅ <b>Derrotado esta semana.</b> Acorda de novo em <b>${ate('kp', I.prox || 0)}</b> (sábado, 20h).` : `💤 Dormindo. Acorda no sábado às 20h: faltam <b>${ate('kp', I.prox || 0)}</b>.`,
-        matou: I.por, semana: 1, vidaTxt: `❤️ ${num(D.hp)} de vida · ⚔️ ${num(D.atk)} de ataque. O escudo cai com 8 na arena`, ir: irPara(TOWER.x, TOWER.z + 14, 'a Torre do Cisma') });
+        matou: I.por, semana: 1, vidaTxt: '❤️ Sozinho, uns 12 minutos de luta; com mais gente, bem menos · ⚔️ ele bate no seu nível', ir: irPara(TOWER.x, TOWER.z + 14, 'a Torre do Cisma') });
     } else if (aba === 'noite' && typeof Devorador !== 'undefined') {
       const I = Devorador.info(), D = MOBDEF[Devorador.TIPO];
       out.push({ k: 'noite', foto: Devorador.TIPO, em: '🌑', nome: Devorador.NOME, lv: '10 a 300', lugar: I.lugar[0], vivo: I.ativo, D, tag: 'Chefe do mundo', quedas: Devorador.premios ? Devorador.premios() : D.drops, nota: 'O prêmio cresce com o seu nível. Às vezes vem também uma peça da Noite Vermelha, e de 4 em 4 noites ela é certa.',
@@ -164,7 +164,7 @@ const MVP = (() => {
         quedas: [...D.drops.filter(([i]) => !/^presa_verme|^quitina/.test(i)), ...(V && V.premios ? V.premios() : [])], nota: 'Duas peças Primordiais sempre vêm, às vezes três. Para ganhar é preciso lutar de verdade.',
         tempo: ac ? ['ACORDADO', 'por 2 horas'] : ['acorda em', ate('vp', f), new Date(Date.now() + f).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ', 20h'],
         status: ac ? '🔴 <b>Acordado agora!</b> Desça o Abismo pela Cratera do Cisma até o Fundo.' : `💤 Dormindo sob o Fundo. Acorda em <b>${ate('vp', f)}</b> (${new Date(Date.now() + f).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: '2-digit' })}, às 20h).`,
-        hist: 'vm:verme', matou: h.matou, quando: h.cru, vidaTxt: `❤️ ${num(D.hp)} de vida · ⚔️ ${num(D.atk)} de ataque. O escudo cai com 8 no Fundo`, ir: irPara(LAIR.x, LAIR.z, 'a Cratera do Cisma') });
+        hist: 'vm:verme', matou: h.matou, quando: h.cru, vidaTxt: '❤️ Sozinho, uns 8 minutos de luta; com mais gente, bem menos · ⚔️ ele bate no seu nível', ir: irPara(LAIR.x, LAIR.z, 'a Cratera do Cisma') });
     } else if (aba === 'cata') {
       const irC = () => { fechar(); if (typeof Central !== 'undefined' && Central && Central.ir) Central.ir(); else if (typeof Catacumba !== 'undefined') Catacumba.irLimiar(); };
       [['cataRei', 'Salão do trono, 10º andar', 'Rei'], ['cataGuardiao', 'Guarda a escada de cada andar (1º ao 9º)', 'Guardião']].forEach(([t, lug, tag]) => { const D = MOBDEF[t]; if (!D) return; const h = estado['cx:' + t] || {};

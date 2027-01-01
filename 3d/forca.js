@@ -7,6 +7,8 @@
 //    Forca.veste(m, nível, {...})   põe um bicho de evento no nível de quem joga (seg = quantos segundos ele dura na mão de um herói fraco)
 //    m.fere = .05             cada golpe dele tira 5% da vida de quem está começando naquele nível; quem tem equipamento bom sente menos (até menos da metade).
 //                             O dano sai da defesa e da vida de quem apanha, na hora: tirar a armadura antes da luta só piora
+//    Forca.coletivo({...})    a vida de um chefe que é de todos ao mesmo tempo e não passa pelo servidor (Primeiro Silêncio, Batalha das Facções, Verme):
+//                             cada um publica na presença os SEGUNDOS DE LUTA que já deu, e a vida é o total menos a soma. Ver o comentário na função
 // =====================================================================
 'use strict';
 const Forca = (() => {
@@ -31,5 +33,26 @@ const Forca = (() => {
     m.hp = m.maxHp = m.hpV = m.d.hp; m.fere = fere; m.noRespawn = true; if (escala !== 1) m.model.g.scale.multiplyScalar(escala);
     const sp = m.lab.querySelector('span'); if (sp) sp.innerHTML = `${m.d.name} <small>Nv ${L}</small>`; return m;
   }
-  return { regua, medidor, tipos, veste, vigor, atk };
+  /* campo: onde fica no personagem (e vai para a presença): { c: id, v: 2, s: segundos lutando, prem: prêmios do caminho, pago, u: { q: segundos }, k: { q: quanto falta } }
+     rede: o nome do campo na presença dos outros · cheia(q): quantos segundos de um herói comum sozinho o chefe q dura · gente: com n pessoas, o total anda n elevado a isto
+       abre(id)           começa ou retoma a luta daquele id
+       bate(m, v)         a cada golpe. O golpe não derruba: quem decide são os segundos
+       passo(dt, q, n)    a cada quadro, com n pessoas batendo junto: true se a pessoa está lutando
+       junta()            duas vezes por segundo: soma o que os outros publicaram. Quem sai da rede continua contado: a vida não volta
+       falta[q]           quanto falta do chefe q, de 1 a 0 · lutou(): os segundos da pessoa nesta luta */
+  function coletivo({ campo, rede, cheia, gente = .6, med = {}, quais = ['x'] }) {
+    const M = medidor({ pot: .5, min: .35, max: 2, ...med }), falta = {}, outros = new Map(); let id = null, feito = 0; for (const q of quais) falta[q] = 1;
+    const meu = () => { const f = P[campo]; return f && f.v === 2 && f.c === id ? f : null; };
+    function abre(c) { if (c !== id) { id = c; outros.clear(); M.zera(); for (const q of quais) falta[q] = 1; } if (!meu()) P[campo] = { c, v: 2, s: 0, prem: 0, pago: 0, u: Object.fromEntries(quais.map(q => [q, 0])), k: {} }; return P[campo]; }
+    return { falta, abre, meu, medidor: M, lutou: () => (meu() || { s: 0 }).s,
+      bate(m, v) { M.leva(v); m.hp = Math.max(m.maxHp * .002, m.hp); },
+      passo(dt, q, n = 1) { const f = meu(), v = f ? M.passo(dt) : 0; if (!(v > 0)) return false; f.s += dt; f.u[q] += v / Math.pow(Math.max(1, n), 1 - gente); return true; },
+      pesa(q, seg) { const f = meu(); if (f) { f.s += seg; f.u[q] += seg; } },
+      junta() {
+        const f = meu(); if (!f) return; feito++; f.s = +f.s.toFixed(2); const soma = {}; for (const q of quais) soma[q] = f.u[q] = +f.u[q].toFixed(2);
+        for (const r of typeof Net !== 'undefined' && Net.peers ? Net.peers() : []) { const o = r.s && r.s[rede]; if (!o || o.v !== 2 || o.c !== id || !o.u) continue; const g = outros.get(r.peer) || {}; outros.set(r.peer, g); for (const q of quais) { const t = cheia(q); g[q] = Math.max(g[q] || 0, Math.min(t * 1.2, +o.u[q] || 0)); const k = o.k ? +o.k[q] : NaN; if (k >= 0 && k < falta[q]) falta[q] = k; } }
+        for (const g of outros.values()) for (const q of quais) soma[q] += g[q] || 0; for (const q of quais) { falta[q] = Math.max(0, Math.min(falta[q], 1 - soma[q] / cheia(q))); f.k[q] = +falta[q].toFixed(4); }
+      } };
+  }
+  return { regua, medidor, tipos, veste, vigor, atk, coletivo };
 })();

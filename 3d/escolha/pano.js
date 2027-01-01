@@ -24,7 +24,8 @@ const Pano = (() => {
   const franja = a => .22 + .78 * sv(.75, 1.75, abs(a));
   /* quanto um ponto é cabelo e quanto é pano, pelos ossos que já o seguram */
   const _p = V(), LE = ['getX', 'getY', 'getZ', 'getW']; function pesos(malha, i, M) {
-    const g = malha.geometry, J = g.attributes.skinIndex, W = g.attributes.skinWeight, ix = M.nomes || (M.nomes = null), b = malha.skeleton.bones; let c = 0, q = 0; for (let k = 0; k < 4; k++) { const w = W[LE[k]](i); if (!w) continue; const n = b[J[LE[k]](i)].name; if (n === 'cauda1' || n === 'cauda2' || n === 'cauda3') c += w; else if (n === 'quadril' || n === 'saia' || n === 'perna_d' || n === 'perna_e') q += w; }
+    const g = malha.geometry; if (g.userData.pernas && i >= g.userData.pernas) return [0, 0];   /* as pernas de quem usa vestido (formas.js, calca) */
+    const J = g.attributes.skinIndex, W = g.attributes.skinWeight, ix = M.nomes || (M.nomes = null), b = malha.skeleton.bones; let c = 0, q = 0; for (let k = 0; k < 4; k++) { const w = W[LE[k]](i); if (!w) continue; const n = b[J[LE[k]](i)].name; if (n === 'cauda1' || n === 'cauda2' || n === 'cauda3') c += w; else if (n === 'quadril' || n === 'saia' || n === 'pano' || n === 'perna_d' || n === 'perna_e') q += w; }
     if (q > 0) { _p.fromBufferAttribute(g.attributes.position, i); const h = M.pos.quadril.y, px = M.pos.perna_d.x, y = _p.y; if (y > h + .25) q = 0; else q *= sv(h + .04, h - .16, y) * (M.pernas ? sv(.12, .19, min(hypot(_p.x - px, _p.z), hypot(_p.x + px, _p.z))) : .72 + .28 * sv(.05, .24, hypot(_p.x, _p.z))); /* o fundo do vestido vai junto com a barra */ }
     return [c, q];
   }

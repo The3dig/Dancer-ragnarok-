@@ -76,7 +76,7 @@ const Vale = (() => {
 
   // ---------------------------------------------------------------- túmulos: "milhares de pequenos montes"
   /* cada monte é feito do mesmo chão (mesmo material do terreno); juntos por quadra, para o celular só desenhar os de perto */
-  const QUADRAS = [], MARCOS = [], rdT = Pintura3D.sorteio(88);
+  const ALTO_MONTE = .46, QUADRAS = [], MARCOS = [], rdT = Pintura3D.sorteio(88);
   (function tumulos() {
     const formas = [0, 1, 2, 3, 4, 5].map(ValeMortos.monte), esp = TOUCH ? 3.35 : 2.9, CEL = 34, cel = new Map();
     for (let i = 0, nx = Math.floor((B.w - 42) / esp); i < nx; i++) for (let j = 0, nz = Math.floor((B.z0 + B.h - 13 - (BORDA + 9)) / (esp * 0.92)); j < nz; j++) {
@@ -87,13 +87,17 @@ const Vale = (() => {
     }
     for (const L of cel.values()) {
       const n = L.reduce((a, q) => a + formas[q.v].n, 0), pos = new Float32Array(n * 3), nor = new Int8Array(n * 4), cor = new Float32Array(n * 3), aW = new Uint8Array(n * 4), ind = []; let b = 0;
-      for (const q of L) { const F = formas[q.v], c = Math.cos(q.ry), s = Math.sin(q.ry), sx = 0.92 * q.s, sy = 0.66 * q.s * (0.8 + q.a * 0.5), sz = 1.55 * q.s, tom = 0.86 + q.a * 0.3;
+      for (const q of L) { const F = formas[q.v], c = Math.cos(q.ry), s = Math.sin(q.ry), sx = 0.92 * q.s, sy = ALTO_MONTE * q.s * (0.8 + q.a * 0.5), sz = 1.55 * q.s, tom = 0.86 + q.a * 0.3;
         for (let i = 0; i < F.n; i++) { const lx = F.pos[i * 3] * sx, ly = F.pos[i * 3 + 1], lz = F.pos[i * 3 + 2] * sz, x = q.x + lx * c + lz * s, z = q.z - lx * s + lz * c, j = b + i; pos[j * 3] = x; pos[j * 3 + 1] = h(x, z) + ly * sy; pos[j * 3 + 2] = z;
           const k = tom * (0.38 + 0.92 * Math.min(1, Math.max(0, ly) * 1.35)); cor[j * 3] = 1.35 * k; cor[j * 3 + 1] = 1.95 * k; cor[j * 3 + 2] = 2.9 * k; aW[j * 4] = 255; }
         for (const i of F.ind) ind.push(b + i); b += F.n; }
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(n > 65535 ? new THREE.Uint32BufferAttribute(ind, 1) : new THREE.Uint16BufferAttribute(ind, 1)); g.computeVertexNormals(); const N = g.attributes.normal; for (let i = 0; i < n; i++) { nor[i * 4] = N.getX(i) * 127; nor[i * 4 + 1] = N.getY(i) * 127; nor[i * 4 + 2] = N.getZ(i) * 127; } g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true));
       g.setAttribute('color', new THREE.BufferAttribute(cor, 3)); g.setAttribute('aW', new THREE.BufferAttribute(aW, 4, true)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, window.TERRAIN_MAT); m.receiveShadow = true; m.castShadow = false; G.add(m); QUADRAS.push({ m, x: g.boundingSphere.center.x, z: g.boundingSphere.center.z, r: g.boundingSphere.radius });
     }
+    /* 01/01 (foto do Rone: o herói enterrado até a cintura): os montes eram só desenho. O chão agora sobe junto: cada pedaço de 3 m sabe quais montes tem perto */
+    const PERTO = new Map(); for (const L of cel.values()) for (const q of L) { const k = Math.floor(q.x / 3) + ',' + Math.floor(q.z / 3); if (!PERTO.has(k)) PERTO.set(k, []); PERTO.get(k).push({ x: q.x, z: q.z, c: Math.cos(q.ry), s: Math.sin(q.ry), sx: .92 * q.s, sy: ALTO_MONTE * q.s * (.8 + q.a * .5), sz: 1.55 * q.s }); }
+    const monte = (x, z) => { let y = 0; const i = Math.floor(x / 3), j = Math.floor(z / 3); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const L = PERTO.get((i + a) + ',' + (j + b)); if (L) for (const q of L) { const dx = x - q.x, dz = z - q.z, lx = (dx * q.c - dz * q.s) / q.sx, lz = (dx * q.s + dz * q.c) / q.sz, r2 = lx * lx + lz * lz; if (r2 < 1) y = Math.max(y, Math.pow(1 - r2, 1.15) * q.sy); } } return y; };
+    VALE_H = (x, z) => h(x, z) + (z > BORDA + 4 ? monte(x, z) : 0);
     /* o que ficou em cima de alguns: estaca com pano, espada e elmo, escudo, velas e flores, brinquedos, lampião, coroa, cajado */
     for (const q of MARCOS) { const m = ValeMortos.peca('marco', q.tipo, [1.2, 2, 1.2]); m.position.set(q.x, h(q.x, q.z) + 0.34 * q.s, q.z); m.rotation.y = q.ry + (q.a - 0.5) * 0.8; m.rotation.z = (q.a - 0.5) * 0.16; m.scale.setScalar(0.9 + q.a * 0.25); G.add(m); if (q.tipo === 5) brilho(q.x + 0.45, h(q.x, q.z) + 1.75, q.z, 0x7ad0ff, 1.5, 0.45); if (q.tipo === 3) brilho(q.x, h(q.x, q.z) + 0.85, q.z, 0xffb060, 1.3, 0.4); }
     /* capim seco nas beiradas da estrada e entre os montes */
@@ -232,5 +236,5 @@ const Vale = (() => {
     for (const l of lanternas) l.material.opacity = 0.65 + Math.sin(time * 6 + l.position.x) * 0.15;
     if (sino.m) { sino.m.rotation.x = Math.sin(time * 1.2) * 0.04; if ((sinoT -= dt) <= 0) { sinoT = rand(40, 90); sino.t = 2; if (Math.hypot(P.x - CAMP.x, P.z - CAMP.z) < 60) log('🔔 <i>Ao longe, um sino tocou. Uma vez. Depois outra.</i>', 'sys'); } if (sino.t > 0) { sino.t -= dt; sino.m.rotation.x = Math.sin(time * 9) * 0.3 * sino.t / 2; } }
   }
-  return { update, map, G, h, maos, vultos, sinos, toca() { monteT = 0; }, get dentro() { return dentro; } };
+  return { update, map, G, h, dRoad, maos, vultos, sinos, toca() { monteT = 0; }, get dentro() { return dentro; } };
 })();

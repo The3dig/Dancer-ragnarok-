@@ -19,13 +19,21 @@ const Cidades = (() => {
   const ferro = new THREE.MeshLambertMaterial({ color: 0x2c2a2a }), luz = new THREE.MeshBasicMaterial({ color: 0xffc070, toneMapped: false });
   const longeNPC = (x, z, d) => !NPCS.some(n => Math.hypot(n.x - x, n.z - z) < d);
   const livre = (x, z, r = 0.5) => !blocked(x, z, r) && !isWater(x, z);
+  /* 01/01 (o Rone, com foto da Vigília: "Barraquinha bem na entrada"): a barraca não pode cair na estrada nem no portão. A estrada vem do mapa de cada lugar; o portão é
+     achado no chão: em volta de uma cidade cercada, o pedaço por onde dá para passar */
+  const estrada = (x, z) => { const m = mapaDe(x, z), M = m === 'valdora' ? typeof Valdora !== 'undefined' && Valdora : m === 'floresta' ? typeof Floresta !== 'undefined' && Floresta : m === 'vale' ? typeof Vale !== 'undefined' && Vale : null; return M && M.dRoad ? M.dRoad(x, z) : m === 'reino' ? dRoad(x, z) : 99; };
+  function portoes(C) {
+    const N = 96, L = []; for (const d of [1, 2.5, 4, 5.5, 7]) { const f = Array.from({ length: N }, (_, i) => { const a = i / N * TAU; return livre(C.c.x + Math.cos(a) * (C.R + d), C.c.z + Math.sin(a) * (C.R + d), .4); }), n = f.filter(Boolean).length; if (n > N * .45 || !n) continue;   /* só cidade cercada */
+      for (let i = 0; i < N; i++) if (f[i] && !f[(i + N - 1) % N]) { let k = 0; while (k < N && f[(i + k) % N]) k++; if (k >= 2) L.push((i + (k - 1) / 2) / N * TAU); } } return L;
+  }
+  const noPortao = (L, C, x, z) => { const r = Math.hypot(x - C.c.x, z - C.c.z), a = Math.atan2(z - C.c.z, x - C.c.x); return L.some(p => { const d = Math.atan2(Math.sin(a - p), Math.cos(a - p)); return Math.abs(d) < 1.2 && Math.abs(Math.sin(d)) * r < 4.6; }); };
   const caminhoLivre = (a, b) => { const d = Math.hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d / 0.6); for (let i = 1; i <= n; i++) if (!livre(a.x + (b.x - a.x) * i / n, a.z + (b.z - a.z) * i / n)) return false; return true; };
   const flagT = cores => { const c = document.createElement('canvas'); c.width = 96; c.height = 32; const x = c.getContext('2d'); for (let i = 0; i < 6; i++) { x.fillStyle = cores[i % cores.length]; x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16 + 16, 0); x.lineTo(i * 16 + 8, 26); x.fill(); } const t = new THREE.CanvasTexture(c); t.magFilter = THREE.NearestFilter; return t; };
   let pronto = false;
   const VENTO = { value: 0 };
   function montar() {
     for (const C of LISTA) {
-      const g = new THREE.Group(); scene.add(g); C.g = g; C.lamps = [];
+      const g = new THREE.Group(), PT = portoes(C); scene.add(g); C.g = g; C.lamps = []; C.portoes = PT; C.barr = [];
       // lampiões em volta (só onde não atrapalha)
       for (let k = 0; k < 10 && C.lamps.length < 6; k++) {
         const a = k / 10 * TAU + 0.3, x = C.c.x + Math.cos(a) * (C.R + 1), z = C.c.z + Math.sin(a) * (C.R + 1);
@@ -49,7 +57,7 @@ const Cidades = (() => {
       C.vend = [];
       if (C.feira) for (let k = 0, feitas = 0; k < 24 && feitas < C.feira.length; k++) {
         const a = k / 24 * TAU + 0.7, x = C.c.x + Math.cos(a) * (C.R - 2), z = C.c.z + Math.sin(a) * (C.R - 2);
-        if (!livre(x, z, 2.3) || !longeNPC(x, z, 5) || C.vend.some(v => Math.hypot(v.bx - x, v.bz - z) < 9)) continue;
+        if (!livre(x, z, 2.3) || estrada(x, z) < 3.4 || noPortao(PT, C, x, z) || !longeNPC(x, z, 5) || C.vend.some(v => Math.hypot(v.bx - x, v.bz - z) < 9)) continue;
         const ry = Math.atan2(C.c.x - x, C.c.z - z), t = house(x, z, ry, 3.2, 2.4, LISTRA[C.z] || null, 'tent'); g.attach(t);
         const vx = x - Math.sin(ry) * 0.35, vz = z - Math.cos(ry) * 0.35;   /* vendedor dentro da barraca, entre o balcão e as prateleiras */
         C.vend.push({ bx: x, bz: z, x: vx, z: vz, ry, fala: C.feira[feitas], cd: 4 + Math.random() * 10 }); feitas++;
@@ -65,16 +73,17 @@ const Cidades = (() => {
       if (BARR) {
         C.gb = new THREE.Group(); scene.add(C.gb);   /* grupo próprio, ligado/desligado pela distância (no grupo da cidade, nas cidades do norte ficava sempre escondido) */
         const giro = (C.c.x * 0.37 + C.c.z * 0.11) % TAU, feitasXZ = [], quadros = typeof Quests !== 'undefined' && Quests._boards ? Object.values(Quests._boards) : [];
-        for (let k = 0, feitas = 0; k < 56 && feitas < BARR.length; k++) {   /* primeiro na beira de dentro da praça; se não couber, do lado de fora */
-          const rr = k < 28 ? C.R * 0.62 : C.R + 2.5, a = (k % 28) / 28 * TAU + giro, x = C.c.x + Math.cos(a) * rr, z = C.c.z + Math.sin(a) * rr;
-          if (!livre(x, z, 2.6) || !longeNPC(x, z, 5) || (C.vend || []).some(v => Math.hypot(v.bx - x, v.bz - z) < 6) || feitasXZ.some(p => Math.hypot(p[0] - x, p[1] - z) < 6) || quadros.some(b => Math.hypot(b.x - x, b.z - z) < 7)) continue;   /* longe do Quadro de Caça (o Rone viu a barraca de pães atrás dele na Cidadela) */
+        const AROS = [C.R * .62, C.R + 2.5, C.R * .74, C.R * .48, C.R * .86, C.R * .36];   /* primeiro na beira de dentro da praça; se não couber, do lado de fora; e, por último, onde sobrar lugar lá dentro */
+        for (let k = 0, feitas = 0; k < 28 * AROS.length && feitas < BARR.length; k++) {
+          const rr = AROS[Math.floor(k / 28)], folga = k < 56 ? 2.6 : 1.9, a = (k % 28) / 28 * TAU + giro, x = C.c.x + Math.cos(a) * rr, z = C.c.z + Math.sin(a) * rr;
+          if (!livre(x, z, folga) || estrada(x, z) < (k < 56 ? 3.4 : 2.8) || noPortao(PT, C, x, z) || !longeNPC(x, z, 5) || (C.vend || []).some(v => Math.hypot(v.bx - x, v.bz - z) < 6) || feitasXZ.some(p => Math.hypot(p[0] - x, p[1] - z) < 6) || quadros.some(b => Math.hypot(b.x - x, b.z - z) < 7)) continue;   /* longe do Quadro de Caça (o Rone viu a barraca de pães atrás dele na Cidadela) */
           const n = BARR[feitas], ry = Math.atan2(C.c.x - x, C.c.z - z), t = house(x, z, ry, 3.2, 2.4, { cor: TIPO[n], fundo: n }, 'tent'); C.gb.attach(t);
           /* barraca com modelo 3D feito com IA (o Rone gerou a de pães a partir do desenho; as outras vêm depois): troca a feita no código */
           if (MODELO3D[n] && typeof ModelosIA !== 'undefined' && ModelosIA.cenario) ModelosIA.cenario(MODELO3D[n], M => {
             const o = M.scene.clone(true), k = 3.5 / M.w; o.scale.setScalar(k); o.rotation.y = ry;
             o.position.set(x, groundY(x, z) - M.minY * k, z); C.gb.add(o); t.visible = false;
           });
-          feitasXZ.push([x, z]); feitas++; k += 2;
+          feitasXZ.push([x, z]); C.barr.push([n, x, z]); feitas++; k += 2;
         }
       }
       decor(g, 25);
