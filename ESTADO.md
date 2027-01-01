@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 31/12 · 489, site v634). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/mochila-separada-6crfzj`** (versão 31/12 · 490, site v635). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/mochila-separada-6crfzj` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,19 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 489**
-- `sw.js`: dancarina-v639 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v634
+- Tela de entrada: **versão 31/12 · 490**
+- `sw.js`: dancarina-v640 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v635
 - Último aviso em `3d/avisos.js`: **n474**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: as cartas dentro do quadro da peça, na mochila (versão 31/12 · 490)
+O Rone, com foto do Mac: "As cartas saíram do menu". A carta encaixada ficava com metade para fora do quadro da peça, no desenho do herói.
+- **`3d/mochila.js`:** a carta (`.mo-mc`) fica inteira dentro do quadro, no canto de baixo, um pouco maior; a peça que tem carta (`.comc`) encolhe e se afasta para não ser tampada. Não cobre o refino, as estrelas nem a seta verde. Só a mochila mostra a carta pequena em cima da peça: na ficha ela tem quadro próprio, e a janela de ver outro jogador diz o nome por escrito.
+- **Barra de rolagem:** na mesma foto havia uma barra branca e larga (Mac com mouse, sempre à vista). Agora `html { scrollbar-color }` no `style3d.css` põe a cor do jogo em todas as janelas; na mochila e no baú ela também é fina.
+- **Celular:** nome comprido ("Encouraçada") quebrava no meio da palavra; conferidos os das 329 cartas.
+- **Conferido** num WebKit de verdade, no computador, em 1366×700 e 844×390, com medida: a carta fica a 5 px das bordas nos oito espaços. A barra de rolagem **não aparece** nas fotos do laboratório: só dá para ver no Mac. Não testado em iPhone, Mac ou Chrome de verdade.
+- **Para voltar atrás:** `git checkout 44c51ae -- 3d/mochila.js 3d/style3d.css` e publicar.
 
 ## Feito em 31/12: skins que mudam a forma do herói, as duas primeiras (versão 31/12 · 489)
 O Rone, das skins da loja: "Elas parecem que só muda a cor, não é uma coisa assim diferente, sabe?" (gostou da Mundo das Estrelas, que fica). Agora a skin traz peças de verdade, presas nos ossos do herói.
