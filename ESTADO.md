@@ -20,6 +20,35 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Passagem da loja de diamantes (VERSAO_AGORA, 01/01), para quem continuar
+O Rone pediu em 01/01 que as outras duas conversas sigam daqui. Regras dele para a loja: só beleza, nada de vantagem; não mudar preço nem tirar o que alguém comprou; "não precisa me mostrar, eu vou vendo no jogo".
+
+**No ar:** dez montarias raras, 12 skins extraordinárias e as de cor, duas que mudam a forma (Imperador Dragão, do Kravenox; Mariposa da Lua, da Lyra), armas, gestos, entradas, nomes, balões, casas e Passe Premium (500, devolve 250).
+
+**Acertado agora, das três fotos do Mac que ele mandou às 13:55** (ele disse também "Todas as montarias estão com problema", sem dizer qual; as fotos são da 498):
+- O quadro do palco é medido na malha com a pose, de todos os lados (`contorno` e `largura`, `vitrine.js`): asa, cauda e galhada cabem, também girando, e o chapéu alto também.
+- Quimera: asas erguidas atrás de quem monta (baixam ao correr), cabra baixa ao lado da juba, serpente à vista.
+- Tartaruga: o "buraco" na cabeça era o bico quase preto visto de frente (não faltava malha); agora é cor de chifre. Castelo com três torres desde o nível 1.
+- Corcel: chama da testa menor e crina curta perto de quem monta.
+- Cartões das dez refeitos no **nível 1**, que é o que aparece no palco de quem ainda não tem a ave.
+
+**O que falta em cada montaria** (conferi no navegador, com Lyra e Erya, coroa alta, parado, em 4 lados; correndo só com chapéu baixo; nada num Mac ou iPhone de verdade):
+- As dez: conferir com Kravenox, Thornox, Seraphyne e Mãe, com chapéu alto e correndo; e perguntar ao Rone qual é o problema que ele vê, com foto.
+- Quimera: de costas, a asa erguida passa perto do cabelo e das asas do herói na forma 10; ver correndo e no pulo.
+- Draco: de frente, o pescoço tampa o peito de quem monta. Cervo: de três quartos, um galho passa perto do rosto. Carneiro: o chifre fica na altura do peito.
+- Corcel e pantera: de frente, a cabeça tampa o corpo do herói. Lobo: a lua fica atrás da cabeça dele, conferir do nível 6 em diante.
+- Tartaruga: as torres novas com a saia da Lyra e da Erya, e no nível 8 a 10 (ganha mais duas). Arraia e escorpião: nada achado.
+
+**O que falta revisar na loja:**
+- Skins de só cor (Carmesim, Jade, Celeste, Brasa, Gelo, Abismo, Ouro, Fênix): giram a cor do herói, e na Erya e na Lyra o nome não bate (a "Jade" da Erya fica roxa, a "Carmesim" dela verde; a "Jade" da Lyra rosada). Ideia, não feita: trocar o giro (`h`) por mais mistura da cor do nome (`c`, `m`) em `loja.js`. A "Vazio Primordial" deixa o rosto da Erya e da Lyra vermelho.
+- Celular: nas skins com texto comprido (Mercúrio, Tempestade) os dois botões ficam um sobre o outro e o herói encolhe. Nas montarias já foi resolvido com a classe `uma` no `.vt-ac` e `so-pc` na lista.
+- Entradas e casas: vistas só por cima. Passe, Diamantes, Offline e Código: não revistos.
+- As skins que mudam a forma dos outros quatro heróis **esperam o Rone** dizer se gostou das duas primeiras: não começar.
+
+**`grupo_tela.js`: não estica.** A câmera usa a forma da janela (`mira(r.width, r.height)`), então largura e altura cortadas separadas só tiram um pouco de nitidez. Não mexi. Se quiser mais nítido, usar `Vitrine.medida`, lembrando que lá cada herói é recortado na sua vaga.
+
+**Testar como no Mac com a resolução reduzida:** na página, antes de abrir a loja: `Object.defineProperty(window,'devicePixelRatio',{get:()=>2,configurable:true}); renderer.setPixelRatio(.85); lastFit=''; fitScreen();`. A tela do jogo tem que ficar menor que a janela vezes 2. Conferir que `canvas.width/canvas.height` do `.vt-cv` é igual à forma da janela. Os roteiros estão em `scripts/teste/loja/laboratorio/` (esperam a pasta `/tmp/wk`): `liga.sh` abre os navegadores, `mac.py` imita o Mac, `pal3.py` fotografa as montarias no palco em vários giros com chapéu alto, `pal.py` as outras peças, `mt.py` o herói montado, `cartas.py` refaz os cartões e `o2.py quimera 64 <ângulos> 2,1 grava` refaz a escultura.
+
 ## Feito em 01/01: a Quimera refeita, montarias encorpadas e o rosto claro (versão 01/01 · 498)
 Fotos do Rone do Mac: "Essa quimera tá muito feia", "as criaturas estão magrelas". Preço, nome e quem já comprou: iguais.
 - **Quimera do Cisma do zero**: o corpo é esculpido na oficina (`scripts/skins/quimera.js`, `oficina.html?h=quimera`) e vai para `3d/arte/skins/quimera.bin`; quem desenha é o `SkinsVivas.bicho`. Ossos (a tabela `QO` tem que ser igual nos dois arquivos), sela, caneleiras e jeito de andar ficam em `raras_bichos.js`. Mudou o `.bin`: subir o número em `BICHO` (`skins_vivas.js`).
