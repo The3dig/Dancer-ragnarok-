@@ -41,7 +41,7 @@ const AutoCaca = (() => {
   /* já vem escolhido: os mesmos da última caçada, se estiverem por perto; senão, os que têm a ver com o seu nível */
   const serve = t => { const d = (MOBDEF[t].lv || 1) - P.lv; return d <= 10 && d >= -20; };   /* nem forte demais, nem fraco demais para dar XP */
   /* 01/01: num evento (brincadeira do castelo, Guerra de Guildas) o alvo é o do evento, sem ter que escolher bicho: entre uma onda e outra não há nenhum na tela para marcar */
-  const evento = () => (typeof Castelo !== 'undefined' && Castelo.brinca && Castelo.brinca()) || (typeof Guerra !== 'undefined' && Guerra.brinca && Guerra.brinca()) || null;
+  const evento = () => (typeof Castelo !== 'undefined' && Castelo.brinca && Castelo.brinca()) || (typeof Guerra !== 'undefined' && Guerra.brinca && Guerra.brinca()) || (inTower(P.z) && (MASMORRAS[zoneOf(P.x, P.z)] || {}).C && MASMORRAS[zoneOf(P.x, P.z)].brinca ? MASMORRAS[zoneOf(P.x, P.z)].brinca() : null) || null;
   const naCidade = () => typeof naCidadeXZ === 'function' ? naCidadeXZ(P.x, P.z) : !!(ZONES[zoneOf(P.x, P.z)] || {}).town;
   function escolhe() { const C = cfg(), T = pertoTipos(); C.bichos = C.bichos.filter(t => T[t]); if (C.bichos.length) return; const M = typeof Manual !== 'undefined' ? Manual.marcados.map(m => m.t).filter(t => T[t]) : [], u = M.length ? M : (C.ult || []).filter(t => T[t]); C.bichos = u.length ? u : Object.keys(T).filter(t => !ehChefe(T[t]) && serve(t)); }
   function abrir() {

@@ -118,7 +118,7 @@ const Partilha = (() => {
     Net.on('some', m => { if (inv('some', m)) return; const mb = porId().get(m.id); if (mb) { mortos.set(m.id, mb.type); tirar(mb); } });   // o servidor diz que ele já tinha morrido
   }
   // ---------------- o que eu mando
-  function dano(m, v) { if (m.inv) { if (m.leva) m.leva(v); return; } /* a invasão e os chefes de guilda contam o golpe do jeito deles */ Net.send({ t: 'd', id: m.nid, v: m.fracao ? Math.max(1, Math.round(v * m.fracao)) : Math.round(v) }); }
+  function dano(m, v, bot) { if (m.inv) { if (m.leva) m.leva(v, bot); return; } /* a invasão e os chefes de guilda contam o golpe do jeito deles */ Net.send({ t: 'd', id: m.nid, v: m.fracao ? Math.max(1, Math.round(v * m.fracao)) : Math.round(v) }); }
   /* dois jogos podem criar o mesmo chefe ao mesmo tempo: o servidor fica com o primeiro e não avisa o segundo, que seguia mandando num chefe só dele. Quem cria pergunta de novo logo depois */
   function confere(pref) { for (const t of [1500, 5000]) setTimeout(() => { if (Net.connected) Net.send({ t: 'dgver', pref }); }, t); }
   function cura(m) { if (meu(m)) Net.send({ t: 'cura', id: m.nid, hp: Math.round(m.hp * (m.fracao || 1)) }); }

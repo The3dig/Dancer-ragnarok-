@@ -1971,7 +1971,7 @@ function dmgMob(m, base, crit, magic, color) {
 function dmgAjudante(m, base, cor) {
   if (m.dead || m.invul || m.isPeer) return 0; const dmg = Math.max(1, Math.round(base)); m.hp -= dmg; m.flash = 0.12; m.lastHit = time; if (m.state !== 'chase') m.state = 'chase';
   if (Math.hypot(m.x - P.x, m.z - P.z) < 24) { floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, dmg, 'ajuda'); burst(new THREE.Vector3(m.x, groundY(m.x, m.z) + m.model.h * 0.5, m.z), cor ?? 0xffffff, 3, 2.4, 0.3); }
-  if (m.nid && typeof Partilha !== 'undefined') { Partilha.dano(m, dmg); if (m.hp <= 1 && !m.morrendo) m.morrendo = time; m.hp = Math.max(1, m.hp); return dmg; }
+  if (m.nid && typeof Partilha !== 'undefined') { Partilha.dano(m, dmg, true); if (m.hp <= 1 && !m.morrendo) m.morrendo = time; m.hp = Math.max(1, m.hp); return dmg; }
   if (m.hp <= 0) killMob(m); return dmg;
 }
 /* 26/12: cada golpe novo zerava o relógio, e quem batia mais de uma vez por segundo nunca queimava nem envenenava ninguém.
@@ -2721,7 +2721,9 @@ function updatePlayer(dt) {
     const limite = typeof AutoCaca !== 'undefined' && AutoCaca.on ? 140 : 45;   // na caça automática o raio pode ser grande (antes largava o bicho a 45 m, escolhia de novo e ficava parado)
     if (m.dead || !mobs.includes(m) || d > limite || P.dead) P.caca = null;
     else { P.face = Math.atan2(m.x - P.x, m.z - P.z); const alc = CLS().range - (CLS().ranged ? 0.3 : 0.6) + (m.d.rad ?? (m.d.boss ? 1.6 : 0));   // chega um pouco DENTRO do alcance (antes parava 20 cm fora e batia no vento para sempre)
-      if (d > alc) {
+      const sv = typeof Desvio !== 'undefined' && AutoCaca.on ? Desvio.para(m, alc) : null;   /* no automático, sai do círculo antes de bater */
+      if (sv) { const e = Math.hypot(sv.x - P.x, sv.z - P.z), sp = stats.speed(); if (e > .35) { vx = (sv.x - P.x) / e * sp; vz = (sv.z - P.z) / e * sp; P.face = Math.atan2(vx, vz); P.moving = true; P.sit = false; } else if (d <= alc) attack(); }
+      else if (d > alc) {
         // contorna árvore, carroça e cerca até o bicho (antes ia em linha reta e ficava empurrando o obstáculo para sempre)
         let tx = m.x, tz = m.z; const cw = typeof Caminho !== 'undefined' ? null : capitalWp(m); if (cw) { tx = cw.x; tz = cw.z; }   // do outro lado do muro de Solmira: vai pelo portão
         if (!linhaLivre(P.x, P.z, tx, tz)) {

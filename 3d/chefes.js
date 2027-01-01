@@ -140,6 +140,7 @@ const Chefes = (() => {
     }
   }
   const aviso = (x, z, rad, t, boom, de) => { const w = warn(x, z, rad, t); w.boom = boom; w.de = de || null; warns.push(w); return w; };   /* de = o bicho que deu o golpe */
+  if (typeof Desvio !== 'undefined') Desvio.fontes.push(() => warns.map(w => ({ x: w.x, z: w.z, falta: w.t, idade: w.max - w.t, tem: (x, z) => Math.hypot(x - w.x, z - w.z) < w.rad + .35 })));   /* o automático sai do círculo (desvio.js) */
   function ai(m, dt) {
     if (m.dead || m.state !== 'chase' || P.dead) return false;
     m.spT = (m.spT ?? 4) - dt;
