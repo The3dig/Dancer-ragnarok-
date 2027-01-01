@@ -97,12 +97,22 @@ const Raras3D = (() => {
 
   // ---------------- os bichos. Cada um: { nome, sela, E, monta(X, n) → p => {...}, cor (luz), efeito }
   const BICHO = {};
-  /* 01/01: o bicho encorpado ("as criaturas estão magrelas"). forte = { perna: quanto engrossa, baixa: quanto a perna encurta (1 = nada), corpo: quanto alarga }. Mexe na malha pronta e nos ossos, uma vez só por nível */
+  /* 01/01: o bicho encorpado ("as criaturas estão magrelas"; depois, "todas as montarias estão com problema"): realistas demais ao lado de heróis
+     de cabeça grande. forte = { perna: quanto engrossa, baixa: quanto a perna encurta (1 = nada), corpo: quanto alarga, cab: cabeça, curto: pescoço mais
+     curto (1 = nada), grosso: pescoço mais grosso, pata: pé maior }. Mexe na malha pronta e nos ossos, uma vez só por nível */
   const YB = .95, sobe = (F, y) => y < YB ? y * F.baixa : y - YB * (1 - F.baixa);
+  /* o que cada osso faz com um ponto do corpo dele: o pescoço encolhe no comprimento e engrossa em volta; a cabeça cresce a partir da nuca; o pé, a partir do chão */
+  function estica(K) {
+    const F = K.forte, E = K.E, cab = F.cab || 1, cu = F.curto || 1, gr = F.grosso || 1, pt = F.pata || 1, [b, , c] = E.pesc, ly = c[0] - b[0], lz = c[1] - b[1], l = Math.hypot(ly, lz), ay = ly / l, az = lz / l, cy = b[0] + ly * cu, cz = b[1] + lz * cu;
+    const pesc = v => { const dy = v[1] - b[0], dz = v[2] - b[1], q = Math.max(0, dy * ay + dz * az), py = dy - ay * q, pz = dz - az * q, k = liso(0, l * .7, q), g = 1 + (gr - 1) * k; v[0] *= g; v[1] = b[0] + ay * q * cu + py * g; v[2] = b[1] + az * q * cu + pz * g; }, cabeca = v => { v[0] *= cab; v[1] = cy + (v[1] - c[0]) * cab; v[2] = cz + (v[2] - c[1]) * cab; }, pe = {};
+    K.ossos.forEach(o => { if (/^[at]2[ed]$/.test(o[0])) pe[o[0]] = [o[2], o[4]]; });
+    return n => n === 'p1' || n === 'p2' ? pesc : n === 'cab' || n === 'boca' || n === 'olhos' || (F.cabMais || []).includes(n) ? cabeca : pe[n] && pt !== 1 ? v => { const [x, z] = pe[n]; v[0] = x + (v[0] - x) * pt; v[1] *= mix(1, pt, .55); v[2] = z + (v[2] - z) * pt; } : null;
+  }
   function encorpa(K, A) {
-    const F = K.forte, g = A.geo, P = g.attributes.position, J = g.attributes.skinIndex, W = g.attributes.skinWeight, E = K.E, N = K.ossos.map(o => /^a\d/.test(o[0]) ? E.pa : /^t\d/.test(o[0]) ? E.pt : null), eixo = (S, y) => { let i = 1; while (i < S.length - 1 && S[i][1] > y) i++; const a = S[i - 1], b = S[i], k = cl((a[1] - y) / ((a[1] - b[1]) || 1)); return [mix(a[0], b[0], k), mix(a[2], b[2], k)]; };
-    for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 0, S = null; for (const q of ['X', 'Y']) { const s = N[J['get' + q](i)], w = W['get' + q](i); if (s && w > 0) { k += w; S = s; } } if (S) { const [cx, cz] = eixo(S, y), s = x < 0 ? -1 : 1, e = 1 + (F.perna - 1) * k * (y < .14 ? .6 : 1); x = s * cx + (x - s * cx) * e; z = cz + (z - cz) * e; } P.setXYZ(i, x * F.corpo, sobe(F, y), z); }
-    P.needsUpdate = true; g.boundingBox = g.boundingSphere = null; g.computeBoundingBox(); g.computeBoundingSphere(); A.ossos = K.ossosF || (K.ossosF = K.ossos.map(([n, p, x, y, z]) => [n, p, x * F.corpo, sobe(F, y), z]));
+    const F = K.forte, g = A.geo, P = g.attributes.position, J = g.attributes.skinIndex, W = g.attributes.skinWeight, E = K.E, N = K.ossos.map(o => /^a\d/.test(o[0]) ? E.pa : /^t\d/.test(o[0]) ? E.pt : null), T = estica(K), M2 = K.ossos.map(o => T(o[0])), eixo = (S, y) => { let i = 1; while (i < S.length - 1 && S[i][1] > y) i++; const a = S[i - 1], b = S[i], k = cl((a[1] - y) / ((a[1] - b[1]) || 1)); return [mix(a[0], b[0], k), mix(a[2], b[2], k)]; }, v = [0, 0, 0], r = [0, 0, 0];
+    for (let i = 0; i < P.count; i++) { let x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = 0, S = null; for (const q of ['X', 'Y']) { const s = N[J['get' + q](i)], w = W['get' + q](i); if (s && w > 0) { k += w; S = s; } } if (S) { const [cx, cz] = eixo(S, y), s = x < 0 ? -1 : 1, e = 1 + (F.perna - 1) * k * (y < .14 ? .6 : 1); x = s * cx + (x - s * cx) * e; z = cz + (z - cz) * e; }
+      r[0] = r[1] = r[2] = 0; for (const q of ['X', 'Y']) { const w = W['get' + q](i), f = M2[J['get' + q](i)]; if (!(w > 0)) continue; v[0] = x; v[1] = y; v[2] = z; if (f) f(v); r[0] += v[0] * w; r[1] += v[1] * w; r[2] += v[2] * w; } const sw = W.getX(i) + W.getY(i) || 1; P.setXYZ(i, r[0] / sw * F.corpo, sobe(F, r[1] / sw), r[2] / sw); }
+    P.needsUpdate = true; g.computeVertexNormals && !g.attributes.normal && g.computeVertexNormals(); g.boundingBox = g.boundingSphere = null; g.computeBoundingBox(); g.computeBoundingSphere(); A.ossos = K.ossosF || (K.ossosF = K.ossos.map(([n, p, x, y, z]) => { const f = T(n), q = [x, y, z]; if (f && !/^[at]2/.test(n)) f(q); return [n, p, q[0] * F.corpo, sobe(F, q[1]), q[2]]; }));
   }
   const noRosto = (R, [x, y, z]) => { const e = R.esc || 1, a = S(R.incl), b = C(R.incl); return [x * e, R.pos[1] + (y * b - z * a) * e, R.pos[2] + (y * a + z * b) * e]; };
   function bicho(id, K) { const E = K.E; if (E && E.rosto) { const R = E.rosto, o = noRosto(R, R.olho), q = noRosto(R, R.queixo); E.olho = [o[1], o[2]]; E.queixo = [q[1], q[2]]; } if (K.forte) K.sela -= YB * (1 - K.forte.baixa); BICHO[id] = K; }
@@ -114,8 +124,11 @@ const Raras3D = (() => {
 
   // ---------------- criar e animar
   const G_CHAO = new THREE.PlaneGeometry(4.6, 5.4).rotateX(-PI / 2);
+  /* 01/01: quem comprava recebia a do nível 1, pelada, e o cartão da loja mostrava a crescida. Agora a do nível 1 já vem com arreio, armadura e enfeite (o que
+     era do nível 4 para o 5) e cada nível soma até o 10 */
+  const vestida = n => n >= 10 ? 10 : 4.4 + n * .6;
   function criar(id, n = 1) {
-    const K = BICHO[id]; if (!K) return null; n = cl(Math.round(n) || 1, 1, 10); const A = assar('rara_' + id + n, K.ossos || (K.ossos = ossosQuad(K.E)), K.monta(n), { det: 3.2, corte: [.16, .16], luz: .5 }), { sk, O } = (K.forte && !A.forte && (A.forte = 1, encorpa(K, A)), esqueleto(A, true)), raiz = new THREE.Group(); raiz.add(sk); sk.receiveShadow = false;
+    const K = BICHO[id]; if (!K) return null; n = cl(Math.round(n) || 1, 1, 10); const A = assar('rara_' + id + n, K.ossos || (K.ossos = ossosQuad(K.E)), K.monta(vestida(n)), { det: 3.2, corte: [.16, .16], luz: .5 }), { sk, O } = (K.forte && !A.forte && (A.forte = 1, encorpa(K, A)), esqueleto(A, true)), raiz = new THREE.Group(); raiz.add(sk); sk.receiveShadow = false;
     const o = { raiz, sk, O, rara: id, K, n, fase: 0, t: Math.random() * 10, abre: 0, piscaT: 2, corre: 0, base: O.corpo.position.y, qz: O.quadril ? O.quadril.position.clone() : null }; if (typeof VFX !== 'undefined') { const c = o.chao = new THREE.Mesh(G_CHAO, new THREE.MeshBasicMaterial({ map: VFX.T.glow, color: (LISTA[id] || { c: [0xffffff] }).c[0], transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); c.position.y = .05; c.renderOrder = 1; raiz.add(c); }
     if (K.arq && typeof SkinsVivas !== 'undefined') { o.arq = SkinsVivas.pega(K.arq); A.geo.boundingBox = new THREE.Box3(V(...K.caixa[0]), V(...K.caixa[1])); A.geo.boundingSphere = A.geo.boundingBox.getBoundingSphere(new THREE.Sphere()); o.pronta = () => !!o.arq.x || !!o.arq.erro; const d = sk.skeleton, sol = d.dispose.bind(d); d.dispose = () => { sol(); if (o.molde) o.molde.skeleton.dispose(); }; }
     o.pernas = K.pes ? K.pes(O) : [{ pe: O.a2e }, { pe: O.a2d }]; return o;
@@ -139,22 +152,22 @@ const Raras3D = (() => {
   }
   /* asas: paradas, dobradas nas costas; correndo, abrem um pouco; no alto, batem */
   function asa(o, dt, c, t, f, Q) {
-    const O = o.O, A = o.abre = chega(o.abre, Math.max(c * .55, Q), dt * 3), bt = o.bk === undefined ? .5 : o.bk || 0, F = Q > .1 ? o.bf || f : f, bat = S(F) * (Q > .1 ? .15 + .55 * bt : .14 * c);
+    const O = o.O, A = o.abre = chega(o.abre, Math.max((o.K.anda || {}).asa0 || 0, c * .55, Q), dt * 3), bt = o.bk === undefined ? .5 : o.bk || 0, F = Q > .1 ? o.bf || f : f, bat = S(F) * (Q > .1 ? .15 + .55 * bt : .14 * c);
     for (const s of [1, -1]) { const L = s > 0 ? 'e' : 'd'; O['asa' + L].rotation.set(.10 * A, 0, -s * (mix(.12, 1.25, A) + bat * A * 1.1) - s * S(t * 1.3) * .015); O['pun' + L].rotation.set(0, 0, -s * (bat * .5 * A + .10 * A)); for (let k = 0; k < 4; k++) { const fe = .62 + k * .07, ab = [-1.15, -.55, .02, .55][k]; O['d' + k + L].rotation.x = ANG[k] - mix(fe, ab, A) + S(t * 1.6 + k) * .01 - S(F - .8) * .05 * k * A; } }
   }
   // ---------------- a loja: nome, raridade (3 lendária, 5 mítica), cor, rastro e aura de cada uma
   /* ef: rastro = [desenho, tamanho, subida, peso, vida]; aura igual, a partir do nível 4. som = tom da pisada (0 = não pisa) */
   const LISTA = {
-    quimera: { n: 'Quimera do Cisma', r: 5, cor: 0x7a2a9a, c: [0xd060ff, 0x3a2a60], tr: ['feather', .42, .5, 1.2, 1.1], au: ['spark', .22, 1.2, 0, 1], som: .86, d: 'Leão, cabra e serpente discutindo o caminho. Todas concordam com você.' },
+    quimera: { n: 'Quimera do Cisma', r: 5, cor: 0x7a2a9a, c: [0xd060ff, 0x3a2a60], tr: ['feather', .42, .5, 1.2, 1.1], au: ['spark', .22, 1.2, 0, 1], som: .86, vista: { g: .60, a: .07 }, d: 'Leão, cabra e serpente discutindo o caminho. Todas concordam com você.' },
     draco: { n: 'Draco Rubro', r: 5, cor: 0xa02010, c: [0xff7a20, 0xffd060], tr: ['spark', .30, 1.4, -1, .9], au: ['spark', .20, 1.6, -.5, 1.1], som: .78, d: 'O último ovo da ninhada chocou no colo de quem não correu.' },
-    arraia: { n: 'Arraia das Profundezas', r: 5, cor: 0x1a5a9a, c: [0x60f0ff, 0xa890ff], tr: ['glow', .22, .6, -.8, 1.4], au: ['glow', .16, .9, -.6, 1.6], som: 0, d: 'Nada no ar como se o mar nunca tivesse ido embora.' },
+    arraia: { n: 'Arraia das Profundezas', r: 5, cor: 0x1a5a9a, c: [0x60f0ff, 0xa890ff], tr: ['glow', .22, .6, -.8, 1.4], au: ['glow', .16, .9, -.6, 1.6], som: 0, vista: { g: .52, a: .36 }, d: 'Nada no ar como se o mar nunca tivesse ido embora.' },
     tartaruga: { n: 'Tartaruga-Fortaleza', r: 5, cor: 0x5a6a30, c: [0x8affd8, 0xc8b070], tr: ['smoke', .60, .4, 0, .8], au: ['spark', .18, 1, 0, 1.2], som: .62, d: 'Carrega um forte inteiro nas costas e ainda chega na hora.' },
     corcel: { n: 'Corcel de Cinzas', r: 3, cor: 0x8a2a10, c: [0xff6a1a, 0xffc850], tr: ['spark', .30, 1.3, -1.2, .8], au: ['spark', .20, 1.6, -.6, 1], som: 1.22, d: 'Tudo queimou. Ele achou bom e continuou correndo.' },
     lobo: { n: 'Lobo da Lua Negra', r: 3, cor: 0x2a3a7a, c: [0xa8c8ff, 0xffffff], tr: ['glow', .20, .5, 0, 1], au: ['spark', .18, .8, 0, 1.3], som: 1.1, d: 'Só aparece quando a lua não vem. É ele que está com ela.' },
     cervo: { n: 'Cervo da Floresta Morta', r: 3, cor: 0x2a5a2a, c: [0x6a9a3a, 0x7affb0], tr: ['leaf', .30, .7, 1, 1.2], au: ['glow', .15, .8, -.4, 1.6], som: 1.28, d: 'Onde ele pisa, a floresta lembra de ser verde.' },
     carneiro: { n: 'Carneiro de Cristal', r: 3, cor: 0x3a6aa8, c: [0x9ae0ff, 0xb48af0], tr: ['spark', .30, .9, 2, .8], au: ['spark', .20, .7, 0, 1.2], som: 1.16, d: 'Dormiu mil anos numa gruta e acordou com a gruta no corpo.' },
     pantera: { n: 'Pantera do Vazio', r: 3, cor: 0x4a1a7a, c: [0xb060ff, 0x2a0a50], tr: ['smoke', .62, .3, 0, .9], au: ['spark', .20, 1, 0, 1], som: 1.04, d: 'Você não ouve ela chegar. Ela gosta assim.' },
-    escorpiao: { n: 'Escorpião de Kharum', r: 3, cor: 0x8a6a2a, c: [0xd8b070, 0x50f0e8], tr: ['smoke', .58, .4, 0, .8], au: ['spark', .18, .9, 0, 1.1], som: 1.35, d: 'O deserto mandou o guarda dele. E o guarda gostou de você.' },
+    escorpiao: { n: 'Escorpião de Kharum', r: 3, cor: 0x8a6a2a, c: [0xd8b070, 0x50f0e8], tr: ['smoke', .58, .4, 0, .8], au: ['spark', .18, .9, 0, 1.1], som: 1.35, vista: { g: .74, a: .16, pe: 2.1 }, d: 'O deserto mandou o guarda dele. E o guarda gostou de você.' },
   };
   /* rastro, aura e luz no chão. solta e M: a vitrine da loja usa as mesmas contas no palco dela (M = matriz de onde saem) */
   const _p = V(0, 0, 0), _v = V(0, 0, 0), rn = (a, b) => a + Math.random() * (b - a);
