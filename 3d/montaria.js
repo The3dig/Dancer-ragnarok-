@@ -12,7 +12,7 @@ const Montaria = (() => {
   if (typeof ITEMS !== 'undefined') ITEMS[ID] = { name: 'Valtrion, a Ave de Guerra', ic: '🐦', kind: 'montaria', use: 'montaria', sell: 0, price: 0, desc: 'Montaria: +25% de velocidade. Montado não dá para lutar.' };
   /* 31/12: as montarias raras da loja (montarias_raras.js) são só a APARÊNCIA. Nível, velocidade e bônus são sempre os da Valtrion (ninho.js).
      Quem ainda não tem a Valtrion pode montar na que comprou, mas anda na velocidade normal, sem bônus nenhum: aí quem chama é a Sela Rara. */
-  const SELA_RARA = 'sela_rara'; if (typeof ITEMS !== 'undefined') ITEMS[SELA_RARA] = { name: 'Sela Rara', ic: '🐾', kind: 'cos', use: 'montaria', sell: 0, price: 0, preso: true, desc: 'Chama a montaria que você comprou nos Raros da loja. Só beleza: ela anda na mesma velocidade que você.' };
+  const SELA_RARA = 'sela_rara'; if (typeof ITEMS !== 'undefined') ITEMS[SELA_RARA] = { name: 'Sela Rara', ic: '🐾', img: (window.GAME_BASE || '') + 'arte/icones/sela_rara.webp', kind: 'cos', use: 'montaria', sell: 0, price: 0, preso: true, desc: 'Chama a montaria que você comprou nos Raros da loja. Só beleza: ela anda na mesma velocidade que você.' };
   const R3 = () => typeof Raras3D !== 'undefined' ? Raras3D : null, temRara = id => !!(P.loja && P.loja.raros && P.loja.raros['montaria:' + id]) && !!R3() && !!R3().LISTA[id];
   const rara = () => { const e = P.loja && P.loja.eq && P.loja.eq.montaria; return e && temRara(e) ? e : null; }, aparencia = () => rara() || ID, nomeDe = id => id !== ID && R3() && R3().LISTA[id] ? R3().LISTA[id].n : 'Valtrion';
   const BLOQ = ['minas', 'cripta', 'eco', 'arena', 'forte', 'fsinos', 'fcinzas', 'ftrono'];   // 🌀 também nas Fendas do Vazio
