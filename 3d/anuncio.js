@@ -13,7 +13,7 @@ const Anuncio = (() => {
     if (o.agora) { for (let i = fila.length - 1; i >= 0; i--) if (fila[i].agora) fila.splice(i, 1); if (el && el._o && !el._o.agora) fila.unshift(el._o); clearTimeout(tProx); clearTimeout(tHide); fila.unshift(o); proximo(); return; }
     fila.push(o); if (!ativo) proximo();
   }
-  // brasão pintado (folha do Gemini) conforme o tipo do aviso; sem brasão fica o emoji
+  // brasão esculpido aqui (31/12, scripts/icones/menu) conforme o tipo do aviso; sem brasão fica o emoji
   const BRASOES = [[/FESTA NO REINO|aniversário/, 'trofeu'], [/CATACUMBAS|Mórbio/, 'lanterna'], [/Silêncio|SILÊNCIO/, 'silencio'], [/Kravenox/, 'demonio'], [/Verme/, 'verme'], [/CHEFE DE CAMPO/, 'vento'], [/MVP/, 'coroa'], [/ALFA|Alfa/, 'lobo'],
     [/EM 2 MINUTOS/, 'ampulheta'], [/Hora Dourada/, 'sol'], [/Invasão/, 'espadas'], [/Chuva de Estrelas/, 'estrelas'], [/Mercador/, 'bau'], [/BRINCADEIRA/, 'trofeu'],
     [/Guerra/, 'castelo'], [/VERSÃO|atualização/, 'pergaminho'], [/PK|morreu|Morte/, 'caveira']];

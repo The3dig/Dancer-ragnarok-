@@ -146,7 +146,7 @@ const Avisos = (() => {
   }
   function icone(v) {
     if (document.getElementById('versao-ic')) return;
-    const box = document.getElementById('mapbox'), b = document.createElement('button'); b.id = 'versao-ic'; b.type = 'button'; b.title = 'Versão nova: toque para atualizar'; b.innerHTML = '🔄<i>NOVA</i>';
+    const box = document.getElementById('mapbox'), b = document.createElement('button'); b.id = 'versao-ic'; b.type = 'button'; b.title = 'Versão nova: toque para atualizar'; b.innerHTML = `<img src="${window.GAME_BASE || ''}arte/ui/ic_ciclo.webp" alt=""><i>NOVA</i>`;
     b.addEventListener('click', e => { e.stopPropagation(); pedir(v); });
     (box || document.body).appendChild(b); if (!box) b.classList.add('solto');
   }
