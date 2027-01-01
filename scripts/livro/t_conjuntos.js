@@ -1,0 +1,27 @@
+// Conferência da aba Conjuntos do Livro (3d/conjuntos.js) e da queda do nível 20. Roda DENTRO do jogo aberto, num personagem de mentira, como o t_guarda.js.
+// Mexe só na memória e devolve como estava. Devolve a lista; o que falhou começa com ERRO.
+const R = [], ok = (n, c, x = '') => R.push((c ? 'ok   ' : 'ERRO ') + n + (c ? '' : ' ' + JSON.stringify(x))), inv0 = JSON.stringify([P.inv, P.equip, P.qs, P.livro, P.chap, P.cls, P.lv, P.zeny]), q = s => document.querySelector('#livrowin ' + s), qq = s => [...document.querySelectorAll('#livrowin ' + s)], tx = e => e ? e.textContent.replace(/\s+/g, ' ') : '';
+const SUJO = /undefined|NaN|\[object|null/; P.inv = {}; P.equip = {}; P.livro = null; Livro.abre({ aba: 'conj' });
+for (const cls of ['kravenox', 'lyra', 'thornox', 'seraphyne', 'erya', 'mae']) for (const lv of [1, 18, 24, 55, 112, 205, 300]) {
+  P.cls = cls; P.lv = lv; Livro.abre({ aba: 'capa' }); Livro.abre({ aba: 'conj' }); const T = Manual.todos(), a = Manual.agora(), p = Manual.proximo(), c = qq('.cj-c');
+  const ruim = []; if (c.length !== T.length - 1) ruim.push(['cartões', c.length, T.length]); if (!/Irmandade Eterna/.test(tx(q('.lv-ls').firstElementChild))) ruim.push('a Irmandade não abre a aba'); if (qq('.cj-8 > span').length !== 8) ruim.push('8 amigos');
+  if (T.some(r => r.ids.some(i => ITEMS[i].cls && ITEMS[i].cls !== cls))) ruim.push('peça de outro herói'); if (!a || a.lv > lv) ruim.push(['o de agora', a && a.st]); if (p && p.lv <= lv) ruim.push(['o próximo', p.st]); if (T.map(r => r.lv).some((v, i, A) => i && v < A[i - 1])) ruim.push('fora de ordem'); if (SUJO.test(tx(q('.lv-w')))) ruim.push('texto sujo na lista');
+  for (const r of T) { Livro.abre({ conj: r.st }); const t = tx(q('.lv-w')); if (SUJO.test(t)) ruim.push(['texto sujo', r.st, SUJO.exec(t)[0]]); if (qq('.cj-pe').length !== r.ids.length || qq('.cj-sl').length !== r.ids.length) ruim.push(['peças', r.st, qq('.cj-pe').length]); if (!qq('.cj-bo').length) ruim.push(['sem bônus', r.st]); if (!qq('.cj-pe .lv-b, .lv-f .lv-b').length && !/Arena|Coveiro|Desafio|pregoeiro/.test(t)) ruim.push(['sem caminho', r.st]); }
+  ok(`${cls} nível ${lv}: ${T.length} conjuntos, todos abrem`, !ruim.length, ruim.slice(0, 4));
+}
+// o Manual e a aba dizem a mesma coisa
+P.cls = 'kravenox'; P.lv = 24; P.equip = { botas: 'krav20_botas', luvas: 'krav20_luvas', anel1: 'krav20_anel' }; P.inv = { krav20_armadura: 1, retalho: 3 }; P.livro = null; Livro.abre({ conj: 'krav20' });
+const S = Manual.situacao('krav20'); ok('4 de 7 com ele', S.tidas.length === 4 && /4 de 7/.test(tx(q('.lv-f')))); ok('3 peças vestidas ligam o primeiro degrau', qq('.cj-bo.on').length === 1 && /^3/.test(tx(q('.cj-bo.on')))); ok('o que falta vem primeiro', qq('.cj-pe').slice(0, 3).every(e => !e.classList.contains('tem')));
+Livro.guarda('krav20_armadura'); Livro.abre({ conj: 'krav20' }); ok('a peça guardada no Livro continua dele', Manual.situacao('krav20').tidas.length === 4 && /guardada no Livro/.test(tx(q('.lv-ls')))); Livro.tira('krav20_armadura');
+Livro.abre({ conj: 'krav20', peca: 'krav20_arma' }); ok('abre na peça tocada', !!q('.cj-pe.foco[data-p="krav20_arma"]'));
+q('.cj-pe button[data-a=cjpeca]').click(); ok('a peça abre no Manual, que volta para a aba', Manual.aberto && /Voltar/.test(tx(document.querySelector('#manualwin .mn-li')))); document.querySelector('#manualwin .mn-li').click(); ok('voltou para o conjunto', Livro.aberto() && Livro.aba === 'conj' && Conjuntos.det && Conjuntos.st === 'krav20');
+Livro.abre({ item: 'krav20_arma' }); { const e = q('.lv-f [data-a=conj]'); ok('a ficha da arma tem o conjunto', !!e); if (e) e.click(); ok('e leva a ele', Livro.aba === 'conj' && Conjuntos.st === 'krav20'); }
+Livro.abre({ conj: 'amigos' }); q('.cj-pe [data-a=cjamigo]').click(); ok('a peça do amigo abre a aventura dele', Amigos.aberto() && !!Amigos.quem); Amigos.fecha();
+// a mochila
+Vida.bag(); { const g = [...document.querySelectorAll('#invwin [data-a=sel]')].find(e => e.dataset.v === 'krav20_armadura'); ok('a peça está na mochila', !!g); if (g) g.click(); const e = document.querySelector('#invwin [data-a=conjlivro]'); ok('a ficha dela na mochila tem o conjunto', !!e); if (e) e.click(); ok('e abre no Livro, já na peça', Livro.aberto() && Conjuntos.st === 'krav20' && Conjuntos.foco === 'krav20_armadura'); }
+Vida.bag(); { const e = document.querySelector('#invwin [data-a=conj]'); if (e) e.click(); const b = document.querySelector('#invwin .mo-d [data-a=conjlivro]'); ok('o conjunto embaixo do herói tem Ver no Livro', !!b); if (b) b.click(); ok('e abre', Livro.aberto() && Conjuntos.det); } Livro.fecha();
+// a aba não muda o rank nem os achados
+ok('a aba não entra na conta do Livro', !Livro.ABAS.some(a => a[0] === 'conj')); { const n = Livro.total().de; Livro.abre({ aba: 'conj' }); ok('nem nos achados', Livro.total().de === n); Livro.fecha(); }
+// a queda do nível 20
+ok('a chance do nível 20', Linhagem.criado.every(i => { const c = MOBDEF[Linhagem.DE[i]].drops.find(d => d[0] === i)[1], s = ITEMS[i].slot; return s === 'arma' ? c >= .08 && c <= .2 : Math.abs(c - { botas: .025, luvas: .025, capacete: .015, armadura: .015, anel: .01, colar: .01 }[s]) < 1e-9; })); ok('8 Retalhos por peça', Linhagem.FAIXA[20].pede === 8); ok('só a faixa 20 está ligada', Linhagem.PRONTAS.join() === '20');
+[P.inv, P.equip, P.qs, P.livro, P.chap, P.cls, P.lv, P.zeny] = JSON.parse(inv0); Livro.fecha(); Livro.mede(); return R.filter(l => /^ERRO/.test(l)).join('\n') + `\n${R.filter(l => /^ok/.test(l)).length} certas, ${R.filter(l => /^ERRO/.test(l)).length} erradas`;

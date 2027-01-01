@@ -2,8 +2,8 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 01/01 · 495, site v640). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-6eb5ip`** (versão 01/01 · 497, site v642). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-6eb5ip` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,9 +14,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 495**
-- `sw.js`: dancarina-v645 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v640
-- Último aviso em `3d/avisos.js`: **n479**
+- Tela de entrada: **versão 01/01 · 497**
+- `sw.js`: dancarina-v647 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v642
+- Último aviso em `3d/avisos.js`: **n481**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -27,6 +27,37 @@ Fotos do Rone do Mac: "Essa quimera tá muito feia", "as criaturas estão magrel
 - **Rosto escuro** (Lyra, Erya, Seraphyne e Mãe; também no jogo, não só na loja): a parte de baixo do rosto redondo olhava para o chão e ficava cinza, e preta no Mercúrio Vivo. O `formas.js` (`rosto` no `JEITO`) ilumina ali como se viesse de frente.
 - Celular: a ficha da montaria perdeu as etiquetas e os dois botões ficaram lado a lado, e o bicho aparece bem maior. Cartões de sete montarias refeitos (`atelie.html`, `carta`).
 - A janela do grupo (`grupo_tela.js`) **não estica**: a câmera usa a forma da janela, e não a da tela do jogo.
+## Feito em 01/01: aba Conjuntos no Livro, e o conjunto do nível 20 ao alcance de quem joga sozinho (versão 01/01 · 497)
+Rone: "deveria ter um lugar que mostrasse os combos dos equips no próprio livro", "lvl 20 foi rapidão e aí já nem vai dar pra usar mas quem joga sozinho precisa", "o dos irmãos foi o primeiro combo".
+- **`3d/conjuntos.js` (novo):** a aba fica logo depois do Início. Abre com a **Irmandade Eterna** no lugar de honra (as 8 peças, o amigo de cada uma e o herói dourado), depois "Para o seu nível" e "O próximo", e todos os conjuntos
+  que existem para o herói, do nível mais baixo ao mais alto (23). Na página de cada um: o herói com o capacete dele (foto do `vestido.js`, tirada uma vez), as peças em volta, o que se ganha com cada número de peças, e peça por peça se já
+  tem, quem solta, onde, a dificuldade, a missão que também dá e o botão de ir atrás. Na Irmandade, o botão abre a aventura do amigo.
+- **As contas são do `manual.js`** (`Manual.todos/situacao/degraus/agora/proximo`): o Manual e a aba não podem discordar. Conjunto novo entra sozinho. A aba não conta no rank, nem nos achados, nem dá título.
+- **Chega-se a ela** pelo marcador, pelo Início do Livro, pelo conjunto na ficha da peça (Livro e mochila) e por "Ver no Livro" no conjunto embaixo do herói, na mochila. De código: `Livro.abre({ conj: 'krav20', peca: 'krav20_arma' })`.
+- **Aviso:** 2 níveis antes do conjunto SÓ do herói (nível 20 e Ossário), uma vez (`P.livro.cj`), com o botão que abre a página.
+- **Queda do nível 20:** do 20 ao 40 são 1,2 h de caça, e o conjunto (que já empata com o do 40) pedia 4,5 h e fechava no nível 44; só 15 em 100 o completavam antes do 40. Agora a chance é 5 vezes maior (botas e luvas 2,5%, capacete e
+  armadura 1,5%, anel e colar 1%, arma de 8 a 13% no chefe) e o Doran pede 8 Retalhos em vez de 12: fecha no nível 33, em 0,8 h, e 95 em 100 antes do 40. Com as quatro missões que dão peça, no 32. Com XP uma vez e meia maior, 78 em 100.
+  Conta do `scripts/teste/balanco/sozinho.py` (8 abates por minuto; no jogo de verdade, nível 24 no automático, deu de 5 a 7: muda as horas, não o nível em que fecha). **Ao ligar as faixas 40, 60 e 85, medir do mesmo jeito.**
+- **Junto:** peça guardada no Livro conta como sua no Manual (antes ele mandava caçar de novo); o bônus do conjunto no Manual está em palavras; o Retalho ganhou desenho (era o emoji do carretel); o Campeão Sombrio ganhou o botão que abre a guilda.
+- **Testado** no WebKit deste computador (844×390 e 1366×700): `scripts/livro/t_conjuntos.js`, 62 conferências nos seis heróis e sete níveis, e a caça que começa no botão. **Não testado:** iPhone e Mac de verdade.
+- **Desfazer só a queda:** `CHANCE[20]` e `pede` no `linhagem.js`. Desfazer tudo: `git revert bce18e7` e publicar.
+
+## Feito em 01/01: castelo e Guerra de Guildas no nível de cada um (versão 01/01 · 496)
+Continuação da revisão dos eventos. Um jogador (nível máximo) contou que o chefe da guilda tinha pouca vida, e o Rone: "O problema é que o ludi tem muito equip bom e a gente que tá começando não tem". **Nunca medir pelo mais forte.**
+- **`3d/forca.js` (novo), a régua dos eventos:** `regua(L)` (dano por segundo de um herói fraco), `medidor()` (o dano vira "segundos de luta", pela raiz: quem bate dez vezes mais rende três), `veste(m, L, {seg, fere})` (bicho no nível
+  de quem joga) e `m.fere = .05` (o golpe tira 5% da vida de quem está começando; com equipamento bom, até menos da metade; a conta é na hora, tirar a armadura só piora). O `hurtPlayer` lê `m.fere`; `m.inv` + `m.leva(v)` é quem conta o golpe.
+- **Chefe da Guilda:** a vida era 30000 x (nível/20)^1,7 do primeiro que chegava, até o 150. Agora é uma só no servidor, em segundos de luta (10 minutos de um herói fraco; cada pessoa a mais aumenta 60%), e cada jogo mostra no seu nível.
+  Medido, um sozinho no automático: nível 15 passou de 2 min para 6; nível 30, de 52 s para 9 min; 300 comum, de um golpe para 6 min; 300 forte, de um golpe para 3,5 min. Os três juntos: uns 4 min, e todos ganham os mesmos pontos.
+  Golpes que avisam no chão, reforços em 65% e 30%, 1 ponto a cada 5% e 12 na queda. Quem ajuda leva 3 emblemas e o saque do nível.
+- **Caçada:** em ondas (1 ponto por onda, capitão a cada 5 vale 3); antes os 30 pontos saíam em um minuto no nível alto. **Baús:** antes dava no máximo 22 pontos dos 30; agora ficam 6 escondidos e abrir um faz nascer outro; baú nobre e mímico
+  com dentes (`corpoBau`, peças do `props.js`). **Duelo:** derrubada vale 2, rodada inteira vale 2, e sozinho aparece a Armadura Viva (monstro com nome de monstro, criada para o jogo). O prêmio do Duelo era calculado no nível 100 de mentira: agora é o de verdade.
+- **Guerra de Guildas (`guerra.js`, refeita):** um nível 200 sozinho derrubava o Coração em 12 s. Agora dura uns 15 min com qualquer número de pessoas (a parte de cada um é dividida por quem está dentro), racha aos 20 min ou nos últimos 15 da hora, 5 prêmios
+  no caminho e um no fim para quem lutou, derrubada vale 20 segundos de Coração, e quem cai volta em 8 s. Placar das guildas (`gw` na presença). Fortaleza com muralha, torres, panos e barricadas. Ícone `ui/ic_coracao_forte`.
+- **Cair no castelo ou na Fortaleza não custa nada** (antes perdia XP e itens na Caçada e no Chefe).
+- **AUTO nos eventos:** `m.evento` e `Castelo.brinca()` / `Guerra.brinca()`: o automático luta no que é do evento sem escolher bicho.
+- **Defeitos achados no caminho:** no Duelo dava para acertar gente de outra guilda, que nem aparece na tela (`outroCastelo`, pvp.js); dois jogos que criavam o mesmo chefe ao mesmo tempo ficavam com um chefe cada (`Partilha.confere`);
+  o número do prêmio saía cortado no anúncio do celular ("3…").
+- **Testado** no WebKit deste computador, com até três jogadores ao mesmo tempo (30, 300 comum e 300 forte na mesma guilda; duas guildas na guerra até o fim). **Não testado:** iPhone e Mac de verdade. O servidor não mudou.
 
 ## Feito em 01/01: o palco das lojas não estica mais no Mac (versão 01/01 · 495)
 O Rone, com fotos do Mac: "as criaturas estão magrelas", "skin também fica alongada". **Causa, medida:** com a tela do jogo em resolução menor que a da janela (qualidade leve, 0,85, numa tela de 2 pontos por ponto), só a altura da imagem era cortada, e o desenho saía 2 vezes mais alto. **Agora** `Vitrine.medida` e `Vitrine.copia` (3d/vitrine.js) pintam o palco em até 4 pedaços e a janela tem sempre a própria forma, com a nitidez cheia. Usam: as duas lojas, o Livro de Chapéus e os mascotes. Palco novo: usar essas duas. A janela do grupo já media pela janela e não esticava.

@@ -954,6 +954,7 @@ const Vida = (() => {
     if (a === 'sel') sel = sel === v ? (Mochila.cabe ? 'eq:' + Mochila.cabe : null) : v;
     if (a === 'unsel') sel = null;
     if (a === 'limpa') { Mochila.limpa(); sel = null; }
+    if (a === 'conjlivro') { const q = sel && ITEMS[sel] ? Pecas.base(sel) : sel && sel.startsWith('eq:') && P.equip[sel.slice(3)] ? Pecas.base(P.equip[sel.slice(3)]) : null; closeInv(); return Livro.abre({ conj: v, peca: q }); }   /* 01/01: a página do conjunto, já na peça tocada */
     if (a === 'conj') sel = sel === 'set:' + v ? null : 'set:' + v;
     if (pedeDois(a, v)) { if (trashArm !== a + ':' + v) { trashArm = a + ':' + v; renderInv(); return; } } trashArm = null;
     if ((a === 'desmontar' || a === 'desmontartodos') && P.inv[v] > 0 && typeof Linhagem !== 'undefined' && Linhagem && Linhagem.retalhos(v)) { const q = Linhagem.retalhos(v) * (a === 'desmontar' ? 1 : P.inv[v]); add('retalho', q); log(`🧵 Saíram <b>${q} Retalho${q > 1 ? 's' : ''} de Linhagem</b>. O Ferreiro Doran junta e faz uma peça sua.`, 'gold'); }
