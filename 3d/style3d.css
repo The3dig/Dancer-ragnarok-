@@ -3,6 +3,7 @@ html, body { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hid
 #hud, #title, #touch { max-width: 100%; max-height: 100%; overflow: hidden; }
 #hud { z-index: 2; }
 #labels { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+.vt-casa ~ .vt-nome { display: none; }
 .mlabel { position: absolute; left: 0; top: 0; text-align: center; white-space: nowrap; font: bold 11px Verdana; color: #ffd0d0; text-shadow: 0 0 3px #000, 0 0 3px #000; }
 .mlabel.boss { color: #ffcf40; font-size: 13px; }
 .mlabel small { color: #ddd; font-weight: normal; }
@@ -1150,6 +1151,7 @@ body.touch #anuncio button { padding: 6px 9px; font-size: 11px; }
 #anuncio.on::after { animation: anBrilho 2.6s ease-out .4s 1; }
 @keyframes anBrilho { to { transform: translateX(120%); } }
 #anuncio .an-tx, #anuncio .an-ic, #anuncio button { position: relative; z-index: 1; }
+.vt-casa ~ .vt-nome { display: none; }
 #anuncio .an-tx { text-shadow: 0 1px 3px rgba(0,0,0,.8); }
 #anuncio button { background: rgba(0,0,0,.45); backdrop-filter: blur(2px); }
 /* ícone pintado da habilidade (folhas do Gemini) */
@@ -1247,7 +1249,7 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 .lj-info3 small { color: #c9b791; font-size: 12px; } .lj-info3 b { font-size: 16px; color: #ffe6ac; }
 .lj-info3.lj-vale { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lj-certeza { flex: 1 1 100%; margin: 0 !important; font-size: 14px; } .lj-certeza img { width: 17px; height: 17px; vertical-align: -3px; border-radius: 4px; }
 #lojawin .vt-v.parado .vt-anda { display: none; } .lj-sub { display: flex; flex-wrap: wrap; gap: 7px; } .lj-sub button { display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 6px; border-radius: 12px; border: 1px solid rgba(214,160,80,.45); background: rgba(20,10,12,.6); color: #e8d3a8; font-weight: 800; font-size: 13px; } .lj-sub button.on { background: linear-gradient(180deg, #f8d67e, #c6872a); color: #2b1604; } .lj-sub img { width: 26px; height: 26px; border-radius: 7px; }
-@media (max-height: 480px) { .lj-sub { gap: 5px; flex-wrap: nowrap; } .lj-sub button { padding: 3px 8px 3px 4px; gap: 4px; font-size: 12px; } .lj-sub img { width: 22px; height: 22px; } }
+@media (max-height: 480px) { .lj-sub { gap: 5px; } .lj-sub button { padding: 2px 8px 2px 3px; gap: 4px; font-size: 12px; } .lj-sub img { width: 20px; height: 20px; } }
 .lj-vale > div { flex-direction: row; align-items: center; gap: 10px; } .lj-vale img { width: 40px; height: 40px; border-radius: 9px; } .lj-vale span { display: flex; flex-direction: column; } .lj-vale b { color: #9fd6ff; }
 .lj-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; } .lj-linha .lj-info3 { flex: 1 1 380px; } .lj-linha .lj-bts { flex: none; }
 .lj-trilhas { display: flex; gap: 6px; align-items: stretch; }
@@ -1267,6 +1269,7 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 .lj-pac { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; min-height: 230px; padding: 10px 6px 0; border-radius: 14px; overflow: hidden; border: 2px solid rgba(214,160,80,.5); background: radial-gradient(ellipse at 50% 38%, rgba(70,110,230,.42), transparent 62%), linear-gradient(180deg, #2a1a34, #150d1a); color: #f4e7cd; }
 .lj-pac.top { border-color: #ffd36a; box-shadow: 0 0 16px rgba(255,200,90,.35); } .lj-pac img { width: 100%; height: 130px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
 .lj-pac b { font: 800 27px/1.1 Cinzel, Georgia, serif; color: #ffe6ac; text-shadow: 0 2px 5px #000; } .lj-pac span { font-weight: 800; font-size: 13px; color: #cdbb98; } .lj-pac i { align-self: stretch; margin: 7px -6px 0; padding: 7px 0; font-style: normal; font-weight: 800; font-size: 16px; background: linear-gradient(180deg, #f8d67e, #c6872a); color: #2b1604; } .lj-pac em { position: absolute; top: 7px; right: 7px; font: 800 11px 'Nunito', sans-serif; background: #c8341f; color: #fff; padding: 3px 8px; border-radius: 9px; z-index: 1; }
+.vt-casa ~ .vt-nome { display: none; }
 .lj-pac:active, .lj-card:active, .vt-c:active, .vt-tt:active { transform: scale(.98); }
 .lj-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; } .lj-passos li { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 12px; background: rgba(0,0,0,.28); border: 1px solid rgba(214,160,80,.3); font-size: 13.5px; } .lj-passos i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 800 14px 'Nunito', sans-serif; background: linear-gradient(180deg, #f8d67e, #c6872a); color: #2b1604; } .lj-passos b { color: #ffe0a0; }
 .lj-pres { display: flex; align-items: center; gap: 18px; padding: 16px; border-radius: 14px; background: linear-gradient(100deg, rgba(110,62,24,.62), rgba(34,20,30,.85) 70%); border: 1.5px solid rgba(214,160,80,.45); } .lj-pres > img { width: 112px; height: 112px; border-radius: 16px; flex: none; } .lj-pres > div { flex: 1; min-width: 0; }
@@ -1618,3 +1621,6 @@ body.touch:not(.pc) #status, body.touch:not(.pc) #quest, body.touch:not(.pc) #ch
 #dialog .pt-n { display: flex; align-items: center; gap: 11px; min-width: 0; } #dialog .pt-n img { flex: none; width: 54px; height: 54px; border-radius: 50%; box-shadow: 0 3px 10px rgba(0,0,0,.7); }
 #dialog .pt-n b { display: block; font: 800 19px/1.15 Cinzel, Georgia, serif; color: #ffe6b0; text-shadow: 0 2px 5px #000, 0 0 2px #000; } #dialog .pt-n small { display: block; margin-top: 3px; font: 800 12.5px/1.2 Nunito, sans-serif; letter-spacing: 0; text-transform: none; color: var(--pt, #ffd77a); text-shadow: 0 1px 4px #000, 0 0 2px #000; }
 @media (max-height: 520px) { #dialog.porta .wt.wt { min-height: 60px; padding: 6px 10px; } #dialog .pt-n img { width: 44px; height: 44px; } #dialog .pt-n b { font-size: 17px; } }
+
+.vt-casa { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; z-index: 1; }
+.vt-casa ~ .vt-nome { display: none; }
