@@ -343,7 +343,7 @@ const Vida = (() => {
   for (const t of Object.keys(MOBDEF)) if (!t.startsWith('alfa_') && !ITEMS['carta_' + t] && t !== 'vermeColosso') cartaBase(t);
   // 🃏 carta nova e exclusiva do Campeão Sombrio (só ele dá): forte em tudo, encaixa na armadura
   ITEMS.carta_campeao = { name: 'Carta do Campeão Sombrio', ic: '🃏', kind: 'carta', mods: { pow: 14, def: 8, hp: 220, crit: 0.03 }, cslot: 'armadura', sell: 3000, price: 0, arte: '🐉' };
-  /* 🐛 22/12: carta do Verme Colossal, com a pintura do Gemini (ele não tinha carta): 1 em 5 para quem ganhou o prêmio */
+  /* 🐛 22/12: carta do Verme Colossal, com o retrato dele (ele não tinha carta): 1 em 5 para quem ganhou o prêmio */
   ITEMS.carta_vermeColosso = { name: 'Carta do Verme Colossal', ic: '🃏', kind: 'carta', mods: { hp: 600, def: 14, pow: 10 }, mob: 'vermeColosso', cslot: 'armadura', sell: 3000, price: 0 }; if (MOBDEF.vermeColosso) MOBDEF.vermeColosso.drops.push(['carta_vermeColosso', 0.08]);
   ITEMS.emblema_campeao = { name: 'Emblema do Campeão', ic: '🎖️', kind: 'mat', sell: 0, price: 0 };   // 1 por vitória sobre o Campeão Sombrio; troca com o Guarda Odair
   // ---------------- cartas em 4 níveis (ideia do Rone): Simples, Forte, Invocada e Suprema; cada uma bem mais rara que a anterior

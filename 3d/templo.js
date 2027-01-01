@@ -36,7 +36,7 @@ const Templo = (() => {
     return L.map((r, n) => em(fila(n), ENTRA + (n % 2) * .8)); }
 
   // ---------------- materiais e peças comuns
-  const pedra = PM('piso_templo.jpg', [2.5, 6], new THREE.Color(0.92, 0.9, 0.88)),   /* chão pintado pelo Gemini (06/12): lajotas com runas e veios de cristal */ pedraP = PM('parede_templo.jpg', [1, 1], new THREE.Color(0.8, 0.78, 0.76));   /* parede pintada pelo Gemini (06/12) */
+  const pedra = PM('piso_templo.jpg', [2.5, 6], new THREE.Color(0.92, 0.9, 0.88)),   /* chão nosso desde 31/12 (scripts/icones/menu/pedras.py): lajotas com runas e veios de cristal */ pedraP = PM('parede_templo.jpg', [1, 1], new THREE.Color(0.8, 0.78, 0.76));   /* parede nossa desde 31/12 (scripts/icones/menu/pedras.py) */
   const ouroM = new THREE.MeshLambertMaterial({ color: 0xd8a840 }), escuro = new THREE.MeshBasicMaterial({ color: 0x050304 });
   /* tábua de pedra, esculpida aqui em 31/12 (scripts/icones/menu/molduras.py): fundo de todas as placas e charadas do Templo; o texto vai no miolo liso */
   const TABUA = new Image(); let tabuaOk = false; const tabuaEsperando = [];
@@ -60,13 +60,13 @@ const Templo = (() => {
     // paredes só com o lado de dentro: de fora (onde a câmera fica, atrás de você) dá para ver através delas
     const frisoM = PM('friso_templo.jpg', [1, 1], new THREE.Color(0.85, 0.83, 0.8), { emissive: new THREE.Color(0.12, 0.12, 0.12), emissiveMap: photo('friso_templo.jpg') });
     const parede = (w, x, z, ry) => { const gp = new THREE.PlaneGeometry(w, 6), uv = gp.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * w / 4, uv.getY(k) * 1.5); const p = new THREE.Mesh(gp, pedraP);   /* blocos de 4 m: não esticam em parede comprida */ p.position.set(x, 3, z); p.rotation.y = ry; g.add(p);
-      /* friso do eco no alto da parede (Gemini 06/12): faixa de 0,9 m, um pouco à frente da pedra */
+      /* friso do eco no alto da parede (pedras.py, 31/12): faixa de 0,9 m, um pouco à frente da pedra */
       const gf = new THREE.PlaneGeometry(w, 0.9), uf = gf.attributes.uv; for (let k = 0; k < uf.count; k++) uf.setX(k, uf.getX(k) * w / 3.6);
       const f = new THREE.Mesh(gf, frisoM); f.position.set(x + Math.sin(ry) * 0.03, 5.45, z + Math.cos(ry) * 0.03); f.rotation.y = ry; g.add(f); };
     parede(HL * 2, -HW, 0, Math.PI / 2); parede(HL * 2, HW, 0, -Math.PI / 2); parede(HW * 2, 0, HL, Math.PI); parede(HW * 2, 0, -HL, 0);
-    const teto = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2 + 1, HL * 2 + 1).rotateX(Math.PI / 2), PM('teto_templo.jpg', [1.3, 3.1], new THREE.Color(0.75, 0.73, 0.7), { emissive: new THREE.Color(0.22, 0.21, 0.2), emissiveMap: photo('teto_templo.jpg', [1.3, 3.1]) })); teto.position.y = 6;   /* teto em caixotões pintado pelo Gemini (06/12); brilho próprio para não sumir no escuro */ g.add(teto);
+    const teto = new THREE.Mesh(new THREE.PlaneGeometry(HW * 2 + 1, HL * 2 + 1).rotateX(Math.PI / 2), PM('teto_templo.jpg', [1.3, 3.1], new THREE.Color(0.75, 0.73, 0.7), { emissive: new THREE.Color(0.22, 0.21, 0.2), emissiveMap: photo('teto_templo.jpg', [1.3, 3.1]) })); teto.position.y = 6;   /* teto em caixotões nosso desde 31/12 (scripts/icones/menu/pedras.py); brilho próprio para não sumir no escuro */ g.add(teto);
     // porta ao norte (sobe quando a sala é vencida) com o portal de luz atrás
-    const portaM = PM('porta_templo.jpg', [1, 1], new THREE.Color(0.9, 0.88, 0.86), { emissive: new THREE.Color(0.1, 0.1, 0.1), emissiveMap: photo('porta_templo.jpg') });   /* porta do olho, pintada pelo Gemini (06/12) */
+    const portaM = PM('porta_templo.jpg', [1, 1], new THREE.Color(0.9, 0.88, 0.86), { emissive: new THREE.Color(0.1, 0.1, 0.1), emissiveMap: photo('porta_templo.jpg') });   /* porta do olho, nossa desde 31/12 (scripts/icones/menu/pedras.py) */
     const porta = box(3.6, 4, 0.4, [pedraP, pedraP, pedraP, pedraP, portaM, portaM], 0, 2, PORTA - 0.1);
     const portal = TemploEco3D.portal(); portal.position.set(0, 2.1, PORTA - 0.6); g.add(portal);
     // nome da sala na parede da entrada
