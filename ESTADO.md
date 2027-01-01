@@ -2,7 +2,7 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 504, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 505, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,7 +12,7 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 504**
+- Tela de entrada: **versão 01/01 · 505**
 - `sw.js`: dancarina-v651 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v646
 - Último aviso em `3d/avisos.js`: **n485**
 
