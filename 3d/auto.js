@@ -149,6 +149,7 @@ const AutoCaca = (() => {
     // quem está me atacando vem primeiro (mesmo que não seja da lista)
     let best = null, bd = 1e9; const cam = typeof Caminho !== 'undefined', lista = [];   /* cam: a distância que vale é a de ANDAR (rio, muro e vazio no meio contam) */
     for (const m of mobs) {
+      if (m.apagado) continue;   /* Desafio dos Bonecos: só vale o boneco aceso */
       if (typeof naCidadeXZ === 'function' && naCidadeXZ(m.x, m.z) && !m.invasor) continue;
       if (!cam && m.state !== 'chase' && m.z > -300 && P.z > -300 && typeof riverX === 'function' && !inTower(m.z) && Math.sign(m.x - riverX(m.z)) !== Math.sign(P.x - riverX(P.z))) continue;   // do outro lado do rio: não escolhe (ia até a margem e ficava parado)   // dentro da cidade não dá para bater: ficava parado do lado da Raiz na Vila de Solmira
       if (!cam && m.state !== 'chase' && typeof CAPITAL !== 'undefined' && !inTower(m.z) && !inTower(P.z)) { const den = (x, z) => x > CAPITAL.x0 && x < CAPITAL.x1 && z > CAPITAL.z0 && z < CAPITAL.z1; if (den(m.x, m.z) !== den(P.x, P.z)) continue; }   // do outro lado do muro de Solmira: não escolhe (ficava empurrando o muro)

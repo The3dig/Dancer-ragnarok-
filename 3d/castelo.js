@@ -9,7 +9,7 @@
 //    O Bobo da Corte joga jokenpô a qualquer hora (NPC, não é mais brincadeira: pedido do Rone)
 //      qua: 🎁 Baús Escondidos (baús pelo saguão; cuidado, alguns são mímicos!)
 //      qui: 🗡️ Duelo da Guilda (PvP em rodadas de 5 min; quem cai volta no saguão)
-//      sex: 🎯 Desafio dos Bonecos (dano nos bonecos de treino vira ponto)
+//      sex: 🎯 Desafio dos Bonecos (um boneco acende por vez: correr até ele e bater até a luz quebrar)
 //    Os pontos dão prêmios e também viram XP para a guilda.
 // =====================================================================
 'use strict';
@@ -23,7 +23,10 @@ const Castelo = (() => {
   const TIPOS = { 1: 'monstros', 2: 'chefe', 3: 'baus', 4: 'pvp', 5: 'bonecos' };
   const NOME = { monstros: '⚔️ Caçada no Saguão', chefe: '🐉 Chefe da Guilda', baus: '🎁 Baús Escondidos', pvp: '🗡️ Duelo da Guilda (PvP)', bonecos: '🎯 Desafio dos Bonecos' };
   const DESC = { monstros: 'monstros saem das paredes do saguão: cada um derrotado vale 1 ponto', chefe: 'o Campeão Sombrio (MVP da guilda) invade o saguão às 21h e fica até 21h30 (um só por noite: se não cair, vai embora). A guilda inteira enfrenta o MESMO chefe. Quem ajudar ganha 6 pontos e sorteia as peças do Conjunto do Campeão Sombrio; e a Carta do Campeão Sombrio é UMA só por vitória, sorteada entre quem bateu', baus: '12 baús escondidos pelo saguão: abra (alguns são mímicos e mordem!)',
-    pvp: 'PvP entre a guilda dentro do castelo com TODOS IGUAIS (nível 100, mesmos atributos, sem equipamento, todas as habilidades no máximo). 3 rodadas (21h00, 21h10 e 21h20): 2 minutos para arrumar a barra e as poções, depois 5 de luta. Cada derrubada vale 1 ponto; quem cai volta no saguão, sem perder nada', bonecos: 'bata nos bonecos de treino do arsenal: cada tanto de dano vale 1 ponto (até 12 pontos)' };
+    pvp: 'PvP entre a guilda dentro do castelo com TODOS IGUAIS (nível 100, mesmos atributos, sem equipamento, todas as habilidades no nível 10). 3 rodadas (21h00, 21h10 e 21h20): 2 minutos para arrumar a barra e as poções, depois 5 de luta. Cada derrubada vale 1 ponto; quem cai volta no saguão, sem perder nada', bonecos: 'um boneco do arsenal acende por vez: corra até ele e bata até a luz quebrar. Cada um vale 1 ponto, e o boneco MVP vale 3' };
+  /* o desenho de cada brincadeira (agenda, painel da guilda, anúncio e placar) */
+  const IMG = { monstros: 'ic_caveira', chefe: 'icones/elmo_campeao', baus: 'icones/an_bau', pvp: 'ic_espadas', bonecos: 'ic_boneco' };
+  const semEmoji = t => String(t).replace(/^[^\p{L}\d]+/u, ''), maiuscula = t => t[0].toUpperCase() + t.slice(1);
   const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
   let forcado = null;   // só para teste: Castelo._forcar('baus')
   function agora() { if (forcado) return { tipo: forcado, ativo: true, falta: 0, resta: 30, dia: new Date().toLocaleDateString('pt-BR') }; const d = new Date(), min = d.getHours() * 60 + d.getMinutes(), tipo = TIPOS[d.getDay()] || null; return { tipo, ativo: !!tipo && min >= INI && min < INI + DUR, falta: (INI - min), resta: INI + DUR - min, dia: d.toLocaleDateString('pt-BR') }; }
@@ -247,7 +250,7 @@ const Castelo = (() => {
     if (typeof autoStop === 'function') autoStop(''); if (P.montado && typeof Montaria !== 'undefined') Montaria.descer();
     P.x = SAIDA_IN.x; P.z = SAIDA_IN.z - 3; P.y = 0; P.face = Math.PI; P.vy = 0; camS.yaw = 0; camS.pitch = 0.30; camS.x = P.x; camS.z = P.z; camS.y = 0;
     Audio8.sfx('warp'); banner('🏰 CASTELO DA GUILDA'); armada = false;
-    const a = agora(); log(`🏰 <b>Castelo da guilda.</b> ${a.ativo ? `Agora: <b>${NOME[a.tipo]}</b> (${DESC[a.tipo]})!` : a.tipo ? `Hoje às 21h: <b>${NOME[a.tipo]}</b>.` : 'Hoje não tem brincadeira (às 20h é dia de chefe).'} Saia pelo portal ao sul.`, 'gold');
+    const a = agora(); log(`🏰 <b>Castelo da guilda.</b> ${a.ativo ? `Agora: <b>${semEmoji(NOME[a.tipo])}</b>. ${maiuscula(DESC[a.tipo])}.` : a.tipo ? `Hoje às 21h: <b>${semEmoji(NOME[a.tipo])}</b>.` : 'Hoje não tem brincadeira (às 20h é dia de chefe).'} Saia pelo portal ao sul.`, 'gold');
   }
   let armada = false;
   function sair() {
@@ -302,18 +305,36 @@ const Castelo = (() => {
         P.inv.emblema_campeao -= c; P.inv[id] = (P.inv[id] || 0) + 1; Audio8.sfx('level'); banner(`🎖️ ${ITEMS[id].name}`); log(`🎖️ Você trocou ${c} emblemas por <b>${ITEMS[id].ic} ${ITEMS[id].name}</b>!`, 'gold'); try { buildHotbar(); save(); } catch (e) { } } })),
       { label: 'Até mais' }]);
   }
-  function onKill(mob) { if (!mob.castelo) return; if (mob.chefeG) { ponto(6, '🐉'); banner('🐉 O CAMPEÃO SOMBRIO CAIU!'); log('🐉 A guilda derrubou o <b>Campeão Sombrio</b>! +6 pontos para quem ajudou.', 'gold'); saqueChefe(); cartaChefe(mob); return; } ponto(1, '⚔️'); if (mob.mimico) log('🎁 Você derrotou o mímico!', 'sys'); }
+  function onKill(mob) { if (!mob.castelo) return; if (mob.chefeG) { ponto(6); banner('🐉 O CAMPEÃO SOMBRIO CAIU!'); log('🐉 A guilda derrubou o <b>Campeão Sombrio</b>! +6 pontos para quem ajudou.', 'gold'); saqueChefe(); cartaChefe(mob); return; } ponto(1); if (mob.mimico) log('🎁 Você derrotou o mímico!', 'sys'); }
   // prêmios por pontos: a cada 5 pontos um prêmio (até 6 prêmios por noite)
-  const PREMIOS = [{ frag_carta: 3 }, { frag_cisma: 2 }, { frag_carta: 5, red_m: 3 }, { nucleo_abismo: 1 }, { frag_carta: 8, frag_cisma: 4 }, { selo_forja: 1, frag_carta: 10 }];
-  function ponto(n, ic) {
-    const e = E(); e.pts += n; floater(P.x, P.y + 2.4, P.z, `+${n} ${ic}`, 'zeny');
+  /* 01/01 (o Rone: "veja as recompensas elas podem estar ultrapassado"): a lista era a mesma do nível 10 ao 300, com poção que o nível baixo não podia
+     beber, e a noite inteira valia menos que um Devorador. Agora segue o nível de quem joga, com o que o Doran e a Zaíra pedem naquela faixa, e quem fecha os
+     6 prêmios leva um Emblema do Campeão (antes ele só vinha na terça). Nenhuma faixa recebe menos do que recebia. */
+  function premiosDe(L) {
+    const [r, b] = Premios.pot(L), c = L >= 100, d = L >= 200, m = L < 60;
+    return [{ frag_carta: 3, [r]: 5 }, { frag_cisma: c ? 5 : 2, [b]: 3, ...(m ? { minerio: 3, tempera: 3 } : {}) }, { frag_carta: c ? 8 : 5, po_forja: m ? 10 : 20, [r]: 5 }, { nucleo_abismo: d ? 3 : c ? 2 : 1, [b]: 3, ...(m ? { minerio: 3, tempera: 3 } : {}) },
+      { frag_carta: 8, frag_cisma: c ? 8 : 4, ...(c ? { frag_fenda: d ? 4 : 2 } : {}) }, { selo_forja: 1, frag_carta: 10, ...(c ? { brasa_ancestral: d ? 2 : 1, fragmento_dourado: 1 } : {}), emblema_campeao: 1 }];
+  }
+  const NP = 6, crDe = L => Math.max(3000, 500 * L);
+  function ponto(n) {
+    const e = E(), a = agora(); e.pts += n; floater(P.x, P.y + 2.4, P.z, `+${n} ponto${n > 1 ? 's' : ''}`, 'zeny');
     if (typeof Guilda !== 'undefined' && Guilda.contribuir) Guilda.contribuir(2000 * n);                 // a guilda também ganha
-    while (e.prem < PREMIOS.length && e.pts >= (e.prem + 1) * 5) {
-      const p = PREMIOS[e.prem++], cr = 3000 * Math.max(1, Math.round(P.lv / 10)); P.zeny += cr;
-      for (const [id, q] of Object.entries(p)) P.inv[id] = (P.inv[id] || 0) + q;
-      Audio8.sfx('level'); banner(`🏰 PRÊMIO ${e.prem}`); log(`🏰 <b>${e.pts} pontos</b> na brincadeira da guilda: ${cr.toLocaleString('pt-BR')} cr, ${Object.entries(p).map(([id, q]) => `${q}× ${ITEMS[id] ? ITEMS[id].ic + ' ' + ITEMS[id].name : id}`).join(', ')}.`, 'gold');
+    while (e.prem < NP && e.pts >= (e.prem + 1) * 5) {
+      const L = P.lv, o = { cr: crDe(L), xp: Premios.xp(L, 2), ...premiosDe(L)[e.prem++] }, t = Premios.da(o);
+      banner(`PRÊMIO ${e.prem} DE ${NP}`); log(`🏰 <b>Prêmio ${e.prem} de ${NP}</b> na brincadeira da guilda (${e.pts} pontos): ${t}.`, 'gold');
+      Premios.aviso({ img: IMG[a.tipo] || 'npc/castelo', tag: `PRÊMIO ${e.prem} DE ${NP}`, titulo: a.tipo ? semEmoji(NOME[a.tipo]) : 'Castelo da Guilda', seg: 5 }, o);
+      if (e.prem === NP) log('🏰 Você fechou os <b>6 prêmios</b> da noite! Os pontos seguem contando para a guilda e para a colocação.', 'gold');
     }
     try { save(); } catch (er) { }
+  }
+  /* quem está no castelo manda os seus pontos na presença: sai daqui a colocação do placar */
+  const pres = () => agora().ativo && dentro() ? { cg: E().pts } : {};
+  const colocacao = () => { const eu = typeof Guilda !== 'undefined' && Guilda.minha(), L = (typeof Net !== 'undefined' && Net.peers ? Net.peers() : []).filter(r => r.s && r.s.gid === eu && r.s.cg >= 0 && inTower(r.z) && zoneOf(r.x, r.z) === 'castelo').map(r => [r.n, r.s.cg]); return L.length ? [...L, [P.name, E().pts]].sort((a, b) => b[1] - a[1]).slice(0, 3) : null; };
+  let plT = 0;
+  function placar(dt) {
+    const a = agora(); if (!a.ativo) { Placar.some(); return; } if ((plT -= dt) > 0) return; plT = .25;
+    const e = E(), f = a.tipo === 'pvp' ? fase() : null, L = premiosDe(P.lv)[e.prem];
+    Placar.mostra({ img: IMG[a.tipo], titulo: semEmoji(NOME[a.tipo]).replace(/ \(PvP\)/, ''), valor: `${e.pts} ponto${e.pts === 1 ? '' : 's'}`, p: L ? e.pts - e.prem * 5 : 1, n: L ? 5 : 1, linha: (L ? `Prêmio ${e.prem + 1}: ${Premios.curto(L)}` : 'Os 6 prêmios da noite são seus') + `<span>· ${f === 'prep' ? 'preparação' : f === 'pausa' ? 'intervalo' : a.resta > 1 ? `faltam ${a.resta} min` : 'último minuto'}</span>`, rank: colocacao() });
   }
   // jokenpô com o Bobo
   const JK = [['pedra', '✊'], ['papel', '✋'], ['tesoura', '✌️']], MAX_JK = 20;
@@ -354,7 +375,7 @@ const Castelo = (() => {
       o.d = { ...o.d, lv: L, hp: Math.round(o.d.hp * Math.pow(kf, 1.5) * 2), atk: Math.round(o.d.atk * kf), xp: Math.round(o.d.xp * kf * 2), aggro: 30, respawn: 1e9, name: 'Mímico' }; o.hp = o.maxHp = o.d.hp; o.castelo = true; o.mimico = true; o.noRespawn = true; o.state = 'chase';
       Audio8.sfx('boom'); log('🎁 Era um <b>mímico</b>! Derrote-o para ganhar o ponto.', 'bad'); return;
     }
-    Audio8.sfx('coin'); burst(new THREE.Vector3(b.x, 0.8, b.z), 0xffd060, 20, 3, 0.8); ponto(2, '🎁');
+    Audio8.sfx('coin'); burst(new THREE.Vector3(b.x, 0.8, b.z), 0xffd060, 20, 3, 0.8); ponto(2);
   }
   // ---------------- 🐉 Chefe da Guilda (terça): o MESMO chefe para todos da guilda (vai para o servidor como dg:castelo:#<guilda>:...)
   // uma rodada a cada 10 min (21h00, 21h10, 21h20); quem derrubar não vê ele voltar na mesma rodada
@@ -391,21 +412,17 @@ const Castelo = (() => {
   // (pedido do Rone: todos iguais e sem defesa ficava fácil demais)
   let bonecos = [], dpsT = 0;
   const cfgB = () => (P.bonecoLv = P.bonecoLv || { n: Math.max(10, P.lv), mvp: Math.max(10, P.lv) });
-  function defDe(L, mvp) {
-    const base = Object.values(MOBDEF).filter(d => !d.world && !d.alfa && d.def != null && d.lv && (mvp ? (d.boss || d.mini) : !(d.boss || d.mini)));
-    const d = base.sort((a, b) => Math.abs(a.lv - L) - Math.abs(b.lv - L))[0]; if (!d) return Math.round(L * (mvp ? 1.6 : 0.8));
-    return Math.round(d.def * Math.max(0.5, L / d.lv) * (mvp ? 1.3 : 1));
-  }
-  function ajustarBoneco(o) {
-    const C2 = cfgB(), k = o.mvp ? 'mvp' : 'n';
-    o.d = { ...o.d, lv: C2[k], def: defDe(C2[k], o.mvp) };   // (sem marcar como chefe: senão aparecia a barra de vida de 1 bilhão)
-    const sp = o.lab.querySelector('span'); if (sp) sp.innerHTML = `${o.mvp ? '👑 Boneco MVP' : '🎯 Boneco'} <small>Nv ${C2[k]}</small>`;
-    o.janela = []; o.titulo = `${o.mvp ? '👑 Boneco MVP' : '🎯 Boneco'} Nv ${C2[k]}`;
+  /* a defesa de um bicho daquele nível, pela mesma conta do Devorador; o boneco MVP tem 30% a mais, como um chefe. Antes ela saía do chefe de nível mais perto, e no
+     nível 200 o "MVP" ficava com menos defesa que o boneco comum */
+  const defDe = (L, mvp) => Math.round(Devorador.conta(Math.max(1, L), 3) * (mvp ? 1.3 : 1));
+  function ajustarBoneco(o, L = cfgB()[o.mvp ? 'mvp' : 'n']) {
+    o.d = { ...o.d, lv: L, def: defDe(L, o.mvp) };   // (sem marcar como chefe: senão aparecia a barra de vida de 1 bilhão)
+    o.janela = []; o.titulo = `${o.mvp ? 'Boneco MVP' : 'Boneco'} Nv ${L}`; rotulo(o);
   }
   function escolherNivelBoneco(o) {
-    const C2 = cfgB(), k = o.mvp ? 'mvp' : 'n', NIV = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 150];
-    dialog(o.mvp ? '👑 Boneco MVP' : '🎯 Boneco de treino', `${o.mvp ? 'Tem a <b>defesa de um chefe (MVP)</b> do nível escolhido.' : 'Tem a <b>defesa de um bicho comum</b> do nível escolhido.'} Escolha o nível para testar o seu dano de verdade.<br><small>Agora: <b>Nv ${C2[k]}</b> · defesa ${defDe(C2[k], o.mvp)}</small>`,
-      [...NIV.map(L => ({ label: `${L === C2[k] ? '✅' : '▫️'} Nível ${L}`, fn: () => { C2[k] = L; for (const b of bonecos) if (!!b.mvp === !!o.mvp) ajustarBoneco(b); Audio8.sfx('click'); try { save(); } catch (e) { } } })), { label: 'Fechar' }]);
+    const C2 = cfgB(), k = o.mvp ? 'mvp' : 'n', NIV = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 150, 180, 200, 230, 260, 300];
+    dialog(o.mvp ? 'Boneco MVP' : 'Boneco de treino', `${o.mvp ? 'Tem a <b>defesa de um chefe (MVP)</b> do nível escolhido.' : 'Tem a <b>defesa de um bicho comum</b> do nível escolhido.'} Escolha o nível para testar o seu dano de verdade.<br><small>Agora: <b>Nv ${C2[k]}</b> · defesa ${defDe(C2[k], o.mvp)}</small>`,
+      [...NIV.map(L => ({ label: `${L === C2[k] ? '✅ ' : ''}Nível ${L}`, fn: () => { C2[k] = L; for (const b of bonecos) if (!!b.mvp === !!o.mvp) ajustarBoneco(b); Audio8.sfx('click'); try { save(); } catch (e) { } } })), { label: 'Fechar' }]);
   }
   function criarBonecos() {
     if (bonecos.length) return;
@@ -417,16 +434,45 @@ const Castelo = (() => {
       ajustarBoneco(o); bonecos.push(o);
     });
   }
-  function tirarBonecos() { for (const o of bonecos) { o.dead = true; scene.remove(o.model.g); o.lab.remove(); } mobs = mobs.filter(o => !o.boneco); bonecos = []; }
+  function tirarBonecos() { apaga(); for (const o of bonecos) { o.dead = true; scene.remove(o.model.g); o.lab.remove(); } mobs = mobs.filter(o => !o.boneco); bonecos = []; desafio = false; }
+  /* 🎯 o Desafio dos Bonecos, refeito em 01/01. Antes valia o dano (nível x 120 por ponto): do nível 110 para cima o primeiro golpe já dava os 12 pontos, e o
+     evento acabava ali, com 2 dos 6 prêmios. Agora um boneco acende por vez, com uma coluna de luz: é correr até ele e bater até a luz quebrar. A força conta,
+     mas pela régua do nível: quem bate forte quebra em 4 segundos, quem está começando em até 15. De cada 5, um é o boneco MVP (vale 3, dura o dobro). */
+  const REGUA = [[1, 25], [8, 90], [15, 250], [40, 3200], [70, 19000], [110, 640000], [150, 2.2e6], [200, 4.6e6], [300, 26e6]];   /* dano por segundo de um herói fraco daquele nível (scripts/teste/balanco, 01/01) */
+  const regua = L => { let i = 1; while (i < REGUA.length - 1 && REGUA[i][0] < L) i++; const a = REGUA[i - 1], b = REGUA[i], u = Math.max(0, Math.min(1, (L - a[0]) / (b[0] - a[0]))); return Math.exp(Math.log(a[1]) + (Math.log(b[1]) - Math.log(a[1])) * u); };
+  const CHEIO = 1e12, RAPIDO = 4, LENTO = 15;
+  let desafio = false, aceso = null, luzP = 0, folego = 0, bateu = -9, quebrados = 0, luzB = null;
+  function rotulo(o) {
+    const sp = o.lab.querySelector('span'); if (!sp) return; const dps = Math.round(o.janela.reduce((s2, [, v]) => s2 + v, 0) / 5);
+    const t = desafio ? (o === aceso ? `<b style="position:static;background:none;width:auto;height:auto;color:#ffe08a">${o.mvp ? 'Boneco MVP: 3 pontos' : 'Bata neste!'}</b>` : `${o.mvp ? 'Boneco MVP' : 'Boneco'} <small>apagado</small>`) : `${o.titulo} <small>${dps ? dps.toLocaleString('pt-BR') + ' de dano/s' : 'bata em mim!'}</small>`;
+    if (sp._t !== t) { sp._t = t; sp.innerHTML = t; }
+  }
+  function coluna() {   /* a luz em cima do boneco da vez */
+    if (luzB) return luzB; const geo = new THREE.CylinderGeometry(1.0, 1.25, 8, 26, 6, true).translate(0, 4, 0), y = geo.attributes.position, c = []; for (let i = 0; i < y.count; i++) { const k = Math.pow(1 - y.getY(i) / 8, 1.6); c.push(k, k * .8, k * .36); } geo.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+    const soma = o => new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false, ...o }); luzB = new THREE.Group(); luzB.add(new THREE.Mesh(geo, soma({ vertexColors: true, opacity: .8 })), new THREE.Mesh(new THREE.RingGeometry(1.35, 1.62, 48).rotateX(-Math.PI / 2).translate(0, .14, 0), soma({ color: 0xffc84a, opacity: .9 })));
+    const seta = new THREE.Mesh(new THREE.ConeGeometry(.42, .85, 4).rotateX(Math.PI), new THREE.MeshPhongMaterial({ color: 0xffb428, emissive: 0xa86a08, shininess: 90, flatShading: true })); luzB.add(seta); luzB.visible = false;   /* seta dourada: a coluna some na luz dos vitrais */ scene.add(luzB); return luzB;
+  }
+  function acende() {
+    const L = bonecos.filter(o => o !== aceso && !o.mvp), o = quebrados % 5 === 4 && aceso !== bonecos[0] ? bonecos[0] : L[Math.floor(Math.random() * L.length)]; aceso = o; luzP = folego = 0; bateu = -9; for (const q of bonecos) q.apagado = q !== o;
+    const c = coluna(); c.position.set(o.bx, 0, o.bz); c.visible = true; c.scale.setScalar(o.mvp ? 1.35 : 1); Audio8.sfx('buff'); if (P.caca && P.caca.boneco) P.caca = o; if (P.alvo && P.alvo.boneco) P.alvo = o;
+  }
+  function apaga() { aceso = null; luzP = folego = 0; if (luzB) luzB.visible = false; for (const q of bonecos) q.apagado = false; }
   function bonecosTick(dt) {
-    criarBonecos(); const a = agora();
+    criarBonecos(); const a = agora(), des = a.ativo && a.tipo === 'bonecos';
+    if (des !== desafio) { desafio = des; quebrados = 0; for (const o of bonecos) { o.maxHp = o.hp = o.hp0 = des ? CHEIO : 1e9; ajustarBoneco(o, des ? Math.max(1, P.lv) : undefined); } if (des) { acende(); banner('BATA NO BONECO ACESO!'); } else apaga(); }
     for (const o of bonecos) {
       o.x = o.bx; o.z = o.bz; o.state = 'idle'; o.stun = 0;
-      const perdeu = o.maxHp - o.hp; if (perdeu > 0) { o.dano += perdeu; o.janela.push([time, perdeu]); o.hp = o.maxHp;
-        if (a.ativo && a.tipo === 'bonecos') { const e = E(); e.bon = (e.bon || 0) + perdeu; const passo = Math.max(500, P.lv * 120); while ((e.bonP || 0) < 12 && e.bon >= ((e.bonP || 0) + 1) * passo) { e.bonP = (e.bonP || 0) + 1; ponto(1, '🎯'); } } }
+      const perdeu = (o.hp0 || o.maxHp) - o.hp; if (perdeu > 0) { o.dano += perdeu; o.janela.push([time, perdeu]); if (o === aceso) { folego = Math.min(1, folego + perdeu / (regua(P.lv) * RAPIDO * (o.mvp ? 2 : 1))); bateu = time; } }
       o.janela = o.janela.filter(([t2]) => time - t2 < 5);
     }
-    if ((dpsT -= dt) <= 0) { dpsT = 0.5; for (const o of bonecos) { const dps = Math.round(o.janela.reduce((s2, [, v]) => s2 + v, 0) / 5), sp = o.lab.querySelector('span'); if (sp) sp.innerHTML = `${o.titulo} <small>${dps ? dps.toLocaleString('pt-BR') + ' de dano/s' : 'bata em mim!'}</small>`; } }
+    if (aceso) {
+      const k = aceso.mvp ? 2 : 1; if (time - bateu < 2) { const forte = Math.min(folego, dt / (RAPIDO * k)); folego -= forte; luzP += Math.max(forte, dt / (LENTO * k)); }
+      { const q = luzB.children[2]; q.position.y = 3.75 + Math.sin(time * 4) * .18; q.rotation.y = time * 2.2; }
+      luzB.children[0].material.opacity = (.55 + .25 * Math.sin(time * 5)) * (1 - luzP * .6);
+      if (luzP >= 1) { const o = aceso, p = new THREE.Vector3(o.bx, 1.6, o.bz); quebrados++; burst(p, 0xffd060, 30, 6, .9); if (typeof VFX !== 'undefined') VFX.wave(o.bx, o.bz, o.mvp ? 5 : 3.2, 0xffc84a, .6); Audio8.sfx('coin'); ponto(o.mvp ? 3 : 1); acende(); }
+    }
+    for (const o of bonecos) o.hp = o.hp0 = o === aceso ? o.maxHp * (.03 + .97 * (1 - luzP)) : o.maxHp;
+    if ((dpsT -= dt) <= 0) { dpsT = 0.5; for (const o of bonecos) rotulo(o); }
   }
   // ---------------- 🗡️ Duelo da Guilda: PvP dentro do castelo em rodadas de 5 minutos (21h00, 21h10, 21h20)
   // rodada de 10 min: 2 de preparação (sem PvP) + 5 de luta + 3 de intervalo (21h00, 21h10, 21h20)
@@ -445,25 +491,25 @@ const Castelo = (() => {
     P.bars = Array.isArray(P.dueloBars) && P.dueloBars.length === 3 ? P.dueloBars : [Array(BAR_N).fill(null), Array(BAR_N).fill(null), Array(BAR_N).fill(null)]; P.barIdx = 0; P.bar = P.bars[0];
     P.hp = stats.maxHp(); P.sp = stats.maxSp();
     try { buildHotbar(); } catch (e) { }
-    banner('⚖️ DUELO: TODOS IGUAIS'); log('⚖️ <b>Duelo da Guilda:</b> aqui todo mundo fica <b>igual</b>: nível 100, os mesmos atributos, <b>sem equipamento</b> e com <b>todas as habilidades no máximo</b>. Use a preparação para pôr as habilidades na barra (✏️) e separar as poções. Ao sair, tudo volta ao normal.', 'gold');
+    banner('⚖️ DUELO: TODOS IGUAIS'); log('⚖️ <b>Duelo da Guilda:</b> aqui todo mundo fica <b>igual</b>: nível 100, os mesmos atributos, <b>sem equipamento</b> e com <b>todas as habilidades no nível 10</b>. Use a preparação para pôr as habilidades na barra (✏️) e separar as poções. Ao sair, tudo volta ao normal.', 'gold');
   }
   function restaurar() {
     if (!P._duelo) return; P.dueloBars = P.bars; const o = P._duelo; delete P._duelo;
     for (const k of DUELO_K) P[k] = o[k]; P.hp = Math.min(o.hp, stats.maxHp()); P.sp = Math.min(o.sp, stats.maxSp());
     try { buildHotbar(); save(); } catch (e) { } log('⚖️ Seu personagem voltou ao normal.', 'sys');
   }
-  function pvpKill(nome) { ponto(1, '🗡️'); log(`🗡️ Você derrubou <b>${nome}</b> no Duelo da Guilda! +1 ponto.`, 'gold'); }
+  function pvpKill(nome) { ponto(1); log(`🗡️ Você derrubou <b>${nome}</b> no Duelo da Guilda! +1 ponto.`, 'gold'); }
   const volta = () => ({ x: C.x + K * rand(-6, 6), z: C.z + K * rand(-2, 5) });
   let rodadaAvisada = '';
   // ---------------- laço
-  let avisou = '';
+  let avisou = '', estava = false;
   function update(dt) {
     const den = dentro(); if (den) monta(); g.visible = den; bobo.g.visible = den; for (const n of NPCS_C) n.g.visible = den;
     const a = agora(), e = typeof Guilda !== 'undefined' && Guilda.minha();
     // avisos para a guilda (em qualquer lugar do mapa)
-    if (e && a.tipo && running) { const k = a.dia + (a.ativo ? 'on' : a.falta <= 5 && a.falta > 0 ? 'pre' : ''); if (k !== avisou && (a.ativo || (a.falta <= 5 && a.falta > 0))) { avisou = k; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '🏰', cor: a.ativo ? 'verde' : 'ouro', tag: a.ativo ? 'BRINCADEIRA DA GUILDA · ATÉ 21H30' : 'EM ' + a.falta + ' MINUTOS · GUILDA', titulo: NOME[a.tipo], sub: DESC[a.tipo], botao: 'Ir ao castelo', acao: () => entrar(), seg: 10 }); log(a.ativo ? `🏰 <b>Brincadeira da guilda começou: ${NOME[a.tipo]}!</b> ${DESC[a.tipo]}. Entre pelo 🛡️ Guilda → Castelo (até 21h30).` : `🏰 Em ${a.falta} min, no castelo da guilda: <b>${NOME[a.tipo]}</b>.`, 'gold'); Audio8.sfx('buff'); } }
-    if (!den) { if (baus.length || vivos().length) limpar(); if (bonecos.length) tirarBonecos(); if (P._duelo) restaurar(); return; }
-    bonecosTick(dt);
+    if (e && a.tipo && running) { const k = a.dia + (a.ativo ? 'on' : a.falta <= 5 && a.falta > 0 ? 'pre' : ''); if (k !== avisou && (a.ativo || (a.falta <= 5 && a.falta > 0))) { avisou = k; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ img: `${window.GAME_BASE || ''}arte/${IMG[a.tipo].includes('/') ? IMG[a.tipo] : 'ui/' + IMG[a.tipo]}.webp`, cor: a.ativo ? 'verde' : 'ouro', tag: a.ativo ? 'BRINCADEIRA DA GUILDA · ATÉ 21H30' : 'EM ' + a.falta + ' MINUTOS · GUILDA', titulo: semEmoji(NOME[a.tipo]), sub: maiuscula(DESC[a.tipo]) + '.', botao: 'Ir ao castelo', acao: () => entrar(), seg: 10 }); log(a.ativo ? `🏰 <b>Brincadeira da guilda começou: ${semEmoji(NOME[a.tipo])}!</b> ${maiuscula(DESC[a.tipo])}. Entre pelo 🛡️ Guilda → Castelo (até 21h30).` : `🏰 Em ${a.falta} min, no castelo da guilda: <b>${semEmoji(NOME[a.tipo])}</b>.`, 'gold'); Audio8.sfx('buff'); } }
+    if (!den) { if (estava) { estava = false; Placar.some(); } if (baus.length || vivos().length) limpar(); if (bonecos.length) tirarBonecos(); if (P._duelo) restaurar(); return; }
+    estava = true; bonecosTick(dt); placar(dt);
     { const f = den ? fase() : null; if (f === 'prep' || f === 'luta') igualar(); else if (P._duelo) restaurar();
       if (f) { const k = a.dia + f + Math.floor(new Date().getMinutes() / 10); if (k !== rodadaAvisada) { rodadaAvisada = k;
         if (f === 'prep') { banner('⚖️ PREPARAÇÃO: 2 MINUTOS'); Audio8.sfx('buff'); log('⚖️ <b>Preparação (2 minutos):</b> arrume as habilidades na barra e as poções. Depois a luta vale por 5 minutos.', 'gold'); }
@@ -502,16 +548,20 @@ const Castelo = (() => {
     if (Math.hypot(P.x - bobo.x, P.z - bobo.z) < 2.6) return { label: '🃏 Jogar jokenpô com o Bobo', fn: () => jokenpo() };
     for (const n of NPCS_C) if (Math.hypot(P.x - (C.x + K * n.x), P.z - (C.z + K * n.z)) < 2.4) return n.nome === 'Capitão da Guarda de Auren' ? { label: '🎖️ Trocar emblemas com o Capitão da Guarda de Auren', fn: () => troca() } : { label: `💬 Falar com ${n.nome}`, fn: () => dialog(`${n.ic} ${n.nome}`, n.fala, [{ label: 'Até mais' }]) };
     for (const b of baus) if (Math.hypot(P.x - b.x, P.z - b.z) < 2) return { label: '🎁 Abrir o baú', fn: () => abrirBau(b) };
-    for (const o of bonecos) if (Math.hypot(P.x - o.x, P.z - o.z) < 2.6) return { label: `⚙️ Nível do ${o.mvp ? 'boneco MVP' : 'boneco'} (Nv ${o.d.lv})`, fn: () => escolherNivelBoneco(o) };
+    if (!desafio) for (const o of bonecos) if (Math.hypot(P.x - o.x, P.z - o.z) < 2.6) return { label: `⚙️ Nível do ${o.mvp ? 'boneco MVP' : 'boneco'} (Nv ${o.d.lv})`, fn: () => escolherNivelBoneco(o) };
     if (Math.hypot(P.x - QUADRO.x, P.z - QUADRO.z) < 2.6) return { label: '📜 Brincadeiras das 21h', fn: () => info(true) };
     return null;
   }
+  const figura = (n, k = 24) => `<img src="${window.GAME_BASE || ''}arte/${n.includes('/') ? n : 'ui/' + n}.webp" alt="" style="width:${k}px;height:${k}px;object-fit:contain;border-radius:${Math.round(k / 4)}px;flex:none">`;
+  /* o painel das brincadeiras (janela da guilda e quadro do vestíbulo): hoje, os 6 prêmios do nível de quem olha e a semana. Não pode mudar sozinho de uma hora para outra: a janela da guilda se refaz */
   function info(dlg) {
-    const a = agora(), e = E();
-    const txt = `${a.ativo ? `🟢 <b>Agora: ${NOME[a.tipo]}</b> (até 21h30)<br><small>${DESC[a.tipo]}.</small>` : a.tipo ? `Hoje às 21h: <b>${NOME[a.tipo]}</b><br><small>${DESC[a.tipo]}.</small>` : (new Date().getDay() ? 'Hoje não tem brincadeira no castelo: sábado é noite de a guilda subir a Torre do Cisma. Às 20h desce o <b>Primeiro Silêncio</b>.' : 'Hoje não tem brincadeira no castelo: domingo é dia da <b>Guerra de Guildas</b>, das 18h às 19h, na Fortaleza das Bandeiras.')}<br><br><b>Seus pontos hoje: ${e.pts}</b> · prêmios: ${e.prem}/${PREMIOS.length} <small>(a cada 5 pontos)</small><br><small>${[1, 2, 3, 4, 5].map(d => `${DIAS[d]}: ${NOME[TIPOS[d]]}`).join(' · ')}</small>`;
-    if (dlg) dialog('🏰 Brincadeiras da Guilda', txt, [{ label: 'Fechar' }]);
+    const a = agora(), e = E(), d = new Date().getDay(), lin = (i, t) => `<div style="display:flex;align-items:center;gap:8px;margin:3px 0">${i}<span>${t}</span></div>`;
+    const hoje = a.tipo ? `<div style="display:flex;gap:10px;align-items:flex-start">${figura(IMG[a.tipo], 46)}<div><b>${a.ativo ? 'Agora' : a.falta > 0 ? 'Hoje às 21h' : 'Hoje já foi'}: ${semEmoji(NOME[a.tipo])}</b>${a.ativo ? ' (até 21h30)' : ''}<br><small>${maiuscula(DESC[a.tipo])}.</small></div></div>` : d ? 'Hoje não tem brincadeira no castelo: sábado é noite de a guilda subir a Torre do Cisma. Às 20h desce o <b>Primeiro Silêncio</b>.' : 'Hoje não tem brincadeira no castelo: domingo é dia da <b>Guerra de Guildas</b>, das 18h às 19h, na Fortaleza das Bandeiras.';
+    const pr = premiosDe(P.lv).map((o, i) => `<div style="display:flex;align-items:center;gap:8px;margin:2px 0;${i < e.prem ? 'opacity:.55' : ''}"><small style="flex:none;width:74px">${i < e.prem ? 'já ganhou' : `${(i + 1) * 5} pontos`}</small><span class="pm-l">${Premios.curto(o)}</span></div>`).join('');
+    const txt = `${hoje}<div style="margin-top:10px"><b>Seus pontos hoje: ${e.pts}</b> <small>Um prêmio a cada 5 pontos, mais ${crDe(P.lv).toLocaleString('pt-BR')} coroas em cada um.</small></div>${pr}<div style="margin-top:10px">${[1, 2, 3, 4, 5].map(k => lin(figura(IMG[TIPOS[k]]), `${k === d ? '<b>' : ''}${maiuscula(DIAS[k])}: ${semEmoji(NOME[TIPOS[k]])}${k === d ? '</b>' : ''}`)).join('')}</div>`;
+    if (dlg) dialog('Brincadeiras da Guilda', txt, [{ label: 'Fechar' }]);
     return txt;
   }
-  if (typeof MASMORRAS !== 'undefined') MASMORRAS.castelo = { criarRemoto, update: () => { }, minimap: (mg) => { const W = mg.canvas.width, H = mg.canvas.height; mg.fillStyle = '#2a2014'; mg.fillRect(0, 0, W, H); mg.textAlign = 'center'; mg.fillStyle = '#ffd860'; mg.font = 'bold 13px Georgia'; mg.fillText('🏰 Castelo', W / 2, H / 2 - 6); mg.fillStyle = '#f0e2c0'; mg.font = 'bold 11px sans-serif'; mg.fillText(`pontos hoje: ${E().pts}`, W / 2, H / 2 + 12); mg.textAlign = 'left'; }, pres: () => null, saida: { x: VIL.x, z: VIL.z + 4 } };
-  return { entrar, sair, update, nearest, onKill, info, agora, ocasioes, pontos: () => E().pts, NOME, DESC, camFora, pvpAtivo, pvpKill, volta, igualar, restaurar, _forcar: t => { forcado = t; }, _fase: f => { faseTeste = f; } };
+  if (typeof MASMORRAS !== 'undefined') MASMORRAS.castelo = { criarRemoto, update: () => { }, minimap: (mg) => { const W = mg.canvas.width, H = mg.canvas.height; mg.fillStyle = '#2a2014'; mg.fillRect(0, 0, W, H); mg.textAlign = 'center'; mg.fillStyle = '#ffd860'; mg.font = 'bold 13px Georgia'; mg.fillText('🏰 Castelo', W / 2, H / 2 - 6); mg.fillStyle = '#f0e2c0'; mg.font = 'bold 11px sans-serif'; mg.fillText(`${E().pts} pts`, W / 2, H / 2 + 12); mg.textAlign = 'left'; }, pres: () => null, saida: { x: VIL.x, z: VIL.z + 4 } };
+  return { IMG, pres, premiosDe, entrar, sair, update, nearest, onKill, info, agora, ocasioes, pontos: () => E().pts, NOME, DESC, camFora, pvpAtivo, pvpKill, volta, igualar, restaurar, _forcar: t => { forcado = t; }, _fase: f => { faseTeste = f; } };
 })();
