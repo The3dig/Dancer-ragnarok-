@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n473', data: '31/12', im: 'odete', t: 'A Mestra Odete ganhou vida', d: 'A mestra de Solmira foi <b>esculpida de novo</b>: o mesmo coque, a flor e o cajado, agora com olhar que acompanha você e a <b>boca que mexe</b> quando ela fala. E na forja do Ferreiro Doran a tela <b>parou de tremer</b> durante o refino.' },
     { id: 'n472', data: '31/12', im: 'quadro_esculpido', t: 'Quadro de Caça novo', d: 'O <b>Quadro de Caça</b> das cidades foi refeito: os cartazes mostram os contratos de verdade, com o retrato de cada bicho, e a janela ganhou o visual novo. Em Solmira, a <b>Cartomante Zaíra</b> foi para mais longe dele.' },
     { id: 'n471', data: '31/12', t: 'Passe Premium de janeiro: 500 Diamantes', d: 'A partir da temporada de janeiro, o <b>Passe Premium</b> custa <b>500 Diamantes</b> e devolve <b>250</b> ao longo dos níveis: 20 nos níveis 20, 40, 60, 80 e 100, e 150 no nível 120, junto com a skin do mês. A trilha grátis e os outros prêmios continuam iguais.' },
     { id: 'n470', data: '31/12', im: 'casas', t: 'Casas, nomes e balões de conversa', d: 'Na Loja do Reino, a aba Raros ganhou sete temas para a sala da sua casa (vulcão, estrelas, fundo do mar e mais), dez molduras para o seu nome e oito balões para a conversa. Os seus móveis ficam onde estão. Só beleza, por Diamantes.' },
