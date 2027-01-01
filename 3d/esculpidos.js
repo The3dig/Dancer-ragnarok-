@@ -10,9 +10,9 @@
 'use strict';
 const Esculpidos3D = (() => {
   const { sin, cos, min, max, abs, atan2 } = Math, V3 = THREE.Vector3, BASE = (window.GAME_BASE || '') + 'arte/npcs/', LEVE = TOUCH && MODO_LEVE, PALP = -1.30;
-  /* voz: o apelido dele em som/npcs.js · borda: a luz da beirada · ajusta(s, t, k, f, g): pose dele (f: a voz agora, g: 1 enquanto fala) */
+  /* voz: os apelidos dele em som/npcs.js · borda: a luz da beirada · ajusta(s, t, k, f, g): pose dele (f: a voz agora, g: 1 enquanto fala) */
   const LISTA = {
-    'Vigia Morvan': { arq: 'morvan', voz: 'morvan', borda: [.42, .30, .80], busto: { w: 720, h: 1040, fw: 1365, fh: 448, boca: [202, 374, 273, 333, 0, 5], olhos: [245, 270, 201, 115, 333, 2] }, ajusta(s, t, k, f, g) {
+    'Vigia Morvan': { arq: 'morvan', voz: /^morvan/, borda: [.42, .30, .80], busto: { w: 720, h: 1040, fw: 1365, fh: 448, boca: [202, 374, 273, 333, 0, 5], olhos: [245, 270, 201, 115, 333, 2] }, ajusta(s, t, k, f, g) {
       s.D = [-.452, 1.17 + .006 * sin(t * 1.3), .262]; const a = g * (.5 + .5 * sin(t * 1.15)), b = sin(t * 1.4) * .5; s.E = [.37 + .03 * a, 1.10 + .13 * a + .012 * sin(t * 1.1), .20 + .07 * a]; s.rE = [-1.25, -1.45, 0];   /* a mão do lampião por cima da alça; falando, ele ergue a luz */
       s.solto2 = { p: [s.E[0], s.E[1] - .040, s.E[2] + .085], r: [.07 * b, 0, .09 * sin(t * 1.2) + .05 * a] }; s.cabeca = [(s.cabeca ? s.cabeca[0] : 0) + .05 * g * sin(t * 2.1) + .05 * f, (s.cabeca ? s.cabeca[1] : 0) * (1 - .8 * g), (s.cabeca ? s.cabeca[2] : 0) + .035 * g * sin(t * 1.3)]; const p = s.peito || [0, 0, 0]; s.peito = [p[0] + .03 * g, p[1], p[2]];
     } },
@@ -40,7 +40,7 @@ const Esculpidos3D = (() => {
   // ---------------- a voz dele agora: 0 calado, 1 boca toda aberta
   const an = { no: null, de: null, buf: null };
   function voz(F) {
-    const e = typeof VozNpc !== 'undefined' && VozNpc.atual; if (!e || !e.s || !e.g || e.npc !== F.voz) return -1;
+    const e = typeof VozNpc !== 'undefined' && VozNpc.atual; if (!e || !e.s || !e.g || !F.voz.test(e.npc)) return -1;
     if (an.de !== e) { try { if (!an.no) { an.no = Audio8.ctx.createAnalyser(); an.no.fftSize = 512; an.buf = new Uint8Array(512); } e.g.connect(an.no); an.de = e; } catch (x) { return 0; } }
     an.no.getByteTimeDomainData(an.buf); let s = 0; for (let i = 0; i < 512; i++) { const v = (an.buf[i] - 128) / 128; s += v * v; } const g = max(.05, e.g.gain.value); return max(0, min(1, (Math.sqrt(s / 512) / g - .012) * 6.5));
   }

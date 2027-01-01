@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 475, site v620). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/npcs-esculpidos-qty1pb`** (versão 31/12 · 476, site v621). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/npcs-esculpidos-qty1pb` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,23 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 475**
-- `sw.js`: dancarina-v624 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v620
-- Último aviso em `3d/avisos.js`: **n462**
+- Tela de entrada: **versão 31/12 · 476**
+- `sw.js`: dancarina-v625 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v621
+- Último aviso em `3d/avisos.js`: **n463**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: NPCs esculpidos, o primeiro é o Vigia Morvan (versão 31/12 · 476)
+Rone, sobre o Guardião do Limiar: "ficou sensacional vamos fazer mais pra frente mais coisas daquela". É o MESMO Morvan (nome, rosto, capuz, barba, cores, alabarda e lampião), só que esculpido.
+- **No jogo:** `3d/esculpidos.js` põe a escultura nos mesmos ossos do boneco do `povo3d.js`: lugar, tamanho, placa, toque e pose não mudam. Os ossos a mais são só do rosto
+  (queixo, olhos, pálpebras, sobrancelhas). A boca abre com o som da voz dele (`voz_npc.js`), ele pisca, os olhos acompanham o herói e, falando, ergue o lampião (`ajusta`).
+- **Peso:** só desce da internet a uns 40 m (celular 34 m), 0,9 MB uma vez. Perto 16,8 mil triângulos (o boneco antigo tinha 16,7 mil), longe 3,4 mil, um desenho só. Muito longe, ou se o arquivo não vier, fica o boneco antigo.
+- **Na conversa:** a figura `arte/falas/vigia-morvan.webp` é a mesma escultura, e a folha `vigia-morvan_boca.webp` tem 5 aberturas de boca e o piscar, trocadas pela voz. O lugar da figura (`retratos.js`) não mudou.
+- **Oficina:** `scripts/npcs/` (Blender pelo Python, `pip install bpy scipy scikit-image`; `KIT` = a pasta `kit-kravenox` do kravenox-jogar, ramo `claude/project-thread-9p425r`). `cara.py` faz qualquer rosto por uma ficha,
+  `barba.py`, `roupa.py` (armadura, mangas, luvas, saia, capa, capuz, botas), `coisas.py` (alabarda, lampião), `ossos.py` (pesos e pose). `python3 exporta.py morvan` (1 min) grava `3d/arte/npcs/`; `python3 busto.py morvan` (5 min) grava a figura da conversa
+  e escreve as medidas da folha, que vão no `busto` da LISTA.
+- **NPC novo:** copiar `morvan.py`, trocar ficha, peças, `COTA` e `BUSTO`, exportar e pôr uma linha em `LISTA` (`3d/esculpidos.js`). **Desligar um:** tirar a linha dele e voltar a figura antiga da conversa (`git show 97d9e0d:3d/arte/falas/vigia-morvan.webp`).
+- **Testado** só com o desenho 3D fora do navegador (844×390 e 1366×700): peso, toque e placa iguais à 475, perto, longe, costas, fala simulada. **Não testado** em navegador, iPhone nem Mac: a boca da figura da conversa e a voz de verdade juntas.
 
 ## Feito em 31/12: portas do Limiar, faixas das masmorras e brasões dos anúncios (versão 31/12 · 475)
 Rone: "Pode tirar tudo que era do Gemini e sabe o que lembrei no menu dos npc do limiar devem estar iguais".

@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n463', data: '31/12', im: 'morvan', t: 'O Vigia Morvan ganhou vida', d: 'O guardião da Torre, na Cidadela do Cisma, foi <b>esculpido de novo</b>: a mesma cara e o mesmo capuz, agora com olhar que acompanha você, o lampião aceso na mão e a <b>boca que mexe quando ele fala</b>.' },
     { id: 'n462', data: '31/12', im: 'limiar', t: 'As portas do Limiar ganharam cara própria', d: 'Cada porta abre com o desenho da masmorra dela e um selo só seu. As faixas das masmorras e os brasões dos anúncios também são novos.' },
     { id: 'n461', data: '31/12', im: 'entradas', t: 'Chegue à cidade em grande estilo', d: 'A Loja do Reino ganhou a aba <b>Raros</b>, com dez <b>entradas especiais</b>: quando você se teleporta ou chega à cidade, todos em volta veem um dragão passar, um meteoro cair ou o eclipse se abrir. <b>É só beleza:</b> não dá força, velocidade nem proteção. E agora a loja pergunta antes de gastar os seus Diamantes.' },
     { id: 'n460', data: '31/12', im: 'icones', t: 'Botões mais fáceis de entender', d: 'Tarefas agora é o pergaminho com a espada, Agenda é a tenda dos eventos e Mais está escrito no botão. Outros dez botões do menu também ganharam desenho novo.' },
