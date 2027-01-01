@@ -2,8 +2,8 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 01/01 · 498, site v643). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-1n3r2f`** (versão 01/01 · 499, site v644). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-1n3r2f` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,9 +14,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 498**
-- `sw.js`: dancarina-v648 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v643
-- Último aviso em `3d/avisos.js`: **n482**
+- Tela de entrada: **versão 01/01 · 499**
+- `sw.js`: dancarina-v649 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v644
+- Último aviso em `3d/avisos.js`: **n483**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -48,6 +48,19 @@ O Rone pediu em 01/01 que as outras duas conversas sigam daqui. Regras dele para
 **`grupo_tela.js`: não estica.** A câmera usa a forma da janela (`mira(r.width, r.height)`), então largura e altura cortadas separadas só tiram um pouco de nitidez. Não mexi. Se quiser mais nítido, usar `Vitrine.medida`, lembrando que lá cada herói é recortado na sua vaga.
 
 **Testar como no Mac com a resolução reduzida:** na página, antes de abrir a loja: `Object.defineProperty(window,'devicePixelRatio',{get:()=>2,configurable:true}); renderer.setPixelRatio(.85); lastFit=''; fitScreen();`. A tela do jogo tem que ficar menor que a janela vezes 2. Conferir que `canvas.width/canvas.height` do `.vt-cv` é igual à forma da janela. Os roteiros estão em `scripts/teste/loja/laboratorio/` (esperam a pasta `/tmp/wk`): `liga.sh` abre os navegadores, `mac.py` imita o Mac, `pal3.py` fotografa as montarias no palco em vários giros com chapéu alto, `pal.py` as outras peças, `mt.py` o herói montado, `cartas.py` refaz os cartões e `o2.py quimera 64 <ângulos> 2,1 grava` refaz a escultura.
+## Feito em 01/01: a janela dos chefes revista (versão 01/01 · 499)
+Rone: "Reveja essa aba inteira dos Mvp inclusive com os ícones e as fotos e históricos", "Os Minis a gente não usa pra nada né". A lista com VIVO e "renasce em" ele aprovou ("Aqui está certo"): ficou igual. Dia, hora, prêmio, vida e dano de chefe: nada mudou.
+- **Fotos:** os 16 chefes fotografados no corpo que o jogo usa hoje, mesma luz e mesma folga, em `3d/arte/chefes/` (`<tipo>.webp` inteiro, `<tipo>_r.webp` o rosto). Oficina: `scripts/retratos/chefes.js` (roda dentro do jogo aberto) e `chefes.py`. A lista é o `FOTOS` do `mvp.js`. O Bestiário usa a mesma foto ao lado da pintura. O Guerreiro Cristalizado só ganha o corpo de verdade quando nasce no mapa (`modelos-ia.js`): a oficina já cuida disso.
+- **Para que serve** (`3d/chefes_uso.js`, novo): missões abertas que pedem aquele chefe, com a barra e quanto falta (história, evolução, desafios dos amigos, Grande Ciclo, tarefa do dia e da semana); a arma do herói (toque abre o conjunto no Livro); a relíquia (toque abre o Relicário); a carta; o nível de caça; e quem ainda vai pedir. Nenhuma regra mora ali: tudo é lido do arquivo de cada um. A janela abre no chefe que uma missão pede.
+- **Histórico:** quantas vezes a pessoa já derrotou e os 5 últimos que derrubaram. O servidor só guarda o último de cada chefe; os outros este aparelho anota (pergunta de 2 em 2 minutos e meio, `localStorage kvx_chefes_hist`). Para todos verem a mesma lista, o servidor teria que guardar mais linhas em `mvp_hist`: não mexi.
+- **Prêmio:** item repetido virou quantidade, e a peça do próprio herói vem na frente. As Catacumbas não mostravam nada, e o Silêncio, o Verme e o Devorador escondiam o melhor. Agora `Catacumba.quedas(k, chefe, rei)` é a mesma conta da luta; `Kvx.premios()`, `Verme.premios()` e `Devorador.premios()` são cópia do prêmio **só para mostrar: quem mudar o prêmio muda ali também**.
+- **Os dois Guardiões Brancos são o mesmo personagem** (livro I, a Ordem da Essência): o nome ficou, e cada cartão mostra o lugar (Floresta Morta, Porta dos Três Espinhos).
+- **Ir até lá** usa o caminho das missões (`IrAtras.anda`): troca de mapa sozinho e pergunta antes de sair da Torre ou do Limiar. **Próximas vezes** do Silêncio, da Noite Vermelha e do Verme saem da `ocasioes()` de cada um.
+- **Cartão reutilizável:** `cartao(o)` no `mvp.js`, o mesmo em todas as abas. Conta regressiva: `ate(chave, ms)`, que anda sem refazer o cartão (antes o cartão era refeito a cada segundo).
+- **Testado** no WebKit deste computador (844×390 e 1366×700 com 2 pontos por ponto), herói novo e do 95: as sete abas, os botões de ir até lá, sair do Limiar, dois chefes derrubados com dois jogadores ligados. **Não testado:** iPhone e Mac de verdade.
+- **Ficou de fora:** a aba Alfas (é da conversa dos alfas; já usa o cartão novo e a contagem dela ainda é a antiga, sem o `ate()`); a Noite Vermelha não diz quem derrubou, porque o jogo não guarda.
+- **Depende do servidor** (`servidor/src/index.js`, não mexido): uma lista dos últimos a derrotar igual para todos (`mvp_hist` tem uma linha por chefe) e o nome de quem derrubou o Devorador.
+- **Desfazer:** `git revert 683faaa` e publicar.
 
 ## Feito em 01/01: a Quimera refeita, montarias encorpadas e o rosto claro (versão 01/01 · 498)
 Fotos do Rone do Mac: "Essa quimera tá muito feia", "as criaturas estão magrelas". Preço, nome e quem já comprou: iguais.

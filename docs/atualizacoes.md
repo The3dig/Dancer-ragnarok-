@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 01/01
 
+- **Chefes: para que serve cada um**: A janela **MVP** ganhou fotos novas de todos os chefes. Toque num deles para ver a missão que pede ele e quanto falta, a arma do seu herói, a relíquia, a carta, quantas vezes você já venceu e quem foram os últimos a derrotar. E o botão **Ir até lá** agora troca de mapa sozinho.
 - **A Quimera do Cisma nasceu de novo**: Agora é um **leão de verdade**, com a cabra no ombro, asas abertas e cauda de serpente. Corcel, lobo, cervo, carneiro, pantera e draco ficaram **mais fortes**, e o rosto das heroínas não fica mais escuro. Quem já tem a montaria vê a mudança sozinha.
 - **Todos os conjuntos de equipamento no Livro**: O Livro ganhou a aba **Conjuntos**, logo depois do Início: a **Irmandade Eterna** no alto, o que serve para o seu nível, o próximo, e todos os outros. Em cada um, o seu herói vestido, o que você ganha com cada número de peças, o que falta e quem solta. E as peças do **nível 20** agora caem **cinco vezes mais**, para dar tempo de usar.
 - **Guerra de Guildas e castelo refeitos**: O **Chefe da Guilda** e o **Coração da Fortaleza** agora se ajustam à força de cada um: luta de verdade para quem é forte, e quem está começando ajuda e ganha prêmio. A Caçada vem em **ondas**, os baús não acabam mais, e quem chega sozinho ao Duelo enfrenta as **Armaduras Vivas**. Cair nesses eventos não custa nada. Guerra no **domingo, às 18h**.

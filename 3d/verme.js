@@ -143,6 +143,8 @@ const Verme = (() => {
     log('🐛 <b style="color:#ff7a40">O VERME COLOSSAL ACORDOU</b> no Fundo do Abismo! Ele sai de um buraco, ataca e mergulha: corra até o <b>círculo vermelho</b>, onde a terra treme.', 'bad');
   }
   function sumir() { if (boss) { mobs = mobs.filter(o => o !== boss); scene.remove(boss.model.g); boss.lab.remove(); } boss = null; limparAvisos(); limparCrias(); }
+  /* a mesma conta do onKill(), só para mostrar na janela dos chefes (mvp.js): [item, chance, quantos]. Mudou o prêmio? Mudar aqui também */
+  const premios = () => [...['presa_primordial', 'elmo_primordial', 'carapaca_primordial', 'anel_primordial', 'coracao_verme'].map(i => [i, .46, 1]), ['carta_vermeColosso', .1, 1], ['brasa_ancestral', 1, 12], ['lagrima_soberano', 1, 1], ['selo_forja', 1, 3], ['nucleo_abismo', 1, 20], ['frag_cisma', 1, 15], ['quitina_colossal', 1, 5], ['presa_verme', 1, 15], ['essencia', 1, 10]];
   function onKill(m) {
     boss = null; limparAvisos(); setTimeout(limparCrias, 1500);
     if (meuDano() < MIN_DANO && !forced()) { banner('🐛 O VERME COLOSSAL CAIU'); log(`🐛 O Verme Colossal caiu, mas você não lutou o bastante para o prêmio (pelo menos ${MIN_DANO.toLocaleString('pt-BR')} de dano).`, 'sys'); P.vermeCiclo = cicloId(); return; }
@@ -188,5 +190,5 @@ const Verme = (() => {
     }
     tickAvisos(dt);
   }
-  return { modelo, ocasioes, ai, update, addDmg, onKill, pres, escudo, txtEscudo, msgFundo, acordado, proximo, get ativo() { return !!boss; } };
+  return { premios, modelo, ocasioes, ai, update, addDmg, onKill, pres, escudo, txtEscudo, msgFundo, acordado, proximo, get ativo() { return !!boss; } };
 })();

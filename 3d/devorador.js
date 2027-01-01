@@ -56,6 +56,9 @@ const Devorador = (() => {
     Audio8.sfx('level'); try { buildHotbar(); save(); } catch (e) { }
   }
 
+  /* a mesma conta do premio(), só para mostrar na janela dos chefes (mvp.js): [item, chance, quantos]. Mudou o prêmio? Mudar aqui também */
+  const premios = (L = P.lv) => [...(typeof Arsenal !== 'undefined' && Arsenal ? Arsenal.DO_SET.noitev.map((i, k, A) => [i, .475 / A.length, 1]) : []), ['carta_' + TIPO, .05, 1], ...(L >= 100 ? [['brasa_ancestral', 1, L >= 200 ? 2 : 1], ['lagrima_soberano', .3, 1], ['selo_forja', 1, 1], ['frag_fenda', 1, L >= 200 ? 5 : 3]] : []), ['fragmento_dourado', 1, L >= 150 ? 2 : 1], ...(L >= 60 ? [['nucleo_abismo', 1, L >= 150 ? 4 : 2]] : []), ['frag_cisma', 1, L >= 100 ? 10 : 5], ['frag_carta', 1, L >= 100 ? 14 : 8]];
+
   // ---------------- a carapaça e as três memórias
   let aberta = 0, mem = [], memT = 12, achou = 0;
   let bati = -99;   /* quando eu bati nele pela última vez: os golpes grandes só caem em quem está na luta (quem só passa por perto fica em paz) */
@@ -112,5 +115,5 @@ const Devorador = (() => {
     else if (d < 30 && !P.dead && time > aberta && time - bati < 12 && (memT -= dt) < 0) soltaMem(m);
   }
   function nivel() { const a = agora(), m = S && S.m, p = proximo(); return { ativo: !!a && caiu !== a.id, caiu: !!a && caiu === a.id, lugar: a ? a.lugar : p.lugar, resta: a ? a.resta : 0, prox: p, vida: m && !m.dead ? Math.max(0, Math.round(m.hp / m.maxHp * 100)) : 0, x: m ? m.x : a ? a.lugar[1] : p.lugar[1], z: m ? m.z : a ? a.lugar[2] : p.lugar[2] }; }
-  return { TIPO, NOME, LUGARES, HORAS, ocasioes, update, ceu, criarRemoto, escudo, info: nivel, conta, _forca: (i, id) => { forcado = i === null ? null : { id: id || 'T' + Date.now().toString(36), lugar: LUGARES[i], resta: MIN * 60 }; caiu = ''; relT = 0; }, _mem: () => soltaMem(vivo()), _golpe: v => { golT = v; } };
+  return { premios, TIPO, NOME, LUGARES, HORAS, ocasioes, update, ceu, criarRemoto, escudo, info: nivel, conta, _forca: (i, id) => { forcado = i === null ? null : { id: id || 'T' + Date.now().toString(36), lugar: LUGARES[i], resta: MIN * 60 }; caiu = ''; relT = 0; }, _mem: () => soltaMem(vivo()), _golpe: v => { golT = v; } };
 })();
