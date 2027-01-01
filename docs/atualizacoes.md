@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **As portas do Limiar ganharam cara própria**: Cada porta abre com o desenho da masmorra dela e um selo só seu. As faixas das masmorras e os brasões dos anúncios também são novos.
 - **Chegue à cidade em grande estilo**: A Loja do Reino ganhou a aba **Raros**, com dez **entradas especiais**: quando você se teleporta ou chega à cidade, todos em volta veem um dragão passar, um meteoro cair ou o eclipse se abrir. **É só beleza:** não dá força, velocidade nem proteção. E agora a loja pergunta antes de gastar os seus Diamantes.
 - **Botões mais fáceis de entender**: Tarefas agora é o pergaminho com a espada, Agenda é a tenda dos eventos e Mais está escrito no botão. Outros dez botões do menu também ganharam desenho novo.
 - **Equipamento só do seu herói**: Do **nível 20** em diante, cada herói tem o **conjunto só dele**: são 7 peças, com um poder próprio quando junta 5 ou 7. Cada peça cai de **um bicho só**, e a arma cai de um chefe: o **Manual do Caçador** mostra qual. Já entregou missões que davam peça de Valdora? As suas peças novas estão na mochila. Achou a de outro herói? Venda, troque ou quebre: com os **Retalhos**, o Ferreiro Doran faz uma sua.
