@@ -36,7 +36,7 @@ const Manual = (() => {
   const melhor = id => { const F = fontes(id); return F.find(f => f.t === fonteDe[id]) || F[0]; };
   const dura = s => { const m = Math.max(1, Math.round(s / 60)); const h = Math.round(m / 30) / 2; return m < 55 ? `${m} min` : s < 36000 ? `${Math.floor(h)} h${h % 1 ? ' e meia' : ''}` : s < 172800 ? `${Math.round(s / 3600)} h` : `${Math.round(s / 86400)} dias`; };
   const conta = f => { const v = Math.max(1, Math.round(f.vezes)); return f.p === 1 ? `1 em cada ${num(v)} abates` : /^fd_/.test(f.t) ? `1 em cada ${num(v)} baús` : f.D.world ? `1 em cada ${num(v)} vitórias` : `1 em cada ${num(v)} lutas`; };
-  const tempo = f => f.p === 1 ? `cerca de ${dura(f.n * SEG)} de caça` : /^fd_/.test(f.t) ? 'um baú por corrida' : f.t === 'cataRei' ? 'volta em 10 min' : f.t === 'cataGuardiao' ? 'volta em 5 min' : f.t === 'devorador1' ? 'três noites por dia' : f.D.world ? 'chefe do mundo, com hora marcada' : f.D.field ? 'chefe de campo, de 2 em 2 horas' : f.D.alfa ? 'aparece de 10 em 10 min' : f.D.respawn < 1e8 ? `volta ${dura(f.D.respawn)} depois de cair` : 'chefe do lugar';
+  const tempo = f => f.p === 1 ? `cerca de ${dura(f.n * SEG)} de caça` : /^fd_/.test(f.t) ? 'um baú por corrida' : f.t === 'cataRei' ? 'volta em 10 min' : f.t === 'cataGuardiao' ? 'volta em 5 min' : f.t === 'devorador1' ? 'três noites por dia' : f.D.world ? 'chefe do mundo, com hora marcada' : f.D.field ? 'chefe de campo, de 2 em 2 horas' : f.D.alfa ? 'volta 10 min depois de cair' : f.D.respawn < 1e8 ? `volta ${dura(f.D.respawn)} depois de cair` : 'chefe do lugar';
 
   // ---------------- 🧭 onde mora e como chegar
   const TORRE = ['larva', 'verme', 'esfera', 'sentinela'], cata = () => Degraus.ir({ onde: 'cata' }), mvp = a => () => MVP.abrir(a);
@@ -44,7 +44,7 @@ const Manual = (() => {
     const D = MOBDEF[t] || {}, c = /^cap_(c[a-z]+)_/.exec(t);
     if (c && typeof Capitulos !== 'undefined') { const i = Capitulos.CAP.findIndex(k => k.k === c[1]), C = Capitulos.CAP[i]; if (C) return { n: `Capítulo ${C.rom} · ${C.nome}`, ir: () => Capitulos.painel(i) }; }
     if (t === 'cap_caos') return { n: 'aparece de surpresa nos Capítulos do Livro', ir: () => Capitulos.painel(0) };
-    if (D.alfa) { const b = t.slice(5), o = lugar(b); return { n: `${o.n}, versão Alfa`, ir: o.ir }; }
+    if (D.alfa) { const b = t.slice(5), o = lugar(b); return { n: `${o.n}, versão Alfa`, ir: typeof Alfas !== 'undefined' && Alfas.BASE.includes(b) ? () => Alfas.ir(b) : o.ir }; }
     if (TORRE.includes(t)) return { n: `Torre do Cisma, ${IrAtras.faixa(t)}`, ir: () => IrAtras.torre(t) };   /* 31/12: já entra no andar certo */
     if (t === 'kravenox') return { n: 'topo da Torre, sábado das 20h às 2h', ir: mvp('kvx') };
     if (t === 'vermeColosso') return { n: 'fundo do Abismo da Cratera, com dia marcado', ir: mvp('verme') };

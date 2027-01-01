@@ -2,8 +2,8 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-1n3r2f`** (versão 01/01 · 499, site v644). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-1n3r2f` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-mfexiq`** (versão 01/01 · 500, site v645). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-mfexiq` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,23 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 499**
-- `sw.js`: dancarina-v649 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v644
-- Último aviso em `3d/avisos.js`: **n483**
+- Tela de entrada: **versão 01/01 · 500**
+- `sw.js`: dancarina-v650 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v645
+- Último aviso em `3d/avisos.js`: **n484**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 01/01: alfas fáceis de achar (versão 01/01 · 500)
+Rone: "é difícil achar os alfas pra matar eles", "Tudo morto né". Antes nascia um alfa por vez, de 10 em 10 minutos, só de oito bichos (até o nível 31). Uma missão de 60 levava umas 10 horas.
+- **Um alfa em cada lugar de caça** (`3d/alfas.js`, novo; saiu do `chefes.js`): 36, do nível 4 ao 109, sempre no mesmo lugar (tabela `TOCA`). Torre, masmorras, castelo, cidades e eventos ficam de fora.
+- **Cada um com o seu relógio:** volta 10 minutos depois de cair (pedido do Rone, não mudar) e espera vivo até você chegar. É só da pessoa: `P.alfas = { tipo: quando volta }`, salvo com o personagem. O corpo só existe perto do herói.
+- **Achar:** aba Alfas com o cartão dos chefes (o que serve ao seu nível primeiro), aviso ao lado do minimapa com seta, distância e um toque que leva, lobo dourado no mapa e no minimapa. Vermelho é forte demais.
+- **Missão que pede alfas:** o botão Caçar vai de alfa em alfa (`Alfas.ronda`) e, se todos caíram, espera o próximo. A caça automática ataca os alfas que a pessoa aguenta (botão "Alfas também", ligado) e não mexe em bicho colado num alfa forte demais.
+- **Medido:** herói de roupa comum um nível abaixo vence os 36, em 5 a 32 s (o Servo do Primeiro e a Sentinela da Muralha batem menos, `GOLPE`). Nível 95: 17 alfas em 464 s, cerca de meia hora para 60 (conta). Nível 14: cerca de 2 horas para 60 (conta), porque só aguenta cinco por vez.
+- **Escolha nossa:** a chance de repetir a relíquia Presa do Alfa caiu de 0,5 para 0,1 do normal (`reliquias.js`), porque agora caem muito mais alfas. A primeira continua certa.
+- **Testar:** `scripts/teste/alfas/LEIAME.md`.
+- **Falta:** ver num iPhone e num Mac de verdade (só foi testado no laboratório sem navegador): se o aviso não tampa nada, o desenho da aba Alfas e o peso no celular. As rotas a pé da Cidade Submersa e do Rio das Memórias foram feitas só em parte.
+- **Desfazer:** voltar ao commit `5e7687c` só os arquivos deste trabalho; `P.alfas` sobrando no personagem não atrapalha.
 
 ## Feito em 01/01: a janela dos chefes revista (versão 01/01 · 499)
 Rone: "Reveja essa aba inteira dos Mvp inclusive com os ícones e as fotos e históricos", "Os Minis a gente não usa pra nada né". A lista com VIVO e "renasce em" ele aprovou ("Aqui está certo"): ficou igual. Dia, hora, prêmio, vida e dano de chefe: nada mudou.
