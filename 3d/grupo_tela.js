@@ -28,34 +28,63 @@ const GrupoTela = (() => {
     if (vs) return vs; const cena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(8, 3, 1, 200), chao = new THREE.Group(), PI = Math.PI;
     const fundo = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: 0x2a1c30, depthWrite: false, fog: false, toneMapped: false })); fundo.renderOrder = -9; cena.add(fundo);
     cena.add(new THREE.HemisphereLight(0xfff2e6, 0x40304e, 1)); const a = new THREE.DirectionalLight(0xfff4e4, 1.35); a.position.set(-3, 5, 6); cena.add(a); const c = new THREE.DirectionalLight(0xbcd0ff, .9); c.position.set(5, 3, -5); cena.add(c); cena.add(chao);
-    const luz = []; for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.1, .62), new THREE.MeshBasicMaterial({ map: VFX.T.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, opacity: .55 })); m.position.y = .02; m.renderOrder = -3; m.visible = false; chao.add(m); luz.push(m); }
-    return vs = { cena, cam, fundo, luz, A: new Map(), b: Vitrine.balde(cena, TOUCH ? 70 : 150), L: [], t0: 0, n: 0, faz: 0, img: '' };
+    const luz = []; for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .5), new THREE.MeshBasicMaterial({ map: VFX.T.glow, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false, opacity: .55 })); m.position.y = .02; m.renderOrder = -3; m.visible = false; chao.add(m); luz.push(m); }
+    return vs = { cena, cam, fundo, luz, A: new Map(), chao, L: [], t0: 0, n: 0, faz: 0, img: '' };
   }
   function pinta(img) {
     const v = cenario(); if (v.img === img) return; v.img = img; const m = v.fundo.material; new THREE.TextureLoader().load(`${B()}arte/ui/${img}.webp`, t => { if (v.img !== img || !vs) { t.dispose(); return; } t.encoding = THREE.sRGBEncoding; if (m.map) m.map.dispose(); m.map = t; m.color.setHex(0xb0a8b4); m.needsUpdate = true; });
   }
   const solte = at => { at.root.traverse(o => { if (o.skeleton) o.skeleton.dispose(); }); at.dispose(); };
-  function tira(k) { const q = vs.A.get(k); if (!q) return; vs.cena.remove(q.at.root); solte(q.at); vs.A.delete(k); }
-  function larga() { if (!vs) return; for (const k of [...vs.A.keys()]) tira(k); vs.b.some(); const m = vs.fundo.material; if (m.map) m.map.dispose(); m.dispose(); vs.fundo.geometry.dispose(); for (const l of vs.luz) { l.geometry.dispose(); l.material.dispose(); } vs = null; }
+  function tira(k) { const q = vs.A.get(k); if (!q) return; vs.cena.remove(q.g); q.b.some(); solte(q.at); vs.A.delete(k); }
+  function larga() { if (!vs) return; for (const k of [...vs.A.keys()]) tira(k); const m = vs.fundo.material; if (m.map) m.map.dispose(); m.dispose(); vs.fundo.geometry.dispose(); for (const l of vs.luz) { l.geometry.dispose(); l.material.dispose(); } vs = null; }
   /* um boneco por vez, para a janela abrir na hora */
   function monta(ag) {
     const v = vs, vivos = new Set(v.L.map(g => g.k)); for (const k of [...v.A.keys()]) if (!vivos.has(k)) tira(k);
-    for (const g of v.L) { const c = g.v.cls + g.v.fase, q = v.A.get(g.k); if (q && q.c === c) continue; if (q) tira(g.k); if (ag - v.faz < 90) return; v.faz = ag; if (!Formas.tem(g.v.cls)) continue; const at = Formas.ator(g.v.cls, g.v.fase, true, g.eu ? { limpo: 1 } : { limpo: 1, outro: 1 }); at.t = Math.random() * 9; v.cena.add(at.root); v.A.set(g.k, { at, c, d: {} }); return; }
+    for (const g of v.L) { const c = g.v.cls + g.v.fase, q = v.A.get(g.k); if (q && q.c === c) continue; if (q) tira(g.k); if (ag - v.faz < 90) return; v.faz = ag; if (!Formas.tem(g.v.cls)) continue; const at = Formas.ator(g.v.cls, g.v.fase, true, g.eu ? { limpo: 1 } : { limpo: 1, outro: 1 }); at.t = Math.random() * 9; const G = new THREE.Group(); G.add(at.root); v.cena.add(G); v.A.set(g.k, { at, c, g: G, b: Vitrine.balde(G, TOUCH ? 14 : 30), d: {} }); return; }
   }
   const meio = (n, q) => (n - q) >> 1;   /* o grupo fica no meio, com as vagas dos dois lados */
-  /* 31/12, a foto do Rone no Mac: "tem que ser uniforme igual ao primeiro só estavam muito pequenos agora ficou totalmente desigual". Regra: seis vagas iguais, cheias ou
-     vazias, e TODOS com a mesma altura de corpo, dos pés ao alto da cabeça, em qualquer herói e em qualquer forma. Asa, espinho, chapéu e arma não entram na conta: passam por trás
-     do vizinho ou saem pela beirada, sem deixar ninguém maior nem menor. TOPO é o alto da cabeça de cada modelo (medido só no corpo, sem as peças da forma, com o modelo em
-     tamanho 1); herói novo entra aqui */
-  const TOPO = { kravenox: 1.69, thornox: 1.72, lyra: 1.74, erya: 1.57, mae: 1.81, seraphyne: 1.78 }, ALT = 1.75, LARG = 1.57;   /* LARG: de mão a mão no corpo mais largo (os irmãos), já com a altura ALT */
-  const PASSA = 1.42;   /* quanto o corpo mais largo pode passar da vaga: as mãos dos irmãos vão um pouco para trás do vizinho */
+  /* As regras dele para esta janela (31/12, duas fotos do Mac): "tem que ser uniforme" e "tem que caber certinho dentro da aba", com a primeira e a última vaga iguais às do meio.
+      1. seis vagas com a mesma largura, pontas incluídas, cheias ou vazias;
+      2. todos com a mesma altura de corpo, dos pés ao alto da cabeça, em qualquer herói e em qualquer forma;
+      3. nada passa da linha da vaga. Encolher até a asa aberta caber deixaria todo mundo minúsculo, então quem se ajeita é o que sobra: os irmãos fecham os braços, as asas se
+         recolhem (Formas.fecha), o chapéu torto vira para a frente, e o desenho de cada um é recortado na linha.
+     TOPO é o alto da cabeça de cada modelo (medido só no corpo, sem as peças da forma, com o modelo em tamanho 1); herói novo entra aqui */
+  const TOPO = { kravenox: 1.69, thornox: 1.72, lyra: 1.74, erya: 1.57, mae: 1.81, seraphyne: 1.78 }, ALT = 1.75, MEIO = .65, DE = .3, BRACO = .32;   /* MEIO: do centro à mão no corpo mais largo (os irmãos, de braço fechado); DE: a parte do meio em que a asa não muda; BRACO: quanto os irmãos fecham o braço */
   const irmao = c => c === 'kravenox' || c === 'thornox', corpo = (g, at) => ALT / ((TOPO[g.v.cls] || 1.74) * at.h / 1.8);
   function mira(W, H) {
     const v = vs, n = Math.max(6, v.L.length), cx = w.querySelector('.gpt-l'), no = cx.querySelector('.gpt-n'), pe = cx.querySelector('.gpt-p'), T = (no ? no.offsetHeight : 28) + 7, R = (pe ? pe.offsetHeight : 22) + 8;
-    const col = W / (n - 1 + PASSA), pad = (W - col * n) / 2, pm = Math.min(col * PASSA / LARG, (H - T - R) / (ALT * 1.36)); if (cx._p !== (pad | 0)) { cx._p = pad | 0; cx.style.padding = `0 ${pad.toFixed(1)}px`; }   /* 1.36: lugar para o chapéu */
+    const col = W / n, pm = Math.min((col / 2 - 4) / MEIO, (H - T - R) / (ALT * 1.36));   /* 1.36: lugar para o chapéu */
     const hw = H / pm, y = hw / 2 - R / pm, d = hw / (2 * Math.tan(v.cam.fov * Math.PI / 360)); v.cam.aspect = W / H; v.cam.position.set(0, y, d); v.cam.lookAt(0, y, 0); v.cam.far = d + 40; v.cam.near = Math.max(1, d - 20); v.cam.updateProjectionMatrix();
     const k = (d + 7) / d, fw = Math.max(W / pm * k, hw * k * 3), fh = fw / 3; v.fundo.scale.set(fw, fh, 1); v.fundo.position.set(0, y + (fh - hw * k) / 2 - (fh - hw * k) * .35, -7);
-    return { x: i => (i + meio(n, v.L.length) - (n - 1) / 2) * col / pm, y, d };
+    return { n, vaga: i => i + meio(n, v.L.length), x: k => (k - (n - 1) / 2) * col / pm, L: (col / 2 - 3) / pm };
+  }
+  /* até onde uma malha vai, para os dois lados de x (o que está na mão não conta): olha uns mil pontos dela, na pose de agora */
+  const _p = new THREE.Vector3(), _w = new THREE.Vector3(), _u = new THREE.Vector3(), MAX = { Int8Array: 127, Uint8Array: 255, Int16Array: 32767, Uint16Array: 65535 }, inteiro = a => a.normalized && MAX[(a.array || a.data.array).constructor.name] || 1;
+  function largura(o, x) {
+    let e = 0, d = 0; o.traverse(m => {
+      if (!m.isMesh || !m.visible) return; const A = m.geometry.attributes, P0 = A.position, f = 1 / inteiro(P0), passo = Math.max(1, P0.count / 1200 | 0), I = A.skinIndex, S = A.skinWeight, K = m.isSkinnedMesh && m.skeleton, M = K && K.bones.map((b, i) => new THREE.Matrix4().multiplyMatrices(b.matrixWorld, K.boneInverses[i])), mao = K && K.bones.map(b => /^(braco|mao)_/.test(b.name));
+      for (let i = 0; i < P0.count; i += passo) {
+        _p.fromBufferAttribute(P0, i).multiplyScalar(f); if (!K) _p.applyMatrix4(m.matrixWorld);
+        else { const ii = [I.getX(i), I.getY(i), I.getZ(i), I.getW(i)], pp = [S.getX(i), S.getY(i), S.getZ(i), S.getW(i)], t = pp[0] + pp[1] + pp[2] + pp[3] || 1; if (mao[ii[0]] && pp[0] / t > .4) continue; _p.applyMatrix4(m.bindMatrix); _w.set(0, 0, 0); for (let c = 0; c < 4; c++) if (pp[c]) _w.addScaledVector(_u.copy(_p).applyMatrix4(M[ii[c]]), pp[c] / t); _p.copy(_w); }
+        e = Math.max(e, x - _p.x); d = Math.max(d, _p.x - x);
+      }
+    }); return [e, d];
+  }
+  const _a = new THREE.Quaternion(), _b = new THREE.Quaternion(), _c = new THREE.Quaternion(), EZ = new THREE.Vector3(0, 0, 1), EY = new THREE.Vector3(0, 1, 0);
+  function gira(at, n, ang) { const o = at.B.ossos[n]; if (!o) return; at.root.getWorldQuaternion(_a); o.parent.getWorldQuaternion(_b); _c.setFromAxisAngle(EZ, ang).premultiply(_a).multiply(_a.invert()); o.quaternion.premultiply(_c.premultiply(_b.clone().invert()).multiply(_b)); }
+  /* ajeita a pessoa na largura da vaga (L = do centro até a linha) */
+  function cabe(q, g, x, L) {
+    const at = q.at, M = at.B.malhas; if (irmao(g.v.cls) && !g.morto) { q.osso = ['braco_e', 'braco_d'].map(n => at.B.ossos[n] && [at.B.ossos[n], at.B.ossos[n].quaternion.clone()]).filter(Boolean); gira(at, 'braco_e', BRACO); gira(at, 'braco_d', -BRACO); }
+    if (q.asa === undefined) { const r = at.root.rotation.y; at.root.rotation.y = 0; at.root.updateMatrixWorld(true); q.asa = Math.max(0, ...M.slice(1).flatMap(m => largura(m, x))); at.root.rotation.y = r; }
+    at.fecha(x, DE, q.asa > L ? (L * .97 - DE) / (q.asa - DE) : 1);
+    const h = at.gorro; if (!h) q.ch = null; else if (!q.ch || q.ch.h !== h) q.ch = { h, n: 0, t: performance.now(), q0: h.g.parent.quaternion.clone(), s0: h.g.parent.scale.clone() };
+    /* chapéu torto (o gorro) passa da linha de um lado só: vira para a frente até caber; se ainda passar, diminui. Três olhadas, porque a ponta de pano leva um instante para cair */
+    if (q.ch && q.ch.n < 3 && performance.now() - q.ch.t > [200, 1400, 3500][q.ch.n]) {
+      q.ch.n++;
+      const o = h.g.parent, { q0, s0 } = q.ch, r = at.root.rotation.y, Lc = L * .92; let bom = [9, 0]; at.root.rotation.y = 0; o.scale.copy(s0);
+      for (const an of [0, -.35, -.6, -.85, -1.1, -1.35]) { o.quaternion.copy(q0).multiply(_a.setFromAxisAngle(EY, an)); at.root.updateMatrixWorld(true); const m = Math.max(...largura(h.g, x)); if (m < bom[0] - .02) bom = [m, an]; if (m <= Lc) break; }
+      o.quaternion.copy(q0).multiply(_a.setFromAxisAngle(EY, bom[1])); if (bom[0] > Lc) o.scale.multiplyScalar(Math.max(.85, Lc / bom[0])); at.root.rotation.y = r;
+    }
   }
   /* chamado no começo de cada desenho do jogo (draw, game3d.js), como o palco das lojas. No celular a janela cobre tudo: devolve true e o mundo atrás não é desenhado */
   function quadro() {
@@ -63,9 +92,16 @@ const GrupoTela = (() => {
     if (!v.falhou) try {
       const ag = performance.now(), dt = Math.min(.08, (ag - (v.t0 || ag)) / 1000 || .016), r = cv.getBoundingClientRect(); v.t0 = ag; monta(ag); if (r.width > 4) {
         const gl = renderer.domElement, q = Math.min(devicePixelRatio || 1, 2), W = Math.min(gl.width, Math.round(r.width * q)), H = Math.min(gl.height, Math.round(r.height * q)), pr = renderer.getPixelRatio(); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-        const M = mira(r.width, r.height); for (const l of v.luz) l.visible = false;
-        v.L.forEach((g, i) => { const q = v.A.get(g.k); if (!q) return; /* os irmãos um passo atrás, para a mão não atravessar o vizinho; f desconta a distância: na tela a altura e a linha dos pés continuam as mesmas */ const z = (irmao(g.v.cls) ? -.12 : .05) + (i % 2) * .05, f = (M.d - z) / M.d, x = M.x(i) * f, at = q.at; at.root.scale.setScalar(corpo(g, at) * f); at.root.position.set(x, M.y * (1 - f), z); at.root.rotation.y = -x * .035 + Math.sin(ag / 2700 + i * 1.7) * .16; at.update(dt, { face: 0, moving: false, atk: 0, vel: 6, dead: !!g.morto, ...Vestido.st(g.v) }); if (at.mat) at.mat.opacity *= .45;   /* seis clarões juntos lavavam as asas */ if (!g.morto) Vestido.solta(g.v, q.d, x, 0, z, false, dt, v.b.solta); const l = v.luz[i]; if (l) { l.visible = true; l.position.x = x; l.position.z = z; l.material.color.setHex(g.lider ? 0xffc048 : g.eu ? 0x7dffa0 : g.bot !== undefined ? 0x8ab4ff : 0xc9a0ff); } }); v.b.anda(dt);
-        const r0 = renderer.getRenderTarget(); renderer.setRenderTarget(null); renderer.setViewport(0, 0, W / pr, H / pr); renderer.setScissor(0, 0, W / pr, H / pr); renderer.setScissorTest(true); renderer.render(v.cena, v.cam); renderer.setScissorTest(false); renderer.setViewport(0, 0, VW, VH); renderer.setScissor(0, 0, VW, VH); renderer.setRenderTarget(r0); cv.getContext('2d').drawImage(gl, 0, gl.height - H, W, H, 0, 0, W, H);
+        const M = mira(r.width, r.height), passa = []; for (const l of v.luz) l.visible = false; for (const q of v.A.values()) q.g.visible = false;
+        v.L.forEach((g, i) => {
+          const q = v.A.get(g.k); if (!q) return; const k = M.vaga(i), x = M.x(k), at = q.at; passa.push([q.g, k]); at.root.scale.setScalar(corpo(g, at)); at.root.position.set(x, 0, 0); at.root.rotation.y = Math.sin(ag / 2700 + i * 1.7) * .1;
+          if (q.osso) { for (const [o, a] of q.osso) o.quaternion.copy(a); q.osso = null; } at.update(dt, { face: 0, moving: false, atk: 0, vel: 6, dead: !!g.morto, ...Vestido.st(g.v) }); if (at.B) cabe(q, g, x, M.L); if (at.mat) { at.mat.opacity *= .45; at.spr.scale.x = M.L * 1.7 / at.root.scale.x; }   /* o clarão de trás some antes da linha */
+          if (!g.morto) Vestido.solta(g.v, q.d, x, 0, 0, false, dt, q.b.solta); q.b.anda(dt); const l = v.luz[i]; if (l) { l.visible = true; l.position.x = x; l.material.color.setHex(g.lider ? 0xffc048 : g.eu ? 0x7dffa0 : g.bot !== undefined ? 0x8ab4ff : 0xc9a0ff); }
+        });
+        /* primeiro o fundo, depois cada um recortado na sua vaga */
+        const r0 = renderer.getRenderTarget(), ac = renderer.autoClear, corta = (a, b) => renderer.setScissor(a / pr, 0, (b - a) / pr, H / pr); renderer.setRenderTarget(null); renderer.setViewport(0, 0, W / pr, H / pr); corta(0, W); renderer.setScissorTest(true); v.fundo.visible = v.chao.visible = true; renderer.render(v.cena, v.cam);
+        v.fundo.visible = v.chao.visible = false; renderer.autoClear = false; v.cena.autoUpdate = false; try { for (const [o, k] of passa) { o.visible = true; corta(Math.ceil(k * W / M.n + 1), Math.floor((k + 1) * W / M.n - 1)); renderer.render(v.cena, v.cam); o.visible = false; } } finally { renderer.autoClear = ac; v.cena.autoUpdate = true; }
+        renderer.setScissorTest(false); renderer.setViewport(0, 0, VW, VH); renderer.setScissor(0, 0, VW, VH); renderer.setRenderTarget(r0); cv.getContext('2d').drawImage(gl, 0, gl.height - H, W, H, 0, 0, W, H);
       }
     } catch (er) { v.falhou = true; renderer.setScissorTest(false); renderer.setRenderTarget(null); console.warn('palco do grupo', er); }   /* um erro aqui não pode parar o jogo: a janela segue sem os bonecos */
     if (!TOUCH) return false; const c0 = renderer.getClearColor(new THREE.Color()), a0 = renderer.getClearAlpha(); renderer.setClearColor(0x0a0604, 1); renderer.clear(); renderer.setClearColor(c0, a0); return true;
