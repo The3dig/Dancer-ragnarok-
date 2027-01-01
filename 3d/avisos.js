@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n478', data: '01/01', t: 'Desafio dos Bonecos novo', d: 'Hoje às 21h, no castelo da guilda: um boneco acende por vez, corra até ele e bata até a luz quebrar. Os <b>6 prêmios da noite</b> agora seguem o seu nível, e o último traz um <b>Emblema do Campeão</b>.' },
     { id: 'n477', data: '01/01', im: 'habilidades', t: 'Habilidades até o nível 15', d: 'Sobrou ponto de habilidade? Quando <b>todas</b> as que você já pode aprender estiverem no <b>10</b>, cada uma pode subir até o <b>15</b>. Do 11 ao 15 cada nível dá um ganho menor. E a janela agora diz quanto cada reforço dá: ataque, magia, defesa e velocidade.' },
     { id: 'n476', data: '01/01', im: 'manual_cacador', t: 'A caça da missão ficou obediente', d: 'Mudou de destino? A caça que estava esperando é <b>cancelada</b>. Completou o que a missão pediu? Ela <b>para sozinha</b>. Acabaram os bichos por perto? O herói <b>vai até os outros</b> do mapa em vez de ficar parado. A caça que você liga no botão AUTO continua igual.' },
     { id: 'n475', data: '31/12', im: 'zaira', t: 'A Cartomante Zaíra ganhou vida', d: 'A cartomante de Solmira foi <b>esculpida de novo</b>: o mesmo cabelo preto, a tiara de pedra violeta, as moedas na saia e o orbe na mão, agora com olhar que acompanha você e a <b>boca que mexe</b> quando ela fala.' },
