@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 01/01
 
+- **As montarias estão de corpo novo**: As dez montarias da loja foram refeitas: **mais fortes, com cabeça e patas grandes**, do jeito dos heróis. E já vêm **vestidas desde o primeiro nível**: armadura, sela e enfeites, e a tartaruga com o castelo inteiro. Quem já comprou recebe a nova na hora, com o mesmo crescimento.
 - **Eventos da guilda e Fendas do Vazio**: Os cinco eventos do castelo, a Guerra de Guildas e as três Fendas agora seguem a sua força: quem está começando aguenta a luta e quem é forte tem trabalho. Os prêmios subiram com o nível, e a caça automática sai dos círculos no chão.
 - **As montarias aparecem inteiras**: Na loja, asa, cauda e galhada **cabem no palco**, também quando você gira. A Quimera ergueu as asas, a Tartaruga já nasce com o **castelo** nas costas e as fotos dos cartões mostram a montaria do jeito que ela chega.
 - **Alfas em todo lugar**: Agora são 36 alfas, um em cada lugar de caça. Cada um mora sempre no mesmo lugar e volta 10 minutos depois de cair. Um aviso ao lado do minimapa mostra o mais perto: toque nele e seu herói vai sozinho. Veja todos em Chefes, na aba Alfas.

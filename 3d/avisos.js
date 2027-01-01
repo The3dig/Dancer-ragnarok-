@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n487', data: '01/01', im: 'montarias_corpo', t: 'As montarias estão de corpo novo', d: 'As dez montarias da loja foram refeitas: <b>mais fortes, com cabeça e patas grandes</b>, do jeito dos heróis. E já vêm <b>vestidas desde o primeiro nível</b>: armadura, sela e enfeites, e a tartaruga com o castelo inteiro. Quem já comprou recebe a nova na hora, com o mesmo crescimento.' },
     { id: 'n486', data: '01/01', t: 'Eventos da guilda e Fendas do Vazio', d: 'Os cinco eventos do castelo, a Guerra de Guildas e as três Fendas agora seguem a sua força: quem está começando aguenta a luta e quem é forte tem trabalho. Os prêmios subiram com o nível, e a caça automática sai dos círculos no chão.' },
     { id: 'n485', data: '01/01', im: 'quimera', t: 'As montarias aparecem inteiras', d: 'Na loja, asa, cauda e galhada <b>cabem no palco</b>, também quando você gira. A Quimera ergueu as asas, a Tartaruga já nasce com o <b>castelo</b> nas costas e as fotos dos cartões mostram a montaria do jeito que ela chega.' },
     { id: 'n484', data: '01/01', t: 'Alfas em todo lugar', d: 'Agora são 36 alfas, um em cada lugar de caça. Cada um mora sempre no mesmo lugar e volta 10 minutos depois de cair. Um aviso ao lado do minimapa mostra o mais perto: toque nele e seu herói vai sozinho. Veja todos em Chefes, na aba Alfas.' },
