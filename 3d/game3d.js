@@ -1186,7 +1186,7 @@ function house(x, z, rot, w, d, roofC, style) {
     // casa de adobe (casas3d.js): cúpula azulejada, torre de vento ou quarto alto com varanda
     g.add(Casas3D.deserto(w, d, Math.abs(Math.round(x * 3 + z)) % 3));
   } else if (style === 'tent') {
-    // barraca de feira (casas3d.js): cada tipo com a sua mercadoria; por dentro, o fundo pintado (cenas do Gemini, pedido do Rone)
+    // barraca de feira (casas3d.js): cada tipo com a sua mercadoria; por dentro, o fundo com as nossas peças (31/12, scripts/icones/menu/barracas.py)
     const k = Math.abs(Math.round(x + z * 3)) % 3, tipo = roofC && roofC.fundo || ['frutas', 'pocoes', 'tecidos'][k], cor = typeof roofC === 'string' ? roofC : roofC && roofC.cor || ['#a83a2e', '#2e5a8a', '#8a6a2a'][k];
     const novo = !(roofC && roofC.fundo) && { pocoes: 'pocoes', tecidos: 'carrocao' }[tipo]; g.userData.tipo = tipo;
     if (novo) { g.add(Casas3D.loja(novo)); addOb(x, z, 1.9); return g; }   /* 23/12: pavilhão das poções e carroção de tecidos têm construção própria (casas3d.js, LOJA) */

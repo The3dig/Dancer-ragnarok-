@@ -232,7 +232,7 @@ const Solmira = (() => {
   }
 
   // ---- Catedral (sul), de frente para a praça. Refeita em 24/12 no ateliê (solmira_pecas.js), uma malha só, com o que o Rone
-  // pediu em 04/12: pedra velha com defeito, uma torre inteira e outra que perdeu a ponta. A rosácea é a pintada por ele no Gemini.
+  // pediu em 04/12: pedra velha com defeito, uma torre inteira e outra que perdeu a ponta. A rosácea é nossa desde 31/12 (scripts/icones/menu/molduras.py).
   { const cx = VIL.x, y = gy(cx, 72), FR = 62.7;   /* FR = plano da fachada (virada para a praça, -z) */
     const ct = K3.peca('catedral', o => Solmira3D.catedral(o), {}, [20, 32, 26]); ct.position.set(cx, y, FR); ct.rotation.y = Math.PI; scene.add(ct);
     { const R = 2.02, tx = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/torre/rosacea.webp'); tx.encoding = THREE.sRGBEncoding; tx.anisotropy = 4; addC(new THREE.CircleGeometry(R, 40), new THREE.MeshBasicMaterial({ map: tx, toneMapped: false, color: 0xe0dcd4 }), cx, y + 10.25, FR - 0.07, Math.PI, false); }

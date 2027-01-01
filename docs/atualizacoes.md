@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **Cartas e avisos de cara nova**: As cartas ganharam molduras novas, os avisos do alto da tela ganharam cenas novas e as barracas das cidades mostram a mercadoria de verdade.
 - **Armas raras, danças e gestos**: Na Loja do Reino, a aba Raros ganhou dez armas que flutuam ao seu lado e golpeiam junto, e dez gestos para a praça: trono, estátua de ouro, chuva de fogos e danças. Acenar e comemorar são de graça: toque em MAIS e depois em Gestos. Só beleza, por Diamantes.
 - **Itens de cara nova**: Poções, materiais, comidas, armas, roupas, anéis e colares ganharam desenho novo, esculpido aqui. Nada mudou na força nem no preço.
 - **Dez montarias e doze skins novas**: Na Loja do Reino, a aba **Raros** tem agora dez **montarias**: a Quimera do Cisma, o Draco Rubro, a Tartaruga-Fortaleza e mais sete. E nas **Skins** chegaram doze **extraordinárias**: o seu herói vira céu estrelado, lava, gelo, mercúrio. Toque em cada uma para ver com o seu herói. **É só beleza:** ninguém fica mais forte nem mais rápido por comprar.

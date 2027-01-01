@@ -131,7 +131,7 @@ const Eventos = (() => {
     for (const sx of [-1, 1]) for (const [sz, h] of [[0.7, 2.7], [-D + 0.7, 3.2]]) add(new THREE.CylinderGeometry(0.06, 0.07, h, 6), M.poste, sx * W / 2, h / 2, sz);
     const teto = add(new THREE.PlaneGeometry(W + 0.4, Math.hypot(D, 0.5) + 0.3), M.pano, 0, 2.95, 0.7 - D / 2); teto.rotation.x = -Math.PI / 2 + 0.19;
     const fundo = add(new THREE.PlaneGeometry(W, 3.1), M.pano, 0, 1.6, -D + 0.66);
-    const cena = add(new THREE.PlaneGeometry(W - 0.2, (W - 0.2) / 1.45), M.cena, 0, (W - 0.2) / 2.9 + 0.05, -D + 0.7); cena.castShadow = false;   // tapetes e baús pintados (Gemini)
+    const cena = add(new THREE.PlaneGeometry(W - 0.2, (W - 0.2) / 1.45), M.cena, 0, (W - 0.2) / 2.9 + 0.05, -D + 0.7); cena.castShadow = false;   // tapetes e baús (barracas.py)
     for (const sx of [-1, 1]) { const l = add(new THREE.PlaneGeometry(D * 0.6, 2.2), M.pano, sx * W / 2, 1.9, -D + 1.05); l.rotation.y = Math.PI / 2; }
     add(new THREE.PlaneGeometry(W + 0.4, 0.5), M.franja, 0, 2.5, 0.88);
     const tp = add(new THREE.PlaneGeometry(2.6, 1.9), M.tapete, 0, 0.03, -0.55); tp.rotation.x = -Math.PI / 2; tp.castShadow = false; tp.receiveShadow = true;
