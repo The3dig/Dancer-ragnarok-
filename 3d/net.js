@@ -178,7 +178,7 @@ const Net = (() => {
         r.atkT = Math.max(0, (r.atkT || 0) - dt);
         r.L.sprite.amigo = !!P.grupo && s.gp === P.grupo; r.L.sprite.longe = !r.g.visible;   /* formas.js: o grupo vira o modelo 3D primeiro */
         const mt = typeof Montaria !== 'undefined' && Montaria.remoto(r, s, moving || s.st === 'm', dt);
-        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.SELA : r.fx && r.fx.flut || 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, ...Vestido.st(Vestido.de(s)) });
+        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.altura(r.mont) : r.fx && r.fx.flut || 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, ...Vestido.st(Vestido.de(s)) });
       } else if (r.L.model) {
         const C = CLASSES[r.look.cls] || CLASSES.dancarina;
         let anim = s.st === 'd' ? 'Death' : s.st === 'r' ? 'Roll' : (moving || s.st === 'm') ? 'Run' : s.st === 's' ? 'Interact' : (C.ranged || C.weapon === 'ribbon' ? 'Idle' : 'Idle_Sword');
