@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 31/12 · 483, site v628). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/grupo-skins-bots-2suxji`** (versão 31/12 · 484, site v629). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/grupo-skins-bots-2suxji` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,18 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 483**
-- `sw.js`: dancarina-v633 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v628
+- Tela de entrada: **versão 31/12 · 484**
+- `sw.js`: dancarina-v634 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v629
 - Último aviso em `3d/avisos.js`: **n470**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: seis vagas iguais de verdade, e cada um dentro da sua (versão 31/12 · 484)
+O Rone, com a foto da 472: "É maior o primeiro e o último do que os outros do meio. Eles têm que ser mais regular. Pode diminuir um pouco o boneco, não tem problema, mas tem que caber certinho dentro da aba."
+- **As seis vagas têm a mesma largura, pontas incluídas** (na 472 a sobra das beiradas somava na primeira e na última). Medido na tela: seis valores iguais no Mac e no celular.
+- **Nada passa da linha da vaga.** Com as asas abertas inteiras lá dentro, todo mundo ficaria com metade do tamanho da primeira versão; por isso: o boneco diminuiu um pouco (continua maior que na primeira), os irmãos fecham os braços, **as asas e os adornos se recolhem** (`a.fecha` em `3d/formas.js`, só nesta janela: no mundo nada muda), o gorro vira a ponta para a frente, e cada um é desenhado recortado na sua vaga.
+- Tudo em `3d/grupo_tela.js`: `mira` (tamanho), `cabe` (braço, asa e chapéu), `largura` (mede a malha na pose de agora), `quadro` (um desenho por vaga). `MEIO` é o que decide o tamanho. Saiu o `PASSA` da 472.
+- **Conferido:** 1, 2, 3 e 6 pessoas, os seis heróis na maior forma, com e sem gorro, e com bots, em 1440×790 (Mac) e 844 e 667 de largura (iPhone). **Não testado:** iPhone e Mac de verdade.
 
 ## Feito em 31/12: casas temáticas, molduras de nome e balões na Loja do Reino (versão 31/12 · 483)
 Lote 4, o último do pedido do Rone ("coisas extraordinárias", caras, só com diamante, "só vai ser beleza"). Nada dá conforto, força nem bônus.
