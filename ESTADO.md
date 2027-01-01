@@ -2,8 +2,8 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/ir-ate-a-missao-a5qivz`** (versão 01/01 · 492, site v637). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/ir-ate-a-missao-a5qivz` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-e3bbmb`** (versão 01/01 · 493, site v638). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-e3bbmb` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,28 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 492**
-- `sw.js`: dancarina-v642 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v637
-- Último aviso em `3d/avisos.js`: **n476**
+- Tela de entrada: **versão 01/01 · 493**
+- `sw.js`: dancarina-v643 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v638
+- Último aviso em `3d/avisos.js`: **n477**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 01/01: habilidade do 11 ao 15 com os pontos que sobram (versão 01/01 · 493)
+Print de um jogador que o Rone mandou: as quatro classes no 10/10 e 34 pontos parados ("maximizar alguma skill até o 15").
+- **Regra:** o 11 ao 15 só abre quando **todas as habilidades que a pessoa já pode aprender** estão no 10 (`skFaltam10`, `skAbre`, `skTeto`, 3d/game3d.js). Assim a força de quem está no caminho não muda e ninguém
+  gasta cedo num ganho menor. Se depois abrir uma habilidade nova (a do nível 300), ela vai ao 10 antes; o que já passou do 10 fica. O Ressuscitar continua no máximo dele (4).
+- **Quanto vale** (`SK_ALEM`, junto das passivas): até o 10 nada mudou (conferido habilidade por habilidade). Do 11 ao 15, dano, cura e passivas rendem 40% do que cada nível rendia, e os reforços (fúria, bênção) 20%,
+  porque se multiplicam entre si. Na prática, no 15 contra o 10: golpe +14%, cura pura +10%, passiva +20%, bônus do reforço +8%, SP gasto +11% (com o mesmo teto de 20% do SP). **Duração, atordoar e tempo de
+  invocação param no 10**: no 10 muitos reforços já ficam ligados direto com DES alta.
+- **Medido** no simulador (`scripts/teste/balanco`, nível 300, mesma roupa, todos os pontos que sobram no que mais rende): Kravenox +29%, Lyra +36%, Erya +36%, Thornox +25%, Seraphyne +29%, Mãe +22% de dano. Com o ganho
+  inteiro seria de +135% a +190%. Para comparar, os últimos 34 pontos até o 10 valem de +34% a +79%. Entre jogadores, o limite de um terço da vida por segundo (`segura`, pvp.js) continua valendo.
+- **Sobram no nível 300** (com renascimento, as dez evoluções e tudo no 10): 34 no Kravenox e no Thornox, 30 nos outros quatro (o Ressuscitar usa 4). Dá seis habilidades no 15 e mais quatro pontos em outra, ou seis certinhas.
+- **Janela:** mostra 10/15 quando abre, cinco barrinhas de outra cor, e diz quantas faltam quando ainda não abriu. A ficha dos reforços agora diz o que eles dão (+165% de ataque...); antes só dizia quanto tempo duram. No celular os
+  nomes não quebram mais no meio da palavra quando há botão de somar.
+- **Conferido** em WebKit no computador, 844x390 e 1366x700: pôr, desfazer, confirmar, resetar (os 324 voltam todos), barra, salvar e voltar só do servidor, Duelo da Guilda (segue com tudo no 10 e devolve o 15 na saída),
+  golpe em outro jogador. O servidor não olha o nível das habilidades. Não testado em iPhone, Mac ou Android de verdade.
+- **Visto e deixado:** a Marca Livre da Erya promete +15% de esquiva e não dá (`mods.flee` não é lido em lugar nenhum); golpe em área (`blast`, `nova`) não acerta outro jogador, só bicho. Os dois já eram assim.
+- **Para voltar atrás:** não baixar `SK_TOPO` depois que alguém usou (os pontos ficariam presos até o reset); para mudar a força, só os dois números do `SK_ALEM`.
 
 ## Feito em 01/01: a caça de missão obedece (versão 01/01 · 492)
 Rone, 31/12: "do nada vira auto arranque e sai matando tudo", "Travada tentando achar bichinho", "Ela vem pra cá e do nada some".

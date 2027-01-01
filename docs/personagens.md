@@ -2,7 +2,7 @@
 
 Cada herói tem **22 habilidades**: 8 ativas e 14 da árvore nova (6 passivas e 8 ativas), espalhadas pela 1ª, 2ª e 3ª classe.
 
-- Cada habilidade vai até o **nível 10**. Você ganha **1 ponto de habilidade por nível** (e mais alguns ao evoluir), e **não dá para pegar tudo**: cada um escolhe o seu caminho.
+- Cada habilidade vai até o **nível 10** e, quando todas estão no 10, os pontos que sobram levam até o **15**. Você ganha **1 ponto de habilidade por nível** (e mais alguns ao evoluir), e **não dá para pegar tudo**: cada um escolhe o seu caminho.
 - **2ª classe:** a partir do nível 20. **3ª classe:** a partir do nível 40. A evolução é com o **Vigia Morvan**, na Cidadela do Cisma.
 - **Passiva** = bônus que vale sempre, sem precisar usar. O número mostrado é **por nível** da passiva.
 - 💛 = cura ou proteção que também vale para o **grupo perto** (até 15 m).
