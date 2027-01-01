@@ -2,8 +2,8 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-68jtq6`** (versão 01/01 · 494, site v639). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-68jtq6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 01/01 · 495, site v640). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,9 +14,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 494**
-- `sw.js`: dancarina-v644 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v639
-- Último aviso em `3d/avisos.js`: **n478**
+- Tela de entrada: **versão 01/01 · 495**
+- `sw.js`: dancarina-v645 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v640
+- Último aviso em `3d/avisos.js`: **n479**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -36,6 +36,9 @@ Continuação da revisão dos eventos. Um jogador (nível máximo) contou que o 
 - **Defeitos achados no caminho:** no Duelo dava para acertar gente de outra guilda, que nem aparece na tela (`outroCastelo`, pvp.js); dois jogos que criavam o mesmo chefe ao mesmo tempo ficavam com um chefe cada (`Partilha.confere`);
   o número do prêmio saía cortado no anúncio do celular ("3…").
 - **Testado** no WebKit deste computador, com até três jogadores ao mesmo tempo (30, 300 comum e 300 forte na mesma guilda; duas guildas na guerra até o fim). **Não testado:** iPhone e Mac de verdade. O servidor não mudou.
+
+## Feito em 01/01: o palco das lojas não estica mais no Mac (versão 01/01 · 495)
+O Rone, com fotos do Mac: "as criaturas estão magrelas", "skin também fica alongada". **Causa, medida:** com a tela do jogo em resolução menor que a da janela (qualidade leve, 0,85, numa tela de 2 pontos por ponto), só a altura da imagem era cortada, e o desenho saía 2 vezes mais alto. **Agora** `Vitrine.medida` e `Vitrine.copia` (3d/vitrine.js) pintam o palco em até 4 pedaços e a janela tem sempre a própria forma, com a nitidez cheia. Usam: as duas lojas, o Livro de Chapéus e os mascotes. Palco novo: usar essas duas. A janela do grupo já media pela janela e não esticava.
 
 ## Feito em 01/01: Desafio dos Bonecos refeito e prêmios do castelo por nível (versão 01/01 · 494)
 Rone, sobre os eventos: "Isso é uma coisa que não atacamos", "Sim e veja as recompensas elas podem estar ultrapassado ou com ícones ruins". Revisão dos eventos, um por um; este é o primeiro.

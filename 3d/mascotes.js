@@ -227,11 +227,11 @@ const Mascotes = (() => {
   /* chamado no começo de cada desenho do jogo (draw, game3d.js), como o do Livro de Chapéus: no celular a janela cobre tudo e o mundo atrás nem é desenhado */
   function quadro() {
     if (!aberto()) return; const v = palco(), cv = $c('pt-cv'); if (!cv || !v.r) return; const ag = performance.now(), dt = Math.min(.06, (ag - (v.t0 || ag)) / 1000 || .016); if (TOUCH && (v.n = (v.n || 0) + 1) % 2) return true; v.t0 = ag;
-    const r = cv.getBoundingClientRect(); if (!r.width) return; const gl = renderer.domElement, q = Math.min(devicePixelRatio || 1, 2), w = Math.min(gl.width, Math.round(r.width * q)), h = Math.min(gl.height, Math.round(r.height * q)), pr = renderer.getPixelRatio(); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    const r = cv.getBoundingClientRect(); if (!r.width) return; const [w, h] = Vitrine.medida(cv, r);
     v.r.g.position.set(0, 0, 0); v.r.g.rotation.y = 0; try { if (v.r.anim) v.r.anim(v.fake, time); if (v.r.spr) v.r.spr.update(dt, { face: 0, moving: false }); if (v.r.inst) v.r.inst.update(dt); } catch (e) { }
     if (v.med.length && (ag - v.t1) / 1000 >= v.med[0]) { v.med.shift(); mede(); } v.esc = v.esc && v.fit && v.te === v.t ? v.esc + (v.fit - v.esc) * Math.min(1, dt * 9) : v.fit || .5; v.te = v.t; v.roda.scale.setScalar(v.esc); v.roda.position.y = -(v.pisoY || 0) * v.esc;
     v.solto += dt; if (v.solto > 2.2 && !v.pega) v.giro += (.42 + Math.sin(ag / 2600) * .5 - Math.atan2(Math.sin(v.giro), Math.cos(v.giro))) * Math.min(1, dt * 1.6); v.roda.rotation.y = v.giro; mira(w / h, r.height);
-    const r0 = renderer.getRenderTarget(); renderer.setRenderTarget(null); renderer.setViewport(0, 0, w / pr, h / pr); renderer.setScissor(0, 0, w / pr, h / pr); renderer.setScissorTest(true); renderer.render(v.cena, v.cam); renderer.setScissorTest(false); renderer.setViewport(0, 0, VW, VH); renderer.setScissor(0, 0, VW, VH); renderer.setRenderTarget(r0); cv.getContext('2d').drawImage(gl, 0, gl.height - h, w, h, 0, 0, w, h);
+    Vitrine.copia(cv, v.cena, v.cam);
     if (!TOUCH) return false; const c0 = renderer.getClearColor(new THREE.Color()), a0 = renderer.getClearAlpha(); renderer.setClearColor(0x060a08, 1); renderer.clear(); renderer.setClearColor(c0, a0); return true;
   }
 
