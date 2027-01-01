@@ -1,9 +1,9 @@
 # Estado do jogo (atualizar ao fim de cada trabalho)
 
-Última atualização: 31/12/2026.
+Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/npcs-esculpidos-qty1pb`** (versão 31/12 · 491, site v636). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/npcs-esculpidos-qty1pb` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/ir-ate-a-missao-a5qivz`** (versão 01/01 · 492, site v637). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/ir-ate-a-missao-a5qivz` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,27 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 490**
-- `sw.js`: dancarina-v640 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v635
-- Último aviso em `3d/avisos.js`: **n474**
+- Tela de entrada: **versão 01/01 · 492**
+- `sw.js`: dancarina-v642 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v637
+- Último aviso em `3d/avisos.js`: **n476**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 01/01: a caça de missão obedece (versão 01/01 · 492)
+Rone, 31/12: "do nada vira auto arranque e sai matando tudo", "Travada tentando achar bichinho", "Ela vem pra cá e do nada some".
+- **Caçava sozinha** (`auto.js`): a caça pedida (`missao`) ficava esperando mesmo depois de escolher outro destino e disparava ao passar a 16 m do bicho antigo. Agora
+  outro destino, conversa, seguir alguém, clicar em outro bicho ou parar no meio do caminho cancela. A viagem da Torre (`ir_atras.js`) tem a mesma regra.
+- **Travava:** a caça ligava com o bicho a 45 m, mas só procurava a 30 m de onde o herói estava. Agora o centro é o bicho e, acabando os de perto, `outros()` vai até os vivos do
+  mapa (de longe, andando). Sem nenhum vivo, avisa e espera no lugar certo. Bicho atrás de cerca ou água fora do alcance do golpe não prende mais.
+- **Para quando completa:** `IrAtras.pede(t)` junta o que as missões ativas (`Quests.pedidos`), a evolução (`Evo.diario`) e o desafio seguido (`Desafios.seguido`) pedem daquele bicho.
+  A caça ligada à mão no AUTO não tem `tarefa` e continua como era. Teleporte com a caça de missão ligada: ela para.
+- **Junto:** escolher destino com a caça ligada desliga a caça (`autoStart`; com ela ligada, nenhum portal deixa passar); pegar a sacola não troca o destino nem deixa o AUTO andando
+  para a missão da vez; `volta.js` não religa a caça se a pessoa já foi fazer outra coisa.
+- **Diário:** a figura do NPC (`.dj-ret`) faz parte do texto e as linhas desviam dela. Medido nas 84 missões nos dois tamanhos: nenhuma linha por baixo.
+- **O sumiço na Cidade Submersa NÃO foi repetido:** da Ponte dos Mortos até a Iara a heroína chega e aparece o caminho todo (Lyra e Kravenox). Se voltar, pedir foto da tela inteira.
+- Testado no WebKit deste computador, nos dois tamanhos, com a 491 ao lado para comparar: 20 caças em sete mapas, a Torre até completar, os 61 NPCs, clique e sacola. **Não testado** em Mac nem iPhone.
+- Bancada: se o navegador de teste cair ao abrir, ligar com `GALLIUM_OVERRIDE_CPU_CAPS=avx WEBKIT_DISABLE_DMABUF_RENDERER=1`.
+- Desfazer: `git revert 19d23e2` e publicar.
 
 ## Feito em 31/12: Cartomante Zaíra esculpida (versão 31/12 · 491)
 - A mesma Zaíra (cabelo preto comprido, tiara com a pedra violeta, argolas, colar de contas, vestido violeta, sobressaia vermelha de pontas com moedas e o orbe na mão), no nível do Guardião do Limiar: `scripts/npcs/zaira.py`, arquivos `3d/arte/npcs/zaira.*`, figura da conversa `arte/falas/cartomante-zaira*.webp` (de `busto.py`, não refazer com o `retratos_npc.js`). Lugar, placa e toque são os da 487.
