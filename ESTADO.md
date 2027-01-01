@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/npcs-esculpidos-qty1pb`** (versão 31/12 · 488, site v633). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/npcs-esculpidos-qty1pb` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/npcs-esculpidos-qty1pb`** (versão 31/12 · 491, site v636). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/npcs-esculpidos-qty1pb` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,16 +14,33 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 487**
-- `sw.js`: dancarina-v637 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v632
-- Último aviso em `3d/avisos.js`: **n472**
+- Tela de entrada: **versão 31/12 · 490**
+- `sw.js`: dancarina-v640 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v635
+- Último aviso em `3d/avisos.js`: **n474**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Feito em 31/12: Cartomante Zaíra esculpida (versão VERSAO)
+## Feito em 31/12: Cartomante Zaíra esculpida (versão 31/12 · 491)
 - A mesma Zaíra (cabelo preto comprido, tiara com a pedra violeta, argolas, colar de contas, vestido violeta, sobressaia vermelha de pontas com moedas e o orbe na mão), no nível do Guardião do Limiar: `scripts/npcs/zaira.py`, arquivos `3d/arte/npcs/zaira.*`, figura da conversa `arte/falas/cartomante-zaira*.webp` (de `busto.py`, não refazer com o `retratos_npc.js`). Lugar, placa e toque são os da 487.
 - Ficha de rosto nova no `cara.py`: `tempora` (rosto jovem), `arrebita` (nariz), `poro` (pele lisa), `rasgo` (largura da fenda da boca). `busto.py --monta=1` só junta as fotos já feitas.
 - Medido no laboratório (844x390 e 1366x700): mais leve que a boneca antiga de perto e de longe, placa e toque iguais, boca acompanha a voz gravada. Não testada em navegador, iPhone nem Mac.
+## Feito em 31/12: as cartas dentro do quadro da peça, na mochila (versão 31/12 · 490)
+O Rone, com foto do Mac: "As cartas saíram do menu". A carta encaixada ficava com metade para fora do quadro da peça, no desenho do herói.
+- **`3d/mochila.js`:** a carta (`.mo-mc`) fica inteira dentro do quadro, no canto de baixo, um pouco maior; a peça que tem carta (`.comc`) encolhe e se afasta para não ser tampada. Não cobre o refino, as estrelas nem a seta verde. Só a mochila mostra a carta pequena em cima da peça: na ficha ela tem quadro próprio, e a janela de ver outro jogador diz o nome por escrito.
+- **Barra de rolagem:** na mesma foto havia uma barra branca e larga (Mac com mouse, sempre à vista). Agora `html { scrollbar-color }` no `style3d.css` põe a cor do jogo em todas as janelas; na mochila e no baú ela também é fina.
+- **Celular:** nome comprido ("Encouraçada") quebrava no meio da palavra; conferidos os das 329 cartas.
+- **Conferido** num WebKit de verdade, no computador, em 1366×700 e 844×390, com medida: a carta fica a 5 px das bordas nos oito espaços. A barra de rolagem **não aparece** nas fotos do laboratório: só dá para ver no Mac. Não testado em iPhone, Mac ou Chrome de verdade.
+- **Para voltar atrás:** `git checkout 44c51ae -- 3d/mochila.js 3d/style3d.css` e publicar.
+
+## Feito em 31/12: skins que mudam a forma do herói, as duas primeiras (versão 31/12 · 489)
+O Rone, das skins da loja: "Elas parecem que só muda a cor, não é uma coisa assim diferente, sabe?" (gostou da Mundo das Estrelas, que fica). Agora a skin traz peças de verdade, presas nos ossos do herói.
+- **No ar:** Imperador Dragão (só do Kravenox: armadura de escamas, chifres, capa, asas de dragão, machado na cauda) e Mariposa da Lua (só da Lyra: vestido comprido de pétalas, gola de pelo, antenas, lua, asas de mariposa). Míticas, **4.000 diamantes** cada (preço nosso). Nada dá força (conferido). Nomes e peças criados para o jogo, não estão no livro.
+- **No jogo:** `3d/skins_vivas.js`. A entrada em `SKINS` (`3d/loja.js`) tem `her` (o herói dono, a skin só aparece na loja dele) e `fx: { viva: id }`. O arquivo `3d/arte/skins/<id>.bin` (uns 400 KB na rede) só baixa quando alguém por perto veste. Mudou o arquivo: subir o `v` dele em `SkinsVivas.LISTA`.
+- As peças tomam o lugar das asas da evolução e as asas da skin crescem com a forma (0 a 2, 3 a 6, 7 a 10). Chapéu esconde a parte da cabeça (chifres, tiara, antenas); sentado, montado, nadando ou caído, a capa some. A arma rara vai para o lado, na frente das asas. Na janela do grupo, asas, chifres e antenas se recolhem para caber na vaga (`a.fecha`, quarto valor).
+- **Quem é visto de longe por foto** aparece sem as peças; quem usa uma skin dessas vira o modelo 3D antes dos outros.
+- **Fazer outra:** `scripts/skins/` (`barro.js` = ferramentas, `<herói>.js` = a escultura, `oficina.html?h=<herói>` = ver). Abrir a oficina, `await faz(72)`, e gravar `window.BIN` (base64) em `3d/arte/skins/<id>.bin`. Regra da Lyra e da Erya: são crianças, roupa comprida e nada justa.
+- **Conferido** em navegador, no tamanho do iPhone e do Mac: compra, dois toques, falta de diamante, vestir e tirar, golpe, corrida, sentar, montar, chapéu, arma, dança, grupo e outro jogador vendo; no tamanho do iPhone o quadro custa o mesmo com e sem a skin. Não testado em iPhone, Mac ou Android de verdade.
+- **Falta:** o Rone dizer se é isso. Só então fazer Thornox, Seraphyne, Erya e Mãe. As skins de cor seguem à venda pelo mesmo preço, esperando ele decidir.
 
 ## Feito em 31/12: câmera do refino sem tremer e Doran arrumado (versão 31/12 · 488)
 - O Rone: "Está meio instável a tela aí ela dá umas tremidas" (foto na forja, no Mac). **Causa, medida:** na cena do refino o `updateCamera` (3d/game3d.js) saía antes da única linha que baixa o `TREMOR`; depois da primeira martelada a câmera era sorteada a cada quadro até a cena acabar (375 de 441 quadros). O defeito já existia antes da escultura (347 de 441 na 480). Parado na forja, andando ou ao lado do Morvan a câmera não treme (0,00 mm).

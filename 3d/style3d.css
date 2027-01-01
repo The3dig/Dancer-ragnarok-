@@ -1112,6 +1112,9 @@ body.touch #versao-ic { left: -46px; width: 40px; height: 40px; font-size: 20px;
 #cv3 { top: 0; bottom: auto; height: 100vh !important; height: 100lvh !important; }
 #intro { bottom: auto; height: 100vh; height: 100lvh; padding-bottom: env(safe-area-inset-bottom); }
 html, body { background: #0c0a14; }
+/* 31/12 (foto do Rone, no Mac): com mouse a barra de rolagem fica sempre à vista, e a de fábrica é branca e larga. A cor vale para o jogo inteiro (passa de pai para filho) */
+html { scrollbar-color: #7a5a30 transparent; }
+@supports not (scrollbar-color: auto) { #invwin ::-webkit-scrollbar, #bauwin ::-webkit-scrollbar { width: 8px; height: 8px; } #invwin ::-webkit-scrollbar-track, #bauwin ::-webkit-scrollbar-track { background: transparent; } #invwin ::-webkit-scrollbar-thumb, #bauwin ::-webkit-scrollbar-thumb { background: #7a5a30; border-radius: 4px; } }   /* Safari mais antigo */
 
 /* 🌊 mergulho na entrada das Catacumbas */
 #cata-mergulho { position: fixed; inset: 0; z-index: 450; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(#0b5a6a, #02141c 85%); animation: cbEntra .6s ease-out; pointer-events: none; }
@@ -1512,6 +1515,7 @@ body.touch:not(.pc) #status, body.touch:not(.pc) #quest, body.touch:not(.pc) #ch
 #bauwin .itab { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 1px; padding: 4px 1px 3px; } #bauwin .itab small { font-size: 10.5px; white-space: nowrap; } #bauwin .itab b { top: 1px; right: 2px; }
 @media (max-height: 470px) { #bauwin .itab { padding: 2px 1px; } #bauwin .itab small { font-size: 9.5px; } }
 /* e o nome de cada item embaixo do desenho, inteiro */
+#bauwin .igrid, #bauwin .idet { scrollbar-width: thin; }
 #bauwin .bau-c .igrid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); grid-auto-rows: max-content; } #bauwin .bau-c .icell { aspect-ratio: auto; flex-direction: column; justify-content: flex-start; gap: 2px; padding: 5px 3px 6px; } #bauwin .bau-i { position: relative; flex: none; width: 46px; height: 46px; display: flex; align-items: center; justify-content: center; } #bauwin .bau-i img.ico-eq { width: 96%; height: 96%; } #bauwin .bau-i b { right: -9px; bottom: -1px; font-size: 11.5px; } #bauwin .icell small { width: 100%; font: 700 11px/1.12 Nunito, sans-serif; text-align: center; color: #efe6f7; overflow-wrap: break-word; }
 @media (max-height: 470px) { #bauwin .bau-c .igrid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px; } #bauwin .bau-c .icell { flex-direction: row; min-height: 40px; padding: 2px 5px 2px 3px; gap: 7px; } #bauwin .bau-i { width: 36px; height: 34px; } #bauwin .bau-i b { right: -4px; } #bauwin .icell small { width: auto; flex: 1; min-width: 0; text-align: left; line-height: 1.08; } }
 #bauwin .idet { margin: 0 12px; padding: 7px 10px; border-radius: 10px; background: rgba(242,200,106,.07); min-height: 0; } #bauwin .foot { padding: 8px 12px 4px; } #bauwin .foot { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; } #bauwin .foot button { flex: none; } #bauwin .foot .bau-n { flex: 1; min-width: 180px; padding: 0 0 0 6px; font-size: 11.5px; line-height: 1.3; }
