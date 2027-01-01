@@ -426,7 +426,7 @@ const Quests = (() => {
   }
   function build() {
     for (const [city, b] of Object.entries(BOARDS)) {
-      const g = Mural3D.monta(city, () => Q.filter(q => q.board === city)); g.position.set(b.x, groundY(b.x, b.z), b.z); scene.add(g);   /* 01/01: o quadro novo (mural3d.js), com os contratos da cidade nos cartazes */
+      const g = Mural3D.monta(city, () => Q.filter(q => q.board === city)); g.position.set(b.x, groundY(b.x, b.z), b.z); scene.add(g);   /* 31/12: o quadro novo (mural3d.js), com os contratos da cidade nos cartazes */
       const tag = bangSprite(); tag.material = tag.material.clone(); tag.material.map = markTex('!:#7dff9a'); tag.material.fog = false; tag.material.toneMapped = false; tag.position.y = Mural3D.ALTO; tag.scale.setScalar(.95); g.add(tag);
       for (const [dx, r] of Mural3D.PE) addOb(b.x + dx, b.z, r);
     }

@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/livro-rank-aventureiro-wcpfer`** (versão 31/12 · 486, site v631). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/livro-rank-aventureiro-wcpfer` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/tarefas-no-padrao-3ea8ce`** (versão 31/12 · 487, site v632). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/tarefas-no-padrao-3ea8ce` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,19 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 486**
-- `sw.js`: dancarina-v636 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v631
-- Último aviso em `3d/avisos.js`: **n471**
+- Tela de entrada: **versão 31/12 · 487**
+- `sw.js`: dancarina-v637 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v632
+- Último aviso em `3d/avisos.js`: **n472**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: Quadro de Caça esculpido, janela nova e a Zaíra longe dele (versão 31/12 · 487)
+O Rone, por voz: "afasta ela um pouco do quadro, e arruma o quadro pro modelo novo. Tá no modelo velho ainda".
+- **`3d/mural3d.js` (novo):** o quadro das 9 cidades, feito no ateliê 3D (pedra, madeira, ferro e ouro, telhado roxo, caveira, letreiro, lanternas). Os cartazes da frente são os contratos de verdade da cidade, com o retrato do bicho; atrás, avisos do povo. Os cartazes são pregados quando o herói chega a 70 m. `Mural3D.ALTO` é a altura do "!" e `Mural3D.PE` a colisão. A função `quadro` saiu do `casas3d.js`.
+- **`3d/quadro.js`:** a janela usa a moldura única (`Padrao.janela`). Contratos, prêmios, limite de 2 por dia e viagem não mudaram. A folha do pedido do morador ficou com fundo roxo escuro.
+- **Praia de Cômodo** nunca teve contrato: o quadro dela agora avisa isso e deixa de ser indicado como "ainda tem contratos".
+- **Cartomante Zaíra** foi de (VIL.x-10.9, VIL.z+9.4) para **(VIL.x-14.6, VIL.z+12.2)**: de 2 m para 6,4 m do quadro. Nos outros 8 quadros ninguém fica a menos de 4 m. A saída da Cripta das Cartas mudou junto (`cartas.js`), porque caía dentro do quadro.
+- **Testado** no motor do iPhone, no computador (844×390 e 1366×768): 17 conferências (pegar, entregar, limite, viajar, fechar, Zaíra), as 9 cidades e o caminho automático até o quadro e até a Zaíra, de dois lados. **Não testado** em aparelho de verdade.
 
 ## Feito em 31/12: "Equipada" na peça do Livro (versão 31/12 · 486)
 O Rone, por voz, com o Espinho do Soberano: "tem uma arma aqui que já não dá pra guardar" e "vai estar escrito na peça que ela está equipada".
