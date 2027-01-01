@@ -2,8 +2,8 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-mfexiq`** (versão 01/01 · 500, site v645). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-mfexiq` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 01/01 · 501, site v646). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,13 +14,13 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 500**
-- `sw.js`: dancarina-v650 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v645
-- Último aviso em `3d/avisos.js`: **n484**
+- Tela de entrada: **versão 01/01 · 501**
+- `sw.js`: dancarina-v651 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v646
+- Último aviso em `3d/avisos.js`: **n485**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Passagem da loja de diamantes (VERSAO_AGORA, 01/01), para quem continuar
+## Passagem da loja de diamantes (versão 01/01 · 501, 01/01), para quem continuar
 O Rone pediu em 01/01 que as outras duas conversas sigam daqui. Regras dele para a loja: só beleza, nada de vantagem; não mudar preço nem tirar o que alguém comprou; "não precisa me mostrar, eu vou vendo no jogo".
 
 **No ar:** dez montarias raras, 12 skins extraordinárias e as de cor, duas que mudam a forma (Imperador Dragão, do Kravenox; Mariposa da Lua, da Lyra), armas, gestos, entradas, nomes, balões, casas e Passe Premium (500, devolve 250).
