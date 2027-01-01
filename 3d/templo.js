@@ -38,7 +38,7 @@ const Templo = (() => {
   // ---------------- materiais e peças comuns
   const pedra = PM('piso_templo.jpg', [2.5, 6], new THREE.Color(0.92, 0.9, 0.88)),   /* chão pintado pelo Gemini (06/12): lajotas com runas e veios de cristal */ pedraP = PM('parede_templo.jpg', [1, 1], new THREE.Color(0.8, 0.78, 0.76));   /* parede pintada pelo Gemini (06/12) */
   const ouroM = new THREE.MeshLambertMaterial({ color: 0xd8a840 }), escuro = new THREE.MeshBasicMaterial({ color: 0x050304 });
-  /* tábua de pedra pintada pelo Gemini (06/12): fundo de todas as placas e charadas do Templo; o texto vai no miolo liso */
+  /* tábua de pedra, esculpida aqui em 31/12 (scripts/icones/menu/molduras.py): fundo de todas as placas e charadas do Templo; o texto vai no miolo liso */
   const TABUA = new Image(); let tabuaOk = false; const tabuaEsperando = [];
   TABUA.onload = () => { tabuaOk = true; for (const f of tabuaEsperando.splice(0)) f(); }; TABUA.src = (window.GAME_BASE || '') + 'arte/tabua_templo.webp';
   function texto(linhas, w = 512, h = 256, cor = '#2e2216') {

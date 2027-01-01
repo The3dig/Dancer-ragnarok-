@@ -85,7 +85,7 @@ const Faccoes = (() => {
     if (t < placar.fimBatalha) return 'A BATALHA COMEÇOU!';
     return `Novo ciclo em ${falta(placar.proximo - t)}`;
   }
-  /* fundo pintado pelo Gemini (Rone 06/12): moldura de pedra, Escuridão à esquerda e Luz à direita */
+  /* fundo nosso desde 31/12 (scripts/icones/menu/faixas3.py, placar): moldura de pedra, Escuridão à esquerda e Luz à direita */
   const FUNDO = new Image(); FUNDO.onload = avisar; FUNDO.src = (window.GAME_BASE || '') + 'arte/painel_faccoes.webp';
   /* desenha o placar num canvas 2048x968 (áreas internas: esquerda x 128-1000, direita 1048-1920, y 120-832) */
   function desenhar(c) {

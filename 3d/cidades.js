@@ -54,7 +54,7 @@ const Cidades = (() => {
         const vx = x - Math.sin(ry) * 0.35, vz = z - Math.cos(ry) * 0.35;   /* vendedor dentro da barraca, entre o balcão e as prateleiras */
         C.vend.push({ bx: x, bz: z, x: vx, z: vz, ry, fala: C.feira[feitas], cd: 4 + Math.random() * 10 }); feitas++;
       }
-      // barracas 3D de verdade com o fundo pintado (Gemini, 04/12): cada cidade com as suas, conforme o que se vende ali.
+      // barracas 3D de verdade com o fundo montado com as nossas peças (31/12, scripts/icones/menu/barracas.py): cada cidade com as suas, conforme o que se vende ali.
       // Antes eram os desenhos inteiros em pé na praça e o Rone achou que pareciam "desenhos jogados ali no meio": agora a
       // pintura fica só no fundo da barraca (prateleiras com a mercadoria) e o toldo listrado tem a cor de cada uma.
       const TIPO = { mista: '#a0453a', especiarias: '#8a2a3a', ferreiro: '#6a4a2a', peixe: '#3a5a8a', pao: '#c8702a', flores: '#d88a9a', pocoes: '#5a3a7a',
