@@ -2,7 +2,7 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 506, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 507, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,8 +12,8 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 506**
-- `sw.js`: dancarina-v656 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v651
+- Tela de entrada: **versão 01/01 · 507**
+- `sw.js`: dancarina-v657 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v652
 - Último aviso em `3d/avisos.js`: o do alto da lista `NOVIDADES`
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
@@ -22,11 +22,14 @@
 Ele: "Tem muita coisa pra fazer vai anotando", "Se precisar de ajuda pede pra outra conversa". Cada pedido novo entra aqui na hora; risca quando vai ao ar. Os riscados estão em "Feito em 01/01 (506)".
 1. ~~Pernas ("Deveria ter pernas")~~ · ~~"Na montaria a tela fica quebrando"~~ · ~~"Barraquinha bem na entrada"~~ · ~~setas na página do amigo~~ · ~~"Baú que não abre"~~ · ~~comparar cartas~~ · ~~"Quadro sem arrumar"~~ · ~~painel de
    Missões por cima do botão de correr ("podia deixar a gente colocar ali em cima e ajustar sozinhos eu levantaria")~~: no ar, versão 506.
-2. **Janela dos chefes** (MVP, Mini, Alfas...), com três fotos: "Coloca na sequência de lvl, bem simples os ícones, legal de mostrar onde precisa mas podia aumentar um pouco a tela e fazer em baixo do bicho a história dele e as informações
-   e sobre as quest em uma terceira parte no final depois dos Mvp veja a melhor forma de reformular revisa tudo essa janela". **A FAZER** (`mvp.js`, `chefes_uso.js`). Ícones pedidos à conversa dos desenhos: `kravenox-jogar`, ramo
-   `claude/new-session-7fm2ni`, `kit-kravenox/icones-chefes/` (sete de aba: chefes_mvp, _mini, _alfas, _silencio, _noite, _cratera, _catacumba; três de bloco: chefes_historia, _saque, _missao).
-3. Depois disto: seguir a revisão dos eventos, abaixo.
-4. Para a próxima revisão do AUTO: na Floresta Morta às vezes um bicho se enfia entre as árvores, num lugar aonde o herói não chega, e o AUTO fica uns 18 s parado olhando para ele (já era assim em 25/12; `caminhos.js floresta` mostra em `bichoRuim`).
+2. ~~Janela dos chefes em três partes, na ordem do nível, com história e ícones novos~~: no ar, versão 507.
+3. **Recados do Ludi** (print do WhatsApp, 01/01; não copiar a conversa para cá, só os pedidos):
+   a. ~~"a skin que eu comprei por 900 diamantes não tô mais com ela, é uma toda branca"~~: era a Rei Esqueleto (a única branca de 900). Voltou pelo nome do personagem, e as compras passam a ser anotadas à parte (507).
+   b. **Montarias**: "tá bacana ter essas diversidades, mas tão feias em questão de imagem, os monstros dos mapas tão mais bonitos que elas", "única bonita é a arraia". **A FAZER**: levar as outras nove ao nível dos monstros. Amostra ao Rone antes do lote.
+   c. **Habilidades do Kravenox**: "tem muita poluição visual as skill, pode deixar mais suave?". **A FAZER**.
+   d. **Skin muda a cor das habilidades**: "seria legal mais uma vez eu falando, as skins influenciar nas imagens das skill saindo". **A FAZER** (segunda vez que ele pede).
+4. Depois disto: seguir a revisão dos eventos, abaixo.
+5. Para a próxima revisão do AUTO: na Floresta Morta às vezes um bicho se enfia entre as árvores, num lugar aonde o herói não chega, e o AUTO fica uns 18 s parado olhando para ele (já era assim em 25/12; `caminhos.js floresta` mostra em `bichoRuim`).
 
 ## PASSAGEM: revisão dos eventos, para quem continuar (01/01/2027)
 Pedido do Rone (01/01): "Isso é uma coisa que não atacamos", "Sim e veja as recompensas elas podem estar ultrapassado ou com ícones ruins". Um por um: rodar de verdade, consertar, comparar o prêmio com o
@@ -53,6 +56,15 @@ Ferramentas: `3d/forca.js` (vida em segundos de luta e golpe em parte da vida), 
 4. **Festas do dia e Mórbio** (`festas.js`, `catacumbas.js`): ainda não olhados; `festas.js` tem sete emojis de item nas mensagens.
 
 Nada disto foi visto num iPhone ou Mac de verdade: só no WebKit daqui, nos dois tamanhos de tela.
+
+## Feito em 01/01: a janela dos chefes em três partes, e compra que não some (versão 01/01 · 507)
+- **`mvp.js`**: janela maior; lista sempre na ordem do nível; três partes: o bicho com a **história** e as informações embaixo · a lista · as **missões** (quem pede este chefe, com o rosto de quem pediu; o que só ele dá; e as outras missões de chefe,
+  que levam até ele). A etiqueta "46/50" continua na lista. O "!" dourado na aba diz que uma missão aberta precisa de um chefe dali. Abre no chefe que uma missão pede, vivo e perto do nível de quem joga.
+- **`chefes_historia.js`** (novo): 52 histórias curtas. Criado para o jogo, não está no livro; sem contar o que as missões revelam.
+- **Ícones**: dez, esculpidos pela conversa dos desenhos (`kit-kravenox/icones-chefes`, commit `279ed4b`); originais em `3d/arte/originais/icones-chefes`, os do jogo em `3d/arte/ui/chefes_*.webp`.
+- **Compra que não some**: `loja.js` anota no aparelho tudo o que foi comprado (`anotaCompras`, chave `reino-posses-<conta>-<personagem>`) e `devolveCompras()` repõe o que faltar na entrada. Prova de 20 segundos não conta; o gorro de festa também não.
+  A mesma anotação **no servidor** (tabela `posses`, `servidor/src/index.js`, devolvida em `GET /conta/eu`) está escrita e testada no servidor local, mas **AINDA NÃO FOI PUBLICADA**: falta o OK do Rone. Publicar como no `servidor/LEIAME.md`. Até lá vale
+  só a do aparelho. Testado aqui: comprou, o salvamento velho voltou por cima, a compra voltou sozinha.
 
 ## Feito em 01/01: pernas, comparar cartas, quadros arrumados e três eventos no nível de cada um (versão 01/01 · 506)
 **Pernas e montaria**

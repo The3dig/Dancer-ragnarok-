@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 01/01
 
+- **A janela dos chefes mudou**: Agora são três partes: o **bicho com a história dele** e as informações, a lista **na ordem do nível** e, no fim, as **missões que pedem aquele chefe**, com o rosto de quem pediu. O **!** dourado na aba mostra onde uma missão sua precisa de você. Abra pelo botão **MVP**.
 - **Pernas nas heroínas, cartas lado a lado e eventos do seu nível**: **Lyra, Erya e Mãe** ganharam pernas e botas, e todo herói monta com uma perna de cada lado. Na mochila, toque numa **carta** ou peça: em cima fica a que você usa, embaixo a nova, com a diferença. O quadro de **Missões** pode ser arrastado pela barra do título. E os eventos do fim de semana ficam do seu nível: **Primeiro Silêncio** no sábado às 20h, **Fortaleza** no sábado às 21h e **Batalha das Facções** no domingo às 20h. Quem luta ganha prêmio.
 - **As cores da loja agora são as do nome**: Jade é jade, Celeste é azul, Carmesim é carmesim, **em qualquer herói**, e o rosto fica natural. Quem já comprou já está com a cor certa. A **Lâmina da Aurora** foi refeita inteira: o aço começa na cor da noite e amanhece até a ponta.
 - **As montarias estão de corpo novo**: As dez montarias da loja foram refeitas: **mais fortes, com cabeça e patas grandes**, do jeito dos heróis. E já vêm **vestidas desde o primeiro nível**: armadura, sela e enfeites, e a tartaruga com o castelo inteiro. Quem já comprou recebe a nova na hora, com o mesmo crescimento.

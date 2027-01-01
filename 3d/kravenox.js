@@ -661,5 +661,5 @@ const Kvx = (() => {
   /* o automático luta aqui sem ter que escolher bicho (auto.js) e sai dos círculos, da faixa do raio e, no eclipse, corre para a luz (desvio.js) */
   const brinca = () => boss && !boss.dead && naArena() ? { nome: 'O Primeiro Silêncio', img: 'ic_coroa' } : null;
   if (typeof Desvio !== 'undefined') Desvio.fontes.push(() => { const L = teles.map(t => ({ x: t.x, z: t.z, falta: t.t, idade: t.max - t.t, seguro: !t.line && !t.mult, tem: t.line ? (x, z) => inLine({ ...t, w: t.w + 1 }, x, z) : t.mult ? (x, z) => Math.hypot(x - t.x, z - t.z) < t.r + .4 : (x, z) => Math.hypot(x - t.x, z - t.z) < t.r - .6 })), luz = L.find(z => z.seguro); if (luz) L.push({ x: 0, z: 0, falta: luz.falta, idade: luz.idade, seguro: false, tem: () => true }); return L; });
-  return { brinca, luta, premios, init, ocasioes, update, ai, onKill, minimap, addDmg, meteoro, weekId, windowNow, nextStart, info, get active() { return !!boss; } };
+  return { brinca, luta, premios, doFim, init, ocasioes, update, ai, onKill, minimap, addDmg, meteoro, weekId, windowNow, nextStart, info, get active() { return !!boss; } };
 })();

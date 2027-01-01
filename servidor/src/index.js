@@ -130,6 +130,8 @@ export class Contas {
        (o item, as coroas ou a devolução), então nada se perde se a internet cair no meio e nada é entregue duas vezes */
     this.sql.exec(`CREATE TABLE IF NOT EXISTS leilao (id INTEGER PRIMARY KEY AUTOINCREMENT, chave TEXT UNIQUE, item TEXT, preco INTEGER, estado TEXT, posto INTEGER, vend_u TEXT, vend_v INTEGER, vend_n TEXT, vend_ok INTEGER DEFAULT 0, comp_u TEXT, comp_v INTEGER, comp_n TEXT, comp_ok INTEGER DEFAULT 0, vendido INTEGER);
       CREATE INDEX IF NOT EXISTS leilao_e ON leilao (estado, posto); CREATE INDEX IF NOT EXISTS leilao_v ON leilao (vend_u, vend_v, estado); CREATE INDEX IF NOT EXISTS leilao_c ON leilao (comp_u, comp_v, comp_ok);`);
+    /* 🧾 01/01/2027 (o Ludi perdeu uma skin comprada, num salvamento antigo que voltou por cima): o que é comprado na loja fica anotado também aqui, e o jogo devolve o que faltar na entrada */
+    this.sql.exec("CREATE TABLE IF NOT EXISTS posses (usuario TEXT, vaga INTEGER, chave TEXT, quando INTEGER, PRIMARY KEY (usuario, vaga, chave))"); this.temPosse = new Map();
     this.sql.exec("CREATE TABLE IF NOT EXISTS guerra (semana TEXT PRIMARY KEY, gid TEXT, sigla TEXT, quando INTEGER)");   // 🏰 guilda que venceu cada Guerra de Guildas
     this.sql.exec("CREATE TABLE IF NOT EXISTS ranking (cat TEXT, usuario TEXT, vaga INTEGER, nome TEXT, tempo REAL, dano INTEGER, quando INTEGER, PRIMARY KEY (cat, usuario, vaga))");
     // nível de dificuldade (1 a 5) em que foi feito o melhor tempo e o maior dano: nível mais alto vale mais
@@ -157,6 +159,15 @@ export class Contas {
       usuario, vaga, nome, cls, String(j.gender || "").slice(0, 2), lv, Math.max(0, Number(j.xp) || 0), tier, fase, inteiro(j.renasceu, 99), String(j.title || "").slice(0, 40), inteiro(j.zeny), inteiro(j.loja && j.loja.diam), inteiro(j.kills), tempo, c ? c.criado : quando, quando);
     this.sql.exec("INSERT INTO historico (dia, usuario, vaga, lv0, lv, tempo0, tempo) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (dia, usuario, vaga) DO UPDATE SET lv = excluded.lv, tempo = excluded.tempo", diaBR(quando), usuario, vaga, lv, lv, tempo, tempo);
     return true;
+  }
+  /* as compras de beleza do personagem: skins (s:), raros (r:) e visuais (c:). Só anota o que é novo, e nunca apaga (menos quando o personagem é apagado) */
+  posses(usuario, vaga, jogo) {
+    let j; try { j = JSON.parse(jogo); } catch (e) { return; } if (!j || typeof j !== "object") return; const ch = usuario + "|" + vaga, L = [], limpa = k => /^[a-z0-9_:-]{1,48}$/i.test(k);
+    for (const [k, v] of Object.entries((j.loja && j.loja.skins) || {})) if (v === 1 && limpa(k)) L.push("s:" + k);
+    for (const [k, v] of Object.entries((j.loja && j.loja.raros) || {})) if (v && limpa(k)) L.push("r:" + k);
+    for (const [k, v] of Object.entries((j.cos && j.cos.own) || {})) if (v && limpa(k) && !/^gorro/.test(k)) L.push("c:" + k);   /* o gorro de festa tem prazo */
+    let T = this.temPosse.get(ch); if (!T) { T = new Set(this.sql.exec("SELECT chave FROM posses WHERE usuario = ? AND vaga = ?", usuario, vaga).toArray().map(r => r.chave)); if (this.temPosse.size > 2000) this.temPosse.clear(); this.temPosse.set(ch, T); }
+    for (const k of L.slice(0, 400)) if (!T.has(k)) { this.sql.exec("INSERT OR IGNORE INTO posses (usuario, vaga, chave, quando) VALUES (?, ?, ?, ?)", usuario, vaga, k, Date.now()); T.add(k); }
   }
   /* personagens salvos antes desta tabela existir: entram aos poucos, com a data em que foram vistos de verdade */
   completa(max = 60) {
@@ -376,7 +387,8 @@ export class Contas {
       if (p[0] === "sair" && req.method === "POST") { this.sql.exec("DELETE FROM sessoes WHERE token = ?", (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "")); return json({ ok: true }); }
       if (p[0] === "eu" && req.method === "GET") {
         const vagas = this.sql.exec("SELECT vaga, jogo, vida, atualizado FROM vagas WHERE usuario = ? ORDER BY vaga", usuario).toArray();
-        return json({ usuario, vagas });
+        const posses = {}; try { for (const r of this.sql.exec("SELECT vaga, chave FROM posses WHERE usuario = ?", usuario).toArray()) (posses[r.vaga] = posses[r.vaga] || []).push(r.chave); } catch (e) { }
+        return json({ usuario, vagas, posses });
       }
       if (p[0] === "vaga") {
         const i = Number(p[1]);
@@ -386,6 +398,7 @@ export class Contas {
           if (!jogo || jogo.length > 400000 || (vida && vida.length > 400000)) return json({ erro: "dados grandes demais" }, 413);
           this.sql.exec("INSERT INTO vagas (usuario, vaga, jogo, vida, atualizado) VALUES (?, ?, ?, ?, ?) ON CONFLICT (usuario, vaga) DO UPDATE SET jogo = excluded.jogo, vida = COALESCE(excluded.vida, vagas.vida), atualizado = excluded.atualizado", usuario, i, jogo, vida, Date.now());
           try { this.ficha(usuario, i, jogo); } catch (e) { }                 // 📇 a ficha nunca pode atrapalhar o salvamento
+          try { this.posses(usuario, i, jogo); } catch (e) { }
           return json({ ok: true });
         }
         if (req.method === "DELETE") {
@@ -394,6 +407,7 @@ export class Contas {
           /* 🔨 leilão: o lote aberto do personagem apagado sai; o que ele tinha a receber não passa para quem nascer na mesma vaga */
           this.sql.exec("DELETE FROM leilao WHERE vend_u = ? AND vend_v = ? AND estado = 'aberto'", usuario, i); this.sql.exec("UPDATE leilao SET vend_ok = 1 WHERE vend_u = ? AND vend_v = ?", usuario, i); this.sql.exec("UPDATE leilao SET comp_ok = 1 WHERE comp_u = ? AND comp_v = ?", usuario, i);
           this.sql.exec("DELETE FROM jogadores WHERE usuario = ? AND vaga = ?", usuario, i); this.fichas.delete(usuario + "|" + i); this.cacheNiveis = null;
+          this.sql.exec("DELETE FROM posses WHERE usuario = ? AND vaga = ?", usuario, i); this.temPosse.delete(usuario + "|" + i);
           return json({ ok: true });
         }
       }

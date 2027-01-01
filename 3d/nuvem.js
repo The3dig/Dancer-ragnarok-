@@ -26,6 +26,7 @@ const Nuvem = (() => {
   const digital = t => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let n = 0; n < t.length; n++) { const c = t.charCodeAt(n); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return ((b >>> 0).toString(36) + (a >>> 0).toString(36)); };
   const marca = (i, jogo) => digital(usuario + '|' + i + '|' + jogo), base = [[], [], []], veio = [null, null, null];   /* base: o salvamento do servidor de onde este jogo continua, e o que ele mandou depois; veio: as vagas como vieram nesta entrada */
   const segue = (t, m) => { try { const o = JSON.parse(t); return !!(o && Array.isArray(o._b) && o._b.includes(m)); } catch (e) { return false; } }, nomeDe = t => { try { return JSON.parse(t).name; } catch (e) { return null; } };
+  let posses = {};   /* vaga -> o que já foi comprado (o servidor anota à parte); a loja devolve o que faltar (loja.js, devolveCompras) */
   let visto = 0, conferido = false;                    // última conversa boa com o servidor sobre a vaga; e se já conferiu a vaga depois de entrar
 
   async function api(metodo, caminho, corpo, extra = {}) {
@@ -59,7 +60,7 @@ const Nuvem = (() => {
       for (const i of sobra) { set('reino-reserva-' + i, get('reino-slot-' + i)); set('reino-reserva-vida-' + i, get('reino-vida-v1-' + i)); }   // sem vaga livre: guarda uma cópia
       j = await api('GET', '/conta/eu');
     }
-    for (let i = 0; i < 3; i++) { base[i] = []; veio[i] = null; delete enviado[i]; }
+    posses = j.posses || {}; for (let i = 0; i < 3; i++) { base[i] = []; veio[i] = null; delete enviado[i]; }
     for (const v of j.vagas) {
       const i = v.vaga, m = marca(i, v.jogo), eu = get('reino-slot-' + i), sitio = get('reino-vida-v1-' + i); let jogo = v.jogo, vida = v.vida || null; base[i] = [m]; enviado[i] = jogo + '|' + (vida || '');
       if (eu && eu !== jogo && segue(eu, m) && nomeDe(eu) === nomeDe(jogo)) {   /* saiu do jogo e o último envio não chegou: a cópia do aparelho é a continuação exata da do servidor */
@@ -114,5 +115,5 @@ const Nuvem = (() => {
   async function sair() { if (window.Volta) Volta.esquece(); try { await enviar(atual(), true); await api('POST', '/conta/sair'); } catch (e) { } token = null; set('reino-token', null); set('reino-usuario', null); (window.recarregar || (() => location.reload()))(); }
   function avisoLogin() { token = null; set('reino-token', null); if (typeof log === 'function') log('🔑 Sua sessão acabou. Entre de novo com usuário e senha.', 'bad'); setTimeout(() => (window.recarregar || (() => location.reload()))(), 2500); }
   async function valida() { try { await api('GET', '/conta/valida'); return true; } catch (e) { if (e.status === 401) return false; return null; } }
-  return { api, parar() { parado = true; }, get parado() { return parado; }, base: i => base[i] || [], repoe, entrar, baixar, enviar, apagar, nome, sair, valida, avisoLogin, WS, get logado() { return !!token; }, get token() { return token; }, get usuario() { return usuario; } };
+  return { api, parar() { parado = true; }, get parado() { return parado; }, base: i => base[i] || [], posses: i => posses[i] || [], repoe, entrar, baixar, enviar, apagar, nome, sair, valida, avisoLogin, WS, get logado() { return !!token; }, get token() { return token; }, get usuario() { return usuario; } };
 })();

@@ -102,9 +102,24 @@ const Loja = (() => {
     if (k.asas && Math.random() < dt * 22) { const sd = Math.random() < 0.5 ? -1 : 1, t2 = Math.random();
       solta(new THREE.Vector3(x + sd * (0.35 + t2 * 1.1), y + 1.5 + Math.sin(t2 * 3) * 0.5 - t2 * 0.3, z), k.asas, { size: rand(0.18, 0.32), v: new THREE.Vector3(sd * 0.3, 0.4, 0), drag: 0.6, life: 0.6, op: 0.75 }); }
   }
+  /* 🧾 01/01/2027: compra não some. O Ludi: "a skin que eu comprei por 900 diamantes não tô mais com ela, é uma toda branca". O servidor anota cada compra à parte (posses); se o
+     salvamento que abriu for mais velho que a compra, ela volta aqui. A do Ludi é de antes da anotação existir: volta pelo nome do personagem, uma vez */
+  let devolvi = null, anotaT = 0;
+  /* a mesma anotação, no aparelho: conta + nome do personagem. Vale mesmo sem a do servidor */
+  const chaveP = () => `reino-posses-${typeof Nuvem !== 'undefined' && Nuvem.usuario || 'local'}-${String(P.name).toLowerCase()}`, posseAq = () => { try { return JSON.parse(localStorage.getItem(chaveP()) || '[]'); } catch (e) { return []; } };
+  function anotaCompras() {
+    const s = S(), L = [...Object.keys(s.skins).filter(k => s.skins[k] === 1).map(k => 's:' + k), ...Object.keys(s.raros || {}).filter(k => s.raros[k]).map(k => 'r:' + k), ...Object.keys((P.cos && P.cos.own) || {}).filter(k => P.cos.own[k] && !/^gorro/.test(k)).map(k => 'c:' + k)]; if (!L.length) return;
+    const A = posseAq(), T = new Set(A); L.forEach(k => T.add(k)); if (T.size > A.length) try { localStorage.setItem(chaveP(), JSON.stringify([...T])); } catch (e) { }
+  }
+  function devolveCompras() {
+    const quem = P.name + '|' + (typeof Contas !== 'undefined' ? Contas.slot : 0); if (devolvi === quem) return; devolvi = quem; const s = S(), V = []; let L = posseAq(); try { L = [...new Set([...L, ...Nuvem.posses(Contas.slot)])]; } catch (e) { }
+    for (const k of L) { const t = k[0], id = k.slice(2); if (t === 's' && SKINS[id] && s.skins[id] !== 1) { s.skins[id] = 1; V.push(SKINS[id].n); } else if (t === 'r' && !(s.raros && s.raros[id])) { const [c, i] = id.split(':'), R = RAROS[c] && RAROS[c].de()[i]; if (R) { (s.raros = s.raros || {})[id] = 1; V.push(R.n); } } else if (t === 'c' && P.cos && P.cos.own && !P.cos.own[id]) { P.cos.own[id] = 1; V.push('um visual'); } }
+    if (String(P.name).toLowerCase() === 'ludivicki' && !s.devolvEsq) { s.devolvEsq = 1; if (s.skins.esqueleto !== 1) { s.skins.esqueleto = 1; V.push(SKINS.esqueleto.n); } }
+    if (!V.length) return; salvar(); banner('VOLTOU PARA VOCÊ'); log(`💎 Uma compra sua não estava neste salvamento e voltou: <b>${[...new Set(V)].join('</b>, <b>')}</b>. Está na Loja do Reino, pronta para usar.`, 'gold');
+  }
   function update(dt) {
     if (typeof running === 'undefined' || !running) return;
-    passeDia();
+    passeDia(); devolveCompras(); if ((anotaT -= dt) < 0) { anotaT = 20; anotaCompras(); }
     const u = S().usa; if (u && temSkin(u) && !P.dead) particulas(P, u, P.x, P.y, P.z, P.moving, dt);
     if (typeof Net !== 'undefined' && Net.peers) for (const r of Net.peers()) { const s = r.s; if (!s || !(s.sk || s.au || s.rs) || s.st === 'd' || !r.g || !r.g.visible || Math.hypot(r.x - P.x, r.z - P.z) > 35) continue; Vestido.solta(Vestido.de(s), r.fx, r.x, r.g.position.y, r.z, s.st === 'm' || s.st === 'r', dt); }   /* 31/12: a aura e o rastro dos outros nunca saíam (o relógio deles era zerado a cada quadro), e os da Loja de Visuais nem iam na presença */
   }
@@ -382,5 +397,5 @@ const Loja = (() => {
   const meu = () => { const u = S().usa; return u && temSkin(u) ? u : null; };
   /* 🎁 link de presente: .../mmo/?presente=CODIGO abre sozinho quando o personagem entra no mundo */
   { let c = null; try { c = new URLSearchParams(location.search).get('presente'); } catch (e) { } if (c) { const k = setInterval(() => { if (typeof running === 'undefined' || !running || dialogOpen || !P.name) return; clearInterval(k); setTimeout(() => { aviso = ''; usarCodigo(c); if (aviso && !aviso.startsWith('✅')) log(aviso, 'bad'); aviso = ''; }, 3500); }, 800); } }
-  return { abrir, celebrar, update, particulas, onKill, pontos, pres, fxDe, brilhoDe, meu, SKINS, PRODUTOS, entregar, darDiam(n) { S().diam += n; }, get diam() { return S().diam; }, RAROS, compraRaro };
+  return { _dev: () => { devolvi = null; devolveCompras(); }, abrir, celebrar, update, particulas, onKill, pontos, pres, fxDe, brilhoDe, meu, SKINS, PRODUTOS, entregar, darDiam(n) { S().diam += n; }, get diam() { return S().diam; }, RAROS, compraRaro };
 })();

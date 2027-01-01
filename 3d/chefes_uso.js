@@ -50,5 +50,5 @@ const ChefesUso = (() => {
   const CHAVE = 'kvx_chefes_hist', MAX = 5; let H = null; const ler = () => H || (H = tenta(() => JSON.parse(localStorage.getItem(CHAVE)), null) || {});
   function viu(l) { const h = ler(); let novo = false; for (const o of l || []) { if (!o || !o.matou || !o.quando) continue; const L = h[o.id] || (h[o.id] = []); if (L.some(q => q[1] === o.quando)) continue; L.push([String(o.matou).slice(0, 24), o.quando]); L.sort((a, b) => b[1] - a[1]); L.length = Math.min(L.length, MAX); novo = true; } if (novo) try { localStorage.setItem(CHAVE, JSON.stringify(h)); } catch (e) { } }
   const ultimos = id => ler()[id] || [];
-  return { de, vezes, quedas, viu, ultimos, pedidos };
+  return { de, vezes, quedas, viu, ultimos, pedidos, serve };
 })();

@@ -190,5 +190,5 @@ const Verme = (() => {
   /* o automático luta aqui sem ter que escolher bicho (auto.js) e sai dos círculos (desvio.js) */
   const brinca = () => boss && !boss.dead && naArena() ? { nome: 'O Verme Colossal', img: 'ic_coroa' } : null;
   if (typeof Desvio !== 'undefined') Desvio.fontes.push(() => avisos.map(a => ({ x: a.x, z: a.z, falta: a.t, idade: a.max - a.t, tem: (x, z) => Math.hypot(x - a.x, z - a.z) < a.r + .4 })));
-  return { brinca, luta, premios, modelo, ocasioes, ai, update, addDmg, onKill, pres, txtLuta, msgFundo, acordado, proximo, get ativo() { return !!boss; } };
+  return { brinca, luta, premios, doFim, modelo, ocasioes, ai, update, addDmg, onKill, pres, txtLuta, msgFundo, acordado, proximo, get ativo() { return !!boss; } };
 })();
