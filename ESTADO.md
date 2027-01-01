@@ -2,8 +2,8 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-e3bbmb`** (versão 01/01 · 493, site v638). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-e3bbmb` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-68jtq6`** (versão 01/01 · 494, site v639). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-68jtq6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,24 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 493**
-- `sw.js`: dancarina-v643 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v638
-- Último aviso em `3d/avisos.js`: **n477**
+- Tela de entrada: **versão 01/01 · 494**
+- `sw.js`: dancarina-v644 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v639
+- Último aviso em `3d/avisos.js`: **n478**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 01/01: Desafio dos Bonecos refeito e prêmios do castelo por nível (versão 01/01 · 494)
+Rone, sobre os eventos: "Isso é uma coisa que não atacamos", "Sim e veja as recompensas elas podem estar ultrapassado ou com ícones ruins". Revisão dos eventos, um por um; este é o primeiro.
+- **O defeito:** um ponto valia nível x 120 de dano. Do nível 110 para cima o herói faz de 600 mil a 160 milhões por segundo: o primeiro golpe dava os 12 pontos e o evento acabava, com 2 dos 6 prêmios.
+- **Agora (`castelo.js`):** um boneco acende por vez (coluna de luz, seta, "Bata neste!"). Correr até ele e bater até a luz quebrar: 4 s para quem bate forte, até 15 s para quem está começando (`REGUA`,
+  dano de um herói fraco por nível, medido em `scripts/teste/balanco`). De cada 5, um é o boneco MVP, que vale 3. A caça automática só mira o aceso (`m.apagado`). Durante o desafio os bonecos ficam no nível de quem joga.
+- **Prêmios das cinco brincadeiras:** `premiosDe(L)`, um a cada 5 pontos, 6 por noite, com o que a faixa usa (100+: Brasa, Fragmento do Vazio, Dourado) e a poção certa do nível. O 6º traz 1 Emblema do Campeão. Coroas 500 x nível em cada.
+  Nenhuma faixa recebe menos do que recebia. Escolha nossa.
+- **`3d/premios.js` (novo):** `Premios.da/html/curto/aviso/pot/xp` e `Placar.mostra/some`. A mensagem de prêmio escrevia o emoji do item; agora sai o desenho. O placar mostra pontos, o próximo prêmio, o tempo e a colocação dos membros (`cg` na presença).
+- **Painel da guilda e quadro do castelo:** o evento de hoje, os 6 prêmios do nível de quem olha e a semana, com ícone certo. Ícone novo `ui/ic_boneco` (`scripts/icones/menu/pecas6.py`).
+- **Junto:** boneco MVP de treino do nível 200 tinha menos defesa que o comum (`defDe` usa a conta do Devorador); treino vai até o nível 300; o aviso "passou por um portal e não entrou" saía a cada 20 s em qualquer lugar com a caça ligada (`tower.js`, ordem da conta).
+- **Testado** no WebKit deste computador (844×390 e 1366×700), com o relógio em 20:59 e 21:30: começa, conta, paga, fecha; níveis 10, 30, 45, 120, 200 e 300; à mão e no automático. **Não testado:** iPhone e Mac de verdade, e duas pessoas da mesma guilda juntas.
+- **Desfazer:** `git revert c27f67e` e publicar.
 
 ## Feito em 01/01: habilidade do 11 ao 15 com os pontos que sobram (versão 01/01 · 493)
 Print de um jogador que o Rone mandou: as quatro classes no 10/10 e 34 pontos parados ("maximizar alguma skill até o 15").
