@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 01/01
 
+- **A loja não estica mais ninguém**: No computador, com a imagem em qualidade menor, as montarias, as skins e o seu herói apareciam **compridos e magros** no palco da loja. Agora tudo aparece na forma certa e mais nítido, também no Livro de Chapéus e nos Pets.
 - **Desafio dos Bonecos novo**: Hoje às 21h, no castelo da guilda: um boneco acende por vez, corra até ele e bata até a luz quebrar. Os **6 prêmios da noite** agora seguem o seu nível, e o último traz um **Emblema do Campeão**.
 - **Habilidades até o nível 15**: Sobrou ponto de habilidade? Quando **todas** as que você já pode aprender estiverem no **10**, cada uma pode subir até o **15**. Do 11 ao 15 cada nível dá um ganho menor. E a janela agora diz quanto cada reforço dá: ataque, magia, defesa e velocidade.
 - **A caça da missão ficou obediente**: Mudou de destino? A caça que estava esperando é **cancelada**. Completou o que a missão pediu? Ela **para sozinha**. Acabaram os bichos por perto? O herói **vai até os outros** do mapa em vez de ficar parado. A caça que você liga no botão AUTO continua igual.
