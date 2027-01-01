@@ -1,7 +1,8 @@
 # Peças das mulheres esculpidas: corpo, mangas largas, xale, penteados e enfeites. Mesmas medidas do boneco do jogo.
+from cara import *
 from roupa import *
 CAB_ = np.array((0, .020, 1.700))      # de onde saem as linhas do cabelo
-_zf = [.80, .90, .985, 1.06, 1.14, 1.22, 1.30, 1.36, 1.41, 1.45]; _rxf = [.170, .166, .150, .143, .153, .171, .180, .166, .118, .074]; _ryf = [.130, .126, .113, .108, .116, .126, .122, .108, .086, .068]
+_zf = [.80, .90, .985, 1.06, 1.14, 1.22, 1.30, 1.36, 1.41, 1.45]; _rxf = [.170, .168, .160, .145, .153, .171, .180, .166, .118, .074]; _ryf = [.130, .128, .122, .110, .116, .126, .122, .108, .086, .068]
 def corpete(busto=.7, passo=.0036, ruga=.0032, sem=2, z0=.90, gordo=0.0):
     """o corpo do vestido, da cintura ao pescoço"""
     V = Barro((-.27, -.24, z0 - .02), (.27, .20, 1.48), passo); X, Y, Z = V.grade(); g = gordo * np.exp(-((Z - 1.02) / .13) ** 2); rx, ry = np.interp(Z, _zf, _rxf) + .06 * g, np.interp(Z, _zf, _ryf) + .09 * g; q = np.sqrt((X / rx) ** 2 + ((Y - .004) / ry) ** 2); V.D = ((q - 1) * np.minimum(rx, ry) * .92).astype(F)
@@ -19,7 +20,7 @@ def antebraco(l, r=(.036, .027)):
     """o braço de pele que se vê dentro da manga"""
     B, C = COTOV * (l, 1, 1), PUNHO * (l, 1, 1); V = Barro(np.minimum(B, C) - .07, np.maximum(B, C) + .07, .0026); V.tubo([B + (0, 0, .0), (B + C) / 2, C, C + (C - B) * .10], [r[0], r[0] * .96, r[1], r[1] * .95], .01); v, f, _ = V.malha(); z = np.zeros(len(v), F); return v, f, dict(viva=z, olheira=z, labio=z, oco=z)
 def mao_nua(l, jeito, gordo=.92):
-    v, f, _ = mao(l, jeito, gordo=gordo); W = PUNHO * (l, 1, 1); z = np.zeros(len(v), F); d = W[2] - v[:, 2]; return v, f, dict(viva=(.55 * np.exp(-((d - .085) / .016) ** 2)).astype(F), olheira=z, labio=z, oco=z)
+    v, f, _ = mao(l, jeito, gordo=gordo); W = PUNHO * (l, 1, 1); z = np.zeros(len(v), F); d = W[2] - v[:, 2]; return v, f, dict(viva=(.22 * np.exp(-((d - .085) / .016) ** 2)).astype(F), olheira=z, labio=z, oco=z)
 
 
 def xale(V, corpo, e0=64, e1=-8, abre=17, bico=17, bicos=11, o=.012, sem=3, n=46, m=170, grossa=.006, ruga=.006, lado=0):
