@@ -2,6 +2,10 @@
 
 Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novidades do botão 📢 Avisos, no menu ❓).
 
+## 01/01
+
+- **A caça da missão ficou obediente**: Mudou de destino? A caça que estava esperando é **cancelada**. Completou o que a missão pediu? Ela **para sozinha**. Acabaram os bichos por perto? O herói **vai até os outros** do mapa em vez de ficar parado. A caça que você liga no botão AUTO continua igual.
+
 ## 31/12
 
 - **A Cartomante Zaíra ganhou vida**: A cartomante de Solmira foi **esculpida de novo**: o mesmo cabelo preto, a tiara de pedra violeta, as moedas na saia e o orbe na mão, agora com olhar que acompanha você e a **boca que mexe** quando ela fala.
