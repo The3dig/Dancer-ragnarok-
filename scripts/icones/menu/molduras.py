@@ -11,7 +11,6 @@ def moldura(H, vao, placa_, metal, filete, fundo, enfeite, borda=.05, quina=.10,
     a, b = px_(vao[0], vao[1], H), px_(vao[2], vao[3], H); c, d = px_(placa_[0], placa_[1], H), px_(placa_[2], placa_[3], H); h = H / 200
     def vaz(X, Z):
         j = janela(X, Z, a[0], b[1], b[0], a[1], .06)
-        if arco: j = np.maximum(j, -(np.minimum(np.hypot(X, Z - (a[1] - .86)) - .86, Z - (a[1] - .86))))  if False else j
         return np.minimum(j, janela(X, Z, c[0], d[1], d[0], c[1], .05))
     f = lambda X, Z: np.maximum(sd_caixa(X, Z, 0, 0, 1.13, h - .07, quina), -vaz(X, Z)); objeto('metal', extruda(f, .11, borda, 1.3, h + .1, .010), metal)
     objeto('fundo', extruda(lambda X, Z: sd_caixa(X, Z, 0, 0, 1.06, h - .14, .05), .03, .01, 1.3, h + .1, .02, y=.10), fundo)
@@ -75,8 +74,8 @@ def ondula(m, k=1.0, y=0.0): v = np.array(m[0], F); v[:, 1] += (k * ONDA(v[:, 0]
 def maior(k, z0):
     for o in bpy.data.objects:
         if o.type == 'MESH' and o.name.split('.')[0] not in ('pano', 'listra', 'fio', 'franja', 'mastro'): o.scale = (k, k, k); o.location = (0, -.02, z0 * (1 - k) + .12)
-def estandarte(c0, c1, c2, fio, emblema, larg=1.20, alto=2.50, bico=.62, ponta_=False, mastro=False, listra=None, franja=False, zoom=1.32):
-    P = [(-larg, alto), (larg, alto), (larg, -alto + (bico if ponta_ else 0)), (0, -alto + (0 if ponta_ else bico)), (-larg, -alto + (bico if ponta_ else 0))]; f = lambda X, Z: sd_poly(X, Z, P); k = lambda g, e, y=0, p=.014: ondula(extruda(g, e, .01, 1.34, 2.62, p), 1, y)
+def estandarte(c0, c1, c2, fio, emblema, larg=1.20, alto=2.50, bico=.62, ponta_=False, mastro=False, listra=None, franja=False, zoom=1.32, quadro=(2.56, 5.12), cabo=1.27):
+    P = [(-larg, alto), (larg, alto), (larg, -alto + (bico if ponta_ else 0)), (0, -alto + (0 if ponta_ else bico)), (-larg, -alto + (bico if ponta_ else 0))]; f = lambda X, Z: sd_poly(X, Z, P); k = lambda g, e, y=0, p=.014: ondula(extruda(g, e, .01, 1.34, alto + .12, p), 1, y)
     objeto('pano', k(lambda X, Z: f(X, Z) + .02, .02), m_tecido(c0, c1, c2, trama=60)); ou = fio
     if listra: objeto('listra', k(lambda X, Z: np.maximum(f(X, Z) + .06, listra[0](X, Z)), .022, -.012), listra[1])
     G = [k(lambda X, Z: np.abs(f(X, Z) + .05) - .045, .035, -.02), k(lambda X, Z: np.abs(f(X, Z) + .24) - .016, .03, -.02)]; Q = [np.array(a, float) for a in P + P[:1]]; C = []
@@ -87,8 +86,8 @@ def estandarte(c0, c1, c2, fio, emblema, larg=1.20, alto=2.50, bico=.62, ponta_=
         q = []
         for a, b in zip(Q[2:-2], Q[3:-1]): q += [tubo_malha_([(x, 0, z), (x + .01, -.01, z - .22)], [.020, .026], 5) for x, z in (a + (b - a) * t for t in np.linspace(0, 1, 26))]
         objeto('franja', solta([ondula(a, 1, -.01) for a in q]), m_cera('#6a4010', '#d8a040', '#2a1404'))
-    if mastro: objeto('mastro', solta([tubo_malha_([(-1.27, -.16, alto + .02), (1.27, -.16, alto + .02)], [.05, .05], 10)] + [poe(bola_(.085), (s * 1.24, -.16, alto + .02)) for s in (-1, 1)]), ou)
-    emblema(); maior(zoom, .2); frente_(2.56, 5.12, arg('px', '512'), expo=.30)
+    if mastro: objeto('mastro', solta([tubo_malha_([(-cabo, -.16, alto + .02), (cabo, -.16, alto + .02)], [.05, .05], 10)] + [poe(bola_(.085), (s * (cabo - .03), -.16, alto + .02)) for s in (-1, 1)]), ou)
+    emblema(); maior(zoom, .2); frente_(*quadro, arg('px', '512'), expo=.30)
 OURO_E = lambda: m_ouro('#6a3c08', '#e0a030', '#f8cc68', zinabre=0, rug=(.2, .4))
 def plano(f, e=.05, y=-.10, q=.03, l=1.2, a=1.4, p=.012): return ondula(extruda(f, e, q, l, a, p), .6, y)
 def estandarte_espadas():

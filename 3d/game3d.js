@@ -1625,7 +1625,7 @@ function npcMark(n) {
 }
 // o que cada NPC de serviço faz, em cima da cabeça (ideia do Ludi): 🧪 consumíveis e equipamentos, ❤️ cura, ⚒️ ferreiro, 🧭 viagem
 const PAPEL = { guerra: '🏰', arena: '⚔️', templo: '🏛️', cartas: '🃏', shop: '🧪', healer: '❤️', smith: '⚒️', warp: '🧭', pescador: '🎣' };
-// ícones pintados sobre a cabeça dos NPCs (folha do Gemini, pedido do Rone); o emoji fica só de reserva
+// ícones pintados sobre a cabeça dos NPCs (nossos desde 31/12, scripts/icones/menu); o emoji fica só de reserva
 const ICO_NPC = { '🧪': 'pocao', '❤️': 'coracao', '⚒️': 'bigorna', '🧭': 'mapa', '🎣': 'pesca', '🃏': 'cartas', '⚔️': 'espadas', '🏛️': 'templo', '🏰': 'castelo', '🧳': 'mala' }, ICO_NPC_T = {};
 /* 23/12: marca de missão, ícone de NPC e coluna de luz vão sumindo quando estão colados na câmera (o "!" tapava metade da tela) */
 function somePerto(m) {
@@ -1888,7 +1888,7 @@ setInterval(() => {
   P.dicaSkill2 = 1; banner('💡 USE AS SUAS HABILIDADES'); log(`💡 Você tem <b>${ativas.map(sk => sk.icon + ' ' + sk.name).join(', ')}</b>, mas ainda não usou. Elas <b>não são automáticas</b>: toque no ícone na <b>barra de baixo</b> (ou tecla 1 a 8). Fazem muito mais dano que o ataque normal!`, 'gold');
 }, 20000);
 // 🎨 o emoji do começo da linha vira o ícone pintado do jogo, quando existe um (pedido do Rone, 04/12)
-// ícone pintado pequeno (folhas do Gemini em arte/ui), para usar no lugar de emoji nas janelas
+// ícone pintado pequeno (arte/ui, feitos em scripts/icones/menu), para usar no lugar de emoji nas janelas
 function uiIc(n, cls = 'ui-ic') { return `<img class="${cls}" src="${(window.GAME_BASE || '')}arte/ui/${n}.webp" alt="">`; }
 const UI_TAB = { tudo: 'inv_tudo', arma: 'inv_armas', roupa: 'inv_roupas', equip: 'inv_equip', mat: 'inv_material', carta: 'inv_cartas', uso: 'inv_usaveis', sitio: 'inv_sitio', missao: 'btn_missoes2', mascote: 'ic_pegada' };
 const LOG_IC = { /* folha E (07/12) e ícones que já existiam */ '✨': 'ic_faisca', '🔥': 'ic_chama', '🎤': 'ic_trombeta', '📢': 'ic_trombeta', '⚗': 'ic_alambique', '⚠': 'ic_aviso', '🏠': 'ic_casa', '⚒': 'ic_forja', '🔨': 'ic_forja', '🚫': 'ic_proibido', '💧': 'ic_gota', '📦': 'ic_caixote', '💔': 'ic_coracao_partido', '🚪': 'ic_porta', '🗿': 'ic_estatua', '🗡': 'ic_adaga', '⚖': 'ic_balanca', '🪝': 'ic_anzol', '🌱': 'ic_broto', '🔮': 'ic_bola_cristal', '💰': 'ic_moedas', '🐦': 'ic_passaro', '📌': 'ic_alfinete', '✅': 'ic_selo', '♻': 'ic_ciclo', '🪤': 'ic_isca', '🃏': 'inv_cartas', '🐛': 'ic_verme', '🗼': 'dg_torre', '🏛': 'dg_templo', '🏪': 'btn_loja', '🤝': 'btn_trocar', '🏰': 'ic_guilda', '🤖': 'ic_engrenagem', '📅': 'btn_tarefas', '🎟': 'ic_bilhete', '👂': 'ic_orelha', '🌙': 'ic_lua', '🎁': 'ic_presente', '📨': 'ic_carta', '✉️': 'ic_carta', '🐾': 'ic_pegada', '📖': 'ic_livro', '📚': 'ic_livro', '🌍': 'ic_globo', '💬': 'btn_chat', '👥': 'btn_grupo', '🛡️': 'ic_guilda', '🏆': 'ic_trofeu', '💀': 'ic_caveira', '☠️': 'btn_kvx', '☠': 'btn_kvx', '📜': 'btn_missoes2', '🧭': 'ic_mapa', '⚙️': 'ic_engrenagem', '⚙': 'ic_engrenagem', '👑': 'ic_coroa', '🔔': 'ic_sino', '📣': 'ic_sino', '🎒': 'btn_bag', '⚔️': 'ic_espadas', '⭐': 'btn_evo', '💝': 'btn_amigos' };
@@ -3829,7 +3829,7 @@ function toggleSkills() {
 }
 
 // ---------------------------------------------------------------- diálogos
-// desenhos do Gemini nos painéis (lá eles ficam bonitos; em pé no mundo 3D pareciam figurinha colada, Rone 04/12)
+// desenhos nos painéis (lá eles ficam bonitos; em pé no mundo 3D pareciam figurinha colada, Rone 04/12)
 /* 24/12: cartão-postal redondo de cada cidade, a foto do lugar de verdade (scripts/selos_cidades.js). Antes era uma barraca solta no meio da tela e não dava para saber que cidade era (print do Rone) */
 const ARTE_CIDADE = { solmira: 'a capital do Reino', kharum: 'o oásis das Areias Rubras', cidadela: 'na beira da fenda', acampamento: 'a caminho de Valdora', clareira: 'o coração da Floresta Morta', praia: 'a vila dos pescadores', vigilia: 'antes do Vale dos Mortos', refugio: 'acima da Cidade Submersa', margem: 'no Rio das Memórias' };
 const seloCidade = z => (window.GAME_BASE || '') + 'arte/ui/selo_' + z + '.webp';
