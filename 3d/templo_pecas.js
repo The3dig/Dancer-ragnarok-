@@ -1,6 +1,6 @@
 // =====================================================================
 //  🏛️ As salas do Templo do Eco Selado no ateliê (24/12). O templo é ideia do Rone; criado para o jogo, não está no livro.
-//  O piso, a parede, o friso, o teto, a porta do olho e a tábua continuam sendo as pinturas dele (Gemini, 06/12); aqui entram as
+//  O piso, a parede, o friso, o teto, a porta do olho e a tábua são as nossas pedras de 31/12 (scripts/icones/menu/pedras.py); aqui entram as
 //  formas: colunas com volutas, os Guardiões da Escuta, braseiros, lâminas, altares, espelhos, o abismo de verdade e os pilares.
 //  As regras e as medidas são do templo.js: sala de 12 x 30 m, 6 m de altura, porta em z = -13,4.
 //   TemploEco3D.veste(sala, i)  monta o cenário da sala i (0 a 5) e devolve { fogos } ; as peças que se mexem são do templo.js

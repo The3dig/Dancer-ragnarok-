@@ -8,7 +8,7 @@ const Tower = (() => {
   const STONE = 0x2a2430, STONE_D = 0x1a1620, PURPLE = 0x9a4dff, RED = 0xff2a2a;
   const glow = c => new THREE.MeshLambertMaterial({ color: c, emissive: c, emissiveIntensity: 1 });
   const lam = c => new THREE.MeshLambertMaterial({ color: c, flatShading: true });
-  // arte pintada da Torre (folha do Gemini, pedido do Rone: tudo medieval). Criado para o jogo, não está no livro.
+  // arte da Torre, feita aqui em 31/12 (scripts/icones/menu/torre_pecas_art.py; pedido do Rone: tudo medieval). Criado para o jogo, não está no livro.
   const ARTE_T = {};
   const arteT = (n, pasta = 'torre') => ARTE_T[n] || (ARTE_T[n] = (() => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/' + pasta + '/' + n + '.webp'); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; })());
 
@@ -73,7 +73,7 @@ const Tower = (() => {
     g.strokeStyle = '#1a0e10'; g.lineWidth = 3; g.beginPath(); g.moveTo(32, 8); g.lineTo(32, 126); g.moveTo(8, 70); g.lineTo(56, 70); g.moveTo(8, 100); g.lineTo(56, 100); g.stroke();
     g.beginPath(); g.arc(32, 38, 9, 0, TAU); g.stroke(); g.lineWidth = 4; arco(); g.stroke();
   });
-  const vitM = new THREE.MeshBasicMaterial({ map: arteT('vitral_vidro'), toneMapped: false });   // só o vidro pintado (Gemini); a moldura é de pedra 3D
+  const vitM = new THREE.MeshBasicMaterial({ map: arteT('vitral_vidro'), toneMapped: false });   // só o vidro; a moldura é de pedra 3D
   // janela em ogiva 3D: vidro com a ponta em arco, moldura de pedra saliente e peitoril (antes era o desenho inteiro colado na parede
   // e o Rone achou que parecia figura jogada, 04/12)
   const molduraM = new THREE.MeshLambertMaterial({ color: 0xb4a894, flatShading: true });
@@ -127,7 +127,7 @@ const Tower = (() => {
   const nevoaGeo = new THREE.ShapeGeometry(formaPorta, 24); { const pos = nevoaGeo.attributes.position, uv = nevoaGeo.attributes.uv; for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / 4.6, pos.getY(i) / 7.7); }
   const portalM = new THREE.MeshBasicMaterial({ map: NEVOA, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.85, side: THREE.DoubleSide });
   const doorGlow = new THREE.Mesh(nevoaGeo, portalM); doorGlow.position.set(0, 0, dz - 0.6); ext.add(doorGlow);
-  // selo rúnico roxo girando no meio da passagem (o símbolo que o Rone pediu, pintado pelo Gemini)
+  // selo rúnico roxo girando no meio da passagem (o símbolo que o Rone pediu, nosso desde 31/12)
   const selo = new THREE.Mesh(new THREE.CircleGeometry(2.05, 48), new THREE.MeshBasicMaterial({ map: arteT('selo'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, side: THREE.DoubleSide }));
   selo.position.set(0, 3.9, dz - 0.45); ext.add(selo);
   // estandartes vermelhos com a torre e a coroa, pendurados no fuste dos dois lados do portal

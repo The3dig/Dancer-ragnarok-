@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n469', data: '31/12', im: 'icones', t: 'Chefes e arcanas de cara nova', d: 'Seis chefes e as cartas arcanas ganharam desenho novo, e a Torre do Cisma e o Templo do Eco estão com pedra, portão e vitral novos.' },
     { id: 'n468', data: '31/12', im: 'doran', t: 'O Ferreiro Doran ganhou vida', d: 'O ferreiro de Solmira foi <b>esculpido de novo</b>: a mesma barba ruiva, a testeira e o martelo, agora com olhar que acompanha você e a <b>boca que mexe</b> quando ele fala.' },
     { id: 'n467', data: '31/12', im: 'icones', t: 'Cartas e avisos de cara nova', d: 'As cartas ganharam molduras novas, os avisos do alto da tela ganharam cenas novas e as barracas das cidades mostram a mercadoria de verdade.' },
     { id: 'n466', data: '31/12', im: 'gestos', t: 'Armas raras, danças e gestos', d: 'Na Loja do Reino, a aba Raros ganhou dez armas que flutuam ao seu lado e golpeiam junto, e dez gestos para a praça: trono, estátua de ouro, chuva de fogos e danças. Acenar e comemorar são de graça: toque em MAIS e depois em Gestos. Só beleza, por Diamantes.' },

@@ -10,7 +10,7 @@
 'use strict';
 const Trajes = (() => {
   const S = () => (P.trajes = P.trajes || { kills: {}, eco: {}, ganhou: {}, usa: null });
-  const icT = (T, cls) => T.img && typeof uiIc === 'function' ? uiIc(T.img, cls) : T.ic;   // ícone pintado (folha do Gemini de 05/12)
+  const icT = (T, cls) => T.img && typeof uiIc === 'function' ? uiIc(T.img, cls) : T.ic;   // ícone pintado (nosso, 31/12)
   const TRAJES = [
     { id: 'alvorada', nome: 'Traje da Alvorada', ic: '🌅', img: 'tj_sol', cor: c => CLASSES[c] && CLASSES[c].colors ? clarear(CLASSES[c].colors.accent) : 0xffe0a0,
       req: c => [[`Derrote 1.000 monstros com ${nomeCl(c)}`, S().kills[c] || 0, 1000], [`Vença o Templo do Eco 2 vezes com ${nomeCl(c)}`, S().eco[c] || 0, 2]] },
