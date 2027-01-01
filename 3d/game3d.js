@@ -2031,7 +2031,7 @@ function killMob(m, o = {}) {
   if (!m.nid && !m.d.alfa && !m.boneco && typeof Grupo !== 'undefined' && Grupo.avisarMorte) Grupo.avisarMorte(m);   // monstro só do meu jogo: avisa o grupo do mesmo mapa               // em grupo: XP dividido igual entre quem está perto
   const xp = Math.round(m.d.xp * mult * (nGrupo > 1 ? Grupo.parteXp(m) : (o.parte ?? 1)) * (1 + gBon('xp')) * (typeof Eventos !== 'undefined' ? Eventos.mult('xp') : 1));
   if (typeof Guilda !== 'undefined') Guilda.contribuir(xp);
-  log(`Você derrotou <b>${m.d.name}</b>! +${xp} XP${nGrupo > 1 ? ` <small>(dividido no grupo entre ${nGrupo})</small>` : o.parte != null && o.parte < 0.99 ? ` <small>(${Math.round(o.parte * 100)}% do dano)</small>` : ''}`, 'xp');
+  if (xp > 0) log(`Você derrotou <b>${m.d.name}</b>! +${xp} XP${nGrupo > 1 ? ` <small>(dividido no grupo entre ${nGrupo})</small>` : o.parte != null && o.parte < 0.99 ? ` <small>(${Math.round(o.parte * 100)}% do dano)</small>` : ''}`, 'xp');
   if (typeof Vida !== 'undefined') Vida.onKill(m);
   if (typeof Loja !== 'undefined') Loja.onKill(m); if (typeof Desafios !== 'undefined') Desafios.onKill(m);
   if (typeof Evo !== 'undefined') Evo.onKill(m);
@@ -2093,7 +2093,7 @@ function hurtPlayer(m, mult = 1) {
   if (Math.random() < (m.type === 'kravenox' || m.servoKvx || m.type === 'vermeColosso' || m.servoVerme ? Math.min(0.15, stats.flee()) : m.d.perfura ? Math.min(0.3, stats.flee()) : stats.flee())) {   /* contra o Kravenox a esquiva quase não salva: fuja dos círculos */ floater(P.x, P.y + 2, P.z, 'Miss', 'miss'); Som.toca('corte', { vol: 0.4, tom: 1.25 }); return; }
   // antes era só "ataque − defesa": com equipamento refinado a defesa passava do ataque dos bichos e cada golpe tirava 1
   // (o Ludi não morria nunca). Agora a defesa corta muito, mas o golpe sempre leva pelo menos 40% do ataque.
-  const bruto = m.d.atk * mult * rand(0.85, 1.15); let dmg = Math.max(1, Math.round(Math.max(bruto - stats.def(), bruto * (m.d.perfura || 0.4)) * stats.casca()));   // Abismo e Kravenox atravessam mais a defesa
+  const bruto = (m.fere ? Forca.atk(m.fere * mult, m) : m.d.atk * mult) * rand(0.85, 1.15); let dmg = Math.max(1, Math.round(Math.max(bruto - stats.def(), bruto * (m.d.perfura || 0.4)) * stats.casca()));   // Abismo e Kravenox atravessam mais a defesa
   if (typeof Poderes !== 'undefined') { dmg = Poderes.recebe(m, dmg); if (dmg <= 0) { Poderes.levou(m); return; } }
   P.hp -= dmg; P.hurtT = 0.2; levouEm = time; P.sit = false;
   floater(P.x, P.y + 2, P.z, dmg, 'hurt'); Audio8.sfx('ouch'); hurtFlash(dmg / stats.maxHp()); breakCast(); if (typeof Degraus !== 'undefined') Degraus.levou(m, dmg); if (typeof Poderes !== 'undefined') Poderes.levou(m);
@@ -2192,7 +2192,7 @@ function hurtFlash(k) {
 const LOOT_KINDS = ['mat', 'carta', 'colheita', 'equip'];
 function onDeath() {
   if (typeof Arena !== 'undefined' && inTower(P.z) && zoneOf(P.x, P.z) === 'arena') { Arena.morreu(); return; }
-  if (inTower(P.z) && zoneOf(P.x, P.z) === 'forte') { log('🏰 Você caiu na guerra. Sem perder nada: volta para Solmira.', 'sys'); return; }   // ⚔️ na arena não se perde nada
+  if (inTower(P.z) && zoneOf(P.x, P.z) === 'forte') { Guerra.morreu(); return; }   // ⚔️ na arena não se perde nada
   if (P.z > 300 && MASMORRAS[zoneOf(P.x, P.z)] && MASMORRAS[zoneOf(P.x, P.z)].morreu) { MASMORRAS[zoneOf(P.x, P.z)].morreu(); return; }   /* 🔴 lugar onde cair não custa nada (carmesim.js) */
   P.mortes = (P.mortes || 0) + 1;
   const lost = Math.min(P.xp, Math.floor(xpNeed(P.lv) * 0.05));
@@ -2679,7 +2679,8 @@ function updatePlayer(dt) {
     P.deadT -= dt;
     if (P.deadT <= 0) {
       P.dead = false; P.hp = Math.round(stats.maxHp() * 0.5); P.sp = Math.round(stats.maxSp() * 0.5);
-      const h = P.voltaCastelo && typeof Castelo !== 'undefined' ? Castelo.volta() : P.voltaArena && typeof Arena !== 'undefined' ? Arena.volta() : typeof Carmesim !== 'undefined' && Carmesim && Carmesim.dentro() ? Carmesim.volta() : inMem(P.x, P.z) ? { x: MREF.x + 3, z: MREF.z + 7 } : inCidade(P.x, P.z) ? { x: CREF.x + 3, z: CREF.z + 7 } : homePos();   /* nas terras do fundo, volta para a cidade de lá */
+      const h = P.voltaCastelo && typeof Castelo !== 'undefined' ? Castelo.volta() : P.voltaForte && typeof Guerra !== 'undefined' ? Guerra.volta() : P.voltaArena && typeof Arena !== 'undefined' ? Arena.volta() : typeof Carmesim !== 'undefined' && Carmesim && Carmesim.dentro() ? Carmesim.volta() : inMem(P.x, P.z) ? { x: MREF.x + 3, z: MREF.z + 7 } : inCidade(P.x, P.z) ? { x: CREF.x + 3, z: CREF.z + 7 } : homePos();   /* nas terras do fundo, volta para a cidade de lá */
+      if (P.voltaForte) { P.voltaForte = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); }
       if (P.voltaCastelo) { P.voltaCastelo = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); }   /* 22/12: esta linha estava dentro do comentário: quem morria no Duelo uma vez voltava sempre para o castelo */
       P.x = h.x; P.z = h.z; P.y = groundY(P.x, P.z);
     }

@@ -76,7 +76,7 @@ const Partilha = (() => {
     Net.on('semente?', semente);
     Net.on('todos', m => { if (m.mobs) aplicar(m.mobs); });
     Net.on('mundo', m => aplicar(m.mobs || []));
-    Net.on('mundo1', m => { const o = m.mob, loc = porId().get(o.id); mortos.delete(o.id); if (loc) { loc.dono = o.dono; loc.hp = vidaDe(loc, o.hp); return; } criar(o); });
+    Net.on('mundo1', m => { const o = m.mob, loc = porId().get(o.id); mortos.delete(o.id); if (loc) { loc.dono = o.dono; loc.hp = loc.hpV = vidaDe(loc, o.hp); return; } criar(o); });
     Net.on('m', m => {
       const loc = porId();
       for (const [id, x, z, f, st] of m.l) {
@@ -85,7 +85,7 @@ const Partilha = (() => {
         if (Math.hypot(mb.x - x, mb.z - z) > 25) { mb.x = x; mb.z = z; }          // longe demais: pula direto
       }
     });
-    Net.on('hp', m => { if (inv('hp', m)) return; const mb = porId().get(m.id); if (mb) { mb.hp = Math.max(vidaDe(mb, m.hp), 1); if (m.hp > 1) mb.morrendo = 0; if (m.by && m.by !== me()) { mb.flash = 0.08; mb.lastHit = time; if (mb.state !== 'chase') mb.state = 'chase'; } } });   // apanhou de outro jogador: o chefe sabe que está em luta
+    Net.on('hp', m => { if (inv('hp', m)) return; const mb = porId().get(m.id); if (mb) { mb.hp = mb.hpV = Math.max(vidaDe(mb, m.hp), 1); if (m.hp > 1) mb.morrendo = 0; if (m.by && m.by !== me()) { mb.flash = 0.08; mb.lastHit = time; if (mb.state !== 'chase') mb.state = 'chase'; } } });   // apanhou de outro jogador: o chefe sabe que está em luta
     Net.on('morre', m => {
       if (inv('morre', m)) return;
       if (String(m.id).startsWith('dg:forte:') && typeof Guerra !== 'undefined') Guerra.coracaoCaiu(m);   // 🏰 o Coração da Fortaleza caiu
@@ -113,12 +113,14 @@ const Partilha = (() => {
     });
     Net.on('caiu', () => { });
     // resposta do "dgver": os monstros que já estavam na Torre/masmorra quando cheguei
-    Net.on('dgl', m => { const loc = porId(); for (const o of m.l || []) if (inv('cria', o)) continue; else if (o.vivo === false) dgMortos.add(o.id); else if (!loc.get(o.id)) { const mb = criar(o); if (mb) { mb.dono = o.dono; mb.hp = Math.min(mb.maxHp, o.hp != null ? vidaDe(mb, o.hp) : mb.maxHp); } } });
+    Net.on('dgl', m => { const loc = porId(); for (const o of m.l || []) if (inv('cria', o)) continue; else if (o.vivo === false) { dgMortos.add(o.id); const q = loc.get(o.id); if (q) tirar(q); } else if (loc.get(o.id)) { const mb = loc.get(o.id); mb.dono = o.dono; if (o.hp != null) mb.hp = mb.hpV = Math.max(1, Math.min(mb.maxHp, vidaDe(mb, o.hp))); } else { const mb = criar(o); if (mb) { mb.dono = o.dono; mb.hp = Math.min(mb.maxHp, o.hp != null ? vidaDe(mb, o.hp) : mb.maxHp); } } });
     Net.on('dgfim', m => { for (const mb of mobs.filter(x => x.nid && x.nid.startsWith(m.pref))) tirar(mb); });   // a corrida em grupo acabou
     Net.on('some', m => { if (inv('some', m)) return; const mb = porId().get(m.id); if (mb) { mortos.set(m.id, mb.type); tirar(mb); } });   // o servidor diz que ele já tinha morrido
   }
   // ---------------- o que eu mando
-  function dano(m, v) { if (m.inv) return; /* a invasão conta o golpe do jeito dela */ Net.send({ t: 'd', id: m.nid, v: m.fracao ? Math.max(1, Math.round(v * m.fracao)) : Math.round(v) }); }
+  function dano(m, v) { if (m.inv) { if (m.leva) m.leva(v); return; } /* a invasão e os chefes de guilda contam o golpe do jeito deles */ Net.send({ t: 'd', id: m.nid, v: m.fracao ? Math.max(1, Math.round(v * m.fracao)) : Math.round(v) }); }
+  /* dois jogos podem criar o mesmo chefe ao mesmo tempo: o servidor fica com o primeiro e não avisa o segundo, que seguia mandando num chefe só dele. Quem cria pergunta de novo logo depois */
+  function confere(pref) { for (const t of [1500, 5000]) setTimeout(() => { if (Net.connected) Net.send({ t: 'dgver', pref }); }, t); }
   function cura(m) { if (meu(m)) Net.send({ t: 'cura', id: m.nid, hp: Math.round(m.hp * (m.fracao || 1)) }); }
   function update(dt) {
     if (!Net.connected || !Net.me) return;
@@ -141,5 +143,5 @@ const Partilha = (() => {
     if (((m.netSt || 0) & 2) && (m.swing || 0) < 0.2) m.swing = 1;
     m.stun = ((m.netSt || 0) & 4) ? 0.1 : 0;
   }
-  return { dgMortos, init, update, dano, cura, mover, meu };
+  return { dgMortos, init, update, confere, dano, cura, mover, meu };
 })();
