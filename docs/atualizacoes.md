@@ -4,6 +4,8 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **Dez montarias e doze skins novas**: Na Loja do Reino, a aba **Raros** tem agora dez **montarias**: a Quimera do Cisma, o Draco Rubro, a Tartaruga-Fortaleza e mais sete. E nas **Skins** chegaram doze **extraordinárias**: o seu herói vira céu estrelado, lava, gelo, mercúrio. Toque em cada uma para ver com o seu herói. **É só beleza:** ninguém fica mais forte nem mais rápido por comprar.
+- **O Vigia Morvan ganhou vida**: O guardião da Torre, na Cidadela do Cisma, foi **esculpido de novo**: a mesma cara e o mesmo capuz, agora com olhar que acompanha você, o lampião aceso na mão e a **boca que mexe quando ele fala**.
 - **As portas do Limiar ganharam cara própria**: Cada porta abre com o desenho da masmorra dela e um selo só seu. As faixas das masmorras e os brasões dos anúncios também são novos.
 - **Chegue à cidade em grande estilo**: A Loja do Reino ganhou a aba **Raros**, com dez **entradas especiais**: quando você se teleporta ou chega à cidade, todos em volta veem um dragão passar, um meteoro cair ou o eclipse se abrir. **É só beleza:** não dá força, velocidade nem proteção. E agora a loja pergunta antes de gastar os seus Diamantes.
 - **Botões mais fáceis de entender**: Tarefas agora é o pergaminho com a espada, Agenda é a tenda dos eventos e Mais está escrito no botão. Outros dez botões do menu também ganharam desenho novo.
