@@ -20,6 +20,14 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 01/01: a Quimera refeita, montarias encorpadas e o rosto claro (VERSAO_AGORA)
+Fotos do Rone do Mac: "Essa quimera tá muito feia", "as criaturas estão magrelas". Preço, nome e quem já comprou: iguais.
+- **Quimera do Cisma do zero**: o corpo é esculpido na oficina (`scripts/skins/quimera.js`, `oficina.html?h=quimera`) e vai para `3d/arte/skins/quimera.bin`; quem desenha é o `SkinsVivas.bicho`. Ossos (a tabela `QO` tem que ser igual nos dois arquivos), sela, caneleiras e jeito de andar ficam em `raras_bichos.js`. Mudou o `.bin`: subir o número em `BICHO` (`skins_vivas.js`).
+- **`forte`** em cada bicho (`raras_bichos.js`): engrossa a perna, encurta e alarga o corpo na malha pronta (`encorpa`, `montarias_raras.js`). Usam: corcel, lobo, cervo, carneiro, pantera e draco. A lua do lobo foi para trás da cabeça dele e a galhada do cervo foi para a frente: cruzavam o rosto de quem monta. A cinta solta da tartaruga saiu.
+- **Rosto escuro** (Lyra, Erya, Seraphyne e Mãe; também no jogo, não só na loja): a parte de baixo do rosto redondo olhava para o chão e ficava cinza, e preta no Mercúrio Vivo. O `formas.js` (`rosto` no `JEITO`) ilumina ali como se viesse de frente.
+- Celular: a ficha da montaria perdeu as etiquetas e os dois botões ficaram lado a lado, e o bicho aparece bem maior. Cartões de sete montarias refeitos (`atelie.html`, `carta`).
+- A janela do grupo (`grupo_tela.js`) **não estica**: a câmera usa a forma da janela, e não a da tela do jogo.
+
 ## Feito em 01/01: o palco das lojas não estica mais no Mac (versão 01/01 · 495)
 O Rone, com fotos do Mac: "as criaturas estão magrelas", "skin também fica alongada". **Causa, medida:** com a tela do jogo em resolução menor que a da janela (qualidade leve, 0,85, numa tela de 2 pontos por ponto), só a altura da imagem era cortada, e o desenho saía 2 vezes mais alto. **Agora** `Vitrine.medida` e `Vitrine.copia` (3d/vitrine.js) pintam o palco em até 4 pedaços e a janela tem sempre a própria forma, com a nitidez cheia. Usam: as duas lojas, o Livro de Chapéus e os mascotes. Palco novo: usar essas duas. A janela do grupo já media pela janela e não esticava.
 
