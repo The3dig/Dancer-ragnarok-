@@ -92,9 +92,9 @@ def costas_da_mao(l):
 
 
 # ---------------------------------------------------------------- pano
-def saia(z0=.985, z1=.36, r0=(.168, .128), r1=(.268, .218), dobras=.030, sem=2, abre=0.0, barra=.0, n=60, m=190, grossa=.007, larg=9):
-    """saiote ou túnica: pregas que nascem na cintura e abrem na barra. abre = graus de fenda na frente"""
-    a = np.radians(np.linspace(abre, 360 - abre, m, endpoint=bool(abre)))[None]; t = np.linspace(0, 1, n)[:, None]; x = np.concatenate([np.cos(a) * 3, np.sin(a) * 3]); o = onda(a * larg * .55 + .6 * np.sin(a * 2 + t * .8), sem, 5); o = o * np.minimum(1, np.minimum(a, 2 * PI - a) / .35) + (0 if abre else o[:, :1] * 0); p = t ** .75; rx, ry = r0[0] + (r1[0] - r0[0]) * p, r0[1] + (r1[1] - r0[1]) * p; k = dobras * (.16 + .84 * t ** .8); z = z0 + (z1 - z0) * t + barra * t ** 3 * onda(a * 13, sem + 9, 4); return pano_(np.stack([np.sin(a) * (rx + o * k), -np.cos(a) * (ry + o * k) + .004, z + 0 * a], -1), grossa, not abre)
+def saia(z0=.985, z1=.36, r0=(.168, .128), r1=(.268, .218), dobras=.030, sem=2, abre=0.0, barra=.0, n=60, m=190, grossa=.007, larg=9, so_P=False):
+    """saiote ou túnica: pregas que nascem na cintura e abrem na barra. abre = graus de fenda na frente; so_P = só a grade de pontos"""
+    a = np.radians(np.linspace(abre, 360 - abre, m, endpoint=bool(abre)))[None]; t = np.linspace(0, 1, n)[:, None]; x = np.concatenate([np.cos(a) * 3, np.sin(a) * 3]); o = onda(a * larg * .55 + .6 * np.sin(a * 2 + t * .8), sem, 5); o = o * np.minimum(1, np.minimum(a, 2 * PI - a) / .35) + (0 if abre else o[:, :1] * 0); p = t ** .75; rx, ry = r0[0] + (r1[0] - r0[0]) * p, r0[1] + (r1[1] - r0[1]) * p; k = dobras * (.16 + .84 * t ** .8); z = z0 + (z1 - z0) * t + barra * t ** 3 * onda(a * 13, sem + 9, 4); P = np.stack([np.sin(a) * (rx + o * k), -np.cos(a) * (ry + o * k) + .004, z + 0 * a], -1); return P if so_P else pano_(P, grossa, not abre)
 def capa(z1=.12, larg=1.0, sem=4, rasgo=.10, n=70, m=150, grossa=.007, ang=112):
     """capa pelas costas, dos ombros ao chão, de barra rasgada; o avesso é outra peça (cor de dentro)"""
     u = np.linspace(-1, 1, m)[None]; t = np.linspace(0, 1, n)[:, None]; a = np.radians(180 + u * (ang - 14 * t)); o = onda(u * 9.5 + .5 * t, sem, 5); rx, ry = .205 + (.140 * larg) * t ** .7, .150 + (.175 * larg) * t ** .8; k = .010 + .040 * t ** .9; sobe = np.exp(-(u / .55) ** 2) * .012; dente = np.abs(((u * 5.3 + .35 * np.sin(u * 9)) % 1) * 2 - 1) * .55 + np.abs(((u * 12.7 + .2) % 1) * 2 - 1) * .45; z = 1.425 + sobe + (z1 - 1.425) * t + rasgo * t ** 9 * dente + .012 * t * o

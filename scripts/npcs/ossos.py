@@ -14,22 +14,24 @@ def queixo(v, pescoco=True):
     return w
 def pesos(parte, v):
     """[(osso, peso)...] de cada ponto da peça; quem não tem regra vai com o tronco"""
-    x, y, z = v[:, 0], v[:, 1], v[:, 2]; u = np.ones(len(v)); L = parte[-1]; p = parte[:-1] if L in 'DE' and parte[:-1] in ('olho', 'palp', 'ombreira', 'cotovelo', 'braca', 'costas', 'manga', 'nu', 'barra', 'mao', 'bota', 'sola', 'greva') else parte
+    x, y, z = v[:, 0], v[:, 1], v[:, 2]; u = np.ones(len(v)); L = parte[-1]; p = parte[:-1] if L in 'DE' and parte[:-1] in ('olho', 'palp', 'ombreira', 'cotovelo', 'braca', 'costas', 'manga', 'nu', 'barra', 'boca', 'mao', 'bota', 'sola', 'greva') else parte
     if p in ('olho', 'palp'): return [(p + L, u)]
     if p == 'pele': q = queixo(v); c = rampa(z, 1.455, 1.540); return [('cabeca', c * (1 - q)), ('queixo', c * q), ('peito', 1 - c)]
     if p in ('dente2', 'lingua'): return [('queixo', u)]
-    if p in ('dente', 'bigode', 'cabelo', 'elmo', 'orelha', 'testeira', 'cravo'): return [('cabeca', u)]
+    if p in ('dente', 'bigode', 'cabelo', 'elmo', 'orelha', 'testeira', 'cravo', 'cilio', 'oculos', 'brinco', 'flor', 'miolo_flor', 'coque', 'tiara', 'gema'): return [('cabeca', u)]
     if p == 'sobr': return [('sobr', u)]
     if p in ('barba', 'anel'): q = queixo(v, False) * (.04 + .96 * rampa(z, 1.43, 1.55)); return [('queixo', q), ('cabeca', 1 - q)]
     if p == 'capuz': c = rampa(z, 1.470, 1.610); return [('cabeca', c), ('peito', 1 - c)]
     if p == 'ombreira': b = .20 + .55 * rampa(z, 1.42, 1.30); return [('braco' + L, b), ('peito', 1 - b)]
-    if p in ('manga', 'nu', 'barra'): a = rampa(z, 1.180, 1.075); o = .55 * rampa(z, 1.350, 1.420); m = .8 * rampa(z, .935, .890); return [('peito', o), ('braco' + L, (1 - o) * (1 - a)), ('ante' + L, a * (1 - m)), ('mao' + L, a * m)]
+    if p in ('manga', 'nu', 'barra', 'boca'): a = rampa(z, 1.180, 1.075); o = .55 * rampa(z, 1.350, 1.420); m = .8 * rampa(z, .935, .890); return [('peito', o), ('braco' + L, (1 - o) * (1 - a)), ('ante' + L, a * (1 - m)), ('mao' + L, a * m)]
     if p == 'cotovelo': return [('braco' + L, u * .5), ('ante' + L, u * .5)]
     if p == 'braca': return [('ante' + L, u)]
     if p == 'costas': return [('mao' + L, u)]
     if p == 'mao': a = rampa(z, .880, .915); return [('mao' + L, 1 - a), ('ante' + L, a)]
-    if p in ('faldas', 'cinto', 'fivela', 'bolsa'): return [('quadril', u)]
-    if p in ('saia', 'avental'): s = np.clip((.82 - z) / .62, 0, 1); return [('quadril', 1 - s), ('saia', s)]
+    if p in ('faldas', 'cinto', 'fivela', 'bolsa', 'moedas'): return [('quadril', u)]
+    if p in ('saia', 'avental', 'debrum'): s = np.clip((.82 - z) / .62, 0, 1); return [('quadril', 1 - s), ('saia', s)]
+    if p == 'xale': b = .62 * rampa(np.abs(x), .125, .235) * rampa(z, 1.20, 1.30); e = (x > 0).astype(F); return [('peito', 1 - b), ('bracoE', b * e), ('bracoD', b * (1 - e))]
+    if p == 'sobre': s = np.clip((.82 - z) / .62, 0, 1); return [('quadril', 1 - s), ('saia', s)]
     if p in ('capa', 'forro'): t = rampa(z, 1.36, 1.42); return [('capa', 1 - t), ('peito', t)]
     if p == 'pernas': R = []; [R.extend([('quadril', q * rampa(z, .80, .90)), ('perna' + n, q * (1 - rampa(z, .80, .90)) * rampa(z, .42, .52)), ('canela' + n, q * (1 - rampa(z, .80, .90)) * (1 - rampa(z, .42, .52)))]) for n, q in (('D', liso(.5 - x / .03)), ('E', 1 - liso(.5 - x / .03)))]; return R
     if p in ('bota', 'sola'): return [('canela' + L, u)]

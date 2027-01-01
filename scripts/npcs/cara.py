@@ -7,14 +7,14 @@ OLHO = dict(x=.0470, y=-.1000, z=1.6780, r=.0225); BOCA = dict(y=-.128, z=1.5720
 
 def cabeca(f={}, passo=.0017):
     """f = ficha: nariz (1 = médio), adunco, magro, testa, rugas (0 a 1), queixo, boca (largura), labio (grossura), orelha, bochecha"""
-    g = lambda k, d: f.get(k, d); na, ad, mg, ru, qx, lb = g('nariz', 1.0), g('adunco', .5), g('magro', .5), g('rugas', .5), g('queixo', 1.0), g('labio', 1.0); bo = g('bochecha', 0.0); O = OLHO; bl = BOCA['larg'] * g('boca', 1.0); bz = BOCA['z']
+    g = lambda k, d: f.get(k, d); na, ad, mg, ru, qx, lb = g('nariz', 1.0), g('adunco', .5), g('magro', .5), g('rugas', .5), g('queixo', 1.0), g('labio', 1.0); bo = g('bochecha', 0.0); sb, mx, pc = g('sobrolho', 1.0), g('maxilar', 1.0), g('pescoco', 1.0); O = OLHO; bl = BOCA['larg'] * g('boca', 1.0); bz = BOCA['z']
     V = Barro((-.165, -.225, 1.395), (.165, .185, 1.885), passo); B, C, T = V.bola, V.cone, V.tubo
     # crânio, face, mandíbula
     B((0, .022, 1.742), (.117, .147, .112), .01); B((0, -.022, 1.655), (.096, .098, .112), .035); B((0, -.045, 1.590), (.070, .076, .070), .03)
-    V.par(lambda l: T([(l * .090, .026, 1.640), (l * .082, .006, 1.580), (l * .052, -.060, 1.541), (l * .020, -.098, 1.5265)], [.017, .021, .020, .021], .022)); B((0, -.106, 1.527), (.034 * qx, .025 * qx, .023 * qx), .022)
-    V.par(lambda l: B((l * .012, -.1265, 1.525), (.014, .009, .012), .012)); T([(0, .035, 1.36), (0, .030, 1.47), (0, .020, 1.59)], [.066, .056, .060], .02); V.par(lambda l: T([(l * .078, .040, 1.60), (l * .040, -.018, 1.47), (l * .014, -.040, 1.40)], [.018, .017, .013], .02)); B((0, -.040, 1.475), (.016, .016, .018), .018)
+    V.par(lambda l: T([(l * .090 * mx, .026, 1.640), (l * .082 * mx, .006, 1.580), (l * .052 * mx, -.060, 1.541), (l * .020, -.098, 1.5265)], [.017 * mx, .021 * mx, .020 * mx, .021], .022)); B((0, -.106, 1.527), (.034 * qx, .025 * qx, .023 * qx), .022)
+    V.par(lambda l: B((l * .012, -.1265, 1.525), (.014, .009, .012), .012)); T([(0, .035, 1.36), (0, .030, 1.47), (0, .020, 1.59)], [.066 * pc, .056 * pc, .060 * pc], .02); V.par(lambda l: T([(l * .078 * pc, .040, 1.60), (l * .040 * pc, -.018, 1.47), (l * .014, -.040, 1.40)], [.018 * pc, .017 * pc, .013 * pc], .02)); B((0, -.040, 1.475), (.016 * pc, .016 * pc, .018), .018) if pc > .95 else None
     # maçãs do rosto, sobrolho, têmporas
-    V.par(lambda l: B((l * .070, -.082, 1.638), (.032 + .008 * bo, .027 + .012 * bo, .021 + .010 * bo), .026)); V.par(lambda l: T([(l * .010, -.127, 1.7005), (l * .046, -.129, 1.7090), (l * .088, -.088, 1.7010)], [.0105, .0112, .0070], .018)); V.par(lambda l: B((l * .119, -.040, 1.722), (.016, .034, .034), .035, True)); V.par(lambda l: B((l * .092, -.068, 1.596), (.015, .036, .030), .050 * mg + .004, True) if mg > .05 else None)
+    V.par(lambda l: B((l * .070, -.082, 1.638), (.032 + .008 * bo, .027 + .012 * bo, .021 + .010 * bo), .026)); V.par(lambda l: T([(l * .010, -.127, 1.7005), (l * .046, -.129, 1.7090), (l * .088, -.088, 1.7010)], [.0105 * sb, .0112 * sb, .0070 * sb], .018)); V.par(lambda l: B((l * .119, -.040, 1.722), (.016, .034, .034), .035, True)); V.par(lambda l: B((l * .092, -.068, 1.596), (.015, .036, .030), .050 * mg + .004, True) if mg > .05 else None)
     # órbitas e nariz
     V.par(lambda l: B((l * .0475, -.152, O['z'] + .001), (.030, .030, .0200), .018, True)); T([(0, -.124, 1.694), (0, -.141, 1.670), (0, -.158 - .006 * ad, 1.645), (0, -.172 - .006 * (na - 1), 1.622)], [.0110 * na, .0112 * na, .0122 * na, .0150 * na], .012)
     if ad > .1: B((0, -.147, 1.663), (.0085, .0105 * ad + .004, .015), .010)
@@ -73,3 +73,14 @@ def sobrancelhas(V, f={}):
             t = (k % 15) / 14; j = k // 15; x = .0125 + .070 * t; z = 1.7055 + .0105 * math.sin(min(1, t * 1.25) * PI * .62) - .013 * max(0, t - .62) - .0075 * br * (1 - t) ** 1.5 + (j - .5) * .0055; a = math.degrees(math.atan2(x * l, .125)); p = V.pele(a, z, (0, .0), .22); n = V.normal(p); q = np.array((l * (.55 + .55 * t), 0, .62 - 1.05 * t + rs.uniform(-.12, .12))); q -= n * (q @ n); q /= np.linalg.norm(q); c = (.0195 + .009 * math.sin(t * PI)) * ch * rs.uniform(.85, 1.15)
             L.append(mecha([p - n * .0022, p + q * c * .45 + n * .0042 * ch, p + q * c + n * .0012 * ch], .0040 * ch, .0026 * ch, n, 100 + k + 50 * l, 14, 10, 3, .22, .7, .4))
     return une(L)
+
+
+def cilios(f={}, grosso=.00115):
+    """a linha dos cílios na beirada da pálpebra de cima, com a puxada no canto de fora"""
+    O = OLHO; L = []; al = f.get('olho', 1.0)
+    for l in LADOS:
+        c = np.array((l * O['x'], O['y'], O['z'])); R = O['r'] + .0050; u = np.linspace(-.0215, .0245, 15); q = np.clip(np.abs(u + .0005) / .0232, 0, 1); w = .0108 * al * (1 - q ** 2.3) - .0012 * q + .0020 * u / .0232 + .0006; w = np.where(u > .0200, w + .0016, w); P = np.stack([c[0] + l * u, c[1] - np.sqrt(np.maximum(R * R - u * u - w * w, 1e-6)) - .0004, c[2] + w], -1); L.append(cano([tuple(p) for p in P], [grosso * .5, grosso, grosso * 1.25, grosso * 1.1, grosso * .35], 7, 3))
+    return une(L)
+def raio(V, C, d, r1=.34, n=260):
+    """onde a linha que sai de C na direção d deixa a forma (a última saída)"""
+    d = np.asarray(d, float); d = d / np.linalg.norm(d); t = np.linspace(.02, r1, n); s = V.ler(np.asarray(C) + d * t[:, None]); k = np.where((s[:-1] < 0) & (s[1:] >= 0))[0]; k = k[-1] if len(k) else 0; f = s[k] / (s[k] - s[k + 1] + 1e-12); return np.asarray(C) + d * (t[k] + (t[k + 1] - t[k]) * f)
