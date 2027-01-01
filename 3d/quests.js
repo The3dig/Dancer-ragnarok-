@@ -185,6 +185,7 @@ const Quests = (() => {
     d.insertAdjacentHTML('beforeend', lembrete(L));
   }
   /* os bichos que as missões aceitas ainda pedem (a porta da Torre pergunta) */
+  const pedidos = () => Object.keys(S().act).map(id => byId[id]).filter(Boolean).flatMap(q => q.steps.map((st, i) => ({ k: `q:${q.id}:${i}`, tem: prog(q, i), n: need(st), de: st })));   /* o que as missões ativas pedem, passo a passo */
   const falta = () => Object.keys(S().act).map(id => byId[id]).filter(Boolean).flatMap(q => q.steps.filter((st, i) => st.kill && prog(q, i) < need(st)).map(st => st.kill));
   function boardTalk(city) {
     P.warps = P.warps || {}; P.warps[city] = 1;            // memória de viagem: só leva a cidades já visitadas
@@ -359,7 +360,7 @@ const Quests = (() => {
       if (aqui === G.reg || (G.reg === 'torre' && Math.hypot(P.x - Tower.door.x, P.z - Tower.door.z) < 6)) { const n = npcDoAlvo(G); if (G.fim && Math.hypot(P.x - G.fim.x, P.z - G.fim.z) > (n ? AUTO.on ? alcanceNpc(n) : 4 : 4)) { G.x = G.fim.x; G.z = G.fim.z; G.name = n ? n.name : `o ponto marcado (${G.regN})`; return G; } log(`🧭 Você chegou: <b>${n ? n.name : G.regN}</b>.`, 'sys'); chegouAlvo(G, ''); return null; }   /* parava a seta sem parar o AUTO: ele passava direto pela pessoa e ia para a missão da vez */
       const w = BigMap.rota(aqui, G.reg); G.x = w.x; G.z = w.z; G.name = `${w.name}, caminho para ${G.regN}`; return G;
     }
-    if (P.qGo) { if (!P.qGo.grave && Math.hypot(P.x - P.qGo.x, P.z - P.qGo.z) < (P.qGo.quadro ? 1.1 : P.qGo.name === 'o ponto marcado' ? 1.3 : (AUTO.on || P.falarCom) && npcDoAlvo(P.qGo) ? .1 : P.falarPovo ? .5 : 4)) { if (!P.qGo.seguir) log(`🧭 Você chegou: <b>${P.qGo.name}</b>.`, 'sys'); const seg = P.qGo.seguir; P.qGo = null; if (!seg && typeof autoStop === 'function' && typeof AUTO !== 'undefined' && AUTO.on) { autoStop(''); return null; } } else return P.qGo; }
+    if (P.qGo) { if (!P.qGo.grave && Math.hypot(P.x - P.qGo.x, P.z - P.qGo.z) < (P.qGo.quadro ? 1.1 : P.qGo.name === 'o ponto marcado' ? 1.3 : (AUTO.on || P.falarCom) && npcDoAlvo(P.qGo) ? .1 : P.falarPovo ? .5 : 4)) { if (!P.qGo.seguir && P.qGo.name !== 'o ponto de caça') log(`🧭 Você chegou: <b>${P.qGo.name}</b>.`, 'sys'); const seg = P.qGo.seguir; P.qGo = null; if (!seg && typeof autoStop === 'function' && typeof AUTO !== 'undefined' && AUTO.on) { autoStop(''); return null; } } else return P.qGo; }
     const act = Object.keys(S().act).map(id => byId[id]).filter(Boolean);
     const q = byId[focusId()]; if (!q || (q.cap && zoneOf(P.x, P.z) !== q.cap)) return null;   /* missão de Capítulo só tem seta dentro dele */
     if (ready(q) || !q.steps.length) { if (q.board) return frenteQuadro(BOARDS[q.board]); const n = npcByName(q.to || q.giver); return n ? { x: n.x, z: n.z } : null; }
@@ -488,6 +489,6 @@ const Quests = (() => {
   }
   /* missões que chegam depois, de outros arquivos (vozes.js) */
   function junta(L) { for (const q of L) if (!byId[q.id]) { Q.push(q); byId[q.id] = q; } }
-  return { viagem: { preco: VIAGEM, tem: c => !!BOARDS[c], visitou: c => !!(P.warps && P.warps[c]), barra: barraViagem, ir: viajaMapa }, falta, lembra, evoVai, quadroVai, junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], pronta: id => !!byId[id] && !!ready(byId[id]), segue: id => byId[id] && API().segue(byId[id]), busca: id => byId[id] && API().busca(byId[id]), passo: (id, i) => stepTxt(byId[id].steps[i], i, byId[id]), byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
+  return { viagem: { preco: VIAGEM, tem: c => !!BOARDS[c], visitou: c => !!(P.warps && P.warps[c]), barra: barraViagem, ir: viajaMapa }, falta, pedidos, lembra, evoVai, quadroVai, junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], pronta: id => !!byId[id] && !!ready(byId[id]), segue: id => byId[id] && API().segue(byId[id]), busca: id => byId[id] && API().busca(byId[id]), passo: (id, i) => stepTxt(byId[id].steps[i], i, byId[id]), byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
 })();
 Quests.build();

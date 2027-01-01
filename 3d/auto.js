@@ -101,26 +101,40 @@ const AutoCaca = (() => {
     if (!C.bichos.length && !C.chefes) { log('🤖 Escolha pelo menos um bicho (ou ligue Atacar chefes) para caçar.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
     if (typeof naCidadeXZ === 'function' ? naCidadeXZ(P.x, P.z) : (ZONES[zoneOf(P.x, P.z)] || {}).town) {   /* na Praia só a vila conta como cidade (antes a praia inteira: 'na cidade não tem o que caçar') */ log('🤖 Na cidade não tem o que caçar: vá até um mapa de caça.', 'bad'); Audio8.sfx('miss'); return; }
     if (typeof autoStop === 'function' && typeof AUTO !== 'undefined' && AUTO.on) autoStop('');
-    on = true; centro = { x: P.x, z: P.z }; mortes0 = P.kills || 0; t0 = Date.now(); P.caca = null;
+    tarefa = null; on = true; centro = { x: P.x, z: P.z }; mortes0 = P.kills || 0; t0 = Date.now(); P.caca = null;
     log(`🤖 <b>Caça automática</b> ligada: ${[...C.bichos.map(t => MOBDEF[t].name), ...(C.chefes ? ['chefes que aparecerem'] : [])].join(', ')}. Mexa o personagem para parar.`, 'gold'); marcar();
   }
   /* 26/12: o Manual do Caçador manda: vai até onde o bicho mora e, chegando, a caça automática começa nele. Mexer o personagem cancela */
-  let missao = null;
+  /* 01/01 (o Rone: "do nada vira auto arranque e sai matando tudo", "travada tentando achar bichinho", "ela vem pra cá e do nada some"):
+     - missao: a caça pedida, a caminho do bicho. Era esquecida ligada: escolher outro destino não a cancelava, e ela disparava ao passar perto do bicho antigo.
+     - tarefa: a caça que um pedido ligou ({ t, falta }). Para quando o pedido completa e, sem bicho por perto, vai até os outros vivos do mapa. A ligada à mão não tem tarefa. */
+  let missao = null, tarefa = null, outT = 0, voltaT = 0, tarT = 0, avisou = false, ux = null, uz = 0;
   const perto = (t, r) => mobs.some(m => m.type === t && !m.dead && Math.hypot(m.x - P.x, m.z - P.z) < r);
   function cacar(t, onde) {   /* onde: o bicho vivo mais perto, quando já se sabe (ir_atras.js) */
-    if (P.dead || !MOBDEF[t]) return; if (on) parar(''); missao = { t, at: Date.now(), parado: 0 };
-    if (!inTower(P.z) && perto(t, 45) && !naCidade()) return chegou();   /* 31/12: dentro da cidade, com o bicho logo ali fora, a caça não ligava e o toque não fazia nada: agora anda até ele */ const o = onde || Mascotes.ondeVive(t); if (o.x == null) { missao = null; return; } Mascotes.irPara(o.x, o.z, MOBDEF[t].name);
+    if (P.dead || !MOBDEF[t]) return; if (on) parar(''); P.caca = P.falarCom = P.falarPovo = null; missao = { t, at: Date.now(), parado: 0 };
+    if (!inTower(P.z) && perto(t, 45) && !naCidade()) return chegou();   /* 31/12: dentro da cidade, com o bicho logo ali fora, a caça não ligava e o toque não fazia nada: agora anda até ele */ const o = onde || Mascotes.ondeVive(t); if (o.x == null) { missao = null; return; } const M = missao; M.x = o.x; M.z = o.z; Mascotes.irPara(o.x, o.z, MOBDEF[t].name); M.go = P.qGo;
   }
   /* 31/12: já no lugar (um andar da Torre): caça estes tipos em volta do centro f */
-  function aqui(tipos, f) { missao = null; if (on) parar(''); if (typeof AUTO !== 'undefined' && AUTO.on) autoStop(''); P.qGo = null; cfg().bichos = tipos.slice(); comecar(); if (on && f) { centro = { x: f.x, z: f.z }; } }
-  function chegou() { const t = missao.t, C = cfg(); missao = null; if (typeof AUTO !== 'undefined' && AUTO.on) autoStop(''); P.qGo = null; C.bichos = [t]; comecar(); }
+  function aqui(tipos, f, t) { missao = null; if (on) parar(''); if (typeof AUTO !== 'undefined' && AUTO.on) autoStop(''); P.qGo = null; cfg().bichos = tipos.slice(); comecar(); if (on && f) { centro = { x: f.x, z: f.z }; } if (on && t) marcaTarefa(t); }
+  function chegou() { const t = missao.t, C = cfg(); missao = null; if (typeof AUTO !== 'undefined' && AUTO.on) autoStop(''); P.qGo = null; P.caca = null; C.bichos = [t]; comecar(); if (!on) return; marcaTarefa(t); const b = outros(60); if (b) { centro = { x: b.x, z: b.z }; P.caca = b; } }   /* o centro é o bicho: ligava com ele a 45 m e procurava só a 30 m do herói, que ficava parado */
+  const marcaTarefa = t => { tarefa = { t, falta: typeof IrAtras !== 'undefined' && IrAtras.pede ? IrAtras.pede(t) : null }; avisou = false; outT = voltaT = 0; tarT = time; ux = null; };
+  /* o bicho da lista mais perto ANDANDO, no mapa em que se está (fora de cidade, sem contar os que não deu para alcançar) */
+  function outros(r) {
+    const C = cfg(), aqui = mapaDe(P.x, P.z), L = mobs.filter(m => !m.dead && !m.isPeer && C.bichos.includes(m.type) && mapaDe(m.x, m.z) === aqui && Math.hypot(m.x - P.x, m.z - P.z) < r && !(typeof naCidadeXZ === 'function' && naCidadeXZ(m.x, m.z)) && !(m.inalcancavel && time - m.inalcancavel < 30) && !(m.semDano && time - m.semDano < 30));
+    if (!L.length) return null; if (typeof Caminho !== 'undefined') { const p = Caminho.maisPerto(P.x, P.z, L, r * 2.5 + 30); return p ? p.o : null; }
+    return L.sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0];
+  }
   function vigiaMissao() {
-    if (!missao || on) return; if (P.dead || mexeu()) { missao = null; return; } if (dialogOpen || naCidade()) return;
-    const andando = typeof AUTO !== 'undefined' && AUTO.on; if (perto(missao.t, andando ? 16 : 45)) return chegou();
+    if (!missao || on) return; if (P.dead || mexeu()) { missao = null; return; }
+    const andando = typeof AUTO !== 'undefined' && AUTO.on;
+    if (P.caca && P.caca.type === missao.t) { if (!naCidade()) chegou(); return; }
+    /* outro destino, outro bicho ou uma conversa: a pessoa mudou de ideia. Parou no meio do caminho (botão de parar, vida baixa, caminho fechado): também */
+    if ((P.qGo && P.qGo !== missao.go) || (andando && !P.qGo) || P.caca || P.falarCom || P.falarPovo || (typeof Jogadores !== 'undefined' && Jogadores.seguindo) || (!andando && Date.now() - missao.at > 1500 && missao.x != null && Math.hypot(P.x - missao.x, P.z - missao.z) > 20)) { missao = null; return; }
+    if (dialogOpen || naCidade()) return; if (perto(missao.t, andando ? 16 : 45)) return chegou();
     if (!andando && !P.qGo && (missao.parado = missao.parado || Date.now()) && Date.now() - missao.parado > 25000) missao = null;   /* chegou e não nasceu nenhum em 25 s: deixa a pessoa decidir */
   }
   function parar(msg) {
-    if (!on) return; on = false; P.caca = null; centro = null; marcar();
+    if (!on) return; on = false; P.caca = null; centro = null; tarefa = null; if (P.qGo && P.qGo.name === 'o ponto de caça' && typeof AUTO !== 'undefined' && AUTO.on) autoStop(''); marcar();
     // parou: zera a escolha dos bichos e esquece o ponto de caça (pedido do Rone: a Ludi foi para a Floresta e o
     // personagem saiu andando atrás dos bichos do deserto, da caçada anterior, e travou no caminho)
     { const C = cfg(); if (C.bichos.length) C.ult = C.bichos.slice(); C.bichos = []; } if (P.qGo && P.qGo.name === 'o ponto de caça') P.qGo = null;
@@ -141,7 +155,7 @@ const AutoCaca = (() => {
       if ((m.desvT && time - m.desvT < 6) || (m.semDano && time - m.semDano < 30)) continue;   /* desviando ou sem tomar dano: outro bicho */
       const chefe = C.chefes && ehChefe(m);
       if (chefe && (m.invul || meuProtetor(m))) continue;                    // Verme debaixo da terra ou protetor do seu lado: espera
-      if (m.dead || m.isPeer || (m.d.world && !chefe && !C.bichos.includes(m.type)) || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < 4))) continue;   // não deu para chegar: tenta outro por 30 s
+      if (m.dead || m.isPeer || (m.d.world && !chefe && !C.bichos.includes(m.type)) || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < CLS().range + .4))) continue;   // não deu para chegar: tenta outro por 30 s
       const dP = Math.hypot(m.x - P.x, m.z - P.z), dC = Math.hypot(m.x - centro.x, m.z - centro.z);
       const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && (chefe || !ehChefe(m)) : (C.bichos.includes(m.type) || chefe) && dC < C.raio;   /* seguindo: qualquer bicho perto de você e de quem você segue */
       if (!ameaca && !quero) continue;
@@ -156,6 +170,10 @@ const AutoCaca = (() => {
     if (P.dead) { parar('🤖 Você caiu. Caça automática parada.'); return; }
     if (mexeu()) { parar('🤖 Você assumiu o controle.'); return; }
     if (dialogOpen) return;
+    if (tarefa) {
+      if (ux !== null && Math.hypot(P.x - ux, P.z - uz) > 40 && !inTower(P.z) && !segue()) { parar('🤖 Você mudou de lugar: caça automática parada.'); return; } ux = P.x; uz = P.z;   /* teleporte: ficava ligada, parada na outra cidade */
+      if (tarefa.falta && time - tarT > 1) { tarT = time; if (!tarefa.falta()) { const n = MOBDEF[tarefa.t].name; parar(`✅ Você já tem o que foi pedido de <b>${n}</b>. Caça automática parada.`); Audio8.sfx('level'); return; } }
+    }
     const C = cfg(), hp = P.hp / stats.maxHp() * 100, sp = P.sp / stats.maxSp() * 100;
     // poções (no máximo uma a cada 0,8 s)
     if (time - potT > 0.8) {
@@ -176,6 +194,13 @@ const AutoCaca = (() => {
     /* vigia: se o alvo não perde vida em 8 s com você do lado dele, larga e marca por 30 s (qualquer motivo: desvio, imune, preso) */
     if (P.caca && !P.caca.dead) { const m = P.caca; if (m !== tick.vg || m.hp < tick.vgHp || m.invul) { tick.vg = m; tick.vgHp = m.hp; tick.vgT = time; } else if (Math.hypot(m.x - P.x, m.z - P.z) < 6 && time - tick.vgT > 8) { m.semDano = time; P.caca = null; tick.vg = null; } }
     if (!P.caca || P.caca.dead || !mobs.includes(P.caca)) P.caca = alvo(lider);
+    if (P.caca) { avisou = false; if (tarefa && P.qGo && P.qGo.name === 'o ponto de caça') { P.qGo = null; if (AUTO.on) autoStop(''); } }
+    else if (tarefa && !lider && !inTower(P.z)) {   /* acabaram os de perto: vai até os outros vivos do mapa; sem nenhum, volta andando e espera */
+      if (time - outT < 1.2) return; outT = time; const m = outros(130); if (m) { centro = { x: m.x, z: m.z }; P.caca = m; if (P.qGo && P.qGo.name === 'o ponto de caça') P.qGo = null; if (AUTO.on) autoStop(''); return; }
+      if (AUTO.on) return; if (time - voltaT > 10) { voltaT = time; const l = outros(450); if (l) { centro = { x: l.x, z: l.z }; P.qGo = { x: l.x, z: l.z, name: 'o ponto de caça' }; autoStart(true); return; } }   /* longe demais para mirar: vai andando até lá e a caça continua */
+      if (!avisou) { avisou = true; log(`⏳ Nenhum <b>${MOBDEF[tarefa.t].name}</b> vivo por aqui agora. A caça continua sozinha quando eles voltarem.`, 'sys'); }
+      if (Math.hypot(P.x - centro.x, P.z - centro.z) > 8 && time === voltaT) { P.qGo = { x: centro.x, z: centro.z, name: 'o ponto de caça' }; autoStart(true); } return;
+    }
     if (!P.caca && lider) return;                                         // sem bicho perto: o seguir continua levando
     if (!P.caca) { const d = Math.hypot(P.x - centro.x, P.z - centro.z); if (d > 4) P.qGo = { x: centro.x, z: centro.z, name: 'o ponto de caça' }; return; }
     // habilidades marcadas: buff quando não está ativo, cura quando a vida cai, ataque quando o alvo está perto
@@ -221,5 +246,7 @@ const AutoCaca = (() => {
   setInterval(() => { botao(); botaoToque(); }, 2000); botao(); botaoToque();
   /* o grupo te puxou para outro andar (jogadores.js): o ponto de caça passa a ser aqui */
   const recentra = () => { if (on) { centro = { x: P.x, z: P.z }; P.caca = null; } };
-  return { cacar, aqui, abrir, comecar, parar, recentra, _tick: tick, sessao: () => ({ kills: (P.kills || 0) - mortes0, seg: on ? (Date.now() - t0) / 1000 : 0, bichos: [...cfg().bichos] }), get on() { return on; } };
+  /* volta ao jogo depois de uma pausa (volta.js): a mesma caça, com o mesmo pedido */
+  function retoma(tipos, t) { missao = null; cfg().bichos = tipos.slice(); comecar(); if (on && t && MOBDEF[t]) marcaTarefa(t); }
+  return { retoma, get tarefa() { return tarefa && tarefa.t; }, get esperando() { return missao && missao.t; }, cacar, aqui, abrir, comecar, parar, recentra, _tick: tick, sessao: () => ({ kills: (P.kills || 0) - mortes0, seg: on ? (Date.now() - t0) / 1000 : 0, bichos: [...cfg().bichos] }), get on() { return on; } };
 })();

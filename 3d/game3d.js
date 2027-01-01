@@ -266,6 +266,7 @@ const AUTO = { on: false, t: 0, side: 1, chk: 0, cx: 0, cz: 0, hp: 0, tg: null, 
 function autoStart(quieto) {
   /* 31/12: o destino a menos de 4 m contava como chegada ANTES de o herói andar, e o AUTO, sem destino, ia para a missão da vez: era clicar na pessoa e ele sair andando */
   { const g = P.qGo, a = AUTO.on; AUTO.on = true; const T = questTarget(); if (g && !P.qGo) { AUTO.on = false; document.body.classList.remove('walking'); return; } AUTO.on = a; if (!T) { if (!quieto) log('Essa missão não tem um lugar para ir agora.', 'sys'); return; } }
+  if (typeof AutoCaca !== 'undefined' && AutoCaca.on && !(P.qGo && P.qGo.name === 'o ponto de caça') && !(typeof Jogadores !== 'undefined' && Jogadores.seguindo)) AutoCaca.parar('🤖 Você escolheu outro destino: caça automática parada.');   /* 01/01: a caça e a caminhada puxavam cada uma para um lado, e com a caça ligada nenhum portal deixa passar */
   Object.assign(AUTO, { on: true, chk: 0, cx: P.x, cz: P.z, hp: P.hp, tgT: 0, fuga: null, stuck: 0 }); document.body.classList.add('walking');
   if (!quieto) log('🚶 Andando sozinho até o objetivo. Mexa o joystick para parar.', 'sys');
 }
@@ -352,7 +353,7 @@ function autoDir(dt) {
   const nA = W.end ? npcDoAlvo(T) : null;
   if (nA) { const dn = Math.hypot(nA.x - P.x, nA.z - P.z), rA = alcanceNpc(nA); if (dn < rA + 1.6 && dn > rA) { if (AUTO.pn !== nA || dn < AUTO.pd - .12) { AUTO.pn = nA; AUTO.pd = dn; AUTO.pt = time; } } else AUTO.pn = null;
     if (dn <= rA || (AUTO.pn === nA && time - AUTO.pt > .9)) { chegouAlvo(T, `🧭 Você chegou: <b>${nA.name}</b>.`); AUTO.pn = null; return null; } }   /* balcão ou gente no meio: não chega mais perto, então já está ao lado dele */
-  else if (W.end && (d < (T.quadro ? 1.1 : T.name === 'o ponto marcado' ? 1.2 : 3) || (T.quadro && Math.hypot(P.x - T.quadro.x, P.z - T.quadro.z) < 2.3 && P.z > T.quadro.z))) { if (T.quadro) P.face = Math.atan2(T.quadro.x - P.x, T.quadro.z - P.z); if (T === P.qGo && !T.seguir) P.qGo = null; autoStop(T.quadro ? '' : '🚶 Você chegou.'); return null; }   // chegou
+  else if (W.end && (d < (T.quadro ? 1.1 : T.name === 'o ponto marcado' || T.grave /* a sacola só é pega a menos de 2,2 m: parava do lado dela */ ? 1.2 : 3) || (T.quadro && Math.hypot(P.x - T.quadro.x, P.z - T.quadro.z) < 2.3 && P.z > T.quadro.z))) { if (T.quadro) P.face = Math.atan2(T.quadro.x - P.x, T.quadro.z - P.z); if (T === P.qGo && !T.seguir) P.qGo = null; autoStop(T.quadro ? '' : '🚶 Você chegou.'); return null; }   // chegou
   let a = Math.atan2(dx, dz);
   const free = ang => !blocked(P.x + Math.sin(ang) * 1.3, P.z + Math.cos(ang) * 1.3) && !blocked(P.x + Math.sin(ang) * 0.6, P.z + Math.cos(ang) * 0.6);
   // 🧭 caminho de verdade (pedido do Rone: o AUTO travava em carroça, barraca, cerca "em qualquer lugar"):
@@ -2245,7 +2246,8 @@ function checkGrave() {
   const i = P.graves.findIndex(gv => Math.hypot(P.x - gv.x, P.z - gv.z) < 2.2); if (i < 0) return;
   const gv = P.graves.splice(i, 1)[0], got = [];
   for (const [id, n] of Object.entries(gv.items)) { P.inv[id] = (P.inv[id] || 0) + n; got.push(`${n > 1 ? n + '× ' : ''}${ITEMS[id] ? ITEMS[id].ic : ''}`); }
-  P.qGo = null; buildGraves(); buildHotbar();
+  /* a sacola era o destino: para ali (o AUTO seguia ligado e ia para a missão da vez). Passou por ela a caminho de outro lugar: continua indo */
+  const ia = P.qGo && P.qGo.grave, dest = ia ? null : P.qGo; if (ia) P.qGo = null; buildGraves(); if (dest) P.qGo = dest; else if (ia && AUTO.on) autoStop(''); buildHotbar();
   Audio8.sfx('level'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0xffb040, 30, 4, 0.8);
   log(`🎒 Você recuperou a sacola: ${got.join(' ')} (está na mochila).`, 'gold');
 }

@@ -50,7 +50,7 @@ const IrAtras = (() => {
   function torre(t) {
     if (P.dead) return; if (caco() && AutoCaca.on) AutoCaca.parar('');
     if (naTorre()) { v = { t, at: Date.now(), fase: 'chega' }; if (Tower.quantos(Tower.floor, t)) return; return entra(); }
-    livre(nome(t), () => { v = { t, at: Date.now(), fase: 'porta', so: true }; if (Math.hypot(P.x - Tower.door.x, P.z - Tower.door.z) < 7) return entra(); anda(Tower.door.x, Tower.door.z, 'a Torre do Cisma'); log(`🗼 <b>${nome(t)}</b> aparece na Torre do Cisma, <b>${faixa(t)}</b>.`, 'sys'); });
+    livre(nome(t), () => { v = { t, at: Date.now(), fase: 'porta', so: true }; if (Math.hypot(P.x - Tower.door.x, P.z - Tower.door.z) < 7) return entra(); anda(Tower.door.x, Tower.door.z, 'a Torre do Cisma'); v.go = P.qGo; log(`🗼 <b>${nome(t)}</b> aparece na Torre do Cisma, <b>${faixa(t)}</b>.`, 'sys'); });
   }
   function entra() {
     const t = v.t, i = andarBom(t); if (typeof autoStop === 'function') autoStop(''); P.qGo = null;
@@ -68,11 +68,11 @@ const IrAtras = (() => {
   const chegouPorta = () => { if (!v || v.fase !== 'porta' || !v.so) return false; entra(); return true; };
   function passo() {
     if (!v || typeof running === 'undefined' || !running) return; if (P.dead || Date.now() - v.at > 25 * 6e4) { v = null; return; }
-    if (v.fase === 'porta') { if (mexeu()) v.so = false; if (!v.so || inTower(P.z)) return; if (Math.hypot(P.x - Tower.door.x, P.z - Tower.door.z) < 6 && !dialogOpen) entra(); return; }
+    if (v.fase === 'porta') { if (v.go && ((P.qGo && P.qGo !== v.go) || (AUTO.on && !P.qGo) || (caco() && AutoCaca.on))) { v = null; return; } /* escolheu outro destino no caminho: não entra na Torre ao passar pela porta */ if (mexeu()) v.so = false; if (!v.so || inTower(P.z)) return; if (Math.hypot(P.x - Tower.door.x, P.z - Tower.door.z) < 6 && !dialogOpen) entra(); return; }
     if (!naTorre()) { if (Date.now() - v.at > 6000) v = null; return; }
     const i = Tower.floor, f = FLOORS[i], vivos = mobs.filter(m => m.towerFloor === i && !m.dead); if (mexeu()) { v = null; return; }
     if (v.fase === 'chega') {
-      if (vivos.length > 2) { const t = v.t; v = null; AutoCaca.aqui([...new Set(vivos.map(m => m.type))], f); if (!vivos.some(m => m.type === t)) log(`🎯 <b>${nome(t)}</b> não está nesta leva. Limpando o andar, outra vem em um minuto e meio.`, 'sys'); return; }
+      if (vivos.length > 2) { const t = v.t; v = null; AutoCaca.aqui([...new Set(vivos.map(m => m.type))], f, t); if (!vivos.some(m => m.type === t)) log(`🎯 <b>${nome(t)}</b> não está nesta leva. Limpando o andar, outra vem em um minuto e meio.`, 'sys'); return; }
       if (!v.disse && Date.now() - v.at > 5000) { v.disse = 1; log('👁️ Este andar foi limpo há pouco. Os monstros voltam em até um minuto e meio, e a caça começa sozinha.', 'sys'); } return;
     }
     if (Tower.quantos(i, v.t)) { v.fase = 'chega'; v.at = Date.now(); return; }
@@ -84,6 +84,13 @@ const IrAtras = (() => {
   setInterval(() => { try { passo(); } catch (e) { v = null; } }, 300);
 
   // ---------------- 🎯 onde fica cada coisa pedida
+  /* o que ainda pede este bicho: missões ativas, a evolução e o desafio que a pessoa segue. Devolve a pergunta "ainda falta?", ou null quando ninguém pede.
+     Item só conta quando é neste bicho que o jogo manda buscar; poção que todo mundo solta não segura a caça ligada */
+  function pede(t) {
+    const L = () => { const e = tenta(() => Evo.diario(), null); return [...tenta(() => Quests.pedidos(), []), ...((e && e.L) || []).map((l, i) => ({ ...l, k: `e:${e.title}:${i}` })), ...tenta(() => Desafios.seguido(), [])]; };
+    const K = new Set(L().filter(l => l.tem < l.n && l.de && (l.de.kill === t || (l.de.item && (tenta(() => de(l.de), null) || {}).t === t))).map(l => l.k)); if (!K.size) return null;
+    return () => L().some(l => K.has(l.k) && l.tem < l.n);
+  }
   function caca(t) { if (!MOBDEF[t] || P.dead) return; if (TORRE.includes(t)) return torre(t); const L = tenta(() => Manual.lugar(t), {}); if (SPAWNS.some(s => s.type === t)) return livre(nome(t), () => { v = null; AutoCaca.cacar(t, perto(t)); volta(t); }); if (L.ir) L.ir(); }
   function bicho(t) {
     const D = MOBDEF[t]; if (!D) return null; const L = tenta(() => Manual.lugar(t), {}), solto = SPAWNS.some(s => s.type === t);
@@ -125,5 +132,5 @@ const IrAtras = (() => {
     .ia-lem { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); } .ia-lem > small { font-weight: 800; color: #ffd98a; }
     @media (max-height: 520px) { .ia { gap: 4px; margin-top: 5px; } .ia-l { min-height: 38px; padding: 3px 7px 3px 5px; gap: 8px; } .ia-l.ok { min-height: 32px; } .ia-f { width: 30px; height: 30px; } .ia-l .ia-f img, .ia-l .ia-f canvas { width: 30px !important; height: 30px !important; } .ia-l > i { padding: 4px 11px; } }`;
   document.head.appendChild(css);
-  return { bicho, item, de, linhas, linha, caca, torre, naPorta, chegouPorta, livre, anda, faixa, TORRE, get viagem() { return v; } };
+  return { pede, bicho, item, de, linhas, linha, caca, torre, naPorta, chegouPorta, livre, anda, faixa, TORRE, get viagem() { return v; } };
 })();

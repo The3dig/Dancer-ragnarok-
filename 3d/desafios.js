@@ -347,5 +347,7 @@ const Desafios = (() => {
   // 🎯 item raro que uma etapa aberta (destravada e não concluída) ainda pede: cai em dobro (pedido do Rone: "difícil cair esses itens")
   function falta(id) { const s = S(); return TODOS.some(d => d.pede.i && d.pede.i[id] && !s.feito[d.id] && (!d.req || s.feito[d.req]) && (P.inv[id] || 0) < d.pede.i[id]); }
   const premioDe = id => { const d = TODOS.find(q => q.da && !q.segredo && ((q.da.e || []).includes(id) || (q.da.it || {})[id])); return d ? { t: d.t, mestre: d.mestre } : null; };
-  return { linhas, pronto, receber, caminho, irAte, quemDropa, sagaInfo, visNome, premioDe, falta, painel, abrirFoco, talk, mark, onKill, repor, danoKvx, amigos, amigosAviso, AMIGOS, MESTRES, S };
+  /* as linhas do desafio que a pessoa está seguindo (ir_atras.js: a caça para quando completa) */
+  const seguido = () => { const F = P.dsfFoco, d = F && TODOS.find(q => q.id === F.id); return d && !S().feito[d.id] ? linhas(d).map(l => ({ ...l, k: `d:${d.id}:${l.k}:${l.id}` })) : []; };
+  return { seguido, linhas, pronto, receber, caminho, irAte, quemDropa, sagaInfo, visNome, premioDe, falta, painel, abrirFoco, talk, mark, onKill, repor, danoKvx, amigos, amigosAviso, AMIGOS, MESTRES, S };
 })();

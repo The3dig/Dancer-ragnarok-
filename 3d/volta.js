@@ -25,7 +25,7 @@ const Volta = window.Volta = (() => {
   function marca() {
     if (saindo || !joga() || typeof P === 'undefined' || !P.name || typeof Nuvem === 'undefined' || !Nuvem.logado || Nuvem.parado) return;
     const m = { u: Nuvem.usuario, v: Contas.slot, n: P.name, t: Date.now() };
-    try { if (typeof AutoCaca !== 'undefined' && AutoCaca.on) m.caca = AutoCaca.sessao().bichos; else if (typeof AUTO !== 'undefined' && AUTO.on) m.anda = 1; if (typeof Tower !== 'undefined' && Tower.floor >= 0 && inTower(P.z)) m.andar = Tower.floor; } catch (e) { }
+    try { if (typeof AutoCaca !== 'undefined' && AutoCaca.on) { m.caca = AutoCaca.sessao().bichos; if (AutoCaca.tarefa) m.tar = AutoCaca.tarefa; } else if (typeof AUTO !== 'undefined' && AUTO.on) m.anda = 1; if (typeof Tower !== 'undefined' && Tower.floor >= 0 && inTower(P.z)) m.andar = Tower.floor; } catch (e) { }
     L.set(K, JSON.stringify(m));
   }
   function esquece() { L.set(K, null); L.set(KN, null); saindo = joga(); }
@@ -47,10 +47,10 @@ const Volta = window.Volta = (() => {
       if (!joga() || P.dead || ++n > 20 || (typeof joy !== 'undefined' && (joy.x || joy.y))) return clearInterval(iv);
       if (document.hidden || dialogOpen || typeof Net !== 'undefined' && Net.pausa) return;
       if (m.anda) { clearInterval(iv); if (typeof AUTO !== 'undefined' && !AUTO.on && questTarget()) autoStart(true); return; }
-      if (AutoCaca.on) return clearInterval(iv);
+      if (AutoCaca.on || P.qGo || P.caca || P.falarCom || AUTO.on) return clearInterval(iv);   /* já foi fazer outra coisa: a caça antiga não liga por cima */
       /* espera os bichos chegarem do servidor */
       if (!m.caca.some(t => mobs.some(q => q.type === t && !q.dead && Math.hypot(q.x - P.x, q.z - P.z) < 45))) return;
-      clearInterval(iv); P.autoCfg.bichos = m.caca.slice(); AutoCaca.comecar();
+      clearInterval(iv); AutoCaca.retoma(m.caca, m.tar);
     }, 1000);
   }
 
