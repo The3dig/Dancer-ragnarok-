@@ -1,0 +1,7 @@
+/* ronda de verdade, com a caminhada do AUTO: quanto tempo por alfa? */
+const B=require('./base'), C=require('./comum');
+module.exports = async (K) => { const { T, vai } = K; const L=+process.env.NV, alvo=+(process.env.N||12), cls=process.env.CLS||'kravenox'; await B.entra(K, {cls, lv:95}); T(C.js); T('window.PULA=1');
+ console.log(T(`comum(${L},'${cls}')`)); T(`P.alfas={}; poe(${process.env.INI}); P.zeny=5e5; P.dsf={k:{},g:{alfa:0,campo:0,guardiao:0,kravenox:0},feito:{}}; P.dsfFoco={t:null,id:'d3'}`); await vai(1,1/20);
+ T(`dialogOpen=false; IrAtras.de({g:'alfa'}).ir()`); const t0=T('time'); let n0=0, ult=t0, fim=Date.now()+(+(process.env.REAL||50))*1000, mortes=0;
+ while(Date.now()<fim){ await vai(2,1/20); T('dialogOpen=false'); if(T('P.dead')){mortes++; console.log('CAIU', T('LOG.slice(-3).map(l=>l[1]).join(" / ")')); await vai(6,1/20); T(`if(P.dead){P.dead=false;P.hp=stats.maxHp()} Alfas.ronda()`);} const n=T('P.alfaKills||0'); if(n>n0){ const t=T('time'); console.log(n, T(`LOG.filter(l=>/derrotou/.test(l[1])&&/Alfa/.test(l[1])).slice(-1)[0][1].slice(0,60)`), Math.round(t-ult)+'s', 'vida', T('Math.round(P.hp/stats.maxHp()*100)')+'%', 'em', T('mapaDe(P.x,P.z)')); ult=t; n0=n; } if(n>=alvo) break; }
+ console.log('TOTAL', n0, 'alfas em', Math.round(T('time')-t0)+'s', 'mortes', mortes, 'ronda', T('Alfas.emRonda'), 'auto', T('AutoCaca.on'), T('LOG.slice(-4).map(l=>l[1]).join(" | ")').slice(0,500)); };

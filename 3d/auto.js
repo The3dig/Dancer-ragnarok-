@@ -43,7 +43,7 @@ const AutoCaca = (() => {
   /* 01/01: num evento (brincadeira do castelo, Guerra de Guildas) o alvo é o do evento, sem ter que escolher bicho: entre uma onda e outra não há nenhum na tela para marcar */
   const evento = () => (typeof Castelo !== 'undefined' && Castelo.brinca && Castelo.brinca()) || (typeof Guerra !== 'undefined' && Guerra.brinca && Guerra.brinca()) || null;
   const naCidade = () => typeof naCidadeXZ === 'function' ? naCidadeXZ(P.x, P.z) : !!(ZONES[zoneOf(P.x, P.z)] || {}).town;
-  function escolhe() { const C = cfg(), T = pertoTipos(); C.bichos = C.bichos.filter(t => T[t]); if (C.bichos.length) return; const M = typeof Manual !== 'undefined' ? Manual.marcados.map(m => m.t).filter(t => T[t]) : [], u = M.length ? M : (C.ult || []).filter(t => T[t]); C.bichos = u.length ? u : Object.keys(T).filter(t => !ehChefe(T[t]) && serve(t)); }
+  function escolhe() { const C = cfg(), T = pertoTipos(); C.bichos = C.bichos.filter(t => T[t]); if (C.bichos.length) return; const M = typeof Manual !== 'undefined' ? Manual.marcados.map(m => m.t).filter(t => T[t]) : [], u = M.length ? M : (C.ult || []).filter(t => T[t]); C.bichos = u.length ? u : Object.keys(T).filter(t => !ehChefe(T[t]) && !T[t].d.alfa && serve(t)); }
   function abrir() {
     if (!win) {
       win = document.createElement('div'); win.id = 'autowin'; win.className = 'win hidden at'; document.body.appendChild(win);
@@ -57,7 +57,8 @@ const AutoCaca = (() => {
         if (a === 'hp' || a === 'sp' || a === 'parar' || a === 'cura') C[a] = Math.max(0, Math.min(90, (C[a] ?? 50) + (+v)));
         if (a === 'raio') C.raio = +v;
         if (a === 'chefes') C.chefes = !C.chefes;
-        if (a === 'todos') { const T = pertoTipos(), L = Object.keys(T).filter(k => !ehChefe(T[k])); C.bichos = L.every(k => C.bichos.includes(k)) ? [] : L; }
+        if (a === 'alfas') C.alfas = C.alfas === false;
+        if (a === 'todos') { const T = pertoTipos(), L = Object.keys(T).filter(k => !ehChefe(T[k]) && !T[k].d.alfa); C.bichos = L.every(k => C.bichos.includes(k)) ? [] : L; }
         if (a === 'vai') { win.classList.add('hidden'); const s = sugere()[+v]; if (s) s.ir(); return; }
         if (a === 'ir') { comecar(); if (on) win.classList.add('hidden'); else render(); return; }
         if (a === 'parar_ja') { parar('🤖 Caça automática parada.'); }
@@ -78,13 +79,13 @@ const AutoCaca = (() => {
   }
   function render() {
     const C = cfg(), perto = pertoTipos(); if (!on) C.bichos = C.bichos.filter(t => perto[t]);   // só os bichos daqui (nada de bicho de outro mapa)
-    const tipos = [...new Set([...Object.keys(perto), ...C.bichos.filter(t => MOBDEF[t])])].filter(t => !ehChefe({ d: MOBDEF[t] })).sort((a, b) => MOBDEF[a].lv - MOBDEF[b].lv), sk = naOrdem(), hpP = pocao('hp'), spP = pocao('sp');
+    const tipos = [...new Set([...Object.keys(perto), ...C.bichos.filter(t => MOBDEF[t])])].filter(t => !ehChefe({ d: MOBDEF[t] }) && !MOBDEF[t].alfa).sort((a, b) => MOBDEF[a].lv - MOBDEF[b].lv), sk = naOrdem(), hpP = pocao('hp'), spP = pocao('sp');
     const btn = (a, v, txt, on2) => `<button data-a="${a}" data-v="${v}" class="${on2 ? 'on' : ''}">${txt}</button>`, y = [...win.querySelectorAll('[data-rola]')].map(q => q.scrollTop);
     const bicho = t => { const D = MOBDEF[t], d = D.lv - P.lv; return `<button class="at-c${C.bichos.includes(t) ? ' on' : ''}" data-a="bicho" data-v="${t}"><img src="${(typeof Icones !== 'undefined' && Icones.retrato(t)) || G0() + 'arte/ui/ic_lobo.webp'}" alt=""><em class="${d > 10 ? 'duro' : d < -15 ? 'facil' : ''}">Nv ${D.lv}</em><b>${D.name}</b>${perto[t] ? `<small>${perto[t].n} por perto</small>` : ''}</button>`; };
     const cuida = (a, ic, t, p, extra) => `<li>${ic}<span>${t}${extra ? `<small>${extra}</small>` : ''}</span><button data-a="${a}" data-v="-${p}">−</button><b>${C[a] ?? 50}%</b><button data-a="${a}" data-v="${p}">+</button></li>`;
     const poc = (id, ic) => id ? Icones.html(id) : ui(ic), S = sugere(), seg = on ? (Date.now() - t0) / 1000 : 0, km = P.kills - mortes0;
     const cidade = naCidade(), fraco = !on && !tipos.some(serve), onde = cidade || fraco ? `<div class="at-nada"${cidade ? ' data-rola' : ''}><p>${cidade ? 'Na cidade não dá para caçar.' : tipos.length ? 'Os bichos daqui são de outro nível.' : 'Nenhum bicho por perto.'} <b>Onde caçar no nível ${P.lv}:</b></p>${S.map((q, i) => `<button data-a="vai" data-v="${i}">${q.i}<span><b>${q.n}</b><small>${q.s}</small></span><i>Ir</i></button>`).join('')}</div>` : '';
-    const ev = evento(), lista = ev ? `<div class="at-bx" data-rola><button class="at-c on"><img src="${G0()}arte/${ev.img.includes('/') ? ev.img : 'ui/' + ev.img}.webp" alt=""><b>${ev.nome}</b><small>luta no evento</small></button></div>` : tipos.length && !cidade ? `<div class="at-bx" data-rola${onde ? ' style="flex: 0 1 auto"' : ''}>${tipos.map(bicho).join('')}<button class="at-c chefe${C.chefes ? ' on' : ''}" data-a="chefes">${ui('ic_coroa')}<b>Chefes também</b><small>${C.chefes ? 'ligado' : 'desligado'}</small></button></div>${onde}` : onde;;
+    const ev = evento(), lista = ev ? `<div class="at-bx" data-rola><button class="at-c on"><img src="${G0()}arte/${ev.img.includes('/') ? ev.img : 'ui/' + ev.img}.webp" alt=""><b>${ev.nome}</b><small>luta no evento</small></button></div>` : tipos.length && !cidade ? `<div class="at-bx" data-rola${onde ? ' style="flex: 0 1 auto"' : ''}>${tipos.map(bicho).join('')}<button class="at-c chefe${C.chefes ? ' on' : ''}" data-a="chefes">${ui('ic_coroa')}<b>Chefes também</b><small>${C.chefes ? 'ligado' : 'desligado'}</small></button><button class="at-c chefe${C.alfas !== false ? ' on' : ''}" data-a="alfas">${ui('ic_lobo')}<b>Alfas também</b><small>${C.alfas !== false ? 'ligado' : 'desligado'}</small></button></div>${onde}` : onde;
     win.innerHTML = `<div class="at-b"><header><h2>Caça automática</h2><nav>${btn('aba', 'cacar', 'Caçar agora', aba === 'cacar')}${typeof Offline !== 'undefined' ? btn('aba', 'off', 'Com o jogo fechado', aba === 'off') : ''}</nav><button class="at-x" data-a="x" aria-label="Fechar">✕</button></header>
       ${aba === 'off' && typeof Offline !== 'undefined' ? `<div class="at-off" data-rola>${Offline.htmlAuto(btn)}</div>` : `<div class="at-m"><section><h3>O que caçar${tipos.length && !cidade && !ev ? btn('todos', '', tipos.every(t => C.bichos.includes(t)) ? 'Nenhum' : 'Todos', false) : ''}</h3>${lista}
         <h3>Até onde <small>de onde você começar</small></h3><div class="at-sg">${ALCANCE.map(([r, n], i) => btn('raio', r, `${n}<small>${r} m</small>`, C.raio === r || (C.raio > (i ? ALCANCE[i - 1][0] : 0) && C.raio < r))).join('')}</div></section>
@@ -112,17 +113,17 @@ const AutoCaca = (() => {
      - tarefa: a caça que um pedido ligou ({ t, falta }). Para quando o pedido completa e, sem bicho por perto, vai até os outros vivos do mapa. A ligada à mão não tem tarefa. */
   let missao = null, tarefa = null, outT = 0, voltaT = 0, tarT = 0, avisou = false, ux = null, uz = 0;
   const perto = (t, r) => mobs.some(m => m.type === t && !m.dead && Math.hypot(m.x - P.x, m.z - P.z) < r);
-  function cacar(t, onde) {   /* onde: o bicho vivo mais perto, quando já se sabe (ir_atras.js) */
-    if (P.dead || !MOBDEF[t]) return; if (on) parar(''); P.caca = P.falarCom = P.falarPovo = null; missao = { t, at: Date.now(), parado: 0 };
+  function cacar(t, onde, extra) {   /* onde: o bicho vivo mais perto, quando já se sabe (ir_atras.js). extra: a caça de antes de ir a um alfa, { bichos, tarefa } (alfas.js) */
+    if (P.dead || !MOBDEF[t]) return; if (on) parar(''); P.caca = P.falarCom = P.falarPovo = null; missao = { t, at: Date.now(), parado: 0, extra };
     if (!inTower(P.z) && perto(t, 45) && !naCidade()) return chegou();   /* 31/12: dentro da cidade, com o bicho logo ali fora, a caça não ligava e o toque não fazia nada: agora anda até ele */ const o = onde || Mascotes.ondeVive(t); if (o.x == null) { missao = null; return; } const M = missao; M.x = o.x; M.z = o.z; Mascotes.irPara(o.x, o.z, MOBDEF[t].name); M.go = P.qGo;
   }
   /* 31/12: já no lugar (um andar da Torre): caça estes tipos em volta do centro f */
   function aqui(tipos, f, t) { missao = null; if (on) parar(''); if (typeof AUTO !== 'undefined' && AUTO.on) autoStop(''); P.qGo = null; cfg().bichos = tipos.slice(); comecar(); if (on && f) { centro = { x: f.x, z: f.z }; } if (on && t) marcaTarefa(t); }
-  function chegou() { const t = missao.t, C = cfg(); missao = null; if (typeof AUTO !== 'undefined' && AUTO.on) autoStop(''); P.qGo = null; P.caca = null; C.bichos = [t]; comecar(); if (!on) return; marcaTarefa(t); const b = outros(60); if (b) { centro = { x: b.x, z: b.z }; P.caca = b; } }   /* o centro é o bicho: ligava com ele a 45 m e procurava só a 30 m do herói, que ficava parado */
+  function chegou() { const t = missao.t, C = cfg(), ex = missao.extra; missao = null; if (typeof AUTO !== 'undefined' && AUTO.on) autoStop(''); P.qGo = null; P.caca = null; C.bichos = ex ? ex.bichos.slice() : [t]; comecar(); if (!on) return; if (!ex) marcaTarefa(t); else { C.bichos = ex.bichos.slice(); if (ex.tarefa) marcaTarefa(ex.tarefa); } const b = outros(60); if (b) { centro = { x: b.x, z: b.z }; P.caca = b; } }   /* o centro é o bicho: ligava com ele a 45 m e procurava só a 30 m do herói, que ficava parado */
   const marcaTarefa = t => { tarefa = { t, falta: typeof IrAtras !== 'undefined' && IrAtras.pede ? IrAtras.pede(t) : null }; avisou = false; outT = voltaT = 0; tarT = time; ux = null; };
   /* o bicho da lista mais perto ANDANDO, no mapa em que se está (fora de cidade, sem contar os que não deu para alcançar) */
   function outros(r) {
-    const C = cfg(), aqui = mapaDe(P.x, P.z), L = mobs.filter(m => !m.dead && !m.isPeer && C.bichos.includes(m.type) && mapaDe(m.x, m.z) === aqui && Math.hypot(m.x - P.x, m.z - P.z) < r && !(typeof naCidadeXZ === 'function' && naCidadeXZ(m.x, m.z)) && !(m.inalcancavel && time - m.inalcancavel < 30) && !(m.semDano && time - m.semDano < 30));
+    const C = cfg(), aqui = mapaDe(P.x, P.z), L = mobs.filter(m => !m.dead && !m.isPeer && C.bichos.includes(m.type) && mapaDe(m.x, m.z) === aqui && Math.hypot(m.x - P.x, m.z - P.z) < r && !(typeof naCidadeXZ === 'function' && naCidadeXZ(m.x, m.z)) && !(m.inalcancavel && time - m.inalcancavel < 30) && !(m.semDano && time - m.semDano < 30) && (m.d.alfa || !perigo(m)));
     if (!L.length) return null; if (typeof Caminho !== 'undefined') { const p = Caminho.maisPerto(P.x, P.z, L, r * 2.5 + 30); return p ? p.o : null; }
     return L.sort((a, b) => Math.hypot(a.x - P.x, a.z - P.z) - Math.hypot(b.x - P.x, b.z - P.z))[0];
   }
@@ -146,6 +147,8 @@ const AutoCaca = (() => {
   function marcar() { for (const id of ['btn-auto', 't-auto']) { const b = $(id); if (b) b.classList.toggle('on', on); } }
   const mexeu = () => (typeof joy !== 'undefined' && (joy.x || joy.y)) || keys.w || keys.a || keys.s || keys.d || keys.arrowup || keys.arrowdown || (typeof Controle !== 'undefined' && (Controle.x || Controle.y));
   const segue = () => { const id = typeof Jogadores !== 'undefined' && Jogadores.seguindo; if (!id || typeof Net === 'undefined' || !Net.peers) return null; return Net.peers().find(r => r.peer === id) || null; };
+  /* ⭐ 01/01: o alfa mora num lugar só e fica vivo até cair. Quem dá conta dele ataca; quem ainda não dá nem chega perto dos bichos colados nele */
+  const perigo = m => typeof Alfas !== 'undefined' && Alfas.perigo(m.x, m.z), alfaMeu = m => !!m.d.alfa && cfg().alfas !== false && typeof Alfas !== 'undefined' && Alfas.aguenta(m.d.base);
   function alvo(lider) {
     const C = cfg();
     // quem está me atacando vem primeiro (mesmo que não seja da lista)
@@ -160,9 +163,9 @@ const AutoCaca = (() => {
       if (chefe && (m.invul || meuProtetor(m))) continue;                    // Verme debaixo da terra ou protetor do seu lado: espera
       if (m.dead || m.isPeer || (m.d.world && !chefe && !C.bichos.includes(m.type)) || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < CLS().range + .4))) continue;   // não deu para chegar: tenta outro por 30 s
       const dP = Math.hypot(m.x - P.x, m.z - P.z), dC = Math.hypot(m.x - centro.x, m.z - centro.z);
-      const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && (chefe || !ehChefe(m)) : m.evento || (C.bichos.includes(m.type) || chefe) && dC < C.raio;   /* seguindo: qualquer bicho perto de você e de quem você segue */
-      if (!ameaca && !quero) continue;
-      const sc = dP - (ameaca ? 100 : 0) - (chefe ? 50 : 0); if (sc < bd) { bd = sc; best = m; } if (cam && !ameaca && !chefe) lista.push(m);
+      const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && (chefe || !ehChefe(m)) : m.evento || (C.bichos.includes(m.type) || chefe) && dC < C.raio || alfaMeu(m) && dC < C.raio + 14;   /* seguindo: qualquer bicho perto de você e de quem você segue */
+      if (!ameaca && (!quero || !m.d.alfa && !m.evento && perigo(m))) continue;
+      const sc = dP - (ameaca ? 100 : 0) - (chefe ? 50 : m.d.alfa ? 40 : 0); if (sc < bd) { bd = sc; best = m; } if (cam && !ameaca && !chefe) lista.push(m);
     }
     if (!cam || !best || bd < 0 || best.inv && !best.evento /* invasão: o alvo fica atrás do escudo, mas dá para bater daqui */ || linhaLivre(P.x, P.z, best.x, best.z)) return best;
     const p = Caminho.maisPerto(P.x, P.z, lista, (lider ? 12 : C.raio) * 1.6 + 25); if (p) return p.o; best.inalcancavel = time; return null;
@@ -197,7 +200,9 @@ const AutoCaca = (() => {
     /* vigia: se o alvo não perde vida em 8 s com você do lado dele, larga e marca por 30 s (qualquer motivo: desvio, imune, preso) */
     if (P.caca && !P.caca.dead) { const m = P.caca; if (m !== tick.vg || m.hp < tick.vgHp || m.invul) { tick.vg = m; tick.vgHp = m.hp; tick.vgT = time; } else if (Math.hypot(m.x - P.x, m.z - P.z) < 6 && time - tick.vgT > 8) { m.semDano = time; P.caca = null; tick.vg = null; } }
     if (!P.caca || P.caca.dead || !mobs.includes(P.caca)) P.caca = alvo(lider);
+    if (P.caca && P.caca.d.alfa && !P.caca.avisei && !(tarefa && tarefa.t === P.caca.type)) { P.caca.avisei = 1; log(`⭐ <b>${P.caca.d.name}</b> mora aqui perto: a caça automática foi até lá primeiro.`, 'gold'); }
     if (P.caca) { avisou = false; if (tarefa && P.qGo && P.qGo.name === 'o ponto de caça') { P.qGo = null; if (AUTO.on) autoStop(''); } }
+    else if (tarefa && /^alfa_/.test(tarefa.t) && typeof Alfas !== 'undefined' && Alfas.depois(tarefa.t)) return;   /* o alfa caiu: o próximo da ronda, a caça de antes ou parar */
     else if (tarefa && !lider && !inTower(P.z)) {   /* acabaram os de perto: vai até os outros vivos do mapa; sem nenhum, volta andando e espera */
       if (time - outT < 1.2) return; outT = time; const m = outros(130); if (m) { centro = { x: m.x, z: m.z }; P.caca = m; if (P.qGo && P.qGo.name === 'o ponto de caça') P.qGo = null; if (AUTO.on) autoStop(''); return; }
       if (AUTO.on) return; if (time - voltaT > 10) { voltaT = time; const l = outros(450); if (l) { centro = { x: l.x, z: l.z }; P.qGo = { x: l.x, z: l.z, name: 'o ponto de caça' }; autoStart(true); return; } }   /* longe demais para mirar: vai andando até lá e a caça continua */

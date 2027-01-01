@@ -330,7 +330,7 @@ const Modelos3D = (() => {
   let on = true; try { on = localStorage.getItem('monstros3d') !== '0'; } catch (e) { }
   const has = t => on && !!(R[t] || R[baseOf(t)]);
   /* tamanho: o do próprio bicho, o que veio no registro, o da base ou o de um parecido */
-  const ALT = {}, altura = (type, t, tam, pad) => { const D = MOBDEF[type] || {}; return (SPR_MOBS[type] || SPR_MOBS[t] || {}).h || ALT[t] || (SPR_MOBS[D.base] || SPR_MOBS[tam] || {}).h || pad; };
+  const ALT = {}, altura = (type, t, tam, pad) => { const D = MOBDEF[type] || {}; if (D.alfa && !SPR_MOBS[type]) { const h = altura(D.base, t, tam, pad); return h * (h >= 2.6 ? 1.4 : 1.6); }   /* alfa de bicho sem medida no sprites.js */ return (SPR_MOBS[type] || SPR_MOBS[t] || {}).h || ALT[t] || (SPR_MOBS[D.base] || SPR_MOBS[tam] || {}).h || pad; };
 
   // ---------------- o acabamento (material pintado, sombra nas dobras, junção das peças) fica em pintura3d.js (22/12)
   const { LITM, juntar, assar, esqueleto, pisca, afila, domo, aro, faixa, torno, placa, molda, pano, rocha, liso } = Pintura3D;
