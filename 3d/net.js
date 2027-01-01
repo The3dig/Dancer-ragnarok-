@@ -159,7 +159,7 @@ const Net = (() => {
       const pres = {
         n: P.name, lv: P.lv, x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +P.y.toFixed(2), f: +P.face.toFixed(2), st, k: P.atkSeq || 0,
         hp: Math.round(P.hp / stats.maxHp() * 100), look: { race: P.race, cls: P.cls, gender: P.gender, hair: P.hair, skin: P.skin, ...(typeof Degraus !== 'undefined' ? { fase: Degraus.fase() } : {}) },
-        kd: P.kvxDmg || null, fd: P.facDmg || null, fb: P.fb || null, ...(typeof Cos !== 'undefined' ? Cos.pres() : {}), ...(typeof Chapeus !== 'undefined' ? Chapeus.pres() : {}), ...(typeof Livro !== 'undefined' && Livro ? Livro.pres() : {}), ...(typeof Loja !== 'undefined' ? Loja.pres() : {}), ...(typeof Vestido !== 'undefined' ? Vestido.pres() : {}), ...(typeof Bots !== 'undefined' ? Bots.pres() : {}), ...(typeof PvP !== 'undefined' ? PvP.pres() : {}), title: P.title || null, say: P.say || null, tj: typeof Trajes !== 'undefined' ? Trajes.cor() || null : null, ...(typeof Jogadores !== 'undefined' ? Jogadores.pres() : {}), ...(typeof Montaria !== 'undefined' ? Montaria.pres() : {}), ...(typeof Anuncio !== 'undefined' && Anuncio.pres ? Anuncio.pres() : {}), ...(typeof Tower !== 'undefined' && Tower.pres ? Tower.pres() : {}),
+        kd: P.kvxDmg || null, fd: P.facDmg || null, fb: P.fb || null, ...(typeof Cos !== 'undefined' ? Cos.pres() : {}), ...(typeof Chapeus !== 'undefined' ? Chapeus.pres() : {}), ...(typeof Livro !== 'undefined' && Livro ? Livro.pres() : {}), ...(typeof Loja !== 'undefined' ? Loja.pres() : {}), ...(typeof Vestido !== 'undefined' ? Vestido.pres() : {}), ...(typeof Entradas !== 'undefined' ? Entradas.pres() : {}), ...(typeof Bots !== 'undefined' ? Bots.pres() : {}), ...(typeof PvP !== 'undefined' ? PvP.pres() : {}), title: P.title || null, say: P.say || null, tj: typeof Trajes !== 'undefined' ? Trajes.cor() || null : null, ...(typeof Jogadores !== 'undefined' ? Jogadores.pres() : {}), ...(typeof Montaria !== 'undefined' ? Montaria.pres() : {}), ...(typeof Anuncio !== 'undefined' && Anuncio.pres ? Anuncio.pres() : {}), ...(typeof Tower !== 'undefined' && Tower.pres ? Tower.pres() : {}),
         ...(typeof Vida !== 'undefined' ? Vida.pres() : {}), ...(typeof Res !== 'undefined' ? Res.pres() : {}), ...(typeof Guilda !== 'undefined' ? Guilda.pres() : {}), ...(typeof Grupo !== 'undefined' ? Grupo.pres() : {}), ...(typeof Verme !== 'undefined' ? Verme.pres() : {}), ...(typeof dgPres === 'function' ? dgPres() : {}),
       };
       const j = JSON.stringify(pres);
@@ -178,7 +178,7 @@ const Net = (() => {
         r.atkT = Math.max(0, (r.atkT || 0) - dt);
         r.L.sprite.amigo = !!P.grupo && s.gp === P.grupo; r.L.sprite.longe = !r.g.visible;   /* formas.js: o grupo vira o modelo 3D primeiro */
         const mt = typeof Montaria !== 'undefined' && Montaria.remoto(r, s, moving || s.st === 'm', dt);
-        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.SELA : 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, ...Vestido.st(Vestido.de(s)) });
+        r.L.sprite.update(dt, { face: r.f, moving: !mt && (moving || s.st === 'm' || s.st === 'r'), jump: mt ? Montaria.SELA : r.fx && r.fx.flut || 0, atk: r.atkT / 0.3, dead: s.st === 'd', sit: s.st === 's' || mt, ...Vestido.st(Vestido.de(s)) });
       } else if (r.L.model) {
         const C = CLASSES[r.look.cls] || CLASSES.dancarina;
         let anim = s.st === 'd' ? 'Death' : s.st === 'r' ? 'Roll' : (moving || s.st === 'm') ? 'Run' : s.st === 's' ? 'Interact' : (C.ranged || C.weapon === 'ribbon' ? 'Idle' : 'Idle_Sword');
@@ -246,7 +246,7 @@ const Net = (() => {
     else b.classList.add('hidden');
   }
   // jogadores remotos para o Sítio/troca/banca: { peer, n, x, z, s }
-  function peers() { return [...remotes.entries()].map(([peer, r]) => ({ peer, n: r.s && r.s.n, x: r.x, z: r.z, s: r.s || {}, g: r.g, fx: r.fx || (r.fx = {}) })); }   /* fx: guarda o relógio das partículas dele (o objeto daqui é novo a cada chamada) */
+  function peers() { return [...remotes.entries()].map(([peer, r]) => ({ peer, n: r.s && r.s.n, x: r.x, z: r.z, s: r.s || {}, g: r.g, fx: r.fx || (r.fx = {}), a: r.L && r.L.sprite })); }   /* fx: guarda o relógio das partículas dele (o objeto daqui é novo a cada chamada) */
   return { peers, get me() { return myPeer; },
     init, update, kvxOthers, facOthers, fbOthers, perto, say, tickMyBubble, fora, jaConectou: false,
     on(t, f) { handlers[t] = f; }, economia, get uso() { return room && room.uso ? room.uso : { in: 0, out: 0, t0: Date.now() }; }, send(o) { return !!(room && room.send && room.send(o)); },

@@ -20,8 +20,8 @@ const VozNpc = (() => {
   /* 'falta' → falta1, falta2...: cada vez a seguinte, só entre as que foram pedidas */
   function roda(n, L) { const k = n + L[0]; vez[k] = (vez[k] === undefined ? Math.floor(Math.random() * L.length) : vez[k] + 1) % L.length; return L[vez[k]]; }
   /* quem é a pessoa: a voz dela e o tom (sai do nome, sempre o mesmo) */
-  const MULHER = /Nadira|Tessa|Ione|Tália/, TOM = { 'Irmã Celina': 1, 'Eremita Odila': .9 };
-  function pessoa(nome) { let h = 0; for (const c of nome) h = (h * 31 + c.charCodeAt(0)) % 997; return { v: /^Guia de Viagem/.test(nome) ? MULHER.test(nome) ? 'guia_m' : 'guia_h' : 'curandeira', tom: TOM[nome] || .95 + (h % 6) * .02 }; }
+  const MULHER = /Nadira|Tessa|Ione|Tália/, TOM = { 'Irmã Celina': 1, 'Eremita Odila': .95 };
+  function pessoa(nome) { let h = 0; for (const c of nome) h = (h * 31 + c.charCodeAt(0)) % 997; return { v: /^Guia de Viagem/.test(nome) ? MULHER.test(nome) ? 'guia_m' : 'guia_h' : 'curandeira', tom: TOM[nome] || .97 + (h % 6) * .012 }; }
   function traz(k) { return bufs[k] || (bufs[k] = fetch((window.GAME_BASE || '') + 'som/npc/' + k + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((ok, no) => Audio8.ctx.decodeAudioData(b, ok, no))).catch(() => { delete bufs[k]; return null; })); }
   const pinta = () => document.querySelectorAll('[data-vz]').forEach(e => e.classList.toggle('falando', !!(atual && atual.s && atual.k === e.dataset.vz)));
   function solta(e) { if (atual !== e) return; atual = null; if (e.s && Audio8.volume && typeof Som !== 'undefined') Audio8.volume(Som.cfg.m); pinta(); }
