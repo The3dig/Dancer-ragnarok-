@@ -105,7 +105,9 @@ const Mochila = (() => {
   const poder = t => t ? `<p class="mo-p">${t}</p>` : '';
   const bt = (a, v, t, c = '') => `<button class="mo-bt ${c}" data-a="${a}" data-v="${v}">${t}</button>`;
   const az = (a, v, i, t, s = '', c = '') => { const arm = C.trashArm === a + ':' + v; return `<button class="mo-az ${c}${arm ? ' arm' : ''}" data-a="${a}" data-v="${v}">${ic(i)}<b>${arm ? 'Toque de novo' : t}</b>${s && !arm ? `<small>${s}</small>` : ''}</button>`; };
-  const doConj = I => { if (!I.set || !C.SETS[I.set]) return ''; const D = C.SETS[I.set], n = C.setCount()[I.set] || 0; return `<button class="mo-lc" data-a="conj" data-v="${I.set}"><span>Conjunto</span><b>${D.name.replace(/^Conjunto (d[aoe]s? )?/, '')}</b><i>${n}/${D.pecas || 4} ›</i></button>`; };
+  /* 01/01: o conjunto da peça abre a página dele na aba Conjuntos do Livro */
+  const noLivro = st => typeof Conjuntos !== 'undefined' && !!Conjuntos && Conjuntos.existe(st);
+  const doConj = I => { if (!I.set || !C.SETS[I.set]) return ''; const D = C.SETS[I.set], n = C.setCount()[I.set] || 0; return `<button class="mo-lc" data-a="${noLivro(I.set) ? 'conjlivro' : 'conj'}" data-v="${I.set}"><span>Conjunto</span><b>${D.name.replace(/^Conjunto (d[aoe]s? )?/, '')}</b><i>${n}/${D.pecas || 4} ›</i></button>`; };
   const ficha = (arte, cab, corpo, acoes) => `<aside class="mo-d"><div class="mo-dr"><div class="mo-top">${arte}<div>${cab}</div></div>${corpo}</div><div class="mo-ac">${acoes}</div></aside>`;
   const arteE = (id, I) => `<div class="mo-art r${I.kind === 'equip' ? I.rar || 0 : 'x'}">${icone(id, 'big')}</div>`;
 
@@ -154,7 +156,7 @@ const Mochila = (() => {
     const linhaP = id => { const v = V.has(id), na = Pecas.irmas(id).sort((a, b) => C.refOf(b) + C.despOf(b) - C.refOf(a) - C.despOf(a))[0], g = !!na, o = !v && !g && typeof Mascotes !== 'undefined' && Mascotes.ondeAchar ? Mascotes.ondeAchar(id)[0] : null; return `<button class="${v ? 'tem' : g ? 'guar' : 'falta'}" data-a="${g && !v ? 'sel' : 'ondecai'}" data-v="${g && !v ? na : id}"><span class="mo-pi r${ITEMS[id].rar || 0}">${icone(id)}</span><span><b>${ITEMS[id].name}</b><small>${v ? 'vestida' : g ? 'está na mochila: toque para vestir' : o ? `cai de <b>${o.nome}</b> (Nv ${o.lv})` : ITEMS[id].desafio ? 'prêmio de desafio' : 'ainda não achada'}</small></span></button>`; };
     const T = D.tiers || [[4, D.bonus]], Pd = typeof Arsenal !== 'undefined' && Arsenal ? Arsenal.PODER[st] || [] : [];
     const veste = L.filter(id => V.has(id)), falta = L.filter(id => !V.has(id)).sort((a, b) => (Pecas.naBolsa(b) > 0) - (Pecas.naBolsa(a) > 0)), O = origem(st), sub = t => `<b class="mo-sub">${t}</b>`;
-    return `<aside class="mo-d"><div class="mo-dr"><b class="mo-n">${D.name}</b><small>${n} de ${D.pecas || 4} peças vestidas</small>${O ? `<p class="mo-or">${O}</p>` : ''}${falta.length ? `${sub(O ? 'Faltam' : 'Faltam, e quem solta')}<div class="mo-pl">${falta.map(linhaP).join('')}</div>` : ''}
+    return `<aside class="mo-d"><div class="mo-dr"><b class="mo-n">${D.name}</b><small>${n} de ${D.pecas || 4} peças vestidas</small>${noLivro(st) ? `<button class="mo-lc" data-a="conjlivro" data-v="${st}"><span>${ic('inv_equip')}</span><b>Ver no Livro</b><i>›</i></button>` : ''}${O ? `<p class="mo-or">${O}</p>` : ''}${falta.length ? `${sub(O ? 'Faltam' : 'Faltam, e quem solta')}<div class="mo-pl">${falta.map(linhaP).join('')}</div>` : ''}
       ${sub('Bônus')}<div class="mo-tr">${T.map(([q, b]) => `<p class="${n >= q ? 'on' : ''}"><b>${q}</b><span>${C.modTxt(b)}</span></p>`).join('')}${Pd.map(([q, p]) => `<p class="${n >= q ? 'on' : ''}"><b>${q}</b><span>${Poderes.txt(p)}</span></p>`).join('')}</div>${veste.length ? `${sub('Vestidas')}<div class="mo-pl">${veste.map(linhaP).join('')}</div>` : ''}</div></aside>`;
   }
   /* nada escolhido: o que os equipamentos estão fazendo agora */

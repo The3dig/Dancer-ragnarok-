@@ -17,7 +17,7 @@ const Linhagem = (() => {
   { const t = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /linhagem=([\d,]+)/.exec(location.hash); if (t) for (const f of t[1].split(',')) if (!PRONTAS.includes(+f)) PRONTAS.push(+f); }   /* só no teste daqui: #linhagem=20,40 */
   const SLOTS = ['arma', 'capacete', 'armadura', 'luvas', 'botas', 'anel', 'colar'], ICO = { arma: '⚔️', capacete: '⛑️', armadura: '🛡️', luvas: '🧤', botas: '👢', anel: '💍', colar: '📿' };
   /* faixa: nível que pede, nível de que tem a força, raridade, Retalhos que dá e que pede, coroas, venda ao mercador */
-  const FAIXA = { 20: { forca: 32, rar: 2, da: 1, pede: 12, cr: 20000, sell: 900 }, 40: { forca: 52, rar: 3, da: 2, pede: 24, cr: 60000, sell: 2600 }, 60: { forca: 76, rar: 3, da: 4, pede: 48, cr: 140000, sell: 5200 }, 85: { forca: 102, rar: 4, da: 8, pede: 144, cr: 320000, sell: 11000 } };
+  const FAIXA = { 20: { forca: 32, rar: 2, da: 1, pede: 8, cr: 20000, sell: 900 }, 40: { forca: 52, rar: 3, da: 2, pede: 24, cr: 60000, sell: 2600 }, 60: { forca: 76, rar: 3, da: 4, pede: 48, cr: 140000, sell: 5200 }, 85: { forca: 102, rar: 4, da: 8, pede: 144, cr: 320000, sell: 11000 } };
   /* [nome do conjunto, frase, [arma, capacete, armadura, luvas, botas, anel, colar]] */
   const HEROI = {
     kravenox: { pre: 'krav', jeito: { pow: 1.02, crit: .85, def: .95 }, efeito: 'breu', p3: { roubo: .004 }, p7: { baixa: .12 }, S: {
@@ -63,8 +63,11 @@ const Linhagem = (() => {
       seraphyne: 'lumeErrante soldadoMemoria raizRio guardaEspinhos raizRio memoriaAfogada guardiaoBrancoRio', erya: 'guardaEspinhos lumeErrante soldadoMemoria memoriaAfogada raizRio soldadoMemoria guardiaoBrancoRio', mae: 'raizRio soldadoMemoria lumeErrante guardaEspinhos memoriaAfogada raizRio guardiaoBrancoRio' },
   };
   /* a chance por abate de cada espaço (botas e luvas, capacete e armadura, anel e colar) e, na arma, o trabalho em "abates" (o chefe demora a voltar).
-     Conta feita com 8 abates por minuto: conjunto do 20, umas 4 h de caça; do 40, 8 h; do 60, 13 h; do 85, 20 h (fora o que a história já dá) */
-  const CHANCE = { 20: [.005, .003, .002, 2000], 40: [.003, .002, .0012, 3500], 60: [.002, .0013, .0008, 6000], 85: [.0013, .0009, .00055, 10000] }, SEG = 7.5;
+     Conta feita com 8 abates por minuto: do 40, 8 h; do 60, 13 h; do 85, 20 h (fora o que a história já dá).
+     01/01, o Rone: "lvl 20 foi rapidão e aí já nem vai dar pra usar mas quem joga sozinho precisa". Do nível 20 ao 40 são 1,2 h de caça, e o conjunto do 20
+     (que já empata com o do 40) pedia 4,5 h: só 15 em cada 100 o completavam a tempo. A chance dele subiu 5 vezes: indo atrás das peças ele fecha em menos
+     de 1 h, perto do nível 33. Simulador: scripts/teste/balanco/sozinho.py. Ao ligar as faixas 40, 60 e 85, medir do mesmo jeito antes de publicar */
+  const CHANCE = { 20: [.025, .015, .010, 300], 40: [.003, .002, .0012, 3500], 60: [.002, .0013, .0008, 6000], 85: [.0013, .0009, .00055, 10000] }, SEG = 7.5;
   /* a força do efeito, com 5 e com 7 peças. PESO: medido no simulador (scripts/teste/balanco) para os seis renderem parecido: uns 20% de dano a mais
      no conjunto cheio; o da Lyra e o da Mãe rendem menos dano e cuidam mais, e valem para o grupo */
   const EFEITO = { 20: [.55, .9], 40: [.62, 1], 60: [.7, 1.12], 85: [.78, 1.25] }, PESO = { breu: 1.4, aurora: .58, cantiga: 1.4, pena: .42, broto: 2.6, colo: 1 }, casa = v => Math.round(v * 100) / 100;
