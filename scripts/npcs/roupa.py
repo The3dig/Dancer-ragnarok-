@@ -63,6 +63,27 @@ def mao(l, jeito='punho', passo=.0021, gordo=1.0):
     J = [P(.022, .018, .010), P(.047, .044, .018), P(.046, .074, .038), P(.026, .090, .056)] if jeito == 'punho' else [P(.022, .018, .010), P(.046, .046, .016), P(.050, .078, .024), P(.044, .102, .030)]
     for k in range(3): V.cone(J[k], J[k + 1], .0145 * g - .0016 * k, .0135 * g - .0018 * k, .005)
     V.soma(.0006 * V.ruido(.02, 7, 3) - .0012 * np.abs(np.sin(V.grade()[2] * 330 + 4 * V.ruido(.05, 2, 1))) ** 5); return V.malha()
+def mao_no_cabo(l, passo=.0021, gordo=1.0, desce=.052, frente=.008):
+    """mão fechada num cabo que continua o antebraço (martelo, tenaz): o indicador em cima, os nós dos dedos para a frente"""
+    W = PUNHO * (l, 1, 1); g = gordo; P = lambda f, b, m: W + np.array((-l * (m - .024), -(b - .085 + frente), f * 1.06 - desce)); V = Barro(W - (.075, .085, .135), W + (.075, .085, .075), passo); V.tubo([W + (0, 0, .055), W + (0, 0, .010), W + (0, .002, -.020)], [.031 * g, .027 * g, .028 * g], .01); V.caixa(P(-.002, .052, .002), (.0155 * g, .033, .0375 * g), .014, .016); V.bola(P(.024, .045, .010), (.018 * g, .026, .022 * g), .016)
+    for i, (f, c) in enumerate(((.0310, .96), (.0100, 1.04), (-.0110, 1.0), (-.0310, .90))):
+        r = .0120 * g * (1 - .05 * i); J = [P(f, .070, .000), P(f * 1.04, .098 * c + .002, -.002), P(f * 1.04, .116 * c, .024), P(f * 1.02, .094 * c, .046), P(f, .068, .040)]
+        for k in range(len(J) - 1): V.cone(J[k], J[k + 1], r * (1.04 - .07 * k), r * (.99 - .07 * k), .0035); V.bola(J[k + 1], r * (1.09 - .07 * k), .003)
+        V.bola(P(f, .076, -.006), (.011, .0125 * g, .012 * g), .006)
+    J = [P(.026, .030, .016), P(.048, .050, .030), P(.046, .082, .046), P(.026, .100, .056)]
+    for k in range(3): V.cone(J[k], J[k + 1], .0145 * g - .0016 * k, .0135 * g - .0018 * k, .005)
+    V.soma(.0006 * V.ruido(.02, 7, 3)); return V.malha()
+def tronco_pano(gordo=.3, passo=.0038, ruga=.004, sem=2, z0=.84):
+    """camisa larga: barriga, dobras que descem do ombro e a gola aberta"""
+    V = Barro((-.28, -.28, z0 - .02), (.28, .24, 1.48), passo); X, Y, Z = V.grade(); rx, ry = np.interp(Z, _z, _rx) + .008 + gordo * .06 * np.exp(-((Z - 1.02) / .13) ** 2), np.interp(Z, _z, _ry) + .008 + gordo * .10 * np.exp(-((Z - 1.02) / .13) ** 2) * (Y < 0); q = np.sqrt((X / rx) ** 2 + ((Y - .004) / ry) ** 2); V.D = ((q - 1) * np.minimum(rx, ry) * .92).astype(F); a = np.arctan2(X, -Y); V.soma(-ruga * onda(a * 6 + 3 * np.sin(Z * 9), sem, 5) * liso((1.44 - Z) / .05) - ruga * .8 * np.abs(np.sin(Z * 46 + 2.2 * np.sin(a * 2) + 2.5 * V.ruido(.14, sem, 2))) ** 2 * np.exp(-((Z - 1.06) / .09) ** 2) * liso((Z - z0) / .06)); V.par(lambda l: V.tubo([(l * .10, 0, 1.395), (l * .215, 0, 1.375)], [.060, .062], .03)); V.D = np.maximum(V.D, np.maximum(z0 - Z, Z - 1.452)).astype(F); V.cone((0, -.02, 1.43), (0, -.06, 1.52), .062, .080, .014, True); return V.malha()
+def no_tronco(linhas, o=.016, gordo=0.0, grossa=.008, pano=True, n=18, m=60):
+    """peça colada no tronco (peitilho, tira, bolso). linhas = de cima para baixo: (z, ângulo de um lado, ângulo do outro)"""
+    L = curva([tuple(map(float, q)) for q in linhas], n) if len(linhas) > 2 else np.linspace(linhas[0], linhas[1], n); u = np.linspace(0, 1, m)[None]; P = T(L[:, 1:2] + (L[:, 2:3] - L[:, 1:2]) * u, np.broadcast_to(L[:, :1], (len(L), m)), np.full((len(L), m), o), gordo=gordo); return (pano_ if pano else chapa)(P, grossa)
+def tira_no_tronco(pts, w=.016, o=.020, gordo=0.0, grossa=.007, n=14):
+    """tira de couro que corre pelo tronco: pts = [(ângulo, z)...]"""
+    C = curva([(a, z * 100, 0) for a, z in pts], n); c = T(C[:, 0], C[:, 1] / 100, np.full(len(C), o), gordo=gordo); c2 = T(C[:, 0], C[:, 1] / 100, np.full(len(C), o + .01), gordo=gordo); N_ = c2 - c; N_ /= np.linalg.norm(N_, axis=1, keepdims=True); t = np.gradient(c, axis=0); t /= np.linalg.norm(t, axis=1, keepdims=True); W = np.cross(t, N_); u = np.linspace(-1, 1, 7)[None, :, None]; return pano_((c[:, None] + W[:, None] * u * w).astype(F), grossa)
+
+
 def costas_da_mao(l):
     """placa de metal nas costas da mão, com três lâminas"""
     W = PUNHO * (l, 1, 1); L = []
@@ -96,7 +117,7 @@ def botas(l, cano_=.40, passo=.0036, sem=2):
     """bota de couro com rugas no tornozelo; perna de pano por cima vai até o quadril"""
     x = l * .110; V = Barro((x - .10, -.21, -.005), (x + .10, .13, cano_ + .06), passo); V.tubo([(x, .012, cano_), (x, .016, cano_ * .72), (x, .010, .17), (x, .006, .085)], [.066, .067, .050, .050], .02); V.bola((x, .020, .045), (.044, .052, .046), .03); V.bola((x + l * .004, -.060, .036), (.047, .080, .036), .03); V.bola((x + l * .004, -.118, .030), (.042, .046, .028), .02); X, Y, Z = V.grade(); V.soma(-.0042 * np.abs(np.sin(Z * 105 + Y * 40 + 2 * V.ruido(.10, sem, 2))) ** 2.4 * np.exp(-((Z - .135) / .050) ** 2) + .0010 * V.ruido(.03, 3, 3)); V.D = np.maximum(V.D, np.maximum(.012 - Z, Z - cano_)).astype(F)
     S = Barro((x - .10, -.21, -.006), (x + .10, .13, .05), passo * .8); S.bola((x + l * .004, -.075, .010), (.056, .098, .030), .02); S.bola((x, .028, .010), (.050, .058, .030), .02); q = S.grade()[2]; S.D = np.maximum(S.D, np.maximum(-q, q - .020)).astype(F); return V.malha(), S.malha()
-def pernas(r=(.092, .070, .060), passo=.005):
-    V = Barro((-.24, -.16, .30), (.24, .17, 1.00), passo); V.par(lambda l: V.tubo([(l * .080, .004, .93), (l * .100, .004, .74), (l * .108, .004, .47), (l * .110, .008, .34)], [r[0], r[0] * .96, r[1], r[2]], .02)); V.bola((0, .004, .93), (.140, .112, .080), .05); X, Y, Z = V.grade(); V.soma(-.0045 * np.abs(np.sin(Z * 70 + X * 30 + 2.4 * V.ruido(.12, 3, 2))) ** 2.2); return V.malha()
+def pernas(r=(.092, .070, .060), passo=.005, quad=(.140, .112, .080)):
+    V = Barro((-.24, -.16, .30), (.24, .17, 1.00), passo); V.par(lambda l: V.tubo([(l * .080, .004, .93), (l * .100, .004, .74), (l * .108, .004, .47), (l * .110, .008, .34)], [r[0], r[0] * .96, r[1], r[2]], .02)); V.bola((0, .004, .93), quad, .05); X, Y, Z = V.grade(); V.soma(-.0045 * np.abs(np.sin(Z * 70 + X * 30 + 2.4 * V.ruido(.12, 3, 2))) ** 2.2); return V.malha()
 def greva(l, z0=.455, z1=.120):
     x = l * .110; t = np.linspace(0, 1, 30)[:, None]; a = np.linspace(-1.75, 1.75, 40)[None]; z = z0 + (z1 - z0) * t; r = np.interp(1 - t, [0, .25, .65, 1], [.060, .058, .076, .073]); q = .010 * np.exp(-(a / .30) ** 2); return [chapa(np.stack([x + np.sin(a) * r, .010 - np.cos(a) * (r + q), z + .020 * np.cos(a) * (1 - t) - .010 * np.cos(a) * t], -1), .009, .009), concha((x, -.006, .474), (.062, .066, .056), 0, 82, -80, 80, 0, 1, 0, .009, .008, 18, 30)]
