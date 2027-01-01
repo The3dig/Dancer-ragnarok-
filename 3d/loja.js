@@ -25,8 +25,10 @@ const Loja = (() => {
   };
   // 🎁 códigos de presente (fase de teste com os amigos, pedido do Rone): cada código vale uma vez por personagem.
   // AMIGOSFH = os Diamantes certinhos para comprar o Passe Premium do mês
-  const PASSE_DIAM = 400;
-  const CODIGOS = { AMIGOSFH: { diam: PASSE_DIAM, t: `${PASSE_DIAM} 💎 de presente: dá para ativar o Passe Premium` },
+  /* 01/01 (pedido do Rone, por voz): o passe custava 400 e devolvia 500, então se pagava sozinho para sempre. Da temporada de janeiro em diante custa 500 e devolve 250
+     (20 nos níveis 20, 40, 60, 80 e 100, e 150 no 120). Dezembro de 2026 segue pelos valores antigos até virar. */
+  const passeAntigo = () => mesAtual() <= '2026-12', PASSE_NOVO = 500, passeDiam = () => passeAntigo() ? 400 : PASSE_NOVO, devolve = n => n === NIV ? (passeAntigo() ? 200 : 150) : passeAntigo() ? 60 : 20;
+  const CODIGOS = { AMIGOSFH: { diam: PASSE_NOVO, t: `${PASSE_NOVO} 💎 de presente: dá para ativar o Passe Premium` },
     // 🔨 devolução dos refinos perdidos pelo bug da sacola (03/12): todas as peças equipadas ficam +10 (as acima de +10 continuam). Só para quem perdeu.
     REFINO10: { refino: 10, nomes: ['lady ingrid', 'ludivicki'], t: 'todas as suas peças (equipadas, na mochila e no baú) agora estão no mínimo +10' },
     /* 🎅 24/12: brinde de Natal do Rone para o Ludi: abre uma caixa de presente com o Gorro de Natal, que dura até 31/12 */
@@ -117,8 +119,8 @@ const Loja = (() => {
       if (n % 6 === 0) return { it: { red_g: 5, blue_m: 5 }, ic: '🧪', im: 'icones/red_g', t: '5 poções grandes de vida e 5 de SP' };
       return { cr: 6000 + n * 400, ic: '💰', im: 'ui/ic_moedas', t: `${fmt(6000 + n * 400)} coroas` };
     }
-    if (n === NIV) { const sk = skinDoMes(); return { skin: sk.id, diam: 200, ic: sk.ic, t: `Skin exclusiva ${sk.n} + 200 💎` }; }
-    if (n % 20 === 0) return { diam: 60, ic: '💎', im: 'diam_100', t: '60 💎 Diamantes' };
+    if (n === NIV) { const sk = skinDoMes(); return { skin: sk.id, diam: devolve(n), ic: sk.ic, t: `Skin exclusiva ${sk.n} + ${devolve(n)} 💎` }; }
+    if (n % 20 === 0) return { diam: devolve(n), ic: '💎', im: 'diam_100', t: `${devolve(n)} 💎 Diamantes` };
     if (n % 12 === 0) return { it: { fragmento_dourado: 2 }, ic: '✴️', im: 'icones/fragmento_dourado', t: '2 Fragmentos Dourados' };
     if (n % 8 === 0) return { it: { tri_vermelho: 10, tri_verde: 20, tri_amarelo: 40 }, ic: '🔺', im: 'icones/tri_vermelho', t: '40 amarelos, 20 verdes e 10 vermelhos' };
     if (n % 4 === 0) return { it: { frag_carta: 4 }, ic: '🧩', im: 'icones/frag_carta', t: '4 fragmentos de carta' };
@@ -270,12 +272,12 @@ const Loja = (() => {
     const cols = Array.from({ length: NIV }, (_, i) => i + 1).map(i => { const g = premio(i, false), pr = premio(i, true), ok = n >= i;
       const cel = (r, k, prem) => `<div class="lj-c${prem ? ' pr' : ''}${p.pegou[k] ? ' pego' : ok && (!prem || p.prem) ? ' pode' : ''}${prem && !p.prem ? ' tranca' : ''}" data-pg="${k}" title="${r.t}">${r.skin ? `<span class="lj-cf">${Vitrine.foto({ skin: r.skin })}</span>` : im(r.im, '', ' loading="lazy"')}<small>${r.t.replace(/ 💎/g, ' Diamantes').replace(/Diamantes Diamantes/g, 'Diamantes')}</small>${p.pegou[k] ? '<em>✔</em>' : ''}</div>`;
       return `<div class="lj-col${ok ? ' ok' : ''}${i === n ? ' atual' : ''}"><b>${i}</b>${cel(g, 'g' + i, false)}${cel(pr, 'p' + i, true)}</div>`; }).join('');
-    const prem = p.prem ? '' : bt('premD', S().diam >= PASSE_DIAM ? `Ativar Premium por ${PASSE_DIAM} ${DI()}` : `Premium: ${PASSE_DIAM} ${DI()} (faltam ${PASSE_DIAM - S().diam})`, () => { const s2 = S(); if (s2.diam < PASSE_DIAM) { pag = 'diam'; return; } s2.diam -= PASSE_DIAM; entregar('passe_premium'); }, 'ouro') + bt('premG', `Pela Google Play · ${PRODUTOS.passe_premium.preco}`, () => comprar('passe_premium'));
+    const prem = p.prem ? '' : bt('premD', S().diam >= passeDiam() ? `Ativar Premium por ${passeDiam()} ${DI()}` : `Premium: ${passeDiam()} ${DI()} (faltam ${passeDiam() - S().diam})`, () => { const s2 = S(); if (s2.diam < passeDiam()) { pag = 'diam'; return; } s2.diam -= passeDiam(); entregar('passe_premium'); }, 'ouro') + bt('premG', `Pela Google Play · ${PRODUTOS.passe_premium.preco}`, () => comprar('passe_premium'));
     return `${faixaPasse()}<div class="lj-linha"><div class="lj-info3"><div><small>Próximo nível</small><b>${n < NIV ? `${fmt(p.pts - n * PTS_NIV)} / ${fmt(PTS_NIV)}` : 'máximo!'}</b><div class="lj-barra"><i style="width:${pc}%"></i></div></div>
         <div><small>Hoje</small><b>${Math.floor(hj / PTS_NIV)}/5 níveis</b><small>máximo por dia</small></div><div><small>Acaba em</small><b>${dias} dia${dias > 1 ? 's' : ''}</b><small>vira no dia 1º</small></div></div>
       <div class="lj-bts">${bt('todos', 'Pegar todos os liberados', () => { let q = 0; for (let i = 1; i <= n; i++) { if (pegar(i, false)) q++; if (p.prem && pegar(i, true)) q++; } if (!q) aviso = 'Nenhum prêmio novo para pegar.'; }, 'ouro')}${prem}</div></div>
       <div class="lj-trilhas"><div class="lj-rot"><span>Grátis</span><span class="pr">Premium</span></div><div class="lj-passe">${cols}</div></div>
-      <p class="vt-r">Toque num prêmio que brilha para pegar. No nível ${NIV} do Premium vem a skin <b>${sk.n}</b> e mais 200 Diamantes. Pontos: caçar (2 por bicho, 10 alfa, 25 mini, 60 chefe) e 250 por entrar no jogo no dia. O Premium ganha 25% a mais.</p>`;
+      <p class="vt-r">Toque num prêmio que brilha para pegar. No nível ${NIV} do Premium vem a skin <b>${sk.n}</b> e mais ${devolve(NIV)} Diamantes; ao todo o Premium devolve <b>${devolve(NIV) + devolve(20) * 5} Diamantes</b>. Pontos: caçar (2 por bicho, 10 alfa, 25 mini, 60 chefe) e 250 por entrar no jogo no dia. O Premium ganha 25% a mais.</p>`;
   }
   // ---------------- 🎨 skins: cada cartão é a foto do seu herói vestido; o palco mostra ao vivo
   const ehMinha = id => S().skins[id] === 1;
@@ -321,7 +323,7 @@ const Loja = (() => {
       <b>${fmt(p.d - (bonus[sku] || 0))}</b><span>Diamantes</span><i>${p.preco}</i></button>`).join('');
     const vale = (ic, t, v) => `<div>${im(ic)}<span><small>${t}</small><b>${v}</b></span></div>`;
     return `<div class="lj-pacs grande">${cards}</div>
-      <div class="lj-info3 lj-vale">${vale('ui/tj_sol', 'Skins', '150 a 2.500')}${vale('ui/ic_galaxia', 'Raros', '300 a 4.000')}${vale('ui/btn_skill', 'Passe Premium', PASSE_DIAM)}${vale('ui/ic_lua', 'Caça offline', 300)}</div>
+      <div class="lj-info3 lj-vale">${vale('ui/tj_sol', 'Skins', '150 a 2.500')}${vale('ui/ic_galaxia', 'Raros', '300 a 4.000')}${vale('ui/btn_skill', 'Passe Premium', passeDiam())}${vale('ui/ic_lua', 'Caça offline', 300)}</div>
       <p class="vt-r">Os Diamantes são vendidos pela <b>Google Play</b>, no app Android. Ficam na sua conta: comprou no Android, aparecem aqui também. Também dá para ganhar no Passe e com códigos de presente.</p>`;
   }
   function pgOffline() {

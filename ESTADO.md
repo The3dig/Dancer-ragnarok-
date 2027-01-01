@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/grupo-skins-bots-2suxji`** (versão 31/12 · 484, site v629). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/grupo-skins-bots-2suxji` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 31/12 · 485, site v630). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,9 +14,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 484**
-- `sw.js`: dancarina-v634 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v629
-- Último aviso em `3d/avisos.js`: **n470**
+- Tela de entrada: **versão 31/12 · 485**
+- `sw.js`: dancarina-v635 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v630
+- Último aviso em `3d/avisos.js`: **n471**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -114,6 +114,7 @@ Rone, por voz: "aquela aba do diamante, você pode melhorar muito ela com coisas
 - **O que é:** um espetáculo de uns 4 s quando a pessoa **se teleporta ou chega à cidade** (e ao entrar no jogo dentro da cidade). Todos em volta veem e ouvem. São dez, em `3d/entradas.js` (`CENAS` e `LISTA`).
 - **Regras de quando toca** (`vigia`): salto de mais de 14 m ao ar livre ou no Limiar, no máximo uma a cada 12 s; a pé, na porta da cidade, uma a cada 3 min. Não toca em luta (golpe há menos de 4 s, PvP), masmorra, casa, nem ao levantar de uma queda.
 - **Só beleza:** não protege, não prende e não muda nenhum número do herói.
+- **Passe Premium (pedido do Rone por voz, 31/12)**: custava 400 e devolvia 500, pagava-se sozinho. Da temporada de janeiro de 2027 em diante custa **500** e devolve **250** (20 nos níveis 20, 40, 60, 80 e 100, e 150 no 120): `passeDiam()` e `devolve(n)` em `3d/loja.js`. A trilha grátis ainda dá 120. O código AMIGOSFH dá 500. O preço em reais não mudou.
 - **Loja** (`3d/loja.js`): aba **Raros**. `RAROS` tem as categorias (hoje só `entrada`); preço por raridade em `PRECO_RARO` (épica 600, lendária 1.200, mítica 2.500 diamantes). Fica salvo em `P.loja.raros['entrada:<id>']` e `P.loja.eq.entrada`. A compra agora pergunta antes (`pede`): o Sim só vale depois de meio segundo. Vale também para as skins. Passe, caça offline e preços em reais não mudaram.
 - **Os outros veem** pela presença `et: [qual, hora do servidor]`, por 8 s. No celular, no máximo duas cenas de outros ao mesmo tempo.
 - **Peças reaproveitáveis:** `CeuVivo.visita(nome, { trilho, k, fogo, urra })` faz o dragão ou a águia passar fora das cenas do relógio; `Vitrine.mostra({ entrada, longe })` mostra a cena no palco da loja.
