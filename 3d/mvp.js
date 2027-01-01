@@ -101,7 +101,7 @@ const MVP = (() => {
   const EXP = {
     mvp: '<b>Chefes de campo (MVP):</b> aparecem de 2 em 2 horas, sempre na mesma ordem, para todos ao mesmo tempo, e ficam 17 min. Vida enorme e dividida: junte um grupo.',
     mini: '<b>Chefes do mapa:</b> moram sempre no mesmo lugar e renascem sozinhos depois de um tempo. São mais fracos que os MVP e dá para caçar com poucos.',
-    alfa: '<b>Alfas:</b> versões maiores dos bichos comuns, só para você. De 10 em 10 minutos um aparece perto de quem caça na região.',
+    alfa: '<b>Alfas:</b> versões maiores dos bichos comuns, só para você. Cada um mora sempre no mesmo lugar, espera por você e renasce 10 minutos depois de cair.',
     kvx: '<b>O Primeiro Silêncio:</b> desce no topo (90 andares) da Torre do Cisma, todo sábado das 20h às 2h (Brasília). Precisa de muita gente: 8 na arena quebram o escudo.',
     noite: '<b>O Primeiro Devorador:</b> todo dia às 12h, 17h e 22h o céu fica vermelho e ele pousa num mapa aberto, por 20 minutos. A vida é uma só para o Reino inteiro e ele se ajusta ao seu nível: todo mundo pode bater. Toque nas três memórias azuis para abrir a carapaça.',
     verme: '<b>Verme Colossal:</b> dorme no Fundo do Abismo, na Cratera do Cisma. Acorda de 15 em 15 dias, no domingo às 20h, e fica 2 horas.',
@@ -127,14 +127,14 @@ const MVP = (() => {
           tempo: st.vivo ? ['VIVO', (st.hp || 100) + '% de vida'] : f > 0 ? ['renasce em', tempo(f)] : ['❔', 'sem notícia'],
           status: st.txt, matou: h.matou, quando: h.quando, vidaTxt: `❤️ ${o.D.hp.toLocaleString('pt-BR')} de vida · ⚔️ ${o.D.atk}`, ir: irPara(o.x, o.z, o.D.name) }); });
     } else if (aba === 'alfa') {
-      const ALF = typeof Alfas !== 'undefined' && Alfas.BASE ? Alfas.BASE.filter(t => MOBDEF['alfa_' + t]) : [], ac = typeof Alfas !== 'undefined' ? Alfas.cur : null;
-      ALF.forEach(t => { const D = MOBDEF['alfa_' + t], sp = SPAWNS.find(o => o.type === t && o.area), aqui = ac && !ac.dead && ac.type === 'alfa_' + t, h = estado['al:' + t] || {};
-        const x = aqui ? ac.x : sp ? (sp.area[0] + sp.area[1]) / 2 : P.x, z = aqui ? ac.z : sp ? (sp.area[2] + sp.area[3]) / 2 : P.z;
-        const naReg = Alfas.regiao && (SPAWNS.find(o => o.type === Alfas.regiao && o.area) || {}).area === (sp || {}).area;
-        out.push({ k: 'al:' + t, foto: 'alfa_' + t, em: '⭐', nome: D.name, lv: D.lv, lugar: nomeLugar(x, z), vivo: aqui, D,
-          tempo: aqui ? ['VIVO', Math.round(Math.hypot(ac.x - P.x, ac.z - P.z)) + ' m de você'] : naReg ? ['aparece em', tempo(Alfas.espera * 1000)] : ['de 10 em 10', 'min'],
-          status: aqui ? '🟢 <b>Está perto de você agora!</b>' : '✨ Cace os bichos da região: um alfa aparece perto de quem está caçando ali (fica 8 min).',
-          matou: h.matou, quando: h.quando, vidaTxt: `❤️ ${D.hp.toLocaleString('pt-BR')} de vida · ⚔️ ${D.atk}`, ir: irPara(x, z, aqui ? D.name : 'a região do ' + D.name) }); });
+      /* 01/01: cada alfa tem o seu relógio (alfas.js). Primeiro os vivos que servem ao seu nível, do mais forte ao mais fraco; depois os vivos fortes demais; no fim os que caíram, pelo tempo que falta */
+      const A = typeof Alfas !== 'undefined' ? Alfas : null, ordem = t => A.vivo(t) ? (A.aguenta(t) ? 1e3 - MOBDEF['alfa_' + t].lv : 2e3 + MOBDEF['alfa_' + t].lv) : 1e4 + A.falta(t);
+      (A ? [...A.BASE].sort((a, b) => ordem(a) - ordem(b)) : []).forEach(t => { const D = MOBDEF['alfa_' + t], q = A.toca(t), f = A.falta(t), vivo = f <= 0, ok = A.aguenta(t), h = estado['al:' + t] || {}, m = mobs.find(o => o.type === 'alfa_' + t && !o.dead), hp = m ? Math.max(1, Math.round(m.hp / m.maxHp * 100)) : 100;
+        const d = !inTower(P.z) && mapaDe(P.x, P.z) === q.reg ? ` a <b>${Math.round(Math.hypot(A.pos(t).x - P.x, A.pos(t).z - P.z))} m</b> de você` : '';
+        out.push({ k: 'al:' + t, foto: 'alfa_' + t, em: '⭐', nome: D.name, lv: D.lv, lugar: q.nome, vivo, hp, D,
+          tempo: vivo ? ['VIVO', hp + '% de vida', q.nome] : ['renasce em', tempo(f), q.nome],
+          status: vivo ? `🟢 <b>Vivo</b>, esperando em <b>${q.nome}</b>${d}.${ok ? '' : ' Ainda é forte para você.'}` : `⏳ Renasce em <b>${tempo(f)}</b>, no mesmo lugar: <b>${q.nome}</b>.`,
+          matou: h.matou, quando: h.quando, vidaTxt: `❤️ ${D.hp.toLocaleString('pt-BR')} de vida · ⚔️ ${D.atk} · só para você`, ir: () => { fechar(); A.ir(t); } }); });
     } else if (aba === 'kvx') {
       const D = MOBDEF.kravenox, I = typeof Kvx !== 'undefined' && Kvx.info ? Kvx.info() : {};
       out.push({ k: 'kvx', foto: 'kravenox', em: '🤫', nome: 'O Primeiro Silêncio', lv: D.lv, lugar: 'Topo da Torre do Cisma', vivo: !!I.acordado, D, tag: 'Chefe do mundo',
@@ -205,7 +205,7 @@ const MVP = (() => {
     /* 31/12: na moldura escura com dourado (padrao.js); os emojis dos textos viram os ícones pintados lá dentro */
     const fotoG = it ? fotoMob(it.foto) : '', ic = Padrao.ic, pct = ch => ch >= 1 ? '100' : (ch * 100).toFixed(ch < .01 ? 2 : 1).replace('.', ',');
     const tabs = ABAS.map(a => `<button class="mv-aba${a.id === aba ? ' on' : ''}" data-aba="${a.id}">${ic(a.img)}<small>${a.nome}</small></button>`).join('');
-    const st = it && (it.vivo ? (aba === 'kvx' || aba === 'verme' ? 'Acordado' : aba === 'noite' ? 'No chão' : 'Vivo') : aba === 'noite' ? 'Lá em cima' : aba === 'cata' ? 'Masmorra' : aba === 'kvx' || aba === 'verme' ? 'Dormindo' : aba === 'alfa' ? 'Escondido' : 'Não está');
+    const st = it && (it.vivo ? (aba === 'kvx' || aba === 'verme' ? 'Acordado' : aba === 'noite' ? 'No chão' : 'Vivo') : aba === 'noite' ? 'Lá em cima' : aba === 'cata' ? 'Masmorra' : aba === 'kvx' || aba === 'verme' ? 'Dormindo' : aba === 'alfa' ? 'Renascendo' : 'Não está');
     const drops = it ? dropsIds(it.D).slice(0, 14).map(([id, ch]) => `<span class="pd-t">${icItem(id)}${ITEMS[id].name} <b>${pct(ch)}%</b></span>`).join('') : '';
     const card = it ? `<div class="mv-rol pd-r"><div class="mv-palco ${it.vivo ? 'vivo ' : ''}mv-${aba}">${fotoG ? `<img src="${fotoG}" alt="">` : ''}<span class="mv-st">${st}</span>${it.tag ? `<span class="mv-tag">${it.tag}</span>` : ''}<div class="mv-nm"><b>${it.nome}</b><small>Nv ${it.lv}</small></div></div>
         <div class="mv-info"><p>${ic('ic_mapa')}<span>${it.lugar}</span></p><p class="mv-sit"><span>${it.status}</span></p><p>${ic('st_atk')}<span>Último a derrotar: ${it.matou ? `<b class="mv-quem" data-quem="${esc(it.matou)}">${esc(it.matou)}</b>${quandoTxt(it.quando)}` : 'ninguém ainda'}</span></p><p class="mv-mut"><span>${it.vidaTxt}</span></p></div>

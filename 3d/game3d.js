@@ -2130,7 +2130,8 @@ function bossBar(dt) {
   let best = null, bd = 1e9;
   for (const m of mobs) {
     if (m.dead || m.type === 'kravenox' || m.servoKvx || m.servoVerme || !(m.d.boss || m.d.mini || m.d.field || m.d.alfa || m.towerGuard)) continue;
-    const d = Math.hypot(m.x - P.x, m.z - P.z); if (d < 40 && d < bd) { bd = d; best = m; }
+    const d = Math.hypot(m.x - P.x, m.z - P.z); if (m.d.alfa && d > 14 && m.state !== 'chase' && m.hp >= m.maxHp) continue;   /* o alfa mora ali: a barra só na luta ou bem perto (de longe, quem avisa é o alfas.js) */
+    if (d < 40 && d < bd) { bd = d; best = m; }
   }
   if (!best) { bar.classList.add('hidden'); return; }
   const pct = Math.max(0, best.hp / best.maxHp * 100);
@@ -3308,6 +3309,7 @@ const BigMap = (() => {
         if (view && view.limiar) { const d = Central.portas().find(d => Math.hypot(d.x - wx, d.z - wz) < 15); irPorta(d || { px: wx, pz: wz, nome: 'o ponto marcado' }); return; }
         if (view) { const n = npcsOf(view).find(n => Math.hypot(n.x - wx, n.z - wz) < 2.5); if (n) { go(n.x, n.z, n.name); return; } }
         const aqui = regDe(), la = vm || aqui;
+        if (!view && typeof Alfas !== 'undefined') { const q = 15 / (r.width / A.w) / zoom, a = Alfas.noMapa(la).map(a => [Math.hypot(a.x - wx, a.z - wz), a]).sort((a, b) => a[0] - b[0])[0]; if (a && a[0] < Math.max(4, q)) { Audio8.sfx('click'); hide(); Alfas.ir(a[1].t); return; } }   /* tocou no alfa: vai até ele e ataca */
         if (la !== aqui && la !== 'torre') {                                  // ponto em outro mapa: vai passagem por passagem
           if (aqui === 'torre') { log('Saia da Torre primeiro (desça até o 1º andar).', 'sys'); return; }
           const r = REG.find(r => r.id === la), w = rota(aqui, la); go(w.x, w.z, `${w.name}, caminho para ${r.n}`, { reg: la, regN: r.n, fim: { x: wx, z: wz } }); return;
@@ -3430,7 +3432,7 @@ const BigMap = (() => {
     const A = area(), k = tam.w * zoom / A.w, X = x => mx + (x - A.x0) * k, Z = z => my + (z - A.z0) * k, W = tam.w, H = tam.h, cresce = Math.min(1.3, 1 + (zoom - 1) * .12);
     const lim = view && view.limiar, reg = lim ? 'limiar' : vm || regDe(), f = Math.max(12, W / (view ? 46 : 62)) * cresce, vis = (x, y, m) => x > -m && y > -m && x < W + m && y < H + m;
     rosa(W, H); const euAqui = lim || !(inTower(P.z) || (vm && vm !== regDe()));
-    for (const m of mobs) if (!m.dead && (m.d.boss || m.d.alfa)) ocupa(X(m.x), Z(m.z), f * 1.8, f * 1.8);
+    const alfas = view || typeof Alfas === 'undefined' ? [] : Alfas.noMapa(reg); for (const m of [...mobs.filter(m => !m.dead && m.d.boss), ...alfas]) ocupa(X(m.x), Z(m.z), f * 1.8, f * 1.8);
     if (!view) for (const c of cities()) ocupa(X(c.c.x), Z(c.c.z), f * 2.7, f * 2.7);
     if (euAqui) { ocupa(X(P.x), Z(P.z), f * 1.4, f * 1.4); marca(X(P.x), Z(P.z), f); } else marca();
     /* escreve no primeiro lugar livre (o ponto é o meio da letra), sempre inteiro dentro da janela; sem lugar, não escreve */
@@ -3449,7 +3451,9 @@ const BigMap = (() => {
       /* que monstro vive onde, com o nível: uma plaquinha escura, para ler por cima de qualquer chão */
       for (const [nm, bx, bz, lv] of bichosDe(reg)) { const fs = f * .68, x = X(bx), y = Z(bz), tx = `${nm}  Nv ${lv}`, w = medir(tx, fs, F_L) + fs * 1.1, h = fs * 1.5; if (!vis(x, y, 0)) continue; const q = em(x, y, fs * 1.2, 11).map(([a, b]) => [Math.max(w / 2 + 10, Math.min(W - w / 2 - 10, a)), Math.max(h / 2 + 9, Math.min(H - h / 2 - 9, b))]).find(q => cabe(q[0], q[1], w + 2, h)); if (!q) continue; const cor = COR_NV[P.lv >= lv - 3 ? P.lv > lv + 12 ? 1 : 0 : 2]; ocupa(q[0], q[1], w + 4, h + 2); g.beginPath(); g.roundRect(q[0] - w / 2, q[1] - h / 2, w, h, h / 2); g.fillStyle = 'rgba(18,10,26,.74)'; g.fill(); letra(tx, q[0], q[1] + fs * .36, fs, cor, F_L); }
     }
-    for (const m of mobs) { if (m.dead || !(m.d.boss || m.d.alfa) || m.x < A.x0 || m.x > A.x0 + A.w || m.z < A.z0 || m.z > A.z0 + A.h) continue; const x = X(m.x), y = Z(m.z); if (m.d.boss) Mapas.icone(g, 'ui/ic_caveira', x, y, f * .85, '#ff4a4a'); else Mapas.estrela(g, x, y, f * .5); }
+    for (const m of mobs) { if (m.dead || !m.d.boss || m.x < A.x0 || m.x > A.x0 + A.w || m.z < A.z0 || m.z > A.z0 + A.h) continue; Mapas.icone(g, 'ui/ic_caveira', X(m.x), Z(m.z), f * .85, '#ff4a4a'); }
+    /* ⭐ os alfas vivos: o lobo dourado e o nível; em vermelho, o que ainda é forte para você */
+    for (const a of alfas) { const x = X(a.x), y = Z(a.z), r = f * .82, fs = f * .66, cor = a.ok ? '#ffc83a' : '#ff6a4a', tx = `Alfa Nv ${a.lv}`; if (!vis(x, y, r)) continue; Mapas.icone(g, 'ui/ic_lobo', x, y, r, cor); poe(tx, volta(x, y, r, fs, medir(tx, fs)), fs, a.ok ? '#ffe08a' : '#ffb0a0'); }
     if (lim) for (const d of Central.portas()) { const x = X(d.x), y = Z(d.z), r = f * 1.05, fs = f * .68; if (!vis(x, y, r)) continue; Mapas.icone(g, d.ic, x, y, r, d.css); ocupa(x, y, r * 2, r * 2); const nm = { cata: 'Catacumbas', fcinzas: 'Cinzas', ftrono: 'Trono', fsinos: 'Campanário', cripta: 'Cripta', templo: 'Templo', mina: 'Mina', arena: 'Duelos', jfliper: 'Fliperama', jcorrida: 'Trilha', jblocos: 'Blocos', capitulos: 'Capítulos', facc: 'Facções' }[d.id] || d.nome; poe(nm, volta(x, y, r, fs, medir(nm, fs, F_L)), fs, '#fff4d8', F_L); }
     else if (view) for (const n of npcsOf(view)) { const x = X(n.x), y = Z(n.z), T = typeof Placas !== 'undefined' && Placas.tipo(n), r = f * (Placas.leva(n) ? 1.35 : .92); if (T) { if (Placas.leva(n)) { g.beginPath(); g.arc(x, y, r * 1.35, 0, TAU); g.fillStyle = T[2] + '55'; g.fill(); } Mapas.icone(g, T[1], x, y, r, T[2]); } else { g.beginPath(); g.arc(x, y, r * .4, 0, TAU); g.fillStyle = '#ffcf40'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#120a1c'; g.stroke(); } ocupa(x, y, r * 2, r * 2); }
     /* primeiro quem leva a outro lugar, depois os serviços (pelo que fazem) e, onde couber, o nome dos outros */
@@ -4175,7 +4179,7 @@ function showHelp() {
   🎒 <b>Mochila:</b> abas por tipo; toque num item para ver de perto. Equipamentos em 8 espaços, troca e banca.<br>
   🃏 <b>Cartas:</b> caem raramente dos monstros; encaixe no tipo de peça indicado na carta.<br>
   ⚒️ <b>Ferreiro Doran</b> (praça de Solmira): refino até +15 (do +11 em diante a peça pode quebrar), forja e a ⛏️ Mina da Forja, onde caem os materiais do refino.<br>
-  ⭐ <b>Monstros Alfa:</b> de vez em quando um monstro maior aparece perto de você: dá para vencer sozinho e solta equipamento e carta com mais chance.<br>
+  ⭐ <b>Monstros Alfa:</b> cada bicho dos mapas abertos tem um maior, só para você, que mora sempre no mesmo lugar e volta 10 minutos depois de cair. Dá para vencer sozinho e solta equipamento e carta com mais chance. O aviso ao lado do minimapa mostra o mais perto: toque e o herói vai até ele.<br>
   👹 <b>Chefes de campo:</b> a cada 20 min um chefe aparece para todos os jogadores (ponto vermelho grande). Sozinho não dá: chame um grupo. Agora: ${typeof Chefes !== 'undefined' ? Chefes.status() : '—'}.<br>
   🧭 <b>Viagem rápida:</b> nos Quadros de Caça, para cidades já visitadas (50 cr).<br>
   🌾 <b>Sítio:</b> a oeste da vila: plante, regue, crie animais e faça a encomenda do dia da Fazendeira.`;
@@ -4289,7 +4293,7 @@ $('btn-gestos').onclick = () => { if (typeof Gestos !== 'undefined') Gestos.abre
 let SAVE_KEY = 'reino-slot-0';   // uma chave por vaga de personagem (contas.js)
 function save() {
   if (!running || (typeof Nuvem !== 'undefined' && Nuvem.parado)) return;   /* 27/12: a conta entrou em outro lugar: esta aba não grava mais por cima */
-  const keep = ['degrau', 'prova', 'formaMin', 'fundador', 'encanto', 'loja', 'offline', 'ptsExtra', 'ptsRen', 'ciclo', 'renasceu', 'cataTroca', 'cataFundo', 'cataZerou', 'dgSemana', 'ecoOuro', 'forjaSemAnim', 'tarefas', 'festa', 'bars', 'barIdx', 'usouSkill', 'dicaSkill', 'dicaSkill2', 'grupoLider', 'dueloBars', 'tempo', 'resetUsos', 'mortes', 'bestCard', 'presenca', 'pets', 'petAtivo', 'grupo', 'botsGrupo', 'grRec', 'dsfFoco', 'kvxDmg', 'vermeDmg', 'vermeCiclo', 'vermeKills', 'abismoCp', 'abismoBest', 'casaSeen', 'cidadeSeen', 'florestaSeen', 'praiaSeen', 'valdoraSeen', 'valeSeen', 'nosfe', 'pesca', 'statV', 'dsf', 'bar', 'towerCp', 'towerBest', 'qs', 'qFocus', 'evoMini', 'ui', 'hot', 'qGo', 'grave', 'graves', 'casa', 'cos', 'flag', 'pvpOn', 'pkCount', 'alfaKills', 'fb', 'fbDone', 'fieldKills', 'cards', 'refine', 'warps', 'secrets', 'tier', 'evo', 'bestiary', 'equip', 'qSeen', 'farmSeen', 'skillLv', 'skillPts', 'kvxWeek', 'kvxKills', 'title', 'name', 'race', 'cls', 'gender', 'hair', 'skin', 'dex', 'luk', 'lv', 'xp', 'zeny', 'statPts', 'str', 'agi', 'vit', 'int', 'hp', 'sp', 'inv', 'x', 'z', 'face', 'home', 'quest', 'qcount', 'best',
+  const keep = ['degrau', 'prova', 'formaMin', 'fundador', 'encanto', 'loja', 'offline', 'ptsExtra', 'ptsRen', 'ciclo', 'renasceu', 'cataTroca', 'cataFundo', 'cataZerou', 'dgSemana', 'ecoOuro', 'forjaSemAnim', 'tarefas', 'festa', 'bars', 'barIdx', 'usouSkill', 'dicaSkill', 'dicaSkill2', 'grupoLider', 'dueloBars', 'tempo', 'resetUsos', 'mortes', 'bestCard', 'presenca', 'pets', 'petAtivo', 'grupo', 'botsGrupo', 'grRec', 'dsfFoco', 'kvxDmg', 'vermeDmg', 'vermeCiclo', 'vermeKills', 'abismoCp', 'abismoBest', 'casaSeen', 'cidadeSeen', 'florestaSeen', 'praiaSeen', 'valdoraSeen', 'valeSeen', 'nosfe', 'pesca', 'statV', 'dsf', 'bar', 'towerCp', 'towerBest', 'qs', 'qFocus', 'evoMini', 'ui', 'hot', 'qGo', 'grave', 'graves', 'casa', 'cos', 'flag', 'pvpOn', 'pkCount', 'alfaKills', 'alfas', 'fb', 'fbDone', 'fieldKills', 'cards', 'refine', 'warps', 'secrets', 'tier', 'evo', 'bestiary', 'equip', 'qSeen', 'farmSeen', 'skillLv', 'skillPts', 'kvxWeek', 'kvxKills', 'title', 'name', 'race', 'cls', 'gender', 'hair', 'skin', 'dex', 'luk', 'lv', 'xp', 'zeny', 'statPts', 'str', 'agi', 'vit', 'int', 'hp', 'sp', 'inv', 'x', 'z', 'face', 'home', 'quest', 'qcount', 'best',
     /* 25/12: estas nunca tinham entrado na lista e se perdiam a cada entrada (as ★ do Despertar, desde 22/11; os trajes, os pontos da Oficina, o Livro das Regiões...) */
     'ave', 'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'manual', 'leilao', 'chap', 'livro', 'cam', 'camV', 'camAv', 'camAnt', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso', 'rel', 'relEq', 'relNova', 'asc', 'carm'];
   const src = P._duelo ? { ...P, ...P._duelo } : P;   // ⚖️ no Duelo da Guilda salva o personagem de verdade, não o igualado
