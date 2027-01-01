@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **O Ferreiro Doran ganhou vida**: O ferreiro de Solmira foi **esculpido de novo**: a mesma barba ruiva, a testeira e o martelo, agora com olhar que acompanha você e a **boca que mexe** quando ele fala.
 - **Cartas e avisos de cara nova**: As cartas ganharam molduras novas, os avisos do alto da tela ganharam cenas novas e as barracas das cidades mostram a mercadoria de verdade.
 - **Armas raras, danças e gestos**: Na Loja do Reino, a aba Raros ganhou dez armas que flutuam ao seu lado e golpeiam junto, e dez gestos para a praça: trono, estátua de ouro, chuva de fogos e danças. Acenar e comemorar são de graça: toque em MAIS e depois em Gestos. Só beleza, por Diamantes.
 - **Itens de cara nova**: Poções, materiais, comidas, armas, roupas, anéis e colares ganharam desenho novo, esculpido aqui. Nada mudou na força nem no preço.
