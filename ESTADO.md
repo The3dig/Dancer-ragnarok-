@@ -2,8 +2,8 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-6eb5ip`** (versão 01/01 · 497, site v642). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-6eb5ip` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 01/01 · 498, site v643). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,19 +14,20 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 497**
-- `sw.js`: dancarina-v647 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v642
-- Último aviso em `3d/avisos.js`: **n481**
+- Tela de entrada: **versão 01/01 · 498**
+- `sw.js`: dancarina-v648 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v643
+- Último aviso em `3d/avisos.js`: **n482**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Feito em 01/01: a Quimera refeita, montarias encorpadas e o rosto claro (VERSAO_AGORA)
+## Feito em 01/01: a Quimera refeita, montarias encorpadas e o rosto claro (versão 01/01 · 498)
 Fotos do Rone do Mac: "Essa quimera tá muito feia", "as criaturas estão magrelas". Preço, nome e quem já comprou: iguais.
 - **Quimera do Cisma do zero**: o corpo é esculpido na oficina (`scripts/skins/quimera.js`, `oficina.html?h=quimera`) e vai para `3d/arte/skins/quimera.bin`; quem desenha é o `SkinsVivas.bicho`. Ossos (a tabela `QO` tem que ser igual nos dois arquivos), sela, caneleiras e jeito de andar ficam em `raras_bichos.js`. Mudou o `.bin`: subir o número em `BICHO` (`skins_vivas.js`).
 - **`forte`** em cada bicho (`raras_bichos.js`): engrossa a perna, encurta e alarga o corpo na malha pronta (`encorpa`, `montarias_raras.js`). Usam: corcel, lobo, cervo, carneiro, pantera e draco. A lua do lobo foi para trás da cabeça dele e a galhada do cervo foi para a frente: cruzavam o rosto de quem monta. A cinta solta da tartaruga saiu.
 - **Rosto escuro** (Lyra, Erya, Seraphyne e Mãe; também no jogo, não só na loja): a parte de baixo do rosto redondo olhava para o chão e ficava cinza, e preta no Mercúrio Vivo. O `formas.js` (`rosto` no `JEITO`) ilumina ali como se viesse de frente.
 - Celular: a ficha da montaria perdeu as etiquetas e os dois botões ficaram lado a lado, e o bicho aparece bem maior. Cartões de sete montarias refeitos (`atelie.html`, `carta`).
 - A janela do grupo (`grupo_tela.js`) **não estica**: a câmera usa a forma da janela, e não a da tela do jogo.
+
 ## Feito em 01/01: aba Conjuntos no Livro, e o conjunto do nível 20 ao alcance de quem joga sozinho (versão 01/01 · 497)
 Rone: "deveria ter um lugar que mostrasse os combos dos equips no próprio livro", "lvl 20 foi rapidão e aí já nem vai dar pra usar mas quem joga sozinho precisa", "o dos irmãos foi o primeiro combo".
 - **`3d/conjuntos.js` (novo):** a aba fica logo depois do Início. Abre com a **Irmandade Eterna** no lugar de honra (as 8 peças, o amigo de cada uma e o herói dourado), depois "Para o seu nível" e "O próximo", e todos os conjuntos
