@@ -91,7 +91,7 @@ const Formas = (() => {
       e += g * uMat.z; return mix(c, b, .94); }
   `;
   // ---------------- o material: casca escura com brilho de vinil, borda acesa na cor da forma e as rachaduras respirando
-  const novoU = () => ({ uBorda: { value: new THREE.Color(1, .2, .1) }, uPulso: { value: 1 }, uBranco: { value: 0 }, uDor: { value: 0 }, uTom: { value: new THREE.Vector4(0, 1, 1, 0) }, uMix: { value: new THREE.Vector4(1, 1, 1, 0) }, ...novaMat(), uElmo: { value: new THREE.Vector4(0, 0, 1, 0) }, uCorte: { value: new THREE.Vector4(-1.6, 0, 2.6, 0) }, uBojo: { value: new THREE.Vector4(-.7, 1, 1.3, 1.1) }, uFecha: { value: new THREE.Vector3(0, 9, 1) } });
+  const novoU = () => ({ uBorda: { value: new THREE.Color(1, .2, .1) }, uPulso: { value: 1 }, uBranco: { value: 0 }, uDor: { value: 0 }, uTom: { value: new THREE.Vector4(0, 1, 1, 0) }, uMix: { value: new THREE.Vector4(1, 1, 1, 0) }, ...novaMat(), uElmo: { value: new THREE.Vector4(0, 0, 1, 0) }, uCorte: { value: new THREE.Vector4(-1.6, 0, 2.6, 0) }, uBojo: { value: new THREE.Vector4(-.7, 1, 1.3, 1.1) }, uFecha: { value: new THREE.Vector3(0, 9, 1) }, uFechaL: { value: 0 } });
   const nf = v => Number(v).toFixed(3);
   const PELE = 'vec3 giraCor(vec3 c, float h){ const vec3 k = vec3(.57735); float a = cos(h); return c * a + cross(k, c) * sin(h) + k * dot(k, c) * (1. - a); }\nvec3 pele(vec3 c){ c = mix(c, vec3(1.) - c * .85, uTom.w); c = giraCor(c, uTom.x); float l = dot(c, vec3(.299, .587, .114)); c = mix(vec3(l), c, uTom.y) * uTom.z; return mix(c, uMix.rgb * (.12 + l * 1.3), uMix.w); }\n';
   function tinge(u, q, t) { const T = u.uTom.value, M = u.uMix.value; T.set(q ? q.h || 0 : 0, q ? q.s ?? 1 : 1, q ? q.b ?? 1 : 1, q ? q.n || 0 : 0); if (q && q.anim) T.x = (t * .6) % 6.283; if (q && q.c !== undefined) { _c.setHex(q.c); M.set(_c.r, _c.g, _c.b, q.m || 0); } else M.w = 0; const K = q && q.mat; u.uMat.value.set(K ? K.q : 0, t % 1000, K ? K.k || 1 : 1, K ? K.e || 1 : 1); if (K) { u.uMa.value.setHex(K.a); u.uMb.value.setHex(K.b); } }
@@ -174,13 +174,14 @@ const Formas = (() => {
       if (gs && (st.gesto || a.ges)) { giro.updateWorldMatrix(true, true); a.antes = Object.values(O).map(o => [o, o.quaternion.clone()]); gs.pose(a, st, dt, (n, e, x) => vira(O[n], e === 'x' ? EX : e === 'y' ? EY : EZ, x), giro, st.solta); }   /* 31/12: danças e gestos */
       /* asas: abrem na cena da evolução, tremem no golpe e batem na esquiva */
       if (O.asa_e) { const e = a.abre, bt = 1 + .10 * a.wa * Math.sin(a.t * 24) + (st.plana ? .22 * Math.sin(a.t * 17) : 0); for (const n of ['asa_e', 'asa_d', 'saia']) if (O[n]) O[n].scale.setScalar(Math.max(.001, e) * (n === 'saia' ? 1 : bt)); }
+      if ((a.viva || st.skin && st.skin.viva) && typeof SkinsVivas !== 'undefined') SkinsVivas.no3d(a, cls, fase, st, B, u, op.outro && TOUCH);   /* 01/01: skins com peças de verdade */
       if ((st.gorro || a.gorro) && typeof Gorro !== 'undefined') Gorro.no3d(a, st.gorro, B, cls, dt, st);   /* 🎅 */
     };
     /* lugar = [altura, frente, raio] do chapéu; corte = [altura, tombo, até onde esconde (distância ao quadrado), largura da boca do elmo: o cabelo comprido sai dali e vai abrindo]; null mostra a cabeça de novo. Com bojo = [altura do meio, raios x, y, z] (capuz, turbante) o rosto que cabe lá dentro continua aparecendo */
     a.esconde = (lugar, corte, bojo) => { if (lugar) { u.uElmo.value.set(lugar[0], lugar[1], lugar[2], bojo ? 2 : 1); if (bojo) u.uBojo.value.fromArray(bojo); u.uCorte.value.set(corte[0], corte[1], corte[2], corte[3] || 0); } else u.uElmo.value.w = 0; };
     /* recolhe as asas para caberem numa largura (janela do grupo): xc = o meio do corpo na vista da câmera, de = até onde nada muda, k = quanto sobra do resto */
-    a.fecha = (xc, de, k) => u.uFecha.value.set(xc, de, k);
-    a.dispose = () => { a.morto = true; if (a.gorro) Gorro.tira(a); if (a.ges && typeof Gestos !== 'undefined') Gestos.tira(a); clearTimeout(tarde); if (prov) prov.dispose(); solta(p); if (B) for (const m of B.malhas) m.material.dispose(); luz.material.dispose(); if (br) { br.geometry.dispose(); br.material.dispose(); } };
+    a.fecha = (xc, de, k, L) => { u.uFecha.value.set(xc, de, k); u.uFechaL.value = L || 0; };   /* L = meia largura livre: chifre e antena das skins (skins_vivas.js) se ajeitam por ela */
+    a.dispose = () => { a.morto = true; if (a.viva) SkinsVivas.tira(a); if (a.gorro) Gorro.tira(a); if (a.ges && typeof Gestos !== 'undefined') Gestos.tira(a); clearTimeout(tarde); if (prov) prov.dispose(); solta(p); if (B) for (const m of B.malhas) m.material.dispose(); luz.material.dispose(); if (br) { br.geometry.dispose(); br.material.dispose(); } };
     a.mat = luz.material; a.spr = luz; a.shadow = sb; a.set = S0; return a;
   }
   const _c = new THREE.Color(), _w = V(0, 0, 0), _x = V(0, 0, 0);
@@ -224,7 +225,7 @@ const Formas = (() => {
   const VAGAS = () => TOUCH ? (typeof QUAL !== 'undefined' && QUAL.level === 0 ? 2 : 5) : 12, ALCANCE = () => TOUCH ? 24 : 38, outros = new Set(); let repT = 0;
   function reparte() {
     const t = performance.now(); if (t - repT < 350) return; repT = t; const L = [];
-    for (const a of outros) { if (t - a.visto > 1500) { a.quer = false; continue; } const d = a.dist - (a.amigo ? 12 : 0) - (a.quer ? 3 : 0); if (a.dist < ALCANCE() + (a.quer ? 4 : 0) && !a.longe) L.push([d, a]); else a.quer = false; }
+    for (const a of outros) { if (t - a.visto > 1500) { a.quer = false; continue; } const d = a.dist - (a.amigo ? 12 : 0) - (a.quer ? 3 : 0) - (a.viva3 ? 9 : 0); if (a.dist < ALCANCE() + (a.quer ? 4 : 0) && !a.longe) L.push([d, a]); else a.quer = false; }
     L.sort((x, y) => x[0] - y[0]); const n = VAGAS(); L.forEach((x, i) => { x[1].quer = i < n; });
   }
   function outro(cls, fase) {
@@ -232,7 +233,7 @@ const Formas = (() => {
     const a = { root, fase, h: 1.8 * I.tam, set: CLASSES[cls].sprite, outro: true, quer: false, amigo: false, longe: false, dist: 1e9, visto: performance.now(), get spr() { return (M || F || {}).spr; }, get mat() { return (M || F || {}).mat; }, get shadow() { return (M || F || {}).shadow; }, get B() { return M && M.B; } };
     const tiraM = () => { if (!M) return; root.remove(M.root); M.root.traverse(o => { if (o.skeleton) o.skeleton.dispose(); }); M.dispose(); M = null; }, tiraF = () => { if (!F) return; root.remove(F.root); F.dispose(); F = null; };
     a.update = (dt, st = {}) => {
-      if (morto) return; a.visto = performance.now(); root.getWorldPosition(po); a.dist = Math.hypot(po.x - P.x, po.z - P.z); reparte();
+      if (morto) return; a.visto = performance.now(); a.viva3 = !!(st.skin && st.skin.viva);   /* a foto não mostra as peças da skin: quem usa uma vira o modelo antes */ root.getWorldPosition(po); a.dist = Math.hypot(po.x - P.x, po.z - P.z); reparte();
       if (dt > 0) { const v = Math.min(12, Math.hypot(po.x - ant.x, po.z - ant.z) / dt); vel += (v - vel) * Math.min(1, dt * 5); } ant.copy(po);
       if (a.quer) { sem = 0; if (!M) { M = ator(cls, fase, true, { limpo: 1, outro: 1 }); M.root.visible = false; root.add(M.root); } } else if (M && (sem += dt) > 4) tiraM();
       if (M && M.B && a.quer) {

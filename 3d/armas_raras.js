@@ -51,7 +51,7 @@ const ArmasRaras = (() => {
   const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = V(0, 0, 0), _p2 = V(0, 0, 0), _q2 = new THREE.Quaternion(), DESC = { corte: [-.58, 1.12, -.46, .08, .2, .42], estoca: [-.60, 1.15, -.48, .05, .3, .30], tiro: [-.78, 1.22, -.16, 0, 0, .10] };
   function anda(a, dt, atk, mov, tam, solta) {
     a.t += dt; const t = a.t, J = a.L.jeito; if (atk > a.atk + .3) a.novo = 1; a.atk = atk; const p = 1 - atk, no = atk > .02; a.k += ((no ? 1 : 0) - a.k) * Math.min(1, dt * (no ? 26 : 7));
-    const D = DESC[J], livro = a.id === 'grimorio'; _p.set(D[0], D[1] + S(t * 1.7) * .05, D[2] - (mov ? .12 : 0)); _e.set(livro ? .55 + S(t * .9) * .06 : D[3] + (mov ? -.35 : 0), livro ? -.5 + S(t * .7) * .12 : D[4] + S(t * .8) * .10, D[5] + S(t * 1.1) * .05, 'YXZ'); _q.setFromEuler(_e);
+    const D = DESC[J], livro = a.id === 'grimorio'; _p.set(D[0], D[1] + S(t * 1.7) * .05, D[2] - (mov ? .12 : 0)); if (a.lado) { _p.x = -1.06; _p.z = .06; }   /* quem usa skin com asas: a arma vai para o lado, na frente delas */ _e.set(livro ? .55 + S(t * .9) * .06 : D[3] + (mov ? -.35 : 0), livro ? -.5 + S(t * .7) * .12 : D[4] + S(t * .8) * .10, D[5] + S(t * 1.1) * .05, 'YXZ'); _q.setFromEuler(_e);
     if (a.k > .01) {
       if (J === 'corte') { const an = mix(2.5, -1.5, sv(0, .75, p)), r = .62; _p2.set(S(an) * r, .98 + .25 * C(an * .8), C(an) * r); _e.set(1.48, an, .15, 'YXZ'); } else if (J === 'estoca') { const q = sv(0, .25, p) * (1 - sv(.55, 1, p)); _p2.set(-.34, 1.02, mix(-.2, 1.0, q)); _e.set(1.56, 0, t * 9, 'YXZ'); } else { const q = sv(0, .2, p); _p2.set(-.42 * (1 - q * .5), 1.10, mix(.1, .72, q)); _e.set(livro ? .9 : a.id === 'cajado' ? .55 : 0, a.id === 'arco' ? 0 : 0, 0, 'YXZ'); }
       _q2.setFromEuler(_e); _p.lerp(_p2, a.k); _q.slerp(_q2, a.k);
@@ -64,8 +64,9 @@ const ArmasRaras = (() => {
 
   // ---------------- no mundo: a sua e a dos outros
   const tem = id => !!LISTA[id] && !!(P.loja && P.loja.raros && P.loja.raros['arma:' + id]), minha = () => { const e = P.loja && P.loja.eq && P.loja.eq.arma; return e && tem(e) ? e : null; }; let eu = null;
+  const viva = (sk, cls) => !!sk && typeof SkinsVivas !== 'undefined' && !!SkinsVivas.dele(Loja.fxDe(sk), cls);
   function poe(a, dono, id, x, y, z, face, atk, mov, tam, dt, perto) {
-    if (a && a.id !== id) { some(a); a = null; } if (!id) return null; if (!a) { a = nova(id); scene.add(a.g); } a.g.visible = true; a.g.position.set(x, y, z); a.g.rotation.y = face; const s = S(face), c = C(face); anda(a, dt, atk, mov, tam, perto ? (p, cor, o) => { const v = o.v; VFX.particle(V(x + p.x * c + p.z * s, y + p.y, z - p.x * s + p.z * c), cor, { ...o, v: V(v.x * c + v.z * s, v.y, -v.x * s + v.z * c) }); } : null); return a;
+    if (a && a.id !== id) { some(a); a = null; } if (!id) return null; if (!a) { a = nova(id); scene.add(a.g); } a.g.visible = true; a.lado = viva(dono === P ? typeof Loja !== 'undefined' && Loja.meu() : dono.s && dono.s.sk, dono === P ? P.cls : dono.s && dono.s.look && dono.s.look.cls); a.g.position.set(x, y, z); a.g.rotation.y = face; const s = S(face), c = C(face); anda(a, dt, atk, mov, tam, perto ? (p, cor, o) => { const v = o.v; VFX.particle(V(x + p.x * c + p.z * s, y + p.y, z - p.x * s + p.z * c), cor, { ...o, v: V(v.x * c + v.z * s, v.y, -v.x * s + v.z * c) }); } : null); return a;
   }
   const nado = () => typeof Nado !== 'undefined' && Nado.ativo;
   function update(dt) {
@@ -77,6 +78,6 @@ const ArmasRaras = (() => {
   }
   const vivos = new Set(), pres = () => { const m = minha(); return m ? { ar: m } : {}; };
   /* o palco da loja: o mesmo herói, com a arma; golpeia sozinho de vez em quando */
-  let pl = null; function palco(v, id, dt, atk, tam) { if (pl && (pl.id !== id || pl.g.parent !== v.roda)) { some(pl); pl = null; } if (!id) return; if (!pl) { pl = nova(id); v.roda.add(pl.g); } anda(pl, dt, atk, false, tam, v.b.solta); } function largaPalco() { if (pl) { some(pl); pl = null; } }
+  let pl = null; function palco(v, id, dt, atk, tam) { if (pl && (pl.id !== id || pl.g.parent !== v.roda)) { some(pl); pl = null; } if (!id) return; if (!pl) { pl = nova(id); v.roda.add(pl.g); } pl.lado = viva(v.o.skin, P.cls); anda(pl, dt, atk, false, tam, v.b.solta); } function largaPalco() { if (pl) { some(pl); pl = null; } }
   return { LISTA, forma, nova, anda, some, update, pres, minha, palco, largaPalco };
 })();

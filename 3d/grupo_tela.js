@@ -75,8 +75,8 @@ const GrupoTela = (() => {
   /* ajeita a pessoa na largura da vaga (L = do centro até a linha) */
   function cabe(q, g, x, L) {
     const at = q.at, M = at.B.malhas; if (irmao(g.v.cls) && !g.morto) { q.osso = ['braco_e', 'braco_d'].map(n => at.B.ossos[n] && [at.B.ossos[n], at.B.ossos[n].quaternion.clone()]).filter(Boolean); gira(at, 'braco_e', BRACO); gira(at, 'braco_d', -BRACO); }
-    if (q.asa === undefined) { const r = at.root.rotation.y; at.root.rotation.y = 0; at.root.updateMatrixWorld(true); q.asa = Math.max(0, ...M.slice(1).flatMap(m => largura(m, x))); at.root.rotation.y = r; }
-    at.fecha(x, DE, q.asa > L ? (L * .97 - DE) / (q.asa - DE) : 1);
+    const vk = at.viva && at.viva.m ? at.viva.id : ''; if (q.asa === undefined || q.vk !== vk) { q.vk = vk; /* a skin com asas próprias chega um instante depois: mede de novo */ const r = at.root.rotation.y; at.root.rotation.y = 0; at.root.updateMatrixWorld(true); q.asa = Math.max(0, ...M.slice(1).flatMap(m => largura(m, x))); at.root.rotation.y = r; }
+    at.fecha(x, DE, q.asa > L ? (L * .97 - DE) / (q.asa - DE) : 1, L * .97);
     const h = at.gorro; if (!h) q.ch = null; else if (!q.ch || q.ch.h !== h) q.ch = { h, n: 0, t: performance.now(), q0: h.g.parent.quaternion.clone(), s0: h.g.parent.scale.clone() };
     /* chapéu torto (o gorro) passa da linha de um lado só: vira para a frente até caber; se ainda passar, diminui. Três olhadas, porque a ponta de pano leva um instante para cair */
     if (q.ch && q.ch.n < 3 && performance.now() - q.ch.t > [200, 1400, 3500][q.ch.n]) {

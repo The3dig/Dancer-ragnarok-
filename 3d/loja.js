@@ -47,6 +47,9 @@ const Loja = (() => {
   const PRECO = { 1: 150, 2: 400, 3: 900, 5: 2500 }, precoSkin = k => k.p || PRECO[k.r];
   const PRECO_RARO = { 2: 600, 3: 1200, 5: 2500 };
   const SKINS = {
+    /* 01/01: as que mudam a forma do herói (skins_vivas.js). Cada uma é de um herói só (her) e só aparece na loja dele */
+    imperador_dragao: { n: 'Imperador Dragão', ic: '🐲', r: 5, p: 4000, her: 'kravenox', d: 'Vestiu o último dragão, e o dragão gostou.', fx: { viva: 'imperador_dragao' }, brilho: 0xff6a2a, aura: [0xff5a18, 0xffc060], rastro: [0xff4a10, 0xffb040], tipo: 'spark' },
+    mariposa_lua: { n: 'Mariposa da Lua', ic: '🦋', r: 5, p: 4000, her: 'lyra', d: 'A lua veio vê-la e deixou as asas.', fx: { viva: 'mariposa_lua' }, brilho: 0xa8f0e0, aura: [0xa8f4e4, 0xfff0c0], rastro: [0xc0a8ff, 0xa8f4e4], tipo: 'spark' },
     carmesim: { n: 'Sombra Carmesim', ic: '🩸', r: 1, fx: { h: 0, s: 1.4, b: 0.9, c: 0xc01020, m: 0.45 }, brilho: 0xff2030 },
     jade: { n: 'Guardião de Jade', ic: '🟢', r: 1, fx: { h: 2.2, s: 1.2, b: 1.05 }, brilho: 0x40ff90 },
     celeste: { n: 'Celeste', ic: '🔷', r: 1, fx: { h: 3.6, s: 1.3, b: 1.1 }, brilho: 0x6ac8ff },
@@ -282,15 +285,15 @@ const Loja = (() => {
   // ---------------- 🎨 skins: cada cartão é a foto do seu herói vestido; o palco mostra ao vivo
   const ehMinha = id => S().skins[id] === 1;
   function pgSkins() {
-    const s = S(), lista = Object.entries(SKINS).filter(([id, k]) => !k.passe || temSkin(id) || k.id === skinDoMes().id); if (!skSel || !SKINS[skSel]) skSel = s.usa && SKINS[s.usa] ? s.usa : 'estrelas';
+    const s = S(), lista = Object.entries(SKINS).filter(([id, k]) => (!k.her || k.her === P.cls) && (!k.passe || temSkin(id) || k.id === skinDoMes().id)); if (!skSel || !SKINS[skSel] || SKINS[skSel].her && SKINS[skSel].her !== P.cls) skSel = s.usa && SKINS[s.usa] ? s.usa : (lista.find(([, k]) => k.her) || ['estrelas'])[0];
     const carta = ([id, k]) => { const tem = ehMinha(id), veste = s.usa === id && temSkin(id); return `<button class="vt-c${id === skSel ? ' sel' : ''}" data-sk="${id}" style="--r:${RAR[k.r][1]}"><span>${Vitrine.foto({ skin: id })}</span><small>${RAR[k.r][0]}</small><b>${k.n}</b><div class="vt-pr${veste ? ' usa' : tem ? ' seu' : ''}">${veste ? 'Vestida' : tem ? 'Sua' : k.passe ? 'No Passe' : fmt(precoSkin(k)) + DI()}</div></button>`; };
-    const novas = lista.filter(([, k]) => k.fx.mat), resto = lista.filter(([, k]) => !k.fx.mat), tt = (n, L) => `<div class="vt-t"><h3>${n}</h3><small>${L.filter(([id]) => ehMinha(id)).length} de ${L.length}</small></div><div class="vt-g">${L.map(carta).join('')}</div>`;
-    return `<p class="vt-r">A skin muda o seu herói inteiro e <b>todos veem</b>. <b>Só beleza</b>: não dá força nem velocidade.</p>${tt('Extraordinárias', novas)}${tt('Cores do Reino', resto)}`;
+    const forma = lista.filter(([, k]) => k.her), novas = lista.filter(([, k]) => k.fx.mat), resto = lista.filter(([, k]) => !k.fx.mat && !k.her), tt = (n, L) => `<div class="vt-t"><h3>${n}</h3><small>${L.filter(([id]) => ehMinha(id)).length} de ${L.length}</small></div><div class="vt-g">${L.map(carta).join('')}</div>`;
+    return `<p class="vt-r">A skin muda o seu herói inteiro e <b>todos veem</b>. <b>Só beleza</b>: não dá força nem velocidade.</p>${forma.length ? tt('Feita só para ' + className(P.cls), forma) : ''}${tt('Extraordinárias', novas)}${tt('Cores do Reino', resto)}`;
   }
   function palco() { Vitrine.mostra({ skin: skSel, anda: correndo }); }
   function fichaSkin(w) {
     const s = S(), k = SKINS[skSel], tem = ehMinha(skSel), preco = precoSkin(k), veste = s.usa === skSel && temSkin(skSel);
-    const ef = [k.fx.mat ? 'Pele viva' : '', k.aura ? 'Aura' : '', k.rastro ? 'Rastro' : '', k.asas ? 'Asas de fogo' : '', k.fx.anim ? 'Cores que mudam' : '', k.aura ? '' : 'Contorno brilhante'].filter(Boolean).map(t => `<li>${t}</li>`).join('');
+    const ef = [k.her ? 'Muda a forma' : '', k.her ? 'Asas que crescem' : '', k.fx.mat ? 'Pele viva' : '', k.aura && !k.her ? 'Aura' : '', k.rastro && !k.her ? 'Rastro' : '', k.asas ? 'Asas de fogo' : '', k.fx.anim ? 'Cores que mudam' : '', k.aura ? '' : 'Contorno brilhante'].filter(Boolean).map(t => `<li>${t}</li>`).join('');
     const acoes = tem ? bt('vestir', veste ? 'Tirar' : 'Vestir', () => { s.usa = s.usa === skSel ? null : skSel; Audio8.sfx('buff'); salvar(); }, veste ? 'roxo' : 'ouro')
       : (!k.passe ? pede('skin:' + skSel, preco, k.n, () => { if (s.skins[skSel] === 1 || s.diam < preco) return; s.diam -= preco; s.skins[skSel] = 1; s.usa = skSel; Audio8.sfx('level'); banner(`🎨 ${k.n.toUpperCase()}`); log(`🎨 Você comprou a skin <b>${k.ic} ${k.n}</b> e já está vestindo!`, 'gold'); salvar(); }) : '')
         + bt('provar', 'Provar 20 s', () => { clearTimeout(provaT); const id = skSel, ant = s.usa; s.usa = id; s.skins[id] = s.skins[id] || 'prova'; fechar(); log(`👀 Provando <b>${SKINS[id].n}</b> por 20 segundos.`, 'sys'); provaT = setTimeout(() => { if (s.skins[id] === 'prova') delete s.skins[id]; if (s.usa === id) s.usa = ant; log('👀 A prova acabou.', 'sys'); }, 20000); });
@@ -323,7 +326,7 @@ const Loja = (() => {
       <b>${fmt(p.d - (bonus[sku] || 0))}</b><span>Diamantes</span><i>${p.preco}</i></button>`).join('');
     const vale = (ic, t, v) => `<div>${im(ic)}<span><small>${t}</small><b>${v}</b></span></div>`;
     return `<div class="lj-pacs grande">${cards}</div>
-      <div class="lj-info3 lj-vale">${vale('ui/tj_sol', 'Skins', '150 a 2.500')}${vale('ui/ic_galaxia', 'Raros', '300 a 4.000')}${vale('ui/btn_skill', 'Passe Premium', passeDiam())}${vale('ui/ic_lua', 'Caça offline', 300)}</div>
+      <div class="lj-info3 lj-vale">${vale('ui/tj_sol', 'Skins', '150 a 4.000')}${vale('ui/ic_galaxia', 'Raros', '300 a 4.000')}${vale('ui/btn_skill', 'Passe Premium', passeDiam())}${vale('ui/ic_lua', 'Caça offline', 300)}</div>
       <p class="vt-r">Os Diamantes são vendidos pela <b>Google Play</b>, no app Android. Ficam na sua conta: comprou no Android, aparecem aqui também. Também dá para ganhar no Passe e com códigos de presente.</p>`;
   }
   function pgOffline() {
