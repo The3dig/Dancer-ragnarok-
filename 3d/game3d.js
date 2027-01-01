@@ -1817,7 +1817,7 @@ fxGeo.ring.rotateX(-Math.PI / 2);
 // ponto redondo e macio para partículas (sem textura cada ponto vira um quadrado)
 let _pontoTex = null;
 function pontoTex() { if (_pontoTex) return _pontoTex; const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'), r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.45, 'rgba(255,255,255,.6)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); _pontoTex = new THREE.CanvasTexture(c); return _pontoTex; }
-function burst(pos, color, n = 12, speed = 4, life = 0.7) { if (running && naoVisto()) return;
+function burst(pos, color, n = 12, speed = 4, life = 0.7) { if (running && naoVisto()) return; if (Calma.cx) { n = Math.ceil(Calma.qtd(n) * .7); color = Calma.corDe(color); }
   for (let i = 0; i < n; i++) {
     const m = new THREE.Mesh(fxGeo.dot, new THREE.MeshBasicMaterial({ color, transparent: true }));
     m.position.copy(pos); scene.add(m);
@@ -1871,13 +1871,17 @@ function falaMagia(x, y, z, txt) { floater(x, y, z, txt, 'magia'); }
 /* 25/12 (vídeo do Ludi: nome de golpe, SP, vida e dano escritos uns por cima dos outros): um nome de golpe por vez, a poção do automático não
    escreve a cada gole, e os números do mesmo instante abrem em leque */
 const FLU = { sp: -9, heal: -9, t: -9, k: 0 };
-function floater(x, y, z, txt, cls) { if (running && naoVisto()) return; const c = cls || '';
+/* número de dano curto: 343 mil, 50,7 mi, 1,2 bi */
+const danoTxt = n => n < 1e5 ? String(n) : n < 1e6 ? Math.round(n / 1e3) + ' mil' : n < 1e9 ? (n / 1e6).toFixed(n < 1e8 ? 1 : 0).replace('.', ',').replace(/,0$/, '') + ' mi' : (n / 1e9).toFixed(1).replace('.', ',').replace(/,0$/, '') + ' bi';
+function floater(x, y, z, txt, cls) { if (running && naoVisto()) return; const c = cls || '', dano = typeof txt === 'number' && (c === '' || c === 'crit' || c === 'mag');
+  /* 01/01 (o Ludi: "muita poluição visual"): os golpes que caem juntos no mesmo bicho viram um número só, somado */
+  if (dano) { const v = Calma.jeito === 'cheio' ? null : floaters.find(f => f.n && f.t < .24 && Math.abs(f.ox - x) < .9 && Math.abs(f.oz - z) < .9); if (v) { v.n += txt; if (c === 'crit') v.el.className = 'dmg crit'; v.el.textContent = danoTxt(v.n); return; } }
   if (c === 'magia') { const v = floaters.find(f => f.c === 'magia' && f.t < 0.9 && Math.hypot(f.x - x, f.z - z) < 2.5); if (v) { v.el.textContent = txt; v.x = x; v.y = y; v.z = z; v.t = 0; return; } }
   else if ((c === 'sp' || c === 'heal') && String(txt)[0] === '+') { if (time - FLU[c] < (c === 'sp' ? 4 : 1.2)) return; FLU[c] = time; }
   if (time - FLU.t > 0.25) FLU.k = 0; else FLU.k++; FLU.t = time; const k = FLU.k, leque = k ? ((k % 2 ? 1 : -1) * Math.ceil((k % 6) / 2)) * 0.62 : 0, yaw = typeof camS !== 'undefined' ? camS.yaw : 0;
-  if (floaters.length >= (TOUCH ? 13 : 30)) { const v = floaters.shift(); if (v) v.el.remove(); }
-  const el = document.createElement('div'); el.className = 'dmg ' + c; el.textContent = txt;
-  $('labels').appendChild(el); floaters.push({ el, c, x: x + leque * Math.cos(yaw) + rand(-0.12, 0.12), y: y + (k % 3) * 0.32, z: z - leque * Math.sin(yaw), t: 0 });
+  if (floaters.length >= (Calma.jeito === 'cheio' ? TOUCH ? 13 : 30 : Calma.jeito === 'suave' ? TOUCH ? 9 : 14 : 6)) { const v = floaters.shift(); if (v) v.el.remove(); }
+  const el = document.createElement('div'); el.className = 'dmg ' + c; el.textContent = dano ? danoTxt(txt) : txt;
+  $('labels').appendChild(el); floaters.push({ el, c, n: dano ? txt : 0, ox: x, oz: z, x: x + leque * Math.cos(yaw) + rand(-0.12, 0.12), y: y + (k % 3) * 0.32, z: z - leque * Math.sin(yaw), t: 0 });
 }
 
 // ---------------------------------------------------------------- UI helpers
@@ -1959,8 +1963,7 @@ function dmgMob(m, base, crit, magic, color) {
   _p.set(m.x, groundY(m.x, m.z) + m.model.h * 0.5, m.z);
   burst(_p.clone(), color ?? (crit ? 0xffcf40 : 0xffffff), crit ? 10 : 5, 3, 0.4);
   if (!magic && badd('poison') > 0) poison(m, stats.atk() * 0.3, 5);
-  if (typeof Degraus !== 'undefined') Degraus.golpeou(m, base, crit);
-  if (typeof Poderes !== 'undefined') Poderes.golpeou(m, dmg, crit);
+  Calma.meu(() => { if (typeof Degraus !== 'undefined') Degraus.golpeou(m, base, crit); if (typeof Poderes !== 'undefined') Poderes.golpeou(m, dmg, crit); });
   if (m.nid && typeof Partilha !== 'undefined') { Partilha.dano(m, dmg); if (m.hp <= 1 && !m.morrendo) m.morrendo = time; m.hp = Math.max(1, m.hp); return dmg; }
   if (m.hp <= 0) killMob(m);
   return dmg;
@@ -1984,8 +1987,7 @@ function killMob(m, o = {}) {
   else if (m.model.spr) corpses.push({ g: m.model.g, spr: m.model.spr, face: m.face, t: 1.1 });
   else if (m.model.m3) corpses.push({ g: m.model.g, m3: m.model.body, t: 1.0 });
   else scene.remove(m.model.g);
-  if (typeof Degraus !== 'undefined') Degraus.caiu(m);
-  if (typeof Poderes !== 'undefined' && !o.leech && !m.d.objeto) Poderes.caiu(m);
+  Calma.meu(() => { if (typeof Degraus !== 'undefined') Degraus.caiu(m); if (typeof Poderes !== 'undefined' && !o.leech && !m.d.objeto) Poderes.caiu(m); });
   if (typeof Ninho !== 'undefined' && Ninho) Ninho.caiu(m, o);   /* 🪹 o que restou das irmãs da ave */
   if (typeof Reliquias !== 'undefined' && !o.leech && !m.d.objeto) Reliquias.caiu(m, o);   /* 🏺 cada chefe tem a sua relíquia */
   if (typeof Arsenal !== 'undefined' && Arsenal && !o.leech && !m.d.objeto) Arsenal.caiu(m, o);   /* 🔥 Brasas Ancestrais dos chefes */
@@ -2277,7 +2279,8 @@ function nearestMob(r, cone = true) {
   return best;
 }
 function handPos() { const v = new THREE.Vector3(); (L.orb || L.handR).getWorldPosition(v); return v; }
-function attack() {
+function attack() { return Calma.meu(attack0); }
+function attack0() {
   if (typeof Nado !== 'undefined' && Nado.ativo) return;   /* na água o botão grande é o de mergulhar */
   if (P.noAr) return;
   if (P.dead || dialogOpen || P.atkCd > 0) return;
@@ -2333,7 +2336,9 @@ function nearestN(r, n) {
   for (let i = 0; l.length && l.length < n; i++) l.push(l[i]);
   return l;
 }
-function useSkill(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; setTimeout(() => { try { const s0 = SKILLS[i]; if (s0 && !P.dead && (P.cds[s0.id] || 0) > cd0 + 0.01) { falaMagia(P.x, P.y + 2.9, P.z, s0.icon + ' ' + s0.name); if (typeof Poderes !== 'undefined') Poderes.usou(s0.id); } } catch (e) { } }, 0);   /* só se a habilidade saiu mesmo (começou a recarga) */ P.usouSkill = 1;
+/* 🌫️ o que sai da mão de quem joga passa pela calma.js: mais suave e, com skin, na cor dela */
+function useSkill(i) { return Calma.meu(() => useSkill0(i)); }
+function useSkill0(i) { const cd0 = SKILLS[i] ? (P.cds[SKILLS[i].id] || 0) : 0; setTimeout(() => { try { const s0 = SKILLS[i]; if (s0 && !P.dead && (P.cds[s0.id] || 0) > cd0 + 0.01) { if (Calma.jeito === 'cheio' || typeof AutoCaca === 'undefined' || !AutoCaca.on) falaMagia(P.x, P.y + 2.9, P.z, s0.icon + ' ' + s0.name); if (typeof Poderes !== 'undefined') Poderes.usou(s0.id); } } catch (e) { } }, 0);   /* só se a habilidade saiu mesmo (começou a recarga) */ P.usouSkill = 1;
   const c = CLS();
   if (!SKILLS[i] || P.dead || dialogOpen || P.noAr) return;
   if (P.montado && typeof Montaria !== 'undefined' && SKILLS[i].type !== 'passiva') Montaria.descer(null, true);
@@ -2691,7 +2696,7 @@ function updatePlayer(dt) {
   for (const k in P.buffs) { P.buffs[k].t -= dt; if (P.buffs[k].t <= 0) delete P.buffs[k]; }
   P.cast = Math.max(0, P.cast - dt * 2.5);
   P.atkCd -= dt; P.attackAnim = Math.max(0, P.attackAnim - dt * 4); P.dance = Math.max(0, P.dance - dt * 1.5);
-  P.hurtT = Math.max(0, P.hurtT - dt); P.dashCd -= dt; if (typeof Degraus !== 'undefined') Degraus.update(dt); if (typeof Poderes !== 'undefined') Poderes.update(dt);
+  P.hurtT = Math.max(0, P.hurtT - dt); P.dashCd -= dt; Calma.meu(() => { if (typeof Degraus !== 'undefined') Degraus.update(dt); if (typeof Poderes !== 'undefined') Poderes.update(dt); });
 
   P.regenT += dt;
   if (P.regenT >= (P.sit ? 1 : 3)) {

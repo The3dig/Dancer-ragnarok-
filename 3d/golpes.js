@@ -280,11 +280,12 @@ vec3 alvo(float k) { return mix(uCor, mix(vec3(1.), vec3(1., .82, .5), clamp(uCo
   const livres = [[], []];   /* os quadros são reaproveitados: numa luta longa não se cria nada novo */
   /* luz('coluna', { x, y, z, w, h, cor, life, p, ... }): devolve a peça viva; upd(k, dt, f) roda a cada quadro; f.acaba() termina antes.
      atraso: começa depois (s); modo: muda como o quadro fica (3 = deitado no chão); sim: nome do símbolo */
-  function luz(tipo, o) {
+  const CALMA = typeof Calma !== 'undefined' ? Calma : null;   /* 🌫️ os efeitos de quem joga saem mais suaves e na cor da skin (calma.js) */
+  function luz(tipo, o) { if (CALMA && CALMA.cx) o = CALMA.luz(tipo, o);
     const [n, modo0, g] = TIPOS[tipo], modo = o.modo === undefined ? modo0 : o.modo, m = livres[g].pop() || new THREE.Mesh(PLANO, material(g)), u = m.material.uniforms, h = o.h || 2, w = o.w || h; m.userData.g = g; m.frustumCulled = false; m.renderOrder = modo === 3 ? 4 : o.ordem || 6; m.visible = !o.atraso; m.position.set(o.x || 0, o.y || 0, o.z || 0);
     u.uTipo.value = n; u.uModo.value = modo; u.uK.value = 0; u.uT.value = 0; u.uSem.value = Math.random() * 40; u.uVira.value = o.vira || 1; u.uCor.value.setHex(o.cor === undefined ? VERMELHO : o.cor); u.uFrente.value = o.frente === undefined ? .3 : o.frente; u.uGira.value = o.gira || 0; u.uCobre.value = o.cobre || COBRE[tipo] || .92; u.uForca.value = o.forca === undefined ? 1 : o.forca;
     u.uTam.value.set(w, h); u.uAsp.value = h / w; if (o.sim) { const i = SIMBOLOS.indexOf(o.sim); u.uP.value.set(i % 4, i >> 2, o.cheio ? 1 : 0); u.uMapa.value = SIMB; } else { if (o.p) u.uP.value.set(...o.p); else u.uP.value.set(1, 1, 1); if (g) u.uMapa.value = MAPA; }
-    const f = { m, u, t: -(o.atraso || 0), max: o.life || .5, quadro: true, upd: o.upd, inicio: o.inicio, fim: o.fim, acaba() { f.t = f.max; }, pontos(a, b) { u.uDe.value.copy(a); u.uPara.value.copy(b); u.uAsp.value = a.distanceTo(b) / (h * .5); } }; if (modo === 1) f.pontos(o.de, o.para);
+    const f = { m, u, cx: CALMA && CALMA.cx, peso: Math.min(70, w * h) * (modo === 3 ? .35 : 1), t: -(o.atraso || 0), max: o.life || .5, quadro: true, upd: o.upd, inicio: o.inicio, fim: o.fim, acaba() { f.t = f.max; }, pontos(a, b) { u.uDe.value.copy(a); u.uPara.value.copy(b); u.uAsp.value = a.distanceTo(b) / (h * .5); } }; if (modo === 1) f.pontos(o.de, o.para);
     scene.add(m); vivos.push(f); return f;
   }
   function quadro(tipo, o) {   /* os quatro golpes que chegam por SpriteKit.fx */
@@ -329,36 +330,40 @@ vec3 alvo(float k) { return mix(uCor, mix(vec3(1.), vec3(1., .82, .5), clamp(uCo
   }
   /* espalha n brotos em volta de (x, z): tipo 'rocha', 'cristal' ou 'espinho' (h = altura do maior) */
   function brotos(x, z, n, r, cor, tipo, life = .9, h = 1.6) {
+    if (CALMA && CALMA.cx) { n = CALMA.qtd(n); h *= CALMA.altura(); if (tipo !== 'rocha') cor = CALMA.corDe(cor); }
     const q = Math.max(1, Math.round(n / 1.7)); for (let i = 0; i < q; i++) { const a = i / q * 6.283 + Math.random() * .7, d = n === 1 ? 0 : r * (.28 + Math.random() * .62), px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d, H = h * (.75 + Math.random() * .6), g = tipo === 'espinho' ? forma(i % 2, cor) : formaBroto(tipo, i % 4, cor); brota(g, px, groundY(px, pz), pz, H, life, i === 0); }
   }
   const malhas = [];
   /* um broto só. tipo: 'espinho', 'cristal' ou 'rocha'. o: h, cor, life, atraso, v (feitio), gira (direção), inc (inclina para essa direção), po */
   function broto(tipo, x, z, o = {}) {
+    if (CALMA && CALMA.cx) { o = { ...o, h: (o.h || 2) * CALMA.altura() }; if (tipo !== 'rocha') o.cor = CALMA.corDe(o.cor || VERMELHO); }
     const g = tipo === 'espinho' ? forma((o.v || 0) % 2, o.cor || VERMELHO) : formaBroto(tipo, (o.v || 0) % 4, o.cor || 0x8f8172), m = brota(g, x, o.y === undefined ? groundY(x, z) : o.y, z, o.h || 2, o.life || .8, o.po), f = vivos[vivos.length - 1];
     f.t = -(o.atraso || 0); if (o.inc !== undefined) { m.rotation.order = 'YXZ'; m.rotation.set(o.inc, Math.PI / 2 - (o.gira || 0), 0); } return f;
   }
   /* pedra ou cristal solto no ar: upd(k, dt, f) move f.m; fim(f) roda quando acaba */
-  function solto(tipo, o) {
+  function solto(tipo, o) { if (CALMA && CALMA.cx && CALMA.cx.p && tipo !== 'rocha') o = { ...o, cor: CALMA.corDe(o.cor) };
     const ch = 's' + tipo + '|' + o.cor; if (!formas[ch]) { const b = obra(), c = new THREE.Color(o.cor); if (tipo === 'rocha') b.p(rocha(3, 1, .22), M(c, { tx: 'pedra' }), 0, 0, 0, .5, .42, .46); else { const cl = M(c.clone().lerp(new THREE.Color(0xffffff), .4), { tx: 'gelo', emissive: c, emissiveIntensity: .4 }); b.p(prisma(.62, .13, 6, 5), cl); b.p(prisma(.42, .13, 6, 5), cl, 0, 0, 0, 1, -1, 1); } formas[ch] = b.fim(.5, { luz: .5 }).geometry; }
-    const m = malhas.pop() || new THREE.Mesh(PLANO, LITM); m.geometry = formas[ch]; m.castShadow = m.receiveShadow = false; m.visible = !o.atraso; m.rotation.set(Math.random() * 3, Math.random() * 6, Math.random() * 3); m.scale.setScalar(o.h || 1); m.position.set(o.x || 0, o.y || 0, o.z || 0); scene.add(m);
-    const f = { m, t: -(o.atraso || 0), max: o.life || .8, solto: true, upd: o.upd, fim: o.fim, acaba() { f.t = f.max; } }; vivos.push(f); return f;
+    const m = malhas.pop() || new THREE.Mesh(PLANO, LITM); m.geometry = formas[ch]; m.userData.g0 = null; m.castShadow = m.receiveShadow = false; m.visible = !o.atraso; m.rotation.set(Math.random() * 3, Math.random() * 6, Math.random() * 3); m.scale.setScalar(o.h || 1); m.position.set(o.x || 0, o.y || 0, o.z || 0); scene.add(m);
+    const f = { m, cx: CALMA && CALMA.cx, t: -(o.atraso || 0), max: o.life || .8, solto: true, upd: o.upd, fim: o.fim, acaba() { f.t = f.max; } }; vivos.push(f); return f;
   }
   function brota(geo, x, y, z, h, life, pó) {
-    const m = malhas.pop() || new THREE.Mesh(PLANO, LITM); m.geometry = geo; m.castShadow = false; m.receiveShadow = false; m.visible = true;
+    const m = malhas.pop() || new THREE.Mesh(PLANO, LITM); m.geometry = geo; m.userData.g0 = null;   /* 01/01: a peça é reaproveitada, e o modelo de longe (pintura3d.js) guardava o formato de antes e punha de volta: espinho virava pedra, cristal trocava de cor */
+    m.castShadow = false; m.receiveShadow = false; m.visible = true;
     m.position.set(x, y - .03, z); m.rotation.order = 'XYZ'; m.rotation.set(0, Math.random() * 6.283, 0); m.scale.set(h, .001, h); scene.add(m); vivos.push({ m, t: -Math.random() * .07, max: life * 1.15, h, y: y - .03 });
     if (pó && typeof VFX !== 'undefined') VFX.particle(new THREE.Vector3(x, y + .3, z), 0x6a5a60, { map: VFX.T.smoke, size: h * .5, grow: 1.6, speed: 1.2, op: .45 });
     return m;
   }
   const espinhos = (n, o) => brota(forma(n, o.cor || VERMELHO), o.x, o.y, o.z, o.h || 2, o.life || .6, (o.h || 2) > 2.2);
 
-  function fx(nome, o) {
+  function fx(nome, o) { if (CALMA && CALMA.cx && CALMA.cx.p) o = { ...o, cor: CALMA.corDe(o.cor || VERMELHO) };
     if (typeof naoVisto === 'function' && typeof running !== 'undefined' && running && naoVisto()) return null;
     if (o.cor) o.cor = acende(o.cor);
     const t = NOMES[nome]; return t === 'espinhos' ? espinhos(nome === 'fx_espinhos' ? 0 : 1, o) : quadro(t, o);
   }
   function tick(dt) {
+    if (CALMA) { let s = 0; for (const f of vivos) if (f.cx && f.peso && f.t > 0) s += f.peso * f.u.uForca.value * (1 - f.t / f.max); CALMA.carga = s; }
     for (let i = vivos.length - 1; i >= 0; i--) {
-      const f = vivos[i]; f.t += dt; const k = f.t / f.max;
+      const f = vivos[i]; f.t += dt; const k = f.t / f.max; if (CALMA) CALMA.cx = f.cx || null;
       if (k >= 1) { if (f.fim) f.fim(f); scene.remove(f.m); (f.quadro ? livres[f.m.userData.g] : malhas).push(f.m); vivos.splice(i, 1); continue; }
       if (f.t < 0) continue; if (f.quadro) { if (!f.m.visible) { f.m.visible = true; if (f.inicio) f.inicio(f); } f.u.uK.value = k; f.u.uT.value = f.t; if (f.upd) f.upd(k, dt, f); continue; }
       if (f.solto) { f.m.visible = true; if (f.upd) f.upd(k, dt, f); continue; }
@@ -366,6 +371,7 @@ vec3 alvo(float k) { return mix(uCor, mix(vec3(1.), vec3(1., .82, .5), clamp(uCo
       const s = Math.max(0, f.t) / .15, sobe = s < 1 ? 1.14 * (1 - Math.pow(1 - s, 3)) : 1 + .14 * Math.max(0, 1 - (s - 1) * 1.6), desce = k > .68 ? (k - .68) / .32 : 0;
       f.m.scale.set(f.h * (.75 + .25 * Math.min(1, s)), Math.max(.001, f.h * sobe), f.h * (.75 + .25 * Math.min(1, s))); f.m.position.y = f.y - desce * desce * f.h * 1.12;
     }
+    if (CALMA) CALMA.cx = null;
   }
   /* monta o shader e as formas antes da primeira luta (senão o celular engasga no primeiro golpe) */
   function aquece() { const c = new THREE.Scene(), ms = [0, 1].map(g => { const q = new THREE.Mesh(PLANO, material(g)); q.frustumCulled = false; q.userData.g = g; c.add(q); return q; }); VFX.compila(ms); for (const q of ms) { c.remove(q); livres[q.userData.g].push(q); } forma(0, VERMELHO); forma(1, VERMELHO); }

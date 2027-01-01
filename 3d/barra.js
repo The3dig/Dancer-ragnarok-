@@ -47,10 +47,11 @@ const Barra = (() => {
     document.documentElement.style.setProperty('--ui', z);
     for (const id of ['hud', 'alvo-hud', 'btn-sair-dg']) { const el = document.getElementById(id); if (el) el.style.zoom = z; }   // o diálogo fica dentro do HUD (já aumenta junto)
   }
+  /* 01/01: a mesma janela cuida do tamanho e dos efeitos das habilidades (calma.js) */
   function escolherEscala() {
-    const v = lerEsc();
-    dialog('🔍 Tamanho da tela', `Deixa os botões, ícones e janelas maiores ou menores.<br><small>No <b>Automático</b> o jogo escolhe pelo tamanho da sua tela (agora: ${Math.round(escalaAuto() * 100)}%).</small>`,
-      [...ESCALAS.map(([k, n]) => ({ label: `${v === k ? '✅' : '▫️'} ${n}${k === 'auto' ? '' : ` (${Math.round(k * 100)}%)`}`, fn: () => { try { localStorage.setItem('ui-escala', String(k)); } catch (e) { } aplicarEscala(); escolherEscala(); return true; } })), { label: 'Fechar' }]);
+    const v = lerEsc(), ef = typeof Calma !== 'undefined' ? Calma : null, op = (t, k, n, on) => `<button class="tl-o${on ? ' on' : ''}" data-${t}="${k}">${n}</button>`;
+    dialog('Tela e efeitos', `<div class="tl-g"><b>Tamanho dos botões e janelas</b><div>${ESCALAS.map(([k, n]) => op('esc', k, n, v === k)).join('')}</div><small>No Automático o jogo escolhe pelo tamanho da sua tela (agora: ${Math.round(escalaAuto() * 100)}%).</small></div>${ef ? `<div class="tl-g"><b>Efeitos das habilidades</b><div>${ef.JEITOS.map(([k, n]) => op('ef', k, n, ef.jeito === k)).join('')}</div><small>${{ suave: 'O golpe aparece bem, e o resto fica discreto. Os danos do mesmo instante viram um número só.', minimo: 'Só o essencial. Bom para celular mais fraco ou luta com muita gente.', cheio: 'Tudo aceso, com todos os números.' }[ef.jeito]} Os avisos de perigo dos chefes nunca mudam.</small></div>` : ''}`, [{ label: 'Fechar' }]);
+    const D = $('dialog'); if (D) D.querySelectorAll('.tl-o').forEach(b => { b.onclick = e => { e.stopPropagation(); Audio8.sfx('click'); if (b.dataset.ef) ef.muda(b.dataset.ef); else { try { localStorage.setItem('ui-escala', b.dataset.esc); } catch (x) { } aplicarEscala(); } escolherEscala(); }; });
   }
   /* fora das masmorras vai direto (o jogo já salva); dentro delas pergunta, porque na volta a pessoa aparece do lado de fora */
   function trocarHeroi() {
@@ -59,7 +60,7 @@ const Barra = (() => {
     dialog('🔄 Trocar de personagem', `Você está em <b>${ZONES[zn] ? ZONES[zn].name : 'uma masmorra'}</b>. O jogo salva tudo o que você ganhou, mas ao voltar com <b>${P.name}</b> você aparece do lado de fora.`, [{ label: 'Trocar agora', fn: () => { Contas.trocar(); } }, { label: 'Fechar' }]);
   }
   function init() {
-    { const m = $('menu'); if (m && !$('btn-tela')) { const b = document.createElement('button'); b.id = 'btn-tela'; b.title = 'Tamanho da tela'; b.textContent = '🔍'; b.onclick = e => { e.stopPropagation(); Audio8.sfx('click'); escolherEscala(); }; m.appendChild(b); } }
+    { const m = $('menu'); if (m && !$('btn-tela')) { const b = document.createElement('button'); b.id = 'btn-tela'; b.title = 'Tela e efeitos'; b.textContent = '🔍'; b.onclick = e => { e.stopPropagation(); Audio8.sfx('click'); escolherEscala(); }; m.appendChild(b); } }
     { const m = $('menu'); if (m && !$(HEROI)) { const b = document.createElement('button'); b.id = HEROI; b.title = 'Trocar de personagem'; b.textContent = '🔄'; b.onclick = trocarHeroi; m.appendChild(b); } }
     aplicarEscala(); addEventListener('resize', aplicarEscala); setInterval(aplicarEscala, 3000);
     arrumar(); setInterval(arrumar, 1500);

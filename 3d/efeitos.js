@@ -8,6 +8,7 @@
 // =====================================================================
 'use strict';
 const VFX = (() => {
+  const CALMA = typeof Calma !== 'undefined' ? Calma : null, setTimeout = CALMA ? CALMA.espera : window.setTimeout.bind(window);   /* 🌫️ calma.js: a espera lembra de quem era o golpe */
   const live = [];                 // efeitos em andamento
   let parts = 0;                   // partículas vivas (limite para não pesar)
   const PMAX = TOUCH ? 260 : 600;
@@ -70,12 +71,12 @@ const VFX = (() => {
 
   const mat = (map, color, o = {}) => new THREE.MeshBasicMaterial({ map, color, transparent: true, blending: ADD, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false, ...o });
   const smat = (map, color, o = {}) => new THREE.SpriteMaterial({ map, color, transparent: true, blending: ADD, depthWrite: false, toneMapped: false, fog: false, ...o });
-  const add = (obj, life, upd, done) => { scene.add(obj); live.push({ obj, t: 0, life, upd, done }); return obj; };
+  const add = (obj, life, upd, done) => { scene.add(obj); live.push({ obj, t: 0, life, upd, done, cx: CALMA && CALMA.cx }); return obj; };
   const C = c => new THREE.Color(c);
 
   // ---------------- peças básicas
   function particle(pos, color, o = {}) { if (typeof naoVisto === 'function' && typeof running !== 'undefined' && running && naoVisto()) return;
-    if (parts >= PMAX) return;
+    if (parts >= PMAX) return; if (CALMA && CALMA.cx) { if (!CALMA.passa()) return; color = CALMA.corDe(color); }
     parts++;
     const s = new THREE.Sprite(smat(o.map || T.glow, color, { opacity: o.op ?? 1 }));
     s.position.copy(pos); const sz = o.size ?? 0.35; s.scale.setScalar(sz);
@@ -284,7 +285,7 @@ const VFX = (() => {
   function choque(x, z, r, cor, n = 3, poeira = 0x9a8a78) {
     for (let i = 0; i < n; i++) setTimeout(() => { wave(x, z, r * (0.5 + i * 0.3), cor, 0.5); wave(x, z, r * (0.35 + i * 0.3), 0xffffff, 0.3); }, i * 110);
     const gy = groundY(x, z); for (let i = 0; i < 14; i++) { const a = i / 14 * TAU; particle(new THREE.Vector3(x + Math.cos(a), gy + 0.3, z + Math.sin(a)), poeira, { map: T.smoke, size: 1.3, grow: 1.4, v: new THREE.Vector3(Math.cos(a) * r * 1.6, 1, Math.sin(a) * r * 1.6), drag: 2.5, life: 0.8, op: 0.45 }); }
-    if (typeof TREMOR !== 'undefined') TREMOR = Math.max(TREMOR, 0.3);
+    if (typeof TREMOR !== 'undefined') TREMOR = Math.max(TREMOR, CALMA ? CALMA.treme(0.3) : 0.3);
   }
   const ESP_NOVA = {
     // Mãe
@@ -490,15 +491,16 @@ const VFX = (() => {
     rune(x, z, Math.min(7, (s.r || 4) + 1), c, 1.4); pillar(x, z, 1.25, 8, c, 0.95, true, 0.8);
     for (let k = 0; k < 2; k++) setTimeout(() => wave(P.x, P.z, (s.r || 4) + 1 + k * 2, c, 0.6), k * 160);
     flash(new THREE.Vector3(x, P.y + 1.2, z), c, 3.4, 0.35); puff(new THREE.Vector3(x, P.y + 1, z), c, 14, { map: T.spark, size: 0.28, speed: 4, life: 0.7 });
-    if (typeof TREMOR !== 'undefined') TREMOR = Math.max(TREMOR, 0.35);
+    if (typeof TREMOR !== 'undefined') TREMOR = Math.max(TREMOR, CALMA ? CALMA.treme(0.35) : 0.35);
   }
   function update(dt) {
     for (let i = live.length - 1; i >= 0; i--) {
-      const f = live[i]; f.t += dt; const k = Math.min(1, f.t / f.life);
+      const f = live[i]; f.t += dt; const k = Math.min(1, f.t / f.life); if (CALMA) CALMA.cx = f.cx || null;
       f.upd && f.upd(k, dt);
       const over = f.alive ? !f.alive() || f.t >= f.life : f.t >= f.life;
       if (over) { scene.remove(f.obj); if (f.obj.material && f.obj.material.dispose && !f.keepMat) f.obj.material.dispose(); f.done && f.done(); live.splice(i, 1); }
     }
+    if (CALMA) CALMA.cx = null;
   }
   // ataque básico à distância: flecha (arqueiros) ou orbe de magia com rastro
   function basic(c, from, tgt, onHit) { projectile(from, tgt, c.proj || 0xffffff, c.magic ? 'orbe' : 'flecha', onHit, c.magic ? 24 : 34); }

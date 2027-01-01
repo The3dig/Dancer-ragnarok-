@@ -11,11 +11,12 @@
 // =====================================================================
 'use strict';
 const Cenas = (() => {
+  const CALMA = typeof Calma !== 'undefined' ? Calma : null, setTimeout = CALMA ? CALMA.espera : window.setTimeout.bind(window);   /* 🌫️ calma.js */
   const L = Golpes.luz, broto = Golpes.broto, solto = Golpes.solto, V = (x, y, z) => new THREE.Vector3(x, y, z), T2 = Math.PI * 2, { sin, cos, max, min } = Math, ale = (a, b) => a + Math.random() * (b - a);
   const VERM = 0xff1c2c, FERRUGEM = 0xff6a20, OURO = 0xffc23a, SOL = 0xffa820, LUZ = 0xffe49a, AZUL = 0x62b4ff, GELO = 0x9ad4ff, AGUA = 0x2f96ff, ROSA = 0xff7eb2, ROXO = 0xa050ff, LILAS = 0xc4b2ff, VERDE = 0x58f098, CREME = 0xf0eca0, PRATA = 0xdcd8ff, BRANCO = 0xffffff, POEIRA = 0xb8a890;
-  const menos = n => TOUCH ? Math.ceil(n * .72) : n;                               /* no celular, um pouco menos de peças */
+  const menos = n => { const q = TOUCH ? Math.ceil(n * .72) : n; return CALMA ? CALMA.qtd(q) : q; };                               /* no celular, um pouco menos de peças */
   const roda = (n, f, a0 = 0) => { for (let i = 0; i < n; i++) f(i, a0 + i / n * T2); };
-  const treme = k => { TREMOR = max(TREMOR, k); };
+  const treme = k => { TREMOR = max(TREMOR, CALMA ? CALMA.treme(k) : k); };
   const gy = (x, z) => groundY(x, z), depois = (s, f) => setTimeout(() => { if (!naoVisto() || !running) f(); }, s * 1000);
 
   // ---------------- atalhos
