@@ -21,27 +21,51 @@ const Eventos = (() => {
   }
   /* para a Agenda (agenda.js): os sorteios entre dois instantes */
   function ocasioes(a, b) { const L = []; for (let h = Math.floor(a / 3600e3); h * 3600e3 < b; h++) { const e = de(h), t0 = h * 3600e3 + INI * 60e3, t1 = t0 + e.dur * 60e3; if (t1 > a && t0 < b) L.push({ t0, t1, tipo: e.tipo, cid: e.cid }); } return L; }
-  let ultimo = null, avisou = null, invT = 0, estT = 0, orlo = null, comprou = {};
+  let ultimo = null, avisou = null, invT = 0, estT = 0, orlo = null;
   const mmss = s => `${Math.floor(s / 60)} min`;
   function mult(k) { const e = agora(); return e.ativo && e.tipo === 'dourada' && (k === 'xp' || k === 'drop') ? 1.5 : 1; }
 
   // ---------------- invasão: monstros do seu nível em volta da praça
+  /* 01/01/2027: os invasores paravam no nível 100 (acima disso caíam num sopro), não havia placar nem prêmio, e o automático não os via. Agora são do nível de cada um (forca.js), a
+     cada 12 derrubados vem um Capitão, e a defesa paga em três metas. O que já foi pago fica em P.invas (sair e voltar na mesma hora não paga de novo). */
+  const METAS = [15, 40, 75], PAGA = [(L, r, b) => ({ cr: 250 * L, frag_carta: 2, [r]: 3, [b]: 3 }), (L, r, b) => ({ cr: 400 * L, frag_cisma: 3, frag_carta: 3, [r]: 4, [b]: 4 }), (L, r, b) => ({ cr: 700 * L, frag_carta: 5, frag_cisma: 4, nucleo_abismo: L >= 100 ? 2 : 1, ...(L >= 100 ? { frag_fenda: L >= 200 ? 2 : 1 } : { tempera: 2 }), selo_forja: 1 })];
+  const naPraca = e => e.ativo && e.tipo === 'invasao' && zoneOf(P.x, P.z) === e.cid.z && !inTower(P.z);
+  const conta = e => { if (!P.invas || P.invas.h !== e.h) P.invas = { h: e.h, n: 0, m: 0 }; return P.invas; };
+  const brinca = () => naPraca(agora()) ? { nome: 'Invasão', img: 'ic_espadas', cidade: 1 } : null;   /* o automático luta com os invasores (auto.js) */
+  function caiuInvasor(cap) {
+    const e = agora(); if (!e.ativo || e.tipo !== 'invasao') return; const c = conta(e); c.n += cap ? 3 : 1;
+    if (typeof Reliquias !== 'undefined' && Math.random() < (Reliquias.tem('bandeira_invasor') ? .02 : .08)) Reliquias.ganha('bandeira_invasor');
+    while (c.m < METAS.length && c.n >= METAS[c.m]) { const k = c.m++, [r, b] = Premios.pot(P.lv), o = PAGA[k](P.lv, r, b), fim = c.m === METAS.length; log(`<b>Defesa da ${e.cid.n}</b> (${c.m} de ${METAS.length}): ${Premios.da(o)}.`, 'gold'); Audio8.sfx('level'); Premios.aviso({ img: 'ic_espadas', tag: 'INVASÃO', titulo: fim ? 'A praça está salva!' : `Meta ${c.m} de ${METAS.length}` }, o); }
+  }
+  /* lugar livre a uns 13 m de quem joga e dentro da cidade, com o caminho aberto até ele */
+  function ondeNasce(e) { for (let i = 0; i < 40; i++) { const a = Math.random() * TAU, r = 9 + Math.random() * 7, x = P.x + Math.sin(a) * r, z = P.z + Math.cos(a) * r; if (blocked(x, z, 1) || zoneOf(x, z) !== e.cid.z || (i < 30 && !linhaLivre(x, z, P.x, P.z))) continue; return { x, z }; } return null; }
+  /* bicho largo ou muito alto enchia a praça e tapava a tela inteira: estes ficam de fora (medidas de 01/01) */
+  const LARGOS = /^(larvaPernalta|larvaCristal|larvaAntiga|larvaCinza|larvaAbismo|serpenteOnda|sentinela(Submersa|Muralha)|guarda(Ossos|Espinhos)|raiz(Rio|Suspensa)|cristalVivo|tartaruga|soldadoMemoria|cata(Verme|Sacerdote|Carrasco|Cavaleiro)|cap_(cespinhos_(guardatemplo|estatua|espinho)|cbiblio_corredor|cestrada_vigia|csemnome_possib|cprisao_sentinela))$/;
+  let invCap = 0, invH = null, olhaT = 0;
   function invasao(e, dt) {
-    if ((invT -= dt) > 0) return; invT = 15;
-    if (zoneOf(P.x, P.z) !== e.cid.z || inTower(P.z)) return;
-    const vivos = mobs.filter(m => m.invasor && !m.dead).length; if (vivos >= 10) return;
-    const L = Math.max(5, Math.min(100, P.lv)), tipos = Object.keys(MOBDEF).filter(t => { const d = MOBDEF[t]; return !d.boss && !d.mini && !d.alfa && !d.field && !d.world && d.drops; }).sort((a, b) => Math.abs(MOBDEF[a].lv - L) - Math.abs(MOBDEF[b].lv - L)).slice(0, 3);
-    for (let k = 0; k < 4; k++) {
-      const a = Math.random() * TAU, x = e.cid.c.x + Math.sin(a) * 16, z = e.cid.c.z + Math.cos(a) * 16; if (blocked(x, z)) continue;
-      const m = spawnMob(tipos[k % tipos.length], null, { x, z }), d0 = m.d, kf = L / d0.lv;
-      m.d = { ...d0, lv: L, hp: Math.round(d0.hp * Math.pow(kf, 1.6) * 1.5), atk: Math.round(d0.atk * kf * 1.1), def: Math.round(d0.def * kf), xp: Math.round(d0.xp * kf * 2), aggro: 30, respawn: 1e9,
-        drops: [...(d0.drops || []), ['frag_cisma', 0.12], ['frag_carta', 0.2], ['red', 0.3]] };
-      m.d.name = 'Invasor: ' + d0.name; m.hp = m.maxHp = m.d.hp; m.noRespawn = true; m.invasor = true; m.aoMorrer = () => { if (typeof Reliquias !== 'undefined' && Math.random() < (Reliquias.tem('bandeira_invasor') ? .02 : .08)) Reliquias.ganha('bandeira_invasor'); }; m.state = 'chase';
-      const sp = m.lab.querySelector('span'); if (sp) sp.innerHTML = `⚔️ ${d0.name} <small>Nv ${L}</small>`;
-    }
+    if (!naPraca(e)) { if (placar) { Placar.some(); placar = false; } return; }
+    const c = conta(e), vivos = mobs.filter(m => m.invasor && !m.dead), meta = METAS[c.m], de = c.m ? METAS[c.m - 1] : 0, [r, b] = Premios.pot(P.lv); if (invH !== e.h) { invH = e.h; invCap = Math.floor(c.n / 15); }
+    Placar.mostra({ img: 'ic_espadas', titulo: 'Invasão', valor: `${c.n} derrubado${c.n === 1 ? '' : 's'}`, p: meta ? c.n - de : 1, n: meta ? meta - de : 1, linha: meta ? Premios.curto(PAGA[c.m](P.lv, r, b)) : 'Praça salva! Os invasores seguem dando XP.' }); placar = true;
+    if ((olhaT -= dt) <= 0) { olhaT = 4; for (const m of vivos) if (Math.hypot(m.x - P.x, m.z - P.z) > 24) { const q = ondeNasce(e); if (q) { m.x = q.x; m.z = q.z; m.y = groundY(m.x, m.z); m.state = 'chase'; } } }   /* quem ficou preso atrás de uma casa volta para a briga */
+    if ((invT -= dt) > 0 && vivos.length) return; invT = 9; if (vivos.length >= 8 || P.dead) return;
+    const L = Math.max(5, P.lv), tipos = Forca.tipos(L).filter(t => !LARGOS.test(t)).slice(0, 5), poe = (cap, i) => {
+      const q = ondeNasce(e); if (!q) return; const m = spawnMob(tipos[Math.floor(Math.random() * tipos.length)], null, q), n0 = m.d.name, dr = m.d.drops;
+      Forca.veste(m, L, { nome: cap ? 'Capitão invasor' : 'Invasor: ' + n0, seg: cap ? 14 : 2.5, fere: cap ? .07 : .03, xp: cap ? 7 : 1.5, escala: cap ? 1.3 : 1, mini: cap }); m.d.drops = [...(dr || []), ['frag_cisma', cap ? .6 : .08], ['frag_carta', cap ? 1 : .12]]; m.d.aggro = 40; m.evento = m.invocado = true;   /* invocado: o Capitão não chama crias (elas não contavam e o automático não as via) */
+      m.invasor = true; m.aoMorrer = () => caiuInvasor(cap); m.state = 'chase'; if (typeof VFX !== 'undefined') VFX.wave(m.x, m.z, cap ? 4 : 2, 0xff5a3a, .5);
+    };
+    for (let k = 0; k < 4; k++) poe(false, k);
+    const cap = Math.floor(c.n / 15); if (cap > invCap) { invCap = cap; poe(true, 0); log('Um <b>Capitão invasor</b> entrou na praça!', 'bad'); Audio8.sfx('boom'); }
+  }
+  let placar = false;
+  /* fim da hora: os que sobraram vão embora, o placar some e o automático que só lutava na praça para (na cidade não há o que caçar) */
+  function acabaInvasao() {
+    if (placar) { Placar.some(); placar = false; } const L = mobs.filter(m => m.invasor && !m.dead); if (!L.length) return;
+    for (const m of L) { m.dead = true; scene.remove(m.model.g); m.lab.remove(); } mobs = mobs.filter(m => !m.invasor);
+    if (typeof AutoCaca !== 'undefined' && AutoCaca.on && !AutoCaca.sessao().bichos.length && typeof naCidadeXZ === 'function' && naCidadeXZ(P.x, P.z)) AutoCaca.parar('A praça está em paz. Caça automática desligada.');
   }
   // ---------------- chuva de estrelas: a cada pouco uma estrela cai perto de você
-  const PREMIOS = [['zeny', 0], ['zeny', 0], ['frag_carta', 1], ['frag_cisma', 1], ['red', 3], ['blue', 2]];
+  /* 01/01/2027: o prêmio acompanha o nível (as poções pequenas não serviam a quem passou do 40 e as coroas valiam menos que um bicho) */
+  const PREMIOS = L => { const [r, b] = Premios.pot(L), c = L >= 100 ? 2 : 1; return [['zeny', 250 * Math.max(4, L)], ['zeny', 250 * Math.max(4, L)], ['frag_carta', c], ['frag_cisma', c], [r, 2], L >= 200 ? ['frag_fenda', 1] : [b, 2]]; };
   // só para quem está jogando: fora das cidades (lá ficava todo mundo parado ganhando prêmio), andando
   // no último meio minuto, e no máximo 15 estrelas por evento
   let mexeuT = -99, ux = 0, uz = 0, estH = null, estN = 0, golpeT = 0;
@@ -91,68 +115,95 @@ const Eventos = (() => {
     // 🌠 1 em 8 é uma estrela rara: maior, azul, com prêmio bom
     if (Math.random() < 1 / 8) {
       let s = Math.random() * 100, pr = RARA.premios[0]; for (const q of RARA.premios) { if (s < q[2]) { pr = q; break; } s -= q[2]; }
-      log('🌠 Uma <b>estrela rara</b> está caindo perto de você!', 'gold');
+      log('Uma <b>estrela rara</b> está caindo perto de você!', 'gold');
       cairEstrela(x, z, RARA.cor, 2, () => { drops.push(makeDrop(pr[0], pr[1], x, z)); if (typeof Reliquias !== 'undefined') Reliquias.tenta('estrela_cadente'); if (typeof VFX !== 'undefined') VFX.pillar(x, z, 0.8, 9, RARA.cor, 1.2); });
       return;
     }
-    const [id, n] = PREMIOS[Math.floor(Math.random() * PREMIOS.length)];
-    cairEstrela(x, z, 0xfff0a0, 1, () => drops.push(makeDrop(id, id === 'zeny' ? 100 * Math.max(1, P.lv) : n, x, z)));
+    const PR = PREMIOS(P.lv), [id, n] = PR[Math.floor(Math.random() * PR.length)];
+    cairEstrela(x, z, 0xfff0a0, 1, () => drops.push(makeDrop(id, n, x, z)));
   }
   // ---------------- mercador raro: o Mercador Orlo na praça de uma cidade
   const LOJA = [
     ['selo_forja', 1, 8000, 3], ['frag_cisma', 5, 15000, 4], ['nucleo_abismo', 2, 30000, 3], ['frag_carta', 10, 20000, 4], ['lagrima_soberano', 1, 250000, 1], ['essencia', 3, 12000, 3],
   ];
-  function montarOrlo(e) {
-    if (orlo && orlo.h === e.h) return;
-    tirarOrlo();
-    // procura um lugar livre na praça (antes nascia sempre a 7 m do centro, às vezes em cima de casa, banca ou outro NPC)
-    let x = e.cid.c.x + 7, z = e.cid.c.z + 7;
-    achar: for (const r of [7, 9, 5, 11, 13]) for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2 + 0.4, px = e.cid.c.x + Math.sin(a) * r, pz = e.cid.c.z + Math.cos(a) * r;
-      if (blocked(px, pz, 2) || NPCS.some(n => !n.hidden && Math.hypot(n.x - px, n.z - pz) < 3.5)) continue; x = px; z = pz; break achar; }
-    const g = new THREE.Group(); g.position.set(x, groundY(x, z), z); scene.add(g);
-    if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) { const a = SpriteKit.actor({ kind: 'dir', base: 's_mascate', nome: 'Mercador Orlo' }); g.add(a.root); g.userData.act = a; }
-    tendaCaravana(g);
-    const ic = iconeSprite('🧳'); ic.position.y = 3.9; g.add(ic);
-    orlo = { h: e.h, g, x, z }; comprou = {};
+  /* lugar livre na praça e fora do caminho dos moradores (eles andam de ponto em ponto e passavam por dentro da tenda). Igual para todo mundo: tudo aqui é fixo */
+  function lugarOrlo(cid) {
+    const c = cid.c, ruas = [], visto = new Set(), fila = []; for (const L of [typeof Solmira !== 'undefined' && Solmira.moradores ? Solmira.moradores() : [], typeof Cidades !== 'undefined' ? Cidades.moradores() : []]) for (const m of L) if (m.no && !visto.has(m.no) && Math.hypot(m.x - c.x, m.z - c.z) < 60) { visto.add(m.no); fila.push(m.no); }
+    if (!fila.length) return null; while (fila.length) { const n = fila.pop(); for (const v of n.viz || []) { if (Math.hypot(n.x - c.x, n.z - c.z) < 32) ruas.push([n, v]); if (!visto.has(v)) { visto.add(v); fila.push(v); } } }
+    const folga = (x, z) => { let d = 9; for (const [a, b] of ruas) { const dx = b.x - a.x, dz = b.z - a.z, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1))); d = Math.min(d, Math.hypot(x - a.x - dx * t, z - a.z - dz * t)); } return d; };
+    /* espaço para a tenda, para o tapete da frente e para chegar andando: [lado, frente, raio] */
+    const cabe = (x, z, L) => { const ry = Math.atan2(c.x - x, c.z - z), sn = Math.sin(ry), cs = Math.cos(ry); return L.every(([a, b, r]) => !blocked(x + a * cs + b * sn, z - a * sn + b * cs, r)); }, AMPLO = [[0, 0, 2.3], [0, 2.7, 1.8], [0, 5, 1.5], [-2.7, .9, 1], [2.7, .9, 1], [-2.6, 3, .8], [2.6, 3, .8], [0, -1.9, .5]], JUSTO = AMPLO.slice(0, 2);
+    let bom = null, bd = -1; for (const L of [AMPLO, JUSTO]) { for (const r of [8, 10, 12, 14, 16, 18, 20, 22]) for (let k = 0; k < 28; k++) { const a = k / 28 * TAU + .4, x = c.x + Math.sin(a) * r, z = c.z + Math.cos(a) * r; if (!cabe(x, z, L) || zoneOf(x, z) !== cid.z || NPCS.some(n => !n.hidden && Math.hypot(n.x - x, n.z - z) < 5.2)) continue; const d = folga(x, z); if (d >= 2.4) return { x, z }; if (d > bd) { bd = d; bom = { x, z }; } } if (bom && bd > 1.2) return bom; }
+    return bom || { x: c.x + 7, z: c.z + 7 };
   }
-  // tenda de caravana do deserto (antes era um cone amarelo; o Rone achou horrível): pano listrado vermelho e creme,
-  // franja na frente, tapete, baús e jarros. Criado para o jogo, não está no livro.
-  let TENDA_M = null;
+  let esperaT = 0;
+  function montarOrlo(e, dt) {
+    if (orlo && orlo.h === e.h) return; tirarOrlo(); if (inTower(P.z) || Math.hypot(P.x - e.cid.c.x, P.z - e.cid.c.z) > 95) { esperaT = 0; return; }   /* de longe não há o que ver */
+    const q = lugarOrlo(e.cid); if (!q && (esperaT += dt) < 4) return;   /* os moradores ainda estão chegando */
+    const { x, z } = q || { x: e.cid.c.x + 7, z: e.cid.c.z + 7 }, ry = Math.atan2(e.cid.c.x - x, e.cid.c.z - z), g = new THREE.Group(); g.position.set(x, groundY(x, z), z); g.rotation.y = ry; scene.add(g);   /* de frente para o meio da praça */
+    if (typeof SpriteKit !== 'undefined' && SpriteKit.ready) { const a = SpriteKit.actor({ kind: 'dir', base: 's_mascate', nome: 'Mercador Orlo' }); a.root.position.z = -.05; g.add(a.root); g.userData.act = a; }
+    tendaCaravana(g); const ic = iconeSprite('🧳'); ic.position.y = 4.3; g.add(ic);
+    const ob = [[-1.25, .85], [0, .85], [1.25, .85], [-1.5, -.7], [1.5, -.7], [0, -1.5]].map(([a, b]) => ({ x: x + a * Math.cos(ry) + b * Math.sin(ry), z: z - a * Math.sin(ry) + b * Math.cos(ry), r: .62 })); for (const o of ob) addOb(o.x, o.z, o.r);
+    orlo = { h: e.h, g, x, z, ry, ob }; esperaT = 0;
+  }
+  // tenda de caravana. 01/01/2027: refeita com as peças das barracas da cidade (casas3d.js) e coisas de viajante do ateliê; antes eram caixas e jarros lisos. Criado para o jogo, não está no livro.
+  let TENDA = null;
   function tendaCaravana(g) {
-    if (!TENDA_M) {
-      const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t; };
-      const pano = cv(128, 64, x => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#efe2c4' : '#a8282a'; x.fillRect(i * 16, 0, 16, 64); } x.fillStyle = 'rgba(80,40,10,.18)'; for (let k = 0; k < 40; k++) x.fillRect(Math.random() * 128, Math.random() * 64, 2, 2); });
-      const franja = cv(128, 32, x => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#efe2c4' : '#a8282a'; x.beginPath(); x.moveTo(i * 16, 0); x.lineTo(i * 16 + 16, 0); x.lineTo(i * 16 + 16, 14); x.quadraticCurveTo(i * 16 + 8, 30, i * 16, 14); x.fill(); } x.fillStyle = '#d4a040'; x.fillRect(0, 0, 128, 3); });
-      const tapete = cv(128, 96, x => { x.fillStyle = '#7a1e24'; x.fillRect(0, 0, 128, 96); x.strokeStyle = '#d8a848'; x.lineWidth = 5; x.strokeRect(8, 8, 112, 80); x.fillStyle = '#1e3a5a'; x.beginPath(); x.moveTo(64, 22); x.lineTo(96, 48); x.lineTo(64, 74); x.lineTo(32, 48); x.fill(); x.fillStyle = '#d8a848'; x.beginPath(); x.arc(64, 48, 8, 0, 7); x.fill(); });
-      TENDA_M = { pano: new THREE.MeshLambertMaterial({ map: pano, side: THREE.DoubleSide }), franja: new THREE.MeshLambertMaterial({ map: franja, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide }),
-        tapete: new THREE.MeshLambertMaterial({ map: tapete }), cena: new THREE.MeshLambertMaterial({ map: (() => { const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/banca_tenda.webp'); t.encoding = THREE.sRGBEncoding; return t; })() }), poste: new THREE.MeshLambertMaterial({ color: 0x5a3a22 }), bau: new THREE.MeshLambertMaterial({ color: 0x6a4020 }), ferro: new THREE.MeshLambertMaterial({ color: 0xc89a40 }), jarro: new THREE.MeshLambertMaterial({ color: 0xb8602a }) };
+    if (!TENDA) {
+      const P3 = Pintura3D, { M, GEO, torno, afila, aro, domo, placa, molda } = P3, o = P3.obra(), PI = Math.PI, sn = Math.sin, cs = Math.cos;
+      const MAD = M(0x6a4526, { tx: 'tabua' }), FER = M(0x6e6a66, { tx: 'metal', metalness: .7 }), OURO = M(0xc49238, { tx: 'metal', metalness: .7 }), CO = [0x8a2a3a, 0x2a5a7a, 0xb8862e, 0x5a3a7a, 0x2f6a4a].map(c => M(c, { tx: 'pano' })), BAR = M(0xb0662e, { tx: 'reboco' }), CREME = M(0xe0d0ac, { tx: 'pano' });
+      /* tapete grande na frente, com barra e losangos */
+      o.p(GEO.box, CO[0], 0, .022, 1.95, 2.9, .03, 1.5); o.p(GEO.box, CO[2], 0, .03, 1.95, 2.7, .03, 1.3); o.p(GEO.box, CO[0], 0, .038, 1.95, 2.58, .03, 1.18); for (const x of [-.8, 0, .8]) { o.p(GEO.box, CO[2], x, .046, 1.95, .52, .03, .52, 0, PI / 4); o.p(GEO.box, CO[1], x, .054, 1.95, .38, .03, .38, 0, PI / 4); o.p(GEO.box, CREME, x, .062, 1.95, .14, .03, .14, 0, PI / 4); } for (let k = 0; k < 24; k++) for (const s of [-1, 1]) o.p(GEO.box, CREME, s * 1.5, .02, 1.25 + k * .061, .1, .012, .018);
+      /* baú aberto, cheio, do lado direito da frente */
+      o.em(2.15, 0, 1.25, -.5, 1, () => { o.p(GEO.box, MAD, 0, .22, 0, .84, .42, .52); for (const x of [-.34, 0, .34]) o.p(GEO.box, FER, x, .22, 0, .06, .45, .55); for (const y of [.03, .41]) o.p(GEO.box, FER, 0, y, 0, .87, .05, .55); o.p(GEO.box, OURO, 0, .32, .28, .12, .13, .03);
+        o.em(0, .44, -.26, 0, 1, () => { o.p(new THREE.CylinderGeometry(.27, .27, .84, 14, 1, false, 0, PI), MAD, 0, 0, .27, 1, 1, 1, 0, 0, PI / 2); for (const x of [-.34, 0, .34]) o.p(new THREE.CylinderGeometry(.285, .285, .06, 14, 1, true, 0, PI), FER, x, 0, .27, 1, 1, 1, 0, 0, PI / 2); }, -1.25);
+        for (let k = 0; k < 26; k++) { const a = k * 2.4, r = Math.sqrt(k / 26) * .34; o.p(GEO.cyl, OURO, sn(a) * r, .43 + (1 - r * 2.4) * .09, cs(a) * r * .6, .05, .012, .05, .5 * sn(k * 3), a, .5 * cs(k * 5)); } for (const [x, z, c] of [[-.16, .05, 0xa82a4a], [.12, -.04, 0x2a7aa8], [.02, .13, 0x3a9a5a]]) o.p(GEO.crystal, M(c, { tx: 'gelo', emissive: c, emissiveIntensity: .25 }), x, .55, z, .34, .42, .34, .4, x * 9, .5); });
+      /* ânforas e sacos do lado esquerdo */
+      const anf = torno([[0, 0], [.13, 0], [.11, .05], [.24, .27], [.25, .40], [.15, .56], [.09, .62], [.09, .70], [.13, .74], [.10, .74], [.06, .68]], 18), saco = torno([[0, 0], [.20, 0], [.26, .1], [.25, .28], [.19, .37], [.23, .42], [.19, .43], [.16, .38], [0, .36]], 12);
+      for (const [x, z, k, c] of [[-2.2, 1.15, 1.15, 0], [-1.95, 1.55, .8, 1]]) { o.p(anf, c ? CO[1] : BAR, x, 0, z, k, k, k); for (const y of [.30, .50]) o.p(aro(.06, 18), OURO, x, y * k, z, (y < .4 ? .25 : .19) * k, .22, (y < .4 ? .25 : .19) * k); for (const s of [-1, 1]) o.p(afila([[s * .08, .68, 0], [s * .22, .70, 0], [s * .26, .56, 0], [s * .22, .44, 0]], .02, .022, 9, 5), c ? OURO : BAR, x, 0, z, k, k, k, 0, .5); }
+      for (const [x, z, k, c] of [[-2.55, .55, 1.1, 0xb8482a], [-2.4, .05, .95, 0xd8a02a]]) { o.p(saco, CREME, x, 0, z, k, k, k); o.p(GEO.cone, M(c, { tx: 'pedra' }), x, .46 * k, z, .18 * k, .17 * k, .18 * k); }
+      /* rolos de tapete em pé atrás e lampiões pendurados na frente */
+      for (let k = 0; k < 5; k++) { const x = 2.0 + (k % 2) * .24, z = -.9 + k * .26, h = 1.35 + (k * 7 % 4) * .16; o.p(new THREE.CylinderGeometry(.095, .095, 1, 12), CO[k], x, h / 2, z, 1, h, 1, 0, 0, -.06); for (const y of [.25, .75]) o.p(aro(.12, 12), OURO, x + .06 * y * h, y * h, z, .1, .1, .1, 0, 0, -.06); }
+      for (const [x, y, c] of [[-.95, 2.02, 0xffb050], [.0, 1.96, 0xff7a4a], [.95, 2.02, 0x7ad0ff]]) { o.p(GEO.cyl, FER, x, y + .22, 1.3, .006, .26, .006); o.p(P3.domo(10, 4), OURO, x, y + .06, 1.3, .09, .07, .09); o.p(GEO.sph, P3.B(c), x, y, 1.3, .07, .085, .07); for (let k = 0; k < 6; k++) { const a = k / 6 * PI * 2; o.p(afila([[sn(a) * .085, .06, cs(a) * .085], [sn(a) * .098, 0, cs(a) * .098], [sn(a) * .05, -.085, cs(a) * .05]], .008, .008, 4, 4), OURO, x, y, 1.3); } o.p(GEO.sph, OURO, x, y - .1, 1.3, .03, .035, .03); }
+      const t = new THREE.TextureLoader().load((window.GAME_BASE || '') + 'arte/cenario/banca_tenda.webp'); t.encoding = THREE.sRGBEncoding; TENDA = { tralha: o.fim(.9, { luz: .2, fiel: 1.25, semSombra: false }), cena: new THREE.MeshLambertMaterial({ map: t }) };
     }
-    const M = TENDA_M, W = 3.4, D = 2.6, add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
-    for (const sx of [-1, 1]) for (const [sz, h] of [[0.7, 2.7], [-D + 0.7, 3.2]]) add(new THREE.CylinderGeometry(0.06, 0.07, h, 6), M.poste, sx * W / 2, h / 2, sz);
-    const teto = add(new THREE.PlaneGeometry(W + 0.4, Math.hypot(D, 0.5) + 0.3), M.pano, 0, 2.95, 0.7 - D / 2); teto.rotation.x = -Math.PI / 2 + 0.19;
-    const fundo = add(new THREE.PlaneGeometry(W, 3.1), M.pano, 0, 1.6, -D + 0.66);
-    const cena = add(new THREE.PlaneGeometry(W - 0.2, (W - 0.2) / 1.45), M.cena, 0, (W - 0.2) / 2.9 + 0.05, -D + 0.7); cena.castShadow = false;   // tapetes e baús (barracas.py)
-    for (const sx of [-1, 1]) { const l = add(new THREE.PlaneGeometry(D * 0.6, 2.2), M.pano, sx * W / 2, 1.9, -D + 1.05); l.rotation.y = Math.PI / 2; }
-    add(new THREE.PlaneGeometry(W + 0.4, 0.5), M.franja, 0, 2.5, 0.88);
-    const tp = add(new THREE.PlaneGeometry(2.6, 1.9), M.tapete, 0, 0.03, -0.55); tp.rotation.x = -Math.PI / 2; tp.castShadow = false; tp.receiveShadow = true;
-    for (const [x, z, r] of [[-1.15, -1.5, 0.2], [1.05, -1.55, -0.15]]) { const b = add(new THREE.BoxGeometry(0.8, 0.5, 0.5), M.bau, x, 0.25, z); b.rotation.y = r; const f = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.08, 0.52), M.ferro); f.position.y = 0.1; b.add(f); }
-    const jg = new THREE.LatheGeometry([[0, 0], [0.18, 0], [0.26, 0.2], [0.24, 0.45], [0.12, 0.62], [0.14, 0.72], [0, 0.72]].map(([a, b]) => new THREE.Vector2(a, b)), 12);
-    for (const [x, z] of [[1.5, 0.35], [1.75, 0.0], [-1.6, 0.3]]) add(jg, M.jarro, x, 0, z);
+    const b = Casas3D.barraca(3.7, 2.9, 'joias', 0x7a2a5a), cena = new THREE.Mesh(new THREE.PlaneGeometry(3.3, 2.0), TENDA.cena), tr = TENDA.tralha.clone(); cena.position.set(0, 1.2, -1.28); tr.frustumCulled = true; tr.geometry.computeBoundingSphere(); g.add(b, cena, tr);
   }
-  function tirarOrlo() { if (orlo) { scene.remove(orlo.g); orlo = null; } }
+  function tirarOrlo() { if (orlo) { scene.remove(orlo.g); for (const o of orlo.ob || []) tiraOb(o.x, o.z, o.r); orlo = null; } if (lj) lj.classList.add('hidden'); }
+  /* 01/01/2027: janela própria (era uma lista de botões). O que a pessoa já levou fica em P.orlo: antes o limite zerava ao sair e entrar de novo */
+  const PRA = { selo_forja: 'Protege a peça na forja', frag_cisma: 'Troca nas lojas do Cisma', nucleo_abismo: 'Refino alto e armas do Abismo', frag_carta: 'Sobe o nível das cartas', lagrima_soberano: 'Refino máximo, raríssima', essencia: 'Receitas da forja' };
+  const levou = () => { const h = orlo ? orlo.h : 0; if (!P.orlo || P.orlo.h !== h) P.orlo = { h, c: {} }; return P.orlo.c; }, num = n => Math.round(n).toLocaleString('pt-BR');
+  let lj = null, ljT = 0;
+  const OI = 'Eu só passo por aqui de vez em quando, e não fico muito... Tenho coisas que não se acham por aí.';
+  function ofertas() {
+    const c = levou(), L = LOJA.filter(([id]) => ITEMS[id]).map(([id, n, pc, lim]) => ({ id, n, pc, lim, ja: c[id] || 0, nome: ITEMS[id].name, img: icoTxt(id), pra: PRA[id] || '' }));
+    if (typeof Reliquias !== 'undefined' && Reliquias.estrelas('bussola_orlo') < 5) { const n = Reliquias.tem('bussola_orlo'); L.push({ id: 'bussola_orlo', rel: 1, n: 1, pc: n ? 90000 : 150000, lim: 99, ja: 0, nome: 'Bússola do Orlo', img: `<img src="${Reliquias.url('bussola_orlo')}" alt="">`, pra: n ? `Relíquia. Você tem ${n}` : 'Relíquia: só ele vende' }); }
+    return L;
+  }
+  function desenhaLoja() {
+    if (!lj || !orlo) return; const e = agora(), foto = typeof Retratos !== 'undefined' && Retratos.de('Mercador Orlo');
+    Padrao.janela(lj, { icone: 'btn_shop', titulo: 'Mercador Orlo', classe: 'or-m', topo: `<span class="pd-t">${Padrao.ic('ic_relogio')}vai embora em ${Math.max(1, Math.ceil(e.falta / 60))} min</span><span class="pd-t">${Padrao.ic('ic_moedas')}${num(P.zeny)}</span>`,
+      corpo: [['or-e', `${foto ? `<img src="${foto}" alt="">` : ''}<p>${OI}</p>`], ['or-g pd-r', ofertas().map(o => { const fim = o.ja >= o.lim, caro = P.zeny < o.pc; return `<div class="pd-c or-c${fim ? ' fim' : ''}"><span class="or-i">${o.img}${o.n > 1 ? `<u>x${o.n}</u>` : ''}</span><b>${o.nome}</b><small>${o.pra}</small><small class="or-r">${o.rel ? '&nbsp;' : fim ? 'esgotado' : `restam ${o.lim - o.ja}`}</small><button class="pd-b${caro || fim ? ' nao' : ''}" data-leva="${o.id}"${fim ? ' disabled' : ''}>${Padrao.ic('ic_moedas')}${num(o.pc)}</button></div>`; }).join('')]] });
+  }
+  function leva(id) {
+    const o = ofertas().find(q => q.id === id); if (!o || o.ja >= o.lim) return; if (P.zeny < o.pc) { log(`Faltam <b>${num(o.pc - P.zeny)} coroas</b>.`, 'bad'); Audio8.sfx('miss'); return; }
+    P.zeny -= o.pc; Audio8.sfx('coin'); if (o.rel) Reliquias.ganha(id); else { P.inv[id] = (P.inv[id] || 0) + o.n; levou()[id] = o.ja + 1; log(`Você comprou ${Premios.html({ [id]: o.n })} do Mercador Orlo.`, 'gold'); } try { buildHotbar(); save(); } catch (er) { } desenhaLoja();
+  }
   function loja() {
-    const opts = LOJA.map(([id, n, preco, lim]) => { const ja = comprou[id] || 0; return { label: `${icoTxt(id)} ${n}× ${ITEMS[id].name} — ${preco.toLocaleString('pt-BR')} cr${ja >= lim ? ' · esgotado' : ` · ${lim - ja} restam`}`, fn: () => {
-      if (ja >= lim) { log('🧳 Esse acabou. Volte no próximo Mercador Raro.', 'bad'); return true; }
-      if (P.zeny < preco) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); return true; }
-      P.zeny -= preco; P.inv[id] = (P.inv[id] || 0) + n; comprou[id] = ja + 1; Audio8.sfx('coin'); log(`🧳 Você comprou <b>${n}× ${ITEMS[id].ic} ${ITEMS[id].name}</b> do Mercador Orlo.`, 'gold'); try { save(); } catch (er) { } loja(); return true; } }; });
-    if (typeof Reliquias !== 'undefined') { const n = Reliquias.tem('bussola_orlo'), pc = n ? 90000 : 150000; if (Reliquias.estrelas('bussola_orlo') < 5) opts.push({ label: `Relíquia: Bússola do Orlo — ${pc.toLocaleString('pt-BR')} cr${n ? ` · você tem ${n}` : ''}`, html: `<img class="ico-in" src="${Reliquias.url('bussola_orlo')}" alt=""> Relíquia: <b>Bússola do Orlo</b> — ${pc.toLocaleString('pt-BR')} cr${n ? ` · você tem ${n}` : ''}`, fn: () => { if (P.zeny < pc) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); return true; } P.zeny -= pc; Audio8.sfx('coin'); Reliquias.ganha('bussola_orlo'); loja(); return true; } }); }
-    opts.push({ label: 'Até mais' });
-    dialog('🧳 Mercador Orlo', `Eu só passo por aqui de vez em quando, e não fico muito... Tenho coisas que não se acham por aí. <small>Coroas: <b>${P.zeny.toLocaleString('pt-BR')} cr</b></small>`, opts);
+    if (!lj) {
+      lj = document.createElement('div'); lj.id = 'orlowin'; lj.className = 'win hidden'; document.body.appendChild(lj); if (typeof JANELAS !== 'undefined' && !JANELAS.includes('orlowin')) JANELAS.push('orlowin');
+      const st = document.createElement('style'); st.textContent = `.or-m{display:flex;min-height:0}.or-e{flex:none;width:clamp(150px,24%,270px);display:flex;flex-direction:column;justify-content:flex-end;padding:8px 6px 12px 12px;background:radial-gradient(90% 60% at 50% 62%,rgba(200,110,50,.34),transparent)}.or-e img{width:100%;min-height:0;flex:1;object-fit:contain;object-position:50% 100%}.or-e p{font-size:13px;line-height:1.35;color:#f0dcc0;padding:8px 10px;border-radius:11px;background:rgba(0,0,0,.36);border:1px solid rgba(217,170,72,.35)}
+        .or-g{flex:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;padding:12px;align-content:start}.or-c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 9px;text-align:center}.or-c b{font-size:14px;color:#ffe6b0;line-height:1.15}.or-c small{line-height:1.25}.or-c .or-r{color:#9fd6a8;margin-top:auto}.or-c.fim{opacity:.55}.or-c.fim .or-r{color:#d8a0a0}.or-i{position:relative;width:62px;height:62px;display:flex;align-items:center;justify-content:center}.or-i img{width:58px!important;height:58px!important;object-fit:contain;margin:0!important}.or-i u{position:absolute;right:-6px;bottom:-1px;text-decoration:none;font-weight:800;font-size:12.5px;padding:0 6px;border-radius:9px;background:#1a1020;border:1px solid rgba(217,170,72,.6);color:#ffe0a0}.or-c .pd-b{width:100%;margin-top:4px;min-height:36px;padding:4px 6px;font-size:13.5px}.or-c .nao{filter:grayscale(.75) brightness(.72)}
+        @media (min-height:620px) and (min-width:1000px){#orlowin .pd-w{width:min(1240px,100%);height:min(690px,100%)}.or-g{grid-template-columns:repeat(4,1fr);gap:14px;padding:16px;align-content:stretch}.or-i{width:112px;height:112px;margin:6px 0 4px}.or-i img{width:104px!important;height:104px!important}.or-i u{font-size:16px;padding:1px 9px}.or-c{padding:14px 12px 12px}.or-c b{font-size:17.5px}.or-c small{font-size:13.5px}.or-c .pd-b{min-height:44px;font-size:16.5px}.or-e p{font-size:15px}}
+        @media (max-height:520px){.or-e{padding:4px 3px 7px 8px;width:clamp(120px,21%,180px)}.or-e p{font-size:11.5px;padding:5px 7px}.or-g{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:7px;padding:7px}.or-c{padding:5px 6px 6px}.or-i{width:42px;height:42px}.or-i img{width:40px!important;height:40px!important}.or-c b{font-size:12.5px}.or-c .pd-b{min-height:32px;font-size:12.5px;margin-top:2px}}`; document.head.appendChild(st);
+      lj.addEventListener('pointerdown', ev => ev.stopPropagation()); lj.addEventListener('click', ev => { if (ev.target === lj || ev.target.closest('[data-fechar]')) { Audio8.sfx('click'); lj.classList.add('hidden'); if (typeof VozNpc !== 'undefined') VozNpc.fecha(); return; } const b = ev.target.closest('[data-leva]'); if (b) leva(b.dataset.leva); });
+    }
+    if (dialogOpen) closeDialog(); if (typeof fecharJanelas === 'function') fecharJanelas('orlowin'); lj._voz = typeof VozNpc !== 'undefined' ? VozNpc.conversa('Mercador Orlo', OI) : ''; desenhaLoja(); lj.classList.remove('hidden');
   }
-  function nearest() { return orlo && running && !inTower(P.z) && Math.hypot(P.x - orlo.x, P.z - orlo.z) < 3 ? { label: '🧳 Falar com o Mercador Orlo', fn: loja } : null; }
+  function nearest() { return orlo && running && !inTower(P.z) && Math.hypot(P.x - orlo.x, P.z - orlo.z) < 3 ? { label: 'Falar com o Mercador Orlo', fn: loja } : null; }
 
-  const NOMES = { dourada: '🌟 Hora Dourada', invasao: '⚔️ Invasão', estrelas: '✨ Chuva de Estrelas', mercador: '🧳 Mercador Raro' };
-  const DESC = e => ({ dourada: '+50% de XP e de drop em todo o Reino!', invasao: `monstros atacam a <b>${e.cid.n}</b>! Defenda a praça: eles soltam fragmentos.`, estrelas: 'estrelas caem perto de quem está caçando fora das cidades (até 15 por pessoa), algumas raras 🌠, e outras caem nos monstros: pegue-as!', mercador: `o <b>Mercador Orlo</b> está na praça de <b>${e.cid.n}</b> vendendo raridades.` })[e.tipo];
+  const NOMES = { dourada: 'Hora Dourada', invasao: 'Invasão', estrelas: 'Chuva de Estrelas', mercador: 'Mercador Raro' };
+  const DESC = e => ({ dourada: '+50% de XP e de drop em todo o Reino!', invasao: `monstros do seu nível atacam a <b>${e.cid.n}</b>! Defenda a praça e ganhe um prêmio em cada uma das três metas.`, estrelas: 'estrelas caem perto de quem está caçando fora das cidades (até 15 por pessoa), algumas raras, e outras caem nos monstros: pegue-as!', mercador: `o <b>Mercador Orlo</b> está na praça de <b>${e.cid.n}</b> vendendo raridades.` })[e.tipo];
   // 🥁 música de batalha na cidade invadida (pedido do Rone: a música calma da vila não combinava com o caos)
   let musInv = '';
   function musicaInvasao(e) {
@@ -160,18 +211,18 @@ const Eventos = (() => {
     if (k === musInv) return; const antes = musInv; musInv = k;
     Musica.invasao = quer;   /* o tema de guerra entra por cima e a música da cidade volta de onde parou */
   }
-  function update(dt) { if (orlo && orlo.g.userData.act) orlo.g.userData.act.update(dt, { face: Math.hypot(P.x - orlo.x, P.z - orlo.z) < 7 ? Math.atan2(P.x - orlo.x, P.z - orlo.z) : 0, moving: false });
+  function update(dt) { if (orlo && orlo.g.userData.act) orlo.g.userData.act.update(dt, { face: Math.hypot(P.x - orlo.x, P.z - orlo.z) < 7 ? Math.atan2(P.x - orlo.x, P.z - orlo.z) - orlo.ry : 0, moving: false });
     if (!running) return;
-    const e = agora();
+    const e = agora(); if (!e.ativo || e.tipo !== 'invasao') acabaInvasao();
     try { musicaInvasao(e); } catch (er) { }
-    if (!e.ativo && e.comecaEm > 0 && e.comecaEm < 120 && avisou !== e.h) { avisou = e.h; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '⚡', tag: 'EM 2 MINUTOS', cor: { mercador: 'verde', invasao: 'sangue', estrelas: 'azul' }[e.tipo] || 'ouro', titulo: NOMES[e.tipo].replace(/^\S+ /, ''), sub: DESC(e).replace(/<[^>]+>/g, '') }); log(`⚡ Em <b>2 minutos</b>: ${NOMES[e.tipo]} — ${DESC(e)}`, 'gold'); }
-    if (e.ativo && ultimo !== e.h) { ultimo = e.h; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '⚡', tag: `EVENTO SURPRESA · ${e.dur} MIN`, cor: { mercador: 'verde', invasao: 'sangue', estrelas: 'azul' }[e.tipo] || 'ouro', titulo: NOMES[e.tipo].replace(/^\S+ /, ''), sub: DESC(e).replace(/<[^>]+>/g, '') }); Audio8.sfx('level'); log(`⚡ <b>Evento:</b> ${NOMES[e.tipo]} por ${e.dur} minutos — ${DESC(e)}`, 'gold'); }
-    if (!e.ativo) { if (orlo) tirarOrlo(); if (ultimo === e.h && e.falta < 0) { ultimo = -e.h; log(`⚡ ${NOMES[e.tipo]} acabou. O próximo evento é às :${INI} da próxima hora.`, 'sys'); for (const m of mobs.filter(m => m.invasor)) { m.dead = true; scene.remove(m.model.g); m.lab.remove(); } mobs = mobs.filter(m => !m.invasor); } return; }
+    if (!e.ativo && e.comecaEm > 0 && e.comecaEm < 120 && avisou !== e.h) { avisou = e.h; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '⚡', tag: 'EM 2 MINUTOS', cor: { mercador: 'verde', invasao: 'sangue', estrelas: 'azul' }[e.tipo] || 'ouro', titulo: NOMES[e.tipo], sub: DESC(e).replace(/<[^>]+>/g, '') }); log(`Em <b>2 minutos</b>, <b>${NOMES[e.tipo]}</b>: ${DESC(e)}`, 'gold'); }
+    if (e.ativo && ultimo !== e.h) { ultimo = e.h; typeof Anuncio !== 'undefined' && Anuncio.mostrar({ ic: '⚡', tag: `EVENTO SURPRESA · ${e.dur} MIN`, cor: { mercador: 'verde', invasao: 'sangue', estrelas: 'azul' }[e.tipo] || 'ouro', titulo: NOMES[e.tipo], sub: DESC(e).replace(/<[^>]+>/g, '') }); Audio8.sfx('level'); log(`<b>${NOMES[e.tipo]}</b> por ${e.dur} minutos: ${DESC(e)}`, 'gold'); }
+    if (!e.ativo) { if (orlo) tirarOrlo(); if (ultimo === e.h && e.falta < 0) { ultimo = -e.h; log(`<b>${NOMES[e.tipo]}</b> acabou. O próximo evento começa meia hora depois da próxima hora cheia.`, 'sys'); } return; }
     if (e.tipo === 'invasao') invasao(e, dt);
     else if (e.tipo === 'estrelas') estrelas(dt, e);
-    else if (e.tipo === 'mercador') montarOrlo(e);
+    else if (e.tipo === 'mercador') { montarOrlo(e, dt); if (lj && !lj.classList.contains('hidden') && (ljT -= dt) < 0) { ljT = 5; desenhaLoja(); } }
   }
   // para o 🏰 e o ❓: o que está acontecendo e o próximo
   function resumo() { const e = agora(); return e.ativo ? `${NOMES[e.tipo]} agora (faltam ${mmss(e.falta)})` : `próximo evento às :${INI}${e.comecaEm > 0 ? ` (em ${mmss(e.comecaEm)})` : ' da próxima hora'}`; }
-  return { update, mult, nearest, resumo, agora, ocasioes, NOMES, DESC, _estrelas: estrelas, _cair: cairEstrela, _tenda: tendaCaravana };
+  return { brinca, update, mult, nearest, loja, resumo, agora, ocasioes, NOMES, DESC, _estrelas: estrelas, _cair: cairEstrela, get _orlo() { return orlo; } };
 })();

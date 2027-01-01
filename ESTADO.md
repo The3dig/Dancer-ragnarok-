@@ -2,7 +2,7 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 508, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 509, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,8 +12,8 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 508**
-- `sw.js`: dancarina-v658 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v653
+- Tela de entrada: **versão 01/01 · 509**
+- `sw.js`: dancarina-v659 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v654
 - Último aviso em `3d/avisos.js`: o do alto da lista `NOVIDADES`
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
@@ -25,11 +25,13 @@ Ele: "Tem muita coisa pra fazer vai anotando", "Se precisar de ajuda pede pra ou
 2. ~~Janela dos chefes em três partes, na ordem do nível, com história e ícones novos~~: no ar, versão 507.
 3. **Recados do Ludi** (print do WhatsApp, 01/01; não copiar a conversa para cá, só os pedidos):
    a. ~~"a skin que eu comprei por 900 diamantes não tô mais com ela, é uma toda branca"~~: era a Rei Esqueleto (a única branca de 900). Voltou pelo nome do personagem, e as compras passam a ser anotadas à parte (507).
-   b. **Montarias**: "tá bacana ter essas diversidades, mas tão feias em questão de imagem, os monstros dos mapas tão mais bonitos que elas", "única bonita é a arraia". **A FAZER**: levar as outras nove ao nível dos monstros. Amostra ao Rone antes do lote.
+   b. **Montarias**: "tá bacana ter essas diversidades, mas tão feias em questão de imagem, os monstros dos mapas tão mais bonitos que elas", "única bonita é a arraia". **EM CURSO**: pedida à conversa dos desenhos a amostra do Corcel em Blender (`kravenox-jogar`, ramo `claude/new-session-7fm2ni`, `kit-kravenox/montarias/`: corcel.glb sem osso, _cor e _brilho, com as juntas nos pontos do `E` de `raras_bichos.js`). Quando chegar: prender no esqueleto de `montarias_raras.js` (`pesosQuad`), mostrar ao Rone, e só com o sim dele fazer as outras oito.
    c. ~~"tem muita poluição visual as skill, pode deixar mais suave?"~~: efeitos Suaves por padrão, com escolha em Mais, Tela e efeitos (508).
    d. ~~"as skins influenciar nas imagens das skill saindo"~~: as habilidades saem na cor da skin (508).
-4. Depois disto: seguir a revisão dos eventos, abaixo.
-5. Para a próxima revisão do AUTO: na Floresta Morta às vezes um bicho se enfia entre as árvores, num lugar aonde o herói não chega, e o AUTO fica uns 18 s parado olhando para ele (já era assim em 25/12; `caminhos.js floresta` mostra em `bichoRuim`).
+4. **Obra grande do Rone (01/01, à noite)**: MVPs novos ("Vamos aumentar para 10 Boss no jogo") e **cem missões principais contando a história do livro**, com a ajuda da conversa dos desenhos ("que nem lá ela fez no
+   jogo dela"). Uma parte do pedido é **SEGREDO**, regra dele: não escrever o que é em aviso, guia, mapa, tela de ajuda, neste arquivo nem em conversa pública. Quem continuar: ler o pedido com ele e ver o código.
+5. Depois disto: seguir a revisão dos eventos, abaixo.
+6. Para a próxima revisão do AUTO: na Floresta Morta às vezes um bicho se enfia entre as árvores, num lugar aonde o herói não chega, e o AUTO fica uns 18 s parado olhando para ele (já era assim em 25/12; `caminhos.js floresta` mostra em `bichoRuim`).
 
 ## PASSAGEM: revisão dos eventos, para quem continuar (01/01/2027)
 Pedido do Rone (01/01): "Isso é uma coisa que não atacamos", "Sim e veja as recompensas elas podem estar ultrapassado ou com ícones ruins". Um por um: rodar de verdade, consertar, comparar o prêmio com o
@@ -38,24 +40,24 @@ que o nível usa hoje, trocar emoji e ícone ruim. Em 01/01 ele pediu para as ou
 **Regras dele:** nunca medir a dificuldade pelo Ludi ("o ludi tem muito equip bom e a gente que tá começando não tem"). Perguntar antes de mudar dia ou hora de evento. Nada de pagar para ganhar, bots só no grupo
 das masmorras, arte só da nossa oficina, não tirar o que alguém já ganhou, não mandar foto: só uma linha quando entrar no ar, juntando os eventos num aviso só.
 
-**Prontos e no ar:** Desafio dos Bonecos (494); Caçada, Baús, Chefe da Guilda, Duelo e Guerra de Guildas (496); as três Fendas, com o Rei do Vazio (502); Batalha das Facções, Primeiro Silêncio, Verme e o prêmio da Fortaleza (506). O servidor não precisou mudar.
+**Prontos e no ar:** Desafio dos Bonecos (494); Caçada, Baús, Chefe da Guilda, Duelo e Guerra de Guildas (496); as três Fendas, com o Rei do Vazio (502); Batalha das Facções, Primeiro Silêncio, Verme e o prêmio da Fortaleza (506); Devorador, chefes de campo, Invasão, Chuva de Estrelas, Mercador Raro e festa do dia (509). O servidor não precisou mudar.
 
 **Como medir:** `scripts/teste/eventos/LEIAME.md` (roteiros prontos). Três perfis: comum, forte e os dois juntos. Chefe: 3 a 6 minutos para o comum sozinho, mais de um minuto para o forte, comum sem cair no automático.
 Ferramentas: `3d/forca.js` (vida em segundos de luta e golpe em parte da vida), `3d/premios.js` (entrega, ícones e placar), `3d/desvio.js` (o automático sai do círculo: quem cria aviso no chão põe a zona em
 `Desvio.fontes`), `m.evento` + `brinca()` no `evento()` do `3d/auto.js` (o automático luta no evento). Força medida no nível 300: comum 26 milhões por segundo, forte 155 milhões.
 
-**No meio:** `eventos.js`. A Invasão nova (do nível de cada um, três metas com prêmio, Capitão) e o prêmio por nível da Chuva de Estrelas estão escritos e NÃO testados em
-`scripts/teste/eventos/invasao_pela_metade.patch`. Não estão no jogo.
-
-**O que falta, na ordem da urgência:**
-1. **Devorador** (`devorador.js`, todo dia 12h, 17h e 22h): prêmio já é por nível. O golpe tira perto de metade da vida do comum do 200 para cima (pôr `m.fere`), falta `Partilha.confere` ao criar e poção por `Premios.pot`.
-2. **Chefes de campo** (`chefes.js`, primeira metade): vida de 60 a 200 mil, feitos para o nível 10 a 20. Quem é forte derruba num golpe e o iniciante fica sem. Ideia: contar o dano de cada um em segundos de luta. A
-   segunda metade saiu do arquivo: os Alfas moram em `3d/alfas.js` desde a 500.
-3. **Invasão, Chuva e Mercador** (`eventos.js`): hoje o invasor para no nível 100, a estrela dá poção pequena, e o estoque do Orlo volta cheio ao recarregar a página (guardar no personagem). Emoji nas mensagens.
-   Hora Dourada: só conferir o +50%.
-4. **Festas do dia e Mórbio** (`festas.js`, `catacumbas.js`): ainda não olhados; `festas.js` tem sete emojis de item nas mensagens.
+**A revisão dos eventos terminou na 509.** Hora Dourada e Mórbio foram conferidos e não precisaram mudar. Aviso de 15 e de 5 minutos da Batalha das Facções: ainda não visto acontecer.
 
 Nada disto foi visto num iPhone ou Mac de verdade: só no WebKit daqui, nos dois tamanhos de tela.
+
+## Feito em 01/01: os eventos no nível de cada um (versão 01/01 · 509)
+- **Devorador** (`devorador.js`): vida por tempo de luta (`TEMPO`, a régua do `forca.js`), golpe em parte da vida (`m.fere`), freio pela força de quem bate e por quanta gente está ali (`regula`). Ganha quem lutou 12 segundos. Prêmio por `Premios`.
+  Medido no automático: nível 40 uns 6 minutos sozinho, nível 300 uns 3, ninguém caiu.
+- **Chefes de campo** (`chefes.js`): `Forca.coletivo` (campo `fbL`, rede `fb`): cada um no seu nível, a vida é uma só, 2 minutos para um comum sozinho. Ganha quem lutou 8 segundos. Três jogadores (40, 120 e 300) no mesmo chefe: mesma vida, três prêmios.
+- **Invasão** (`eventos.js`): do nível de cada um, três metas com prêmio (15, 40 e 75), Capitão a cada 15, placar, e o automático luta na praça. Bicho largo ou alto demais ficou de fora (`LARGOS`): tapava a tela.
+- **Chuva de Estrelas**: prêmio por nível. **Mercador Raro**: janela própria, o limite de compra fica no personagem (`P.orlo`; antes zerava ao sair e entrar), tenda nova feita com as peças das barracas, com colisão e fora do caminho dos moradores (`lugarOrlo`).
+- **Festa do dia** (`festas.js`): os sete objetos refeitos no ateliê, uma malha cada um, e prêmio por nível.
+- `auto.js`: `m.chama(distância)` num bicho de evento diz se o automático pode ir nele (Devorador e chefe de campo só depois que a pessoa começou a luta). `premios.js`: o placar desce quando há barra de chefe. `tiraOb` (`game3d.js`) desfaz o `addOb`.
 
 ## Feito em 01/01: habilidades mais suaves e na cor da skin (versão 01/01 · 508)
 - **`calma.js`** (novo, carregado antes do `golpes.js`): o que sai da mão de quem joga corre dentro de `Calma.meu(...)` (`useSkill`, `attack`, poderes de evolução, carta e equipamento). O golpe fica nítido; o enfeite (`ENFEITE`: onda, círculo, símbolo,

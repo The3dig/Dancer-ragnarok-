@@ -108,7 +108,7 @@ const MVP = (() => {
   const ABAS = [['mvp', 'mvp', 'MVP'], ['mini', 'mini', 'Mini'], ['alfa', 'alfas', 'Alfas'], ['kvx', 'silencio', 'Silêncio'], ['noite', 'noite', 'Noite Vermelha'], ['verme', 'cratera', 'Cratera'], ['cata', 'catacumba', 'Catacumba']].map(([id, i, nome]) => ({ id, img: 'chefes_' + i, nome }));
   let aba = 'mvp', sel = null, rola = false;
   const EXP = {
-    mvp: '<b>Chefes de campo (MVP):</b> aparecem de 2 em 2 horas, sempre na mesma ordem, para todos ao mesmo tempo, e ficam 17 min. Vida enorme e dividida: junte um grupo.',
+    mvp: '<b>Chefes de campo (MVP):</b> aparecem de 2 em 2 horas, sempre na mesma ordem, para todos ao mesmo tempo, e ficam 17 min. Cada um luta com ele no próprio nível, e com mais gente ele cai mais depressa.',
     mini: '<b>Chefes do mapa:</b> moram sempre no mesmo lugar e voltam sozinhos. Toque num deles para ver para que ele serve.',
     alfa: '<b>Alfas:</b> versões maiores dos bichos comuns, só para você. Cada um mora sempre no mesmo lugar, espera por você e renasce 10 minutos depois de cair.',
     kvx: '<b>O Primeiro Silêncio:</b> desce no topo (90 andares) da Torre do Cisma, todo sábado das 20h às 2h (Brasília). Ele fica do seu nível: todo mundo pode bater, e com mais gente cai bem mais depressa.',
@@ -132,7 +132,7 @@ const MVP = (() => {
         out.push({ k: 'fb:' + o.k, foto: o.k, em: '👑', nome: o.B.name, lv: o.B.lv, lugar: nomeLugar(x, z), onde: o.B.where, vivo: o.vivo, hp: o.hp, D: MOBDEF[o.k],
           tempo: o.vivo ? ['VIVO', 'sai em ' + ate('f' + o.k, o.fim)] : o.prox ? ['aparece em', ate('p' + o.k, o.prox.em), 'às ' + new Date(Date.now() + o.prox.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })] : ['❔'],
           status: o.vivo ? `🟢 <b>Vivo agora</b> em ${nomeLugar(x, z)}${o.hp ? ` · ${o.hp}% de vida` : ''}. Vai embora em <b>${ate('f' + o.k, o.fim)}</b>.` : o.prox ? `⏳ Aparece em <b>${ate('p' + o.k, o.prox.em)}</b>, em ${nomeLugar(o.prox.spot[0], o.prox.spot[1])}.` : 'Sem horário.',
-          hist: 'fb:' + o.k, matou: h.matou, quando: h.cru, inf: ficha(o.B, { qual: 'Aparece', volta: 'de 2 em 2 horas' }), obs: 'A vida é uma só, dividida entre todos que estão batendo.', ir: irPara(x, z, o.B.name) }); });
+          hist: 'fb:' + o.k, matou: h.matou, quando: h.cru, inf: ficha(o.B, { vida: '2 min de luta', atk: 'do seu nível', def: 'do seu nível', qual: 'Aparece', volta: 'de 2 em 2 horas', xp: 'pelo seu nível', cr: num(Chefes.doFim(P.lv).cr) }), obs: 'Ele fica do seu nível (do ' + o.B.lv + ' em diante). Os 2 minutos são de quem luta sozinho: com mais gente cai bem antes, e todos ganham.', ir: irPara(x, z, o.B.name) }); });
     } else if (aba === 'mini') {
       lista().forEach(o => { const st = statusDe(o), h = estado[o.id] || {}, f = h.volta ? h.volta - Date.now() : 0;
         out.push({ k: o.id, foto: o.type, em: o.mvp ? '👑' : '💀', nome: o.D.name, lv: o.D.lv, lugar: o.mapa, vivo: st.vivo, hp: st.hp, D: o.D, onde: o.mapa,

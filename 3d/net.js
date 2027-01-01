@@ -159,7 +159,7 @@ const Net = (() => {
       const pres = {
         n: P.name, lv: P.lv, x: +P.x.toFixed(2), z: +P.z.toFixed(2), y: +P.y.toFixed(2), f: +P.face.toFixed(2), st, k: P.atkSeq || 0,
         hp: Math.round(P.hp / stats.maxHp() * 100), look: { race: P.race, cls: P.cls, gender: P.gender, hair: P.hair, skin: P.skin, ...(typeof Degraus !== 'undefined' ? { fase: Degraus.fase() } : {}) },
-        kd: P.kvxDmg || null, fd: P.facDmg || null, fb: P.fb || null, ...(typeof Cos !== 'undefined' ? Cos.pres() : {}), ...(typeof Chapeus !== 'undefined' ? Chapeus.pres() : {}), ...(typeof Livro !== 'undefined' && Livro ? Livro.pres() : {}), ...(typeof Loja !== 'undefined' ? Loja.pres() : {}), ...(typeof Vestido !== 'undefined' ? Vestido.pres() : {}), ...(typeof Entradas !== 'undefined' ? Entradas.pres() : {}), ...(typeof Gestos !== 'undefined' ? Gestos.pres() : {}), ...(typeof ArmasRaras !== 'undefined' ? ArmasRaras.pres() : {}), ...(typeof NomesRaros !== 'undefined' ? NomesRaros.pres() : {}), ...(typeof Bots !== 'undefined' ? Bots.pres() : {}), ...(typeof PvP !== 'undefined' ? PvP.pres() : {}), title: P.title || null, say: P.say || null, tj: typeof Trajes !== 'undefined' ? Trajes.cor() || null : null, ...(typeof Jogadores !== 'undefined' ? Jogadores.pres() : {}), ...(typeof Montaria !== 'undefined' ? Montaria.pres() : {}), ...(typeof Anuncio !== 'undefined' && Anuncio.pres ? Anuncio.pres() : {}), ...(typeof Tower !== 'undefined' && Tower.pres ? Tower.pres() : {}),
+        kd: P.kvxDmg || null, fd: P.facDmg || null, fb: P.fbL && P.fbL.s > 0 ? P.fbL : null, ...(typeof Cos !== 'undefined' ? Cos.pres() : {}), ...(typeof Chapeus !== 'undefined' ? Chapeus.pres() : {}), ...(typeof Livro !== 'undefined' && Livro ? Livro.pres() : {}), ...(typeof Loja !== 'undefined' ? Loja.pres() : {}), ...(typeof Vestido !== 'undefined' ? Vestido.pres() : {}), ...(typeof Entradas !== 'undefined' ? Entradas.pres() : {}), ...(typeof Gestos !== 'undefined' ? Gestos.pres() : {}), ...(typeof ArmasRaras !== 'undefined' ? ArmasRaras.pres() : {}), ...(typeof NomesRaros !== 'undefined' ? NomesRaros.pres() : {}), ...(typeof Bots !== 'undefined' ? Bots.pres() : {}), ...(typeof PvP !== 'undefined' ? PvP.pres() : {}), title: P.title || null, say: P.say || null, tj: typeof Trajes !== 'undefined' ? Trajes.cor() || null : null, ...(typeof Jogadores !== 'undefined' ? Jogadores.pres() : {}), ...(typeof Montaria !== 'undefined' ? Montaria.pres() : {}), ...(typeof Anuncio !== 'undefined' && Anuncio.pres ? Anuncio.pres() : {}), ...(typeof Tower !== 'undefined' && Tower.pres ? Tower.pres() : {}),
         ...(typeof Vida !== 'undefined' ? Vida.pres() : {}), ...(typeof Res !== 'undefined' ? Res.pres() : {}), ...(typeof Guilda !== 'undefined' ? Guilda.pres() : {}), ...(typeof Castelo !== 'undefined' ? Castelo.pres() : {}), ...(typeof Guerra !== 'undefined' ? Guerra.presenca() : {}), ...(typeof Grupo !== 'undefined' ? Grupo.pres() : {}), ...(typeof Verme !== 'undefined' ? Verme.pres() : {}), ...(typeof dgPres === 'function' ? dgPres() : {}),
       };
       const j = JSON.stringify(pres);
@@ -214,11 +214,6 @@ const Net = (() => {
   // quantos outros jogadores estão perto de um ponto (ex.: na arena do Kravenox)
   function perto(x, z, r) { let n = 0; for (const rm of remotes.values()) if (Math.hypot(rm.tx - x, rm.tz - z) < r) n++; return n; }
   // dano que os outros jogadores já causaram no chefe de campo desta janela
-  function fbOthers(slot) {
-    let t = 0;
-    for (const r of remotes.values()) { const fb = r.s && r.s.fb; if (fb && fb.s === slot && typeof fb.d === 'number') t += Math.max(0, Math.min(1e7, fb.d)); }
-    return t;
-  }
   function say(text, canal = 'mundo') {
     text = String(text || '').trim().slice(0, 80); if (!text) return;
     if (canal === 'grupo' && P.grupo) { P.say = { t: text, at: Date.now(), gp: P.grupo }; chatMsg(`👥 <b>[Grupo] ${esc(P.name)}</b>: ${esc(text)}`, 'grupo', true); return; }
@@ -237,7 +232,7 @@ const Net = (() => {
   // jogadores remotos para o Sítio/troca/banca: { peer, n, x, z, s }
   function peers() { return [...remotes.entries()].map(([peer, r]) => ({ peer, n: r.s && r.s.n, x: r.x, z: r.z, s: r.s || {}, g: r.g, fx: r.fx || (r.fx = {}), a: r.L && r.L.sprite })); }   /* fx: guarda o relógio das partículas dele (o objeto daqui é novo a cada chamada) */
   return { peers, get me() { return myPeer; },
-    init, update, fbOthers, perto, say, tickMyBubble, fora, jaConectou: false,
+    init, update, perto, say, tickMyBubble, fora, jaConectou: false,
     on(t, f) { handlers[t] = f; }, economia, get uso() { return room && room.uso ? room.uso : { in: 0, out: 0, t0: Date.now() }; }, send(o) { return !!(room && room.send && room.send(o)); },
     acorda(fora) { if (room && room.acorda) room.acorda(fora || 0); },
     get pausa() { return !!(window.Volta && Volta.parado) || !!room && room.servidor && (!room.aberta || !!foraMsg); },

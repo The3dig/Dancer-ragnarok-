@@ -45,7 +45,7 @@ const Placar = (() => {
   /* nomes dos outros jogadores entram em rank: sempre como texto */
   const esc = t => String(t || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
   function mostra({ img, titulo, valor = '', p, n, linha = '', rank }) {
-    if (!el) monta(); const m = document.getElementById('menu'); let top = 46; try { const r = m && m.getBoundingClientRect(); if (r && r.height) top = r.bottom + 6; } catch (e) { }
+    if (!el) monta(); const m = document.getElementById('menu'); let top = 46; try { const r = m && m.getBoundingClientRect(); if (r && r.height) top = r.bottom + 6; const b = document.getElementById('bossbar'), q = b && !b.classList.contains('hidden') ? b.getBoundingClientRect() : null; if (q && q.height) top = Math.max(top, q.bottom + 5);   /* a barra do chefe fica por cima */ } catch (e) { }
     const h = `<div class="pc-a"><img src="${window.GAME_BASE || ''}arte/${img.includes('/') ? img : 'ui/' + img}.webp" alt=""><b>${titulo}</b><u>${valor}</u></div>${n ? `<div class="pc-b"><i style="width:${Math.max(0, Math.min(100, Math.round(p / n * 100)))}%"></i></div>` : ''}${linha ? `<div class="pc-c">${linha}</div>` : ''}${rank && rank.length ? `<div class="pc-r">${rank.map(([q, v], i) => `<b>${i + 1}º</b> ${esc(q)} ${v}`).join(' · ')}</div>` : ''}`;
     if (h !== antes) { antes = h; el.innerHTML = h; } el.style.top = Math.round(top) + 'px'; el.style.display = '';
   }

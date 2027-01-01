@@ -34,9 +34,18 @@ const Chefes = (() => {
   const slotNow = () => Math.floor(Date.now() / SLOT);
   const plan = s => { const k = KEYS[((s % KEYS.length) + KEYS.length) % KEYS.length], B = BOSSES[k]; return { k, B, spot: B.spots[hash(s * 7 + 3) % B.spots.length] }; };
   const tIn = () => Date.now() % SLOT;                                  // ms desde o começo da janela
-  const mine = s => (P.fb && P.fb.s === s ? P.fb.d : 0);
-  function addDmg(d) { const s = slotNow(); if (!P.fb || P.fb.s !== s) P.fb = { s, d: 0 }; P.fb.d += d; }
-  const sharedHp = (m, s) => m.maxHp - mine(s) - (typeof Net !== 'undefined' && Net.fbOthers ? Net.fbOthers(s) : 0);
+  /* 01/01/2027: a vida ia de 60 a 200 mil, feita para o nível 10 a 20. Quem é forte derrubava num golpe, e o iniciante que já estava batendo ficava sem nada. Agora a vida é TEMPO DE LUTA, do
+     nível de cada um (forca.js, coletivo): TEMPO = segundos de um herói comum sozinho. Os dois batem juntos, os dois ganham, e com mais gente ele cai mais depressa. MINIMO: quanto lutar para ganhar */
+  const TEMPO = 120, MINIMO = 8, luta = Forca.coletivo({ campo: 'fbL', rede: 'fb', cheia: () => TEMPO, gente: .6 }); let redeT = 0, aqui = 1, aquiT = 0;
+  function addDmg(d) { if (cur && !cur.dead) luta.bate(cur, d); }
+  function veste(m) {
+    const B = BOSSES[m.type], L = Math.max(B.lv, P.lv), f = m.vestL ? m.hp / m.maxHp : 1; Forca.veste(m, L, { nome: B.name, seg: TEMPO, fere: .042, xp: 12, cr: 0 }); m.vestL = L; m.hp = f * m.maxHp; m.evento = true; m.chama = dP => dP < 36 && time - (m.lastHit || m.chamei || -99) < 30;   /* o automático só vai nele se a pessoa começou (auto.js) */
+    Object.assign(m.d, { boss: true, field: true, aggro: B.aggro, speed: B.speed, rad: 1.6, zeny: [0, 0], drops: MOBDEF[m.type].drops.filter(([i]) => !/^(red|blue)(_|$)/.test(i)) });
+  }
+  const brinca = () => cur && !cur.dead && Math.hypot(P.x - cur.x, P.z - cur.z) < 30 ? { nome: cur.d.name, img: 'chefes_mvp' } : null;
+  const txtLuta = () => { const f = Math.ceil(MINIMO - luta.lutou()), g = aqui > 1 ? ` · ${aqui} lutando aqui` : ''; return f > 0 ? `Lute mais <b>${f} s</b> para ganhar o prêmio${g}` : `Seu prêmio está garantido quando ele cair${g}`; };
+  /* o que todo mundo que lutou recebe, além do que ele solta no chão */
+  const doFim = L => { const [r, b] = Premios.pot(L); return { cr: 400 * L, frag_carta: L >= 100 ? 2 : 1, frag_cisma: L >= 60 ? 1 : 0, [r]: 2, [b]: 2 }; };
 
   function spawn(k, s, spot) {
     const B = BOSSES[k]; let [x, z] = spot;
@@ -44,11 +53,10 @@ const Chefes = (() => {
     const ruim = (a, b) => blocked(a, b, 2.2) || (typeof naCidadeXZ === 'function' && naCidadeXZ(a, b)) || (typeof isWater === 'function' && isWater(a, b));
     if (ruim(x, z)) { busca: for (let r = 6; r <= 60; r += 6) for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + r, nx = x + Math.cos(a) * r, nz = z + Math.sin(a) * r; if (!ruim(nx, nz)) { x = nx; z = nz; break busca; } } }
     const m = spawnMob(k, null, { x, z });
-    m.noRespawn = true; m.fbSlot = s; cur = m; curSlot = s;
+    m.noRespawn = true; m.fbSlot = s; cur = m; curSlot = s; luta.abre('s' + s); veste(m);
     const left = Math.max(1, Math.round((START + LIFE - tIn()) / 60e3));
-    banner(`⚠️ Chefe de campo: ${B.name}!`);
-    log(`⚠️ <b style="color:#ff6a40">${B.name}</b> (Nv ${B.lv}) apareceu ${B.where}! <b>É forte demais para um só: junte um grupo.</b> Vai embora em ${left} min. Ponto vermelho grande no mapa.`, 'gold');
-    if (!(typeof Net !== 'undefined' && Net.count > 1)) log('👥 Você está sem outros jogadores agora. O chefe é de todos: quando mais gente entrar, o dano de cada um soma.', 'sys');
+    banner(`CHEFE DE CAMPO: ${B.name.toUpperCase()}`);
+    log(`<b style="color:#ff6a40">${B.name}</b> apareceu ${B.where}! <b>Ele fica do seu nível</b>: todo mundo pode bater, e com mais gente cai mais depressa. Vai embora em ${left} min. É o ponto vermelho grande no mapa.`, 'gold');
     Audio8.sfx('boom');
   }
   function remove(m, msg) {
@@ -62,10 +70,7 @@ const Chefes = (() => {
     P.fbDone = m.fbSlot;
     if (typeof Net !== 'undefined' && Net.send) Net.send({ t: 'mvpmorte', id: 'fb:' + m.type, s: m.fbSlot, mvp: true, nome: B.name, lugar: B.where, x: Math.round(m.x), z: Math.round(m.z) });   // 👑 painel de MVP: quem derrubou este chefe de campo
     if (Math.random() < 0.04) { const pool = Object.keys(ITEMS).filter(id => ITEMS[id].kind === 'carta' && id !== 'carta_kravenox' && !ITEMS[id].tier && !ITEMS[id].mestre && !ITEMS[id].fusao && !ITEMS[id].arcana), c1 = pool[Math.floor(Math.random() * pool.length)];   /* 25/12: sorteava entre TODOS os níveis (uma em cada quatro saía Suprema) */ drops.push(makeDrop(Vida.tierCarta(c1), 1, m.x, m.z + 1.5)); }
-    for (let i = 0; i < 4; i++) drops.push(makeDrop('zeny', irand(...B.zeny) >> 2, m.x + rand(-3, 3), m.z + rand(-3, 3)));
-    const n = typeof Net !== 'undefined' ? Net.count : 1;
-    banner(`🏆 ${B.name} derrotada!`);
-    log(`🏆 O grupo derrotou o chefe de campo <b>${B.name}</b>!${n > 1 ? ` (${n} caçadores no mundo)` : ''} Seu dano: <b>${mine(m.fbSlot).toLocaleString('pt-BR')}</b>.`, 'gold');
+    const o = doFim(P.lv); banner(`${B.name.toUpperCase()} CAIU`); log(`Do chefe de campo <b>${B.name}</b>: ${Premios.da(o)}.`, 'gold'); Premios.aviso({ img: 'chefes_mvp', tag: 'CHEFE DE CAMPO', titulo: `${B.name} caiu!`, seg: 7 }, o);
     P.fieldKills = (P.fieldKills || 0) + 1;
     if (cur === m) cur = null;
   }
@@ -76,22 +81,23 @@ const Chefes = (() => {
     const lutando = cur && !cur.dead && curSlot === s && cur.lastHit && time - cur.lastHit < 30 && t < SLOT - 20e3;   // no meio da luta ele não vai embora (até o fim da janela de 20 min)
     const alive = ((t >= START && t < START + LIFE) || lutando) && P.fbDone !== s;
     if (!alive) {
-      if (cur && !cur.dead) { const nm = cur.d.name; remove(cur, `💨 <b>${nm}</b> foi embora (o tempo dele acabou). Outro chefe aparece em poucos minutos: veja no 👑.`); if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ ic: '💨', cor: 'azul', tag: 'CHEFE DE CAMPO', titulo: `${nm} foi embora`, sub: 'O tempo dele acabou. O próximo chefe aparece em poucos minutos (veja no 👑).', seg: 7 }); }
+      if (cur && !cur.dead) { const nm = cur.d.name; remove(cur, `<b>${nm}</b> foi embora: o tempo dele acabou. Outro chefe aparece em poucos minutos (botão MVP).`); if (typeof Anuncio !== 'undefined') Anuncio.mostrar({ img: `${window.GAME_BASE || ''}arte/ui/chefes_mvp.webp`, cor: 'azul', tag: 'CHEFE DE CAMPO', titulo: `${nm} foi embora`, sub: 'O tempo dele acabou. O próximo aparece em poucos minutos: veja no botão MVP.', seg: 7 }); }
       cur = null;
-      if (t < START && t > START - 30e3 && preWarned !== s) { preWarned = s; log(`🌑 A terra treme ${B.where}... um chefe de campo vai aparecer.`, 'sys'); }
+      if (t < START && t > START - 30e3 && preWarned !== s) { preWarned = s; log(`A terra treme ${B.where}... um chefe de campo vai aparecer.`, 'sys'); }
       return;
     }
     if (!cur || cur.dead || curSlot !== s) spawn(k, s, spot);
-    // vida compartilhada entre todos os jogadores
-    const hp = sharedHp(cur, s);
-    if (hp <= 0) {
-      if (mine(s) > 0) { cur.hp = 0; killMob(cur); }
-      else { P.fbDone = s; remove(cur, `🏆 Outros caçadores derrotaram <b>${cur.d.name}</b>.`); cur = null; }
+    /* a vida é uma só para todos: cada um publica quanto já lutou, e ela é o que falta */
+    if (cur.vestL !== Math.max(B.lv, P.lv)) veste(cur); if ((aquiT -= dt) < 0) { aquiT = 1; aqui = 1 + (typeof Net !== 'undefined' && Net.perto ? Net.perto(cur.x, cur.z, 32) : 0); }
+    luta.passo(dt, 'x', aqui); if ((redeT -= dt) < 0) { redeT = .5; luta.abre('s' + s); luta.junta(); }
+    if (luta.falta.x <= 0) {
+      if (luta.lutou() >= MINIMO) { cur.hp = 0; killMob(cur); }
+      else { P.fbDone = s; remove(cur, `Outros caçadores derrotaram <b>${cur.d.name}</b>.${luta.lutou() > 0 ? ` O prêmio é de quem lutou pelo menos ${MINIMO} segundos.` : ''}`); cur = null; }
       return;
     }
-    cur.hp = Math.min(cur.hp, hp);
-    if (t > START + LIFE - 180e3 && warned !== s) { warned = s; log(`⏳ <b>${cur.d.name}</b> vai embora em 3 minutos (se estiverem lutando com ele, ele fica até o fim da luta).`, 'bad'); if (typeof banner === 'function') banner(`⏳ ${cur.d.name.toUpperCase()}: 3 MINUTOS`); }
-    { const resta = Math.max(0, Math.ceil(((lutando && t >= START + LIFE ? SLOT - 20e3 : START + LIFE) - t) / 60e3)), sp = cur.lab && cur.lab.querySelector('span'), txt = `${cur.d.name} <small>Nv ${cur.d.lv} · ⏳ ${resta} min</small>`;
+    cur.hp = Math.max(1, cur.maxHp * luta.falta.x);   /* o golpe não derruba: quem decide são os segundos de luta (senão a barra do herói forte zerava e ficava esperando) */
+    if (t > START + LIFE - 180e3 && warned !== s) { warned = s; log(`<b>${cur.d.name}</b> vai embora em 3 minutos (se estiverem lutando com ele, ele fica até o fim da luta).`, 'bad'); if (typeof banner === 'function') banner(`${cur.d.name.toUpperCase()}: 3 MINUTOS`); }
+    { const resta = Math.max(0, Math.ceil(((lutando && t >= START + LIFE ? SLOT - 20e3 : START + LIFE) - t) / 60e3)), sp = cur.lab && cur.lab.querySelector('span'), txt = `${cur.d.name} <small>do seu nível · fica ${resta} min</small>`;
       if (sp && sp.dataset.t !== txt) { sp.dataset.t = txt; sp.innerHTML = txt; } }   // o nome mostra quanto tempo ele ainda fica
   }
   // para a ajuda
@@ -173,11 +179,11 @@ const Chefes = (() => {
     return KEYS.map(k => {
       const B = BOSSES[k], p0 = plan(s0), vivo = p0.k === k && t >= START && t < START + LIFE && P.fbDone !== s0;
       let prox = null; for (let s = s0 + (p0.k === k && t >= START ? 1 : 0); s < s0 + 400; s++) { const q = plan(s); if (q.k === k) { prox = { em: s * SLOT + START - agora, spot: q.spot }; break; } }
-      return { k, B, vivo, fim: vivo ? s0 * SLOT + START + LIFE - agora : 0, spot: vivo ? p0.spot : prox ? prox.spot : B.spots[0], prox, hp: vivo && cur && !cur.dead && cur.type === k ? Math.max(0, Math.round(sharedHp(cur, s0) / cur.maxHp * 100)) : 0 };
+      return { k, B, vivo, fim: vivo ? s0 * SLOT + START + LIFE - agora : 0, spot: vivo ? p0.spot : prox ? prox.spot : B.spots[0], prox, hp: vivo && cur && !cur.dead && cur.type === k ? Math.max(1, Math.round(luta.falta.x * 100)) : 0 };
     });
   }
   /* para a Agenda de eventos (agenda.js): as aparições entre dois instantes */
   function ocasioes(a, b) { const L = []; for (let s = Math.floor(a / SLOT); s * SLOT < b; s++) { const t0 = s * SLOT + START, t1 = t0 + LIFE; if (t1 > a && t0 < b) L.push({ t0, t1, ...plan(s) }); } return L; }
-  return { ai, aviso, update, onKill, status, addDmg, BOSSES, agenda, ocasioes };
+  return { ai, aviso, update, onKill, status, addDmg, BOSSES, agenda, ocasioes, brinca, txtLuta, doFim, luta, chama() { if (cur) cur.chamei = time; }, get cur() { return cur; }, _forca(k) { const s = slotNow(); P.fbDone = -1; if (cur) remove(cur); P.fbL = null; spawn(k, s, BOSSES[k].spots[0]); return cur; } };
 })();
 // Os Monstros Alfa moram no alfas.js (01/01/2027).
