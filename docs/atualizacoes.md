@@ -4,6 +4,8 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **Chegue à cidade em grande estilo**: A Loja do Reino ganhou a aba **Raros**, com dez **entradas especiais**: quando você se teleporta ou chega à cidade, todos em volta veem um dragão passar, um meteoro cair ou o eclipse se abrir. **É só beleza:** não dá força, velocidade nem proteção. E agora a loja pergunta antes de gastar os seus Diamantes.
+- **Botões mais fáceis de entender**: Tarefas agora é o pergaminho com a espada, Agenda é a tenda dos eventos e Mais está escrito no botão. Outros dez botões do menu também ganharam desenho novo.
 - **Equipamento só do seu herói**: Do **nível 20** em diante, cada herói tem o **conjunto só dele**: são 7 peças, com um poder próprio quando junta 5 ou 7. Cada peça cai de **um bicho só**, e a arma cai de um chefe: o **Manual do Caçador** mostra qual. Já entregou missões que davam peça de Valdora? As suas peças novas estão na mochila. Achou a de outro herói? Venda, troque ou quebre: com os **Retalhos**, o Ferreiro Doran faz uma sua.
 - **A Jornada da Valtrion**: A aba **Montaria** do Livro virou um **caminho**: são os dez níveis da mesma ave, com a cara dela em cada um. Toque num nível para ver os **itens que faltam**, a prova e onde fica cada coisa, com o botão que leva até lá.
 - **Ícones novos em todas as janelas**: Depois do menu, foi a vez dos ícones de dentro: **Mochila**, **Atributos**, **Masmorras**, **Chefes**, **Agenda**, **Livro** e o resto agora usam desenhos do nosso estúdio, mais fáceis de ver na tela pequena.

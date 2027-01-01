@@ -113,7 +113,7 @@ const Tarefas = (() => {
       ['tf-l pd-r', `<div class="tf-an">${anel}<div><b>${feitas}/3</b><small>hoje</small></div></div>
         <p class="tf-ex">Três por dia, iguais para todo mundo, e uma por semana. As três do dia liberam o <b>bônus</b>.</p>
         <div class="tf-h">${ic('ic_lua')}<span><small>Novas do dia em</small><b>${falta(meiaNoite())}</b></span></div>
-        <div class="tf-h">${ic('btn_agenda')}<span><small>A da semana muda em</small><b>${falta(fimSemana())}</b></span></div>
+        <div class="tf-h">${ic('ic_relogio')}<span><small>A da semana muda em</small><b>${falta(fimSemana())}</b></span></div>
         <button class="tf-tr" data-trajes>${ic('inv_roupas')}<span><b>Trajes de classe</b><small>missões de visual</small></span></button>`],
       ['tf-r pd-r', `${Padrao.faixa('ic_faisca', 'Tarefas de hoje', `${feitas} de 3 feitas`)}${dia}${bonus}${Padrao.faixa('ic_trofeu', 'Tarefa da semana', T.sem.pegou ? 'feita' : T.sem.p >= T.sem.n ? 'pronta' : '')}${sem}`]] });
   }
