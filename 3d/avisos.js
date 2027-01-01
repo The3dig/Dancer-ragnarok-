@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n480', data: '01/01', t: 'Guerra de Guildas e castelo refeitos', d: 'O <b>Chefe da Guilda</b> e o <b>Coração da Fortaleza</b> agora se ajustam à força de cada um: luta de verdade para quem é forte, e quem está começando ajuda e ganha prêmio. A Caçada vem em <b>ondas</b>, os baús não acabam mais, e quem chega sozinho ao Duelo enfrenta as <b>Armaduras Vivas</b>. Cair nesses eventos não custa nada. Guerra no <b>domingo, às 18h</b>.' },
     { id: 'n479', data: '01/01', im: 'lojas', t: 'A loja não estica mais ninguém', d: 'No computador, com a imagem em qualidade menor, as montarias, as skins e o seu herói apareciam <b>compridos e magros</b> no palco da loja. Agora tudo aparece na forma certa e mais nítido, também no Livro de Chapéus e nos Pets.' },
     { id: 'n478', data: '01/01', t: 'Desafio dos Bonecos novo', d: 'Hoje às 21h, no castelo da guilda: um boneco acende por vez, corra até ele e bata até a luz quebrar. Os <b>6 prêmios da noite</b> agora seguem o seu nível, e o último traz um <b>Emblema do Campeão</b>.' },
     { id: 'n477', data: '01/01', im: 'habilidades', t: 'Habilidades até o nível 15', d: 'Sobrou ponto de habilidade? Quando <b>todas</b> as que você já pode aprender estiverem no <b>10</b>, cada uma pode subir até o <b>15</b>. Do 11 ao 15 cada nível dá um ganho menor. E a janela agora diz quanto cada reforço dá: ataque, magia, defesa e velocidade.' },

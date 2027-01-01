@@ -20,7 +20,7 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
-## Feito em 01/01: castelo e Guerra de Guildas no nível de cada um (versão 01/01 · NNN)
+## Feito em 01/01: castelo e Guerra de Guildas no nível de cada um (versão 01/01 · 496)
 Continuação da revisão dos eventos. Um jogador (nível máximo) contou que o chefe da guilda tinha pouca vida, e o Rone: "O problema é que o ludi tem muito equip bom e a gente que tá começando não tem". **Nunca medir pelo mais forte.**
 - **`3d/forca.js` (novo), a régua dos eventos:** `regua(L)` (dano por segundo de um herói fraco), `medidor()` (o dano vira "segundos de luta", pela raiz: quem bate dez vezes mais rende três), `veste(m, L, {seg, fere})` (bicho no nível
   de quem joga) e `m.fere = .05` (o golpe tira 5% da vida de quem está começando; com equipamento bom, até menos da metade; a conta é na hora, tirar a armadura só piora). O `hurtPlayer` lê `m.fere`; `m.inv` + `m.leva(v)` é quem conta o golpe.
