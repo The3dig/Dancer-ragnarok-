@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n465', data: '31/12', im: 'icones', t: 'Itens de cara nova', d: 'Poções, materiais, comidas, armas, roupas, anéis e colares ganharam desenho novo, esculpido aqui. Nada mudou na força nem no preço.' },
     { id: 'n464', data: '31/12', im: 'montarias', t: 'Dez montarias e doze skins novas', d: 'Na Loja do Reino, a aba <b>Raros</b> tem agora dez <b>montarias</b>: a Quimera do Cisma, o Draco Rubro, a Tartaruga-Fortaleza e mais sete. E nas <b>Skins</b> chegaram doze <b>extraordinárias</b>: o seu herói vira céu estrelado, lava, gelo, mercúrio. Toque em cada uma para ver com o seu herói. <b>É só beleza:</b> ninguém fica mais forte nem mais rápido por comprar.' },
     { id: 'n463', data: '31/12', im: 'morvan', t: 'O Vigia Morvan ganhou vida', d: 'O guardião da Torre, na Cidadela do Cisma, foi <b>esculpido de novo</b>: a mesma cara e o mesmo capuz, agora com olhar que acompanha você, o lampião aceso na mão e a <b>boca que mexe quando ele fala</b>.' },
     { id: 'n462', data: '31/12', im: 'limiar', t: 'As portas do Limiar ganharam cara própria', d: 'Cada porta abre com o desenho da masmorra dela e um selo só seu. As faixas das masmorras e os brasões dos anúncios também são novos.' },

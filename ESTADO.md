@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 31/12 · 477, site v622). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 478, site v623). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,18 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 477**
-- `sw.js`: dancarina-v627 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v622
-- Último aviso em `3d/avisos.js`: **n464**
+- Tela de entrada: **versão 31/12 · 478**
+- `sw.js`: dancarina-v628 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v623
+- Último aviso em `3d/avisos.js`: **n465**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: os 270 ícones de item que ainda eram do Gemini (versão 31/12 · 478)
+Rone: "Pode tirar tudo que era do Gemini". Só o desenho mudou: nome, preço, força e regra de cada item ficaram iguais.
+- **134 de material, poção, comida, moeda e triângulo** (`scripts/icones/menu/itens.py`, uma peça por id no dicionário `I`).
+- **136 peças de equipamento antigas** (`armas_velhas.py`, dicionário `E`; temas de cor em `T`). Os vinte capacetes são as esculturas da conversa dos desenhos (`c_antigos.py` do kit), fotografadas de novo.
+- Acabamento em `solto.py`: 128x128, fundo transparente, peça em 90% da casa, contorno fino e brilho leve. Ícone novo de item: escrever a peça, rodar com `--peca=<id>` e passar no `solto.py`.
+- A arte antiga está em `3d/arte/originais/itens_ate_3112`. Conferidos na mochila nos dois tamanhos (Armas, Roupas, Material e Usáveis).
 
 ## Feito em 31/12: dez montarias raras e doze skins de matéria na Loja do Reino (versão 31/12 · 477)
 Rone, por voz: "criar outros tipos de montarias mas elas teriam a mesma evolução", "uns 10 tipos de montaria. Uma quimera", "Não coloca só montaria. Se você tiver mais skins que você imagina, pode fazer", "só vai ser beleza".
