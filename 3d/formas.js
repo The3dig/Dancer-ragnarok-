@@ -150,7 +150,7 @@ const Formas = (() => {
       a.t += dt; TEMPO.value = a.t % 1000; if (prov) prov.update(dt, st); const noite = Pintura3D.NOITE.value, k = I.br;
       const cor = st.dourado ? 0xffb428 : st.traje && (st.trajeK || 0) >= .2 ? st.traje : I.luz;   /* a marca de classe (fraquinha) não tinge a forma: só traje de verdade */ u.uBorda.value.setHex(cor).multiplyScalar((fase ? .55 : .16) + .25 * noite); if (st.fury) u.uBorda.value.setRGB(1.5, .1, .05);
       a.raiva = lerp1(a.raiva || 0, st.fury ? 1 : 0, dt * 6); const resp = .5 + .5 * Math.sin(a.t * 2.1); u.uPulso.value = k * (.92 + .28 * resp + .75 * a.wa + .9 * a.raiva) * (st.dead ? .25 : 1) * (1 + .15 * noite); u.uDor.value = st.flash ? 1 : Math.max(0, u.uDor.value - dt * 5); u.uBranco.value = a.branco || 0;
-      tinge(u, st.skin, a.t);
+      const gs = typeof Gestos !== 'undefined' ? Gestos : null; tinge(u, gs && gs.pele(a) || st.skin, a.t);
       const op = (.10 + .035 * fase) * (.75 + .25 * resp) * (.55 + .45 * noite) * (fase ? 1 : .3) * (1 + a.wa) * (st.dead ? .2 : 1); luz.material.opacity = Math.min(.75, op); luz.material.color.setHex(cor); if (br) br.material.uniforms.k.value = st.dead ? 0 : .8 + .4 * noite; sb.visible = !st.dead && st.nada === undefined && !(st.jump > 1);
       if (!B) return;
       /* misturar parado, andando e atacando */
@@ -159,7 +159,7 @@ const Formas = (() => {
       /* anda ou corre conforme a velocidade (andar.js); os dois movimentos dividem a mesma passada */
       const nd = st.nada !== undefined, vv = st.vel === undefined ? 6 : st.vel, cr = nd ? 0 : Andar.corre(vv); a.cr = a.cr === undefined ? cr : lerp1(a.cr, cr, dt * 6); a.fz = ((a.fz || 0) + dt * (nd ? 1.2 : Andar.ritmo(vv, I.tam, a.cr))) % 1; A.andando.time = A.correndo.time = a.fz;
       if (A.correndo === A.andando) A.andando.setEffectiveWeight(a.w); else { A.andando.setEffectiveWeight(a.w * (1 - a.cr)); A.correndo.setEffectiveWeight(a.w * a.cr); } A.parado.timeScale = st.dead ? 0 : 1;
-      if (atk > .02) a.ta = .16 + (1 - Math.min(1, atk)) * .62; A.atacando.time = a.ta || 0; A.atacando.setEffectiveWeight(a.wa * 2.2); B.mx.update(dt);
+      if (atk > .02) a.ta = .16 + (1 - Math.min(1, atk)) * .62; A.atacando.time = a.ta || 0; A.atacando.setEffectiveWeight(a.wa * 2.2); if (a.antes) { for (const [o, q] of a.antes) o.quaternion.copy(q); a.antes = null; }   /* o mixer não regrava osso que não mudou no clipe: sem isto o gesto somava a cada quadro */ if (gs && gs.duro(a)) { /* a estátua: guarda a pose uma vez e volta para ela em cada quadro */ if (!a.fixa) { B.mx.update(dt); a.fixa = Object.values(B.ossos).map(o => [o, o.position.clone(), o.quaternion.clone()]); } else for (const [o, p, q] of a.fixa) { o.position.copy(p); o.quaternion.copy(q); } } else { a.fixa = null; B.mx.update(dt); }
       /* o corpo inteiro: pulo, tombo, sentar, nadar */
       giro.position.set(0, (st.jump || 0), 0); giro.quaternion.identity(); giro.scale.setScalar(I.tam * (a.cresce || 1)); const O = B.ossos;
       const joe = JEITO[cls].cai === 'joelhos', ws = joe ? Math.max(a.ws, a.wd) : a.ws;   /* a Lyra não tomba: cai de joelhos, de cabeça baixa */
@@ -169,13 +169,14 @@ const Formas = (() => {
       const pose = ws > .02 || a.wn > .02 || (st.jump === undefined && false) || a.pulo; if (pose) { giro.updateWorldMatrix(true, true);
         if (ws > .02) { const mt = st.jump > 0; for (const [n, s] of [['perna_e', -1], ['perna_d', 1]]) { vira(O[n], EX, -(mt ? .7 : 1.35) * ws); vira(O[n], EZ, s * (mt ? .75 : .18) * ws); } vira(O.braco_e, EX, -.35 * ws); vira(O.braco_d, EX, -.35 * ws); vira(O.tronco, EX, .10 * ws); if (joe && a.wd > .02) { vira(O.tronco, EX, .42 * a.wd); vira(O.cabeca, EX, .34 * a.wd); vira(O.cauda1, EX, -.70 * a.wd); } }
         if (a.wn > .02) { const b = Math.sin(a.t * 9), q = Nado.S && Nado.S.mexe ? 1 : .45, r = a.t * (q > .5 ? 5.2 : 2.6); vira(O.perna_e, EX, (.15 + .55 * b * q) * a.wn); vira(O.perna_d, EX, (.15 - .55 * b * q) * a.wn); if (q > .5) { vira(O.braco_e, EX, (-1.5 + 1.25 * Math.sin(r)) * a.wn); vira(O.braco_d, EX, (-1.5 + 1.25 * Math.sin(r + PI)) * a.wn); } else for (const [n, s] of [['braco_e', -1], ['braco_d', 1]]) vira(O[n], EZ, s * (.5 + .3 * Math.sin(r)) * a.wn); vira(O.cabeca, EX, -.35 * a.wn * (q > .5 ? 1 : 0)); } }
+      if (gs && (st.gesto || a.ges)) { giro.updateWorldMatrix(true, true); a.antes = Object.values(O).map(o => [o, o.quaternion.clone()]); gs.pose(a, st, dt, (n, e, x) => vira(O[n], e === 'x' ? EX : e === 'y' ? EY : EZ, x), giro, st.solta); }   /* 31/12: danças e gestos */
       /* asas: abrem na cena da evolução, tremem no golpe e batem na esquiva */
       if (O.asa_e) { const e = a.abre, bt = 1 + .10 * a.wa * Math.sin(a.t * 24) + (st.plana ? .22 * Math.sin(a.t * 17) : 0); for (const n of ['asa_e', 'asa_d', 'saia']) if (O[n]) O[n].scale.setScalar(Math.max(.001, e) * (n === 'saia' ? 1 : bt)); }
       if ((st.gorro || a.gorro) && typeof Gorro !== 'undefined') Gorro.no3d(a, st.gorro, B, cls, dt, st);   /* 🎅 */
     };
     /* lugar = [altura, frente, raio] do chapéu; corte = [altura, tombo, até onde esconde (distância ao quadrado), largura da boca do elmo: o cabelo comprido sai dali e vai abrindo]; null mostra a cabeça de novo. Com bojo = [altura do meio, raios x, y, z] (capuz, turbante) o rosto que cabe lá dentro continua aparecendo */
     a.esconde = (lugar, corte, bojo) => { if (lugar) { u.uElmo.value.set(lugar[0], lugar[1], lugar[2], bojo ? 2 : 1); if (bojo) u.uBojo.value.fromArray(bojo); u.uCorte.value.set(corte[0], corte[1], corte[2], corte[3] || 0); } else u.uElmo.value.w = 0; };
-    a.dispose = () => { a.morto = true; if (a.gorro) Gorro.tira(a); clearTimeout(tarde); if (prov) prov.dispose(); solta(p); if (B) for (const m of B.malhas) m.material.dispose(); luz.material.dispose(); if (br) { br.geometry.dispose(); br.material.dispose(); } };
+    a.dispose = () => { a.morto = true; if (a.gorro) Gorro.tira(a); if (a.ges && typeof Gestos !== 'undefined') Gestos.tira(a); clearTimeout(tarde); if (prov) prov.dispose(); solta(p); if (B) for (const m of B.malhas) m.material.dispose(); luz.material.dispose(); if (br) { br.geometry.dispose(); br.material.dispose(); } };
     a.mat = luz.material; a.spr = luz; a.shadow = sb; a.set = S0; return a;
   }
   const _c = new THREE.Color(), _w = V(0, 0, 0), _x = V(0, 0, 0);

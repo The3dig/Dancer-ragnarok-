@@ -6,11 +6,11 @@
 // =====================================================================
 'use strict';
 const Barra = (() => {
-  const GAVETA = ['btn-tela', 'btn-auto', 'btn-stat', 'btn-best', 'btn-sit', 'btn-music', 'btn-recordes', 'btn-shop', 'btn-guild', 'btn-help', 'btn-vr', 'btn-moveis'];
+  const GAVETA = ['btn-tela', 'btn-auto', 'btn-stat', 'btn-best', 'btn-sit', 'btn-gestos', 'btn-music', 'btn-recordes', 'btn-shop', 'btn-guild', 'btn-help', 'btn-vr', 'btn-moveis'];
   const HEROI = 'btn-heroi';   /* 27/12 (o Rone: "Onde eu saio pra abrir outro jogador"): trocar de personagem só existia dentro da Ajuda. Agora é a primeira coisa do painel, numa faixa só dela */
   let painel = null, feito = '';
   // ícones pintados no Gemini (04/12), todos no mesmo padrão: quadro azul-escuro, objeto no meio, sem texto (ver arte/PADRAO.md)
-  const ICO = new Set(['btn-tela', 'btn-auto', 'btn-stat', 'btn-best', 'btn-sit', 'btn-music', 'btn-recordes', 'btn-shop', 'btn-guild', 'btn-help', 'btn-vr', 'btn-moveis']);
+  const ICO = new Set(['btn-tela', 'btn-auto', 'btn-stat', 'btn-best', 'btn-sit', 'btn-gestos', 'btn-music', 'btn-recordes', 'btn-shop', 'btn-guild', 'btn-help', 'btn-vr', 'btn-moveis']);
   const nome = b => (b.title || '').replace(/\s*\([^)]*\)\s*$/, '');
   function arrumar() {
     const m = $('menu'); if (!m) return;

@@ -198,13 +198,16 @@ const Loja = (() => {
   async function pendentes() { const sv = await play(); if (!sv || !sv.listPurchases) return; try { for (const p of await sv.listPurchases()) if (PRODUTOS[p.itemId] && !S().compras.includes(p.purchaseToken)) { entregar(p.itemId, p.purchaseToken); if (!PRODUTOS[p.itemId].passe && sv.consume) sv.consume(p.purchaseToken).catch(() => { }); } } catch (e) { } }
 
   // ---------------------------------------------------------------- 🌠 raros: P.loja.raros['categoria:id'] = tem; P.loja.eq[categoria] = usando
-  const RAROS = { entrada: { n: 'Entradas especiais', um: 'Entrada', ic: 'ui/ic_galaxia', de: () => typeof Entradas !== 'undefined' ? Entradas.LISTA : {}, r: 'O que acontece quando você <b>chega à cidade ou se teleporta</b>. Todo mundo em volta vê e ouve.' },
-    montaria: { n: 'Montarias', um: 'Montaria', ic: 'ui/ic_passaro', de: () => typeof Raras3D !== 'undefined' ? Raras3D.LISTA : {}, preco: { 3: 2000, 5: 4000 }, r: 'Todo mundo vê você chegar montado.' } };
+  const RAROS = { entrada: { n: 'Entradas', um: 'Entrada', ic: 'ui/ic_galaxia', de: () => typeof Entradas !== 'undefined' ? Entradas.LISTA : {}, r: 'O que acontece quando você <b>chega à cidade ou se teleporta</b>. Todo mundo em volta vê e ouve.' },
+    montaria: { n: 'Montarias', um: 'Montaria', ic: 'ui/ic_passaro', de: () => typeof Raras3D !== 'undefined' ? Raras3D.LISTA : {}, preco: { 3: 2000, 5: 4000 }, r: 'Todo mundo vê você chegar montado.' },
+    arma: { n: 'Armas', um: 'Arma', ic: 'ui/ic_espadas', de: () => typeof ArmasRaras !== 'undefined' ? ArmasRaras.LISTA : {}, r: 'Ela flutua ao seu lado e golpeia junto com você.' },
+    gesto: { n: 'Gestos', um: 'Gesto', ic: 'ui/btn_gestos', de: () => typeof Gestos !== 'undefined' ? Gestos.VENDA : {}, preco: { 2: 400, 3: 900, 5: 2000 }, r: 'Danças e poses para fazer na praça. Ficam no botão <b>Gestos</b>, dentro do <b>Mais</b>.' } };
+  const rarN = (c, k) => c === 'gesto' ? RAR[k.r][0].replace(/a$/, 'o').replace('Lendária', 'Lendário') : RAR[k.r][0];   /* gesto é masculino */
   const precoR = (c, k) => (RAROS[c].preco || PRECO_RARO)[k.r];
   const temRaro = (c, id) => !!(S().raros && S().raros[c + ':' + id]), usaRaro = c => { const e = S().eq; return e && e[c] || null; };
   function compraRaro(c, id) {   /* uma vez só: quem já tem não paga de novo, nem com toque duplo */
     const s = S(), k = RAROS[c] && RAROS[c].de()[id]; if (!k || temRaro(c, id)) return false; const preco = precoR(c, k); if (!(preco > 0) || !(s.diam >= preco)) return false;
-    s.diam -= preco; (s.raros = s.raros || {})[c + ':' + id] = 1; (s.eq = s.eq || {})[c] = id; Audio8.sfx('level'); log(`🌠 Você comprou <b>${k.n}</b> por ${fmt(preco)} 💎 e já está usando!`, 'gold'); salvar(); return true;
+    s.diam -= preco; (s.raros = s.raros || {})[c + ':' + id] = 1; if (c !== 'gesto') (s.eq = s.eq || {})[c] = id; Audio8.sfx('level'); log(c === 'gesto' ? `🌠 Você comprou o gesto <b>${k.n}</b> por ${fmt(preco)} 💎. Ele está em Mais, Gestos.` : `🌠 Você comprou <b>${k.n}</b> por ${fmt(preco)} 💎 e já está usando!`, 'gold'); salvar(); return true;
   }
   /* compra em dois toques: o primeiro só pergunta; o Sim nasce em outro lugar e só vale depois de meio segundo */
   let conf = null; function pede(chave, preco, nome, fn) {
@@ -242,7 +245,7 @@ const Loja = (() => {
   }
   function fechar() { conf = null; const w = document.getElementById('lojawin'); if (w) w.classList.add('hidden'); Vitrine.larga(); }
   function ir(p) { pag = p; aviso = ''; if (typeof dialogOpen !== 'undefined' && dialogOpen) closeDialog(); const w = janela(); if (typeof fecharJanelas === 'function') fecharJanelas('lojawin'); w.classList.remove('hidden'); Vitrine.entra(w); w.querySelector('.vt-pag').scrollTop = 0; desenhar(); }
-  function abrir() { ir('inicio'); }
+  function abrir(cat) { if (typeof cat === 'string' && RAROS[cat]) { raCat = cat; return ir('raros'); } ir('inicio'); }
   const faixaPasse = () => { const p = passe(); return `<div class="lj-faixa" style="background-image:url('${B()}arte/passe_faixa.webp')"><div><b>Passe Mensal</b><span>Nível <b>${nivel()}</b>/${NIV}</span><em class="${p.prem ? 'pr' : ''}">${p.prem ? 'Premium ativo' : 'Grátis'}</em></div></div>`; };
   function pgInicio() {
     const p = passe(), n = nivel(), sk = skinDoMes(), s = S(), nSk = Object.keys(s.skins).filter(k => s.skins[k] === 1 && SKINS[k]).length, off = typeof Offline !== 'undefined' && Offline.direito, usa = s.usa && SKINS[s.usa];
@@ -252,7 +255,7 @@ const Loja = (() => {
       <div class="lj-cards">
         ${card('passe', 'ui/btn_skill', 'Passe Mensal', temPremio() ? '<b class="lj-al">Prêmio para pegar</b>' : `Nível ${n}/${NIV}${p.prem ? ' · Premium' : ''}`, temPremio() ? 'alerta' : '')}
         ${card('skins', 'ui/tj_sol', 'Skins', usa ? `Vestindo ${usa.n}` : nSk ? `Você tem ${nSk}` : 'Mude a cor do seu herói')}
-        ${card('raros', 'ui/ic_galaxia', 'Raros', usaRaro('entrada') ? `Entrada: ${RAROS.entrada.de()[usaRaro('entrada')]?.n || ''}` : 'Montarias e entradas de cinema')}
+        ${card('raros', 'ui/ic_galaxia', 'Raros', usaRaro('entrada') ? `Entrada: ${RAROS.entrada.de()[usaRaro('entrada')]?.n || ''}` : 'Montarias, armas, danças e entradas')}
         ${card('diam', 'diam_500', 'Diamantes', `Você tem ${fmt(s.diam)}`)}
         ${card('offline', 'ui/ic_lua', 'Caça offline', off ? 'Liberada' : '300 Diamantes por 30 dias')}
         ${card('codigo', 'ui/ic_presente', 'Código de presente', 'Ganhe Diamantes com um código')}
@@ -294,15 +297,15 @@ const Loja = (() => {
   function pgRaros() {
     const C = RAROS[raCat], L = Object.entries(C.de()), us = usaRaro(raCat); if (!C.de()[raSel[raCat]]) raSel[raCat] = us && C.de()[us] ? us : L[0][0];
     const abas = Object.keys(RAROS).length > 1 ? `<div class="lj-sub">${Object.entries(RAROS).map(([id, c]) => `<button class="${id === raCat ? 'on' : ''}" data-rc="${id}">${im(c.ic)}${c.n}</button>`).join('')}</div>` : `<div class="vt-t"><h3>${C.n}</h3><small>${L.filter(([id]) => temRaro(raCat, id)).length} de ${L.length}</small></div>`;
-    const carta = ([id, k]) => { const tem = temRaro(raCat, id), on = tem && us === id; return `<button class="vt-c${id === raSel[raCat] ? ' sel' : ''}" data-ra="${id}" style="--r:${RAR[k.r][1]}"><span><img class="vt-foto" src="${B()}arte/raros/${raCat}_${id}.webp" alt="" loading="lazy" decoding="async"></span><small>${RAR[k.r][0]}</small><b>${k.n}</b><div class="vt-pr${on ? ' usa' : tem ? ' seu' : ''}">${on ? 'Usando' : tem ? 'Sua' : fmt(precoR(raCat, k)) + DI()}</div></button>`; };
+    const carta = ([id, k]) => { const tem = temRaro(raCat, id), on = tem && us === id; return `<button class="vt-c${id === raSel[raCat] ? ' sel' : ''}" data-ra="${id}" style="--r:${RAR[k.r][1]}"><span>${raCat === 'gesto' ? Vitrine.foto({ skin: S().usa && temSkin(S().usa) ? S().usa : null, gesto: id, cor: k.cor }) : `<img class="vt-foto" src="${B()}arte/raros/${raCat}_${id}.webp" alt="" loading="lazy" decoding="async">`}</span><small>${rarN(raCat, k)}</small><b>${k.n}</b><div class="vt-pr${on ? ' usa' : tem ? ' seu' : ''}">${on ? 'Usando' : tem ? (raCat === 'gesto' ? 'Seu' : 'Sua') : fmt(precoR(raCat, k)) + DI()}</div></button>`; };
     return `${abas}<p class="vt-r">${C.r} <b>Só beleza</b>: ${raCat === 'montaria' ? (Montaria.tem() ? 'cresce junto com a sua Valtrion, com os mesmos níveis, a mesma velocidade e os mesmos bônus.' : 'anda na mesma velocidade que você. Dizem que ela cresce para quem descobre um segredo do Reino.') : 'não dá força, velocidade nem proteção.'}</p><div class="vt-g">${L.map(carta).join('')}</div>`;
   }
   let cresceu = false; const nivelMt = () => typeof Ninho !== 'undefined' && Ninho ? Math.max(1, Ninho.nivel()) : 1;
   function fichaRaro(w) {
     const c = raCat, id = raSel[c], k = RAROS[c].de()[id], s = S(), tem = temRaro(c, id), on = tem && usaRaro(c) === id;
-    const acoes = tem ? bt('usar', on ? 'Tirar' : 'Usar', () => { (s.eq = s.eq || {})[c] = on ? null : id; Audio8.sfx('buff'); salvar(); }, on ? 'roxo' : 'ouro') + (on && c === 'entrada' ? bt('fazer', 'Fazer agora', () => { fechar(); if (typeof Entradas !== 'undefined') setTimeout(() => Entradas.faz(), 120); }) : on && c === 'montaria' ? bt('montar', 'Montar agora', () => { fechar(); if (!P.montado) setTimeout(() => Montaria.subir(), 120); }) : '') : pede(c + ':' + id, precoR(c, k), k.n, () => compraRaro(c, id));
-    Vitrine.poe(w, '.vt-nome', Vitrine.nome()); Vitrine.poe(w, '.vt-f', `<h3>${k.n}</h3><small style="color:${RAR[k.r][1]}">${RAROS[c].um} ${RAR[k.r][0].toLowerCase()}</small><p>${k.d}</p>${c === 'montaria' ? `<ul><li>Aura</li><li>Rastro</li><li>${cresceu ? 'Crescida: nível 9' : `Nível ${nivelMt()}`}</li></ul>` : ''}<div class="vt-ac">${acoes}${c === 'montaria' ? bt('cresce', cresceu ? 'Ver a minha' : 'Ver crescida', () => { cresceu = !cresceu; }) : ''}</div>`);
-    const skin = s.usa && temSkin(s.usa) ? s.usa : null; Vitrine.mostra(c === 'montaria' ? { skin, montaria: id, nm: cresceu ? 9 : nivelMt(), cor: k.cor, anda: correndo } : { skin, entrada: id, longe: k.longe || 2.6, cor: k.cor });
+    const acoes = tem && c === 'gesto' ? bt('fazgesto', 'Fazer agora', () => { fechar(); setTimeout(() => Gestos.faz(id), 120); }, 'ouro') : tem ? bt('usar', on ? 'Tirar' : 'Usar', () => { (s.eq = s.eq || {})[c] = on ? null : id; Audio8.sfx('buff'); salvar(); }, on ? 'roxo' : 'ouro') + (on && c === 'entrada' ? bt('fazer', 'Fazer agora', () => { fechar(); if (typeof Entradas !== 'undefined') setTimeout(() => Entradas.faz(), 120); }) : on && c === 'montaria' ? bt('montar', 'Montar agora', () => { fechar(); if (!P.montado) setTimeout(() => Montaria.subir(), 120); }) : '') : pede(c + ':' + id, precoR(c, k), k.n, () => compraRaro(c, id));
+    Vitrine.poe(w, '.vt-nome', Vitrine.nome()); Vitrine.poe(w, '.vt-f', `<h3>${k.n}</h3><small style="color:${RAR[k.r][1]}">${RAROS[c].um} ${rarN(c, k).toLowerCase()}</small><p>${k.d}</p>${c === 'montaria' ? `<ul><li>Aura</li><li>Rastro</li><li>${cresceu ? 'Crescida: nível 9' : `Nível ${nivelMt()}`}</li></ul>` : ''}<div class="vt-ac">${acoes}${c === 'montaria' ? bt('cresce', cresceu ? 'Ver a minha' : 'Ver crescida', () => { cresceu = !cresceu; }) : ''}</div>`);
+    const skin = s.usa && temSkin(s.usa) ? s.usa : null; Vitrine.mostra(c === 'gesto' ? { skin, gesto: id, cor: k.cor, longe: id === 'trono' ? 1.5 : 1.25 } : c === 'arma' ? { skin, arma: id, cor: k.cor, longe: 1.32 } : c === 'montaria' ? { skin, montaria: id, nm: cresceu ? 9 : nivelMt(), cor: k.cor, anda: correndo } : { skin, entrada: id, longe: k.longe || 2.6, cor: k.cor });
   }
   function pgDiam() {
     const bonus = { diamantes_500: 50, diamantes_1200: 200 };
@@ -311,7 +314,7 @@ const Loja = (() => {
       <b>${fmt(p.d - (bonus[sku] || 0))}</b><span>Diamantes</span><i>${p.preco}</i></button>`).join('');
     const vale = (ic, t, v) => `<div>${im(ic)}<span><small>${t}</small><b>${v}</b></span></div>`;
     return `<div class="lj-pacs grande">${cards}</div>
-      <div class="lj-info3 lj-vale">${vale('ui/tj_sol', 'Skins', '150 a 2.500')}${vale('ui/ic_galaxia', 'Raros', '600 a 4.000')}${vale('ui/btn_skill', 'Passe Premium', PASSE_DIAM)}${vale('ui/ic_lua', 'Caça offline', 300)}</div>
+      <div class="lj-info3 lj-vale">${vale('ui/tj_sol', 'Skins', '150 a 2.500')}${vale('ui/ic_galaxia', 'Raros', '400 a 4.000')}${vale('ui/btn_skill', 'Passe Premium', PASSE_DIAM)}${vale('ui/ic_lua', 'Caça offline', 300)}</div>
       <p class="vt-r">Os Diamantes são vendidos pela <b>Google Play</b>, no app Android. Ficam na sua conta: comprou no Android, aparecem aqui também. Também dá para ganhar no Passe e com códigos de presente.</p>`;
   }
   function pgOffline() {

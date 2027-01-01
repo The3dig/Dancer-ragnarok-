@@ -1247,6 +1247,7 @@ body.touch .dtext .arte-topo { max-height: 110px; }
 .lj-info3 small { color: #c9b791; font-size: 12px; } .lj-info3 b { font-size: 16px; color: #ffe6ac; }
 .lj-info3.lj-vale { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lj-certeza { flex: 1 1 100%; margin: 0 !important; font-size: 14px; } .lj-certeza img { width: 17px; height: 17px; vertical-align: -3px; border-radius: 4px; }
 #lojawin .vt-v.parado .vt-anda { display: none; } .lj-sub { display: flex; flex-wrap: wrap; gap: 7px; } .lj-sub button { display: flex; align-items: center; gap: 6px; padding: 5px 12px 5px 6px; border-radius: 12px; border: 1px solid rgba(214,160,80,.45); background: rgba(20,10,12,.6); color: #e8d3a8; font-weight: 800; font-size: 13px; } .lj-sub button.on { background: linear-gradient(180deg, #f8d67e, #c6872a); color: #2b1604; } .lj-sub img { width: 26px; height: 26px; border-radius: 7px; }
+@media (max-height: 480px) { .lj-sub { gap: 5px; flex-wrap: nowrap; } .lj-sub button { padding: 3px 8px 3px 4px; gap: 4px; font-size: 12px; } .lj-sub img { width: 22px; height: 22px; } }
 .lj-vale > div { flex-direction: row; align-items: center; gap: 10px; } .lj-vale img { width: 40px; height: 40px; border-radius: 9px; } .lj-vale span { display: flex; flex-direction: column; } .lj-vale b { color: #9fd6ff; }
 .lj-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; } .lj-linha .lj-info3 { flex: 1 1 380px; } .lj-linha .lj-bts { flex: none; }
 .lj-trilhas { display: flex; gap: 6px; align-items: stretch; }
