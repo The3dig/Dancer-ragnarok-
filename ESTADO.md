@@ -20,6 +20,21 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 01/01: aba Conjuntos no Livro, e o conjunto do nível 20 ao alcance de quem joga sozinho (versão 01/01 · 497)
+Rone: "deveria ter um lugar que mostrasse os combos dos equips no próprio livro", "lvl 20 foi rapidão e aí já nem vai dar pra usar mas quem joga sozinho precisa", "o dos irmãos foi o primeiro combo".
+- **`3d/conjuntos.js` (novo):** a aba fica logo depois do Início. Abre com a **Irmandade Eterna** no lugar de honra (as 8 peças, o amigo de cada uma e o herói dourado), depois "Para o seu nível" e "O próximo", e todos os conjuntos
+  que existem para o herói, do nível mais baixo ao mais alto (23). Na página de cada um: o herói com o capacete dele (foto do `vestido.js`, tirada uma vez), as peças em volta, o que se ganha com cada número de peças, e peça por peça se já
+  tem, quem solta, onde, a dificuldade, a missão que também dá e o botão de ir atrás. Na Irmandade, o botão abre a aventura do amigo.
+- **As contas são do `manual.js`** (`Manual.todos/situacao/degraus/agora/proximo`): o Manual e a aba não podem discordar. Conjunto novo entra sozinho. A aba não conta no rank, nem nos achados, nem dá título.
+- **Chega-se a ela** pelo marcador, pelo Início do Livro, pelo conjunto na ficha da peça (Livro e mochila) e por "Ver no Livro" no conjunto embaixo do herói, na mochila. De código: `Livro.abre({ conj: 'krav20', peca: 'krav20_arma' })`.
+- **Aviso:** 2 níveis antes do conjunto SÓ do herói (nível 20 e Ossário), uma vez (`P.livro.cj`), com o botão que abre a página.
+- **Queda do nível 20:** do 20 ao 40 são 1,2 h de caça, e o conjunto (que já empata com o do 40) pedia 4,5 h e fechava no nível 44; só 15 em 100 o completavam antes do 40. Agora a chance é 5 vezes maior (botas e luvas 2,5%, capacete e
+  armadura 1,5%, anel e colar 1%, arma de 8 a 13% no chefe) e o Doran pede 8 Retalhos em vez de 12: fecha no nível 33, em 0,8 h, e 95 em 100 antes do 40. Com as quatro missões que dão peça, no 32. Com XP uma vez e meia maior, 78 em 100.
+  Conta do `scripts/teste/balanco/sozinho.py` (8 abates por minuto; no jogo de verdade, nível 24 no automático, deu de 5 a 7: muda as horas, não o nível em que fecha). **Ao ligar as faixas 40, 60 e 85, medir do mesmo jeito.**
+- **Junto:** peça guardada no Livro conta como sua no Manual (antes ele mandava caçar de novo); o bônus do conjunto no Manual está em palavras; o Retalho ganhou desenho (era o emoji do carretel); o Campeão Sombrio ganhou o botão que abre a guilda.
+- **Testado** no WebKit deste computador (844×390 e 1366×700): `scripts/livro/t_conjuntos.js`, 62 conferências nos seis heróis e sete níveis, e a caça que começa no botão. **Não testado:** iPhone e Mac de verdade.
+- **Desfazer só a queda:** `CHANCE[20]` e `pede` no `linhagem.js`.
+
 ## Feito em 01/01: castelo e Guerra de Guildas no nível de cada um (versão 01/01 · 496)
 Continuação da revisão dos eventos. Um jogador (nível máximo) contou que o chefe da guilda tinha pouca vida, e o Rone: "O problema é que o ludi tem muito equip bom e a gente que tá começando não tem". **Nunca medir pelo mais forte.**
 - **`3d/forca.js` (novo), a régua dos eventos:** `regua(L)` (dano por segundo de um herói fraco), `medidor()` (o dano vira "segundos de luta", pela raiz: quem bate dez vezes mais rende três), `veste(m, L, {seg, fere})` (bicho no nível
