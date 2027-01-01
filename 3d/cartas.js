@@ -25,7 +25,7 @@ const Cartas = (() => {
   // ---------------- a Cripta das Cartas (o mesmo molde da Mina da Forja)
   const Cripta = criarMasmorra({
     zona: 'cripta', lugar: CRIPTA, nome: 'Cripta das Cartas', icone: '🃏', tempo: 8 * 60, ondas: [10, 12, 14], minLv: 20, limite: 2,   // 2 por semana
-    saida: { x: VIL.x - 9.3, z: VIL.z + 8 },                            // na frente da tenda da Cartomante, em Solmira
+    saida: { x: VIL.x - 12.8, z: VIL.z + 13.8 },                        // na frente da Cartomante, em Solmira
     chefeNome: 'Guardião das Cartas', chefeCurto: 'Guardião', txtOnda: 'saíram das cartas espalhadas',
     corSaida: 0xd8b8ff, corMapa: '#160e22', corTitulo: '#c89aff', sala: R => Masmorra3D.cripta(R), corpo: ['semrosto', 3.0, { tom: [1.25, 1.0, 1.35], bri: [1.7, 1.2, .5], borda: [.75, .5, .95] }],   /* o Guardião das Cartas: capuz com chifres e brilho de ouro */
     drops: chefe => {
