@@ -63,7 +63,7 @@ const Tarefas = (() => {
     mata: { img: 'ic_caveira', onde: () => `Qualquer mapa de caça conta. Use a ${ic('btn_auto')} caça automática para ir mais rápido.` },
     chefe: { img: 'btn_mvp', onde: () => 'Mini-chefes dos mapas, alfas, MVP e os guardiões das Catacumbas.', bt: ['btn_mvp', 'Ver chefes vivos', () => { fechar(); if (typeof MVP !== 'undefined') MVP.abrir('mini'); }] },
     masmorra: { img: 'ic_lanterna', onde: () => 'Mina, Cripta, Templo, Torre ou Abismo: chegue até o fim. As entradas ficam na Central das Masmorras, no Limiar.', bt: ['ic_galaxia', 'Ir à Central', () => { fechar(); if (typeof Central !== 'undefined' && Central.ir) Central.ir(); }] },
-    dano: { img: 'btn_pvp', onde: () => 'Todo dano conta: monstros, chefes e masmorras. Chefes de vida grande enchem a barra rápido.' }
+    dano: { img: 'ic_espadas', onde: () => 'Todo dano conta: monstros, chefes e masmorras. Chefes de vida grande enchem a barra rápido.' }
   };
   const falta = ms => { ms = Math.max(0, ms); const h = Math.floor(ms / 36e5), m = Math.floor(ms % 36e5 / 6e4); return h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : h ? `${h}h ${m}min` : `${m} min`; };
   const meiaNoite = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d - Date.now(); };
@@ -113,7 +113,7 @@ const Tarefas = (() => {
       ['tf-l pd-r', `<div class="tf-an">${anel}<div><b>${feitas}/3</b><small>hoje</small></div></div>
         <p class="tf-ex">Três por dia, iguais para todo mundo, e uma por semana. As três do dia liberam o <b>bônus</b>.</p>
         <div class="tf-h">${ic('ic_lua')}<span><small>Novas do dia em</small><b>${falta(meiaNoite())}</b></span></div>
-        <div class="tf-h">${ic('btn_agenda')}<span><small>A da semana muda em</small><b>${falta(fimSemana())}</b></span></div>
+        <div class="tf-h">${ic('ic_relogio')}<span><small>A da semana muda em</small><b>${falta(fimSemana())}</b></span></div>
         <button class="tf-tr" data-trajes>${ic('inv_roupas')}<span><b>Trajes de classe</b><small>missões de visual</small></span></button>`],
       ['tf-r pd-r', `${Padrao.faixa('ic_faisca', 'Tarefas de hoje', `${feitas} de 3 feitas`)}${dia}${bonus}${Padrao.faixa('ic_trofeu', 'Tarefa da semana', T.sem.pegou ? 'feita' : T.sem.p >= T.sem.n ? 'pronta' : '')}${sem}`]] });
   }

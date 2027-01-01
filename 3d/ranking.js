@@ -28,12 +28,12 @@ const Ranking = (() => {
       if (pt >= 0 || pd >= 0) log(`🏆 Você está no ranking: ${pt >= 0 ? `<b>${pt + 1}º em tempo</b>` : ''}${pt >= 0 && pd >= 0 ? ' e ' : ''}${pd >= 0 ? `<b>${pd + 1}º em dano</b>` : ''}!`, 'gold');
     } catch (e) { }
   }
-  async function mostrar(cat, voltar) {
+  async function mostrar(cat, voltar, veste) {
     let r = null;
     try { r = await Nuvem.api('GET', '/conta/ranking/' + cat); } catch (e) { }
     const lista = (l, f) => l && l.length ? l.map((o, i) => `${['🥇', '🥈', '🥉'][i] || `<b>${i + 1}º</b>`} ${o.nome}${selo(cat, o)} — <b>${f(o)}</b>`).join('<br>') : '<small>Ninguém ainda. Seja o primeiro!</small>';
     const txt = r ? `<div class="rk"><div><b>⏱️ Mais rápidos</b><br>${lista(r.tempo, o => fmt(o.tempo))}</div><div><b>💥 Mais dano</b><br>${lista(r.dano, o => num(o.dano))}</div></div>` : 'Não deu para buscar o ranking agora (sem internet?).';
-    dialog(`🏆 Ranking: ${NOMES[cat]}`, txt, [...(voltar ? [{ label: '← Voltar', fn: () => { voltar(); return true; } }] : []), { label: 'Fechar' }]);
+    dialog(`🏆 Ranking: ${NOMES[cat]}`, txt, [...(voltar ? [{ label: '← Voltar', fn: () => { voltar(); return true; } }] : []), { label: 'Fechar' }]); if (veste) veste();
   }
   // placas de ranking (na porta da Torre e na boca da Cratera): toque/F perto para ver
   const PLACAS = [];
@@ -91,8 +91,8 @@ const Ranking = (() => {
     ftrono: { npc: 'preg_ftrono', cor: '#a070ff', grupo: 'Sozinho ou em grupo (2 a 6)', dura: '15 minutos: 3 ondas, o tenente e o Rei do Vazio', premios: ['frag_fenda', 'lamina_rei_vazio'], premioTxt: 'Baú do chefe só seu: o maior saque de fragmentos e a chance da Lâmina do Rei do Vazio (e de qualquer peça do conjunto). 60 fragmentos trocam pela lâmina.' },
     cata: { cor: '#6ad08a', grupo: 'Sozinho ou em grupo (o andar é dividido)', dura: '10 andares, cada um com o seu Guardião', premios: [], premioTxt: 'O fim do jogo: equipamentos das Catacumbas e a troca semanal do Mórbio. Dificuldade extrema (Nv 110 a 140).' },
   };
-  // arte pintada (folha do Gemini de 05/12): ícone e faixa de cada masmorra
-  const ART = { templo: ['dg_templo', 'bn_templo'], cripta: ['dg_cartas', 'bn_cripta'], minas: ['dg_mina', 'bn_mina'], torre: ['dg_torre', 'bn_torre'], arena: ['dg_arena', 'bn_arena'], forte: ['dg_guerra', 'bn_forte'], abismo: ['dg_cratera', 'bn_abismo'], cata: ['dg_catacumbas', 'bn_cata'], fsinos: ['dg_cratera', 'bn_abismo'], fcinzas: ['dg_cratera', 'bn_abismo'], ftrono: ['dg_cratera', 'bn_abismo'] };   /* 🌀 Fendas: arte provisória (o pedido da pintura está em arte/PEDIDOS_GEMINI.md) */
+  // ícone e faixa de cada masmorra (31/12: esculpidos aqui, scripts/icones/menu)
+  const ART = { templo: ['dg_templo', 'bn_templo'], cripta: ['dg_cartas', 'bn_cripta'], minas: ['dg_mina', 'bn_mina'], torre: ['dg_torre', 'bn_torre'], arena: ['dg_arena', 'bn_arena'], forte: ['dg_guerra', 'bn_forte'], abismo: ['dg_cratera', 'bn_abismo'], cata: ['dg_catacumbas', 'bn_cata'], fsinos: ['selo_dg_fsinos', 'bn_fsinos'], fcinzas: ['selo_dg_fcinzas', 'bn_fcinzas'], ftrono: ['selo_dg_ftrono', 'bn_ftrono'] };
   let selM = 'templo';
   const MASM2 = () => [...MASM(), { cat: 'cata', ic: '⚰️', quem: 'a entrada das Catacumbas', nome: 'Catacumbas do Ossário', onde: 'Limiar do Ossário (a passagem é com o Mórbio, perto do Guia de Viagem)', nivel: '110+', sem: 'sem limite', txt: '10 andares de labirinto, cada um com o seu tema, o seu Guardião e, no último, o Rei. Depois dele, a Porta Final.', pos: () => null, ir: () => { fecharM(); if (typeof Central !== 'undefined' && Central && Central.ir) Central.ir(); else if (typeof Catacumba !== 'undefined') Catacumba.irLimiar(); } },
     ...(typeof Fendas !== 'undefined' && Fendas ? Fendas.FENDAS.filter(F => MASMORRAS[F.zona]).map(F => { const D = MASMORRAS[F.zona], Lm = D.nivelMin();
@@ -136,7 +136,7 @@ const Ranking = (() => {
       ['ms-det', `<div class="ms-rol pd-r"><div class="ms-capa"${ART[m.cat] ? ` style="--bn:url(${window.GAME_BASE || ''}arte/ui/${ART[m.cat][1]}.webp)"` : ''}><span class="pd-q ms-big">${arte(m)}</span><div><h3>${m.nome}</h3><small>Nível ${m.nivel}</small></div></div>
           ${v ? `<div class="ms-pips">${Array.from({ length: v.lim }, (_, i) => `<i class="${i < v.r ? 'on' : ''}"></i>`).join('')}<span>${v.r ? `Restam <b>${v.r} de ${v.lim}</b> entradas esta semana` : '<b>Sem entradas</b>: abre de novo na segunda-feira'}</span></div>` : ''}
           <p class="ms-txt">${m.txt}</p>
-          <div class="ms-fichas">${fic('btn_grupo', 'Quem vai', X.grupo || 'Todos')}${fic('btn_agenda', 'Como é', X.dura || 'Sem tempo marcado')}${fic('ic_mapa', 'Onde fica', m.onde)}${fic('ic_bilhete', 'Limite', m.sem || 'sem limite')}</div>
+          <div class="ms-fichas">${fic('btn_grupo', 'Quem vai', X.grupo || 'Todos')}${fic('ic_relogio', 'Como é', X.dura || 'Sem tempo marcado')}${fic('ic_mapa', 'Onde fica', m.onde)}${fic('ic_bilhete', 'Limite', m.sem || 'sem limite')}</div>
           <div class="ms-prem">${Padrao.faixa('ic_presente', 'O que ganha')}<p>${X.premioTxt || ''}</p>${prem ? `<div class="ms-ps">${prem}</div>` : ''}</div></div>
         <div class="ms-bts">${X.npc ? `<button class="pd-b" data-ac="entrar"${v && !v.r ? ' disabled' : ''}>${ic('st_atk')}Entrar agora</button>` : ''}<button class="pd-b${X.npc ? ' s' : ''}" data-ac="ir">${ic('ic_pegada')}${m.ir ? 'Ir à Central' : 'Ir até lá'}</button>${rec}${X.npc ? '<small>Ao entrar, você escolhe o nível (de 1 a 5) e se vai sozinho ou com o grupo.</small>' : ''}</div>`]] });
   }

@@ -32,7 +32,7 @@ const Agenda = (() => {
   // ---------------- os eventos. g: guilda, mundo (chefes e batalhas de todos), vila (o dia inteiro), hora (toda hora)
   const FAZ_CASTELO = { monstros: 'Monstros saem das paredes do saguão. Cada um que cai vale 1 ponto.', chefe: 'O Campeão Sombrio invade o saguão, e a guilda inteira enfrenta o mesmo chefe. Quem ajuda ganha 6 pontos e concorre às peças dele.', baus: '12 baús escondidos pelo saguão. Abra todos, mas cuidado: alguns são mímicos e mordem.',
     pvp: 'Duelo entre os membros, todos com a mesma força. São 3 rodadas, e cada derrubada vale 1 ponto.', bonecos: 'Bata nos bonecos de treino do arsenal. Quanto mais dano, mais pontos (até 12).' };
-  const IMG_CASTELO = { monstros: 'ic_caveira', chefe: 'btn_mvp', baus: 'ic_caixote', pvp: 'btn_pvp', bonecos: 'inv_armas' };
+  const IMG_CASTELO = { monstros: 'ic_caveira', chefe: 'btn_mvp', baus: 'ic_caixote', pvp: 'ic_espadas', bonecos: 'inv_armas' };
   const TIPOS = {
     castelo: { g: 'guilda', de: () => typeof Castelo !== 'undefined' && Castelo, monta: o => { const n = semEmoji(Castelo.NOME[o.tipo]); return { nome: n, curto: n.replace(/ \(PvP\)/, ''), img: IMG_CASTELO[o.tipo] || 'btn_guild', onde: 'Castelo da Guilda', rep: `Toda ${SEM[new Date(o.t0).getDay()]}`,
       como: temGuilda() ? 'O botão abaixo leva direto para dentro do castelo.' : 'Só quem é de uma guilda entra no castelo.', faz: FAZ_CASTELO[o.tipo] || maiuscula(Castelo.DESC[o.tipo]) + '.', mais: 'A cada 5 pontos na noite, um prêmio. Os pontos também viram XP para a guilda.', irTxt: temGuilda() ? 'Entrar no castelo' : 'Ver as guildas', ir: () => { fechar(); if (temGuilda()) Castelo.entrar(); else Guilda.abrir(true); } }; } },
@@ -53,7 +53,7 @@ const Agenda = (() => {
       faz: `${f.txt} Cada um dá um presente, e achar os ${N} dá o prêmio do dia.`, mais: o.hoje ? `Você já achou ${n} de ${N} hoje.` : '', conta: o.hoje ? `${n} de ${N}` : '', ir: o.hoje ? () => { const c = f.c(); anda(c.x, c.z, zona(f.z)); } : null }; } },
     morbio: { g: 'vila', dia: 1, de: () => typeof Catacumba !== 'undefined' && Catacumba && { ocasioes: porDia }, monta: o => { const q = Catacumba.DIAS_MORBIO[new Date(o.t0).getDay()]; return { nome: 'Mórbio, o Coveiro', curto: 'Mórbio: ' + ({ vigilia: 'Vigília' }[q[0]] || maiuscula(q[0])), img: 'ic_lanterna', onde: q[1], rep: 'Todo dia, cada dia numa cidade', como: 'Fica perto do Guia de Viagem da cidade: procure a lanterna verde.',
       faz: 'Ele abre a passagem para as Catacumbas (nível 110 para cima) e troca os triângulos por peças, uma por semana.', ir: o.hoje ? () => { const c = Catacumba.hoje(); anda(c.x, c.z, 'o Mórbio'); } : null }; } },
-    surpresa: { g: 'hora', de: () => typeof Eventos !== 'undefined' && Eventos, monta: o => { const on = o.t0 <= Date.now(), lug = on && (o.tipo === 'invasao' || o.tipo === 'mercador'); return { nome: on ? semEmoji(Eventos.NOMES[o.tipo]) : 'Evento surpresa', img: { dourada: 'ic_faisca', invasao: 'btn_pvp', estrelas: 'ic_galaxia', mercador: 'btn_shop' }[on ? o.tipo : 'dourada'], onde: lug ? o.cid.n : on ? 'Em todo o Reino' : 'Só se descobre na hora', rep: 'Toda hora',
+    surpresa: { g: 'hora', de: () => typeof Eventos !== 'undefined' && Eventos, monta: o => { const on = o.t0 <= Date.now(), lug = on && (o.tipo === 'invasao' || o.tipo === 'mercador'); return { nome: on ? semEmoji(Eventos.NOMES[o.tipo]) : 'Evento surpresa', img: { dourada: 'ic_faisca', invasao: 'ic_espadas', estrelas: 'ic_galaxia', mercador: 'btn_shop' }[on ? o.tipo : 'dourada'], onde: lug ? o.cid.n : on ? 'Em todo o Reino' : 'Só se descobre na hora', rep: 'Toda hora',
       como: lug ? 'O botão abaixo leva você até a praça.' : 'Não precisa ir a lugar nenhum: basta estar jogando.', faz: on ? maiuscula(Eventos.DESC(o)) : 'Pode ser Hora Dourada, Invasão, Chuva de Estrelas ou o Mercador Raro. O sorteio é igual para todo mundo.', ir: lug ? () => anda(o.cid.c.x, o.cid.c.z + 4, o.cid.n) : null }; } },
     campo: { g: 'hora', de: () => typeof Chefes !== 'undefined' && Chefes, monta: o => ({ nome: o.B.name, img: 'btn_mvp', onde: maiuscula(o.B.where.replace(/^(na|no|nas|nos) /, '')), sub: 'Chefe de campo, ' + o.B.where, rep: 'A cada duas horas, em rodízio com outros três', como: 'O botão abaixo leva você até o lugar.', faz: `Chefe de campo, nível ${o.B.lv}. A vida é dividida entre todos os que estão lá: junte um grupo.`, ir: () => anda(o.spot[0], o.spot[1], o.B.name) }) },
   };
@@ -82,7 +82,7 @@ const Agenda = (() => {
 
   // ---------------- a janela
   let aba = 'agora', det = null, rel = null;
-  const ABAS = [['agora', 'btn_agenda', 'Agora'], ['semana', 'btn_tarefas', 'Semana'], ['guilda', 'btn_guild', 'Guilda']];
+  const ABAS = [['agora', 'btn_agenda', 'Agora'], ['semana', 'ic_relogio', 'Semana'], ['guilda', 'btn_guild', 'Guilda']];
   const selo = o => o.g === 'guilda' ? '<i class="ag-gd">da guilda</i>' : '';
   const cartao = (o, quando) => `<button class="ag-l g-${o.g}${o.on ? ' on' : ''}" data-ev="${o.id}">${img(o.img)}<span class="ag-tx"><b>${o.nome}</b><small>${o.sub || o.onde}</small>${selo(o)}</span><span class="ag-qd">${quando}</span></button>`;
   const acaba = o => `<b class="ag-vivo">AGORA</b><small>acaba em ${falta(o.t1 - Date.now())}</small>`, vem = o => `<b>${falta(o.t0 - Date.now())}</b><small>${quandoDia(marco(o.t0, o).getTime())}, ${hora(o.t0, o)}</small>`;
@@ -93,7 +93,7 @@ const Agenda = (() => {
     return `<div class="ag-dois"><section class="pd-r">${Padrao.faixa('btn_agenda', 'Acontecendo agora')}${on.map(o => cartao(o, acaba(o))).join('')}${caiu.map(o => `<div class="ag-vz">✅ <b>${o.nome}</b> já caiu desta vez.</div>`).join('')}${on.length || caiu.length ? '' : prox[0] ? `<div class="ag-vz">Nenhum evento de hora marcada neste momento.<br>O próximo é <b>${prox[0].nome}</b>, em <b>${falta(prox[0].t0 - n)}</b>.</div>` : ''}
         ${Padrao.faixa('tj_sol', 'Hoje, o dia inteiro')}${V.map(o => cartao(o, o.conta ? `<b>${o.conta}</b><small>achados</small>` : '<small>até a meia-noite</small>')).join('')}
         ${Padrao.faixa('ic_ciclo', 'Toda hora')}${hr.map(o => cartao(o, o.on ? acaba(o) : `<b>${falta(o.t0 - n)}</b><small>às ${hora(o.t0, o)}</small>`)).join('')}</section>
-      <section class="pd-r">${Padrao.faixa('btn_tarefas', 'A seguir')}${prox.map(o => cartao(o, vem(o))).join('')}</section></div>`;
+      <section class="pd-r">${Padrao.faixa('ic_relogio', 'A seguir')}${prox.map(o => cartao(o, vem(o))).join('')}</section></div>`;
   }
   function pagSemana() {
     const L = lista(meiaNoite(0), meiaNoite(7), MARCADOS), V = lista(meiaNoite(0), meiaNoite(7), VILA); let h = '';

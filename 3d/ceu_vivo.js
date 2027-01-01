@@ -203,9 +203,14 @@ const CeuVivo = (() => {
     if (cena) return false; let k = 0; const r = () => sorte(semente, ++k); cena = { nome, espera: true }; ultima = performance.now(); try { Som.traz && Som.traz('ceu'); const c = await CENAS[nome](r); if (!cena || !aoAr()) { for (const b of c.bichos) tira(b); cena = null; return false; } cena = { nome, t: 0, ...c }; return true; } catch (e) { cena = null; return false; }
   }
   function acaba() { if (!cena) return; for (const b of (cena.bichos || []).slice()) { if (b.jato) { scene.remove(b.jato); b.jato = b.sopro = null; } if (!b.morto) tira(b); } cena = null; if (olhar && olhar.t < olhar.seg) olhar.t = olhar.seg; if (somb) somb.visible = false; if (luz) luz.intensity = 0; }
+  /* 31/12: uma criatura que passa por causa de alguém (entradas.js): voa num trilho dado, fora das cenas do relógio, no mundo ou num palco (pai) */
+  const visitas = []; async function visita(nome, o) {
+    const X = await traz(nome); if (o.vivo && !o.vivo()) return; const b = nasce(nome, X, 0, 0, 0, 0, o.k || 1); if (o.pai) o.pai.add(b.m); b.trilho = o.trilho; o.trilho(0, b.pos); const q = new V3(); o.trilho(.05, q); b.yaw = atan2(q.x - b.pos.x, q.z - b.pos.z); if (o.fogo) { b.u.uPedra.value = 1; b.u.uFogoB.value = 1; } visitas.push({ b, o, t: 0 });
+  }
+  function andaVisitas(dt) { for (let i = visitas.length - 1; i >= 0; i--) { const { b, o } = visitas[i], v = visitas[i]; v.t += dt; if (v.t > o.dur || (o.vivo && !o.vivo())) { if (o.pai) o.pai.remove(b.m); tira(b); visitas.splice(i, 1); continue; } anda(b, dt); if (o.urra && v.t > o.urra && !v.urrou) { v.urrou = 1; if (!o.mudo) urra(b, { vol: o.pai ? .5 : 1.1, perto: 60 }); else { b.bocaQ = 1; setTimeout(() => { b.bocaQ = 0; }, 1500); } } } }
   let fatia = -1, conf = 0, fora = 0, viu = 0, ligado = true;
   function update(dt) {
-    guia(min(.05, dt)); if (cena && !cena.espera) {
+    guia(min(.05, dt)); if (visitas.length) andaVisitas(min(.05, dt)); if (cena && !cena.espera) {
       if (!aoAr()) return acaba(); const d = min(.05, dt); cena.t += d; for (const q of cena.hora || []) if (!q.foi && cena.t >= q[0]) { q.foi = 1; q[1](); } let fim = false; try { fim = cena.passo(cena.t, d); } catch (e) { fim = true; } for (const b of cena.bichos) if (!b.morto) { anda(b, d); jato(b, d); } if (fim || cena.t > cena.dur) acaba(); return;
     }
     if (!ligado || cena || (conf -= dt) > 0) return; conf = 1; if (!aoAr()) { fora = 0; return; } fora += 1;
@@ -214,5 +219,5 @@ const CeuVivo = (() => {
     if (!viu && fora > 70 && !lutaGrande()) { viu = 1; fatia = F; return void comeca('rasante', F * 7 + id); }
     if (F === fatia || fora < 12 || performance.now() - ultima < 70000) return; if (sorte(F, id + 3) > .62) { fatia = F; return; } if (s < 12 + 80 * sorte(F, id + 9)) return; fatia = F; const L = LASTDAY && LASTDAY.night > .55 ? NOITE : LISTA[mapa]; let n = L[floor(sorte(F, id + 21) * L.length)]; if (n === 'rasante' && lutaGrande()) n = 'bando'; viu = 1; comeca(n, F * 7 + id);
   }
-  return { BICHO, EXTRA, CENAS, cena: (n, s) => comeca(n, s), acaba, update, vivos, traz, get atual() { return cena; }, get ligado() { return ligado; }, set ligado(v) { ligado = v; } };
+  return { BICHO, EXTRA, CENAS, cena: (n, s) => comeca(n, s), acaba, update, vivos, traz, visita, olha, get atual() { return cena; }, get ligado() { return ligado; }, set ligado(v) { ligado = v; } };
 })();

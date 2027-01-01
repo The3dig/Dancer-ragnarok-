@@ -22,6 +22,8 @@ const Grupo = (() => {
     dialog(`${ui(ic)}<span>${titulo}</span>`, `${z ? `<div class="gd-z" style="background-image:url(${window.GAME_BASE || ''}arte/ui/${GrupoTela.fundo(z)}.webp)"></div>` : ''}${f ? `<div class="gd-q"><div class="gd-f" data-p="${esc(r.peer)}">${f}</div><div>${h}</div></div>` : h}`, opts); $('dialog').classList.add('madeira'); if (perg) $('dialog').classList.add('perg');
   }
   /* onde o companheiro está, em poucas palavras */
+  /* o nome do lugar de qualquer um, você também (janela do grupo; o Rone, 31/12: "ali fala onde ele está isso acontece pra todos pq é muito bom isso") */
+  function mapa(x, z) { if (inTower(z)) { const f = floorAt(x, z); if (f && typeof f.i === 'number' && !f.casa && !f.mina && typeof Tower !== 'undefined') return Tower.nomeAndar(f.i).replace(/^(\d+º andar)$/, '$1 da Torre').replace(/^t/, 'T'); } return ((ZONES[zoneOf(x, z)] || {}).name || 'Em outro lugar').replace(/^(Capítulo \S+) · .*/, '$1'); }
   function lugar(r) { if (r.s && r.s.st === 'd') return 'caído'; if (inTower(r.z)) { const f = floorAt(r.x, r.z); if (f && typeof f.i === 'number' && !f.casa && !f.mina && typeof Tower !== 'undefined') return juntos(r.x, r.z, P.x, P.z) ? 'no mesmo andar' : Tower.nomeAndar(f.i); } if (juntos(r.x, r.z, P.x, P.z)) return perto(r) ? 'perto' : `a ${Math.round(Math.hypot(r.x - P.x, r.z - P.z))} m`; return (ZONES[zoneOf(r.x, r.z)] || {}).name || 'em outro lugar'; }
   function pedirMasmorra(o) {
     const M = membros(); if (!M.length) { o.comecar(); return; }
@@ -355,5 +357,5 @@ const Grupo = (() => {
 
     if (!$('btn-grupo')) { const b = document.createElement('button'); b.id = 'btn-grupo'; b.title = 'Grupo'; b.textContent = '👥'; b.onclick = painel; $('menu').insertBefore(b, $('btn-help')); }
   }
-  return { lider, souLider, passarLider, montar, forca, janelinha, lugar, VAGAS, abrirGrupo, fecharGrupo, abertos, pedirEntrada, pediu, get anuncio() { return anuncio; }, avisarMorte, juntos, repartidor, pedirMasmorra, init, update, pres, painel, html, membros, doGrupo, convidar, sair, sortear, enviar, parteXp, quantosPerto, parteDoMatador, peso, apoio, PERTO };
+  return { lider, souLider, passarLider, montar, forca, janelinha, lugar, mapa, VAGAS, abrirGrupo, fecharGrupo, abertos, pedirEntrada, pediu, get anuncio() { return anuncio; }, avisarMorte, juntos, repartidor, pedirMasmorra, init, update, pres, painel, html, membros, doGrupo, convidar, sair, sortear, enviar, parteXp, quantosPerto, parteDoMatador, peso, apoio, PERTO };
 })();

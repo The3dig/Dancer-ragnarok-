@@ -66,18 +66,18 @@ const Central = (() => {
     templo: { nome: 'Pregoeiro Tácio', fala: eu => `🎩 <b>Respeitável público!</b> Chegue mais, ${eu}, chegue mais! Atrás desta porta, o <b>Templo do Eco Selado</b>: seis salas de <b>enigmas, alavancas e armadilhas</b>, e um Guardião esperando no fim. Aqui não basta braço forte: é <b>cabeça, olho e reflexo</b>!<br><br>Nível recomendado: <b>30 ou mais</b>. Você ainda pode entrar <b>${Templo.restam()} de 3 vezes</b> esta semana. ${semanaTxt}`,
       ops: eu => [{ label: `🏛️ Entrar sozinho · restam ${Templo.restam()} de 3`, fn: () => { Templo.entrar(); } },
         { label: Templo.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Templo.corridaDoGrupo().nome} já começou)` : '👥 Montar o grupo e entrar, com gente ou bots (2 a 6: guardião mais forte, baú maior)', fn: () => { Templo.entrar('grupo'); } },
-        { label: '🏆 Ranking do Templo', fn: () => { Ranking.mostrar('templo', () => falar('templo')); return true; } }] },
+        { label: '🏆 Ranking do Templo', fn: () => { Ranking.mostrar('templo', () => falar('templo'), () => veste('templo')); return true; } }] },
     cripta: { nome: 'Pregoeira Belmira', fala: eu => `🎩 <b>Senhoras e senhores!</b> Venha ver, ${eu}, venha ver! Esta é a <b>Cripta das Cartas</b>: ondas de monstros que guardam os <b>🧩 Fragmentos Arcanos</b> e as raras <b>Cartas Arcanas</b>. São <b>5 níveis de dificuldade</b>, do Nv 20 ao 150: quanto mais difícil, maior o saque!<br><br>Você ainda pode entrar <b>${Cartas.Cripta.restam()} de ${Cartas.Cripta.limite} vezes</b> esta semana. ${semanaTxt}<br><small>Os fragmentos viram cartas com a Cartomante Zaíra, em Solmira.</small>`,
       ops: eu => [{ label: `🃏 Entrar sozinho · restam ${Cartas.Cripta.restam()} de ${Cartas.Cripta.limite}`, fn: () => { Cartas.Cripta.entrar(); } },
         { label: Cartas.Cripta.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Cartas.Cripta.corridaDoGrupo().nome} já começou)` : '👥 Montar o grupo e entrar, com gente ou bots (2 a 6: mais difícil, saque maior)', fn: () => { Cartas.Cripta.entrar('grupo'); } },
-        { label: '🏆 Ranking da Cripta', fn: () => { Ranking.mostrar('cripta', () => falar('cripta')); return true; } }] },
+        { label: '🏆 Ranking da Cripta', fn: () => { Ranking.mostrar('cripta', () => falar('cripta'), () => veste('cripta')); return true; } }] },
     arena: { nome: 'Pregoeiro Gaspar', fala: eu => `🎩 <b>Atenção, atenção!</b> O maior espetáculo do Limiar, ${eu}! Na <b>Arena de Duelos</b> você enfrenta outros jogadores de verdade, um contra um. <small>(A Arena das Facções é outra: siga a ponte ao sul.)</small> Aqui <b>ninguém perde nada</b> além do orgulho: caiu, volta na porta com a vida cheia. Cada vitória sobe no <b>placar da temporada</b>, que vira no dia 1º de cada mês.<br><br>Entradas: <b>sem limite</b>, quantas vezes quiser!`,
       ops: eu => [{ label: '⚔️ Entrar na Arena de Duelos', fn: () => { Arena.entrar(); } },
-        { label: '🏆 Placar da temporada', fn: () => { Arena.ranking(() => falar('arena')); return true; } }] },
+        { label: '🏆 Placar da temporada', fn: () => { Arena.ranking(() => falar('arena'), () => veste('arena')); return true; } }] },
     mina: { nome: 'Pregoeiro Bertoldo', fala: eu => `🎩 <b>Venha, venha, ${eu}!</b> A <b>Mina da Forja</b> do Ferreiro Doran: ondas de monstros nas galerias e o <b>Capataz da Mina</b> no fundo. Lá caem o <b>Minério Rúnico</b>, a <b>Pedra de Têmpera</b> e o raro <b>Selo da Forja</b>, tudo para o refino. São <b>5 entradas por semana</b>.`,
       ops: eu => [{ label: `⛏️ Entrar sozinho · restam ${Minas.restam()} de ${Minas.limite}`, fn: () => { Minas.entrar(); } },
         { label: Minas.corridaDoGrupo() ? `👥 Entrar com o seu grupo (${Minas.corridaDoGrupo().nome} já começou)` : '👥 Montar o grupo e entrar, com gente ou bots (2 a 6: mais difícil, saque maior)', fn: () => { Minas.entrar('grupo'); } },
-        { label: '🏆 Ranking da Mina', fn: () => { Ranking.mostrar('minas', () => falar('mina')); return true; } }] },
+        { label: '🏆 Ranking da Mina', fn: () => { Ranking.mostrar('minas', () => falar('mina'), () => veste('mina')); return true; } }] },
   };
   /* 🌀 pregoeiros das Fendas do Vazio */
   if (typeof Fendas !== 'undefined' && Fendas) for (const F of Fendas.FENDAS) { const D = MASMORRAS[F.zona]; if (!D) continue; const nomes = { fsinos: 'Sineira Odália', fcinzas: 'Cinzeiro Brás', ftrono: 'Arauto Severino' };
@@ -90,9 +90,18 @@ const Central = (() => {
         `<br><small>Se cair ou sair no meio, volte pelo portal: a corrida continua sem gastar outra entrada.</small>`; },
       ops: eu => [{ label: `${F.icone} Entrar sozinho · restam ${D.restam()} de ${D.limite}`, fn: () => { D.entrar(); } },
         { label: D.corridaDoGrupo() ? `👥 Entrar com quem já está lá dentro (${String(D.corridaDoGrupo().nome || '').replace(/[<>&]/g, '')})` : '👥 Montar o grupo e entrar, com gente ou bots (2 a 6: monstros mais fortes, mais XP)', fn: () => { D.entrar('grupo'); } },
-        { label: `🌀 Trocar fragmentos (você tem ${(P.inv && P.inv.frag_fenda) || 0})`, fn: () => { Fendas.trocar(F.zona, () => falar(F.zona)); return true; } },
-        { label: '❓ Como vencer o chefe', fn: () => { dialog(`${F.icone} ${F.nome}`, F.dicaChefe, [{ label: 'Voltar', fn: () => { falar(F.zona); return true; } }]); return true; } }] }; }
-  function falar(id) { const p = PREG[id], eu = (P && P.name) || 'viajante'; if (typeof Audio8 !== 'undefined') Audio8.sfx('pick'); dialog(`💬 ${p.nome}`, p.fala(eu), [...p.ops(eu), ...grupos(id), { label: 'Até mais' }]); }
+        { label: `🌀 Trocar fragmentos (você tem ${(P.inv && P.inv.frag_fenda) || 0})`, fn: () => { Fendas.trocar(F.zona, () => falar(F.zona)); veste(F.zona); return true; } },
+        { label: '❓ Como vencer o chefe', fn: () => { dialog(`${F.icone} ${F.nome}`, F.dicaChefe, [{ label: 'Voltar', fn: () => { falar(F.zona); return true; } }]); veste(F.zona); return true; } }] }; }
+  function falar(id) { const p = PREG[id], eu = (P && P.name) || 'viajante'; if (typeof Audio8 !== 'undefined') Audio8.sfx('pick'); const [o1, ...os] = p.ops(eu); dialog(`💬 ${p.nome}`, p.fala(eu).replace(/^(🎩|📖|🔴)\s*/u, ''), [{ ...o1, html: `<img class="ico-in ico-em" src="${BASE()}arte/ui/selo_dg_${id}.webp" alt="">${o1.label.replace(/^[^\p{L}]+/u, '')}` }, ...os, ...grupos(id), { label: 'Até mais' }]); veste(id); }
+  /* 31/12 (o Rone: "no menu dos npc do limiar devem estar iguais"): a janela de cada porta com a cena dela no alto e o selo redondo. Só aparência: vale para a
+     conversa do pregoeiro e para o que se abre a partir dela (ranking, troca de fragmentos, dica do chefe, poço das Catacumbas). As cenas saem de scripts/icones/menu/faixas.py e faixas2.py */
+  const BASE = () => window.GAME_BASE || '', CENA = { jfliper: 'fliper' };
+  function veste(id) {
+    const d = document.getElementById('dialog'), t = d && !d.classList.contains('hidden') && d.querySelector('.wt'), D = id === 'cata' ? { nome: 'Catacumbas do Ossário', lv: 'Nv 110 a 140', css: '#6aff9a' } : DG.find(q => q.id === id); if (!t || !D || t.querySelector('.pt-n')) return;
+    const x = t.querySelector('.x'), nome = [...t.childNodes].filter(q => q !== x).map(q => q.textContent).join('').replace(/\s+/g, ' ').trim(); [...t.childNodes].forEach(q => { if (q !== x) q.remove(); });
+    const h = document.createElement('div'); h.className = 'pt-n'; h.innerHTML = `<img src="${BASE()}arte/ui/selo_dg_${id}.webp" alt=""><span><b></b><small></small></span>`; h.querySelector('b').textContent = nome; h.querySelector('small').textContent = nome.includes(D.nome) ? D.lv : `${D.nome} · ${D.lv}`; t.prepend(h);
+    t.style.backgroundImage = `linear-gradient(90deg, rgba(14,8,20,.90) 0%, rgba(14,8,20,.62) 42%, rgba(14,8,20,0) 84%), url("${BASE()}arte/ui/bn_${CENA[id] || id}.webp")`; d.style.setProperty('--pt', D.css || '#ffd77a'); d.classList.add('porta');
+  }
   /* 31/12: já tem gente de verdade juntando grupo para esta masmorra? Mostra a lista (grupo_fins.js) */
   function grupos(id) { const f = 'dg:' + ({ templo: 'eco', mina: 'minas' }[id] || id), n = typeof Grupo !== 'undefined' && Grupo.abertos ? Grupo.abertos().filter(g => g.fim.f === f && !g.nao).length : 0; return n ? [{ label: n > 1 ? `👥 Ver ${n} grupos abertos para cá` : '👥 Ver 1 grupo aberto para cá', fn: () => { GrupoTela.abre(null, 'abertos'); } }] : []; }
   const pregs = [];
@@ -182,8 +191,8 @@ const Central = (() => {
   const opcao = () => noLimiar() ? [] : [{ label: '🌀 Ir à Central das Masmorras (Limiar)', fn: () => { closeDialog(); ir(); } }];
   /* as portas para o mapa do Limiar (mapa grande): onde fica cada uma e o ponto onde o herói para na frente dela */
   function portas() {
-    const L = C.LIM, R = DG.filter(d => !d.segredo).map(d => ({ id: d.id, nome: d.nome, lv: d.lv, css: d.css, ic: 'ui/selo_dg_' + d.id, x: L.x + d.x, z: L.z + d.z, px: L.x + d.x + Math.sin(d.ry) * 21, pz: L.z + d.z + Math.cos(d.ry) * 21 })); R.unshift({ id: 'cata', nome: 'Catacumbas do Ossário', lv: 'Nv 110+', css: '#6aff9a', ic: 'ui/ic_caveira', x: L.x, z: L.z - 88, px: L.x, pz: L.z - 64 });
-    if (typeof ArenaFac !== 'undefined' && ArenaFac) { const [x, z] = ArenaFac.doQuadro(ArenaFac.AC.x + ArenaFac.R - 8, 0), [ax, az] = ArenaFac.doQuadro(ArenaFac.AC.x, 0); R.push({ id: 'facc', nome: 'Arena das Facções', lv: 'pela ponte ao sul', css: '#ffd870', ic: 'ui/dg_guerra', x: L.x + ax, z: L.z + az, px: L.x + x, pz: L.z + z }); } return R;
+    const L = C.LIM, R = DG.filter(d => !d.segredo).map(d => ({ id: d.id, nome: d.nome, lv: d.lv, css: d.css, ic: 'ui/selo_dg_' + d.id, x: L.x + d.x, z: L.z + d.z, px: L.x + d.x + Math.sin(d.ry) * 21, pz: L.z + d.z + Math.cos(d.ry) * 21 })); R.unshift({ id: 'cata', nome: 'Catacumbas do Ossário', lv: 'Nv 110+', css: '#6aff9a', ic: 'ui/selo_dg_cata', x: L.x, z: L.z - 88, px: L.x, pz: L.z - 64 });
+    if (typeof ArenaFac !== 'undefined' && ArenaFac) { const [x, z] = ArenaFac.doQuadro(ArenaFac.AC.x + ArenaFac.R - 8, 0), [ax, az] = ArenaFac.doQuadro(ArenaFac.AC.x, 0); R.push({ id: 'facc', nome: 'Arena das Facções', lv: 'pela ponte ao sul', css: '#ffd870', ic: 'ui/selo_dg_facc', x: L.x + ax, z: L.z + az, px: L.x + x, pz: L.z + z }); } return R;
   }
   /* 25/12: quem entrou pelo portal daqui sai na frente dele (Arena, Templo, Cripta e Mina devolviam todo mundo em Solmira). Quem desceu pelo Doran,
      em Solmira, continua saindo em Solmira. O objeto `saida` de cada masmorra é um só: aqui muda só o lugar */
@@ -192,5 +201,5 @@ const Central = (() => {
     if (typeof running === 'undefined' || !running || typeof MASMORRAS === 'undefined') return; const lim = noLimiar(); if (lim === eraLim || !lim && MASMORRAS[zoneOf(P.x, P.z)]) return; eraLim = lim;
     for (const d of DG) { const M = MASMORRAS[CHAVE[d.id]]; if (!M || !M.saida) continue; if (!SAI[d.id]) SAI[d.id] = { x: M.saida.x, z: M.saida.z }; Object.assign(M.saida, lim ? { x: C.LIM.x + d.x + Math.sin(d.ry) * 19, z: C.LIM.z + d.z + Math.cos(d.ry) * 19 } : SAI[d.id]); }
   }, 400);
-  return { DG, portas, porta, ir, opcao, noLimiar, falar };
+  return { DG, portas, porta, ir, opcao, noLimiar, falar, veste };
 })();

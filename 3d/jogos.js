@@ -650,9 +650,9 @@ const Jogos = (() => {
     }
     function perguntar(id) {
       if (id === 'surpresa') { const sort = JOGOS_L[Math.floor(Math.random() * JOGOS_L.length)], G2 = GAMES[sort]; Audio8.sfx('level');
-        dialog('🎁 Máquina Surpresa', `A máquina girou, piscou… e sorteou: <b>${G2.nome}</b>!<br><br>${G2.dica}`, [{ label: '▶️ Jogar', fn: () => { Arcade.abrir(sort); } }, { label: 'Agora não' }]); return; }
+        dialog('🎁 Máquina Surpresa', `A máquina girou, piscou… e sorteou: <b>${G2.nome}</b>!<br><br>${G2.dica}`, [{ label: '▶️ Jogar', fn: () => { Arcade.abrir(sort); } }, { label: 'Agora não' }]); if (typeof Central !== 'undefined' && Central && Central.veste) Central.veste('jfliper'); return; }
       const G = GAMES[id]; Audio8.sfx('pick');
-      dialog(`🕹️ ${G.nome}`, `${G.dica}<br><br>Seu recorde: <b>${num(J().rec[id] || 0)}</b>.`, [{ label: '▶️ Jogar', fn: () => { Arcade.abrir(id); } }, { label: 'Agora não' }]);
+      dialog(G.nome, `${G.dica}<br><br>Seu recorde: <b>${num(J().rec[id] || 0)}</b>.`, [{ label: 'Jogar', html: `<img class="ico-in ico-em" src="${window.GAME_BASE || ''}arte/ui/ic_manche.webp" alt="">Jogar`, fn: () => { Arcade.abrir(id); } }, { label: 'Agora não' }]);
     }
     function minimap(mg) {
       const W = mg.canvas.width, H = mg.canvas.height, s = Math.min(W, H) / (2 * C.r + 6), cx = W / 2, cz = H / 2;

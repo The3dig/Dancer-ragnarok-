@@ -2,7 +2,7 @@
    python3 scripts/icones/recebe.py pasta_512 saida [lado]      corta a sobra transparente, enche a casa da mochila e grava em webp"""
 import sys, os, glob
 from PIL import Image, ImageFilter, ImageChops
-COLAR = {'badalo_silencio', 'chave_entre', 'colar_livro_vazio', 'espelho_portador', 'memoria_engolida', 'pingente_porta', 'relicario_sepulcral', 'relogio_estante', 'sino_sem_badalo'}
+COLAR = {'badalo_silencio', 'chave_entre', 'colar_livro_vazio', 'espelho_portador', 'memoria_engolida', 'pingente_porta', 'relicario_sepulcral', 'relogio_estante', 'sino_sem_badalo'} | {h + '20_colar' for h in ('krav', 'thor', 'lyra', 'sera', 'erya', 'mae')}
 ent, sai = sys.argv[1:3]; L = int(sys.argv[3]) if len(sys.argv) > 3 else 144; os.makedirs(sai, exist_ok=True); n = 0
 for p in sorted(glob.glob(ent + '/*.webp') + glob.glob(ent + '/*.png')):
     a = Image.open(p).convert('RGBA'); m = a.split()[3].point(lambda v: 255 if v > 70 else 0); x0, y0, x1, y1 = m.getbbox() or (0, 0, *a.size); q = max(x1 - x0, y1 - y0) * 1.05; cx, cy = (x0 + x1) / 2, (y0 + y1) / 2

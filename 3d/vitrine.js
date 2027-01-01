@@ -5,7 +5,8 @@
 //   - Vitrine.palco(o): o SEU herói ao vivo, com a forma, o chapéu e a peça escolhida. As partículas saem das mesmas contas que o jogo
 //     usa no mundo (Loja.particulas e Cos.pinga recebem quem solta a partícula), então o que se vê aqui é o que se vê lá.
 //   - Vitrine.foto(o): a foto do herói com a peça, tirada uma vez e guardada. Um boneco 3D por cartão pesaria no celular.
-//  o = { skin, aura, rastro, chapeu, anda, cor }: id da skin (Loja.SKINS), ids do Cos.CAT; anda = correndo no lugar.
+//  o = { skin, aura, rastro, chapeu, anda, cor, entrada, longe }: id da skin (Loja.SKINS), ids do Cos.CAT; anda = correndo no lugar;
+//  entrada = cena de chegada em volta do herói (entradas.js); longe = quantas vezes o quadro abre (a cena é maior que o herói).
 //  Só aparência: preço, moeda, compra e o que cada um tem ficam nos dois arquivos das lojas.
 // =====================================================================
 'use strict';
@@ -24,7 +25,7 @@ const Vitrine = (() => {
   }
   /* o herói com a peça: a cor da skin vai no próprio modelo (formas.js), aura e rastro saem do balde. Correndo no lugar, o chão é que passa */
   function vive(at, b, d, o, dt, atk = 0, vezes = 1) {   /* vezes: a foto é parada, então junta as partículas de uns instantes */
-    const k = SK(o.skin), anda = !!o.anda; at.update(dt, { face: 0, moving: anda, atk, vel: 6, gorro: chapeu(o), traje: k ? k.brilho : typeof Trajes !== 'undefined' && !o.puro ? Trajes.cor() : 0, trajeK: k ? .24 : typeof Trajes !== 'undefined' ? Trajes.forca() : 0, skin: k ? k.fx : null });
+    const k = SK(o.skin), anda = !!o.anda; at.update(dt, { face: 0, moving: anda, jump: o.entrada && vs ? vs.alto || 0 : undefined, atk, vel: 6, gorro: chapeu(o), traje: k ? k.brilho : typeof Trajes !== 'undefined' && !o.puro ? Trajes.cor() : 0, trajeK: k ? .24 : typeof Trajes !== 'undefined' ? Trajes.forca() : 0, skin: k ? k.fx : null });
     b.sopro += ((anda ? 2.9 : 0) - b.sopro) * Math.min(1, dt * 6); for (let i = 0; i < vezes; i++) { if (k) Loja.particulas(d, o.skin, 0, 0, 0, anda, dt, b.solta); if (typeof Cos !== 'undefined' && (o.aura || o.rastro)) Cos.pinga(d, o, 0, 0, 0, anda, dt, b.solta); } b.anda(dt);
   }
   /* a cor do fundo: a da peça, escurecida */
@@ -46,10 +47,10 @@ const Vitrine = (() => {
   }
   function boneco() { const v = cenario(), f = fase(); if (v.at && v.cls === P.cls && v.fase === f) return; if (v.at) { v.roda.remove(v.at.root); solte(v.at); } v.at = Formas.tem(P.cls) ? Formas.ator(P.cls, f, true, { limpo: 1 }) : null; v.cls = P.cls; v.fase = f; if (v.at) { v.roda.add(v.at.root); v.pe.scale.setScalar(Math.max(.92, v.at.h / 1.8)); } }
   /* mostra(o): troca a peça do palco. Peça de andar começa correndo, meio de lado, para o rastro aparecer */
-  function mostra(o) { const v = cenario(), igual = JSON.stringify(v.o) === JSON.stringify(o); boneco(); if (!igual) { v.b.limpa(); v.solto = 9; } v.o = o; tinge(v.alvo, corDe(o)); const a = dono && dono.querySelector('.vt-anda'); if (a) { a.classList.toggle('on', !!o.anda); a.setAttribute('aria-label', o.anda ? 'Parar' : 'Ver correndo'); } }
+  function mostra(o) { const v = cenario(), igual = JSON.stringify(v.o) === JSON.stringify(o); boneco(); if (!igual) { v.b.limpa(); v.solto = 9; if (!o.entrada) v.alto = 0; } v.o = o; tinge(v.alvo, corDe(o)); const a = dono && dono.querySelector('.vt-anda'); if (a) { a.classList.toggle('on', !!o.anda); a.setAttribute('aria-label', o.anda ? 'Parar' : 'Ver correndo'); } }
   /* o herói cabe entre a placa do nome, em cima, e a ficha, embaixo */
   function mira(asp, H0) {
-    const v = vs, h = v.at.h, no = dono.querySelector('.vt-nome'), fi = dono.querySelector('.vt-f'), f0 = no && no.offsetHeight ? (no.offsetTop + no.offsetHeight + 2) / H0 : .03, f1 = fi && fi.offsetHeight ? Math.max(f0 + .3, (fi.offsetTop + 24) / H0) : .97, ch = chapeu(v.o), a = -.09 * h, b = h * (1.05 + (ch ? .10 : 0) + (ch === 'natal' ? .10 : 0)), H = Math.max((b - a) / (f1 - f0), h * 1.12 / asp), y = (a + b) / 2 - (.5 - (f0 + f1) / 2) * H, tg = Math.tan(v.cam.fov * PI / 360), d = H / (2 * tg);
+    const v = vs, h = v.at.h, no = dono.querySelector('.vt-nome'), fi = dono.querySelector('.vt-f'), f0 = no && no.offsetHeight ? (no.offsetTop + no.offsetHeight + 2) / H0 : .03, f1 = fi && fi.offsetHeight ? Math.max(f0 + .3, (fi.offsetTop + 24) / H0) : .97, ch = chapeu(v.o), a = -.09 * h, b = h * (1.05 + (ch ? .10 : 0) + (ch === 'natal' ? .10 : 0)), H = Math.max((b - a) / (f1 - f0), h * 1.12 / asp) * (v.o.longe || 1), y = v.o.longe ? a + ((f1 - .5) - .02) * H : (a + b) / 2 - (.5 - (f0 + f1) / 2) * H, tg = Math.tan(v.cam.fov * PI / 360), d = H / (2 * tg);
     v.cam.aspect = asp; v.cam.position.set(0, y + H * .07, d); v.cam.lookAt(0, y, 0); v.cam.updateProjectionMatrix(); v.fundo.position.set(0, (a + b) / 2, -6); v.fundo.quaternion.copy(v.cam.quaternion); v.fundo.scale.setScalar(Math.max(1, asp) * (d + 6) * tg * 2 / 26 * 1.35);
   }
   const aberta = () => dono && document.contains(dono) && !dono.classList.contains('hidden');
@@ -61,13 +62,13 @@ const Vitrine = (() => {
       const ag = performance.now(), dt = Math.min(.06, (ag - (v.t0 || ag)) / 1000 || .016); v.t0 = ag; const r = cv.getBoundingClientRect(); if (r.width > 4) {
         const gl = renderer.domElement, q = Math.min(devicePixelRatio || 1, 2), w = Math.min(gl.width, Math.round(r.width * q)), h = Math.min(gl.height, Math.round(r.height * q)), pr = renderer.getPixelRatio(); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
         const calmo = v.o.anda ? 1.02 + Math.sin(ag / 2900) * .16 : .38 + Math.sin(ag / 2600) * .30; v.solto += dt; if (v.solto > 1.6 && !v.pega) v.giro += (calmo - Math.atan2(Math.sin(v.giro), Math.cos(v.giro))) * Math.min(1, dt * 2.6); v.roda.rotation.y = v.giro; v.cor.lerp(v.alvo, Math.min(1, dt * 5)); v.fundo.material.color.copy(v.cor).multiplyScalar(1.7); v.contra.color.copy(v.cor).multiplyScalar(2.2);
-        vive(v.at, v.b, v.d, v.o, dt, v.atk = Math.max(0, (v.atk || 0) - dt / .62)); mira(w / h, r.height);
+        if (typeof Entradas !== 'undefined') Entradas.palco(v, v.o.entrada, dt); vive(v.at, v.b, v.d, v.o, dt, v.atk = Math.max(0, (v.atk || 0) - dt / .62)); mira(w / h, r.height);
         const r0 = renderer.getRenderTarget(); renderer.setRenderTarget(null); renderer.setViewport(0, 0, w / pr, h / pr); renderer.setScissor(0, 0, w / pr, h / pr); renderer.setScissorTest(true); renderer.render(v.cena, v.cam); renderer.setScissorTest(false); renderer.setViewport(0, 0, VW, VH); renderer.setScissor(0, 0, VW, VH); renderer.setRenderTarget(r0); cv.getContext('2d').drawImage(gl, 0, gl.height - h, w, h, 0, 0, w, h);
       }
     } catch (e) { v.falhou = true; renderer.setScissorTest(false); renderer.setRenderTarget(null); console.warn('palco da loja', e); }   /* um erro aqui não pode parar o jogo: a loja segue sem o palco */
     if (!TOUCH) return false; const c0 = renderer.getClearColor(new THREE.Color()), a0 = renderer.getClearAlpha(); renderer.setClearColor(0x0a0604, 1); renderer.clear(); renderer.setClearColor(c0, a0); return true;
   }
-  function larga() { if (vs && vs.at) { vs.roda.remove(vs.at.root); solte(vs.at); vs.at = null; vs.cls = ''; vs.b.some(); vs.o = {}; } if (!fazendo) desmonta(); }
+  function larga() { if (typeof Entradas !== 'undefined') Entradas.largaPalco(); if (vs) vs.alto = 0; if (vs && vs.at) { vs.roda.remove(vs.at.root); solte(vs.at); vs.at = null; vs.cls = ''; vs.b.some(); vs.o = {}; } if (!fazendo) desmonta(); }
   function pegar(cv) { let x = 0; cv.addEventListener('pointerdown', e => { const v = cenario(); v.pega = true; x = e.clientX; v.anda0 = 0; try { cv.setPointerCapture(e.pointerId); } catch (er) { } }); cv.addEventListener('pointermove', e => { const v = cenario(); if (!v.pega) return; v.giro += (e.clientX - x) * .012; v.anda0 += Math.abs(e.clientX - x); x = e.clientX; v.solto = 0; }); cv.addEventListener('pointerup', () => { const v = cenario(); if (v.pega && v.anda0 < 5) v.atk = 1; v.pega = false; }); cv.addEventListener('pointercancel', () => { cenario().pega = false; }); }
 
   // ---------------- as fotos dos cartões: uma vez por peça, guardadas enquanto o herói for o mesmo
