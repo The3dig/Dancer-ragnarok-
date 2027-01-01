@@ -212,5 +212,5 @@ const Renascer = (() => {
     };
   }
   if (typeof Evo !== 'undefined') { const d0 = Evo.diario; Evo.diario = () => d0() || (C() && !P.renasceu ? { title: 'O Grande Ciclo', txt: 'A provação mais longa do Reino. No fim, se você quiser, o Vigia Morvan devolve tudo à Fonte e você renasce.', L: lisT(prog()) } : null); }
-  return { talk, onKill, prog, bonus, xpMul, alvos, renascer, quarta, desperta4, cena, QUARTA, get KILLS() { return KILLS; } };
+  return { talk, onKill, prog, metas: { mini: MINI, mvp: MVP }, bonus, xpMul, alvos, renascer, quarta, desperta4, cena, QUARTA, get KILLS() { return KILLS; } };
 })();
