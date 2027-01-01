@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 31/12 · 479, site v624). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 480, site v625). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,18 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 479**
-- `sw.js`: dancarina-v629 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v624
-- Último aviso em `3d/avisos.js`: **n466**
+- Tela de entrada: **versão 31/12 · 480**
+- `sw.js`: dancarina-v630 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v625
+- Último aviso em `3d/avisos.js`: **n467**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: molduras das cartas, cenas dos avisos, estandartes e barracas (versão 31/12 · 480)
+Rone: "Pode tirar tudo que era do Gemini". Só o desenho mudou.
+- **Molduras das cartas** `ui/carta_*` (prata, bronze, ouro, arcana), **estandartes** da Arena e das facções, **rosácea** da Catedral e **tábua** do Templo: `scripts/icones/menu/molduras.py`. A moldura tem o mesmo recorte da antiga; se mudar o vão, mexer também no `padding` do `.ico-carta`.
+- **Cenas dos avisos** `faixa_{ouro,azul,sangue,verde}` e **placar das facções** `painel_faccoes`: `faixas3.py` (aviso_* e placar). O lado do texto ficou mais escuro no CSS.
+- **Fundos das 15 barracas** `cenario/fundo_*`, `banca_frutas`, `banca_tenda`: `barracas.py monta` põe as nossas peças na estante.
+- Arte antiga em `3d/arte/originais/molduras_e_cenas_ate_3112`. Compra, diamantes, passe e caça offline ficaram: são arte que o próprio Rone mandou.
 
 ## Feito em 31/12: dez armas raras e dez gestos na Loja do Reino (versão 31/12 · 479)
 Lote 3 do pedido do Rone ("coisas extraordinárias", caras, só com diamante, "só vai ser beleza"). Nada dá força, velocidade nem proteção.

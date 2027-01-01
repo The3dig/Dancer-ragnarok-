@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n467', data: '31/12', im: 'icones', t: 'Cartas e avisos de cara nova', d: 'As cartas ganharam molduras novas, os avisos do alto da tela ganharam cenas novas e as barracas das cidades mostram a mercadoria de verdade.' },
     { id: 'n466', data: '31/12', im: 'gestos', t: 'Armas raras, danças e gestos', d: 'Na Loja do Reino, a aba Raros ganhou dez armas que flutuam ao seu lado e golpeiam junto, e dez gestos para a praça: trono, estátua de ouro, chuva de fogos e danças. Acenar e comemorar são de graça: toque em MAIS e depois em Gestos. Só beleza, por Diamantes.' },
     { id: 'n465', data: '31/12', im: 'icones', t: 'Itens de cara nova', d: 'Poções, materiais, comidas, armas, roupas, anéis e colares ganharam desenho novo, esculpido aqui. Nada mudou na força nem no preço.' },
     { id: 'n464', data: '31/12', im: 'montarias', t: 'Dez montarias e doze skins novas', d: 'Na Loja do Reino, a aba <b>Raros</b> tem agora dez <b>montarias</b>: a Quimera do Cisma, o Draco Rubro, a Tartaruga-Fortaleza e mais sete. E nas <b>Skins</b> chegaram doze <b>extraordinárias</b>: o seu herói vira céu estrelado, lava, gelo, mercúrio. Toque em cada uma para ver com o seu herói. <b>É só beleza:</b> ninguém fica mais forte nem mais rápido por comprar.' },
