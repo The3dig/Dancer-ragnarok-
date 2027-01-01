@@ -16,7 +16,7 @@ const Esculpidos3D = (() => {
       s.D = [-.452, 1.17 + .006 * sin(t * 1.3), .262]; const a = g * (.5 + .5 * sin(t * 1.15)), b = sin(t * 1.4) * .5; s.E = [.37 + .03 * a, 1.10 + .13 * a + .012 * sin(t * 1.1), .20 + .07 * a]; s.rE = [-1.25, -1.45, 0];   /* a mão do lampião por cima da alça; falando, ele ergue a luz */
       s.solto2 = { p: [s.E[0], s.E[1] - .040, s.E[2] + .085], r: [.07 * b, 0, .09 * sin(t * 1.2) + .05 * a] }; s.cabeca = [(s.cabeca ? s.cabeca[0] : 0) + .05 * g * sin(t * 2.1) + .05 * f, (s.cabeca ? s.cabeca[1] : 0) * (1 - .8 * g), (s.cabeca ? s.cabeca[2] : 0) + .035 * g * sin(t * 1.3)]; const p = s.peito || [0, 0, 0]; s.peito = [p[0] + .03 * g, p[1], p[2]];
     } },
-    'Mestra Odete': { arq: 'odete', voz: /^odete/, borda: [.46, .34, .58], luz: [1.2, .20], ganho: .9, abre: .24, busto: { w: 720, h: 1040, fw: 865, fh: 264, boca: [317, 393, 173, 179, 0, 5], olhos: [274, 305, 252, 85, 179, 2] } },
+    'Mestra Odete': { arq: 'odete', voz: /^odete/, borda: [.46, .34, .58], luz: [1.2, .20], ganho: .9, abre: .24, busto: { w: 720, h: 1040, fw: 885, fh: 264, boca: [333, 393, 177, 179, 0, 5], olhos: [288, 305, 256, 85, 179, 2] } },
     /* o corpo dele é da ferraria.js, com ossos e rotina próprios: aqui só se troca a pele e se mexe o rosto */
     'Ferreiro Doran': { arq: 'doran', voz: /^doran/, borda: [.55, .32, .16], luz: [1.3, .30], alcance: 5, ganho: .78, abre: .29, busto: { w: 720, h: 1040, fw: 1580, fh: 625, boca: [202, 374, 316, 500, 0, 5], olhos: [238, 270, 244, 125, 500, 2] }, depois(O, t, f, g) { O.cabeca.rotation.x += g * (.05 * sin(t * 2.3) + .05 * f); O.cabeca.rotation.z += .04 * g * sin(t * 1.5); } },
   };

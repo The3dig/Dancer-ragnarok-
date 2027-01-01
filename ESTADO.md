@@ -20,6 +20,14 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: Mestra Odete esculpida (versão VERSAO)
+A terceira da fila. É a MESMA Odete: coque grisalho com a flor rosa, óculos redondos dourados, argolas, vestido roxo de mangas largas, xale lilás de pontas e o cajado da estrela.
+- **No jogo:** `3d/esculpidos.js`, sem `ajusta`: gesto, lugar, placa e toque seguem do `povo3d.js`. Boca com a voz `odete*` (`voz_npc.js`), pisca e acompanha o herói.
+- **Na conversa:** `arte/falas/mestra-odete.webp` e `mestra-odete_boca.webp`. Não refazer com o `retratos_npc.js`.
+- **Oficina:** `scripts/npcs/odete.py` e o novo `damas.py`, com as peças das mulheres (corpete, manga de sino, xale de pontas, penteado por linhas na cabeça, argolas). No `cara.py`: cílios e feições suaves (`sobrolho`, `maxilar`, `pescoco`, `fofa`, `canto`).
+- **Peso:** igual (celular: perto 152 para 151 desenhos; longe 401 para 396 mil triângulos na cena). Arquivos: 0,9 MB, só perto.
+- **Testado** na bancada sem navegador, 844×390 e 1366×700: conversa, toque, placa e a boca com a gravação `odete_oi1` (acompanha 0,85). **Não testado** em iPhone, Mac nem navegador.
+
 ## Feito em 31/12: Torre, Templo, seis chefes das cartas e as nove arcanas (versão 31/12 · 482)
 Rone: "Pode tirar tudo que era do Gemini". Último lote dessa troca; só o desenho mudou.
 - **Pedras** do Templo do Eco e da Torre (`tex/*_templo.jpg`, `torre_parede`, `torre_piso`): `scripts/icones/menu/pedras.py` (relevo calculado, repete sem emenda). **Portão, estandarte, vitral e selo** da Torre: `torre_pecas_art.py`.
