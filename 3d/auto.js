@@ -198,7 +198,7 @@ const AutoCaca = (() => {
     if (lider) { centro = { x: lider.x, z: lider.z }; const dl = Math.hypot(lider.x - P.x, lider.z - P.z);
       if (dl > 14) { if (P.caca && !(P.caca.state === 'chase' && Math.hypot(P.caca.x - P.x, P.caca.z - P.z) < 4)) P.caca = null; return; } }
     /* vigia: se o alvo não perde vida em 8 s com você do lado dele, larga e marca por 30 s (qualquer motivo: desvio, imune, preso) */
-    if (P.caca && !P.caca.dead) { const m = P.caca; if (m !== tick.vg || m.hp < tick.vgHp || m.invul) { tick.vg = m; tick.vgHp = m.hp; tick.vgT = time; } else if (Math.hypot(m.x - P.x, m.z - P.z) < 6 && time - tick.vgT > 8) { m.semDano = time; P.caca = null; tick.vg = null; } }
+    if (P.caca && !P.caca.dead) { const m = P.caca; if (m !== tick.vg || m.hp < tick.vgHp || m.invul || Math.hypot(m.x - P.x, m.z - P.z) >= 6) {   /* 01/01: conta só depois de chegar perto (quem luta corpo a corpo e vinha de longe desistia do bicho na hora em que chegava, e ficava 30 s parado) */ tick.vg = m; tick.vgHp = m.hp; tick.vgT = time; } else if (time - tick.vgT > 8) { m.semDano = time; P.caca = null; tick.vg = null; } }
     if (!P.caca || P.caca.dead || !mobs.includes(P.caca)) P.caca = alvo(lider);
     if (P.caca && P.caca.d.alfa && !P.caca.avisei && !(tarefa && tarefa.t === P.caca.type)) { P.caca.avisei = 1; log(`⭐ <b>${P.caca.d.name}</b> mora aqui perto: a caça automática foi até lá primeiro.`, 'gold'); }
     if (P.caca) { avisou = false; if (tarefa && P.qGo && P.qGo.name === 'o ponto de caça') { P.qGo = null; if (AUTO.on) autoStop(''); } }

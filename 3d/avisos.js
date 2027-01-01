@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n486', data: '01/01', t: 'Eventos da guilda e Fendas do Vazio', d: 'Os cinco eventos do castelo, a Guerra de Guildas e as três Fendas agora seguem a sua força: quem está começando aguenta a luta e quem é forte tem trabalho. Os prêmios subiram com o nível, e a caça automática sai dos círculos no chão.' },
     { id: 'n485', data: '01/01', im: 'quimera', t: 'As montarias aparecem inteiras', d: 'Na loja, asa, cauda e galhada <b>cabem no palco</b>, também quando você gira. A Quimera ergueu as asas, a Tartaruga já nasce com o <b>castelo</b> nas costas e as fotos dos cartões mostram a montaria do jeito que ela chega.' },
     { id: 'n484', data: '01/01', t: 'Alfas em todo lugar', d: 'Agora são 36 alfas, um em cada lugar de caça. Cada um mora sempre no mesmo lugar e volta 10 minutos depois de cair. Um aviso ao lado do minimapa mostra o mais perto: toque nele e seu herói vai sozinho. Veja todos em Chefes, na aba Alfas.' },
     { id: 'n483', data: '01/01', t: 'Chefes: para que serve cada um', d: 'A janela <b>MVP</b> ganhou fotos novas de todos os chefes. Toque num deles para ver a missão que pede ele e quanto falta, a arma do seu herói, a relíquia, a carta, quantas vezes você já venceu e quem foram os últimos a derrotar. E o botão <b>Ir até lá</b> agora troca de mapa sozinho.' },

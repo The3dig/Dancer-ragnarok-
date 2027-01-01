@@ -20,6 +20,46 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## PASSAGEM: revisão dos eventos, para quem continuar (01/01/2027)
+Pedido do Rone (01/01): "Isso é uma coisa que não atacamos", "Sim e veja as recompensas elas podem estar ultrapassado ou com ícones ruins". Um por um: rodar de verdade, consertar, comparar o prêmio com o
+que o nível usa hoje, trocar emoji e ícone ruim. Em 01/01 ele pediu para as outras duas conversas seguirem daqui.
+
+**Regras dele:** nunca medir a dificuldade pelo Ludi ("o ludi tem muito equip bom e a gente que tá começando não tem"). Perguntar antes de mudar dia ou hora de evento. Nada de pagar para ganhar, bots só no grupo
+das masmorras, arte só da nossa oficina, não tirar o que alguém já ganhou, não mandar foto: só uma linha quando entrar no ar, juntando os eventos num aviso só.
+
+**Prontos e no ar:** Desafio dos Bonecos (494); Caçada, Baús, Chefe da Guilda, Duelo e Guerra de Guildas (496); as três Fendas, com o Rei do Vazio (502). O servidor não precisou mudar.
+
+**Como medir:** `scripts/teste/eventos/LEIAME.md` (roteiros prontos). Três perfis: comum, forte e os dois juntos. Chefe: 3 a 6 minutos para o comum sozinho, mais de um minuto para o forte, comum sem cair no automático.
+Ferramentas: `3d/forca.js` (vida em segundos de luta e golpe em parte da vida), `3d/premios.js` (entrega, ícones e placar), `3d/desvio.js` (o automático sai do círculo: quem cria aviso no chão põe a zona em
+`Desvio.fontes`), `m.evento` + `brinca()` no `evento()` do `3d/auto.js` (o automático luta no evento). Força medida no nível 300: comum 26 milhões por segundo, forte 155 milhões.
+
+**No meio:** `eventos.js`. A Invasão nova (do nível de cada um, três metas com prêmio, Capitão) e o prêmio por nível da Chuva de Estrelas estão escritos e NÃO testados em
+`scripts/teste/eventos/invasao_pela_metade.patch`. Não estão no jogo.
+
+**O que falta, na ordem da urgência:**
+1. **Batalha das Facções** (`arena_faccoes.js`, domingo 3/1 às 20h): protetor com vida fixa de 6 milhões; um herói comum do 300 tira 26 milhões por segundo, cai num golpe. Prêmio fixo: 80 mil coroas e poções pequenas.
+2. **Primeiro Silêncio** (`kravenox.js`, sábado 2/1 às 20h): rodar inteiro com o relógio adiantado; prêmio fixo de 100 mil coroas e poções pequenas, um emoji de item.
+3. **Invasão da Fortaleza** (`carmesim_invasao.js`, sábado 2/1 às 21h, estreia): a vida já é por "braços"; só rodar e conferir prêmio e ícone.
+4. **Devorador** (`devorador.js`, todo dia 12h, 17h e 22h): prêmio já é por nível. O golpe tira perto de metade da vida do comum do 200 para cima (pôr `m.fere`), falta `Partilha.confere` ao criar e poção por `Premios.pot`.
+5. **Chefes de campo** (`chefes.js`, primeira metade): vida de 60 a 200 mil, feitos para o nível 10 a 20. Quem é forte derruba num golpe e o iniciante fica sem. Ideia: contar o dano de cada um em segundos de luta. A
+   segunda metade saiu do arquivo: os Alfas moram em `3d/alfas.js` desde a 500.
+6. **Invasão, Chuva e Mercador** (`eventos.js`): hoje o invasor para no nível 100, a estrela dá poção pequena, e o estoque do Orlo volta cheio ao recarregar a página (guardar no personagem). Emoji nas mensagens.
+   Hora Dourada: só conferir o +50%.
+7. **Verme** (`verme.js`, 10/1): vida fixa de 4 milhões, prêmio fixo de 120 mil coroas, um emoji de item.
+8. **Festas do dia e Mórbio** (`festas.js`, `catacumbas.js`): ainda não olhados; `festas.js` tem sete emojis de item nas mensagens.
+
+Nada disto foi visto num iPhone ou Mac de verdade: só no WebKit daqui, nos dois tamanhos de tela.
+
+## Feito em 01/01: as três Fendas no ritmo de cada um, e o automático que sai do círculo (versão 01/01 · 502)
+O Ludi achou o chefe da masmorra do nível 300 fraco, e o Rone lembrou que quem começa não tem o equipamento dele.
+- **Chefe e tenente (`fendas.js`)**: a vida era fixa (o Rei, 190 milhões: uns 7 segundos para o comum do 300, 1 para o forte). Agora `dura` é em segundos de luta (`Forca.medidor`, `nivel` da Fenda), +60% por pessoa a mais,
+  contando quem entra depois e os bots. Medido no automático, sozinho: o Rei dura uns 3 minutos e meio para o comum e 2 para o forte (comum conferido até os 22% finais), o Gigante 1 minuto e 20 para o forte do 200, o Guardião do Sino 2 minutos e 20 para o comum do 140, e em grupo com três bots quase o mesmo. Ninguém caiu.
+- **Golpes**: partem da vida de quem apanha (`FERE`): 3% na onda, 7% o tenente, 9% o chefe para o comum; menos da metade para o forte. Antes o chefe tirava uns 60% do comum. As mecânicas de cada chefe ficaram iguais.
+- **Bicho preso**: na primeira onda do Trono um nascia dentro do pilar e a corrida parava. Todos nascem em lugar livre (`livre()`).
+- **Automático (`desvio.js`, novo)**: sai das poças, faixas e círculos, entra no círculo de silêncio, e luta em tudo da Fenda entre uma onda e outra. Vale também para os chefes de campo e mini-chefes.
+- **Automático desistindo (`auto.js`)**: quem luta corpo a corpo e vinha de longe (mais de 8 s andando) largava o bicho na hora em que chegava e ficava 30 s parado. Acontecia no Desafio dos Bonecos e na caça comum. O tempo agora só conta depois de chegar perto.
+- **Baú**: coroas de 60/100/160 mil para cerca de 420/600/900 mil, Núcleos do Abismo (2, 3 e 4) e poções grandes. Peças, chances e fragmentos iguais. Mensagens e janela de troca com os ícones desenhados.
+
 ## Passagem da loja de diamantes (versão 01/01 · 501, 01/01), para quem continuar
 O Rone pediu em 01/01 que as outras duas conversas sigam daqui. Regras dele para a loja: só beleza, nada de vantagem; não mudar preço nem tirar o que alguém comprou; "não precisa me mostrar, eu vou vendo no jogo".
 
