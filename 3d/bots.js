@@ -127,5 +127,5 @@ const Bots = (() => {
   const pres = () => { if (!S.zona) return {}; return { bt: [...vis.values()].filter(r => !r.dono).map(r => [r.i, r.lv, +r.x.toFixed(1), +r.z.toFixed(1), +r.f.toFixed(1), r.seq, Math.max(0, Math.round(r.hp / hpMax() * 100))]) }; };
 
   if (typeof Net !== 'undefined' && !Net._bots) { Net._bots = 1; const u = Net.update; Net.update = dt => { u(dt); try { update(dt); } catch (e) { console.warn('bots', e); } }; }
-  return { MAX: MAXG, ids, info, candidatos, chamar, dispensar, entra, sai, mede, alvoDe, apanha, pos, perto: pertoDe, pres, get dentro() { return !!S.zona; }, _vis: vis, _S: S, _M: M };
+  return { MAX: MAXG, ids, info, candidatos, chamar, dispensar, entra, sai, mede, alvoDe, apanha, pos, perto: pertoDe, pres, get dentro() { return !!S.zona; }, vivos: () => S.zona ? [...vis.values()].filter(r => !r.dono && r.hp > 0).length : 0, _vis: vis, _S: S, _M: M };
 })();

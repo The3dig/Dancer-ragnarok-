@@ -88,7 +88,7 @@ const IrAtras = (() => {
      Item só conta quando é neste bicho que o jogo manda buscar; poção que todo mundo solta não segura a caça ligada */
   function pede(t) {
     const L = () => { const e = tenta(() => Evo.diario(), null); return [...tenta(() => Quests.pedidos(), []), ...((e && e.L) || []).map((l, i) => ({ ...l, k: `e:${e.title}:${i}` })), ...tenta(() => Desafios.seguido(), [])]; };
-    const K = new Set(L().filter(l => l.tem < l.n && l.de && (l.de.kill === t || (l.de.item && (tenta(() => de(l.de), null) || {}).t === t))).map(l => l.k)); if (!K.size) return null;
+    const K = new Set(L().filter(l => l.tem < l.n && l.de && (l.de.kill === t || (l.de.g === 'alfa' && t.startsWith('alfa_')) || (l.de.item && (tenta(() => de(l.de), null) || {}).t === t))).map(l => l.k)); if (!K.size) return null;
     return () => L().some(l => K.has(l.k) && l.tem < l.n);
   }
   function caca(t) { if (!MOBDEF[t] || P.dead) return; if (TORRE.includes(t)) return torre(t); const L = tenta(() => Manual.lugar(t), {}); if (SPAWNS.some(s => s.type === t)) return livre(nome(t), () => { v = null; AutoCaca.cacar(t, perto(t)); volta(t); }); if (L.ir) L.ir(); }
@@ -106,7 +106,7 @@ const IrAtras = (() => {
   const painel = a => () => MVP.abrir(a), porta = () => livre('A Torre do Cisma', () => { v = null; anda(Tower.door.x, Tower.door.z, 'a Torre do Cisma'); });
   function de(q) {
     if (!q) return null; if (q.kill) return bicho(q.kill); if (q.item) return item(q.item, q.junto); if (q.mini) return { onde: 'Um em cada região: veja quais estão de pé', bt: 'Ver', ir: painel('mini') }; if (q.mvp) return { onde: 'Veja onde estão e quando voltam', bt: 'Ver', ir: painel('mvp') };
-    if (q.g === 'alfa') return { onde: 'Um aparece de 10 em 10 minutos perto de quem está caçando', bt: 'Ver', ir: painel('alfa') }; if (q.g === 'campo') return { onde: 'De 2 em 2 horas, nos mapas abertos', bt: 'Ver', ir: painel('mvp') };
+    if (q.g === 'alfa') return Alfas.missao(); if (q.g === 'campo') return { onde: 'De 2 em 2 horas, nos mapas abertos', bt: 'Ver', ir: painel('mvp') };
     if (q.g === 'guardiao') return { onde: 'Guardam as escadarias da Torre do Cisma', bt: 'Ir', ir: porta }; if (q.g === 'kravenox' || q.p === 'kvx') return { onde: 'Topo da Torre, sábado das 20h às 2h', bt: 'Ir', ir: porta }; if (q.p === 'torre') return { onde: 'Torre do Cisma', bt: 'Ir', ir: porta };
     if (q.p === 'pesca') { const n = NPCS.find(o => o.id === 'pescador'); return n ? { onde: 'Píer da Praia de Cômodo', bt: 'Ir', ir: () => livre('O píer', () => anda(n.x, n.z, n.name)) } : null; }
     return null;

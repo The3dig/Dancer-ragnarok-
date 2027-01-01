@@ -1,0 +1,4 @@
+import sys,time; from f import T
+p=int(sys.argv[1]); base=sys.argv[2]; cls=sys.argv[3]; t=T(p); t.entra('Mac','%s'%cls,base)
+print(t.js("""Object.defineProperty(window,'devicePixelRatio',{get:()=>2,configurable:true});renderer.setPixelRatio(.85);lastFit='';fitScreen();window.PULA=1;Loja.darDiam(9000);Loja.abrir();document.querySelector('#lojawin .vt-aba[data-pag=raros]').click();document.querySelector('#lojawin [data-rc=montaria]').click();await new Promise(r=>setTimeout(r,400));document.querySelector('#lojawin [data-ra=quimera]')?.click();return [renderer.domElement.width,renderer.domElement.height].join()""",30)); time.sleep(3)
+print(t.js("const c=document.querySelector('#lojawin .vt-cv'),r=c.getBoundingClientRect(),v=Vitrine.palco;return [c.width,c.height,r.width|0,r.height|0,(c.width/c.height).toFixed(2),(r.width/r.height).toFixed(2),v.falhou,v.cam.aspect.toFixed(2)].join()")); t.foto(f'mac{base}')

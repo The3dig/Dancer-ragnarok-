@@ -64,25 +64,30 @@ const Fendas = (() => {
   // ---------------- as três fendas
   const FENDAS = [
     { zona: 'fsinos', x: 1800, nome: 'Campanário do Vazio', curto: 'Campanário', icone: '🔔', lv: 140, topo: 199, xpCorrida: 6, mob: 145, vida: 5.5e6, dano: 13000, def: 420, cor: 0x9a7aff, css: '#b89aff', musica: 'm_sinos',
-      portal: { x: -46, z: 94 }, tipos: ['fd_sentinela', 'fd_eco_sino', 'fd_sineiro'], chefe: 'fd_guardiao_sino', chefeVida: 20, ajudante: 'fd_eco_sino',
+      portal: { x: -46, z: 94 }, tipos: ['fd_sentinela', 'fd_eco_sino', 'fd_sineiro'], chefe: 'fd_guardiao_sino', chefeVida: 20, dura: { c: 150 }, ajudante: 'fd_eco_sino',
       fases: [{ o: 8 }, { o: 10 }, { o: 12 }, { c: 1 }], escudos: [0.6, 0.3], mec: 'sinos', bau: { frag: 3, dourado: 1, zeny: 60000, pecas: [['anel_setimo_sino', 0.06], ['badalo_silencio', 0.06], ['grevas_sentinela_vazio', 0.06]] },
       troca: { custo: 30, pecas: ['anel_setimo_sino', 'badalo_silencio', 'grevas_sentinela_vazio'] },
       livro: 'Os sinos de Auren tocaram sozinhos no dia em que o céu rachou. O sétimo nunca parou de tocar: quem ouve a badalada fora do silêncio cai.',
       dicaChefe: 'Quando o <b>Sétimo Sino</b> for tocar, corra para um dos <b>círculos de silêncio</b> (claros no chão). Fora deles, a badalada tira mais da metade da vida. Aos 60% e aos 30% ele chama os Ecos: enquanto um Eco estiver vivo, ele fica <b>imune</b>.' },
     { zona: 'fcinzas', x: 1900, nome: 'Cidade das Cinzas', curto: 'Cidade das Cinzas', icone: '🔥', lv: 200, topo: 299, xpCorrida: 4, mob: 205, vida: 9e6, dano: 20000, def: 550, cor: 0xff7a3a, css: '#ff9a5a', musica: 'm_cinzas',
-      portal: { x: -46, z: -86 }, tipos: ['fd_brasa', 'fd_eco_cinza', 'fd_queimado'], chefe: 'fd_gigante', chefeVida: 17.8, ajudante: 'fd_brasa',
+      portal: { x: -46, z: -86 }, tipos: ['fd_brasa', 'fd_eco_cinza', 'fd_queimado'], chefe: 'fd_gigante', chefeVida: 17.8, dura: { c: 180 }, ajudante: 'fd_brasa',
       fases: [{ o: 9 }, { o: 11 }, { o: 13 }, { c: 1 }], escudos: [0.66, 0.33], mec: 'cinzas', bau: { frag: 5, dourado: 2, zeny: 100000, pecas: [['elmo_gigante_cinzas', 0.06], ['couraca_brasas', 0.06], ['manoplas_cinzas_vivas', 0.06]] },
       troca: { custo: 45, pecas: ['elmo_gigante_cinzas', 'couraca_brasas', 'manoplas_cinzas_vivas'] },
       livro: 'A cidade que o Vazio queimou ainda arde. A cinza dela gruda na pele e sufoca: só os braseiros que ainda resistem limpam quem chega perto.',
       dicaChefe: 'A <b>cinza</b> gruda em você aos poucos (veja o contador no painel): fique perto de um <b>braseiro aceso</b> para limpar. Os braseiros acesos mudam a cada 25 s. O Gigante marca o chão debaixo de você antes de pisar: <b>saia do círculo</b>. Aos 66% e aos 33% ele chama as Brasas e fica imune até todas caírem.' },
     { zona: 'ftrono', x: 2000, nome: 'Trono do Rei do Vazio', curto: 'Trono do Vazio', icone: '👑', lv: 300, topo: 399, xpCorrida: 3, mob: 305, vida: 14e6, dano: 30000, def: 700, cor: 0x7a3aff, css: '#a070ff', musica: 'm_trono',
-      portal: { x: 46, z: -86 }, tipos: ['fd_sombra', 'fd_espinho', 'fd_sombra'], chefe: 'fd_rei', chefeVida: 13.6, tenente: 'fd_tenente', tenVida: 4.3, ajudante: 'fd_sombra',
+      portal: { x: 46, z: -86 }, tipos: ['fd_sombra', 'fd_espinho', 'fd_sombra'], chefe: 'fd_rei', chefeVida: 13.6, tenente: 'fd_tenente', tenVida: 4.3, dura: { c: 220, t: 55 }, ajudante: 'fd_sombra',
       fases: [{ o: 9 }, { o: 11 }, { t: 1 }, { o: 13 }, { c: 1 }], escudos: [0.66, 0.33], mec: 'trono', bau: { frag: 8, dourado: 3, zeny: 160000, pecas: [['lamina_rei_vazio', 0.05], ['anel_setimo_sino', 0.02], ['badalo_silencio', 0.02], ['grevas_sentinela_vazio', 0.02], ['elmo_gigante_cinzas', 0.02], ['couraca_brasas', 0.02], ['manoplas_cinzas_vivas', 0.02]] },
       troca: { custo: 60, pecas: ['lamina_rei_vazio'] },
       livro: 'No fundo da última fenda está o trono vazio onde o Rei sem Nome se sentou. O que restou dele ainda governa ali, e a sombra do Rei dos Espinhos guarda a porta.',
       dicaChefe: 'A <b>Sombra do Rei dos Espinhos</b> risca uma linha de espinhos até você: saia da faixa. O <b>Rei do Vazio</b> deixa <b>poças</b> debaixo de você (não fique nelas) e dá o <b>Grito do Vazio</b> em volta dele: quando o círculo escuro aparecer, afaste-se. Aos 66% e aos 33% ele chama os Fragmentos do Vazio e fica imune.' },
   ];
   const TEMPO = 15 * 60, LIMITE = 7, R = 30;
+  /* 01/01/2027: a força do chefe. A vida era um número fixo (o Rei, 190 milhões) e o golpe também: um herói forte do nível 300 faz de 150 a 200 milhões por segundo e o derrubava num
+     golpe, e quem acabava de chegar levava 60% da vida em cada pancada. O Rone: "o ludi tem muito equip bom e a gente que tá começando não tem". Agora (forca.js):
+     - o chefe e o tenente duram em segundos de luta: dura (um herói comum sozinho), +60% por pessoa a mais. Quem bate dez vezes mais derruba em menos da metade do tempo, não num golpe.
+     - o golpe tira parte da vida de quem apanha: 3% o bicho da onda, 7% o tenente e 9% o chefe para quem está começando, menos da metade disso para quem tem equipamento bom. */
+  const UNF = 5e7, FERE = { o: .03, a: .03, t: .07, c: .09 }, maisGente = n => 1 + .6 * (n - 1);
 
   function criarFenda(C) {
     const M = { i: C.zona, mina: true, zona: C.zona, x: C.x, z: TZ, y: 0, r: R };
@@ -139,6 +144,7 @@ const Fendas = (() => {
       if (P.hp <= 0 && !(typeof Degraus !== 'undefined' && Degraus.segura()) && !(typeof Poderes !== 'undefined' && Poderes.segura())) { P.hp = 0; P.dead = true; P.deadT = typeof Res !== 'undefined' ? Res.espera() : 3; P.combo = 0; onDeath(); }
       return true;
     }
+    if (typeof Desvio !== 'undefined') Desvio.fontes.push(() => avisos.filter(a => !a.morto && (!a.feito || a.poca)).map(a => ({ x: a.x, z: a.z, falta: a.dur - a.t, idade: a.t, seguro: !!a.seguro, tem: a.seguro ? (x, z) => Math.hypot(x - a.x, z - a.z) < a.r - .5 : a.w ? (x, z) => dentroDe(a, x, z) : (x, z) => Math.hypot(x - a.x, z - a.z) < a.r + .3 })));   /* o automático sai do círculo (desvio.js) */
     const dentroAgora = () => inTower(P.z) && zoneOf(P.x, P.z) === C.zona;
 
     // ---------------- monstros
@@ -158,15 +164,34 @@ const Fendas = (() => {
       Object.defineProperty(m.d, 'xp', { get: () => Math.max(1, Math.round(xpPorPeso(C) * peso)), enumerable: true, configurable: true });
       Object.defineProperty(m.d, 'semPen', { get: () => (typeof P !== 'undefined' && P.lv || 1) <= C.topo, enumerable: true, configurable: true });
       if (ch || tn) { m.d.mini = true; if (T.esc) { m.model.g.scale.multiplyScalar(T.esc); m.esc = T.esc; m.d.rad = T.rad || Math.round(11 * T.esc) / 10; /* 25/12: o corpo cresce junto com o desenho (o herói lutava DENTRO da perna do Gigante) */ } }
-      m.hp = m.maxHp = m.d.hp; m.towerFloor = C.zona; m.noRespawn = true; m.masm = C.zona; m.fenda = C.zona; m.papel = papel;
+      m.fere = FERE[papel] * (T.d || 1) * (n > 1 ? 1.15 : 1); m.nivelF = C.lv; m.evento = true;
+      if (ch || tn) {
+        m.dura = C.dura[papel] * maisGente(n); m.d.hp = Math.round(Forca.regua(C.lv) * m.dura); m.fracao = UNF / m.d.hp; m.inv = true; const op = { pot: .35, min: .5, max: 4, nivel: C.lv }; m.med = Forca.medidor(op); m.medB = Forca.medidor(op); m.pend = 0; m.manda = 0;
+        m.leva = (v, bot) => { if (!bot) { m.med.leva(v); return; } m.medB.leva(v / Math.max(1, botsAqui())); };
+      }
+      m.hp = m.maxHp = m.hpV = m.d.hp; m.towerFloor = C.zona; m.noRespawn = true; m.masm = C.zona; m.fenda = C.zona; m.papel = papel;
       const sp = m.lab && m.lab.querySelector('span'); if (sp) sp.innerHTML = `${m.d.name} <small>Nv ${L}</small>`;
     }
+    const botsAqui = () => typeof Bots !== 'undefined' && Bots.vivos ? Bots.vivos() : 0;
+    /* a corrida é aberta: quem entra depois também conta (o chefe nasceu para n pessoas) */
+    const gente = n => Math.min(8, Math.max(n, 1 + botsAqui() + (online() ? Net.peers().filter(r => r.z != null && r.x != null && inTower(r.z) && zoneOf(r.x, r.z) === C.zona).length : 0)));
+    /* a vida do chefe e do tenente anda no ritmo da luta (e não pelo número do dano) */
+    function lutaChefe(dt) {
+      for (const m of vivos()) if (m.med) {
+        if (!m.nid) { const v = m.hpV - m.hp; if (v > 0) m.leva(v); }   /* corrida sem internet: o golpe desconta direto do bicho */
+        const n = run.grupo.n || 1, s = m.invul ? 0 : (m.med.passo(dt) + m.medB.passo(dt) * botsAqui()) * maisGente(n) / maisGente(gente(n)); m.morrendo = 0;
+        if (!m.nid) { m.hpV -= s / m.dura * m.maxHp; m.hp = m.hpV; if (m.hpV <= 0) killMob(m); continue; }
+        m.hp = m.hpV; m.pend += s / m.dura * UNF; if ((m.manda -= dt) <= 0) { m.manda = .35; const v = Math.round(m.pend); if (v > 0) { m.pend = 0; Net.send({ t: 'd', id: m.nid, v: Math.min(1e6, v) }); } }
+      }
+    }
+    /* lugar livre para nascer: na primeira onda do Trono um bicho nascia sempre dentro do pilar, e no corpo a corpo (ou no automático) a corrida parava ali */
+    const livre = (x, z) => { for (let r = 0; r < 9; r += .8) for (let k = 0; k < (r ? 12 : 1); k++) { const a = k / 12 * TAU, x2 = x + Math.sin(a) * r, z2 = z + Math.cos(a) * r; if (!blocked(x2, z2, 1)) return { x: x2, z: z2 }; } return { x, z }; };
     const novo = (tipo, x, z, papel, i, k) => {
-      const G = run.grupo, m = spawnMob(tipo, null, { x, z }); escalar(m, papel, G.n); m.dg = G.id;   // dg: nunca chama ajudantes por conta própria (os do chefe são o escudo)
+      const G = run.grupo; ({ x, z } = livre(x, z)); const m = spawnMob(tipo, null, { x, z }); escalar(m, papel, G.n); m.dg = G.id;   // dg: nunca chama ajudantes por conta própria (os do chefe são o escudo)
       if (!G.local) { m.nid = `${G.id}:${G.n}:${papel}:${i}:${k}`; m.dg = G.id; m.dono = Net.me; m.nx = m.x; m.nz = m.z; }
       return m;
     };
-    const semear = l => { if (run.grupo.local || !l.length) return; for (let i = 0; i < l.length; i += 100) Net.send({ t: 'semente+', l: l.slice(i, i + 100).map(m => ({ id: m.nid, type: m.type, max: m.maxHp, hp: m.hp, resp: 3600, x: +m.x.toFixed(2), z: +m.z.toFixed(2) })) }); };
+    const semear = l => { if (run.grupo.local || !l.length) return; for (let i = 0; i < l.length; i += 100) Net.send({ t: 'semente+', l: l.slice(i, i + 100).map(m => ({ id: m.nid, type: m.type, max: m.med ? UNF : m.maxHp, hp: m.med ? UNF : m.hp, resp: 3600, x: +m.x.toFixed(2), z: +m.z.toFixed(2) })) }); };
     const dosMeus = () => mobs.filter(m => m.fenda === C.zona);
     const vivos = () => dosMeus().filter(m => !m.dead);
     function limpar() { for (const m of dosMeus()) { m.dead = true; scene.remove(m.model.g); if (m.lab) m.lab.remove(); } mobs = mobs.filter(m => m.fenda !== C.zona); limparAvisos(); }
@@ -174,7 +199,7 @@ const Fendas = (() => {
       const p = String(o.id).split(':');
       if (!(run && run.grupo && !run.grupo.local && String(o.id).startsWith(run.grupo.id + ':')) || !TIPOS[o.type]) return null;   // só os da corrida em que estou
       const m = spawnMob(o.type, null, { x: o.x, z: o.z }); escalar(m, p[5], +p[4] || 1);
-      m.nid = o.id; m.dg = run.grupo.id; m.dono = o.dono; m.nx = o.x; m.nz = o.z; m.hp = Math.min(m.maxHp, o.hp ?? m.maxHp);
+      m.nid = o.id; m.dg = run.grupo.id; m.dono = o.dono; m.nx = o.x; m.nz = o.z; m.hp = m.hpV = Math.min(m.maxHp, o.hp != null ? o.hp / (m.fracao || 1) : m.maxHp);
       return m;
     }
     // as fases: ondas, o tenente e o chefe
@@ -275,21 +300,19 @@ const Fendas = (() => {
     // ---------------- o baú do chefe (de cada um, uma vez por corrida)
     function premiar() {
       const id = run.grupo.id; P.fendaBau = P.fendaBau || {}; if (P.fendaBau[C.zona] === id) return; P.fendaBau[C.zona] = id;
-      const B = C.bau, ganhou = [];
-      const dar = (it, n) => { if (!ITEMS[it] || n <= 0) return; P.inv[it] = (P.inv[it] || 0) + n; ganhou.push(`${typeof icoTxt === 'function' ? icoTxt(it) : ITEMS[it].ic} ${ITEMS[it].name}${n > 1 ? ' ×' + n : ''}`); };
-      dar('frag_fenda', B.frag); dar('fragmento_dourado', B.dourado); dar('red_g', 3); dar('blue_m', 3);
-      const bonus = typeof Eventos !== 'undefined' && Eventos.mult ? Eventos.mult('drop') : 1;
-      for (const [it, ch] of B.pecas) if (Math.random() < ch * bonus) dar(it, 1);
-      const fx3 = ['fsinos', 'fcinzas', 'ftrono'].indexOf(C.zona); if (typeof Arsenal !== 'undefined' && Arsenal) { dar('brasa_ancestral', 2 + fx3 * 2); if (fx3 > 0) dar('pagina_livro', 10 * fx3); }
+      const B = C.bau, fx3 = ['fsinos', 'fcinzas', 'ftrono'].indexOf(C.zona), [pv, pm] = Premios.pot(C.lv), o = { cr: Math.round(3000 * C.lv * (0.9 + Math.random() * 0.2)), frag_fenda: B.frag, fragmento_dourado: B.dourado, nucleo_abismo: 2 + fx3, [pv]: 5, [pm]: 5 };
+      if (typeof Arsenal !== 'undefined' && Arsenal) { o.brasa_ancestral = 2 + fx3 * 2; if (fx3 > 0) o.pagina_livro = 10 * fx3; }
+      const bonus = typeof Eventos !== 'undefined' && Eventos.mult ? Eventos.mult('drop') : 1, peca = [];
+      for (const [it, ch] of B.pecas) if (ITEMS[it] && Math.random() < ch * bonus) { o[it] = 1; peca.push(it); }
+      const txt = Premios.da(o);
       if (typeof Reliquias !== 'undefined') setTimeout(() => Reliquias.tenta(['badalo_rachado', 'cinza_gigante', 'semente_trono'][fx3]), 3000);
       if (typeof Ninho !== 'undefined' && Ninho) Ninho.fenda();
       if (typeof CartasPoder !== 'undefined' && CartasPoder) setTimeout(() => CartasPoder.tenta(['mestre_sino', 'mestre_gigante', 'mestre_rei'][fx3]), 2200);
-      const zeny = Math.round(B.zeny * (0.9 + Math.random() * 0.2)); P.zeny += zeny;
       if (typeof Tarefas !== 'undefined') Tarefas.evento('masmorra');
       Audio8.sfx('level'); burst(new THREE.Vector3(P.x, P.y + 1.2, P.z), C.cor, 50, 6, 1.2);
-      banner(`🎁 BAÚ DO ${C.curto.toUpperCase()}`);
-      log(`🎁 <b>Baú do ${C.nome}</b> (só seu): ${ganhou.join(', ')} e <b>${num(zeny)} cr</b>.`, 'gold');
-      if (ganhou.some(t => /Anel do Sétimo|Badalo|Grevas da Sentinela|Elmo do Gigante|Couraça das Brasas|Manoplas das Cinzas|Lâmina do Rei/.test(t))) log('🌀 <b>Peça do Conjunto do Vazio!</b> Veja na 🎒 mochila.', 'gold');
+      Premios.aviso({ img: 'selo_dg_' + C.zona, tag: 'BAÚ DO CHEFE', titulo: C.nome, seg: 8 }, o);
+      log(`<b>Baú do ${C.nome}</b> (só seu): ${txt}.`, 'gold');
+      if (peca.length) log(`${Premios.ico(peca[0])} <b>Peça do Conjunto do Vazio!</b> Veja na mochila.`, 'gold');
       guardar(); try { save(); } catch (er) { }
     }
 
@@ -360,7 +383,7 @@ const Fendas = (() => {
       // o baú: o chefe caiu de verdade (golpe, não "sumiu")
       if (run.chefeM && run.chefeM.dead && (run.chefeM.danoPor !== undefined || !run.chefeM.nid) && !run.pago) { run.pago = true; premiar(); }   // caído na hora também ganha: o baú vai direto para a mochila
       if (ch && run.chefeM !== ch) { run.chefeM = ch; run.pago = false; }
-      if (!run.acabou) mecanicas(dt);
+      lutaChefe(dt); if (!run.acabou) mecanicas(dt);
       avisosUpdate(dt);
       // painel
       const bb = document.getElementById('bossbar'), bv = bb && !bb.classList.contains('hidden') ? bb.getBoundingClientRect() : null;
@@ -399,7 +422,8 @@ const Fendas = (() => {
     }
     // o que vai na presença de quem conduz (os outros leem)
     function pres() { const G = run && run.grupo; return G && G.host && !G.local && G.id !== 'fim' ? { id: G.id, z: C.zona, n: G.n, dif: C.lv, fim: Math.round(Date.now() + (run.fim - time) * 1000), f: run.f, ch: run.ch || 0, e: run.e || 0, onda: run.f, chefe: !!(C.fases[run.f] && C.fases[run.f].c), acabou: !!run.acabou } : null; }
-    const api = { C, update, minimap, entrar, sair, criarRemoto, pres, corridaDoGrupo, restam, limite: LIMITE, saida: C.saida, nivelMin: () => nivelMin(C), get correndo() { return !!(run && !run.acabou); }, get _run() { return run; } };
+    const brinca = () => run && !run.acabou ? { nome: C.nome, img: 'selo_dg_' + C.zona } : null;   /* o automático luta em tudo daqui, também entre uma onda e outra (auto.js) */
+    const api = { brinca, C, update, minimap, entrar, sair, criarRemoto, pres, corridaDoGrupo, restam, limite: LIMITE, saida: C.saida, nivelMin: () => nivelMin(C), get correndo() { return !!(run && !run.acabou); }, get _run() { return run; } };
     MASMORRAS[C.zona] = api;
     return api;
   }
@@ -408,10 +432,10 @@ const Fendas = (() => {
   // ---------------- troca de Fragmentos do Vazio (o pregoeiro troca: ninguém fica sem a peça por azar)
   function trocar(zona, voltar) {
     const F = MASMORRAS[zona]; if (!F) return; const C = F.C, tem = (P.inv.frag_fenda || 0);
-    dialog(`🌀 Troca de Fragmentos do Vazio`, `Cada corrida no ${C.nome} dá <b>${C.bau.frag} 🌀 Fragmentos do Vazio</b> no baú do chefe (e às vezes os monstros soltam um). Junte <b>${C.troca.custo}</b> para trocar por uma peça daqui. Você tem <b>${tem}</b>.`, [
-      ...C.troca.pecas.filter(id => ITEMS[id]).map(id => { const I = ITEMS[id]; return { label: `${tem >= C.troca.custo ? '🔁' : `<img class="ico-in ico-em" src="${window.GAME_BASE || ''}arte/ui/ic_cadeado.webp" alt="">`} ${icoTxt(id)} ${I.name} — ${C.troca.custo} 🌀`, fn: () => {
-        if ((P.inv.frag_fenda || 0) < C.troca.custo) { log(`🌀 Faltam <b>${C.troca.custo - (P.inv.frag_fenda || 0)}</b> Fragmentos do Vazio.`, 'bad'); Audio8.sfx('miss'); return true; }
-        P.inv.frag_fenda -= C.troca.custo; P.inv[id] = (P.inv[id] || 0) + 1; try { save(); } catch (e) { } Audio8.sfx('level'); log(`🌀 Você trocou ${C.troca.custo} Fragmentos do Vazio por <b>${I.name}</b>.`, 'gold'); } }; }),
+    const fr = Premios.ico('frag_fenda'); dialog(`${fr} Troca de Fragmentos do Vazio`, `Cada corrida no ${C.nome} dá <b>${C.bau.frag} ${fr} Fragmentos do Vazio</b> no baú do chefe (e às vezes os monstros soltam um). Junte <b>${C.troca.custo}</b> para trocar por uma peça daqui. Você tem <b>${tem}</b>.`, [
+      ...C.troca.pecas.filter(id => ITEMS[id]).map(id => { const I = ITEMS[id]; return { label: `${tem >= C.troca.custo ? '' : `<img class="ico-in ico-em" src="${window.GAME_BASE || ''}arte/ui/ic_cadeado.webp" alt="">`} ${icoTxt(id)} ${I.name}: ${C.troca.custo} ${fr}`, fn: () => {
+        if ((P.inv.frag_fenda || 0) < C.troca.custo) { log(`${fr} Faltam <b>${C.troca.custo - (P.inv.frag_fenda || 0)}</b> Fragmentos do Vazio.`, 'bad'); Audio8.sfx('miss'); return true; }
+        P.inv.frag_fenda -= C.troca.custo; P.inv[id] = (P.inv[id] || 0) + 1; try { save(); } catch (e) { } Audio8.sfx('level'); log(`${fr} Você trocou ${C.troca.custo} Fragmentos do Vazio por <b>${I.name}</b>.`, 'gold'); } }; }),
       { label: 'Voltar', fn: () => { if (voltar) voltar(); return true; } }]);
   }
   return { lista, FENDAS, TIPOS, trocar, criarRemoto: o => { const z = String(String(o.id).split(':')[2] || '').slice(2).split('~')[0]; return MASMORRAS[z] && MASMORRAS[z].C ? MASMORRAS[z].criarRemoto(o) : null; } };

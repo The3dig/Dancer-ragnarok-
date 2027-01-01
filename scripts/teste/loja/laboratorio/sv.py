@@ -1,0 +1,16 @@
+import sys,time,subprocess
+from f import T
+p=int(sys.argv[1]); t=T(p); sk='mariposa_lua' if p==9101 else 'imperador_dragao'; quais=sys.argv[2].split(',')
+print(t.js("""for(const k in SkinsVivas.LISTA)SkinsVivas.LISTA[k].v=window.VV=window.VV||Date.now();document.querySelector('#lojawin')&&document.querySelector('#lojawin').classList.add('hidden');document.querySelectorAll('#pres').forEach(e=>e.remove());dialogOpen=false;window.PULA=0;P.formaMin=10;P.loja.raros=P.loja.raros||{};for(const k in ArmasRaras.LISTA)P.loja.raros['arma:'+k]=1;for(const k in Raras3D.LISTA)P.loja.raros['montaria:'+k]=1;for(const k in Gestos.LISTA)P.loja.raros['gesto:'+k]=1;P.montado=false;P.loja.eq={};P.loja.skins={'%s':1};P.loja.usa='%s';
+if(!window.pf){window.pj=passoJogo;window.pf=passoFundo;passoJogo=dt=>{if(!window.CONG)pj(dt)};passoFundo=dt=>{if(!window.CONG)pf(dt)}} if(!window.dc0){window.dc0=dayCycle;dayCycle=function(){const D=Date.now;Date.now=()=>D()+(window.DIAMS||0);const r=dc0();Date.now=D;return r}}
+for(const i of ['hud','labels','faixa','fx-topo','hotbar','slots','tfade','quest','log','menu','touch'])if(document.getElementById(i))document.getElementById(i).style.display='none';let b=[9,0];for(let m=0;m<3600;m+=20){window.DIAMS=m*1000;const d=dayCycle();const e=Math.abs(d.light-1);if(e<b[0])b=[e,m]};window.DIAMS=b[1]*1000;window.CONG=0;return 1"""%(sk,sk))); time.sleep(1)
+ST={'frente':("P.face=.3",0,7.4),'costas':("P.face=3.4",0,7.4),'golpe':("P.face=.5;AT=.55",0,7.4),'corre':("P.face=1.3;MV=1",0,7.4),'senta':("P.face=.4;P.sit=true",0,7.4),'chapeu':("P.face=.4;CH='natal'",0,7.4),'elmo':("P.face=.4;CH='elmo_prisioneiro'",0,7.4),'arma':("P.face=.5;P.loja.eq={arma:'machado'}",0,6.8),'armag':("P.face=.5;P.loja.eq={arma:'foice'};AT=.5",0,6.8),'montado':("P.face=.9;MO=1;P.loja.eq={montaria:'quimera'}",0,9.5),'ave':("P.face=.9;MO=1",0,9.5),'morto':("P.face=.6;DE=1",.1,7.4),'longe':("P.face=.5",0,16),'danca':("P.face=.3;GE='alaude'",0,7.4)}
+fs=[]
+for n in quais:
+    c,y,d=ST[n]
+    r=t.js(f"""window.CONG=1;const DX={0 if p==9101 else -9};let AT=0,MV=0,CH=null,MO=0,DE=0,GE='',e='';P.sit=false;P.dead=false;P.montado=false;P.loja.eq={{}};Gestos.para();P.x=VIL.x+6+DX;P.z=VIL.z+20;{c};window.v0=window.v0||Chapeus.visual;Chapeus.visual=()=>CH;if(MO)Montaria.subir(1);if(GE)Gestos.faz(GE);const fc=P.face;
+for(let i=0;i<26;i++){{P.attackAnim=AT;P.face=fc;P.hurtT=0;P.x=VIL.x+6+DX;P.z=VIL.z+20;P.moving=!!MV;try{{pj(.033);if(DE)P.dead=true;if(MV){{L.sprite.update(.03,{{face:P.face,moving:true,vel:7,atk:0,skin:Loja.fxDe(P.loja.usa)}})}}}}catch(x){{e=x.message}}if(i%6==0)await new Promise(r=>setTimeout(r,90))}}
+camS.yaw=0;camS.pitch=.14;camS.sobe=0;camS.cur=camS.dist={d};draw();return [e,renderer.info.render.calls,renderer.info.render.triangles,!!(L.sprite.viva&&L.sprite.viva.m),L.sprite.viva&&L.sprite.viva.k,P.montado].join()""",40)
+    t.foto(f'sv{p}'); g=f'sv_{p}_{n}.jpg'; subprocess.run(['convert',f'sv{p}.png','-gravity','center','-crop',('330x380+0-10' if p==9101 else '600x690+0-10'),'+repage','-resize','300x345!',g]); fs.append(g); print(n,r,flush=True)
+t.js("window.CONG=0;P.sit=false;P.dead=false;P.montado=false;Chapeus.visual=window.v0;Gestos.para();return 1")
+subprocess.run(['montage',*fs,'-tile','4x','-geometry','+2+2',f'svm{p}{sys.argv[3]}.jpg'])

@@ -2,8 +2,8 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-1n3r2f`** (versão 01/01 · 499, site v644). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-1n3r2f` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 503, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,100 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 499**
-- `sw.js`: dancarina-v649 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v644
-- Último aviso em `3d/avisos.js`: **n483**
+- Tela de entrada: **versão 01/01 · 503**
+- `sw.js`: dancarina-v651 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v646
+- Último aviso em `3d/avisos.js`: **n485**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## PASSAGEM: revisão dos eventos, para quem continuar (01/01/2027)
+Pedido do Rone (01/01): "Isso é uma coisa que não atacamos", "Sim e veja as recompensas elas podem estar ultrapassado ou com ícones ruins". Um por um: rodar de verdade, consertar, comparar o prêmio com o
+que o nível usa hoje, trocar emoji e ícone ruim. Em 01/01 ele pediu para as outras duas conversas seguirem daqui.
+
+**Regras dele:** nunca medir a dificuldade pelo Ludi ("o ludi tem muito equip bom e a gente que tá começando não tem"). Perguntar antes de mudar dia ou hora de evento. Nada de pagar para ganhar, bots só no grupo
+das masmorras, arte só da nossa oficina, não tirar o que alguém já ganhou, não mandar foto: só uma linha quando entrar no ar, juntando os eventos num aviso só.
+
+**Prontos e no ar:** Desafio dos Bonecos (494); Caçada, Baús, Chefe da Guilda, Duelo e Guerra de Guildas (496); as três Fendas, com o Rei do Vazio (502). O servidor não precisou mudar.
+
+**Como medir:** `scripts/teste/eventos/LEIAME.md` (roteiros prontos). Três perfis: comum, forte e os dois juntos. Chefe: 3 a 6 minutos para o comum sozinho, mais de um minuto para o forte, comum sem cair no automático.
+Ferramentas: `3d/forca.js` (vida em segundos de luta e golpe em parte da vida), `3d/premios.js` (entrega, ícones e placar), `3d/desvio.js` (o automático sai do círculo: quem cria aviso no chão põe a zona em
+`Desvio.fontes`), `m.evento` + `brinca()` no `evento()` do `3d/auto.js` (o automático luta no evento). Força medida no nível 300: comum 26 milhões por segundo, forte 155 milhões.
+
+**No meio:** `eventos.js`. A Invasão nova (do nível de cada um, três metas com prêmio, Capitão) e o prêmio por nível da Chuva de Estrelas estão escritos e NÃO testados em
+`scripts/teste/eventos/invasao_pela_metade.patch`. Não estão no jogo.
+
+**O que falta, na ordem da urgência:**
+1. **Batalha das Facções** (`arena_faccoes.js`, domingo 3/1 às 20h): protetor com vida fixa de 6 milhões; um herói comum do 300 tira 26 milhões por segundo, cai num golpe. Prêmio fixo: 80 mil coroas e poções pequenas.
+2. **Primeiro Silêncio** (`kravenox.js`, sábado 2/1 às 20h): rodar inteiro com o relógio adiantado; prêmio fixo de 100 mil coroas e poções pequenas, um emoji de item.
+3. **Invasão da Fortaleza** (`carmesim_invasao.js`, sábado 2/1 às 21h, estreia): a vida já é por "braços"; só rodar e conferir prêmio e ícone.
+4. **Devorador** (`devorador.js`, todo dia 12h, 17h e 22h): prêmio já é por nível. O golpe tira perto de metade da vida do comum do 200 para cima (pôr `m.fere`), falta `Partilha.confere` ao criar e poção por `Premios.pot`.
+5. **Chefes de campo** (`chefes.js`, primeira metade): vida de 60 a 200 mil, feitos para o nível 10 a 20. Quem é forte derruba num golpe e o iniciante fica sem. Ideia: contar o dano de cada um em segundos de luta. A
+   segunda metade saiu do arquivo: os Alfas moram em `3d/alfas.js` desde a 500.
+6. **Invasão, Chuva e Mercador** (`eventos.js`): hoje o invasor para no nível 100, a estrela dá poção pequena, e o estoque do Orlo volta cheio ao recarregar a página (guardar no personagem). Emoji nas mensagens.
+   Hora Dourada: só conferir o +50%.
+7. **Verme** (`verme.js`, 10/1): vida fixa de 4 milhões, prêmio fixo de 120 mil coroas, um emoji de item.
+8. **Festas do dia e Mórbio** (`festas.js`, `catacumbas.js`): ainda não olhados; `festas.js` tem sete emojis de item nas mensagens.
+
+Nada disto foi visto num iPhone ou Mac de verdade: só no WebKit daqui, nos dois tamanhos de tela.
+
+## Feito em 01/01: as montarias ganharam corpo de herói (versão 01/01 · 503)
+O Rone: "Todas as montarias estão com problema" (sem dizer qual; antes: "as criaturas estão magrelas"). O que se via: bicho realista e fino ao lado de herói de cabeça grande; quem comprava recebia a do nível 1, pelada, e o cartão mostrava a crescida; de frente, a cabeça do bicho tapava o herói.
+- **Corpo** (`montarias_raras.js`, `estica` e `encorpa`): o `forte` de cada bicho ganhou `cab` (cabeça maior), `curto` e `grosso` (pescoço), `pata` (pé), além de `perna`, `baixa` e `corpo`. Mexe na malha pronta e nos ossos, uma vez por nível. Usam: corcel, lobo, cervo, carneiro, pantera, draco e tartaruga.
+- **Já nasce vestida** (`vestida(n)`): o nível 1 tem arreio, armadura, torres e enfeite (era do 4 para o 5); cada nível soma até o 10, que não mudou. Vale para quem já comprou.
+- **Cada uma:** draco com as asas à vista (`asa0`), corcel de cinza rachada com brasa por dentro e chama subindo do casco, arraia com ponta fina e beira em foice, escorpião de perna grossa, pinça grande e cara (era um buraco preto), galhada do cervo menor e para a frente.
+- **Palco da loja** (`vitrine.js`): montaria de três quartos (`vista` na `LISTA`: giro, altura da câmera, pedestal) e o quadro medido na pose de agora, duas vezes por segundo (`caixaViva`, no lugar de `contorno` e `largura`), centralizado no bicho. Cartões das dez refeitos no nível 1.
+- **Testado** no Chromium (1366×700 no palco, 932×430 no mapa; Kravenox e Erya, parado e correndo). **Não testado:** iPhone e Mac de verdade; as dez com os seis heróis na forma 10.
+- **Desfazer:** voltar `3d/montarias_raras.js`, `3d/raras_bichos.js`, `3d/vitrine.js` e `3d/arte/raros/` ao commit `04b901c`.
+
+## Feito em 01/01: as três Fendas no ritmo de cada um, e o automático que sai do círculo (versão 01/01 · 502)
+O Ludi achou o chefe da masmorra do nível 300 fraco, e o Rone lembrou que quem começa não tem o equipamento dele.
+- **Chefe e tenente (`fendas.js`)**: a vida era fixa (o Rei, 190 milhões: uns 7 segundos para o comum do 300, 1 para o forte). Agora `dura` é em segundos de luta (`Forca.medidor`, `nivel` da Fenda), +60% por pessoa a mais,
+  contando quem entra depois e os bots. Medido no automático, sozinho: o Rei dura uns 3 minutos e meio para o comum e 2 para o forte (comum conferido até os 22% finais), o Gigante 1 minuto e 20 para o forte do 200, o Guardião do Sino 2 minutos e 20 para o comum do 140, e em grupo com três bots quase o mesmo. Ninguém caiu.
+- **Golpes**: partem da vida de quem apanha (`FERE`): 3% na onda, 7% o tenente, 9% o chefe para o comum; menos da metade para o forte. Antes o chefe tirava uns 60% do comum. As mecânicas de cada chefe ficaram iguais.
+- **Bicho preso**: na primeira onda do Trono um nascia dentro do pilar e a corrida parava. Todos nascem em lugar livre (`livre()`).
+- **Automático (`desvio.js`, novo)**: sai das poças, faixas e círculos, entra no círculo de silêncio, e luta em tudo da Fenda entre uma onda e outra. Vale também para os chefes de campo e mini-chefes.
+- **Automático desistindo (`auto.js`)**: quem luta corpo a corpo e vinha de longe (mais de 8 s andando) largava o bicho na hora em que chegava e ficava 30 s parado. Acontecia no Desafio dos Bonecos e na caça comum. O tempo agora só conta depois de chegar perto.
+- **Baú**: coroas de 60/100/160 mil para cerca de 420/600/900 mil, Núcleos do Abismo (2, 3 e 4) e poções grandes. Peças, chances e fragmentos iguais. Mensagens e janela de troca com os ícones desenhados.
+
+## Passagem da loja de diamantes (versão 01/01 · 501, 01/01), para quem continuar
+O Rone pediu em 01/01 que as outras duas conversas sigam daqui. Regras dele para a loja: só beleza, nada de vantagem; não mudar preço nem tirar o que alguém comprou; "não precisa me mostrar, eu vou vendo no jogo".
+
+**No ar:** dez montarias raras, 12 skins extraordinárias e as de cor, duas que mudam a forma (Imperador Dragão, do Kravenox; Mariposa da Lua, da Lyra), armas, gestos, entradas, nomes, balões, casas e Passe Premium (500, devolve 250).
+
+**Acertado agora, das três fotos do Mac que ele mandou às 13:55** (ele disse também "Todas as montarias estão com problema", sem dizer qual; as fotos são da 498):
+- O quadro do palco é medido na malha com a pose, de todos os lados (`contorno` e `largura`, `vitrine.js`): asa, cauda e galhada cabem, também girando, e o chapéu alto também.
+- Quimera: asas erguidas atrás de quem monta (baixam ao correr), cabra baixa ao lado da juba, serpente à vista.
+- Tartaruga: o "buraco" na cabeça era o bico quase preto visto de frente (não faltava malha); agora é cor de chifre. Castelo com três torres desde o nível 1.
+- Corcel: chama da testa menor e crina curta perto de quem monta.
+- Cartões das dez refeitos no **nível 1**, que é o que aparece no palco de quem ainda não tem a ave.
+
+**O que falta em cada montaria** (conferi no navegador, com Lyra e Erya, coroa alta, parado, em 4 lados; correndo só com chapéu baixo; nada num Mac ou iPhone de verdade):
+- As dez: conferir com Kravenox, Thornox, Seraphyne e Mãe, com chapéu alto e correndo; e perguntar ao Rone qual é o problema que ele vê, com foto.
+- Quimera: de costas, a asa erguida passa perto do cabelo e das asas do herói na forma 10; ver correndo e no pulo.
+- Draco: de frente, o pescoço tampa o peito de quem monta. Cervo: de três quartos, um galho passa perto do rosto. Carneiro: o chifre fica na altura do peito.
+- Corcel e pantera: de frente, a cabeça tampa o corpo do herói. Lobo: a lua fica atrás da cabeça dele, conferir do nível 6 em diante.
+- Tartaruga: as torres novas com a saia da Lyra e da Erya, e no nível 8 a 10 (ganha mais duas). Arraia e escorpião: nada achado.
+
+**O que falta revisar na loja:**
+- Skins de só cor (Carmesim, Jade, Celeste, Brasa, Gelo, Abismo, Ouro, Fênix): giram a cor do herói, e na Erya e na Lyra o nome não bate (a "Jade" da Erya fica roxa, a "Carmesim" dela verde; a "Jade" da Lyra rosada). Ideia, não feita: trocar o giro (`h`) por mais mistura da cor do nome (`c`, `m`) em `loja.js`. A "Vazio Primordial" deixa o rosto da Erya e da Lyra vermelho.
+- Celular: nas skins com texto comprido (Mercúrio, Tempestade) os dois botões ficam um sobre o outro e o herói encolhe. Nas montarias já foi resolvido com a classe `uma` no `.vt-ac` e `so-pc` na lista.
+- Entradas e casas: vistas só por cima. Passe, Diamantes, Offline e Código: não revistos.
+- As skins que mudam a forma dos outros quatro heróis **esperam o Rone** dizer se gostou das duas primeiras: não começar.
+
+**`grupo_tela.js`: não estica.** A câmera usa a forma da janela (`mira(r.width, r.height)`), então largura e altura cortadas separadas só tiram um pouco de nitidez. Não mexi. Se quiser mais nítido, usar `Vitrine.medida`, lembrando que lá cada herói é recortado na sua vaga.
+
+**Testar como no Mac com a resolução reduzida:** na página, antes de abrir a loja: `Object.defineProperty(window,'devicePixelRatio',{get:()=>2,configurable:true}); renderer.setPixelRatio(.85); lastFit=''; fitScreen();`. A tela do jogo tem que ficar menor que a janela vezes 2. Conferir que `canvas.width/canvas.height` do `.vt-cv` é igual à forma da janela. Os roteiros estão em `scripts/teste/loja/laboratorio/` (esperam a pasta `/tmp/wk`): `liga.sh` abre os navegadores, `mac.py` imita o Mac, `pal3.py` fotografa as montarias no palco em vários giros com chapéu alto, `pal.py` as outras peças, `mt.py` o herói montado, `cartas.py` refaz os cartões e `o2.py quimera 64 <ângulos> 2,1 grava` refaz a escultura.
+## Feito em 01/01: alfas fáceis de achar (versão 01/01 · 500)
+Rone: "é difícil achar os alfas pra matar eles", "Tudo morto né". Antes nascia um alfa por vez, de 10 em 10 minutos, só de oito bichos (até o nível 31). Uma missão de 60 levava umas 10 horas.
+- **Um alfa em cada lugar de caça** (`3d/alfas.js`, novo; saiu do `chefes.js`): 36, do nível 4 ao 109, sempre no mesmo lugar (tabela `TOCA`). Torre, masmorras, castelo, cidades e eventos ficam de fora.
+- **Cada um com o seu relógio:** volta 10 minutos depois de cair (pedido do Rone, não mudar) e espera vivo até você chegar. É só da pessoa: `P.alfas = { tipo: quando volta }`, salvo com o personagem. O corpo só existe perto do herói.
+- **Achar:** aba Alfas com o cartão dos chefes (o que serve ao seu nível primeiro), aviso ao lado do minimapa com seta, distância e um toque que leva, lobo dourado no mapa e no minimapa. Vermelho é forte demais.
+- **Missão que pede alfas:** o botão Caçar vai de alfa em alfa (`Alfas.ronda`) e, se todos caíram, espera o próximo. A caça automática ataca os alfas que a pessoa aguenta (botão "Alfas também", ligado) e não mexe em bicho colado num alfa forte demais.
+- **Medido:** herói de roupa comum um nível abaixo vence os 36, em 5 a 32 s (o Servo do Primeiro e a Sentinela da Muralha batem menos, `GOLPE`). Nível 95: 17 alfas em 464 s, cerca de meia hora para 60 (conta). Nível 14: cerca de 2 horas para 60 (conta), porque só aguenta cinco por vez.
+- **Escolha nossa:** a chance de repetir a relíquia Presa do Alfa caiu de 0,5 para 0,1 do normal (`reliquias.js`), porque agora caem muito mais alfas. A primeira continua certa.
+- **Testar:** `scripts/teste/alfas/LEIAME.md`.
+- **Falta:** ver num iPhone e num Mac de verdade (só foi testado no laboratório sem navegador): se o aviso não tampa nada, o desenho da aba Alfas e o peso no celular. As rotas a pé da Cidade Submersa e do Rio das Memórias foram feitas só em parte.
+- **Desfazer:** voltar ao commit `5e7687c` só os arquivos deste trabalho; `P.alfas` sobrando no personagem não atrapalha.
 
 ## Feito em 01/01: a janela dos chefes revista (versão 01/01 · 499)
 Rone: "Reveja essa aba inteira dos Mvp inclusive com os ícones e as fotos e históricos", "Os Minis a gente não usa pra nada né". A lista com VIVO e "renasce em" ele aprovou ("Aqui está certo"): ficou igual. Dia, hora, prêmio, vida e dano de chefe: nada mudou.

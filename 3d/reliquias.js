@@ -143,7 +143,7 @@ const Reliquias = (() => {
   function caiu(m, o = {}) {
     const id = de(m); if (!id) return; if (o.ajuda !== undefined && o.ajuda < .1 && !o.grupo) return;
     if (m.type === 'kravenox' || m.type === 'vermeColosso' || m.d.facLado) return;   /* estes três pagam no prêmio deles, só para quem lutou de verdade */
-    setTimeout(() => tenta(id, id === 'presa_alfa' ? .5 : id === 'olho_noite' ? .5 : 1), 900);
+    setTimeout(() => tenta(id, id === 'presa_alfa' ? .1 : id === 'olho_noite' ? .5 : 1), 900);
   }
 
   // ---------------- o Relicário
