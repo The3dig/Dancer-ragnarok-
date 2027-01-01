@@ -2,8 +2,8 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/project-thread-mfexiq`** (versão 01/01 · 500, site v645). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-mfexiq` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 01/01 · 501, site v646). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,12 +14,40 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 500**
-- `sw.js`: dancarina-v650 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v645
-- Último aviso em `3d/avisos.js`: **n484**
+- Tela de entrada: **versão 01/01 · 501**
+- `sw.js`: dancarina-v651 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v646
+- Último aviso em `3d/avisos.js`: **n485**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Passagem da loja de diamantes (versão 01/01 · 501, 01/01), para quem continuar
+O Rone pediu em 01/01 que as outras duas conversas sigam daqui. Regras dele para a loja: só beleza, nada de vantagem; não mudar preço nem tirar o que alguém comprou; "não precisa me mostrar, eu vou vendo no jogo".
+
+**No ar:** dez montarias raras, 12 skins extraordinárias e as de cor, duas que mudam a forma (Imperador Dragão, do Kravenox; Mariposa da Lua, da Lyra), armas, gestos, entradas, nomes, balões, casas e Passe Premium (500, devolve 250).
+
+**Acertado agora, das três fotos do Mac que ele mandou às 13:55** (ele disse também "Todas as montarias estão com problema", sem dizer qual; as fotos são da 498):
+- O quadro do palco é medido na malha com a pose, de todos os lados (`contorno` e `largura`, `vitrine.js`): asa, cauda e galhada cabem, também girando, e o chapéu alto também.
+- Quimera: asas erguidas atrás de quem monta (baixam ao correr), cabra baixa ao lado da juba, serpente à vista.
+- Tartaruga: o "buraco" na cabeça era o bico quase preto visto de frente (não faltava malha); agora é cor de chifre. Castelo com três torres desde o nível 1.
+- Corcel: chama da testa menor e crina curta perto de quem monta.
+- Cartões das dez refeitos no **nível 1**, que é o que aparece no palco de quem ainda não tem a ave.
+
+**O que falta em cada montaria** (conferi no navegador, com Lyra e Erya, coroa alta, parado, em 4 lados; correndo só com chapéu baixo; nada num Mac ou iPhone de verdade):
+- As dez: conferir com Kravenox, Thornox, Seraphyne e Mãe, com chapéu alto e correndo; e perguntar ao Rone qual é o problema que ele vê, com foto.
+- Quimera: de costas, a asa erguida passa perto do cabelo e das asas do herói na forma 10; ver correndo e no pulo.
+- Draco: de frente, o pescoço tampa o peito de quem monta. Cervo: de três quartos, um galho passa perto do rosto. Carneiro: o chifre fica na altura do peito.
+- Corcel e pantera: de frente, a cabeça tampa o corpo do herói. Lobo: a lua fica atrás da cabeça dele, conferir do nível 6 em diante.
+- Tartaruga: as torres novas com a saia da Lyra e da Erya, e no nível 8 a 10 (ganha mais duas). Arraia e escorpião: nada achado.
+
+**O que falta revisar na loja:**
+- Skins de só cor (Carmesim, Jade, Celeste, Brasa, Gelo, Abismo, Ouro, Fênix): giram a cor do herói, e na Erya e na Lyra o nome não bate (a "Jade" da Erya fica roxa, a "Carmesim" dela verde; a "Jade" da Lyra rosada). Ideia, não feita: trocar o giro (`h`) por mais mistura da cor do nome (`c`, `m`) em `loja.js`. A "Vazio Primordial" deixa o rosto da Erya e da Lyra vermelho.
+- Celular: nas skins com texto comprido (Mercúrio, Tempestade) os dois botões ficam um sobre o outro e o herói encolhe. Nas montarias já foi resolvido com a classe `uma` no `.vt-ac` e `so-pc` na lista.
+- Entradas e casas: vistas só por cima. Passe, Diamantes, Offline e Código: não revistos.
+- As skins que mudam a forma dos outros quatro heróis **esperam o Rone** dizer se gostou das duas primeiras: não começar.
+
+**`grupo_tela.js`: não estica.** A câmera usa a forma da janela (`mira(r.width, r.height)`), então largura e altura cortadas separadas só tiram um pouco de nitidez. Não mexi. Se quiser mais nítido, usar `Vitrine.medida`, lembrando que lá cada herói é recortado na sua vaga.
+
+**Testar como no Mac com a resolução reduzida:** na página, antes de abrir a loja: `Object.defineProperty(window,'devicePixelRatio',{get:()=>2,configurable:true}); renderer.setPixelRatio(.85); lastFit=''; fitScreen();`. A tela do jogo tem que ficar menor que a janela vezes 2. Conferir que `canvas.width/canvas.height` do `.vt-cv` é igual à forma da janela. Os roteiros estão em `scripts/teste/loja/laboratorio/` (esperam a pasta `/tmp/wk`): `liga.sh` abre os navegadores, `mac.py` imita o Mac, `pal3.py` fotografa as montarias no palco em vários giros com chapéu alto, `pal.py` as outras peças, `mt.py` o herói montado, `cartas.py` refaz os cartões e `o2.py quimera 64 <ângulos> 2,1 grava` refaz a escultura.
 ## Feito em 01/01: alfas fáceis de achar (versão 01/01 · 500)
 Rone: "é difícil achar os alfas pra matar eles", "Tudo morto né". Antes nascia um alfa por vez, de 10 em 10 minutos, só de oito bichos (até o nível 31). Uma missão de 60 levava umas 10 horas.
 - **Um alfa em cada lugar de caça** (`3d/alfas.js`, novo; saiu do `chefes.js`): 36, do nível 4 ao 109, sempre no mesmo lugar (tabela `TOCA`). Torre, masmorras, castelo, cidades e eventos ficam de fora.

@@ -14,7 +14,7 @@
 'use strict';
 const SkinsVivas = (() => {
   /* alto e largo: quantas vezes a altura do herói ela ocupa (a largura cresce com as asas, em três passos). A loja abre o quadro com isso */
-  const LISTA = { imperador_dragao: { cls: 'kravenox', v: 1, alto: 1.31, largo: [1.12, 1.42, 1.78] }, mariposa_lua: { cls: 'lyra', v: 1, alto: 1.17, largo: [1.0, 1.12, 1.42] } }, BICHO = { quimera: 1 } /* montaria esculpida: versão do arquivo */, URL0 = (window.GAME_BASE || '') + 'arte/skins/', T = { value: 0 };
+  const LISTA = { imperador_dragao: { cls: 'kravenox', v: 1, alto: 1.31, largo: [1.12, 1.42, 1.78] }, mariposa_lua: { cls: 'lyra', v: 1, alto: 1.17, largo: [1.0, 1.12, 1.42] } }, BICHO = { quimera: 2 } /* montaria esculpida: versão do arquivo */, URL0 = (window.GAME_BASE || '') + 'arte/skins/', T = { value: 0 };
 
   // ---------------- o arquivo: cada skin uma vez só; sai da memória um minuto depois que ninguém mais usa
   const mem = new Map();
