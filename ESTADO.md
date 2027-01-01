@@ -20,6 +20,11 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: Cartomante Zaíra esculpida (versão VERSAO)
+- A mesma Zaíra (cabelo preto comprido, tiara com a pedra violeta, argolas, colar de contas, vestido violeta, sobressaia vermelha de pontas com moedas e o orbe na mão), no nível do Guardião do Limiar: `scripts/npcs/zaira.py`, arquivos `3d/arte/npcs/zaira.*`, figura da conversa `arte/falas/cartomante-zaira*.webp` (de `busto.py`, não refazer com o `retratos_npc.js`). Lugar, placa e toque são os da 487.
+- Ficha de rosto nova no `cara.py`: `tempora` (rosto jovem), `arrebita` (nariz), `poro` (pele lisa), `rasgo` (largura da fenda da boca). `busto.py --monta=1` só junta as fotos já feitas.
+- Medido no laboratório (844x390 e 1366x700): mais leve que a boneca antiga de perto e de longe, placa e toque iguais, boca acompanha a voz gravada. Não testada em navegador, iPhone nem Mac.
+
 ## Feito em 31/12: câmera do refino sem tremer e Doran arrumado (versão 31/12 · 488)
 - O Rone: "Está meio instável a tela aí ela dá umas tremidas" (foto na forja, no Mac). **Causa, medida:** na cena do refino o `updateCamera` (3d/game3d.js) saía antes da única linha que baixa o `TREMOR`; depois da primeira martelada a câmera era sorteada a cada quadro até a cena acabar (375 de 441 quadros). O defeito já existia antes da escultura (347 de 441 na 480). Parado na forja, andando ou ao lado do Morvan a câmera não treme (0,00 mm).
 - **Conserto:** o `TREMOR` baixa também durante a cena e em VR; na `ferraria.js` cada golpe virou um baque macio, sem sorteio. Depois: 8 de 439 quadros, só no instante da batida.

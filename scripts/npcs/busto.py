@@ -26,17 +26,18 @@ Q = [[f'{TMP}/base.png', 0, 0, None]]
 if not PROVA: Q += [[f'{TMP}/boca{i}.png', f, 0, caixa(B['boca'])] for i, f in enumerate(FALAS)] + [[f'{TMP}/olho{i}.png', 0, p, caixa(B['olhos'])] for i, p in enumerate((.55, 1))]
 elif arg('fala'): Q = [[f'{TMP}/base.png', float(arg('fala')), 0, None]]
 pr = []
-for q in Q:
+for q in [] if arg('monta') else Q:      # --monta=1: só junta as fotos que já existem
     while sum(p.poll() is None for p in pr) >= 2: __import__('time').sleep(.3)
     pr.append(subprocess.Popen([sys.executable, '-W', 'ignore', __file__, nome, f'--am={AM}', '--quadro=' + json.dumps(q)] + (['--prova=1'] if PROVA else []), stdout=subprocess.DEVNULL, stderr=open(f'{TMP}/erro.log', 'w')))
 assert not any([p.wait() for p in pr]), open(f'{TMP}/erro.log').read()[-600:]
 le = lambda p: np.asarray(Image.open(p).convert('RGBA')).astype(F) / 255
+justo = lambda q, h, w: np.pad(q, ((0, max(0, h - q.shape[0])), (0, max(0, w - q.shape[1])), (0, 0)), 'edge')[:h, :w]      # o Blender às vezes corta um ponto a mais ou a menos
 def some(y): return liso((H - y) / (H * B.get('some', .16)))      # o corpo desaparece embaixo, como nas outras figuras
 b = le(f'{TMP}/base.png'); b[..., 3] *= some(np.arange(H))[:, None]; ap = B['apelido']; im = Image.fromarray((b * 255 + .5).astype(np.uint8)); im.save(f'{TMP}/{ap}.png')
 if PROVA: sys.exit()
 im.save(f'{SAI}/{ap}.webp', quality=88, method=6, alpha_quality=92); L = [(caixa(B['boca']), [f'{TMP}/boca{i}.png' for i in range(len(FALAS))]), (caixa(B['olhos']), [f'{TMP}/olho{i}.png' for i in range(2)])]; larg = max((c[2] - c[0]) * len(p) for c, p in L); alt = sum(c[3] - c[1] for c, _ in L); F_ = np.zeros((alt, larg, 4), F); y = 0; J = {'w': W, 'h': H, 'fw': larg, 'fh': alt}
 for (c, ps), k in zip(L, ('boca', 'olhos')):
     w, h = c[2] - c[0], c[3] - c[1]; yy, xx = np.mgrid[:h, :w]; bd = liso(np.minimum(np.minimum(xx, w - 1 - xx) / (w * .09), np.minimum(yy, h - 1 - yy) / (h * .09)))      # a beirada do pedaço entra suave na figura
-    for i, p in enumerate(ps): q = le(p); q[..., 3] *= bd * some(c[1] + np.arange(h))[:, None]; F_[y:y + h, i * w:(i + 1) * w] = q
+    for i, p in enumerate(ps): q = justo(le(p), h, w); q[..., 3] *= bd * some(c[1] + np.arange(h))[:, None]; F_[y:y + h, i * w:(i + 1) * w] = q
     J[k] = [c[0], c[1], w, h, y, len(ps)]; y += h
 Image.fromarray((F_ * 255 + .5).astype(np.uint8)).save(f'{SAI}/{ap}_boca.webp', quality=86, method=6, alpha_quality=90); print(json.dumps(J), os.path.getsize(f'{SAI}/{ap}.webp'), os.path.getsize(f'{SAI}/{ap}_boca.webp'))
