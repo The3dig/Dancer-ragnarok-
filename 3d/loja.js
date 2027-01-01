@@ -41,7 +41,7 @@ const Loja = (() => {
   const salvar = () => { try { save(); } catch (e) { } };
 
   // ---------------------------------------------------------------- 🎨 skins
-  // h = giro da cor (radianos), s = saturação, b = brilho, c/m = cor por cima e quanto, n = negativo, anim = cores girando
+  // fx.mat = a pele vira outra matéria (formas.js): q = qual, a e b = as duas cores. q 20 é a tinta das skins de cor: a no corpo, b no dourado e no brilho; gira = as cores passeiam
   // brilho = contorno brilhante, aura/rastro = partículas [cor1, cor2], tipo do rastro
   const RAR = { 1: ['Comum', '#6ab0ff'], 2: ['Épica', '#c27aff'], 3: ['Lendária', '#ffb640'], 4: ['Do Passe', '#3dffd2'], 5: ['Mítica', '#ff5a4a'] };
   const PRECO = { 1: 150, 2: 400, 3: 900, 5: 2500 }, precoSkin = k => k.p || PRECO[k.r];
@@ -50,17 +50,17 @@ const Loja = (() => {
     /* 01/01: as que mudam a forma do herói (skins_vivas.js). Cada uma é de um herói só (her) e só aparece na loja dele */
     imperador_dragao: { n: 'Imperador Dragão', ic: '🐲', r: 5, p: 4000, her: 'kravenox', d: 'Vestiu o último dragão, e o dragão gostou.', fx: { viva: 'imperador_dragao' }, brilho: 0xff6a2a, aura: [0xff5a18, 0xffc060], rastro: [0xff4a10, 0xffb040], tipo: 'spark' },
     mariposa_lua: { n: 'Mariposa da Lua', ic: '🦋', r: 5, p: 4000, her: 'lyra', d: 'A lua veio vê-la e deixou as asas.', fx: { viva: 'mariposa_lua' }, brilho: 0xa8f0e0, aura: [0xa8f4e4, 0xfff0c0], rastro: [0xc0a8ff, 0xa8f4e4], tipo: 'spark' },
-    carmesim: { n: 'Sombra Carmesim', ic: '🩸', r: 1, fx: { h: 0, s: 1.4, b: 0.9, c: 0xc01020, m: 0.45 }, brilho: 0xff2030 },
-    jade: { n: 'Guardião de Jade', ic: '🟢', r: 1, fx: { h: 2.2, s: 1.2, b: 1.05 }, brilho: 0x40ff90 },
-    celeste: { n: 'Celeste', ic: '🔷', r: 1, fx: { h: 3.6, s: 1.3, b: 1.1 }, brilho: 0x6ac8ff },
-    lunar: { n: 'Cinza Lunar', ic: '🌙', r: 1, fx: { s: 0.1, b: 1.25 }, brilho: 0xe8eaff },
-    brasa: { n: 'Brasa Viva', ic: '🔥', r: 2, fx: { h: -0.35, s: 1.5, b: 1.1, c: 0xff6a10, m: 0.4 }, brilho: 0xff8a20, aura: [0xff7a20, 0xffd060], rastro: [0xff5a10, 0xffb040], tipo: 'spark' },
-    gelo: { n: 'Gelo Eterno', ic: '❄️', r: 2, fx: { h: 3.2, s: 0.55, b: 1.35, c: 0xbfefff, m: 0.4 }, brilho: 0x9af0ff, aura: [0xcff6ff, 0x7ad8ff], rastro: [0xffffff, 0x9ad8ff], tipo: 'smoke' },
-    abismo: { n: 'Veneno do Abismo', ic: '☠️', r: 2, fx: { h: 4.6, s: 1.3, b: 0.85, c: 0x7a20d0, m: 0.45 }, brilho: 0xa040ff, aura: [0x8a30ff, 0x40ff80], rastro: [0x5a2a8a, 0x2a0a3a], tipo: 'smoke' },
-    ouro: { n: 'Ouro Antigo', ic: '👑', r: 2, fx: { h: -0.15, s: 0.6, b: 1.25, c: 0xffc840, m: 0.55 }, brilho: 0xffd040, aura: [0xffd860, 0xfff0b0], rastro: [0xffe8a0, 0xffffff], tipo: 'spark' },
-    fenix: { n: 'Fênix Renascida', ic: '🐦‍🔥', r: 3, fx: { h: -0.3, s: 1.6, b: 1.25, c: 0xff4a10, m: 0.5 }, brilho: 0xffa030, aura: [0xff5a10, 0xffe060], rastro: [0xff3a00, 0xffd040], tipo: 'spark', asas: 0xff7a20 },
-    esqueleto: { n: 'Rei Esqueleto', ic: '💀', r: 3, fx: { s: 0.05, b: 1.5, c: 0xeee6cc, m: 0.6 }, brilho: 0x7dff6a, aura: [0x7dff6a, 0xd0ffc0], rastro: [0x5aff6a, 0x1a4a1a], tipo: 'smoke' },
-    vazio: { n: 'Vazio Primordial', ic: '🌌', r: 3, fx: { n: 1, h: 2.6, s: 1.4, b: 0.75, c: 0x2a0a5a, m: 0.25 }, brilho: 0xc080ff, aura: [0x9a5aff, 0xffffff], rastro: [0x6a3aff, 0xffffff], tipo: 'spark' },
+    carmesim: { n: 'Sombra Carmesim', ic: '🩸', r: 1, fx: { mat: { q: 20, a: 0xb40c20, b: 0xffb860 } }, brilho: 0xff2030 },
+    jade: { n: 'Guardião de Jade', ic: '🟢', r: 1, fx: { mat: { q: 20, a: 0x12935a, b: 0xffe08a } }, brilho: 0x40ff90 },
+    celeste: { n: 'Celeste', ic: '🔷', r: 1, fx: { mat: { q: 20, a: 0x2a8fe6, b: 0xf2fbff } }, brilho: 0x6ac8ff },
+    lunar: { n: 'Cinza Lunar', ic: '🌙', r: 1, fx: { mat: { q: 20, a: 0x8f96ad, b: 0xf4f6ff } }, brilho: 0xe8eaff },
+    brasa: { n: 'Brasa Viva', ic: '🔥', r: 2, fx: { mat: { q: 20, a: 0xe0500c, b: 0xffd040 } }, brilho: 0xff8a20, aura: [0xff7a20, 0xffd060], rastro: [0xff5a10, 0xffb040], tipo: 'spark' },
+    gelo: { n: 'Gelo Eterno', ic: '❄️', r: 2, fx: { mat: { q: 20, a: 0x8fd4f2, b: 0xffffff } }, brilho: 0x9af0ff, aura: [0xcff6ff, 0x7ad8ff], rastro: [0xffffff, 0x9ad8ff], tipo: 'smoke' },
+    abismo: { n: 'Veneno do Abismo', ic: '☠️', r: 2, fx: { mat: { q: 20, a: 0x6418b4, b: 0x7dff5a } }, brilho: 0xa040ff, aura: [0x8a30ff, 0x40ff80], rastro: [0x5a2a8a, 0x2a0a3a], tipo: 'smoke' },
+    ouro: { n: 'Ouro Antigo', ic: '👑', r: 2, fx: { mat: { q: 20, a: 0xd09a24, b: 0xfff2b4 } }, brilho: 0xffd040, aura: [0xffd860, 0xfff0b0], rastro: [0xffe8a0, 0xffffff], tipo: 'spark' },
+    fenix: { n: 'Fênix Renascida', ic: '🐦‍🔥', r: 3, fx: { mat: { q: 20, a: 0xd42008, b: 0xffc428 } }, brilho: 0xffa030, aura: [0xff5a10, 0xffe060], rastro: [0xff3a00, 0xffd040], tipo: 'spark', asas: 0xff7a20 },
+    esqueleto: { n: 'Rei Esqueleto', ic: '💀', r: 3, fx: { mat: { q: 20, a: 0xdccfa8, b: 0x7dff6a } }, brilho: 0x7dff6a, aura: [0x7dff6a, 0xd0ffc0], rastro: [0x5aff6a, 0x1a4a1a], tipo: 'smoke' },
+    vazio: { n: 'Vazio Primordial', ic: '🌌', r: 3, fx: { mat: { q: 20, a: 0x2e1070, b: 0xc890ff } }, brilho: 0xc080ff, aura: [0x9a5aff, 0xffffff], rastro: [0x6a3aff, 0xffffff], tipo: 'spark' },
     /* 31/12: as extraordinárias. A pele vira outra matéria (mat.q = desenho da conta em formas.js; a e b = as duas cores; e = tamanho do desenho) */
     estrelas: { n: 'Manto das Estrelas', ic: '🌌', r: 5, d: 'O céu de uma noite sem lua mora na sua pele, e as estrelas piscam.', fx: { mat: { q: 1, a: 0x8a5aff, b: 0x0a0c34 } }, brilho: 0x8a7aff, aura: [0xbfb0ff, 0xffffff], rastro: [0xffffff, 0x8a6aff], tipo: 'spark' },
     porcelana: { n: 'Porcelana Partida', ic: '🏺', r: 5, d: 'Quebrou inteiro e foi colado com ouro. Ficou mais bonito do que era.', fx: { mat: { q: 4, a: 0xffb020, b: 0xd8cebe } }, brilho: 0xffd070, aura: [0xffe0a0, 0xfff6e0], rastro: [0xffd060, 0xffffff], tipo: 'spark' },
@@ -74,14 +74,14 @@ const Loja = (() => {
     cerejeira: { n: 'Chuva de Cerejeira', ic: '🌸', r: 3, p: 1500, d: 'As pétalas caem por dentro e nunca chegam ao chão.', fx: { mat: { q: 9, a: 0xf2c4d0, b: 0xb0607c } }, brilho: 0xffa8c4, aura: [0xffc0d4, 0xffffff], rastro: [0xff9ac0, 0xffe0ea], tipo: 'folha' },
     runas: { n: 'Runas que Respiram', ic: '🔶', r: 3, p: 1500, d: 'Ninguém lembra o que está escrito. Elas lembram.', fx: { mat: { q: 10, a: 0xffc040, b: 0x1a2c34 } }, brilho: 0xffcc50, aura: [0xffd870, 0xfff4d0], rastro: [0xffc040, 0xfff0c0], tipo: 'spark' },
     veu: { n: 'Véu da Madrugada', ic: '🌠', r: 3, p: 1500, d: 'As luzes do norte enroladas no corpo, mudando devagar.', fx: { mat: { q: 12, a: 0x30ffb0, b: 0x0a1434 } }, brilho: 0x50ffc0, aura: [0x50ffb8, 0xa070ff], rastro: [0x40ffb0, 0x9a60ff], tipo: 'spark' },
-    ciclo: { n: 'Arco-íris do Ciclo', ic: '🌈', r: 3, fx: { s: 1.5, b: 1.15, anim: true }, brilho: 0xffffff, aura: [0xff6ad0, 0x6ad8ff], rastro: [0xffe06a, 0x6aff9a], tipo: 'spark' },
+    ciclo: { n: 'Arco-íris do Ciclo', ic: '🌈', r: 3, fx: { mat: { q: 20, a: 0xe0306a, b: 0xffd860, gira: 1 } }, brilho: 0xffffff, aura: [0xff6ad0, 0x6ad8ff], rastro: [0xffe06a, 0x6aff9a], tipo: 'spark' },
   };
   // a skin exclusiva do Passe Premium muda todo mês (gira pela lista abaixo)
   const PASSE_SKINS = [
-    { id: 'passe_aurora', n: 'Aurora Boreal', ic: '🌠', fx: { h: 2.8, s: 1.4, b: 1.2, anim: true }, brilho: 0x6affd0, aura: [0x6affd0, 0xa06aff], rastro: [0x6affd0, 0xffffff], tipo: 'spark' },
-    { id: 'passe_sangue', n: 'Lua de Sangue', ic: '🌑', fx: { h: 0.1, s: 1.6, b: 0.8, c: 0x8a0010, m: 0.55 }, brilho: 0xff1a2a, aura: [0xff1a2a, 0x3a0006], rastro: [0x8a0010, 0x000000], tipo: 'smoke' },
-    { id: 'passe_tempestade', n: 'Tempestade', ic: '⚡', fx: { h: 3.9, s: 0.7, b: 1.3, c: 0xbfe4ff, m: 0.35 }, brilho: 0xbfe4ff, aura: [0xffffff, 0x6ab0ff], rastro: [0xbfe4ff, 0xffffff], tipo: 'spark' },
-    { id: 'passe_ossario', n: 'Senhor do Ossário', ic: '🦴', fx: { s: 0.2, b: 1.35, c: 0xd0c4a0, m: 0.5 }, brilho: 0x7dff8a, aura: [0x7dff8a, 0x2a4a2a], rastro: [0xd0c4a0, 0x7dff8a], tipo: 'smoke' },
+    { id: 'passe_aurora', n: 'Aurora Boreal', ic: '🌠', fx: { mat: { q: 20, a: 0x18b894, b: 0xb890ff, gira: 2 } }, brilho: 0x6affd0, aura: [0x6affd0, 0xa06aff], rastro: [0x6affd0, 0xffffff], tipo: 'spark' },
+    { id: 'passe_sangue', n: 'Lua de Sangue', ic: '🌑', fx: { mat: { q: 20, a: 0x7c0210, b: 0xff3040 } }, brilho: 0xff1a2a, aura: [0xff1a2a, 0x3a0006], rastro: [0x8a0010, 0x000000], tipo: 'smoke' },
+    { id: 'passe_tempestade', n: 'Tempestade', ic: '⚡', fx: { mat: { q: 20, a: 0x4f86c8, b: 0xe6f6ff } }, brilho: 0xbfe4ff, aura: [0xffffff, 0x6ab0ff], rastro: [0xbfe4ff, 0xffffff], tipo: 'spark' },
+    { id: 'passe_ossario', n: 'Senhor do Ossário', ic: '🦴', fx: { mat: { q: 20, a: 0xc2b488, b: 0x7dff8a } }, brilho: 0x7dff8a, aura: [0x7dff8a, 0x2a4a2a], rastro: [0xd0c4a0, 0x7dff8a], tipo: 'smoke' },
   ];
   for (const k of PASSE_SKINS) SKINS[k.id] = { ...k, r: 4, passe: true };
   const skinDoMes = () => { const d = new Date(); return PASSE_SKINS[(d.getFullYear() * 12 + d.getMonth()) % PASSE_SKINS.length]; };
@@ -287,19 +287,19 @@ const Loja = (() => {
   function pgSkins() {
     const s = S(), lista = Object.entries(SKINS).filter(([id, k]) => (!k.her || k.her === P.cls) && (!k.passe || temSkin(id) || k.id === skinDoMes().id)); if (!skSel || !SKINS[skSel] || SKINS[skSel].her && SKINS[skSel].her !== P.cls) skSel = s.usa && SKINS[s.usa] ? s.usa : (lista.find(([, k]) => k.her) || ['estrelas'])[0];
     const carta = ([id, k]) => { const tem = ehMinha(id), veste = s.usa === id && temSkin(id); return `<button class="vt-c${id === skSel ? ' sel' : ''}" data-sk="${id}" style="--r:${RAR[k.r][1]}"><span>${Vitrine.foto({ skin: id })}</span><small>${RAR[k.r][0]}</small><b>${k.n}</b><div class="vt-pr${veste ? ' usa' : tem ? ' seu' : ''}">${veste ? 'Vestida' : tem ? 'Sua' : k.passe ? 'No Passe' : fmt(precoSkin(k)) + DI()}</div></button>`; };
-    const forma = lista.filter(([, k]) => k.her), novas = lista.filter(([, k]) => k.fx.mat), resto = lista.filter(([, k]) => !k.fx.mat && !k.her), tt = (n, L) => `<div class="vt-t"><h3>${n}</h3><small>${L.filter(([id]) => ehMinha(id)).length} de ${L.length}</small></div><div class="vt-g">${L.map(carta).join('')}</div>`;
+    const forma = lista.filter(([, k]) => k.her), cor = k => !!k.fx.mat && k.fx.mat.q === 20, novas = lista.filter(([, k]) => k.fx.mat && !cor(k)), resto = lista.filter(([, k]) => (!k.fx.mat || cor(k)) && !k.her), tt = (n, L) => `<div class="vt-t"><h3>${n}</h3><small>${L.filter(([id]) => ehMinha(id)).length} de ${L.length}</small></div><div class="vt-g">${L.map(carta).join('')}</div>`;
     return `<p class="vt-r">A skin muda o seu herói inteiro e <b>todos veem</b>. <b>Só beleza</b>: não dá força nem velocidade.</p>${forma.length ? tt('Feita só para ' + className(P.cls), forma) : ''}${tt('Extraordinárias', novas)}${tt('Cores do Reino', resto)}`;
   }
   function palco() { Vitrine.mostra({ skin: skSel, anda: correndo }); }
   function fichaSkin(w) {
     const s = S(), k = SKINS[skSel], tem = ehMinha(skSel), preco = precoSkin(k), veste = s.usa === skSel && temSkin(skSel);
-    const ef = [k.her ? 'Muda a forma' : '', k.her ? 'Asas que crescem' : '', k.fx.mat ? 'Pele viva' : '', k.aura && !k.her ? 'Aura' : '', k.rastro && !k.her ? 'Rastro' : '', k.asas ? 'Asas de fogo' : '', k.fx.anim ? 'Cores que mudam' : '', k.aura ? '' : 'Contorno brilhante'].filter(Boolean).map(t => `<li>${t}</li>`).join('');
+    const ef = [k.her ? 'Muda a forma' : '', k.her ? 'Asas que crescem' : '', k.fx.mat ? k.fx.mat.gira ? 'Cores que mudam' : k.fx.mat.q === 20 ? 'Corpo e enfeites na cor' : 'Pele viva' : '', k.aura && !k.her ? 'Aura' : '', k.rastro && !k.her ? 'Rastro' : '', k.asas ? 'Asas de fogo' : '', k.aura ? '' : 'Contorno brilhante'].filter(Boolean).map(t => `<li>${t}</li>`).join('');
     const acoes = tem ? bt('vestir', veste ? 'Tirar' : 'Vestir', () => { s.usa = s.usa === skSel ? null : skSel; Audio8.sfx('buff'); salvar(); }, veste ? 'roxo' : 'ouro')
       : (!k.passe ? pede('skin:' + skSel, preco, k.n, () => { if (s.skins[skSel] === 1 || s.diam < preco) return; s.diam -= preco; s.skins[skSel] = 1; s.usa = skSel; Audio8.sfx('level'); banner(`🎨 ${k.n.toUpperCase()}`); log(`🎨 Você comprou a skin <b>${k.ic} ${k.n}</b> e já está vestindo!`, 'gold'); salvar(); }) : '')
         + bt('provar', 'Provar 20 s', () => { clearTimeout(provaT); const id = skSel, ant = s.usa; s.usa = id; s.skins[id] = s.skins[id] || 'prova'; fechar(); log(`👀 Provando <b>${SKINS[id].n}</b> por 20 segundos.`, 'sys'); provaT = setTimeout(() => { if (s.skins[id] === 'prova') delete s.skins[id]; if (s.usa === id) s.usa = ant; log('👀 A prova acabou.', 'sys'); }, 20000); });
     palcoCasa(w, ''); if (typeof NomesRaros !== 'undefined') NomesRaros.palco(w, '', '');
     Vitrine.poe(w, '.vt-nome', Vitrine.nome());
-    Vitrine.poe(w, '.vt-f', `<h3>${k.n}</h3><small style="color:${RAR[k.r][1]}">${RAR[k.r][0]}</small>${k.d ? `<p>${k.d}</p>` : ''}<ul>${ef}</ul>${!tem && k.passe ? `<p>Só no <b>Passe Premium</b> deste mês, no nível ${NIV}.</p>` : ''}<div class="vt-ac">${acoes}${s.usa && s.usa !== skSel && temSkin(s.usa) ? bt('tirar', 'Ficar sem skin', () => { s.usa = null; salvar(); }, 'so-pc') : ''}</div>`);
+    Vitrine.poe(w, '.vt-f', `<h3>${k.n}</h3><small style="color:${RAR[k.r][1]}">${RAR[k.r][0]}</small>${k.d ? `<p>${k.d}</p>` : ''}<ul class="${k.d ? 'so-pc' : ''}">${ef}</ul>${!tem && k.passe ? `<p>Só no <b>Passe Premium</b> deste mês, no nível ${NIV}.</p>` : ''}<div class="vt-ac uma">${acoes}${s.usa && s.usa !== skSel && temSkin(s.usa) ? bt('tirar', 'Ficar sem skin', () => { s.usa = null; salvar(); }, 'so-pc') : ''}</div>`);
     palco();
   }
   // ---------------- 🌠 raros: o cartão é a foto da cena; o palco mostra ao vivo com o seu herói

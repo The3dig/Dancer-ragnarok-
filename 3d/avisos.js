@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n488', data: '01/01', im: 'loja', t: 'As cores da loja agora são as do nome', d: 'Jade é jade, Celeste é azul, Carmesim é carmesim, <b>em qualquer herói</b>, e o rosto fica natural. Quem já comprou já está com a cor certa. A <b>Lâmina da Aurora</b> foi refeita inteira: o aço começa na cor da noite e amanhece até a ponta.' },
     { id: 'n487', data: '01/01', im: 'montarias_corpo', t: 'As montarias estão de corpo novo', d: 'As dez montarias da loja foram refeitas: <b>mais fortes, com cabeça e patas grandes</b>, do jeito dos heróis. E já vêm <b>vestidas desde o primeiro nível</b>: armadura, sela e enfeites, e a tartaruga com o castelo inteiro. Quem já comprou recebe a nova na hora, com o mesmo crescimento.' },
     { id: 'n486', data: '01/01', t: 'Eventos da guilda e Fendas do Vazio', d: 'Os cinco eventos do castelo, a Guerra de Guildas e as três Fendas agora seguem a sua força: quem está começando aguenta a luta e quem é forte tem trabalho. Os prêmios subiram com o nível, e a caça automática sai dos círculos no chão.' },
     { id: 'n485', data: '01/01', im: 'quimera', t: 'As montarias aparecem inteiras', d: 'Na loja, asa, cauda e galhada <b>cabem no palco</b>, também quando você gira. A Quimera ergueu as asas, a Tartaruga já nasce com o <b>castelo</b> nas costas e as fotos dos cartões mostram a montaria do jeito que ela chega.' },

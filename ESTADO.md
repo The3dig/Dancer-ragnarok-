@@ -2,19 +2,17 @@
 
 Última atualização: 01/01/2027.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 503, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 504, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
-> **Para a conversa dos desenhos (jogo casual):** os capacetes que você estava esculpindo em 26/12 foram terminados e estão no ar. Os modelos e a oficina estão no `kravenox-jogar`, ramo `claude/project-thread-9p425r`, commit `fadc47c`
-> (sai do seu `claude/new-session-7fm2ni`, que não foi mexido). Juntar esse ramo antes de continuar os capacetes; o aviso completo está no fim de `kit-kravenox/equipamentos/LEIA-ME.md` de lá.
-> **As 42 peças do equipamento de nível 20 também estão prontas e no ar (31/12): não refazer.** As suas esculturas (`c_k20` a `c_m20`), que não tinham ido para o GitHub, foram recuperadas do registro da sua sessão e estão no
-> `kravenox-jogar`, ramo `claude/equipamento-nivel-20-ymecvb`. Juntar esse ramo antes de mexer em `kit-kravenox/equipamentos`. Faltam as faixas 40, 60 e 85, quando o Rone pedir.
+> **Kit dos desenhos (jogo casual):** tudo num ramo só, `kravenox-jogar`, `claude/new-session-7fm2ni` (commit `d1e7d71`): capacetes em 3D, as 42 peças do nível 20 e as 27 peças genéricas de 26/12. Os ramos `claude/project-thread-9p425r` e `claude/equipamento-nivel-20-ymecvb` já estão dentro dele. Divisão combinada em 01/01: desenho e
+> escultura com ela, o resto do MMO com a conversa do MMO. As 27 genéricas (regiões, Abismo 180 e Rei do Vazio 300) estão **fora do jogo de propósito** (o Rone: "equipamento não pode ser genérico senão perde a graça"); faltam as faixas 40, 60 e 85 por herói, quando ele pedir.
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 503**
+- Tela de entrada: **versão 01/01 · 504**
 - `sw.js`: dancarina-v651 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v646
 - Último aviso em `3d/avisos.js`: **n485**
 
@@ -49,6 +47,13 @@ Ferramentas: `3d/forca.js` (vida em segundos de luta e golpe em parte da vida), 
 8. **Festas do dia e Mórbio** (`festas.js`, `catacumbas.js`): ainda não olhados; `festas.js` tem sete emojis de item nas mensagens.
 
 Nada disto foi visto num iPhone ou Mac de verdade: só no WebKit daqui, nos dois tamanhos de tela.
+
+## Feito em 01/01: a loja com as cores certas e a Lâmina da Aurora nova (versão 01/01 · 504)
+- **Skins de cor** (16: as 12 das Cores do Reino e as quatro do Passe): a skin girava a cor do herói, e cada um caía numa cor (a "Jade" deixava o Thornox vermelho e a Erya roxa; o "Vazio" pintava o rosto das meninas de vermelho). Agora é tinta (`q: 20` na `MATERIA` do `formas.js`): a cor do nome no corpo, a segunda no dourado e no brilho,
+  rosto e mãos naturais (`GENTE` e `ROSTO` no material); nos dois irmãos, mancha de pele, barriga e costas em outro tom (`CORPO`). `gira: 1` passa por todas as cores, `gira: 2` balança em volta da própria. Vale também para a foto dos outros jogadores. Preço e quem já comprou: iguais.
+- **Lâmina da Aurora** (o Rone: "está errada"): era um recorte com textura de mármore e o cabo ficava dentro do braço. Refeita em `armas_raras.js` (`aurora`, `AU`, `amanhece`): aço da cor da noite ao amanhecer, sol na guarda, lua no pomo; descanso próprio (`desc`). Cartão novo.
+- **Palco das armas:** herói e arma juntos no meio (a foice e o machado saíam cortados) e o golpe de mostra a cada 4,4 s, depois de mostrar a arma parada. **Celular:** os dois botões lado a lado em toda skin, e sem etiquetas quando há texto.
+- **Não testado:** iPhone e Mac de verdade. **Desfazer:** `formas.js`, `loja.js`, `armas_raras.js` e `vitrine.js` no commit `7783edf`.
 
 ## Feito em 01/01: as montarias ganharam corpo de herói (versão 01/01 · 503)
 O Rone: "Todas as montarias estão com problema" (sem dizer qual; antes: "as criaturas estão magrelas"). O que se via: bicho realista e fino ao lado de herói de cabeça grande; quem comprava recebia a do nível 1, pelada, e o cartão mostrava a crescida; de frente, a cabeça do bicho tapava o herói.
