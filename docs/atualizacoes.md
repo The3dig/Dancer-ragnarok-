@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **Passe Premium de janeiro: 500 Diamantes**: A partir da temporada de janeiro, o **Passe Premium** custa **500 Diamantes** e devolve **250** ao longo dos níveis: 20 nos níveis 20, 40, 60, 80 e 100, e 150 no nível 120, junto com a skin do mês. A trilha grátis e os outros prêmios continuam iguais.
 - **Casas, nomes e balões de conversa**: Na Loja do Reino, a aba Raros ganhou sete temas para a sala da sua casa (vulcão, estrelas, fundo do mar e mais), dez molduras para o seu nome e oito balões para a conversa. Os seus móveis ficam onde estão. Só beleza, por Diamantes.
 - **Chefes e arcanas de cara nova**: Seis chefes e as cartas arcanas ganharam desenho novo, e a Torre do Cisma e o Templo do Eco estão com pedra, portão e vitral novos.
 - **O Ferreiro Doran ganhou vida**: O ferreiro de Solmira foi **esculpido de novo**: a mesma barba ruiva, a testeira e o martelo, agora com olhar que acompanha você e a **boca que mexe** quando ele fala.
