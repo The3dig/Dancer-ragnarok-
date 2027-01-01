@@ -10,7 +10,7 @@
 'use strict';
 const GrupoTela = (() => {
   const B = () => window.GAME_BASE || '', ui = (n, c = '') => `<img class="${c}" src="${B()}arte/ui/${n}.webp" alt="">`, esc = t => String(t || '').replace(/[<>&"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c])).slice(0, 40);
-  const FUNDO = { minas: 'bn_mina', cripta: 'bn_cripta', eco: 'bn_templo', fsinos: 'bn_cata', fcinzas: 'bn_cata', ftrono: 'bn_cata' };
+  const FUNDO = { minas: 'bn_mina', cripta: 'bn_cripta', eco: 'bn_templo', fsinos: 'bn_fsinos', fcinzas: 'bn_fcinzas', ftrono: 'bn_ftrono' };
   const lvCor = hp => hp > 60 ? '#5ae07a' : hp > 30 ? '#ffd060' : '#ff5a5a', temBots = () => typeof Bots !== 'undefined';
   let w = null, alvo = null, aba = null, vs = null, escolha = null, filtro = '';   /* aba: a gaveta aberta em cima da barra (null = nenhuma, e o palco fica maior); escolha: a aba do "para que é o grupo" */
   const on = () => !!w && !w.classList.contains('hidden'), nCls = (cls, g) => { try { return className(cls, g) || ''; } catch (e) { return ''; } };

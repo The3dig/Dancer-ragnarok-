@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 31/12 · 473, site v618). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/npcs-esculpidos-qty1pb`** (versão 31/12 · 476, site v621). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/npcs-esculpidos-qty1pb` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,31 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 473**
-- `sw.js`: dancarina-v623 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v618
-- Último aviso em `3d/avisos.js`: **n461**
+- Tela de entrada: **versão 31/12 · 476**
+- `sw.js`: dancarina-v625 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v621
+- Último aviso em `3d/avisos.js`: **n463**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: NPCs esculpidos, o primeiro é o Vigia Morvan (versão 31/12 · 476)
+Rone, sobre o Guardião do Limiar: "ficou sensacional vamos fazer mais pra frente mais coisas daquela". É o MESMO Morvan (nome, rosto, capuz, barba, cores, alabarda e lampião), só que esculpido.
+- **No jogo:** `3d/esculpidos.js` põe a escultura nos mesmos ossos do boneco do `povo3d.js`: lugar, tamanho, placa, toque e pose não mudam. Os ossos a mais são só do rosto
+  (queixo, olhos, pálpebras, sobrancelhas). A boca abre com o som da voz dele (`voz_npc.js`), ele pisca, os olhos acompanham o herói e, falando, ergue o lampião (`ajusta`).
+- **Peso:** só desce da internet a uns 40 m (celular 34 m), 0,9 MB uma vez. Perto 16,8 mil triângulos (o boneco antigo tinha 16,7 mil), longe 3,4 mil, um desenho só. Muito longe, ou se o arquivo não vier, fica o boneco antigo.
+- **Na conversa:** a figura `arte/falas/vigia-morvan.webp` é a mesma escultura, e a folha `vigia-morvan_boca.webp` tem 5 aberturas de boca e o piscar, trocadas pela voz. O lugar da figura (`retratos.js`) não mudou.
+- **Oficina:** `scripts/npcs/` (Blender pelo Python, `pip install bpy scipy scikit-image`; `KIT` = a pasta `kit-kravenox` do kravenox-jogar, ramo `claude/project-thread-9p425r`). `cara.py` faz qualquer rosto por uma ficha,
+  `barba.py`, `roupa.py` (armadura, mangas, luvas, saia, capa, capuz, botas), `coisas.py` (alabarda, lampião), `ossos.py` (pesos e pose). `python3 exporta.py morvan` (1 min) grava `3d/arte/npcs/`; `python3 busto.py morvan` (5 min) grava a figura da conversa
+  e escreve as medidas da folha, que vão no `busto` da LISTA.
+- **NPC novo:** copiar `morvan.py`, trocar ficha, peças, `COTA` e `BUSTO`, exportar e pôr uma linha em `LISTA` (`3d/esculpidos.js`). **Desligar um:** tirar a linha dele e voltar a figura antiga da conversa (`git show 97d9e0d:3d/arte/falas/vigia-morvan.webp`).
+- **Testado** só com o desenho 3D fora do navegador (844×390 e 1366×700): peso, toque e placa iguais à 475, perto, longe, costas, fala simulada. **Não testado** em navegador, iPhone nem Mac: a boca da figura da conversa e a voz de verdade juntas.
+
+## Feito em 31/12: portas do Limiar, faixas das masmorras e brasões dos anúncios (versão 31/12 · 475)
+Rone: "Pode tirar tudo que era do Gemini e sabe o que lembrei no menu dos npc do limiar devem estar iguais".
+- **Janela de cada porta** (`central.js`, `veste(id)`): a cena da masmorra no alto e o selo redondo dela, na conversa do pregoeiro, no ranking, na troca de fragmentos, na dica do chefe, no Poço das Catacumbas e nas máquinas do Fliperama. Regras, preços e prêmios não mudaram.
+- **Faixas** `ui/bn_*` (1200x400), catorze cenas montadas em 3D: as oito antigas refeitas (`scripts/icones/menu/faixas.py`) e seis novas (`faixas2.py`: fsinos, fcinzas, ftrono, capitulos, carmesim, fliper). As Fendas usavam a faixa do Abismo emprestada; agora cada uma tem a sua, também em Masmorras e no Grupo.
+- **Selos** `ui/selo_dg_*` refeitos das mesmas cenas (`selos.py`), com dois novos: `cata` e `facc`.
+- **Brasões** `icones/an_*` (16) esculpidos, com fundo de cor própria (`pecas5.py`). O Primeiro Silêncio ficou como está. Cadeado, manche e o botão NOVA também deixaram de ser emoji.
+- A arte antiga está em `3d/arte/originais/` (`faixas_masmorras_ate_3112`, `brasoes_ate_3112`, `selos_portas_ate_3112`).
 
 ## Feito em 31/12: entradas especiais e a aba Raros da Loja do Reino (versão 31/12 · 473)
 Rone, por voz: "aquela aba do diamante, você pode melhorar muito ela com coisas extraordinárias ali, mas que vão ser caras e compradas somente com diamante", "só vai ser beleza", "Pode fazer tudo. Fica à vontade".
@@ -155,6 +175,9 @@ O Rone: "dar voz aos npc que nem o marvin das quest de classe", "uma fala pra ca
   - **Missão entregue:** `finish()` (`quests.js`) chama `VozNpc.grato(quem)`, e os oito que dão as missões da história agradecem (`grato1`).
   - **De fora de propósito:** os nove Amigos do Reino, porque são gente de verdade. Se o Rone quiser, dá para usar áudio dos próprios amigos.
   - **NPC novo:** uma linha em `NPCS` (`scripts/som/voz_npc.py`), outra em `GENTE`, e gravar com `fala <npc>` e `pronta <npc>` (os dois aceitam vários de uma vez).
+- **Reprovado e refeito (31/12, 20:44):** o Rone ouviu a curandeira: "tudo o que tem acento eles não sabem falar direito", "a entonação ta horrível". Causa medida na gravação: um terço da voz era de uma americana, o Kokoro recebia ditongo e t/d chiado partidos em dois sons, e a sílaba forte do fim ("vo-CÊ") saía fraca, rouca e com a vogal errada. A **curandeira** foi regravada com outro programa livre, o **Supertonic 3** (o jeito está no topo do `voz_npc.py`), com acabamento leve.
+  - **As 57 vozes da 469 estão caladas** (`SEGURA = true` em `3d/voz_npc.js`) até ele aprovar a curandeira. Aprovou: gravar todo mundo pelo Supertonic, publicar e pôr `SEGURA = false`.
+  - **Lição:** o reconhecedor de fala entende a palavra mesmo mal dita, então não prova sotaque. Olhar a força, a voz limpa e a vogal (formantes) da sílaba com acento, e a melodia da frase. Não misturar voz estrangeira. As vozes dii e miro do Piper não podem em jogo vendido.
 - **Regras:** a mesma fala não volta sozinha antes de 4 minutos; tocar na legenda repete; fechar a janela cala; usa o volume dos efeitos e abaixa a música enquanto fala. Cada mp3 (12 a 75 KB) só desce na hora. Sem som ou sem internet fica a legenda.
 - **Gravar ou trocar uma fala:** `scripts/som/voz_npc.py` (o jeito está no topo dele): programa livre Kokoro, grátis. As falas cruas estão em `scripts/som/vozes/`. NPC novo é uma entrada em `NPCS`, com outra voz.
 - **Lição:** o Kokoro engole palavra curta solta ("soltar.", "Eu vi.", "Cinza é"): conferir por transcrição e reescrever a frase, em vez de insistir na velocidade.

@@ -585,7 +585,7 @@ const Catacumba = (() => {
   }
   function perguntaLim() {
     dialog('🗿 Guardião do Limiar', `Este é o <b>Poço do Ossário</b>. A porta das Catacumbas ficou <b>no fundo</b>, a quarenta metros daqui, desde que a água subiu.<br><br>Desça a escada e <b>mergulhe</b>. Dois pisos desabaram lá dentro: ache o buraco de cada um. As <b>colunas de bolhas</b> enchem os pulmões, e as <b>almas</b> conhecem o caminho: siga as luzes verdes.<br><br>São <b>${N} andares</b>, do <b>nível ${LV[0]} ao ${LV[N - 1]}</b>, cada um mais forte que o outro. Entradas: <b>sem limite</b>.${visita() ? `<br><br>👁️ Você está no <b>nível ${P.lv}</b>: por enquanto entra <b>de visita</b> no 1º andar. Os mortos não te enxergam, e você não luta nem ganha nada. A caçada começa no <b>nível ${LV[0]}</b>.` : ''}`, [
-      { label: '🌊 Me leve até o fundo (nado sozinho)', fn: () => { P.qGo = { x: LIM.x + ENT.x, z: LIM.z + ENT.z + 8, name: 'a entrada do Ossário', clique: true }; if (typeof autoStart === 'function') autoStart(true); } }, { label: 'Eu mergulho por conta própria' }]);
+      { label: '🌊 Me leve até o fundo (nado sozinho)', fn: () => { P.qGo = { x: LIM.x + ENT.x, z: LIM.z + ENT.z + 8, name: 'a entrada do Ossário', clique: true }; if (typeof autoStart === 'function') autoStart(true); } }, { label: 'Eu mergulho por conta própria' }]); if (typeof Central !== 'undefined' && Central && Central.veste) Central.veste('cata');
   }
   function npcCriar() {
     if (npc || typeof NPCS === 'undefined' || !running) return;

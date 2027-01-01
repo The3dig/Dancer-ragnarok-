@@ -9,7 +9,7 @@ const KIT = new Set(['Lira', 'Aster', 'A Velha do Templo', 'O Bibliotecário', '
   fs.mkdirSync(OUT, { recursive: true }); const b = await chromium.connectOverCDP('http://localhost:' + (process.env.PORTA || 9333), { timeout: 60000 }), p = b.contexts()[0].pages()[0], pede = process.argv.slice(2);
   const nomes = await p.evaluate(() => { const L = Object.keys(Povo3D.POVO).filter(n => !/^s_/.test(n)).map(n => [n, 'povo_' + n]); for (const [k, q] of Object.entries(Central.PREG || {})) if (Gente3D.GENTE[k]) L.push([q.nome, k]); L.push(['Ferreiro Doran', '@doran']);   /* o corpo dele é da ferraria */ return L; });
   let n = 0; for (const [nome, chave] of nomes) {
-    if (pede.length && !pede.includes(nome)) continue; if (KIT.has(nome)) continue;
+    if (pede.length && !pede.includes(nome)) continue; if (KIT.has(nome) || fs.existsSync(path.join(OUT, apelido(nome) + '_boca.webp'))) continue;   /* os esculpidos têm a figura deles (scripts/npcs/busto.py) */
     const d = await p.evaluate(async ([chave]) => {
       const q = chave === '@doran' ? { g: Ferraria.boneco().g, alt: 2.3, update() { } } : Gente3D.cria(chave); if (!q) return null; const W = 720, H = 1040, cena = new THREE.Scene(), g = q.g; g.scale.setScalar(1); g.position.set(0, 0, 0); g.rotation.y = -.20; cena.add(g);
       /* luz de retrato: sombra fria, chave quente de um lado e dois fios de luz por trás */ cena.add(new THREE.HemisphereLight(0xc4ccec, 0x3a3040, .52)); for (const [k, i, x, y, z] of [[0xffe6c4, 1.32, 2.8, 3.0, 3.2], [0x88a8ff, 1.5, -3.2, 2.6, -2.6], [0xffb878, .8, 3.4, 2.2, -2.8]]) { const s = new THREE.DirectionalLight(k, i); s.position.set(x, y, z); cena.add(s); }
