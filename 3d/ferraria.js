@@ -135,7 +135,7 @@ const Ferraria = (() => {
   }
   /* câmera do refino: baixa, na frente da bigorna, chegando devagar */
   const _c = V(0, 0, 0), _o = V(0, 0, 0);
-  function filmando() { if (!film || !sala) return false; lyra.visible = false; /* nada se desmancha na frente da câmera */ Pintura3D.HEROI.value.w = 0; const k = Math.min(1, film.t / 2.4), e = 1 - Math.pow(1 - k, 2), s = film.res === 'sucesso' ? Math.min(1, (film.t - film.tr) / .5) : 0, pe = VH > VW ? 1.45 : 1; _c.copy(daLocal(1.35 - e * .4, 1.62 + s * .12, (3.7 - e * .7) * pe)); _o.copy(daLocal(BIG[0] + .06, 1.06 + s * .34, .5)); camera.position.copy(_c); if (TREMOR > 0) { camera.position.x += (Math.random() - .5) * TREMOR * .3; camera.position.y += (Math.random() - .5) * TREMOR * .3; } camera.lookAt(_o); return true; }
+  function filmando() { if (!film || !sala) return false; lyra.visible = false; /* nada se desmancha na frente da câmera */ Pintura3D.HEROI.value.w = 0; const k = Math.min(1, film.t / 2.4), e = 1 - Math.pow(1 - k, 2), s = film.res === 'sucesso' ? Math.min(1, (film.t - film.tr) / .5) : 0, pe = VH > VW ? 1.45 : 1; _c.copy(daLocal(1.35 - e * .4, 1.62 + s * .12, (3.7 - e * .7) * pe)); _o.copy(daLocal(BIG[0] + .06, 1.06 + s * .34, .5)); camera.position.copy(_c); if (TREMOR > 0) { const k = TREMOR * .10, q = TREMOR * 70; camera.position.y -= Math.sin(q) * k; camera.position.x += Math.cos(q * .8) * k * .4; }   /* um baque macio por golpe, sem sortear o lugar da câmera a cada quadro */ camera.lookAt(_o); return true; }
 
   let tentou = 0;
   function update(dt) {

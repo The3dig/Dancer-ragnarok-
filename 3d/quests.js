@@ -133,7 +133,7 @@ const Quests = (() => {
   const LIM_CACA = 2, hoje = () => new Date().toLocaleDateString('pt-BR');
   function cacas() { const s = S(); if (!s.caca || s.caca.d !== hoje() || !s.caca.b) s.caca = { d: hoje(), b: {} }; return s.caca; }
   const cacasUsadas = city => (cacas().b[city] || 0) + Object.keys(S().act).filter(id => byId[id] && byId[id].type === 'caca' && byId[id].board === city).length;
-  const quadrosAbertos = () => Object.keys(BOARDS).filter(c => cacasUsadas(c) < LIM_CACA);
+  const quadrosAbertos = () => Object.keys(BOARDS).filter(c => cacasUsadas(c) < LIM_CACA && Q.some(q => q.board === c));
   function accept(q) {
     if (q.type === 'caca' && cacasUsadas(q.board) >= LIM_CACA) { const o = quadrosAbertos().map(c => CITY_N[c]); log(`📋 Você já pegou os <b>${LIM_CACA} contratos deste quadro hoje</b>.${o.length ? ` Os quadros de outras cidades ainda têm: ${o.join(', ')}.` : ' Todos os quadros abrem de novo amanhã.'}`, 'bad'); Audio8.sfx('miss'); return; }
     P.qGo = null;
@@ -424,66 +424,11 @@ const Quests = (() => {
     if (bausGerados || typeof running === 'undefined' || !running || typeof Memorias === 'undefined' || typeof Praia === 'undefined') return;
     bausGerados = true; const antes = SECRETS.length; try { gerarBaus(); } catch (e) { } for (const s of SECRETS.slice(antes)) montarBau(s);
   }
-  // papéis do quadro (criados para o jogo; nomes de lugares do mundo)
-  const AVISOS = [
-    ['PROCURA-SE', 'Larva da Essência', 'recompensa em coroas', '#efe4c8', '#7a2a1a', 'larva'],
-    ['AVISO', 'Não entre na Floresta', 'Morta depois do anoitecer', '#f2e8b8', '#2a3a6a', 'olho'],
-    ['VENDE-SE', 'Arado quase novo', 'falar com o Sítio', '#e8eed8', '#2a5a2a', 'arado'],
-    ['PERDIDO', 'Gato cinza, atende', 'por Bolota', '#f0e0e0', '#6a2a4a', 'gato'],
-    ['FESTA', 'Hoje na praça!', 'traga seu jarro', '#fff0c0', '#8a4a0a', 'estrela'],
-    ['RECOMPENSA', 'Quem achar o anel', 'da Dona Marta', '#efe4c8', '#7a5a0a', 'anel'],
-    ['PRECISA-SE', 'Ajudante na forja', 'paga bem', '#e0e8f0', '#2a3a5a', 'martelo'],
-    ['CUIDADO', 'Raízes na estrada', 'de Kharum', '#f4e0c8', '#8a2a0a', 'raiz'],
-    ['ACHADO', 'Uma bota, pé esquerdo', 'procurar a guarda', '#eceadc', '#4a4a3a', 'bota'],
-    ['CARAVANA', 'Sai ao nascer do sol', 'para a Cidadela', '#f2e4c0', '#5a3a1a', 'roda'],
-  ];
-  /* 24/12: os papéis de um quadro são um desenho só: todos os avisos numa folha (5 por linha) */
-  let AVMAT = null; const AV_L = 5, AV_A = Math.ceil(AVISOS.length / AV_L);
-  function avisoMat() {
-    if (AVMAT) return AVMAT; const c = document.createElement('canvas'); c.width = 128 * AV_L; c.height = 160 * AV_A; const x = c.getContext('2d'); AVISOS.forEach((_, i) => { x.save(); x.translate(i % AV_L * 128, Math.floor(i / AV_L) * 160); x.beginPath(); x.rect(0, 0, 128, 160); x.clip(); aviso2D(x, i); x.restore(); });
-    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; AVMAT = new THREE.MeshLambertMaterial({ map: t }); AVMAT.onBeforeCompile = sh => Pintura3D.verHeroi(sh); return AVMAT;   /* some junto com a tábua quando fica na frente do herói */
-  }
-  function aviso2D(x, i) {
-    const [tit, l1, l2, fundo, tinta, des] = AVISOS[i];
-    x.fillStyle = fundo; x.fillRect(0, 0, 128, 160); x.fillStyle = 'rgba(120,90,50,.12)'; for (let k = 0; k < 40; k++) x.fillRect(Math.random() * 128, Math.random() * 160, 2 + Math.random() * 6, 1);
-    x.strokeStyle = 'rgba(90,60,30,.5)'; x.lineWidth = 3; x.strokeRect(4, 4, 120, 152);
-    x.fillStyle = tinta; x.textAlign = 'center'; x.font = 'bold 19px Georgia, serif'; x.fillText(tit, 64, 30);
-    // desenhinho no meio
-    x.save(); x.translate(64, 76); x.strokeStyle = tinta; x.fillStyle = tinta; x.lineWidth = 3;
-    const D = { larva: () => { for (let k = 0; k < 4; k++) { x.beginPath(); x.arc(-24 + k * 15, 0, 9 - k, 0, 7); x.fill(); } },
-      olho: () => { x.beginPath(); x.ellipse(0, 0, 26, 13, 0, 0, 7); x.stroke(); x.beginPath(); x.arc(0, 0, 7, 0, 7); x.fill(); },
-      arado: () => { x.beginPath(); x.moveTo(-26, -10); x.lineTo(14, 8); x.lineTo(26, 14); x.stroke(); x.beginPath(); x.moveTo(10, 4); x.lineTo(16, 18); x.lineTo(28, 16); x.fill(); },
-      gato: () => { x.beginPath(); x.arc(0, 4, 14, 0, 7); x.fill(); x.beginPath(); x.moveTo(-12, -4); x.lineTo(-8, -20); x.lineTo(-2, -8); x.moveTo(12, -4); x.lineTo(8, -20); x.lineTo(2, -8); x.fill(); },
-      estrela: () => { x.beginPath(); for (let k = 0; k < 10; k++) { const r = k % 2 ? 9 : 22, a = k / 10 * Math.PI * 2 - Math.PI / 2; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.fill(); },
-      anel: () => { x.lineWidth = 5; x.beginPath(); x.arc(0, 4, 14, 0, 7); x.stroke(); x.beginPath(); x.moveTo(-6, -12); x.lineTo(0, -20); x.lineTo(6, -12); x.fill(); },
-      martelo: () => { x.fillRect(-4, -6, 8, 30); x.fillRect(-18, -18, 36, 13); },
-      raiz: () => { x.beginPath(); x.moveTo(0, -20); x.quadraticCurveTo(-14, 0, -24, 18); x.moveTo(0, -20); x.quadraticCurveTo(6, 4, 4, 20); x.moveTo(0, -20); x.quadraticCurveTo(16, -2, 26, 14); x.stroke(); },
-      bota: () => { x.fillRect(-8, -20, 16, 28); x.fillRect(-8, 4, 30, 12); },
-      roda: () => { x.beginPath(); x.arc(0, 0, 20, 0, 7); x.stroke(); for (let k = 0; k < 4; k++) { const a = k / 4 * Math.PI; x.beginPath(); x.moveTo(Math.cos(a) * 20, Math.sin(a) * 20); x.lineTo(-Math.cos(a) * 20, -Math.sin(a) * 20); x.stroke(); } } };
-    (D[des] || D.estrela)(); x.restore();
-    x.fillStyle = 'rgba(40,30,20,.85)'; x.font = 'bold 12px Georgia, serif'; x.fillText(l1, 64, 124); x.font = '11px Georgia, serif'; x.fillText(l2, 64, 141);
-    /* tachinha pintada, com sombra */ x.fillStyle = 'rgba(40,20,10,.35)'; x.beginPath(); x.arc(66, 12, 6, 0, 7); x.fill(); x.fillStyle = ['#c03030', '#3060c0', '#d0a020', '#30a050'][i % 4]; x.beginPath(); x.arc(64, 9, 6, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.6)'; x.beginPath(); x.arc(62, 7, 2, 0, 7); x.fill();
-  }
   function build() {
     for (const [city, b] of Object.entries(BOARDS)) {
-      const g = new THREE.Group(); g.position.set(b.x, groundY(b.x, b.z), b.z); g.rotation.y = Math.atan2(P.x - b.x, P.z - b.z) * 0; scene.add(g);
-      // quadro de caça: postes roliços, telhadinho de duas águas, moldura e papéis tortos presos com tachinhas
-      g.add(Casas3D.peca('quadro', o => Casas3D.quadro(o)));
-      // avisos dos dois lados (pedido do Rone: "coloca uns avisos aleatórios; de um lado tem, do outro não"): cada quadro sorteia
-      // 5 papéis na frente e 4 atrás, de tamanhos, cores e inclinações diferentes, com tachinhas coloridas
-      const sorte = (() => { let h = 0; for (const ch of city) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return () => ((h = (h * 1103515245 + 12345) >>> 0) / 4294967296); })();
-      const ordem = AVISOS.map((_, i) => i).sort(() => sorte() - 0.5), pos = [], uvs = [], ind = []; let prox = 0;   // sem repetir aviso no mesmo quadro
-      for (const lado of [1, -1]) {
-        const vagas = lado > 0 ? [[-0.6, 1.95], [0.05, 1.98], [0.65, 1.9], [-0.42, 1.35], [0.45, 1.38]] : [[-0.55, 1.9], [0.35, 1.95], [-0.2, 1.38], [0.6, 1.4]];
-        for (const [x0, y0] of vagas) {
-          const q = ordem[prox++ % ordem.length], w = 0.42 + sorte() * 0.14, x = x0 + (sorte() - 0.5) * 0.12, y = y0 + (sorte() - 0.5) * 0.08, a = (sorte() - 0.5) * 0.3, b = pos.length / 3, cu = q % AV_L, cv = Math.floor(q / AV_L), dobra = 0.02 + sorte() * 0.05;
-          for (let j = 0; j <= 3; j++) for (let i = 0; i <= 2; i++) { const u = i / 2, t = j / 3, px = (u - 0.5) * w, py = (0.5 - t) * w * 1.25; pos.push(x + (px * Math.cos(a) - py * Math.sin(a)) * lado, y + px * Math.sin(a) + py * Math.cos(a), lado * (0.05 + (i === 1 ? 0 : dobra) * t * t)); uvs.push((cu + u) / AV_L, 1 - (cv + t) / AV_A); }   /* os cantos de baixo descolam da tábua */
-          for (let j = 0; j < 3; j++) for (let i = 0; i < 2; i++) { const k = b + j * 3 + i; ind.push(k, k + 3, k + 1, k + 1, k + 3, k + 4); }
-        }
-      }
-      { const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); pg.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); pg.setIndex(ind); pg.computeVertexNormals(); const pp = new THREE.Mesh(pg, avisoMat()); pp.receiveShadow = true; g.add(pp); }
-      const tag = bangSprite(); tag.material = tag.material.clone(); tag.material.map = markTex('!:#7dff9a'); tag.material.fog = false; tag.material.toneMapped = false; tag.position.y = 3.1; tag.scale.setScalar(1.1); g.add(tag);
-      addOb(b.x, b.z, 1.1);
+      const g = Mural3D.monta(city, () => Q.filter(q => q.board === city)); g.position.set(b.x, groundY(b.x, b.z), b.z); scene.add(g);   /* 31/12: o quadro novo (mural3d.js), com os contratos da cidade nos cartazes */
+      const tag = bangSprite(); tag.material = tag.material.clone(); tag.material.map = markTex('!:#7dff9a'); tag.material.fog = false; tag.material.toneMapped = false; tag.position.y = Mural3D.ALTO; tag.scale.setScalar(.95); g.add(tag);
+      for (const [dx, r] of Mural3D.PE) addOb(b.x + dx, b.z, r);
     }
     for (const s of SECRETS) {
       if (s.kind === 'bau') {

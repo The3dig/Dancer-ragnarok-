@@ -90,7 +90,7 @@ SOLTO = lambda k: k.startswith(('solta', 'soltb', 'naD', 'naE')); BRACO = lambda
 def escondidas(b, ordem, livre=()):
     """faces que ninguém vê (avesso das chapas, corpo embaixo da roupa): saem. Uma face fica se algum raio dela escapa, sem contar os que vão para o chão"""
     from mathutils.bvhtree import BVHTree
-    me = b.data; v, f = pega(me.vertices, 'co', 3), pega(me.loops, 'vertex_index', 1, np.int32).reshape(-1, 3); pc = pega(me.attributes['peca'].data, 'value', 1, np.int32); no = pega(me.polygons, 'normal', 3); c = v[f].mean(1); k = np.arange(40) + .5; z = 1 - k / 40; ph = k * 2.39996; r = np.sqrt(1 - z * z); D = np.stack([r * np.cos(ph), r * np.sin(ph), z], 1); fora = []; gr = np.array([vizinho(k_) for k_ in ordem])[pc]; mole = np.isin(pc, [i for i, k_ in enumerate(ordem) if k_ in ('capa', 'forro')]); vl = v.tolist()
+    me = b.data; v, f = pega(me.vertices, 'co', 3), pega(me.loops, 'vertex_index', 1, np.int32).reshape(-1, 3); pc = pega(me.attributes['peca'].data, 'value', 1, np.int32); no = pega(me.polygons, 'normal', 3); c = v[f].mean(1); k = np.arange(40) + .5; z = 1 - k / 40; ph = k * 2.39996; r = np.sqrt(1 - z * z); D = np.stack([r * np.cos(ph), r * np.sin(ph), z], 1); fora = []; gr = np.array([vizinho(k_) for k_ in ordem])[pc]; mole = np.isin(pc, [i for i, k_ in enumerate(ordem) if k_ in ('capa', 'forro') + FOLGA]); vl = v.tolist()
     for g in np.unique(gr):      # braço, arma e corpo se mexem uns longe dos outros: cada um só é tampado por si mesmo (e a capa, que voa, não tampa ninguém)
         T_ = BVHTree.FromPolygons(vl, f[(gr == g) & ~mole].tolist())
         for i in np.where(gr == g)[0]:
@@ -105,6 +105,8 @@ def escondidas(b, ordem, livre=()):
                 if ve > 1: break
             if ve < 2: fora.append(int(i))
     bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm, geom=[bm.faces[i] for i in fora], context='FACES'); bm.to_mesh(me); bm.free(); return len(fora)
+FOLGA = tuple(getattr(N, 'FOLGA', ()))      # peça que se mexe por cima das outras (a barba comprida no peito): não tampa nem suja o que está embaixo
+ROSTO = ('pele', 'sobr', 'bigode', 'cabelo', 'testeira', 'cravo', 'dente', 'dente2', 'lingua') + tuple(a + b for a in ('olho', 'palp') for b in 'ED')
 CORPO = getattr(N, 'CORPO', ossos.PADRAO); FATIA = arg('fatia'); PREP = f'{N.CACHE}/prep.pkl'; COTA = N.COTA
 def prepara():
     """as peças leves juntas numa malha só, com a folha de textura arrumada; o rosto ganha mais espaço"""
@@ -121,7 +123,7 @@ def assa(fatia, de):
     P = N.partes(); M = N.materiais(); r = S.render; r.engine = 'CYCLES'; r.threads_mode = 'FIXED'; r.threads = 1; S.cycles.device = 'CPU'; S.cycles.use_denoising = False; r.bake.use_selected_to_active = True; r.bake.max_ray_distance = 0; r.bake.margin = 0; r.bake.use_clear = False; mat = bpy.data.materials.new('corpo'); mat.use_nodes = True; troca, im = {}, {}
     for qual in ('cor', 'brilho', 'relevo'): i = bpy.data.images.new(qual, TEX, TEX, alpha=True, float_buffer=True); i.colorspace_settings.name = 'Non-Color'; i.pixels.foreach_set(np.zeros(TEX * TEX * 4, F)); no = mat.node_tree.nodes.new('ShaderNodeTexImage'); no.image = i; im[qual] = (i, no)
     for g in cargas[fatia]:
-        nomes = [ordem[i] for i in grupos[g]]; altas = [objeto(a, P[a], M[a]) for k in nomes for a in [k] + N.EXTRA.get(k, [])]; d = malha_leve(R, grupos[g]); d.data.materials.append(mat); viz = [i for i, k in enumerate(ordem) if vizinho(k) == vizinho(nomes[0]) and k not in nomes and k not in ('soltb_vidro', 'capa', 'forro')]; z = malha_leve(R, viz, 'sombra') if viz else None
+        nomes = [ordem[i] for i in grupos[g]]; altas = [objeto(a, P[a], M[a]) for k in nomes for a in [k] + N.EXTRA.get(k, [])]; d = malha_leve(R, grupos[g]); d.data.materials.append(mat); viz = [i for i, k in enumerate(ordem) if vizinho(k) == vizinho(nomes[0]) and k not in nomes and k not in ('soltb_vidro', 'capa', 'forro') and k not in getattr(N, 'SEM_SOMBRA', {}).get(nomes[0], ()) and not (FOLGA and (k in FOLGA) != (nomes[0] in FOLGA) and not {k, nomes[0]} - set(FOLGA) <= set(ROSTO))]; z = malha_leve(R, viz, 'sombra') if viz else None
         for o in altas:
             m = o.data.materials[0]
             if m.name not in troca: troca[m.name] = so_a_cor(m)

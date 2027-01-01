@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/loja-de-beleza-0ie2r6`** (versão 31/12 · 485, site v630). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/loja-de-beleza-0ie2r6` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/npcs-esculpidos-qty1pb`** (versão 31/12 · 488, site v633). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/npcs-esculpidos-qty1pb` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,11 +14,40 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 485**
-- `sw.js`: dancarina-v635 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v630
-- Último aviso em `3d/avisos.js`: **n471**
+- Tela de entrada: **versão 31/12 · 487**
+- `sw.js`: dancarina-v637 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v632
+- Último aviso em `3d/avisos.js`: **n472**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
+
+## Feito em 31/12: câmera do refino sem tremer e Doran arrumado (versão 31/12 · 488)
+- O Rone: "Está meio instável a tela aí ela dá umas tremidas" (foto na forja, no Mac). **Causa, medida:** na cena do refino o `updateCamera` (3d/game3d.js) saía antes da única linha que baixa o `TREMOR`; depois da primeira martelada a câmera era sorteada a cada quadro até a cena acabar (375 de 441 quadros). O defeito já existia antes da escultura (347 de 441 na 480). Parado na forja, andando ou ao lado do Morvan a câmera não treme (0,00 mm).
+- **Conserto:** o `TREMOR` baixa também durante a cena e em VR; na `ferraria.js` cada golpe virou um baque macio, sem sorteio. Depois: 8 de 439 quadros, só no instante da batida.
+- **Doran de cabeça baixa:** a barba comprida ganhou um osso próprio (`barba`, filho da cabeça, no queixo; `ossos.py` e a conta no `esculpidos.js`) e fica deitada no avental. `FOLGA` no arquivo do NPC = peça que se mexe por cima das outras: não corta nem suja de sombra o que está embaixo. `SEM_SOMBRA`, sobrancelha mais deitada (`sobe`), sem o vinco entre elas (`vinco=0`), pele mais quente, luva fechada no pulso e pele cortada dentro dela.
+- Troca do corpo de perto e de longe com folga (`F.pertinho`), para não ficar pulando de um para o outro.
+- No laboratório sem navegador: `jsdom` diz que tem toque; para testar como Mac é preciso apagar o `ontouchstart` da janela. Os testes de Mac do Morvan e do Doran de antes rodaram como celular; os do Doran e da Odete foram refeitos.
+
+## Feito em 31/12: Mestra Odete esculpida (versão 31/12 · 488)
+A terceira da fila. É a MESMA Odete: coque grisalho com a flor rosa, óculos redondos dourados, argolas, vestido roxo de mangas largas, xale lilás de pontas e o cajado da estrela.
+- **No jogo:** `3d/esculpidos.js`, sem `ajusta`: gesto, lugar, placa e toque seguem do `povo3d.js`. Boca com a voz `odete*` (`voz_npc.js`), pisca e acompanha o herói.
+- **Na conversa:** `arte/falas/mestra-odete.webp` e `mestra-odete_boca.webp`. Não refazer com o `retratos_npc.js`.
+- **Oficina:** `scripts/npcs/odete.py` e o novo `damas.py`, com as peças das mulheres (corpete, manga de sino, xale de pontas, penteado por linhas na cabeça, argolas). No `cara.py`: cílios e feições suaves (`sobrolho`, `maxilar`, `pescoco`, `fofa`, `canto`).
+- **Peso:** igual (celular: perto 152 para 151 desenhos; longe 401 para 396 mil triângulos na cena). Arquivos: 0,9 MB, só perto.
+- **Testado** na bancada sem navegador, 844×390 e 1366×700: conversa, toque, placa e a boca com a gravação `odete_oi1` (acompanha 0,85). **Não testado** em iPhone, Mac nem navegador.
+## Feito em 31/12: Quadro de Caça esculpido, janela nova e a Zaíra longe dele (versão 31/12 · 487)
+O Rone, por voz: "afasta ela um pouco do quadro, e arruma o quadro pro modelo novo. Tá no modelo velho ainda".
+- **`3d/mural3d.js` (novo):** o quadro das 9 cidades, feito no ateliê 3D (pedra, madeira, ferro e ouro, telhado roxo, caveira, letreiro, lanternas). Os cartazes da frente são os contratos de verdade da cidade, com o retrato do bicho; atrás, avisos do povo. Os cartazes são pregados quando o herói chega a 70 m. `Mural3D.ALTO` é a altura do "!" e `Mural3D.PE` a colisão. A função `quadro` saiu do `casas3d.js`.
+- **`3d/quadro.js`:** a janela usa a moldura única (`Padrao.janela`). Contratos, prêmios, limite de 2 por dia e viagem não mudaram. A folha do pedido do morador ficou com fundo roxo escuro.
+- **Praia de Cômodo** nunca teve contrato: o quadro dela agora avisa isso e deixa de ser indicado como "ainda tem contratos".
+- **Cartomante Zaíra** foi de (VIL.x-10.9, VIL.z+9.4) para **(VIL.x-14.6, VIL.z+12.2)**: de 2 m para 6,4 m do quadro. Nos outros 8 quadros ninguém fica a menos de 4 m. A saída da Cripta das Cartas mudou junto (`cartas.js`), porque caía dentro do quadro.
+- **Testado** no motor do iPhone, no computador (844×390 e 1366×768): 17 conferências (pegar, entregar, limite, viajar, fechar, Zaíra), as 9 cidades e o caminho automático até o quadro e até a Zaíra, de dois lados. **Não testado** em aparelho de verdade.
+
+## Feito em 31/12: "Equipada" na peça do Livro (versão 31/12 · 486)
+O Rone, por voz, com o Espinho do Soberano: "tem uma arma aqui que já não dá pra guardar" e "vai estar escrito na peça que ela está equipada".
+- **`3d/livro.js`, `emUso`:** a arma, armadura ou joia que está no corpo mostra **Equipada**, e a carta em uso mostra **Encaixada**, na lista (embaixo do nome) e na ficha. No Duelo da Guilda não aparece, porque as peças são emprestadas.
+- **O Espinho do Soberano guarda normalmente** quando está na mochila, comum ou melhorado. No corpo não guarda, e a ficha diz para tirar antes.
+- **Consertado junto:** peça no baú da casa aparecia como "Já foi sua". Agora diz que está no baú e que precisa ir para a mochila.
+- **Testado** no motor do iPhone, no computador (844×390 e 1366×700): `scripts/livro/t_guarda.js`, 62 conferências. **Não testado** em aparelho de verdade.
 
 ## Feito em 31/12: seis vagas iguais de verdade, e cada um dentro da sua (versão 31/12 · 484)
 O Rone, com a foto da 472: "É maior o primeiro e o último do que os outros do meio. Eles têm que ser mais regular. Pode diminuir um pouco o boneco, não tem problema, mas tem que caber certinho dentro da aba."

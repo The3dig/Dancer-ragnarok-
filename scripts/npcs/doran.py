@@ -8,7 +8,7 @@ from roupa import *
 import ossos
 from ossos import matrizes, posa
 CACHE = '/tmp/oficina/doran'; os.makedirs(CACHE, exist_ok=True); GORDO = .55
-FICHA = dict(rugas=.40, nariz=1.30, batata=1.0, adunco=0, magro=0, corado=1.0, bochecha=1.0, brabo=.15, olho=1.05, queixo=1.05, orelha=1, labio=1.1)
+FICHA = dict(rugas=.40, vinco=0, nariz=1.30, batata=1.0, adunco=0, magro=0, corado=1.0, bochecha=1.0, brabo=.15, olho=1.05, queixo=1.05, orelha=1, labio=1.1)
 OSSOS = [['corpo', -1, 0, 0, 0], ['quadril', 0, 0, .62, 0], ['peito', 1, 0, .84, 0], ['cabeca', 2, 0, 1.3, .02], ['bracoD', 2, -.4, 1.2, 0], ['anteD', 4, -.5, .93, 0], ['maoD', 5, -.53, .67, .03], ['bracoE', 2, .4, 1.2, 0], ['anteE', 7, .5, .93, 0], ['maoE', 8, .53, .67, .03], ['pernaD', 1, -.17, .56, 0], ['peD', 10, -.18, .3, 0], ['pernaE', 1, .17, .56, 0], ['peE', 12, .18, .3, 0]]
 _de = dict(corpo=('corpo', (1, 1, 1)), quadril=('quadril', (2.15, 2.15, 1.22)), peito=('peito', (2.0, 2.15, 1.05)), cabeca=('cabeca', (2.15, 2.0, 1.85)), saia=('quadril', (2.15, 2.15, 1.0)), capa=('peito', (1, 1, 1)), solto=('corpo', (1, 1, 1)), solto2=('corpo', (1, 1, 1)))
 for _l in 'DE': _de.update({'braco' + _l: ('braco' + _l, (2.25, 2.25, 1)), 'ante' + _l: ('ante' + _l, (2.1, 2.1, 1)), 'mao' + _l: ('mao' + _l, (1.9, 1.9, 1.9)), 'perna' + _l: ('perna' + _l, (1.75, 1.85, .67)), 'canela' + _l: ('pe' + _l, (2, 2, .64))})
@@ -18,7 +18,7 @@ DIRETO = ('bota', 'sola', 'cano', 'naD', 'naE')      # já nascem nas medidas de
 
 
 def monta_rosto():
-    V, m = cabeca(FICHA); G, P = olhos(); di, bx, li = dentes(); b, bg = barba_cheia(V, .165, 5); L = {'pele': m, 'olhoE': G[0], 'olhoD': G[1], 'palpE': P[0], 'palpD': P[1], 'dente': di, 'dente2': bx, 'lingua': li, 'sobr': sobrancelhas(V, dict(brabo=.35, cheia=1.55)), 'barba': b, 'bigode': bg}
+    V, m = cabeca(FICHA); G, P = olhos(); di, bx, li = dentes(); b, bg = barba_cheia(V, .165, 5); L = {'pele': m, 'olhoE': G[0], 'olhoD': G[1], 'palpE': P[0], 'palpD': P[1], 'dente': di, 'dente2': bx, 'lingua': li, 'sobr': sobrancelhas(V, dict(brabo=.35, cheia=1.55, sobe=.36)), 'barba': b, 'bigode': bg}
     rs = np.random.RandomState(8); C = []      # o cabelo: só dos lados e atrás, da testeira à nuca; uma base colada na cabeça e as mechas por cima
     M = Barro((-.17, -.06, 1.56), (.17, .20, 1.78), .0030); X, Y, Z = M.grade(); q = V.ler(np.stack([X, Y, Z], -1).reshape(-1, 3)).reshape(M.n); an = np.degrees(np.arctan2(np.abs(X), -(Y - .02))); M.D = np.maximum(np.maximum(q - .0075, (82 - an) * .002), np.maximum(Z - 1.757, np.interp(an, [80, 108, 180], [1.700, 1.640, 1.585]) - Z)); M.D = np.maximum(M.D, np.abs(X) - .1190).astype(F); v, f, _ = M.malha(); C.append((v, f, {'fio': (.35 + .3 * np.sin(np.arctan2(v[:, 0], v[:, 1]) * 90)).astype(F), 'comp': np.full(len(v), .5, F), 'tom': np.full(len(v), .35, F)}))
     for k, z in enumerate((1.640, 1.668, 1.697, 1.725, 1.750)):
@@ -42,8 +42,8 @@ def monta_bracos():
     for l, n in ((1, 'E'), (-1, 'D')):
         v, f, _ = manga(l, (.068, .062, .056, .05, .045), 3, dobra=.0060); V = Barro((min(0, l * .36), -.10, 1.05), (max(0, l * .36), .10, 1.48), .0032); A, B = OMBRO * (l, 1, 1), COTOV * (l, 1, 1); V.tubo([A + (-l * .035, 0, .020), A + (l * .010, 0, -.030), (A + B) / 2 + (l * .004, 0, 0), B + (-l * .002, 0, .006)], [.060, .068, .065, .057], .012); X, Y, Z = V.grade(); g = np.arctan2(Y, X - l * .24); V.soma(-.0055 * np.abs(np.sin(Z * 70 + 1.8 * np.sin(g * 2 + l) + 3 * V.ruido(.09, 3, 2))) ** 2.1 + .0014 * V.ruido(.03, 5, 3)); V.D = np.maximum(V.D, 1.118 - Z).astype(F); L['manga' + n] = V.malha()
         V = Barro(B - (.10, .10, .045), B + (.10, .10, .045), .0028); [V.tubo([B + np.array((math.cos(a) * .050 + l * .002 * k, math.sin(a) * .050, .004 + .019 * k)) for a in np.linspace(0, 2 * PI, 25)], [.0155, .0155], .006, 1) for k in (-1, 0, 1)]; V.soma(.0016 * V.ruido(.025, 4, 3)); L['barra' + n] = V.malha()      # a manga arregaçada
-        C = PUNHO * (l, 1, 1); V = Barro(np.minimum(B, C) - .12, np.maximum(B, C) + (.09, .09, .06), .0026); D = B + (C - B) * .30; V.tubo([B + (0, 0, .03), B, D + (l * .004, .004, 0), B + (C - B) * .68, C, C + (C - B) * .14], [.046, .047, .0535, .043, .034, .029], .012); V.bola(D + (l * .020, -.012, .004), (.026, .030, .060), .03); V.bola(B + (l * .006, .030, -.006), (.022, .020, .026), .02); V.soma(.0010 * V.ruido(.022, 6, 3) - .0003 * np.abs(np.sin(V.grade()[1] * 210 + 5 * V.ruido(.05, 3, 2))) ** 6); v, f, _ = V.malha(); n0 = np.zeros(len(v), F); L['nu' + n] = (v, f, {'viva': (.35 * np.exp(-((v - B) ** 2).sum(1) / .0012)).astype(F), 'olheira': n0, 'labio': n0, 'oco': n0})
-        L['braca' + n] = bracadeira(l, .985, .900, .050, .046, .009, .007); L['mao' + n] = mao_no_cabo(l, gordo=1.12)
+        C = PUNHO * (l, 1, 1); V = Barro(np.minimum(B, C) - .12, np.maximum(B, C) + (.09, .09, .06), .0026); D = B + (C - B) * .30; V.tubo([B + (0, 0, .03), B, D + (l * .004, .004, 0), B + (C - B) * .68, C, C + (C - B) * .10], [.046, .047, .0535, .043, .030, .024], .012); V.bola(D + (l * .020, -.012, .004), (.026, .030, .060), .03); V.bola(B + (l * .006, .030, -.006), (.022, .020, .026), .02); V.soma(.0010 * V.ruido(.022, 6, 3) - .0003 * np.abs(np.sin(V.grade()[1] * 210 + 5 * V.ruido(.05, 3, 2))) ** 6); v, f, _ = V.malha(); n0 = np.zeros(len(v), F); L['nu' + n] = (v, f, {'viva': (.35 * np.exp(-((v - B) ** 2).sum(1) / .0012)).astype(F), 'olheira': n0, 'labio': n0, 'oco': n0})
+        L['braca' + n] = bracadeira(l, .985, .900, .050, .046, .009, .007); L['mao' + n] = mao_no_cabo(l, gordo=1.12, cano_=True)
     return L
 def monta_botas():
     L = {}
@@ -70,19 +70,21 @@ def partes(so=None):
 
 
 def materiais(busto=False):
-    pele = m_pele('#c08c70', viva='#a43a22', funda='#7a4a40', labio='#a85c4c'); pelo = m_pelo('#5e1c04', '#c0521a', '#cc6424'); cam = m_pano('#9a8c74', '#e4d8bc', '#fbf4e0', trama=300); av = m_couro('#4c150c', '#963420', '#cc8054', 'avental'); cz = m_couro('#20120c', '#4a2c1a', '#946a44', 'escuro'); ca = m_pano('#221812', '#463628', '#6e5a44', nome='calca'); bo = m_couro('#120c0a', '#2e221a', '#6a5440', 'bota'); la = m_aco('#4a2e0c', '#b8842c', '#ffe49a', nome='latao') if busto else m_aco('#3a2208', '#94641c', '#dcae58', nome='latao'); fe = m_aco('#2e3038', '#8a8e98', '#f2f4fa', nome='ferro'); dente = m_osso()
+    pele = m_pele('#a8613a', viva='#a03418', funda='#683a2c', labio='#984a38'); pelo = m_pelo('#5e1c04', '#c0521a', '#cc6424'); cam = m_pano('#84745a', '#c8b68e', '#e6d8b8', trama=300); av = m_couro('#4c150c', '#963420', '#cc8054', 'avental'); cz = m_couro('#20120c', '#4a2c1a', '#946a44', 'escuro'); ca = m_pano('#221812', '#463628', '#6e5a44', nome='calca'); bo = m_couro('#120c0a', '#2e221a', '#6a5440', 'bota'); la = m_aco('#4a2e0c', '#b8842c', '#ffe49a', nome='latao') if busto else m_aco('#3a2208', '#94641c', '#dcae58', nome='latao'); fe = m_aco('#2e3038', '#8a8e98', '#f2f4fa', nome='ferro'); dente = m_osso()
     M = dict(pele=pele, dente=dente, dente2=dente, lingua=m_pele('#a05058', nome='lingua'), sobr=m_pelo('#5a1c04', '#b04a14', '#e07a30', nome='sobr'), barba=pelo, bigode=m_pelo('#7a2a08', '#d4662a', '#f8a860', nome='bigode'), cabelo=pelo, testeira=cz, cravo=la, anel=la, camisa=cam, gola=cam, peitilho=av, alca=cz, rebite=la, cinto=cz, fivela=la, avental=av, bolso=cz, pernas=ca, naD_cabo=m_couro('#3a2412', '#9a7040', '#d8b078', 'madeira'), naD_ferro=fe, naD_aro=la, naE_ferro=m_aco('#22242a', '#5a5e68', '#aab0ba', nome='tenaz')); ol = m_olho(('#0e0502', '#4a2814', '#8a5630'), '#d2c6be')
     for n in 'ED': M.update({'olho' + n: ol, 'palp' + n: pele, 'manga' + n: cam, 'barra' + n: cam, 'nu' + n: pele, 'braca' + n: cz, 'mao' + n: cz, 'bota' + n: bo, 'sola' + n: bo, 'cano' + n: cz})
     return M
 
 
 # ---- para o exporta.py
-COTA = dict(pele=3000, dente=150, dente2=150, lingua=40, sobr=420, barba=1900, bigode=520, cabelo=1000, testeira=190, cravo=150, anel=110, camisa=900, gola=200, peitilho=260, alca=330, rebite=120, cinto=230, fivela=150, avental=420, bolso=90, pernas=900, naD_cabo=100, naD_ferro=260, naD_aro=130, naE_ferro=340)
+ZC = float(CORPO.leva('cinto', np.array([(0, -.1, 1.030)], F))[0, 2])      # a altura do cinto nas medidas dele
+ZP = float(CORPO.leva('nuE', np.array([PUNHO + (0, 0, .040)], F))[0, 2])      # daqui para baixo o braço está dentro da luva
+COTA = dict(pele=3000, dente=150, dente2=150, lingua=40, sobr=900, barba=2300, bigode=520, cabelo=1000, testeira=190, cravo=150, anel=110, camisa=900, gola=200, peitilho=260, alca=330, rebite=120, cinto=230, fivela=150, avental=420, bolso=90, pernas=900, naD_cabo=100, naD_ferro=260, naD_aro=130, naE_ferro=340)
 for _n in 'ED': COTA.update({'olho' + _n: 170, 'palp' + _n: 60, 'manga' + _n: 330, 'barra' + _n: 220, 'nu' + _n: 300, 'braca' + _n: 120, 'mao' + _n: 620, 'bota' + _n: 380, 'sola' + _n: 60, 'cano' + _n: 130})
 def _bolinhas(k, n): v = partes()[k][0].reshape(n, -1, 3); return une([globo(q.mean(0), (q.max(0) - q.min(0)) / 2, 9, 6)[:2] + ({},) for q in v])      # cravo e botão leves, redondos de verdade
-PRONTA = {'olho' + n: (lambda l=l, n=n: (CORPO.leva('olho' + n, calota(l)[0]),) + calota(l)[1:]) for l, n in ((1, 'E'), (-1, 'D'))}; PRONTA.update(cravo=lambda: _bolinhas('cravo', 5), rebite=lambda: _bolinhas('rebite', 2)); EXTRA = {}; JUNTA = dict(dente=.0032, dente2=.0032, barba=.0060, bigode=.0044, sobr=.0038, cabelo=.0056); CORTA = dict(pele=lambda c: c.z < 1.20)
+PRONTA = {'olho' + n: (lambda l=l, n=n: (CORPO.leva('olho' + n, calota(l)[0]),) + calota(l)[1:]) for l, n in ((1, 'E'), (-1, 'D'))}; PRONTA.update(cravo=lambda: _bolinhas('cravo', 5), rebite=lambda: _bolinhas('rebite', 2)); EXTRA = {}; FOLGA = ('barba', 'anel'); SEM_SOMBRA = dict(alca=('camisa', 'gola'), avental=('camisa',), peitilho=('camisa',)); JUNTA = dict(dente=.0032, dente2=.0032, barba=.0060, bigode=.0044, sobr=.0030, cabelo=.0056); CORTA = dict(pele=lambda c: c.z < 1.20, camisa=lambda c: c.z < ZC and c.y < -.10, nuE=lambda c: c.z < ZP, nuD=lambda c: c.z < ZP)
 LIVRE = ('pele', 'nuE', 'nuD', 'maoE', 'maoD', 'dente', 'dente2', 'lingua', 'olhoE', 'olhoD', 'palpE', 'palpD'); DETALHE = dict(pele=2.0, sobr=1.6, barba=1.3, bigode=1.6, olhoE=5, olhoD=5, cabelo=.8, testeira=1.3, pernas=.9, naD_cabo=.8, solaE=.4, solaD=.4, avental=1.0, peitilho=1.2, fivela=1.3)
-GRUPO = {k: 'par_' + k[:-1] for k in COTA if k[-1] in 'ED'}; GRUPO.update(dente='boca', dente2='boca', lingua='boca', cravo='fios', anel='fios', rebite='fios', fivela='fios'); RAIO = dict(pele=.012, boca=.008, par_olho=.006, par_palp=.006, sobr=.010, barba=.012, bigode=.009, cabelo=.012, fios=.008, cinto=.022, pernas=.020, camisa=.014, par_manga=.014, par_bota=.014, alca=.014, naD_ferro=.010, naE_ferro=.006, par_nu=.008)
+GRUPO = {k: 'par_' + k[:-1] for k in COTA if k[-1] in 'ED'}; GRUPO.update(dente='boca', dente2='boca', lingua='boca', cravo='fios', anel='barba', rebite='fios', fivela='fios'); RAIO = dict(pele=.012, boca=.008, par_olho=.006, par_palp=.006, sobr=.014, barba=.018, bigode=.013, cabelo=.012, fios=.008, cinto=.022, pernas=.020, camisa=.014, par_manga=.014, par_bota=.014, alca=.014, naD_ferro=.010, naE_ferro=.006, par_nu=.008)
 PALP = -1.30
 def pose(fala=0.0, pisca=0.0, **k): s = dict(queixo=(.25 * fala, 0, 0), palpD=(PALP * (1 - pisca), 0, 0), palpE=(PALP * (1 - pisca), 0, 0)); s.update(k); return s
 # o martelo no ombro, como ele descansa na forja
@@ -91,7 +93,7 @@ BUSTO = dict(apelido='ferreiro-doran', x=-.060, z=1.37, alt=1.58, cima=2, lado=8
 
 
 if __name__ == '__main__':
-    limpa(); so = arg('so'); P = partes(so.split(',') if so else None); M = materiais(); K = matrizes(pose(float(arg('fala', '0')), **(BUSTO['pose'] if arg('pose') == 'busto' else {})), CORPO); fora = (arg('fora') or '').split(',')
+    limpa(); so = arg('so'); P = partes(so.split(',') if so else None); M = materiais(); K = matrizes(pose(float(arg('fala', '0')), **(BUSTO['pose'] if arg('pose') == 'busto' else dict(peito=(.22, 0, 0), cabeca=(.38, .28, 0), barba=(-.40, -.21, 0), bracoE=(-.2, 0, .05), anteE=(-.5, 0, 0)) if arg('pose') == 'triste' else {})), CORPO); fora = (arg('fora') or '').split(',')
     for k, m in P.items():
         if k not in fora: objeto(k, (posa(k, m[0], K, CORPO), m[1], m[2]), M[k])
     print({k: len(m[1]) for k, m in P.items()}); c = (0, 0, float(arg('cy', '1.0'))); v = float(arg('vista', '2.25')); e = float(arg('luz', '1')) * (v / .5) ** 1.1
