@@ -8,6 +8,7 @@
 const Avisos = (() => {
   // novidades importantes, a mais nova no topo. Para avisar algo novo: põe aqui com um id novo.
   const NOVIDADES = [
+    { id: 'n470', data: '31/12', im: 'casas', t: 'Casas, nomes e balões de conversa', d: 'Na Loja do Reino, a aba Raros ganhou sete temas para a sala da sua casa (vulcão, estrelas, fundo do mar e mais), dez molduras para o seu nome e oito balões para a conversa. Os seus móveis ficam onde estão. Só beleza, por Diamantes.' },
     { id: 'n469', data: '31/12', im: 'icones', t: 'Chefes e arcanas de cara nova', d: 'Seis chefes e as cartas arcanas ganharam desenho novo, e a Torre do Cisma e o Templo do Eco estão com pedra, portão e vitral novos.' },
     { id: 'n468', data: '31/12', im: 'doran', t: 'O Ferreiro Doran ganhou vida', d: 'O ferreiro de Solmira foi <b>esculpido de novo</b>: a mesma barba ruiva, a testeira e o martelo, agora com olhar que acompanha você e a <b>boca que mexe</b> quando ele fala.' },
     { id: 'n467', data: '31/12', im: 'icones', t: 'Cartas e avisos de cara nova', d: 'As cartas ganharam molduras novas, os avisos do alto da tela ganharam cenas novas e as barracas das cidades mostram a mercadoria de verdade.' },

@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 31/12
 
+- **Casas, nomes e balões de conversa**: Na Loja do Reino, a aba Raros ganhou sete temas para a sala da sua casa (vulcão, estrelas, fundo do mar e mais), dez molduras para o seu nome e oito balões para a conversa. Os seus móveis ficam onde estão. Só beleza, por Diamantes.
 - **Chefes e arcanas de cara nova**: Seis chefes e as cartas arcanas ganharam desenho novo, e a Torre do Cisma e o Templo do Eco estão com pedra, portão e vitral novos.
 - **O Ferreiro Doran ganhou vida**: O ferreiro de Solmira foi **esculpido de novo**: a mesma barba ruiva, a testeira e o martelo, agora com olhar que acompanha você e a **boca que mexe** quando ele fala.
 - **Cartas e avisos de cara nova**: As cartas ganharam molduras novas, os avisos do alto da tela ganharam cenas novas e as barracas das cidades mostram a mercadoria de verdade.
