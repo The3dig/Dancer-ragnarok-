@@ -20,6 +20,13 @@
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
+## Feito em 31/12: câmera do refino sem tremer e Doran arrumado (versão VERSAO)
+- O Rone: "Está meio instável a tela aí ela dá umas tremidas" (foto na forja, no Mac). **Causa, medida:** na cena do refino o `updateCamera` (3d/game3d.js) saía antes da única linha que baixa o `TREMOR`; depois da primeira martelada a câmera era sorteada a cada quadro até a cena acabar (375 de 441 quadros). O defeito já existia antes da escultura (347 de 441 na 480). Parado na forja, andando ou ao lado do Morvan a câmera não treme (0,00 mm).
+- **Conserto:** o `TREMOR` baixa também durante a cena e em VR; na `ferraria.js` cada golpe virou um baque macio, sem sorteio. Depois: 8 de 439 quadros, só no instante da batida.
+- **Doran de cabeça baixa:** a barba comprida ganhou um osso próprio (`barba`, filho da cabeça, no queixo; `ossos.py` e a conta no `esculpidos.js`) e fica deitada no avental. `FOLGA` no arquivo do NPC = peça que se mexe por cima das outras: não corta nem suja de sombra o que está embaixo. `SEM_SOMBRA`, sobrancelha mais deitada (`sobe`), sem o vinco entre elas (`vinco=0`), pele mais quente, luva fechada no pulso e pele cortada dentro dela.
+- Troca do corpo de perto e de longe com folga (`F.pertinho`), para não ficar pulando de um para o outro.
+- No laboratório sem navegador: `jsdom` diz que tem toque; para testar como Mac é preciso apagar o `ontouchstart` da janela. Os testes de Mac do Morvan e do Doran de antes rodaram como celular; os do Doran e da Odete foram refeitos.
+
 ## Feito em 31/12: Mestra Odete esculpida (versão VERSAO)
 A terceira da fila. É a MESMA Odete: coque grisalho com a flor rosa, óculos redondos dourados, argolas, vestido roxo de mangas largas, xale lilás de pontas e o cajado da estrela.
 - **No jogo:** `3d/esculpidos.js`, sem `ajusta`: gesto, lugar, placa e toque seguem do `povo3d.js`. Boca com a voz `odete*` (`voz_npc.js`), pisca e acompanha o herói.
