@@ -30,7 +30,9 @@ Rone: "Reveja essa aba inteira dos Mvp inclusive com os ícones e as fotos e his
 - **Ir até lá** usa o caminho das missões (`IrAtras.anda`): troca de mapa sozinho e pergunta antes de sair da Torre ou do Limiar. **Próximas vezes** do Silêncio, da Noite Vermelha e do Verme saem da `ocasioes()` de cada um.
 - **Cartão reutilizável:** `cartao(o)` no `mvp.js`, o mesmo em todas as abas. Conta regressiva: `ate(chave, ms)`, que anda sem refazer o cartão (antes o cartão era refeito a cada segundo).
 - **Testado** no WebKit deste computador (844×390 e 1366×700 com 2 pontos por ponto), herói novo e do 95: as sete abas, os botões de ir até lá, sair do Limiar, dois chefes derrubados com dois jogadores ligados. **Não testado:** iPhone e Mac de verdade.
-- **Desfazer:** `git revert` do commit desta versão e publicar.
+- **Ficou de fora:** a aba Alfas (é da conversa dos alfas; já usa o cartão novo e a contagem dela ainda é a antiga, sem o `ate()`); a Noite Vermelha não diz quem derrubou, porque o jogo não guarda.
+- **Depende do servidor** (`servidor/src/index.js`, não mexido): uma lista dos últimos a derrotar igual para todos (`mvp_hist` tem uma linha por chefe) e o nome de quem derrubou o Devorador.
+- **Desfazer:** `git revert 683faaa` e publicar.
 
 ## Feito em 01/01: a Quimera refeita, montarias encorpadas e o rosto claro (versão 01/01 · 498)
 Fotos do Rone do Mac: "Essa quimera tá muito feia", "as criaturas estão magrelas". Preço, nome e quem já comprou: iguais.
