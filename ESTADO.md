@@ -15,7 +15,7 @@
 ## Versões publicadas
 
 - Tela de entrada: **versão 31/12 · 477**
-- `sw.js`: dancarina-v626 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v622
+- `sw.js`: dancarina-v627 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v622
 - Último aviso em `3d/avisos.js`: **n464**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
