@@ -2,8 +2,8 @@
 
 Última atualização: 31/12/2026.
 
-> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/project-thread-9bxi9u`** (versão 31/12 · 482, site v627). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
-> Antes de continuar qualquer trabalho: `git fetch origin claude/project-thread-9bxi9u` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/livro-rank-aventureiro-wcpfer`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
+> **AVISO PARA AS OUTRAS CONVERSAS (31/12): A PONTA CERTA É O RAMO `claude/livro-rank-aventureiro-wcpfer`** (versão 31/12 · 486, site v631). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> Antes de continuar qualquer trabalho: `git fetch origin claude/livro-rank-aventureiro-wcpfer` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
 > (`git stash -u`) e **não a aplique de volta**: ela é a versão antiga e briga com a nova.
@@ -14,9 +14,9 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 31/12 · 482**
-- `sw.js`: dancarina-v631 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v627
-- Último aviso em `3d/avisos.js`: **n468**
+- Tela de entrada: **versão 31/12 · 486**
+- `sw.js`: dancarina-v636 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v631
+- Último aviso em `3d/avisos.js`: **n471**
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
 
@@ -27,6 +27,29 @@ A terceira da fila. É a MESMA Odete: coque grisalho com a flor rosa, óculos re
 - **Oficina:** `scripts/npcs/odete.py` e o novo `damas.py`, com as peças das mulheres (corpete, manga de sino, xale de pontas, penteado por linhas na cabeça, argolas). No `cara.py`: cílios e feições suaves (`sobrolho`, `maxilar`, `pescoco`, `fofa`, `canto`).
 - **Peso:** igual (celular: perto 152 para 151 desenhos; longe 401 para 396 mil triângulos na cena). Arquivos: 0,9 MB, só perto.
 - **Testado** na bancada sem navegador, 844×390 e 1366×700: conversa, toque, placa e a boca com a gravação `odete_oi1` (acompanha 0,85). **Não testado** em iPhone, Mac nem navegador.
+## Feito em 31/12: "Equipada" na peça do Livro (versão 31/12 · 486)
+O Rone, por voz, com o Espinho do Soberano: "tem uma arma aqui que já não dá pra guardar" e "vai estar escrito na peça que ela está equipada".
+- **`3d/livro.js`, `emUso`:** a arma, armadura ou joia que está no corpo mostra **Equipada**, e a carta em uso mostra **Encaixada**, na lista (embaixo do nome) e na ficha. No Duelo da Guilda não aparece, porque as peças são emprestadas.
+- **O Espinho do Soberano guarda normalmente** quando está na mochila, comum ou melhorado. No corpo não guarda, e a ficha diz para tirar antes.
+- **Consertado junto:** peça no baú da casa aparecia como "Já foi sua". Agora diz que está no baú e que precisa ir para a mochila.
+- **Testado** no motor do iPhone, no computador (844×390 e 1366×700): `scripts/livro/t_guarda.js`, 62 conferências. **Não testado** em aparelho de verdade.
+
+## Feito em 31/12: seis vagas iguais de verdade, e cada um dentro da sua (versão 31/12 · 484)
+O Rone, com a foto da 472: "É maior o primeiro e o último do que os outros do meio. Eles têm que ser mais regular. Pode diminuir um pouco o boneco, não tem problema, mas tem que caber certinho dentro da aba."
+- **As seis vagas têm a mesma largura, pontas incluídas** (na 472 a sobra das beiradas somava na primeira e na última). Medido na tela: seis valores iguais no Mac e no celular.
+- **Nada passa da linha da vaga.** Com as asas abertas inteiras lá dentro, todo mundo ficaria com metade do tamanho da primeira versão; por isso: o boneco diminuiu um pouco (continua maior que na primeira), os irmãos fecham os braços, **as asas e os adornos se recolhem** (`a.fecha` em `3d/formas.js`, só nesta janela: no mundo nada muda), o gorro vira a ponta para a frente, e cada um é desenhado recortado na sua vaga.
+- Tudo em `3d/grupo_tela.js`: `mira` (tamanho), `cabe` (braço, asa e chapéu), `largura` (mede a malha na pose de agora), `quadro` (um desenho por vaga). `MEIO` é o que decide o tamanho. Saiu o `PASSA` da 472.
+- **Conferido:** 1, 2, 3 e 6 pessoas, os seis heróis na maior forma, com e sem gorro, e com bots, em 1440×790 (Mac) e 844 e 667 de largura (iPhone). **Não testado:** iPhone e Mac de verdade.
+
+## Feito em 31/12: casas temáticas, molduras de nome e balões na Loja do Reino (versão 31/12 · 483)
+Lote 4, o último do pedido do Rone ("coisas extraordinárias", caras, só com diamante, "só vai ser beleza"). Nada dá conforto, força nem bônus.
+- **Casas (`3d/casas_raras.js`, categoria `casa`, 1.800 e 3.500):** sete temas para a sala da casa do Sítio. Usam o mesmo `Moveis3D.sala`, com portas e janelas no lugar: móveis, baú, bancada e colisão não mudam.
+  `Casa.partes` diz o que o tema troca (sala, forro, lustre, luz, paisagem das janelas). Nos outros cômodos entram só as partículas. Tema novo: uma linha em `LISTA` (`sala`, `forro`, `luz`, `ceu`, `decor`, `vivo`, `po`).
+- **Dois cuidados:** peça copiada do Casas3D religa o próprio `visible`, então para esconder é preciso tirar do grupo; e a sala não pode fazer sombra (`castShadow`), porque custava metade do quadro.
+- **Molduras do nome (`nome`, 300, 700 e 1.500) e balões (`balao`, 300 e 700):** `3d/nomes_raros.js`. São classes de CSS na plaquinha e no balão de sempre, com um enfeite esculpido (`arte/raros/enfeite_*`).
+  A cor de PK continua mandando na cor do nome. Presença `nm` e `bl`.
+- Oficina: `scripts/teste/loja/` (`enfeites.js` e `enfeites.py`; `fotos_das_salas.py`).
+- Testado em dois navegadores (celular e computador): compra, toque duplo, recusa, força e conforto iguais, outro jogador vendo, sala voltando ao normal, peso da sala igual. Não testado em iPhone, Mac ou Android de verdade.
 
 ## Feito em 31/12: Torre, Templo, seis chefes das cartas e as nove arcanas (versão 31/12 · 482)
 Rone: "Pode tirar tudo que era do Gemini". Último lote dessa troca; só o desenho mudou.
@@ -105,6 +128,7 @@ Rone, por voz: "aquela aba do diamante, você pode melhorar muito ela com coisas
 - **O que é:** um espetáculo de uns 4 s quando a pessoa **se teleporta ou chega à cidade** (e ao entrar no jogo dentro da cidade). Todos em volta veem e ouvem. São dez, em `3d/entradas.js` (`CENAS` e `LISTA`).
 - **Regras de quando toca** (`vigia`): salto de mais de 14 m ao ar livre ou no Limiar, no máximo uma a cada 12 s; a pé, na porta da cidade, uma a cada 3 min. Não toca em luta (golpe há menos de 4 s, PvP), masmorra, casa, nem ao levantar de uma queda.
 - **Só beleza:** não protege, não prende e não muda nenhum número do herói.
+- **Passe Premium (pedido do Rone por voz, 31/12)**: custava 400 e devolvia 500, pagava-se sozinho. Da temporada de janeiro de 2027 em diante custa **500** e devolve **250** (20 nos níveis 20, 40, 60, 80 e 100, e 150 no 120): `passeDiam()` e `devolve(n)` em `3d/loja.js`. A trilha grátis ainda dá 120. O código AMIGOSFH dá 500. O preço em reais não mudou.
 - **Loja** (`3d/loja.js`): aba **Raros**. `RAROS` tem as categorias (hoje só `entrada`); preço por raridade em `PRECO_RARO` (épica 600, lendária 1.200, mítica 2.500 diamantes). Fica salvo em `P.loja.raros['entrada:<id>']` e `P.loja.eq.entrada`. A compra agora pergunta antes (`pede`): o Sim só vale depois de meio segundo. Vale também para as skins. Passe, caça offline e preços em reais não mudaram.
 - **Os outros veem** pela presença `et: [qual, hora do servidor]`, por 8 s. No celular, no máximo duas cenas de outros ao mesmo tempo.
 - **Peças reaproveitáveis:** `CeuVivo.visita(nome, { trilho, k, fogo, urra })` faz o dragão ou a águia passar fora das cenas do relógio; `Vitrine.mostra({ entrada, longe })` mostra a cena no palco da loja.

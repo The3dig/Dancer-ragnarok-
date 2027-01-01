@@ -3077,7 +3077,7 @@ function updateLabels() {
   // o seu nome igual ao dos outros (pedido da Lady Ingrid): [guilda] nome, nível, classe e título
   { const G = typeof Guilda !== 'undefined' && Guilda.pres ? Guilda.pres() : {}, el = $('pname'), cor = el.querySelector('span') ? el.querySelector('span').style.color : '';
     const tt = typeof Cos !== 'undefined' ? Cos.titulo() : P.title ? `« ${P.title} »` : '', tit = tt ? ' · ' + tt : '', rk = typeof Livro !== 'undefined' && Livro ? Livro.selo(Livro.rank()) : '', h = [rk, G.gt, P.name, P.lv, tierName(), tit, cor].join('|');
-    if (el.dataset.meu !== h) { el.dataset.meu = h; el.innerHTML = `<span style="${cor ? 'color:' + cor : ''}">${G.gt ? `<em class="gtag aliada">[${G.gt}]</em> ` : ''}${rk}${P.name}</span> <span class="lv">Nv ${P.lv}</span><small>${tierName()}${tit}</small>`; } }
+    if (el.dataset.meu !== h) { el.dataset.meu = h; el.innerHTML = `<span style="${cor ? 'color:' + cor : ''}">${G.gt ? `<em class="gtag aliada">[${G.gt}]</em> ` : ''}${rk}<span class="nr-n">${P.name}</span></span> <span class="lv">Nv ${P.lv}</span><small>${tierName()}${tit}</small>`; } if (typeof NomesRaros !== 'undefined') NomesRaros.noMeu(); }
 }
 function updateHUD() {
   const pontoLivre = typeof Atributos !== 'undefined' ? Atributos.falta() : P.statPts > 0; $('btn-stat').classList.toggle('badge', pontoLivre); $('btn-skill').classList.toggle('badge', P.skillPts > 0);

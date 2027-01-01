@@ -10,7 +10,7 @@ const ALT_CASA = 6.2;
 function tetoCasa(g, H, cor) {
   const W = H * 2 + 1, forro = new THREE.Mesh(new THREE.PlaneGeometry(W, W), PM('madeira.jpg', [5, 5], new THREE.Color(cor || 0x9a6a44).multiplyScalar(1.15)));
   forro.rotation.x = Math.PI / 2; forro.position.y = ALT_CASA; g.add(forro);
-  const lu = Moveis3D.peca('lustreFerro'); lu.position.y = ALT_CASA - 1.6; g.add(lu); return lu;
+  const lu = Moveis3D.peca('lustreFerro'); lu.position.y = ALT_CASA - 1.6; g.add(lu); lu.userData.forro = forro; return lu;
 }
 const Casa = (() => {
   const C = CASA, H = 7.6;                                 // meia-largura da sala
@@ -35,8 +35,9 @@ const Casa = (() => {
   const peca = (tipo, x, y, z, ry = 0, par = g) => { const m = Moveis3D.peca(tipo); m.position.set(x, y, z); m.rotation.y = ry; par.add(m); return m; };
   // cômodo inteiro numa peça só: piso de tábuas, lambri, enxaimel, vigas, janelas com cortina e a porta (moveis3d.js)
   const JAN = [[0, -5.75], [1, -4.2], [3, 2.65], [2, -4.4], [2, 4.4]];                         // [parede, posição]: longe dos lugares onde os móveis ficam
-  g.add(Casas3D.peca('salaCasa', o => { Moveis3D.sala(o, H, { portas: [[2, 0, 1.55], [1, -0.5, 1.62, 1]], jan: JAN, oculos: [[0, -1.3], [0, 2.5]] });
-    o.em(0, 0, H - 0.25, Math.PI, 1, () => Casas3D.porta(o, Casas3D.FAM[0], { w: 2.1, h: 3, degrau: false })); }, { luz: .2, fiel: 1.25 }));
+  /* 31/12: as partes que o tema da Loja do Reino troca (casas_raras.js) */
+  const partes = { g, jan: [], opc: { portas: [[2, 0, 1.55], [1, -0.5, 1.62, 1]], jan: JAN, oculos: [[0, -1.3], [0, 2.5]] }, porta: o => o.em(0, 0, H - 0.25, Math.PI, 1, () => Casas3D.porta(o, Casas3D.FAM[0], { w: 2.1, h: 3, degrau: false })) };
+  partes.base = Casas3D.peca('salaCasa', o => { Moveis3D.sala(o, H, partes.opc); partes.porta(o); }, { luz: .2, fiel: 1.25 }); g.add(partes.base);
   {
     const tx = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t; };
     const placa = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.38), new THREE.MeshBasicMaterial({ map: tx(256, 76, x => { x.fillStyle = '#4a2a14'; x.fillRect(0, 0, 256, 76); x.strokeStyle = '#d8a84a'; x.lineWidth = 5; x.strokeRect(4, 4, 248, 68); x.fillStyle = '#ffe2a0'; x.font = 'bold 40px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('SAIR', 128, 40); }) }));
@@ -48,13 +49,13 @@ const Casa = (() => {
       for (let i = 0; i < 9; i++) { const ax = 12 + i * 29, ay = 112 + (i % 3) * 6; x.fillStyle = '#3a5a2a'; x.beginPath(); x.arc(ax, ay, 9, 0, 7); x.fill(); x.fillStyle = '#5a3a20'; x.fillRect(ax - 1, ay + 6, 3, 8); }
       x.fillStyle = 'rgba(255,255,255,.8)'; for (const [cx, cy] of [[50, 30], [120, 22]]) { x.beginPath(); x.arc(cx, cy, 10, 0, 7); x.arc(cx + 12, cy + 3, 8, 0, 7); x.arc(cx - 11, cy + 4, 7, 0, 7); x.fill(); } });
     const pM = new THREE.MeshBasicMaterial({ map: paisagem, toneMapped: false });
-    for (const [w, v] of JAN) { const j = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.8), pM), f = H - 0.26; j.position.set(w === 1 ? -f : w === 3 ? f : v, 2.3, w === 0 ? -f : w === 2 ? f : v); j.rotation.y = w * Math.PI / 2; g.add(j); }
+    for (const [w, v] of JAN) { const j = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.8), pM), f = H - 0.26; j.position.set(w === 1 ? -f : w === 3 ? f : v, 2.3, w === 0 ? -f : w === 2 ? f : v); j.rotation.y = w * Math.PI / 2; g.add(j); partes.jan.push(j); }
     // capacho na entrada
     const cap = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.9).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ map: tx(64, 32, (x, w, h) => { x.fillStyle = '#8a6a3a'; x.fillRect(0, 0, w, h); x.strokeStyle = '#5a3a1a'; x.lineWidth = 3; x.strokeRect(3, 3, w - 6, h - 6); x.fillStyle = '#f2d890'; x.font = 'bold 14px Georgia'; x.textAlign = 'center'; x.fillText('LAR', 32, 22); }) }));
     cap.position.set(0, 0.04, H - 1.1); g.add(cap);
   }
-  tetoCasa(g, H, 0xb07a4a);
-  const luz = new LuzP(0xffd8a0, 1.6, 26); luz.position.set(0, 4.4, 0); g.add(luz);
+  partes.lustre = tetoCasa(g, H, 0xb07a4a); partes.forro = partes.lustre.userData.forro;
+  const luz = new LuzP(0xffd8a0, 1.6, 26); luz.position.set(0, 4.4, 0); g.add(luz); partes.luz = luz;
   // baú (sempre existe)
   const bau = new THREE.Group(); bau.position.set(-H + 1.6, 0, -H + 1.4); g.add(bau);
   peca('bau', 0, 0, 0, 0, bau); const tampa = peca('bauTampa', 0, 0.95, 0, 0, bau);
@@ -226,6 +227,7 @@ const Casa = (() => {
   function sair() { portaArmada = false; P.x = OUT_DOOR.x + 2.6; P.z = OUT_DOOR.z; P.y = groundY(P.x, P.z); P.face = Math.PI / 2; camS.yaw = -Math.PI / 2; Audio8.sfx('warp'); leaveT = 1; }
   function update(dt) {
     g.visible = inTower(P.z) && zoneOf(P.x, P.z) === 'casa' && Math.hypot(P.x - C.x, P.z - C.z) < 14;   // nos cômodos novos a sala some            // fora da casa ela some (as luzes dela pesavam no mapa todo)
+    if (typeof CasasRaras !== 'undefined') CasasRaras.update(dt, g.visible, !g.visible && inTower(P.z) && zoneOf(P.x, P.z) === 'casa');
     leaveT -= dt; sole.material.opacity = 0.35 + Math.sin(time * 3) * 0.15;
     if (objs.lareira) { const f = objs.lareira.userData.fire; f.scale.set(1.05 + Math.sin(time * 13) * 0.08, 1.25 + Math.sin(time * 9) * 0.15, 1); objs.lareira.userData.light.intensity = 1.2 + Math.sin(time * 11) * 0.25; }
     if (objs.trofeu) objs.trofeu.userData.spin.rotation.y += dt * 1.5;
@@ -242,5 +244,5 @@ const Casa = (() => {
     return null;
   }
   const FOTO = { plantas: p => poe(p, 'vaso', 0, 0, 0, 1) };   /* a foto do Livro mostra um vaso só (os três ficam longe um do outro) */
-  return { FOTO, bauMenu, update, nearest, entrar, sair, furnish, menuMudar, fazer, door: OUT_DOOR, MOVEIS, BUILD };
+  return { partes, FOTO, bauMenu, update, nearest, entrar, sair, furnish, menuMudar, fazer, door: OUT_DOOR, MOVEIS, BUILD };
 })();
