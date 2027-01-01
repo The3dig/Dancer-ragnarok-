@@ -14,13 +14,13 @@
 'use strict';
 const SkinsVivas = (() => {
   /* alto e largo: quantas vezes a altura do herói ela ocupa (a largura cresce com as asas, em três passos). A loja abre o quadro com isso */
-  const LISTA = { imperador_dragao: { cls: 'kravenox', v: 1, alto: 1.31, largo: [1.12, 1.42, 1.78] }, mariposa_lua: { cls: 'lyra', v: 1, alto: 1.17, largo: [1.0, 1.12, 1.42] } }, URL0 = (window.GAME_BASE || '') + 'arte/skins/', T = { value: 0 };
+  const LISTA = { imperador_dragao: { cls: 'kravenox', v: 1, alto: 1.31, largo: [1.12, 1.42, 1.78] }, mariposa_lua: { cls: 'lyra', v: 1, alto: 1.17, largo: [1.0, 1.12, 1.42] } }, BICHO = { quimera: 1 } /* montaria esculpida: versão do arquivo */, URL0 = (window.GAME_BASE || '') + 'arte/skins/', T = { value: 0 };
 
   // ---------------- o arquivo: cada skin uma vez só; sai da memória um minuto depois que ninguém mais usa
   const mem = new Map();
   function pega(id) {
     let q = mem.get(id); if (q) { q.usos++; return q; } q = { id, usos: 1, x: null, solto: 0, ix: new Map() }; mem.set(id, q);
-    fetch(`${URL0}${id}.bin?v=${LISTA[id].v}`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => { q.x = abre(b); }).catch(e => { console.warn('skin não carregou', id, e); mem.delete(id); q.erro = true; }); return q;
+    fetch(`${URL0}${id}.bin?v=${(LISTA[id] || BICHO)[LISTA[id] ? 'v' : id]}`).then(r => { if (!r.ok) throw Error(r.status); return r.arrayBuffer(); }).then(b => { q.x = abre(b); }).catch(e => { console.warn('skin não carregou', id, e); mem.delete(id); q.erro = true; }); return q;
   }
   const larga = q => { if (q && --q.usos <= 0) q.solto = performance.now(); };
   setInterval(() => { for (const [id, q] of mem) if (q.usos <= 0 && performance.now() - q.solto > 60000) { for (const g of q.ix.values()) g.dispose(); mem.delete(id); } }, 20000);
@@ -73,5 +73,8 @@ const SkinsVivas = (() => {
   function tira(a) { const s = a.viva; if (!s) return; a.viva = null; if (s.m) { for (const x of s.velhas) x.visible = true; s.m.parent && s.m.parent.remove(s.m); s.m.skeleton.dispose(); s.m.material.dispose(); if (a.B) { const i = a.B.malhas.indexOf(s.m); if (i >= 0) a.B.malhas.splice(i, 1); } } larga(s.q); }
   const folga = (fx, cls, fase) => { const id = dele(fx, cls), L = id && LISTA[id]; return L ? { alto: L.alto, largo: L.largo[fase < 3 ? 0 : fase < 7 ? 1 : 2] } : null; };
   const pronta = a => !a.viva || !!a.viva.m || !!a.viva.q.erro;
-  return { LISTA, no3d, tira, material, pronta, dele, folga, T };
+  /* montaria esculpida na oficina (montarias_raras.js): a mesma malha e o mesmo material, presos no esqueleto dela. Devolve null enquanto o arquivo não chega */
+  const UB = { uBorda: { value: new THREE.Color(.16, .07, .30) }, uPulso: { value: 1 }, uBranco: { value: 0 }, uDor: { value: 0 }, uFecha: { value: new THREE.Vector3(0, 99, 1) } }; let MB = null;
+  function bicho(q, n, sk, t) { if (!q.x) return null; T.value = t % 1000; const g = forma(q, n, []); if (!g.boundingSphere) { g.computeBoundingSphere(); g.boundingSphere.radius *= 1.25; } const K = sk.skeleton, de = q.x.cab.ossos.map(n => K.bones.findIndex(b => b.name === n)), m = new THREE.SkinnedMesh(g, MB = MB || material(UB)); m.bind(new THREE.Skeleton(de.map(i => K.bones[i]), de.map(i => K.boneInverses[i])), sk.bindMatrix); m.castShadow = sk.castShadow; m.receiveShadow = false; sk.add(m); return m; }
+  return { bicho, pega, LISTA, no3d, tira, material, pronta, dele, folga, T };
 })();

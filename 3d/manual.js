@@ -14,7 +14,7 @@ const Manual = (() => {
   const semAc = t => (t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), tenta = (f, d) => { try { const v = f(); return v == null ? d : v; } catch (e) { return d; } };
   const FAIXAS = [[1, 20], [20, 40], [40, 60], [60, 85], [85, 110], [110, 150], [150, 200], [200, 250], [250, 301]], MAX = 3;
   const ONDE = ['Campos Dourados, Areias Rubras e a Torre', 'Estrada e Ruínas de Valdora, Praia de Cômodo', 'Floresta Morta e o começo do Vale dos Mortos', 'Vale dos Mortos e Cidade Submersa', 'Rio das Memórias e os grandes chefes', 'Catacumbas do Ossário e Fendas do Vazio', 'Topo da Torre, Fendas e a Noite Vermelha', 'Capítulos I, II e III do Livro', 'Capítulos III, IV e V do Livro'];
-  let win = null, aba = 'conj', fx = 0, sel = null, volta = null, q = '', fontesC = null, fonteDe = {};
+  let win = null, aba = 'conj', fx = 0, sel = null, volta = null, q = '', fontesC = null, fonteDe = {}, deConj = null;   /* deConj: veio da aba Conjuntos do Livro, e volta para ela */
 
   // ---------------- 🔖 o selo: quantos abates, em média, até cair (chefe conta o tempo que ele leva para voltar)
   const SELOS = [[12, 'Normal', '#66784f'], [50, 'Semirrara', '#2f7d4c'], [150, 'Rara', '#2a66b4'], [500, 'Difícil', '#6c43bd'], [1500, 'Extradifícil', '#a8620e'], [5000, 'Quase impossível', '#bf4317'], [25000, 'Impossível', '#98182a'], [Infinity, 'Mais que impossível', '#1b1022']];
@@ -56,7 +56,7 @@ const Manual = (() => {
   }
   const anda = (x, z, nome) => { P.qGo = { x, z, name: nome }; if (typeof BigMap !== 'undefined' && BigMap.rota && !inTower(P.z)) { const aqui = mapaDe(P.x, P.z), la = mapaDe(x, z); if (aqui !== la) { const w = BigMap.rota(aqui, la); P.qGo = { x: w.x, z: w.z, name: w.name, reg: la, regN: nome, fim: { x, z } }; } } log(`🧭 Indo até <b>${nome}</b>. Mexa o joystick para parar.`, 'sys'); if (typeof autoStart === 'function') autoStart(); };
   /* peças que não caem de bicho: de onde vêm e o botão que leva */
-  const IRSET = { amigos: () => Desafios.amigos(), soberano: mvp('kvx'), silencio: mvp('kvx'), cisma: mvp('kvx'), primordial: mvp('verme'), sepulcro: cata, noitev: mvp('noite') };
+  const IRSET = { amigos: () => Desafios.amigos(), soberano: mvp('kvx'), silencio: mvp('kvx'), cisma: mvp('kvx'), primordial: mvp('verme'), sepulcro: cata, noitev: mvp('noite'), campeao: () => Guilda.abrir(true) };
   /* o selo e a chance dos conjuntos que não caem de bicho solto (os números são os do código de cada lugar) */
   const ESP = { campeao: [6, 'De 4 a 6% por vitória da guilda, na terça às 21h. Ou por 15 a 25 Emblemas (cada vitória dá 3).'], sepulcro: [5, 'De 0,4 a 2% em cada Guardião do 5º ao 9º andar, e 4% no Rei.'], vazio: [4, 'Chance de 6% por baú (a Lâmina do Rei, 5%). Ou por 30 a 60 Fragmentos do Vazio.'],
     primordial: [4, 'Duas peças por vitória, às vezes três.'], soberano: [5, 'Duas peças por vitória, às vezes três.'], silencio: [5, 'Uma peça por vitória.'], noitev: [3, 'Chance de 30% por noite vencida, e no máximo 4 noites sem peça.'], amigos: [4, 'Uma peça para cada aventura completa.'], ossario: [4, 'Uma peça por semana, e só para o seu herói.'] };
@@ -69,14 +69,14 @@ const Manual = (() => {
     if (D) return { txt: `Prêmio do desafio <b>${D.t}</b>, com <b>${D.mestre}</b>.`, ir: () => Desafios.painel ? $('btn-recordes') && Desafios.amigos() : 0, bt: 'Ver os desafios' };
     if (I.arcana) return { txt: '<b>Cripta das Cartas</b>, no Limiar, duas vezes por semana. Chance de 0,6% no Guardião das Cartas e 0,03% nos outros.', ir: () => Degraus.ir({ onde: 'cripta' }), bt: 'Ir para a Cripta' };
     if (NO_ABISMO.includes(id)) return { txt: 'Guardas do <b>Abismo da Cratera</b>. Chance de 6 a 15%, nos andares mais fundos.', ir: mvp('verme'), bt: 'Ver a Cratera' };
-    const t = st && typeof Mochila !== 'undefined' ? Mochila.origem(st) : ''; const X = esp(id); if (t) return { txt: t + (X && X[1] ? `<br>${X[1]}` : ''), ir: st === 'vazio' ? () => Degraus.ir({ onde: nivel(id) >= 300 ? 'ftrono' : nivel(id) >= 200 ? 'fcinzas' : 'fsinos' }) : IRSET[/^ossario_/.test(st) ? 'sepulcro' : st] || null, bt: 'Ir para lá' };
+    const t = st && typeof Mochila !== 'undefined' ? Mochila.origem(st) : ''; const X = esp(id); if (t) return { txt: t + (X && X[1] ? `<br>${X[1]}` : ''), ir: st === 'vazio' ? () => Degraus.ir({ onde: nivel(id) >= 300 ? 'ftrono' : nivel(id) >= 200 ? 'fcinzas' : 'fsinos' }) : IRSET[/^ossario_/.test(st) ? 'sepulcro' : st] || null, bt: st === 'campeao' ? 'Abrir a guilda' : 'Ir para lá' };
     if (I.onde) return { txt: `Vem de: <b>${I.onde}</b>.`, ir: null };
     if (I.price > 0 && I.kind === 'equip') return { txt: `À venda por <b>${num(I.price)}</b> coroas nas lojas de equipamento das cidades.`, ir: null };
     return { txt: 'Vem de baús, lojas, receitas ou eventos.', ir: null };
   }
 
   // ---------------- o que você já tem
-  const vest = id => Pecas.vestida(id), total = id => { const f = k => Pecas.naBolsa(k) + (vest(k) ? 1 : 0) + Object.values(P.cards || {}).filter(c => c === k).length; return ITEMS[id] && ITEMS[id].kind === 'carta' ? f(id) + f(id + '_t2') + f(id + '_t3') + f(id + '_t4') : f(id); }, tem = id => total(id) > 0;
+  const vest = id => Pecas.vestida(id), total = id => { const f = k => Pecas.naBolsa(k) + (vest(k) ? 1 : 0) + Object.values(P.cards || {}).filter(c => c === k).length; return ITEMS[id] && ITEMS[id].kind === 'carta' ? f(id) + f(id + '_t2') + f(id + '_t3') + f(id + '_t4') : f(id); }, noLivro = id => !!(tenta(() => Livro.guardado(id), false) || (P.chap && P.chap.a && P.chap.a[id])), tem = id => total(id) > 0 || noLivro(id);   /* 01/01: a que ele guardou no Livro é dele, não falta */
   const nivel = id => Vida.nivelItem(id), SETS = () => Vida.SETS, serve = I => !I.cls || I.cls === P.cls, S = () => P.manual = P.manual && P.manual.L ? P.manual : { L: [] }, marcado = id => S().L.find(m => m.id === id);
   const icone = id => typeof Icones !== 'undefined' ? Icones.html(id) : (ITEMS[id] || {}).ic || '', retrato = t => tenta(() => Icones.retrato(t), '') || `${G0()}arte/ui/ic_lobo.webp`, mago = () => !!(CLASSES[P.cls] || {}).magic;
 
@@ -86,9 +86,10 @@ const Manual = (() => {
   const soma = (m, L) => { const A = entre(ATQ, L), W = { pow: 1, def: 1.3, hp: .12, sp: .05, crit: Math.max(120, A * .6), spd: Math.max(120, A * .25) }; let v = 0; for (const k in m || {}) v += (m[k] || 0) * (W[k] || 0); return v; };
   const noNivel = (L, f) => { const l = P.lv; P.lv = L; try { return f(); } finally { P.lv = l; } };
   const pecas = st => Object.keys(ITEMS).filter(id => ITEMS[id].kind === 'equip' && ITEMS[id].set === st && serve(ITEMS[id]));
+  const existe = (st, ids = pecas(st)) => ids.length > 0 && (ids.some(id => fontes(id).length || tem(id)) || !!esp(ids[0]));   /* o que parou de cair só aparece para quem já tem */
   function conjuntos(i) {
     const [a, b] = FAIXAS[i], L = Math.max(a, Math.min(b - 1, P.lv)), R = [];
-    for (const st in SETS()) { const ids = pecas(st); if (!ids.length || st === 'eclipse' || (!ids.some(id => fontes(id).length || tem(id)) && !esp(ids[0]))) continue;   /* o que parou de cair só aparece para quem já tem */ const cresce = !!ITEMS[ids[0]].cresce, lv = Math.min(...ids.map(nivel)); if (lv >= b || (cresce && a < 40)) continue; const D = SETS()[st], n = D.pecas || 4, us = ids.filter(id => nivel(id) < b), k = Math.min(n, us.length), B = D.tiers ? (D.tiers.filter(([q]) => k >= q).pop() || [0, null])[1] : k >= n ? D.bonus : null;   /* só o que dá para vestir nesta faixa */
+    for (const st in SETS()) { const ids = pecas(st); if (st === 'eclipse' || !existe(st, ids)) continue; const cresce = !!ITEMS[ids[0]].cresce, lv = Math.min(...ids.map(nivel)); if (lv >= b || (cresce && a < 40)) continue; const D = SETS()[st], n = D.pecas || 4, us = ids.filter(id => nivel(id) < b), k = Math.min(n, us.length), B = D.tiers ? (D.tiers.filter(([q]) => k >= q).pop() || [0, null])[1] : k >= n ? D.bonus : null;   /* só o que dá para vestir nesta faixa */
       R.push({ st, ids, D, n, lv, cresce, f: noNivel(Math.max(L, lv), () => us.reduce((v, id) => v + soma(ITEMS[id].mods, L), 0) / us.length + soma(B, L) / Math.max(1, k)) }); }
     /* primeiro o que dá para buscar neste nível; o que só cai de bicho muito acima fica por último, como sonho */
     for (const r of R) r.longe = r.ids.some(id => { const f = melhor(id); return f && lvDe(f.t) > b + 15; }); const m = Math.max(...R.map(r => r.f), 1);
@@ -104,8 +105,23 @@ const Manual = (() => {
     return L.sort((x, y) => !!ITEMS[x].mestre - !!ITEMS[y].mestre || boas.has(y) - boas.has(x) || lvDe(ITEMS[x].mob) - lvDe(ITEMS[y].mob)).map(id => [id, boas.has(id)]);
   }
 
+  // ---------------- 🧩 as contas de um conjunto (01/01): a página daqui e a aba Conjuntos do Livro (conjuntos.js) leem das mesmas
+  const BON = [['pow', () => mago() ? 'de magia' : 'de ataque'], ['def', () => 'de defesa'], ['hp', () => 'de vida'], ['sp', () => 'de SP'], ['crit', () => 'de crítico'], ['spd', () => 'de velocidade']];
+  const bonusTxt = m => BON.filter(([k]) => (m || {})[k]).map(([k, n]) => `<b>+${k === 'crit' || k === 'spd' ? Math.round(m[k] * 100) + '%' : num(m[k])}</b> ${n()}`).join(', ');
+  /* [{ n: quantas peças, txt: os números, todos de uma vez, pw: o poder que chega com essa peça }] */
+  function degraus(st) {
+    const D = SETS()[st], T = D.tiers || [[D.pecas || 4, D.bonus]], Pd = tenta(() => Arsenal.PODER[st], null) || [], lv = Math.max(P.lv, nivel(pecas(st)[0]));
+    return [...new Set([...T.map(x => x[0]), ...Pd.map(x => x[0])])].sort((x, y) => x - y).map(k => { const b = (T.find(x => x[0] === k) || [])[1], i = Pd.findIndex(x => x[0] === k), p = i < 0 ? null : Object.fromEntries(Object.entries(Pd[i][1]).filter(([q, v]) => !i || Pd[i - 1][1][q] !== v)); return { n: k, txt: b ? bonusTxt(noNivel(lv, () => ({ ...b }))) : '', pw: p && Object.keys(p).length ? Poderes.txt(p) : '' }; });
+  }
+  /* quantas tem, o que falta (da mais fácil para a mais difícil), a próxima que dá para caçar e a origem do conjunto que não cai de bicho solto */
+  function situacao(st) { const ids = pecas(st), falta = ids.filter(id => !tem(id)).sort((a, b) => ((melhor(a) || { n: 1e9 }).n) - ((melhor(b) || { n: 1e9 }).n)); return { st, D: SETS()[st], ids, falta, tidas: ids.filter(tem), prox: falta.find(id => melhor(id)), O: tenta(() => Mochila.origem(st), '') ? origem(ids[0]) : ids.some(id => fontes(id).length) ? null : origem(ids[0]), lv: Math.min(...ids.map(nivel)), cresce: !!ITEMS[ids[0]].cresce, meu: !!ITEMS[ids[0]].cls }; }
+  /* todos os que existem para o herói, do nível mais baixo ao mais alto */
+  const todos = () => Object.keys(SETS()).filter(st => existe(st)).map(st => { const ids = pecas(st); return { st, ids, D: SETS()[st], lv: Math.min(...ids.map(nivel)), cresce: !!ITEMS[ids[0]].cresce, meu: !!ITEMS[ids[0]].cls }; }).sort((a, b) => a.lv - b.lv || b.meu - a.meu || a.ids.length - b.ids.length);
+  /* o do nível de agora é o primeiro da folha desta faixa entre os que ele já pode vestir (o que cresce com a pessoa serve sempre e fica à parte); o próximo é o do nível seguinte, e o só dele vem antes */
+  const agora = () => { const L = conjuntos(faixaDe(P.lv)).filter(r => r.lv <= P.lv && !r.cresce); return L.find(r => !r.longe) || L[0] || todos().filter(r => r.lv <= P.lv && !r.cresce).pop() || null; }, proximo = () => { const L = todos().filter(r => r.lv > P.lv && !r.cresce); return L.find(r => r.lv === L[0].lv && r.meu) || L[0] || null; };
+
   // ---------------- as páginas
-  const SLOT = { arma: 'Arma', capacete: 'Capacete', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel: 'Anel', colar: 'Colar' }, estado = id => vest(id) ? ['tem', 'você veste'] : tem(id) ? ['tem', 'na mochila'] : ['falta', ''];
+  const SLOT = { arma: 'Arma', capacete: 'Capacete', armadura: 'Armadura', luvas: 'Luvas', botas: 'Botas', anel: 'Anel', colar: 'Colar' }, estado = id => vest(id) ? ['tem', 'você veste'] : total(id) > 0 ? ['tem', 'na mochila'] : noLivro(id) ? ['tem', 'guardada no Livro'] : ['falta', ''];
   const pi = (id, c = '') => `<span class="mn-pi r${ITEMS[id].rar || 0} ${estado(id)[0]} ${c}">${icone(id)}${tem(id) ? '<i>✔</i>' : marcado(id) ? `<i class="mira">${ui('ic_alfinete')}</i>` : ''}</span>`;
   const carta = id => { const I = ITEMS[id]; return `<div class="mn-ct">${Icones.carta(id, 'grande')}<b class="${I.name.length > 26 ? 'longo' : ''}">${I.name.replace(/^Carta (da |de Mestre: |de |do |Arcana: )?/, '')}</b></div>`; };
   const pior = ids => { let m = -1; for (const id of ids) if (!tem(id)) { const f = melhor(id), e = esp(id); m = Math.max(m, f ? nSelo(f.n) : e ? e[0] : -1); } return m; };
@@ -136,11 +152,11 @@ const Manual = (() => {
   }
   /* a página de um conjunto */
   function pagConj(st) {
-    const D = SETS()[st], ids = pecas(st), falta = ids.filter(id => !tem(id)).sort((a, b) => ((melhor(a) || { n: 1e9 }).n) - ((melhor(b) || { n: 1e9 }).n)), T = D.tiers || [[D.pecas || 4, D.bonus]], Pd = tenta(() => Arsenal.PODER[st], null) || [], n = ids.filter(tem).length, O = tenta(() => Mochila.origem(st), '') ? origem(ids[0]) : ids.some(id => fontes(id).length) ? null : origem(ids[0]), prox = falta.find(id => melhor(id));
+    const { D, ids, falta, O, prox, tidas } = situacao(st), n = tidas.length;
     const linha = id => { const f = melhor(id), e = estado(id), l = f && lugar(f.t); return `<button class="mn-lp ${e[0]}" data-a="peca" data-v="${id}">${pi(id, 'p')}<span><b>${ITEMS[id].name}</b><small>${e[1] || (f ? `${f.D.name} <u>Nv ${lvDe(f.t)}</u> · ${l.n}` : 'veja de onde vem')}${!e[1] && misLivre(id) ? `<br><u>ou na missão de ${misLivre(id).giver}</u>` : ''}</small></span>${e[1] ? '' : seloDe(id)}</button>`; };
     return `<div class="mn-ro" data-rola><h3>${D.name}</h3><small>Você tem ${n} de ${ids.length} peças${P.lv < Math.min(...ids.map(nivel)) ? ` · serve do nível ${Math.min(...ids.map(nivel))} em diante` : ''}</small>
-      ${ITEMS[ids[0]].linha && ITEMS[ids[0]].frase ? `<p class="mn-fr">“${ITEMS[ids[0]].frase}”</p>` : ''}<div class="mn-bn">${[...new Set([...T.map(x => x[0]), ...Pd.map(x => x[0])])].sort((x, y) => x - y).map(k => { const b = (T.find(x => x[0] === k) || [])[1], i = Pd.findIndex(x => x[0] === k), p = i < 0 ? null : Object.fromEntries(Object.entries(Pd[i][1]).filter(([q, v]) => !i || Pd[i - 1][1][q] !== v)); return `<p><b>${k}</b><span>${b ? Vida.modTxt(noNivel(Math.max(P.lv, nivel(ids[0])), () => ({ ...b }))) : ''}${p && Object.keys(p).length ? `${b ? '<br>' : ''}${Poderes.txt(p)}` : ''}</span></p>`; }).join('')}</div>${O ? `<p class="mn-or">${O.txt}</p>` : ''}
-      <h4>${falta.length ? 'O que falta' : 'Conjunto completo!'}</h4>${falta.map(linha).join('')}${n && falta.length ? '<h4>O que você já tem</h4>' : ''}${ids.filter(tem).map(linha).join('')}</div>
+      ${ITEMS[ids[0]].linha && ITEMS[ids[0]].frase ? `<p class="mn-fr">“${ITEMS[ids[0]].frase}”</p>` : ''}<div class="mn-bn">${degraus(st).map(d => `<p><b>${d.n}</b><span>${[d.txt, d.pw].filter(Boolean).join('<br>')}</span></p>`).join('')}</div>${O ? `<p class="mn-or">${O.txt}</p>` : ''}
+      <h4>${falta.length ? 'O que falta' : 'Conjunto completo!'}</h4>${falta.map(linha).join('')}${n && falta.length ? '<h4>O que você já tem</h4>' : ''}${tidas.map(linha).join('')}</div>
       <div class="mn-ac">${prox ? `<button class="mn-bt" data-a="ir" data-v="${prox}">Ir atrás: ${ITEMS[prox].name}</button><button class="mn-b2" data-a="marcaset" data-v="${st}">Marcar</button>` : O && O.ir ? `<button class="mn-bt" data-a="origem" data-v="${ids[0]}">${O.bt}</button>` : ''}</div>`;
   }
   // ---------------- 🎁 as missões (27/12, o Rone: "cria quest secundárias que dão equipes, mas [...] tem que ter o manual com tudo isso pra ela caçar e ler")
@@ -170,7 +186,7 @@ const Manual = (() => {
     const centro = busca ? folhaBusca() : aba === 'marc' ? folhaMarc() : aba === 'conj' ? folhaConj() : aba === 'joias' ? folhaJoias() : aba === 'mis' ? folhaMis() : folhaCartas();
     const [a, b] = FAIXAS[fx], tit = busca ? 'Busca' : aba === 'marc' ? 'O que você marcou' : `Nível ${a} ao ${b === 301 ? 300 : b}`, sub = busca ? 'por item, monstro ou missão' : aba === 'mis' ? resumoMis() : aba === 'marc' ? `até ${MAX} de cada vez` : ONDE[fx], foco = document.activeElement && document.activeElement.id === 'mn-q';
     const aa = (v, n) => `<button data-a="aba" data-v="${v}" class="${aba === v && !busca ? 'on' : ''}">${n}</button>`;
-    win.innerHTML = `<div class="mn-b"><header>${typeof Livro !== 'undefined' && Livro ? `<button class="mn-li" data-a="livro" title="Voltar ao Livro">${ui('ic_livro')}<span>‹ Livro</span></button>` : ui('ic_livro')}<h2>Manual do Caçador</h2><nav>${aa('conj', 'Conjuntos')}${aa('joias', 'Armas e joias')}${aa('cartas', 'Cartas')}${typeof Encomendas !== 'undefined' && Encomendas ? aa('mis', 'Missões') : ''}</nav><input id="mn-q" type="search" placeholder="Procurar" autocomplete="off" value="${esc(q)}"><button class="mn-x" data-a="x" aria-label="Fechar">✕</button></header>
+    win.innerHTML = `<div class="mn-b"><header>${typeof Livro !== 'undefined' && Livro ? `<button class="mn-li" data-a="livro" title="Voltar ao Livro">${ui(deConj ? 'inv_equip' : 'ic_livro')}<span>‹ ${deConj ? 'Voltar' : 'Livro'}</span></button>` : ui('ic_livro')}<h2>Manual do Caçador</h2><nav>${aa('conj', 'Conjuntos')}${aa('joias', 'Armas e joias')}${aa('cartas', 'Cartas')}${typeof Encomendas !== 'undefined' && Encomendas ? aa('mis', 'Missões') : ''}</nav><input id="mn-q" type="search" placeholder="Procurar" autocomplete="off" value="${esc(q)}"><button class="mn-x" data-a="x" aria-label="Fechar">✕</button></header>
       <div class="mn-m"><div class="mn-fx" data-rola data-k="fx"><button data-a="aba" data-v="marc" class="mc${aba === 'marc' ? ' on' : ''}">${ui('ic_alfinete')}<b>Marcados</b><small>${marc} de ${MAX}</small></button>${FAIXAS.map(([x, z], i) => `<button data-a="fx" data-v="${i}" class="${i === fx && aba !== 'marc' && !busca ? 'on' : ''}"><b>${x} ao ${z === 301 ? 300 : z}</b><small>${i === eu ? 'você está aqui' : x > P.lv ? 'mais adiante' : ''}</small></button>`).join('')}</div>
       <section class="mn-pg"><div class="mn-ti"><h3>${tit}</h3><small>${sub}</small></div><div class="mn-ls" data-rola data-k="c${esc(chC)}">${centro}</div></section><section class="mn-pg dir">${sel ? (sel.startsWith('set:') ? pagConj(sel.slice(4)) : sel.startsWith('mis:') ? pagMis(sel.slice(4)) : pagItem(sel)) : vazia()}</section></div></div>`;
     const d = win.querySelector('.dir [data-rola]'); if (d) d.dataset.k = 'd' + chD; for (const e of win.querySelectorAll('[data-rola]')) { const o = y.find(v => v[0] === e.dataset.k); if (o) e.scrollTop = o[1]; }
@@ -184,7 +200,7 @@ const Manual = (() => {
       win.addEventListener('click', e => { if (e.target === win) return fecha(); const t = e.target.closest('[data-a]'); if (!t) return; Audio8.sfx('click'); acao(t.dataset.a, t.dataset.v); });
     }
     if (dialogOpen) closeDialog(); if (typeof fecharJanelas === 'function') fecharJanelas('manualwin');
-    q = ''; volta = null; if (op.aba) aba = op.aba; else if (!op.item && !op.set && !op.missao) aba = S().L.length && op.marc ? 'marc' : aba === 'marc' ? 'conj' : aba; fx = op.fx ?? faixaDe(P.lv); sel = null;
+    q = ''; volta = null; deConj = op.deConj || null; if (op.aba) aba = op.aba; else if (!op.item && !op.set && !op.missao) aba = S().L.length && op.marc ? 'marc' : aba === 'marc' ? 'conj' : aba; fx = op.fx ?? faixaDe(P.lv); sel = null;
     if (op.item && ITEMS[op.item]) { const id = op.item.replace(/_t[234]$/, ''), I = ITEMS[id] || ITEMS[op.item]; sel = id; aba = I.kind === 'carta' ? 'cartas' : I.set ? 'conj' : I.kind === 'equip' ? 'joias' : aba; const lv = I.kind === 'carta' ? (MOBDEF[I.mob] || {}).lv : I.kind === 'equip' ? nivel(id) : 0; if (lv) fx = faixaDe(lv); if (I.set && SETS()[I.set]) volta = 'set:' + I.set; }
     if (op.missao && typeof Encomendas !== 'undefined' && Quests.byId[op.missao]) { sel = 'mis:' + op.missao; aba = 'mis'; fx = faixaDe(Math.min(300, Encomendas.nivel(Quests.byId[op.missao]))); }
     else if (op.aba === 'mis') sel = misInicial();
@@ -194,7 +210,7 @@ const Manual = (() => {
   }
   const fecha = () => { if (win) win.classList.add('hidden'); };
   function acao(a, v) {
-    if (a === 'x') return fecha(); if (a === 'livro') { fecha(); return Livro.abre(); }
+    if (a === 'x') return fecha(); if (a === 'livro') { fecha(); return Livro.abre(deConj ? { conj: deConj } : {}); }
     if (a === 'aba') { aba = v; q = ''; volta = null; sel = v === 'mis' ? misInicial() : v === 'conj' ? 'set:' + (conjuntos(fx)[0] || {}).st : v === 'marc' && S().L[0] ? S().L[0].id : null; }
     if (a === 'fx') { fx = +v; q = ''; if (aba === 'marc') aba = 'conj'; volta = null; sel = aba === 'mis' ? misInicial() : aba === 'conj' ? 'set:' + (conjuntos(fx)[0] || {}).st : null; }
     if (a === 'sel') { sel = v; volta = null; }
@@ -285,5 +301,5 @@ const Manual = (() => {
       .mn-cj { padding: 6px 8px; gap: 4px; } .mn-l1 b { font-size: 12.5px; } .mn-l1 img { width: 18px; height: 18px; } .mn-pi { width: 34px; height: 34px; } .mn-l3 { font-size: 11px; } .mn-se { font-size: 9.5px; padding: 3px 7px; } .mn-it, .mn-lp { padding: 4px 7px 4px 5px; gap: 7px; } .mn-it b, .mn-lp b { font-size: 12px; } .mn-it small, .mn-lp small { font-size: 10.5px; } .mn-al { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px 4px; } .mn-ct, .mn-ct .ico-carta { width: 66px !important; } .mn-ct .ico-carta { height: 96px !important; } .mn-ct > b { font-size: 5.8px; } .mn-ct > b.longo { font-size: 5px; } .mn-cc { padding: 5px 1px; } .mn-cc .mn-se { font-size: 8.5px; padding: 2.5px 6px; } .mn-cc .nm { font-size: 10.5px; } .mn-cc small { font-size: 9.5px; } .mn-boa { font-size: 8px; padding: 2px 6px; }
       .mn-ro { padding: 8px 10px 7px 19px; gap: 5px; font-size: 12px; } .mn-ro h4 { font-size: 12px; margin-top: 3px; } .mn-top { gap: 10px; } .mn-top .mn-ct, .mn-top .mn-ct .ico-carta { width: 80px !important; } .mn-top .mn-ct .ico-carta { height: 116px !important; } .mn-top .mn-ct > b { font-size: 7px; } .mn-top .mn-ct > b.longo { font-size: 6px; } .mn-top p { font-size: 11.5px; } .mn-top small { font-size: 11px; } .mn-art { width: 66px; height: 66px; border-radius: 12px; } .mn-top li { font-size: 11px; padding: 1px 7px 1px 2px; } .mn-top li img { width: 15px; height: 15px; } .mn-fn img { width: 42px; height: 42px; } .mn-fn b { font-size: 12px; } .mn-fn small { font-size: 10.5px; } .mn-bn p { font-size: 11px; padding: 3px 8px 3px 5px; } .mn-or { font-size: 11.5px; padding: 6px 10px; } .mn-ac { padding: 6px 10px 7px 19px; gap: 6px; } #manualwin .mn-bt, #manualwin .mn-b2 { min-height: 34px; font-size: 12.5px; padding: 4px 10px; } .mn-cp > img { width: 44px; height: 44px; } .mn-cp { gap: 7px; } .mn-lg small { font-size: 10px; } }`;
   document.head.appendChild(css);
-  return { temPeca: tem, base, seloDe, origem, abre, fecha, marca, desmarca, fontes, lugar, selo, nSelo, conjuntos, cartas, joias, get marcados() { return S().L; }, get aberto() { return !!win && !win.classList.contains('hidden'); } };
+  return { lvDe, todos, situacao, degraus, agora, proximo, existe, melhor, estado, misLivre, nivel, temPeca: tem, base, seloDe, origem, abre, fecha, marca, desmarca, fontes, lugar, selo, nSelo, conjuntos, cartas, joias, get marcados() { return S().L; }, get aberto() { return !!win && !win.classList.contains('hidden'); } };
 })();

@@ -41,12 +41,14 @@ const PvP = (() => {
     p.x = r.x; p.z = r.z; p.d.name = r.n; p.d.lv = r.s.lv || 1; p.dead = r.s.st === 'd'; p.fl = r.s.fl || 'w';
     return p;
   }
+  const outroCastelo = r => inTower(P.z) && zoneOf(P.x, P.z) === 'castelo' && !(typeof Guilda !== 'undefined' && Guilda.aliado(r.s));
   function targets(range) {
     if (typeof Net === 'undefined' || !Net.peers || safe(P.x, P.z) || P.dead) return [];
     const out = [];
     for (const r of Net.peers()) {
       if (!r.s || r.s.st === 'd' || typeof r.x !== 'number' || safe(r.x, r.z)) continue;
       if (typeof Guilda !== 'undefined' && Guilda.aliado(r.s) && !duelo()) continue;    // a própria guilda nunca (só no Duelo da Guilda)
+      if (outroCastelo(r)) continue;   /* 01/01: o castelo fica no mesmo lugar para todas as guildas, e no Duelo dava para acertar (e levar golpe de) gente de outra guilda que nem aparece na tela */
       if (facArena(P.x, P.z) && (!facArena(r.x, r.z) || (typeof Faccoes !== 'undefined' && r.s.look && Faccoes.lado(r.s.look.cls) === Faccoes.lado()))) continue;   /* na Arena das Facções só se bate no outro lado */
       const fl = r.s.fl || 'w';
       if (fl === 'w' && !P.pvpOn && !guerra(P.x, P.z)) continue;           // branco só com o modo PvP ligado (na Torre, sempre)
@@ -90,7 +92,7 @@ const PvP = (() => {
       for (const h of (s.hits || [])) {
         if (h.to !== me || (seen.get(r.peer) || 0) >= h.n) continue;
         seen.set(r.peer, h.n);
-        if (P.dead || safe(P.x, P.z)) continue;
+        if (P.dead || safe(P.x, P.z) || outroCastelo(r)) continue;
         const dmg = segura(Math.max(1, Math.round((h.d - stats.def() * 0.6) * stats.casca())));
         P.hp -= dmg; P.hurtT = 0.2; P.sit = false;
         floater(P.x, P.y + 2, P.z, dmg, 'hurt'); Audio8.sfx('ouch'); hurtFlash(dmg / stats.maxHp()); breakCast();
@@ -103,6 +105,7 @@ const PvP = (() => {
         if (kb.fl === 'w' && !guerra(P.x, P.z)) venceu(r.n, 'w');
         else if (zoneOf(P.x, P.z) === 'arena' && typeof Arena !== 'undefined') Arena.vitoria(r.n);
         else if (zoneOf(P.x, P.z) === 'castelo' && duelo()) Castelo.pvpKill(r.n);
+        else if (zoneOf(P.x, P.z) === 'forte' && typeof Guerra !== 'undefined') Guerra.pvpKill(r.n);
         else venceu(r.n, kb.fl);
       }
       // aviso de PK no território
@@ -146,7 +149,7 @@ const PvP = (() => {
     killedBy = { by: r.peer, n: ++seq, fl: state() };
     log(`💀 Você foi derrotado por <b>${r.n}</b>.`, 'bad');
     if (typeof Arena !== 'undefined' && inTower(P.z) && zoneOf(P.x, P.z) === 'arena') { Arena.morreu(); P.pvpDeath = true; return; }
-    if (inTower(P.z) && zoneOf(P.x, P.z) === 'forte') { P.pvpDeath = true; return; }
+    if (inTower(P.z) && zoneOf(P.x, P.z) === 'forte') { P.pvpDeath = true; Guerra.morreu(); return; }
     if (inTower(P.z) && zoneOf(P.x, P.z) === 'castelo') { P.pvpDeath = true; P.voltaCastelo = true; P.deadT = 2; log('🗡️ Você caiu no Duelo da Guilda. Volta no saguão em 2 segundos, sem perder nada.', 'sys'); return; }   // 🏰 na guerra também não se perde nada   // ⚔️ na arena ninguém perde nada (nem o PK)
     if (state() === 'r') {                                         // PK morto: derruba tudo
       const items = {};

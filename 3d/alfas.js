@@ -10,7 +10,7 @@
 //    Alfas.ir(t)       vai até ele e ataca; depois volta para a caça em que estava
 //    Alfas.ronda()     vai de alfa em alfa até completar a missão que pede alfas
 //  Os lugares foram escolhidos por conta: chão alcançável, longe de estrada, de NPC, de portal, de chefe e dos outros alfas.
-//  Mudou um mapa? Confira com scripts/teste/alfas.js.
+//  Mudou um mapa? Confira com os roteiros de scripts/teste/alfas/ (o jeito de rodar está no LEIAME de lá).
 // =====================================================================
 'use strict';
 const Alfas = (() => {
@@ -156,10 +156,11 @@ const Alfas = (() => {
   }
   function radar() {
     const t = alvoDoAviso(); if (!t && !el) return; if (!el) monta(); const m = t && corpo[t], o = t && pos(t), d = t ? dist(o, P) : 0, bloqueia = $('placar-ev') && $('placar-ev').style.display !== 'none';
-    const mostra = t && !dialogOpen && !bloqueia && !P.dead && (espera || d > 9) && !(m && m.state === 'chase' && d < 30); el.classList.toggle('hidden', !mostra); if (!mostra) { if (!t) alvoR = null; return; }
+    const ve = id => $(id) && !$(id).classList.contains('hidden'), luta = ve('bossbar'), mira = ve('alvo-hud');   /* na luta ele sai da frente da barra do chefe e encolhe ao lado da barra do alvo */
+    const mostra = t && !dialogOpen && !bloqueia && !luta && !P.dead && (espera || d > 9) && !(m && m.state === 'chase' && d < 30); el.classList.toggle('hidden', !mostra); if (!mostra) { if (!t) alvoR = null; return; }
     if (t !== alvoR || volta === t) { const nova = volta === t; alvoR = t; volta = null; cheioAte = time + 9; const I = typeof Icones !== 'undefined' && Icones.retrato(t); el.querySelector('img').src = I || G0() + 'arte/ui/ic_lobo.webp'; el.querySelector('b').textContent = D(t).name; if (nova) Audio8.sfx('warp'); }
     const indo = caco() && caco().esperando === K(t), q = espera && !vivo(t), s = q ? 'volta logo, eu espero aqui' : indo ? 'indo até ele · toque para parar' : `Nv ${D(t).lv} · toque para ir`, v = q ? relogio(falta(t)) : `${Math.round(d)} m`;
-    el.classList.toggle('cheio', time < cheioAte || !!indo || !!q); el.classList.toggle('conta', !!q); if (txtR !== s + v) { txtR = s + v; el.querySelector('small').textContent = s; el.querySelector('em').textContent = v; }
+    el.classList.toggle('cheio', !mira && (time < cheioAte || !!indo) || !!q); el.classList.toggle('conta', !!q); if (txtR !== s + v) { txtR = s + v; el.querySelector('small').textContent = s; el.querySelector('em').textContent = v; }
   }
   /* a seta gira com a câmera, mais depressa que o resto do aviso */
   setInterval(() => { if (!el || !alvoR || el.classList.contains('hidden') || typeof running === 'undefined' || !running) return; el.querySelector('svg').style.transform = `rotate(${lado(pos(alvoR)).toFixed(2)}rad)`; }, 120);

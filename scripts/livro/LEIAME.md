@@ -36,4 +36,6 @@ Os erros contados no `RES` do fim são de imagem e som, que a simulação não t
 
 `t_guarda.js` (31/12) roda dentro do jogo aberto, no navegador de teste: guardar, bônus, rank, móveis e todas as fichas. Devolve a lista; o que falhou começa com `ERRO`. O laboratório que abre o jogo sem servidor está em `scripts/livro/laboratorio/`.
 
+`t_conjuntos.js` (01/01) confere a aba Conjuntos (`3d/conjuntos.js`) nos seis heróis, os caminhos até ela e a queda do nível 20. Leva uns 15 segundos.
+
 `t_jornada.js` (31/12) confere a aba Montaria (`3d/jornada_ave.js`): sem a ave, os níveis 1 a 10, a conta dos itens, os botões e os retratos. Precisa de uns 10 segundos.

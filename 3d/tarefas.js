@@ -146,5 +146,7 @@ const Tarefas = (() => {
     $('menu').insertBefore(b, $('btn-masmorras') || $('btn-help'));
     estado(); marcar(); setInterval(() => { if (running) { estado(); marcar(); } }, 30000);
   }
-  return { evento, painel, init, prontas };
+  /* as tarefas de hoje e da semana de um tipo que ainda faltam: a janela dos chefes mostra (chefes_uso.js) */
+  const abertas = k => { const T = estado(); return [...T.dia.map(t => ({ D: DIA[t.i], t, q: 'Tarefa do dia' })), { D: SEMANA[T.sem.i], t: T.sem, q: 'Tarefa da semana' }].filter(o => o.D.k === k && o.t.p < o.t.n).map(o => ({ txt: o.D.txt(o.t.n), quem: o.q, tem: o.t.p, n: o.t.n })); };
+  return { evento, painel, init, prontas, abertas };
 })();

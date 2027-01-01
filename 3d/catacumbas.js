@@ -189,8 +189,8 @@ const Catacumba = (() => {
   const TRI = ['tri_vermelho', 'tri_verde', 'tri_amarelo'];
   // 🔺 como as Seal Stones do Lineage (pedido do Rone): amarelo comum, verde médio e vermelho raro (cai 1/4 do amarelo)
   const CHANCE = { tri_vermelho: 0.25, tri_verde: 0.55, tri_amarelo: 1 };
-  function escalar(m, k, chefe) {
-    const L = LV[k], mult = MULT(k), d0 = m.d, xpB = typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : 60000, rei = m.type === 'cataRei';
+  /* o que cada morto solta no andar k (0 a 9): usado na luta e na janela dos chefes (mvp.js) */
+  function quedas(k, chefe, rei) {
     const p = Math.min(0.85, 0.35 + 0.05 * k), drops = [];
     if (chefe) { const n = rei ? 60 : 6 + 2 * k; for (const t of TRI) for (let q = 0; q < Math.max(1, Math.round(n * CHANCE[t])); q++) drops.push([t, 1]); drops.push(['fragmento_dourado', rei ? 3 : 0.6], ['red_g', 1], ['blue_m', 1]); if (rei) drops.push(['fragmento_dourado', 1], ['fragmento_dourado', 1], ...(ITEMS.mestre_catarei ? [['mestre_catarei', .002]] : [])); }
     else { for (const t of TRI) { const c = CHANCE[t]; drops.push([t, p * c]); if (k >= 3) drops.push([t, p * 0.5 * c]); if (k >= 6) drops.push([t, p * 0.5 * c]); } drops.push(['red_g', 0.25], ['blue_m', 0.25]); }
@@ -198,6 +198,11 @@ const Catacumba = (() => {
     const SEP = ['foice_sepulcral', 'coroa_sepulcral', 'couraca_sepulcral', 'manoplas_sepulcrais', 'grevas_sepulcrais', 'anel_sepulcral', 'relicario_sepulcral'].filter(id => ITEMS[id]);
     const chSep = chefe ? (rei ? 0.04 : k >= 4 ? 0.004 * (k - 3) : 0) : k >= 7 ? 0.0004 : 0;
     if (chSep) for (const id of SEP) drops.push([id, id === 'foice_sepulcral' ? chSep * 0.75 : chSep]);   // a foice é a mais difícil
+    return drops;
+  }
+  function escalar(m, k, chefe) {
+    const L = LV[k], mult = MULT(k), d0 = m.d, xpB = typeof Tower !== 'undefined' && Tower.xpCampo ? Tower.xpCampo(L) : 60000, rei = m.type === 'cataRei';
+    const drops = quedas(k, chefe, rei);
     m.d = { ...d0, lv: L, hp: Math.round(d0.hp * mult), atk: Math.round(d0.atk * mult), def: Math.round(d0.def * (1 + 0.12 * k)),
       xp: Math.round(xpB * 6 * mult * (chefe ? (rei ? 60 : 15) : 1)), zeny: [Math.round(d0.zeny[0] * mult), Math.round(d0.zeny[1] * mult)], drops };
     m.hp = m.maxHp = m.d.hp; m.towerFloor = 'cata' + k; m.noRespawn = true; m.cata = k + 1;
@@ -698,5 +703,5 @@ const Catacumba = (() => {
   function camFora(x, z, y) { const A = andarEm(x, z); if ((!A || A.lim) && Math.hypot(x - LIM.x, z - LIM.z) < LIM.r + 500) { const px = x - LIM.x - ENT.x, pz = z - LIM.z - ENT.z; if (y < -0.4 && px * px + pz * pz < 700) return Math.hypot(px, pz) > POCO.raio(y) - 0.7 || POCO.bate(px, pz, y - 0.8, 0.2); if (y < 14 && y > -0.4 && Math.abs(px) < 11.6 && pz < -15.6 && pz > -20.4) return true; return EXTRAS.some(e => e.cam && e.cam(x - LIM.x, z - LIM.z, y)); }   /* Limiar e anexos (arena): só o que o anexo disser; no poço, a parede e os pisos desabados */ if (!A) return false; const u = v => ((v % CEL) + CEL) % CEL - MC; return y > Cata3D.teto(u(x - x0(A)), u(z - z0(A))) - 0.75 || y < A.ext(x, z) + 0.35 || muroDe(A, x, z, 0.4) || (y < 8.5 && (LAB[A.andar].obs[Math.floor((x - x0(A)) / CEL) + ',' + Math.floor((z - z0(A)) / CEL)] || []).some(o => o.r > 2.4 && Math.hypot(x - o.x, z - o.z) < o.r - 0.4)); }   /* estátua grande e trono também seguram a câmera */
   const api = { update, minimap, criarRemoto, pres: () => null, get saida() { return npc ? { x: npc.x + 2.5, z: npc.z + 2.5 } : { x: VIL.x, z: VIL.z + 10 }; }, sair };
   MASMORRAS.cata = api;
-  return { DIAS_MORBIO: AGENDA, EXTRAS, ANEXOS, irLimiar, LIM, _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, perguntaLim, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; }, _planos: PLANOS, get _andar() { return andar3; } };
+  return { quedas, DIAS_MORBIO: AGENDA, EXTRAS, ANEXOS, irLimiar, LIM, _portao: portao, lugarDo, camFora, andarEm, bloqueia, npc: falar, perguntaLim, entrar, sair, irPara, update, ANDARES, LAB, LV, hoje, get atual() { return atual; }, _planos: PLANOS, get _andar() { return andar3; } };
 })();

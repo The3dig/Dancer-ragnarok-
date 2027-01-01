@@ -40,6 +40,8 @@ const AutoCaca = (() => {
   const ALCANCE = [[20, 'Aqui perto'], [40, 'Em volta'], [90, 'Longe'], [200, 'Mapa todo']];
   /* já vem escolhido: os mesmos da última caçada, se estiverem por perto; senão, os que têm a ver com o seu nível */
   const serve = t => { const d = (MOBDEF[t].lv || 1) - P.lv; return d <= 10 && d >= -20; };   /* nem forte demais, nem fraco demais para dar XP */
+  /* 01/01: num evento (brincadeira do castelo, Guerra de Guildas) o alvo é o do evento, sem ter que escolher bicho: entre uma onda e outra não há nenhum na tela para marcar */
+  const evento = () => (typeof Castelo !== 'undefined' && Castelo.brinca && Castelo.brinca()) || (typeof Guerra !== 'undefined' && Guerra.brinca && Guerra.brinca()) || null;
   const naCidade = () => typeof naCidadeXZ === 'function' ? naCidadeXZ(P.x, P.z) : !!(ZONES[zoneOf(P.x, P.z)] || {}).town;
   function escolhe() { const C = cfg(), T = pertoTipos(); C.bichos = C.bichos.filter(t => T[t]); if (C.bichos.length) return; const M = typeof Manual !== 'undefined' ? Manual.marcados.map(m => m.t).filter(t => T[t]) : [], u = M.length ? M : (C.ult || []).filter(t => T[t]); C.bichos = u.length ? u : Object.keys(T).filter(t => !ehChefe(T[t]) && !T[t].d.alfa && serve(t)); }
   function abrir() {
@@ -83,13 +85,13 @@ const AutoCaca = (() => {
     const cuida = (a, ic, t, p, extra) => `<li>${ic}<span>${t}${extra ? `<small>${extra}</small>` : ''}</span><button data-a="${a}" data-v="-${p}">−</button><b>${C[a] ?? 50}%</b><button data-a="${a}" data-v="${p}">+</button></li>`;
     const poc = (id, ic) => id ? Icones.html(id) : ui(ic), S = sugere(), seg = on ? (Date.now() - t0) / 1000 : 0, km = P.kills - mortes0;
     const cidade = naCidade(), fraco = !on && !tipos.some(serve), onde = cidade || fraco ? `<div class="at-nada"${cidade ? ' data-rola' : ''}><p>${cidade ? 'Na cidade não dá para caçar.' : tipos.length ? 'Os bichos daqui são de outro nível.' : 'Nenhum bicho por perto.'} <b>Onde caçar no nível ${P.lv}:</b></p>${S.map((q, i) => `<button data-a="vai" data-v="${i}">${q.i}<span><b>${q.n}</b><small>${q.s}</small></span><i>Ir</i></button>`).join('')}</div>` : '';
-    const lista = tipos.length && !cidade ? `<div class="at-bx" data-rola${onde ? ' style="flex: 0 1 auto"' : ''}>${tipos.map(bicho).join('')}<button class="at-c chefe${C.chefes ? ' on' : ''}" data-a="chefes">${ui('ic_coroa')}<b>Chefes também</b><small>${C.chefes ? 'ligado' : 'desligado'}</small></button><button class="at-c chefe${C.alfas !== false ? ' on' : ''}" data-a="alfas">${ui('ic_lobo')}<b>Alfas também</b><small>${C.alfas !== false ? 'ligado' : 'desligado'}</small></button></div>${onde}` : onde;;
+    const ev = evento(), lista = ev ? `<div class="at-bx" data-rola><button class="at-c on"><img src="${G0()}arte/${ev.img.includes('/') ? ev.img : 'ui/' + ev.img}.webp" alt=""><b>${ev.nome}</b><small>luta no evento</small></button></div>` : tipos.length && !cidade ? `<div class="at-bx" data-rola${onde ? ' style="flex: 0 1 auto"' : ''}>${tipos.map(bicho).join('')}<button class="at-c chefe${C.chefes ? ' on' : ''}" data-a="chefes">${ui('ic_coroa')}<b>Chefes também</b><small>${C.chefes ? 'ligado' : 'desligado'}</small></button><button class="at-c chefe${C.alfas !== false ? ' on' : ''}" data-a="alfas">${ui('ic_lobo')}<b>Alfas também</b><small>${C.alfas !== false ? 'ligado' : 'desligado'}</small></button></div>${onde}` : onde;
     win.innerHTML = `<div class="at-b"><header><h2>Caça automática</h2><nav>${btn('aba', 'cacar', 'Caçar agora', aba === 'cacar')}${typeof Offline !== 'undefined' ? btn('aba', 'off', 'Com o jogo fechado', aba === 'off') : ''}</nav><button class="at-x" data-a="x" aria-label="Fechar">✕</button></header>
-      ${aba === 'off' && typeof Offline !== 'undefined' ? `<div class="at-off" data-rola>${Offline.htmlAuto(btn)}</div>` : `<div class="at-m"><section><h3>O que caçar${tipos.length && !cidade ? btn('todos', '', tipos.every(t => C.bichos.includes(t)) ? 'Nenhum' : 'Todos', false) : ''}</h3>${lista}
+      ${aba === 'off' && typeof Offline !== 'undefined' ? `<div class="at-off" data-rola>${Offline.htmlAuto(btn)}</div>` : `<div class="at-m"><section><h3>O que caçar${tipos.length && !cidade && !ev ? btn('todos', '', tipos.every(t => C.bichos.includes(t)) ? 'Nenhum' : 'Todos', false) : ''}</h3>${lista}
         <h3>Até onde <small>de onde você começar</small></h3><div class="at-sg">${ALCANCE.map(([r, n], i) => btn('raio', r, `${n}<small>${r} m</small>`, C.raio === r || (C.raio > (i ? ALCANCE[i - 1][0] : 0) && C.raio < r))).join('')}</div></section>
         <aside data-rola><h3>Habilidades <small>reforços primeiro, depois a mais forte</small></h3><div class="at-sk">${sk.length ? sk.map(({ s }) => `<button class="${C.fora.includes(s.id) ? '' : 'on'}" data-a="skill" data-v="${s.id}" title="${s.name}">${skIco(s)}<small>${s.name}</small></button>`).join('') : '<small>Nenhuma aprendida ainda.</small>'}</div>
         <h3>Cuidados</h3><ul>${cuida('hp', poc(hpP, 'st_hp'), 'Poção de vida abaixo de', 10, hpP ? `usa ${ITEMS[hpP].name} (${num(P.inv[hpP])})` : '<u>você está sem poção de vida</u>')}${cuida('sp', poc(spP, 'st_sp'), 'Poção de SP abaixo de', 10, spP ? `usa ${ITEMS[spP].name} (${num(P.inv[spP])})` : '<u>você está sem poção de SP</u>')}${curas().length ? cuida('cura', ui('ic_faisca'), 'Curar com habilidade abaixo de', 10, '') : ''}${cuida('parar', ui('ic_proibido'), 'Sem poção, parar abaixo de', 5, '')}</ul></aside></div>`}
-      <footer${aba === 'off' ? ' style="display:none"' : ''}>${on ? `<span class="at-vivo">Caçando há <b>${Math.floor(seg / 60)} min</b> · <b>${num(km)}</b> abatidos${seg > 60 ? ` · <b>${num(km / seg * 3600)}</b> por hora` : ''}</span><button class="at-vai parar" data-a="parar_ja">Parar de caçar</button>` : `<span>Mexa o personagem para parar quando quiser. Ele se defende de quem atacar.</span><button class="at-vai" data-a="ir"${(C.bichos.length || C.chefes) && !cidade ? '' : ' disabled'}>Começar a caçar aqui</button>`}</footer></div>`;
+      <footer${aba === 'off' ? ' style="display:none"' : ''}>${on ? `<span class="at-vivo">Caçando há <b>${Math.floor(seg / 60)} min</b> · <b>${num(km)}</b> abatidos${seg > 60 ? ` · <b>${num(km / seg * 3600)}</b> por hora` : ''}</span><button class="at-vai parar" data-a="parar_ja">Parar de caçar</button>` : `<span>Mexa o personagem para parar quando quiser. Ele se defende de quem atacar.</span><button class="at-vai" data-a="ir"${ev || (C.bichos.length || C.chefes) && !cidade ? '' : ' disabled'}>${ev ? 'Lutar no automático' : 'Começar a caçar aqui'}</button>`}</footer></div>`;
     win.querySelectorAll('[data-rola]').forEach((q, i) => { if (y[i]) q.scrollTop = y[i]; });
   }
   setInterval(() => { if (on && win && !win.classList.contains('hidden') && aba === 'cacar') render(); }, 5000);
@@ -98,12 +100,12 @@ const AutoCaca = (() => {
   function comecar() {
     const C = cfg();
     if (P.dead) return;
-    { const perto = pertoTipos(); C.bichos = C.bichos.filter(t => perto[t]); }
-    if (!C.bichos.length && !C.chefes) { log('🤖 Escolha pelo menos um bicho (ou ligue Atacar chefes) para caçar.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
+    const ev = evento(); { const perto = pertoTipos(); C.bichos = C.bichos.filter(t => perto[t]); }
+    if (!C.bichos.length && !C.chefes && !ev) { log('🤖 Escolha pelo menos um bicho (ou ligue Atacar chefes) para caçar.', 'bad'); Audio8.sfx('miss'); abrir(); return; }
     if (typeof naCidadeXZ === 'function' ? naCidadeXZ(P.x, P.z) : (ZONES[zoneOf(P.x, P.z)] || {}).town) {   /* na Praia só a vila conta como cidade (antes a praia inteira: 'na cidade não tem o que caçar') */ log('🤖 Na cidade não tem o que caçar: vá até um mapa de caça.', 'bad'); Audio8.sfx('miss'); return; }
     if (typeof autoStop === 'function' && typeof AUTO !== 'undefined' && AUTO.on) autoStop('');
     tarefa = null; on = true; centro = { x: P.x, z: P.z }; mortes0 = P.kills || 0; t0 = Date.now(); P.caca = null;
-    log(`🤖 <b>Caça automática</b> ligada: ${[...C.bichos.map(t => MOBDEF[t].name), ...(C.chefes ? ['chefes que aparecerem'] : [])].join(', ')}. Mexa o personagem para parar.`, 'gold'); marcar();
+    log(`🤖 <b>Caça automática</b> ligada: ${ev ? ev.nome : [...C.bichos.map(t => MOBDEF[t].name), ...(C.chefes ? ['chefes que aparecerem'] : [])].join(', ')}. Mexa o personagem para parar.`, 'gold'); marcar();
   }
   /* 26/12: o Manual do Caçador manda: vai até onde o bicho mora e, chegando, a caça automática começa nele. Mexer o personagem cancela */
   /* 01/01 (o Rone: "do nada vira auto arranque e sai matando tudo", "travada tentando achar bichinho", "ela vem pra cá e do nada some"):
@@ -161,11 +163,11 @@ const AutoCaca = (() => {
       if (chefe && (m.invul || meuProtetor(m))) continue;                    // Verme debaixo da terra ou protetor do seu lado: espera
       if (m.dead || m.isPeer || (m.d.world && !chefe && !C.bichos.includes(m.type)) || (m.inalcancavel && time - m.inalcancavel < 30 && !(m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < CLS().range + .4))) continue;   // não deu para chegar: tenta outro por 30 s
       const dP = Math.hypot(m.x - P.x, m.z - P.z), dC = Math.hypot(m.x - centro.x, m.z - centro.z);
-      const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && (chefe || !ehChefe(m)) : (C.bichos.includes(m.type) || chefe) && dC < C.raio || alfaMeu(m) && dC < C.raio + 14;   /* seguindo: qualquer bicho perto de você e de quem você segue */
-      if (!ameaca && (!quero || !m.d.alfa && perigo(m))) continue;
+      const ameaca = m.state === 'chase' && dP < 6, quero = lider ? dP < 12 && dC < 12 && (chefe || !ehChefe(m)) : m.evento || (C.bichos.includes(m.type) || chefe) && dC < C.raio || alfaMeu(m) && dC < C.raio + 14;   /* seguindo: qualquer bicho perto de você e de quem você segue */
+      if (!ameaca && (!quero || !m.d.alfa && !m.evento && perigo(m))) continue;
       const sc = dP - (ameaca ? 100 : 0) - (chefe ? 50 : m.d.alfa ? 40 : 0); if (sc < bd) { bd = sc; best = m; } if (cam && !ameaca && !chefe) lista.push(m);
     }
-    if (!cam || !best || bd < 0 || best.inv /* invasão: o alvo fica atrás do escudo, mas dá para bater daqui */ || linhaLivre(P.x, P.z, best.x, best.z)) return best;
+    if (!cam || !best || bd < 0 || best.inv && !best.evento /* invasão: o alvo fica atrás do escudo, mas dá para bater daqui */ || linhaLivre(P.x, P.z, best.x, best.z)) return best;
     const p = Caminho.maisPerto(P.x, P.z, lista, (lider ? 12 : C.raio) * 1.6 + 25); if (p) return p.o; best.inalcancavel = time; return null;
   }
   function tick() {
