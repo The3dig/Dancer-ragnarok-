@@ -174,3 +174,7 @@ começo: ganhou o presente de fundador (evolução do nível dele, título e aur
 - **Conta de tempo no jogo** (esperas de segundos): usar `Date.now()`, não somar o `dt` do quadro. Com o aparelho lento ou a janela aberta, o `dt` soma menos do que o relógio.
 - **Vários heróis lado a lado (regra do Rone, 31/12):** todos com a mesma altura de corpo e vagas iguais. As vagas das pontas também: folga nas beiradas vira vaga maior, e ele vê. Nada pode passar da linha da vaga, nem asa nem chapéu (`Formas.fecha` recolhe as asas). Nunca deixar asa, chapéu ou espinho decidir o tamanho, nem crescer quando sobra espaço: ele achou "totalmente desigual". A altura da cabeça de cada modelo está em `TOPO` (`grupo_tela.js`).
 - **Recado entre jogadores sem servidor novo:** campo na presença com um número de pedido (`id`) e quem deve ler (`to`); quem recebe guarda os números já vistos.
+
+## Lições de 01/01 (habilidade até o 15)
+- **Reforços se multiplicam entre si:** um pouco a mais em quatro deles vira muito dano. Qualquer ganho novo em `mods` tem de ser medido junto, não um por um.
+- **Abrir aos poucos é mais seguro que fechar depois:** regra que dá força ao jogador começa apertada; afrouxar não tira nada de ninguém, apertar tira.

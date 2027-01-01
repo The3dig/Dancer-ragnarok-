@@ -178,7 +178,7 @@ const historia = `
     <h2 class="tit">Como funcionam as habilidades</h2>
     <div class="regras">
       <div><b>22 habilidades por herói</b><span>8 ativas principais (4 da 1ª classe e 2 a cada evolução) e mais 14 da árvore (6 passivas e 8 ativas), espalhadas pelas três classes.</span></div>
-      <div><b>Até o nível 10</b><span>Cada habilidade sobe até o nível 10. Você ganha <b>1 ponto por nível</b> e mais alguns ao evoluir. Não dá para pegar tudo: escolha.</span></div>
+      <div><b>Até o nível 10</b><span>Cada habilidade sobe até o nível 10 e, quando todas estão no 10, os pontos que sobram levam até o 15. Você ganha <b>1 ponto por nível</b> e mais alguns ao evoluir. Não dá para pegar tudo: escolha.</span></div>
       <div><b>Passivas</b><span>Bônus que valem sempre, sem apertar nada: ataque, magia, HP, defesa, crítico, roubo de vida, cura… O número mostrado é <b>por nível</b>.</span></div>
       <div><b>💛 Grupo</b><span>Curas e proteções com 💛 também valem para quem está no seu grupo, até 15 metros de você.</span></div>
       <div><b>Requer</b><span>Algumas habilidades pedem outra num nível mínimo antes. Na árvore, isso aparece como uma linha ligando as duas.</span></div>

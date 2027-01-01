@@ -1687,8 +1687,16 @@ const P = {
 const CLS = () => CLASSES[P.cls] || CLASSES.dancarina;
 let SKILLS = [];
 function refreshSkills() { SKILLS = [...CLS().skills, ...((typeof TIER_SKILLS !== 'undefined' && TIER_SKILLS[P.cls]) || []), ...((typeof EXTRA_SKILLS !== 'undefined' && EXTRA_SKILLS[P.cls]) || [])].map((s, i) => ({ ...s, key: String(i + 1), ...(s.mult && CLS().magic ? { magic: true } : {}) })); }   /* 26/12: golpe de mago é sempre de magia (cinco da Erya e um do Thornox batiam com o ataque físico, que neles é quase nada) */
+const SK_MAX = 10;                 // até o 10 o ganho é inteiro; no caminho os pontos (1 por nível) não dão para tudo
+/* 01/01/2027 (foto de um jogador com tudo no 10 e 34 pontos parados): os pontos que SOBRAM levam a habilidade do 11 ao 15. Só abre quando todas as que a pessoa já pode aprender estão
+   no 10: assim ninguém gasta cedo num ganho menor e a força de quem está no caminho não muda. Do 11 em diante cada nível vale uma parte do que valia: SK_ALEM.dano para dano, cura e
+   passivas; SK_ALEM.bonus para os reforços (fúria, bênção), que se multiplicam entre si. Duração, atordoar e tempo de invocação param no 10: senão um reforço ficaria ligado o tempo todo.
+   Medido no nível 300 com todos os pontos no que mais rende: de 22% a 36% mais dano (com o ganho inteiro seria de 135% a 190%). Ver o ESTADO.md */
+const SK_TOPO = 15, SK_ALEM = { dano: 0.4, bonus: 0.2 };
+const skK = (L, f = SK_ALEM.dano) => L <= SK_MAX ? L - 1 : SK_MAX - 1 + (L - SK_MAX) * f;
+function skPas(L) { return L <= SK_MAX ? L : SK_MAX + (L - SK_MAX) * SK_ALEM.dano; }
 // passivas: soma de cada bônus × nível aprendido (sempre ligado)
-function pas(k) { let v = (typeof Renascer !== 'undefined' && (k === 'hp' || k === 'sp')) ? Renascer.bonus(k) : 0; for (const s of SKILLS) if (s.type === 'passiva' && s.pas && s.pas[k] && tierOk(s)) v += s.pas[k] * ((P.skillLv && P.skillLv[s.id]) || 0); return v; }
+function pas(k) { let v = (typeof Renascer !== 'undefined' && (k === 'hp' || k === 'sp')) ? Renascer.bonus(k) : 0; for (const s of SKILLS) if (s.type === 'passiva' && s.pas && s.pas[k] && tierOk(s)) v += s.pas[k] * skPas((P.skillLv && P.skillLv[s.id]) || 0); return v; }
 const tierOk = s => s.fase ? typeof Degraus !== 'undefined' && Degraus.fase() >= s.fase : (s.tier || 0) <= (P.tier || 0);
 const tierName = () => (typeof TIERS !== 'undefined' && TIERS[P.cls] ? TIERS[P.cls][P.tier || 0] : className(P.cls, P.gender));
 refreshSkills();
@@ -3739,25 +3747,28 @@ addEventListener('pointerup', stopHold); addEventListener('pointercancel', stopH
 function toggleStats() { $('skillwin').classList.add('hidden'); $('statwin').classList.toggle('hidden'); if (typeof Atributos !== 'undefined') Atributos.zera(); renderStats(); }
 
 // ---------------------------------------------------------------- árvore de habilidades
-const SK_MAX = 10;                 // cada habilidade vai até o 10; os pontos (1 por nível) não dão para tudo
+// (até que nível vai e quanto vale cada um: SK_MAX, SK_TOPO e SK_ALEM, lá em cima, junto das passivas)
+const skFaltam10 = () => SKILLS.filter(s => tierOk(s) && P.lv >= s.lv && (P.skillLv[s.id] || 0) < (s.max || SK_MAX)).length;
+const skAbre = (s, L) => L < (s.max || SK_MAX) || (!s.max && L < SK_TOPO && !skFaltam10());   /* ainda cabe ponto nesta? */
+const skTeto = s => s.max || ((P.skillLv[s.id] || 0) > SK_MAX || !skFaltam10() ? SK_TOPO : SK_MAX);   /* o número que a janela mostra */
 // estrutura igual para todas as classes: [inicial] → [ramo A, ramo B] → [final]
 const SK_REQ = [[], [[0, 2]], [[0, 3]], [[1, 3], [2, 2]], [[3, 1]], [[4, 2]], [[5, 2]], [[6, 3]]];
 function scaleSkill(s, L) {
-  const k = L - 1, o = { ...s };
+  const k = skK(L), kb = skK(L, SK_ALEM.bonus), kt = Math.min(L, SK_MAX) - 1, o = { ...s };   /* k: dano e cura; kb: reforços; kt: tempos */
   if (s.mult) o.mult = s.mult * (1 + 0.2 * k);
-  if (s.stun) o.stun = s.stun * (1 + 0.1 * k);
-  if (s.dur) o.dur = Math.round(s.dur * (1 + 0.1 * k));
+  if (s.stun) o.stun = s.stun * (1 + 0.1 * kt);
+  if (s.dur) o.dur = Math.round(s.dur * (1 + 0.1 * kt));
   if (s.pct) o.pct = s.pct * (1 + 0.1 * k);
   if (s.heal) o.heal = s.heal * (1 + 0.15 * k);
-  if (s.life) o.life = Math.round(s.life * (1 + 0.15 * k));
+  if (s.life) o.life = Math.round(s.life * (1 + 0.15 * kt));
   if (s.poison) o.poison = s.poison * (1 + 0.2 * k);
-  if (s.mods) { o.mods = {}; for (const [m, v] of Object.entries(s.mods)) o.mods[m] = ['def', 'crit', 'poison', 'regen'].includes(m) ? v * (1 + 0.25 * k) : 1 + (v - 1) * (1 + 0.25 * k); }
+  if (s.mods) { o.mods = {}; for (const [m, v] of Object.entries(s.mods)) o.mods[m] = ['def', 'crit', 'poison', 'regen'].includes(m) ? v * (1 + 0.25 * kb) : 1 + (v - 1) * (1 + 0.25 * kb); }
   // custo cresce com o nível do personagem (no 60, ~2,2x), mas nenhuma habilidade passa de 20% do SP máximo
   o.sp = Math.max(s.sp, Math.round(Math.min(s.sp * (1 + 0.1 * k) * (1 + P.lv / 50), stats.maxSp() * 0.2)));
   return o;
 }
 function reqMet(i) { const s = SKILLS[i]; return tierOk(s) && (SK_REQ[i] || []).every(([j, lv]) => (P.skillLv[SKILLS[j].id] || 0) >= lv) && (!s.pre || (P.skillLv[s.pre[0]] || 0) >= s.pre[1]); }
-function canLearn(i) { const s = SKILLS[i]; return P.skillPts > 0 && (P.skillLv[s.id] || 0) < (s.max || SK_MAX) && P.lv >= s.lv && reqMet(i); }
+function canLearn(i) { const s = SKILLS[i]; return P.skillPts > 0 && skAbre(s, P.skillLv[s.id] || 0) && P.lv >= s.lv && reqMet(i); }
 // ✅ pontos de habilidade só valem depois de CONFIRMAR (pedido do Rone: ele colocou errado e teve que resetar).
 // Enquanto não confirma, dá para desfazer tudo de uma vez.
 let skRasc = null, skSel = 0;
@@ -3776,13 +3787,17 @@ function skConfirmar() {
   buildHotbar(); renderSkills(); save();
 }
 function skDesfazer() { if (!skRasc) return; P.skillLv = skRasc.lv; P.skillPts = skRasc.pts; skRasc = null; Audio8.sfx('miss'); renderSkills(); }
+/* o que o reforço dá (antes a ficha só dizia quanto tempo dura, e subir o nível parecia não mudar nada) */
+const MOD_N = { atk: 'ataque', matk: 'magia', aspd: 'velocidade de golpe', speed: 'velocidade', def: 'defesa', crit: 'crítico', regen: 'HP por segundo' };
+const modTxt = mods => Object.entries(mods || {}).filter(([k]) => MOD_N[k]).map(([k, v]) => { const d = k === 'def' ? Math.round(v * 10) / 10 : Math.round((['crit', 'regen'].includes(k) ? v : v - 1) * 1000) / 10; return `${d < 0 ? '' : '+'}${String(d).replace('.', ',')}${k === 'def' ? '' : '%'} de ${MOD_N[k]}`; });
 const PAS_N = { atk: ['ataque', '%'], matk: ['magia', '%'], aspd: ['vel. de golpe', '%'], speed: ['velocidade', '%'], hp: ['HP', '%'], sp: ['SP', '%'], def: ['defesa', ''], crit: ['crítico', '%'], flee: ['esquiva', '%'], regen: ['HP por segundo', '%'], roubo: ['roubo de vida', '%'], cura: ['cura', '%'] };
 function describe(s, L) {
-  if (s.type === 'passiva') return Object.entries(s.pas).map(([k, v]) => { const [n, u] = PAS_N[k] || [k, '']; const t = v * Math.max(1, L); return `+${u ? (Math.round(t * 1000) / 10).toString().replace('.', ',') + '%' : Math.round(t * 10) / 10} de ${n}`; }).join(' · ');
+  if (s.type === 'passiva') return Object.entries(s.pas).map(([k, v]) => { const [n, u] = PAS_N[k] || [k, '']; const t = v * skPas(Math.max(1, L)); return `+${u ? (Math.round(t * (k === 'regen' ? 10000 : 1000)) / (k === 'regen' ? 100 : 10)).toString().replace('.', ',') + '%' : (Math.round(t * 10) / 10).toString().replace('.', ',')} de ${n}`; }).join(' · ');
   const e = scaleSkill(s, Math.max(1, L)), bits = [];
   if (e.mult) bits.push(`${Math.round(e.mult * 100)}% de dano${e.hits > 1 ? ` ×${e.hits}` : ''}`);
   if (e.stun) bits.push(`atordoa ${e.stun.toFixed(1)}s`);
-  if (e.dur) bits.push(`${e.dur}s`);
+  if (e.mods) bits.push(...modTxt(e.mods));
+  if (e.dur) bits.push(`dura ${e.dur}s`);
   if (e.pct) bits.push(`cura ${Math.round(e.pct * 100)}%`);
   if (e.heal) bits.push(`cura ${Math.round(e.heal * 100)}%`);
   if (e.life) bits.push(`dura ${e.life}s`);
@@ -3798,9 +3813,10 @@ function skFalta(i) {
   for (const [j, lv] of (SK_REQ[i] || [])) if ((P.skillLv[SKILLS[j].id] || 0) < lv) reqs.push(`${SKILLS[j].name} Nv ${lv}`);
   return reqs;
 }
+const e15 = s => s.dur || s.stun || s.life;   /* tem tempo que parou no 10 */
 function renderSkills() {
   const w = $('skillwin'), ic = Padrao.ic; if (w.parentNode !== document.body) document.body.appendChild(w);   /* tela cheia mora no body, como a mochila: a pergunta do jogo abre por cima dela */
-  const max = s => s.max || SK_MAX, nova = s => skRasc ? (P.skillLv[s.id] || 0) - (skRasc.lv[s.id] || 0) : 0; skSel = Math.min(skSel, SKILLS.length - 1);
+  const n10 = skFaltam10(), max = skTeto, nova = s => skRasc ? (P.skillLv[s.id] || 0) - (skRasc.lv[s.id] || 0) : 0; skSel = Math.min(skSel, SKILLS.length - 1);
   const no = i => { const s = SKILLS[i], L = P.skillLv[s.id] || 0, n = nova(s);
     return `<div class="pd-l sk-n${L ? ' tem' : skFalta(i).length ? ' trava' : ''}${i === skSel ? ' sel' : ''}${n ? ' novo' : ''}" data-sel="${i}"><span class="sk-i">${skIco(s)}</span><span class="sk-t"><b>${s.name}</b><small>${L}/${max(s)}${n ? ` <u>+${n}</u>` : ''}${s.type === 'passiva' ? ' <em>passiva</em>' : ''}</small></span>${canLearn(i) ? `<button class="sk-m" data-learn="${i}" aria-label="Colocar 1 ponto">+</button>` : ''}</div>`; };
   const classe = (t, nome, abre) => { const on = (P.tier || 0) >= t, L = SKILLS.map((s, i) => [s, i]).filter(([s, i]) => i < 8 ? (i < 4 ? 0 : i < 6 ? 1 : 2) === t : (s.tier || 0) === t).map(([, i]) => i);
@@ -3808,10 +3824,10 @@ function renderSkills() {
   const T = TIERS[P.cls] || [], cols = [classe(0, T[0] || '', '')]; if (SKILLS.length > 4) cols.push(classe(1, T[1], 'a partir do nível 20, com o Vigia Morvan, na Cidadela'), classe(2, T[2], 'provação a partir do nível 40'), classe(3, T[3] || '?', 'renasça no Grande Ciclo e chegue de novo ao 110'));
   const i = skSel, s = SKILLS[i], L = s ? P.skillLv[s.id] || 0 : 0, falta = s ? skFalta(i) : [], usados = skRasc ? skRasc.pts - P.skillPts : 0, g = resetGratisRestam('hab'), tr = P.inv[RESET_INFO.hab.item] || 0;
   const ficha = s ? `<div class="sk-r pd-r"><div class="sk-top"><span class="sk-g">${skIco(s)}</span><div><b>${s.name}</b><small>Nível ${L} de ${max(s)}${s.type === 'passiva' ? ' · <em>passiva</em>' : ''}</small></div></div>
-      <div class="sk-pp">${Array.from({ length: max(s) }, (_, q) => `<i class="${q < L - nova(s) ? 'on' : q < L ? 'nv' : ''}"></i>`).join('')}</div><p>${s.desc}</p>
+      <div class="sk-pp">${Array.from({ length: max(s) }, (_, q) => `<i class="${q < L - nova(s) ? 'on' : q < L ? 'nv' : ''}${q >= SK_MAX ? ' al' : ''}"></i>`).join('')}</div><p>${s.desc}</p>
       <div class="sk-ef"><small>${L ? 'Agora' : 'No nível 1'}</small><span>${describe(s, Math.max(1, L)).replace(/⏱️ ?/, '')}</span></div>${L && L < max(s) ? `<div class="sk-ef px"><small>No próximo nível</small><span>${describe(s, L + 1).replace(/⏱️ ?/, '')}</span></div>` : ''}
-      ${s.type === 'passiva' ? '<p class="sk-nt">Passiva: funciona sozinha, sem tocar em nada.</p>' : ''}${falta.length ? `<div class="sk-fa"><small>Precisa de</small>${falta.map(q => `<span>${q}</span>`).join('')}</div>` : ''}</div>
-    <div class="sk-b">${canLearn(i) ? `<button class="pd-b" data-learn="${i}">Colocar 1 ponto</button>` : `<span class="sk-nt">${L >= max(s) ? 'Já está no nível máximo.' : falta.length ? 'Ainda não dá para aprender.' : P.skillPts > 0 ? '' : 'Sem pontos agora: cada nível dá 1.'}</span>`}${L && tierOk(s) && s.type !== 'passiva' ? `<button class="pd-b s" data-pin="${i}">${ic('ic_alfinete')}${naBarra('s:' + s.id) ? 'Tirar da barra' : 'Pôr na barra'}</button>` : ''}</div>` : '';
+      ${L >= SK_MAX && max(s) > SK_MAX && L < SK_TOPO ? `<p class="sk-nt">Do 11 ao 15 cada nível dá um ganho menor${e15(s) ? ', e o tempo não aumenta' : ''}.</p>` : ''}${s.type === 'passiva' ? '<p class="sk-nt">Passiva: funciona sozinha, sem tocar em nada.</p>' : ''}${falta.length ? `<div class="sk-fa"><small>Precisa de</small>${falta.map(q => `<span>${q}</span>`).join('')}</div>` : ''}</div>
+    <div class="sk-b">${canLearn(i) ? `<button class="pd-b" data-learn="${i}">Colocar 1 ponto</button>` : `<span class="sk-nt">${L >= (s.max || SK_TOPO) ? 'Já está no nível máximo.' : L >= SK_MAX && n10 ? `O 11 ao 15 abre quando todas as suas habilidades chegarem ao 10. ${n10 > 1 ? 'Faltam' : 'Falta'} ${n10}.` : falta.length ? 'Ainda não dá para aprender.' : P.skillPts > 0 ? '' : (P.lv >= LV_MAX ? 'Sem pontos agora.' : 'Sem pontos agora: cada nível dá 1.')}</span>`}${L && tierOk(s) && s.type !== 'passiva' ? `<button class="pd-b s" data-pin="${i}">${ic('ic_alfinete')}${naBarra('s:' + s.id) ? 'Tirar da barra' : 'Pôr na barra'}</button>` : ''}</div>` : '';
   Padrao.janela(w, { icone: 'btn_skill', titulo: 'Habilidades', classe: 'sk-m0', topo: skRasc ? `<span class="sk-av">${usados} ponto${usados > 1 ? 's' : ''} colocado${usados > 1 ? 's' : ''}<small>sobra${P.skillPts === 1 ? '' : 'm'} ${P.skillPts}</small></span><button class="pd-b sk-ok" data-skok>Confirmar</button><button class="pd-b s" data-skvolta>Desfazer</button>`
     : `<span class="pd-t sk-pt"><b>${P.skillPts}</b> ponto${P.skillPts === 1 ? '' : 's'} para usar</span><button class="pd-b s" data-reset="hab" title="Devolve todos os pontos para escolher de novo">${ic('ic_ciclo')}Resetar${g ? ` (${g} grátis)` : tr ? ` (tem ${tr})` : ''}</button>`, corpo: [['sk-cs pd-r', cols.join('')], ['sk-d', ficha]] });
 }

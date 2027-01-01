@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 01/01
 
+- **Habilidades até o nível 15**: Sobrou ponto de habilidade? Quando **todas** as que você já pode aprender estiverem no **10**, cada uma pode subir até o **15**. Do 11 ao 15 cada nível dá um ganho menor. E a janela agora diz quanto cada reforço dá: ataque, magia, defesa e velocidade.
 - **A caça da missão ficou obediente**: Mudou de destino? A caça que estava esperando é **cancelada**. Completou o que a missão pediu? Ela **para sozinha**. Acabaram os bichos por perto? O herói **vai até os outros** do mapa em vez de ficar parado. A caça que você liga no botão AUTO continua igual.
 
 ## 31/12
