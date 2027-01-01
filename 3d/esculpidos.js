@@ -18,7 +18,7 @@ const Esculpidos3D = (() => {
     } },
     'Mestra Odete': { arq: 'odete', voz: /^odete/, borda: [.46, .34, .58], luz: [1.2, .20], ganho: .9, abre: .24, busto: { w: 720, h: 1040, fw: 885, fh: 264, boca: [333, 393, 177, 179, 0, 5], olhos: [288, 305, 256, 85, 179, 2] } },
     /* o corpo dele é da ferraria.js, com ossos e rotina próprios: aqui só se troca a pele e se mexe o rosto */
-    'Ferreiro Doran': { arq: 'doran', voz: /^doran/, borda: [.55, .32, .16], luz: [1.3, .30], alcance: 5, ganho: .78, abre: .29, busto: { w: 720, h: 1040, fw: 1580, fh: 625, boca: [202, 374, 316, 500, 0, 5], olhos: [238, 270, 244, 125, 500, 2] }, depois(O, t, f, g) { O.cabeca.rotation.x += g * (.05 * sin(t * 2.3) + .05 * f); O.cabeca.rotation.z += .04 * g * sin(t * 1.5); } },
+    'Ferreiro Doran': { arq: 'doran', voz: /^doran/, borda: [.55, .32, .16], luz: [1.22, .26], alcance: 5, ganho: .78, abre: .29, busto: { w: 720, h: 1040, fw: 1580, fh: 625, boca: [202, 374, 316, 500, 0, 5], olhos: [238, 270, 244, 125, 500, 2] }, depois(O, t, f, g) { O.cabeca.rotation.x += g * (.05 * sin(t * 2.3) + .05 * f); O.cabeca.rotation.z += .04 * g * sin(t * 1.5); } },
   };
 
   // ---------------- o arquivo: cabeçalho em texto e as duas formas (posições de 16 bits, pesos de 8)
@@ -58,10 +58,11 @@ const Esculpidos3D = (() => {
     /* cam: distância até a câmera. A forma de perto só quando o rosto aparece grande na tela */
     q.update = (dt, dx = 1e3, dz = 1e3, cam = 0) => {
       const d = cam || 1; if (!X && d < (TOUCH ? 34 : 46) && !(F.falhou > time - 30)) { if (F.X) { X = F.X; monta(); } else carrega(F); }
-      const mostra = !!M && d < (TOUCH ? 40 : 54); F.vivo = mostra; F.fala = fala; F.falando = falando; up(dt, dx, dz, cam); if (M) { M.visible = mostra; sk.visible = !mostra; } if (!mostra) return; q.esculpido = true; F.uso = time; if (ct) ct.visible = false; const px = 1.95 * C.alt * .9 / (2 * Math.tan(camera.fov * Math.PI / 360) * d) * innerHeight, perto = px > (LEVE ? 210 : TOUCH ? 88 : 130); const g = X.C.geos[perto ? 0 : 1]; if (M.geometry !== g) M.geometry = g;
+      const mostra = !!M && d < (TOUCH ? 40 : 54); F.vivo = mostra; F.fala = fala; F.falando = falando; up(dt, dx, dz, cam); if (M) { M.visible = mostra; sk.visible = !mostra; } if (!mostra) return; q.esculpido = true; F.uso = time; if (ct) ct.visible = false; const px = 1.95 * C.alt * .9 / (2 * Math.tan(camera.fov * Math.PI / 360) * d) * innerHeight, perto = px > (LEVE ? 210 : TOUCH ? 88 : 130) * (F.pertinho ? .86 : 1); F.pertinho = perto;   /* a folga não deixa a forma trocar de lá para cá na beirada */ const g = X.C.geos[perto ? 0 : 1]; if (M.geometry !== g) M.geometry = g;
       const v = voz(F), a = max(0, v); fala += (a - fala) * min(1, dt * (a > fala ? 26 : 15)); falando += ((v >= 0 ? 1 : 0) - falando) * min(1, dt * 3.2); B.queixo.rotation.x = .03 * falando + (F.abre || .34) * fala; B.sobr.position.y = sobr0 + .0035 * falando * (.4 + fala); B.sobr.rotation.x = -.02 * falando;
       if ((pisca -= dt) < 0) { pisca = Math.random() < .16 ? .24 : 2.2 + Math.random() * 3.6; pal = 1; } pal = max(0, pal - dt * 7); const f = pal > 0 ? sin(min(1, pal) * Math.PI) : 0; B.palpD.rotation.x = B.palpE.rotation.x = PALP * (1 - f);
       if (F.depois) F.depois(q.O, time, fala, falando);
+      if (B.barba) { const c = q.O.cabeca.rotation; B.barba.rotation.set(-c.x * (c.x > 0 ? 1.05 : .8), -c.y * .75, -c.z * .8); }   /* a barba comprida fica deitada no peito quando a cabeça baixa ou vira */
       const dd = Math.hypot(dx, dz), olha = dd < (F.alcance || 16), vira = q.O.cabeca.rotation.y + q.O.peito.rotation.y + q.O.quadril.rotation.y; if ((salto -= dt) < 0) { salto = .7 + Math.random() * 2.4; sx = (Math.random() - .5) * (olha ? .07 : .5); sy = (Math.random() - .5) * .07; } const ax = (olha ? max(-.42, min(.42, atan2(sin(atan2(dx, dz) - vira), cos(atan2(dx, dz) - vira)))) : 0) + sx, ay = (olha && dd > .5 ? min(.22, .10 / dd * 1.6) : 0) + sy; ox += (ax - ox) * min(1, dt * 16); oy += (ay - oy) * min(1, dt * 16); for (const L of ['D', 'E']) { B['olho' + L].rotation.set(oy, ox, 0); }
     };
   }

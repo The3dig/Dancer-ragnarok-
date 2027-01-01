@@ -3014,8 +3014,8 @@ function brilhoArco(m, base = 0.45, vel = 2) {
 }
 let TREMOR = 0;                                                   // tremor da tela (golpes grandes)
 function updateCamera(dt) {
-  if (window.VR_ATIVO && typeof VR !== 'undefined') { VR.cameraVR(); return; }   // 🥽 câmera maquete
-  if (typeof Ferraria !== 'undefined' && Ferraria.filmando()) return;             /* o refino é filmado na bigorna */
+  if (window.VR_ATIVO && typeof VR !== 'undefined') { TREMOR = Math.max(0, TREMOR - dt); VR.cameraVR(); return; }   // 🥽 câmera maquete
+  if (typeof Ferraria !== 'undefined' && Ferraria.filmando()) { TREMOR = Math.max(0, TREMOR - dt); return; }   /* o refino é filmado na bigorna. O tremor do golpe acaba aqui também: até a 482 ele só diminuía na câmera normal, e a tela tremia a cena inteira */
   const big = inTower(P.z) && (Tower.floor === TOP || Tower.floor === AB_FUNDO);                   // topo da torre: câmera para o gigante
   camS.pitch = clamp(camS.pitch, -0.45, 1.25);   /* dá para olhar de baixo para cima (antes parava em 0,08) */
   camS.dist = clamp(camS.dist, big ? 10 : 3, big ? 40 : TOUCH ? 22 : 32);   /* 22/12: o limite estava dentro do comentário: a roda do mouse passava por dentro do herói ou ia até sumir */
