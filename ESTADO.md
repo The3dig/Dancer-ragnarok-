@@ -2,7 +2,7 @@
 
 Última atualização: 02/01/2027 (madrugada).
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 02/01 · 514, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 02/01 · 515, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,8 +12,8 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 02/01 · 514**
-- `sw.js`: dancarina-v664 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v659
+- Tela de entrada: **versão 02/01 · 515**
+- `sw.js`: dancarina-v665 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v660
 - Último aviso em `3d/avisos.js`: o do alto da lista `NOVIDADES`
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
@@ -34,6 +34,12 @@ Ele: "Tem muita coisa pra fazer vai anotando", "Se precisar de ajuda pede pra ou
    **No ar na 512** (os dez chefes e as cem missões). O que falta está no cabeçalho de `3d/terras.js` e na lista de tarefas da conversa do MMO.
 5. Depois disto: seguir a revisão dos eventos, abaixo.
 6. ~~AUTO parado uns 20 s olhando para um bicho preso entre as árvores (Floresta Morta)~~: consertado na 514 (`game3d.js`, `P.cacaChk`): larga quando não existe caminho há 3 s, ou quando passou do tempo que a caminhada levaria.
+
+## Feito em 02/01: conferência das novidades (versão 02/01 · 515)
+- Sete guias mulheres falavam com voz de homem (`voz_npc.js`, lista `MULHER`: guia nova entra ali).
+- O AUTO, quando a missão é de achar o lugar sozinho, agora diz isso e repete o que procurar (`Quests.sozinho()`).
+- Uma cabana tapava a vista de quem conversava com um bicho grande.
+- Conferido: as 67 fotos de gente nova, o automático seguindo missões novas até o fim, 260 saltos de Asa de Mosca sem ninguém preso, peso de cada lugar no celular (todos bem mais leves que Solmira) e as janelas dos Chefes e do livro no tamanho do Mac.
 
 ## Feito em 02/01: dez músicas, AUTO que não empaca e textos do Manual (versão 02/01 · 514)
 - **Dez músicas novas** (`scripts/som/musicas7.py`, `musica/c_n1.mp4` a `c_n10.mp4`). Não foi avisado aos jogadores. Para refazer uma: `python3 scripts/som/musicas.py c_n5`; para ver o equilíbrio: `raiox c_n5`.

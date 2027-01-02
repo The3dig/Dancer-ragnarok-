@@ -265,7 +265,7 @@ function watchFps(dt) {
 const AUTO = { on: false, t: 0, side: 1, chk: 0, cx: 0, cz: 0, hp: 0, tg: null, tgT: 0 };
 function autoStart(quieto) {
   /* 31/12: o destino a menos de 4 m contava como chegada ANTES de o herói andar, e o AUTO, sem destino, ia para a missão da vez: era clicar na pessoa e ele sair andando */
-  { const g = P.qGo, a = AUTO.on; AUTO.on = true; const T = questTarget(); if (g && !P.qGo) { AUTO.on = false; document.body.classList.remove('walking'); return; } AUTO.on = a; if (!T) { if (!quieto) log('Essa missão não tem um lugar para ir agora.', 'sys'); return; } }
+  { const g = P.qGo, a = AUTO.on; AUTO.on = true; const T = questTarget(); if (g && !P.qGo) { AUTO.on = false; document.body.classList.remove('walking'); return; } AUTO.on = a; if (!T) { if (!quieto) { const so = typeof Quests !== 'undefined' && Quests.sozinho ? Quests.sozinho() : ''; log(so ? `🔎 Este lugar o automático não conhece. Procure você: <b>${so}</b>.` : 'Essa missão não tem um lugar para ir agora.', 'sys'); }; return; } }
   if (typeof AutoCaca !== 'undefined' && AutoCaca.on && !(P.qGo && P.qGo.name === 'o ponto de caça') && !(typeof Jogadores !== 'undefined' && Jogadores.seguindo)) AutoCaca.parar('🤖 Você escolheu outro destino: caça automática parada.');   /* 01/01: a caça e a caminhada puxavam cada uma para um lado, e com a caça ligada nenhum portal deixa passar */
   Object.assign(AUTO, { on: true, chk: 0, cx: P.x, cz: P.z, hp: P.hp, tgT: 0, fuga: null, stuck: 0 }); document.body.classList.add('walking');
   if (!quieto) log('🚶 Andando sozinho até o objetivo. Mexa o joystick para parar.', 'sys');

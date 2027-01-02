@@ -370,6 +370,8 @@ const Quests = (() => {
     if (!aqui || !la || aqui === la) return t;
     const w = BigMap.rota(aqui, la); return { x: w.x, z: w.z, name: `${w.name}, caminho para ${t.name || 'o destino'}` };
   }
+  /* o passo que a pessoa tem de achar sem seta: o texto dele, para o recado do AUTO */
+  const sozinho = () => { const q = byId[focusId()], st = q && !ready(q) && q.steps.find((s, i) => prog(q, i) < need(s)); return st && st.segredo ? st.label : ''; };
   function target0() {
     if (P.qGo && P.qGo.reg) {                        // indo para outro mapa (Mapa do Mundo): passagem por passagem até chegar
       const G = P.qGo, aqui = inTower(P.z) ? 'torre' : mapaDe(P.x, P.z);
@@ -509,6 +511,6 @@ const Quests = (() => {
   }
   /* missões que chegam depois, de outros arquivos (vozes.js) */
   function junta(L) { for (const q of L) if (!byId[q.id]) { Q.push(q); byId[q.id] = q; } }
-  return { _secrets: SECRETS, nomeDo, aoNome, linhaQ, prontosQ, icAlvo, viagem: { preco: VIAGEM, tem: c => !!BOARDS[c] || !!terraC(c), visitou: c => !!(P.warps && P.warps[c]), barra: barraViagem, ir: viajaMapa }, falta, pedidos, lembra, evoVai, quadroVai, junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], pronta: id => !!byId[id] && !!ready(byId[id]), segue: id => byId[id] && API().segue(byId[id]), busca: id => byId[id] && API().busca(byId[id]), passo: (id, i) => stepTxt(byId[id].steps[i], i, byId[id]), byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
+  return { sozinho, _secrets: SECRETS, nomeDo, aoNome, linhaQ, prontosQ, icAlvo, viagem: { preco: VIAGEM, tem: c => !!BOARDS[c] || !!terraC(c), visitou: c => !!(P.warps && P.warps[c]), barra: barraViagem, ir: viajaMapa }, falta, pedidos, lembra, evoVai, quadroVai, junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], pronta: id => !!byId[id] && !!ready(byId[id]), segue: id => byId[id] && API().segue(byId[id]), busca: id => byId[id] && API().busca(byId[id]), passo: (id, i) => stepTxt(byId[id].steps[i], i, byId[id]), byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
 })();
 Quests.build();
