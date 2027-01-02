@@ -355,7 +355,7 @@ const Povo3D = (() => {
 
   // =====================================================================  quem está perto existe; quem está longe sai da memória
   const chave = n => 'povo_' + n.name, LONGE = TOUCH ? (MODO_LEVE ? 30 : 58) : 80, SAI = LONGE + 34; let vez = 0;
-  for (const nome in POVO) { const C = POVO[nome]; Gente3D.GENTE['povo_' + nome] = { alt: C.alt || 1, larg: C.larg, cabecao: C.cabecao, monta: veste(C), pose: faz(C) }; }
+  const entra = nome => { const C = POVO[nome]; Gente3D.GENTE['povo_' + nome] = { alt: C.alt || 1, larg: C.larg, cabecao: C.cabecao, monta: veste(C), pose: faz(C) }; }; for (const nome in POVO) entra(nome);
   const tem = n => !!POVO[n.name];
   /* tira o desenho antigo e deixa só o ponto da pessoa */
   function prepara(n) { if (n.povo) return; n.povo = { q: null }; const velho = n.spr && n.spr.root; if (n.spr) { if (n.spr.dispose) try { n.spr.dispose(); } catch (e) { } n.spr = null; } n.inst = null; if (n.id === 'cata') { if (velho) n.g.remove(velho); if (n.g.userData.lant) n.g.userData.lant.visible = false; } else for (const c of [...n.g.children]) if (c !== n.bang && c !== n.papel) n.g.remove(c); if (n.face0 === undefined) n.face0 = n.g.rotation.y; n.bangY = 1.95 * (POVO[n.name].alt || 1) + (POVO[n.name].topo || .42); }
@@ -387,6 +387,7 @@ const Povo3D = (() => {
     if (nova && vez <= 0) { vez = TOUCH ? .22 : .10; nasce(nova); }   /* um por vez: montar uma pessoa leva alguns milésimos */
   }
   /* as ferramentas de vestir, para a gente dos lugares que descem depois (terras/gente.js) */
-  const kit = { ficha, guia, cura, mascate, ROU, capa, xale, lencoNo, avental, mochila, bolsa, oculos, brincos, cicatriz, colar, mecha, pano, metal, couro, OURO, VID, PELES: { CLARA, MEDIA, MOREN, PARDA, NEGRA, RETIN } };
+  const chega = f => (nome, ...r) => { f(nome, ...r); entra(nome); };   /* quem chega depois (terras/gente.js) também precisa entrar no ateliê, senão fica sem corpo */
+  const kit = { ficha: chega(ficha), guia: chega(guia), cura: chega(cura), mascate: chega(mascate), ROU, capa, xale, lencoNo, avental, mochila, bolsa, oculos, brincos, cicatriz, colar, mecha, pano, metal, couro, OURO, VID, PELES: { CLARA, MEDIA, MOREN, PARDA, NEGRA, RETIN } };
   return { POVO, TIPO, tem, prepara, update, ator, IT, CHA, CAB, SEG, some, kit, get soltas() { return soltas.size; } };
 })();
