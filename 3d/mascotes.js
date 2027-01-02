@@ -173,9 +173,10 @@ const Mascotes = (() => {
   // ---------------- 🧭 onde cada um vive
   const TORRE = ['larva', 'verme', 'esfera', 'sentinela'];
   function ondeVive(t) {
-    const D = MOBDEF[t], sp = SPAWNS.find(q => q.type === t);
+    const D = MOBDEF[t] || { terra: (/^(t\d+)_/.exec(t) || [])[1] }, sp = SPAWNS.find(q => q.type === t);
     if (sp) { const x = sp.at ? sp.at.x : (sp.area[0] + sp.area[1]) / 2, z = sp.at ? sp.at.z : (sp.area[2] + sp.area[3]) / 2; let nome = ''; try { nome = ZONES[zoneOf(x, z)].name; } catch (e) { } return { txt: nome || 'no mapa', x, z }; }
     if (TORRE.includes(t)) return { txt: 'Torre do Cisma (andares)' };
+    /* as Terras (terras.js): quem já foi vê o lugar e pode ir; quem não foi fica sem saber */ if (typeof Terras !== 'undefined' && D.terra) { const o = Terras.visto(D.terra) && Terras.onde(t); return o ? { txt: Terras.nomeDe(D.terra), x: o.x, z: o.z } : { txt: 'num lugar que ninguém sabe dizer' }; } if (D.terraMvp) return { txt: TerrasMvp.conheco(t) ? `${TerrasMvp.lugar(t)} (chefe de hora marcada)` : 'num lugar que ninguém sabe dizer' };
     if (D.field) return { txt: 'Chefe de campo (aparece de tempos em tempos para todos)' };
     return { txt: 'aparece em lugares especiais (Torre, Abismo ou eventos)' };
   }

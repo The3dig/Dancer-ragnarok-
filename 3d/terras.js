@@ -191,14 +191,14 @@ const Terras = (() => {
   const carrega = L => Promise.all([script(base() + 'terras/pecas.js'), script(base() + 'terras/bichos.js'), script(base() + 'terras/gente.js'), script(base() + 'terras/mvps.js')]).then(() => script(base() + 'terras/' + L.arq + '.js'));
   function coloca(x, z, face) { const q = pontoLivre(x, z); P.x = q.x; P.z = q.z; P.y = groundY(P.x, P.z); P.vy = 0; if (face !== undefined) { P.face = face; camS.yaw = face + PI; } camS.x = P.x; camS.z = P.z; camS.y = P.y; camS.dist = min(camS.dist, 13); camS.cur = 6; if (typeof AUTO !== 'undefined') { AUTO.cx = P.x; AUTO.cz = P.z; AUTO.chk = 0; AUTO.tgT = 0; } }
   function entra(L) {
-    registra(L); monta(L); cool = 2; armada = false; if (marca(L.id)) { if (L.chegada) setTimeout(() => { if (M && M.L === L) log(L.chegada, 'gold'); }, 900); try { save(); } catch (e) { } } if (typeof TerrasPaginas !== 'undefined') TerrasPaginas.chegou(L); setTimeout(() => povoa(L), 900);
+    registra(L); monta(L); cool = 2; armada = false; if (marca(L.id)) { if (L.chegada) setTimeout(() => { if (M && M.L === L) log(L.chegada, 'gold'); }, 900); if (typeof Paginas !== 'undefined') Paginas.chegou(L); try { save(); } catch (e) { } } setTimeout(() => povoa(L), 900);
   }
   /* sai para um mapa antigo */
   function volta(p) { const f = FORA.find(q => q.para === p.de && q.reg === p.reg) || FORA.find(q => q.reg === p.reg); fade(1); Audio8.sfx('warp'); desmonta(); const a = f.olha, r = f.chega || 8; coloca(f.x + sin(a) * r, f.z + cos(a) * r, a); cool = 2; armada = false; requestAnimationFrame(() => requestAnimationFrame(() => fade(0))); }
 
   // ================================================================ bichos: as fichas entram no jogo só quando o lugar é descoberto (o livro dos bichos não conta antes)
   const feitos = new Set();
-  function registra(L) { if (feitos.has(L.id)) return; feitos.add(L.id); for (const b of L.bichos) if (!MOBDEF[b.type]) MOBDEF[b.type] = { ...b.d, terra: L.id }; if (L.aoRegistrar) L.aoRegistrar(); if (typeof Paginas !== 'undefined') Paginas.entra(L.id); }
+  function registra(L) { if (feitos.has(L.id)) return; feitos.add(L.id); for (const b of L.bichos) if (!MOBDEF[b.type]) { MOBDEF[b.type] = { ...b.d, terra: L.id }; if (typeof cartaDeMonstro === 'function') cartaDeMonstro(b.type, L.nome); }   /* o Bestiário só conta de quem já pisou aqui */ if (L.aoRegistrar) L.aoRegistrar(); if (typeof Paginas !== 'undefined') Paginas.entra(L.id); }
   /* de longe: onde fica uma pessoa, e onde vive um bicho (o vivo mais perto ou, sem nenhum, o meio do lugar dele) */
   const pessoa = nome => { for (const L of FI) { const g = (L.gente || []).find(q => q.name === nome); if (g) return { id: g.id, name: g.name, x: L.X(g.u), z: L.Z(g.v), longe: 1 }; } return undefined; };
   function onde(t) { const D = MOBDEF[t]; if (!D || !D.terra) return null; const L = POR[D.terra], b = L.bichos.find(q => q.type === t); if (!b) return null; let m = null, d = 1e9; for (const q of mobs) if (q.type === t && !q.dead) { const e = hypot(q.x - P.x, q.z - P.z); if (e < d) { d = e; m = q; } } if (m) return { x: m.x, z: m.z }; const dentro = M && M.L === L, A = b.onde.map(([u, v]) => ({ x: L.X(u), z: L.Z(v) })).sort((p, q) => dentro ? hypot(p.x - P.x, p.z - P.z) - hypot(q.x - P.x, q.z - P.z) : 0)[0]; return A; }
@@ -251,5 +251,6 @@ const Terras = (() => {
   }
 
   return { _scripts: scripts, _sai: () => desmonta(), FI, POR, FORA, ficha, arte, de, h, out, zona, mapaDe, inTerra, estrada, cidade, rota, VELHO, luz, update, foto, criarRemoto, visto, marca, vai, registra, pessoa, onde, vagas, PERTO_DE, GLOW, ru, hsh, morro, forma, npc, aberto,
+    cidadeDe: z => { const i = FI.findIndex(q => q.cid.z === z), L = FI[i], g = L && (L.gente || []).find(q => q.id === 'warp'); return g ? { L, i, nome: L.nome, x: L.X(g.u) + 1.7, z: L.Z(g.v) + 1.7 } : null; },
     get dentro() { return M ? M.L : null; }, get M() { return M; }, casa: z => { const L = FI.find(q => q.cid.z === z); return L ? { x: L.X(L.cid.pu === undefined ? L.cid.u : L.cid.pu), z: L.Z(L.cid.pv === undefined ? L.cid.v + 4 : L.cid.pv) } : null; }, map: id => POR[id] && POR[id].map, nomeDe: id => POR[id] && POR[id].nome, coloca, carrega };
 })();

@@ -23,7 +23,7 @@
   ];
   const ICO = '⛑️', FIX = { crit: 1, spd: 1 };
   for (const [id, nome, k, dom, jeito, frase] of CH) {
-    const lv = TerrasMvp.M[k].lv, I = ITEMS[id] = { name: nome, ic: ICO, kind: 'equip', slot: 'capacete', rar: lv >= 150 ? 6 : 5, price: 0, sell: 30000 + lv * 200, lvReq: lv, cresce: 300, dom, frase, tmvp: k }; let nv = -1, m = null;
+    const lv = TerrasMvp.M[k].lv, I = ITEMS[id] = { name: nome, ic: ICO, kind: 'equip', slot: 'capacete', rar: lv >= 150 ? 6 : 5, price: 0, sell: 30000 + lv * 200, lvReq: lv, cresce: 300, dom, frase, tmvp: k, img: `${window.GAME_BASE || ''}arte/icones/${id}.webp` }; let nv = -1, m = null;
     Object.defineProperty(I, 'mods', { enumerable: true, get() { const L = max(lv, min(300, P.lv || 1)); if (L !== nv) { nv = L; m = Arsenal.molda('capacete', Arsenal.forca(L) * .97, jeito); for (const q in FIX) if (m[q]) m[q] = Math.round(m[q] * min(1, .25 + L / 130) * 100) / 100; } return m; } });
   }
   if (typeof Poderes !== 'undefined') Poderes.FONTES.push(() => { const o = {}; for (const e of Object.values(P.equip || {})) { const I = ITEMS[e]; if (!I || !I.dom || Vida.nivelItem(e) > P.lv) continue; for (const q in I.dom) o[q] = (o[q] || 0) + I.dom[q]; } return o; });

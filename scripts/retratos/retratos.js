@@ -4,7 +4,7 @@ const DEF = `
 window.RETRATO = async function (tipo, o) {
   const W = 720, H = 1080, rt = new THREE.WebGLRenderTarget(W, H, { samples: 4 }); rt.texture.encoding = THREE.sRGBEncoding; const rn = new THREE.WebGLRenderTarget(W, H, { samples: 4 });
   const cena = new THREE.Scene(); cena.add(new THREE.HemisphereLight(o.ceu, o.chao, .85)); const sol = new THREE.DirectionalLight(o.sol, 1.9); sol.position.set(-4.5, 5.5, 5); cena.add(sol); const rim = new THREE.DirectionalLight(o.rim, 2.2); rim.position.set(5, 4, -5); cena.add(rim); const bx0 = new THREE.DirectionalLight(o.rim, .35); bx0.position.set(3, -3, 4); cena.add(bx0);
-  const r = MOBDEF[tipo] ? mobModel(tipo) : Modelos3D.mob(tipo, { g: new THREE.Group(), mats: [] }, tipo); cena.add(r.g); r.g.position.set(0, 0, 0);
+  const r = MOBDEF[tipo] ? mobModel(tipo) : Modelos3D.mob(tipo, { g: new THREE.Group(), mats: [] }, tipo); cena.add(r.g); r.g.position.set(0, 0, 0); await new Promise(f => setTimeout(f, 80));
   const gy = window.groundY; const fake = { moving: false, swing: o.sw || 0, flash: 0, face: 0, seed: 1, d: MOBDEF[tipo] || {}, hp: 1, maxHp: 1, model: r, type: tipo, x: 0, z: 0 };
   for (let k = 0; k < 6; k++) { try { r.anim(fake, (o.t || 2.2) + k * .02); } catch (e) { } }
   const lim = performance.now() + 9000; while (Pintura3D.pendentes && performance.now() < lim) await new Promise(f => setTimeout(f, 60));
@@ -25,6 +25,8 @@ window.RETRATO = async function (tipo, o) {
 (async () => {
   const [, , pasta, conf] = process.argv; fs.mkdirSync(pasta, { recursive: true }); const lista = JSON.parse(fs.readFileSync(conf)); const b = await chromium.connectOverCDP('http://localhost:' + (process.env.PORTA || '9333')), p = b.contexts()[0].pages()[0];
   await p.evaluate(d => { (0, eval)(d); }, DEF); 
+  /* as Terras só entram no jogo quando a pessoa chega lá: aqui entram todas, e as esculturas dos chefes já vêm prontas */
+  await p.evaluate(async () => { if (typeof Terras === 'undefined') return; await Terras.carrega(Terras.FI[0]); for (const L of Terras.FI) Terras.registra(L); for (const k of TerrasMvp.K) await Criaturas3D.carrega(TerrasMvp.M[k].f).catch(() => { }); });
   const so = (process.env.SO || '').split(' ').filter(Boolean); let n = 0;
   for (const o of lista) { if (so.length && !so.includes(o.t0)) continue; try { const [cor, nor] = await p.evaluate(([t, o]) => RETRATO(t, o), [o.t0, o]); fs.writeFileSync(`${pasta}/${o.t0}_cor.png`, Buffer.from(cor.split(',')[1], 'base64')); fs.writeFileSync(`${pasta}/${o.t0}_nor.png`, Buffer.from(nor.split(',')[1], 'base64')); n++; } catch (e) { console.log('ERRO', o.t0, e.message.slice(0, 160)); } }
   console.log('fotos', n); process.exit(0);

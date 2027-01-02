@@ -23,12 +23,12 @@ const MVP = (() => {
   const tempo = ms => { const s = Math.max(0, Math.round(ms / 1000)); if (s >= 86400) return `${Math.floor(s / 86400)}d ${Math.floor(s % 86400 / 3600)}h`; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return h ? `${h}h ${m}min` : m ? `${m}min ${ss}s` : `${ss}s`; };
   function pedir() {
     if (typeof Net === 'undefined' || !Net.send || Date.now() - pedidoT < 1500) return; pedidoT = Date.now();
-    Net.send({ t: 'mvps', ids: [...lista().map(o => o.id), ...(typeof Chefes !== 'undefined' && Chefes.BOSSES ? Object.keys(Chefes.BOSSES).map(k => 'fb:' + k) : []), ...(typeof Alfas !== 'undefined' && Alfas.BASE ? Alfas.BASE.map(t => 'al:' + t) : []), 'vm:verme', 'cx:cataRei', 'cx:cataGuardiao'] });
+    Net.send({ t: 'mvps', ids: [...lista().map(o => o.id), ...(typeof Chefes !== 'undefined' && Chefes.BOSSES ? Object.keys(Chefes.BOSSES).map(k => 'fb:' + k) : []), ...(typeof Alfas !== 'undefined' && Alfas.BASE ? Alfas.BASE.map(t => 'al:' + t) : []), 'vm:verme', 'cx:cataRei', 'cx:cataGuardiao', ...(typeof TerrasMvp !== 'undefined' ? TerrasMvp.K.map(k => 'fb:' + k) : [])] });
   }
   function init() {
     // 📣 um MVP de verdade caiu em algum lugar do mundo: todos ficam sabendo (pedido do Rone); dá para ir até lá
     if (typeof Net !== 'undefined' && Net.on) Net.on('mvpcaiu', m => {
-      const eu = m.matou === P.name, nome = String(m.nome || 'Um MVP'), x = +m.x, z = +m.z;
+      const eu = m.matou === P.name, nome = String(m.nome || 'Um MVP'), tm = typeof TerrasMvp !== 'undefined' && /^fb:tm/.test(m.id || '') ? m.id.slice(3) : '', x = tm ? NaN : +m.x, z = tm ? NaN : +m.z; if (tm && TerrasMvp.M[tm]) m.lugar = TerrasMvp.conheco(tm) ? TerrasMvp.lugar(tm) : 'num lugar distante';   /* quem nunca foi lá não fica sabendo onde é */
       log(`👑 <b>${eu ? 'Você' : m.matou}</b> derrotou o MVP <b>${nome}</b>${m.lugar ? ` (${m.lugar})` : ''}!`, 'gold');
       if (typeof Anuncio === 'undefined') return;
       Anuncio.mostrar({ ic: '👑', cor: 'sangue', tag: 'MVP DERROTADO', titulo: eu ? `Você derrotou ${nome}!` : `${m.matou} derrotou ${nome}!`, sub: `${m.lugar || ''}${eu ? '' : '. Fora das cidades vale PvP (botão 🗡️): quem quiser disputar, corre!'}`, seg: 9, som: 'boom',
@@ -64,7 +64,7 @@ const MVP = (() => {
   // 📸 01/01: foto de estúdio de cada chefe, no corpo que o jogo usa hoje, todas com a mesma luz e a mesma folga (scripts/retratos/chefes.js e chefes.py).
   // tipo: [cor do fundo, 'a' corpo em pé ou 'l' corpo largo, nome do arquivo quando a foto for trocada]. <tipo>.webp é o corpo inteiro; <tipo>_r.webp, o rosto da lista
   const FOTOS = { larvaMae: ['#8a4fd0', 'l'], raizPetra: ['#b07a34', 'l'], cristalizado: ['#4f6ea8', 'a'], larvaFogo: ['#3f7f8c', 'l'], guardiao: ['#6a58d8', 'a'], reiCaranguejo: ['#2a93a0', 'l'], carrasco: ['#6c7690', 'a'], guardiaoBranco: ['#2f8a68', 'a'],
-    primeiroGuardiao: ['#4a62b8', 'a'], sombraFonte: ['#1f93ae', 'a'], guardiaoBrancoRio: ['#2f78c8', 'a'], kravenox: ['#2f9a92', 'a'], devorador1: ['#c03a44', 'l'], vermeColosso: ['#b08440', 'a'], cataRei: ['#8a7ab0', 'a'], cataGuardiao: ['#2f8a4e', 'a'] };
+    primeiroGuardiao: ['#4a62b8', 'a'], sombraFonte: ['#1f93ae', 'a'], guardiaoBrancoRio: ['#2f78c8', 'a'], kravenox: ['#2f9a92', 'a'], devorador1: ['#c03a44', 'l'], vermeColosso: ['#b08440', 'a'], cataRei: ['#8a7ab0', 'a'], cataGuardiao: ['#2f8a4e', 'a'] };   /* 02/01/2027: os dez das Terras entram pelo terras_mvp.js */
   const arq = (t, r) => `${window.GAME_BASE || ''}arte/chefes/${FOTOS[t][2] || t}${r ? '_r' : ''}.webp`;
   // os outros (alfas): o próprio modelo do jogo, fotografado de frente e guardado (pedido da Lady Ingrid)
   const FOTO = {}, fila = new Set(); let rt = null;
@@ -108,7 +108,7 @@ const MVP = (() => {
   const ABAS = [['mvp', 'mvp', 'MVP'], ['mini', 'mini', 'Mini'], ['alfa', 'alfas', 'Alfas'], ['kvx', 'silencio', 'Silêncio'], ['noite', 'noite', 'Noite Vermelha'], ['verme', 'cratera', 'Cratera'], ['cata', 'catacumba', 'Catacumba']].map(([id, i, nome]) => ({ id, img: 'chefes_' + i, nome }));
   let aba = 'mvp', sel = null, rola = false;
   const EXP = {
-    mvp: '<b>Chefes de campo (MVP):</b> aparecem de 2 em 2 horas, sempre na mesma ordem, para todos ao mesmo tempo, e ficam 17 min. Cada um luta com ele no próprio nível, e com mais gente ele cai mais depressa.',
+    mvp: '<b>Chefes de campo (MVP):</b> cada um tem a sua hora, a mesma para todos, e fica uns 15 minutos. Você luta com ele no seu nível, e com mais gente ele cai mais depressa.',
     mini: '<b>Chefes do mapa:</b> moram sempre no mesmo lugar e voltam sozinhos. Toque num deles para ver para que ele serve.',
     alfa: '<b>Alfas:</b> versões maiores dos bichos comuns, só para você. Cada um mora sempre no mesmo lugar, espera por você e renasce 10 minutos depois de cair.',
     kvx: '<b>O Primeiro Silêncio:</b> desce no topo (90 andares) da Torre do Cisma, todo sábado das 20h às 2h (Brasília). Ele fica do seu nível: todo mundo pode bater, e com mais gente cai bem mais depressa.',
@@ -133,6 +133,11 @@ const MVP = (() => {
           tempo: o.vivo ? ['VIVO', 'sai em ' + ate('f' + o.k, o.fim)] : o.prox ? ['aparece em', ate('p' + o.k, o.prox.em), 'às ' + new Date(Date.now() + o.prox.em).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })] : ['❔'],
           status: o.vivo ? `🟢 <b>Vivo agora</b> em ${nomeLugar(x, z)}${o.hp ? ` · ${o.hp}% de vida` : ''}. Vai embora em <b>${ate('f' + o.k, o.fim)}</b>.` : o.prox ? `⏳ Aparece em <b>${ate('p' + o.k, o.prox.em)}</b>, em ${nomeLugar(o.prox.spot[0], o.prox.spot[1])}.` : 'Sem horário.',
           hist: 'fb:' + o.k, matou: h.matou, quando: h.cru, inf: ficha(o.B, { vida: '2 min de luta', atk: 'do seu nível', def: 'do seu nível', qual: 'Aparece', volta: 'de 2 em 2 horas', xp: 'pelo seu nível', cr: num(Chefes.doFim(P.lv).cr) }), obs: 'Ele fica do seu nível (do ' + o.B.lv + ' em diante). Os 2 minutos são de quem luta sozinho: com mais gente cai bem antes, e todos ganham.', ir: irPara(x, z, o.B.name) }); });
+      if (typeof TerrasMvp !== 'undefined') TerrasMvp.agenda().forEach(o => { const h = estado['fb:' + o.k] || {}, sei = o.conheco, hora = new Date(Date.now() + o.prox).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        out.push({ k: 'fb:' + o.k, foto: o.k, em: '👑', nome: o.B.n, lv: o.B.lv, lugar: o.lugar, onde: sei ? o.lugar : 'num lugar que ninguém sabe dizer', vivo: o.vivo, hp: o.hp, D: MOBDEF[o.k],
+          tempo: o.vivo ? ['VIVO', 'sai em ' + ate('f' + o.k, o.fim)] : ['aparece em', ate('p' + o.k, o.prox), 'às ' + hora],
+          status: !sei ? `${o.vivo ? '🟢 <b>Vivo agora</b>' : `⏳ Aparece em <b>${ate('p' + o.k, o.prox)}</b>`}, num lugar que nenhum mapa mostra. Quem achou o caminho não quis contar.` : o.vivo ? `🟢 <b>Vivo agora</b> em ${o.lugar}${o.hp ? ` · ${o.hp}% de vida` : ''}. Vai embora em <b>${ate('f' + o.k, o.fim)}</b>.` : `⏳ Aparece em <b>${ate('p' + o.k, o.prox)}</b>, em ${o.lugar}.`,
+          hist: 'fb:' + o.k, matou: h.matou, quando: h.cru, inf: ficha({ ...MOBDEF[o.k], lv: o.B.lv }, { vida: `${Math.round(o.B.seg / 60 * 2) / 2} min de luta`.replace('.5', ' e meio'), atk: 'do seu nível', def: 'do seu nível', qual: 'Aparece', volta: 'de 2h30 em 2h30', xp: 'pelo seu nível', cr: num(TerrasMvp.doFim(P.lv).cr) }), obs: `Ele fica do seu nível (do ${o.B.lv} em diante). O tempo é de quem luta sozinho: com mais gente cai bem antes, e todos ganham.`, ir: sei ? () => { fechar(); if (!P.dead) TerrasMvp.irAte(o.k); } : null }); });
     } else if (aba === 'mini') {
       lista().forEach(o => { const st = statusDe(o), h = estado[o.id] || {}, f = h.volta ? h.volta - Date.now() : 0;
         out.push({ k: o.id, foto: o.type, em: o.mvp ? '👑' : '💀', nome: o.D.name, lv: o.D.lv, lugar: o.mapa, vivo: st.vivo, hp: st.hp, D: o.D, onde: o.mapa,
@@ -272,7 +277,7 @@ const MVP = (() => {
     const fotoG = it ? fotoDe(it.foto, true) : '', hi = it && typeof ChefesHistoria !== 'undefined' ? ChefesHistoria.de(it.foto) : '';
     const card = it ? `<div class="mv-rol pd-r"><div class="mv-palco ${it.vivo ? 'vivo ' : ''}mv-${aba}"${F ? ` style="--c:${F[0]}"` : ''}>${fotoG && !F ? `<i class="mv-fd" style="background-image:url('${fotoG}')"></i>` : ''}${fotoG ? `<img class="mv-f${F ? F[1] : 'v'}" src="${fotoG}" alt="">` : ''}<span class="mv-st">${st}</span>${it.tag ? `<span class="mv-tag">${it.tag}</span>` : ''}</div><div class="mv-nm"><b>${it.nome}</b><small>Nível ${it.lv}</small></div>
         ${hi ? `<div class="mv-sec"><h5>${ic('chefes_historia')}História</h5></div><p class="mv-his">${hi}</p>` : ''}<div class="mv-info"><p>${ic('ic_mapa')}<span><b>${(it.onde || it.lugar).replace(/^./, c => c.toUpperCase())}</b></span></p><p class="mv-sit"><span>${it.status}</span></p></div>
-        <div class="mv-fic">${(it.inf || []).map(([i, t, v]) => `<div>${ic(i)}<span><small>${t}</small><b>${v}</b></span></div>`).join('')}</div>${it.obs ? `<p class="mv-dep mv-obs">${it.obs}</p>` : ''}${quedasHtml(it)}${histHtml(it)}</div><div class="mv-pe"><button class="pd-b" data-ir>${ic(it.irTxt ? 'ic_galaxia' : 'ic_pegada')}${it.irTxt ? 'Ir à Central' : 'Ir até lá'}</button></div>` : '<p class="mv-nada">Nada aqui.</p>';
+        <div class="mv-fic">${(it.inf || []).map(([i, t, v]) => `<div>${ic(i)}<span><small>${t}</small><b>${v}</b></span></div>`).join('')}</div>${it.obs ? `<p class="mv-dep mv-obs">${it.obs}</p>` : ''}${quedasHtml(it)}${histHtml(it)}</div><div class="mv-pe"${it.ir ? '' : ' style="display:none"'}><button class="pd-b" data-ir>${ic(it.irTxt ? 'ic_galaxia' : 'ic_pegada')}${it.irTxt ? 'Ir à Central' : 'Ir até lá'}</button></div>` : '<p class="mv-nada">Nada aqui.</p>';
     const linhas = L.map(o => cartao(o, A.img)).join(''), vv = L.filter(o => o.vivo).length, M = dePessoa().length;
     Padrao.janela(w, { icone: 'btn_mvp', titulo: 'Chefes', classe: 'mv-m0', topo: vv ? `<span class="mv-av">${vv} ${vv > 1 ? 'vivos' : 'vivo'} agora</span>` : '', corpo: [['mv-abas pd-r', tabs], ['mv-meio', card],
       ['mv-lista pd-r', `${Padrao.faixa(A.img, { mvp: 'Chefes de campo (MVP)', mini: 'Chefes do mapa', alfa: 'Alfas', kvx: 'O Primeiro Silêncio', noite: 'O Primeiro Devorador', verme: 'Verme Colossal', cata: 'Catacumbas' }[aba], L.length > 1 ? L.length : '')}<p class="mv-ex">${EXP[aba].replace(/^<b>[^<]*<\/b> ?/, '').replace(/^./, c => c.toUpperCase())}</p>${linhas}${proximas(aba)}`],
@@ -306,5 +311,5 @@ const MVP = (() => {
       .mv-lista { padding: 0 8px 8px; gap: 5px; } .mv-lista .pd-f { margin-top: 6px; } .mv-ex { font-size: 11.2px; line-height: 1.3; } .mv-px { padding: 5px 9px 6px; } .mv-px > p { font-size: 11.8px; padding-top: 4px; gap: 7px; } .mv-px .pd-i { width: 17px; height: 17px; } .mv-q { width: 54px; height: 54px; border-radius: 9px; } .mv-ln { gap: 3px; } .mv-lt b { font-size: 12.3px; } .mv-lg { margin: -2px 0 0; font-size: 10.6px; } .mv-ms { font-size: 10px; padding: 1px 6px 1px 3px; margin-left: 1px; } .mv-ms .pd-i { width: 15px; height: 15px; } .mv-d { width: 24px; height: 24px; border-radius: 6px; } .mv-d img { width: 20px !important; height: 20px !important; } .mv-d .ico-carta { height: 24px; max-height: 24px; } .mv-qi { width: 18px; height: 22px; } .mv-qi .ico-carta { height: 22px; max-height: 22px; } .mv-t { width: 76px; padding: 4px; } .mv-t b { font-size: 12.3px; } .mv-t small { font-size: 9.3px; } .mv-eqg { gap: 5px; padding: 0 9px; } .mv-ei { width: 32px; height: 32px; } .mv-ei img { width: 30px !important; height: 30px !important; } .mv-eqc > p { padding: 6px 11px; } }`;
   document.head.appendChild(css);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => setTimeout(init, 500)); else setTimeout(init, 500);
-  return { abrir, lista, lugar: nomeLugar, foto: fotoMob, foto3d };
+  return { FOTOS, abrir, lista, lugar: nomeLugar, foto: fotoMob, foto3d };
 })();

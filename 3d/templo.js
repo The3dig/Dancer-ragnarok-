@@ -200,7 +200,7 @@ const Templo = (() => {
   }
   function errar3(sala) {
     log('💢 Ordem errada! As alavancas voltaram e criaturas saíram das paredes.', 'bad'); run.quedas++;
-    const L = nivel(), tipos = Object.keys(MOBDEF).filter(t => { const d = MOBDEF[t]; return !d.boss && !d.mini && !d.alfa && !d.field && !d.world && d.drops; }).sort((a, b) => Math.abs(MOBDEF[a].lv - L) - Math.abs(MOBDEF[b].lv - L)).slice(0, 3);
+    const L = nivel(), tipos = Object.keys(MOBDEF).filter(t => { const d = MOBDEF[t]; return !d.boss && !d.mini && !d.alfa && !d.field && !d.world && !d.terra && d.drops; }).sort((a, b) => Math.abs(MOBDEF[a].lv - L) - Math.abs(MOBDEF[b].lv - L)).slice(0, 3);
     for (let k = 0; k < 3; k++) { const m = spawnMob(tipos[k % tipos.length], null, { x: sala.S.x + rand(-4, 4), z: sala.S.z + rand(-2, 2) }); m.templo = true; m.noRespawn = true; m.towerFloor = 'templo'; m.state = 'chase'; }
     reiniciar3(sala);                                                     // a ordem continua a mesma: quem errou aprendeu algo
   }
@@ -335,7 +335,7 @@ const Templo = (() => {
     m.hp = m.maxHp = m.d.hp; m.noRespawn = true; m.towerFloor = 'templo'; m.templo = true; m.guardiaoEco = true; m.invul = true; if (typeof Criaturas3D !== 'undefined') Criaturas3D.vestir(m, 'soldado', 2.5, { peso: 1, sat: .55, tom: [1.75, 1.48, 1.08], bri: [.25, 1.9, 2.0], borda: [.15, .75, .80] });   /* quatro braços, quatro pilares */ m.model.g.scale.multiplyScalar(1.8);
     const sp = m.lab.querySelector('span'); if (sp) sp.innerHTML = `Guardião do Eco <small>Nv ${L}</small>`;
   }
-  function tipoGuardiao(L) { return Object.keys(MOBDEF).filter(t => { const d = MOBDEF[t]; return !d.boss && !d.mini && !d.alfa && !d.field && !d.world && d.drops; }).sort((a, b) => Math.abs(MOBDEF[a].lv - L) - Math.abs(MOBDEF[b].lv - L))[0]; }
+  function tipoGuardiao(L) { return Object.keys(MOBDEF).filter(t => { const d = MOBDEF[t]; return !d.boss && !d.mini && !d.alfa && !d.field && !d.world && !d.terra && d.drops; }).sort((a, b) => Math.abs(MOBDEF[a].lv - L) - Math.abs(MOBDEF[b].lv - L))[0]; }
   function chamarGuardiao(sala) {
     const S = sala.S, L = nivel() + 4, G = run.grupo;
     if (G) {

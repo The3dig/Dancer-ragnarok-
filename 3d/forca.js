@@ -27,7 +27,7 @@ const Forca = (() => {
   /* o ataque que tira aquela parte da vida de quem joga aqui (usado no hurtPlayer) */
   const atk = (parte, m) => { const x = parte * stats.maxHp() / vigor(m && m.nivelF) / stats.casca(); return Math.min(x + stats.def(), x / ((m && m.d.perfura) || .4)); };
   /* bicho comum mais perto daquele nível (os de minijogo e os das fendas ficam de fora) */
-  const tipos = L => Object.keys(MOBDEF).filter(t => { const d = MOBDEF[t]; return !d.boss && !d.mini && !d.world && !d.alfa && !d.field && d.drops && d.lv < 900 && !/^jb_/.test(t); }).sort((a, b) => Math.abs(MOBDEF[a].lv - L) - Math.abs(MOBDEF[b].lv - L));
+  const tipos = L => Object.keys(MOBDEF).filter(t => { const d = MOBDEF[t]; return !d.boss && !d.mini && !d.world && !d.alfa && !d.field && !d.terra && d.drops && d.lv < 900 && !/^jb_/.test(t); }).sort((a, b) => Math.abs(MOBDEF[a].lv - L) - Math.abs(MOBDEF[b].lv - L));
   function veste(m, L, { nome, seg = 2, fere = .035, def = 1, xp = 1, escala = 1, mini = false, cr = 12 } = {}) {
     m.d = { ...m.d, name: nome || m.d.name, lv: L, hp: Math.max(20, Math.round(regua(L) * seg)), atk: Math.max(3, Math.round(Devorador.conta(L, 2))), def: Math.round(Devorador.conta(L, 3) * def), xp: Math.round((typeof Tower !== 'undefined' ? Tower.xpCampo(L) : m.d.xp) * xp), zeny: [Math.round(L * cr * .7), Math.round(L * cr * 1.3)], aggro: 30, respawn: 1e9, mini, boss: false, alfa: false, field: false, drops: [] };
     m.hp = m.maxHp = m.hpV = m.d.hp; m.fere = fere; m.noRespawn = true; if (escala !== 1) m.model.g.scale.multiplyScalar(escala);

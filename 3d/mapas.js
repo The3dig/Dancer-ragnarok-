@@ -15,13 +15,14 @@ const Mapas = (() => {
 
   // ---------------- fotos: chegam quando são usadas; ficam no máximo três mapas e duas cidades na memória
   const F = {};
+  const terra = id => typeof Terras !== 'undefined' && !!Terras.POR[id];
   function foto(id) {
-    let f = F[id];
+    let f = F[id]; const tc = id.startsWith('c_t') && typeof Terras !== 'undefined' ? Terras.cidadeDe(id.slice(2)) : null, tl = terra(id) ? Terras.FI.indexOf(Terras.POR[id]) : -1, arqT = tc ? 'paginas/c' + String(tc.i + 1).padStart(2, '0') : tl >= 0 ? 'paginas/m' + String(tl + 1).padStart(2, '0') : '';   /* as Terras: foto de cima tirada do jogo (scripts/mapas/terras.js) */
     if (!f) {
-      f = F[id] = { im: new Image(), ok: false, uso: 0 }; f.im.decoding = 'async'; f.im.onload = () => { f.ok = true; }; f.im.onerror = () => { f.erro = true; setTimeout(() => { if (F[id] === f) delete F[id]; }, 20000); }; f.im.src = base() + 'mapas/' + id + '.webp';
+      f = F[id] = { im: new Image(), ok: false, uso: 0 }; f.im.decoding = 'async'; f.im.onload = () => { f.ok = true; }; f.im.onerror = () => { f.erro = true; setTimeout(() => { if (F[id] === f) delete F[id]; }, 20000); }; f.im.src = base() + (arqT || 'mapas/' + id) + '.webp';
       const cid = id.startsWith('c_'), L = Object.entries(F).filter(q => q[0].startsWith('c_') === cid && q[0] !== id).sort((a, b) => a[1].uso - b[1].uso); while (L.length >= (cid ? 2 : 3)) { const [k, v] = L.shift(); v.im.onload = v.im.onerror = null; v.im.src = ''; delete F[k]; }
     }
-    f.uso = performance.now(); return f.ok ? f.im : null;
+    f.uso = performance.now(); return f.ok ? f.im : tl >= 0 ? Terras.foto(id) : null;   /* enquanto não chega, a desenhada pelas contas do chão */
   }
   /* 31/12: o mapa grande usa o desenho novo (miniaturas do próprio jogo, scripts/mapas); o minimapa continua com a foto de cima. Para voltar um deles à arte antiga, é só tirar o nome daqui: os arquivos antigos continuam em arte/mapas */
   const PINTADO = { mundo: 'mundo2', vale: 'vale_g', reino: 'reino_g', floresta: 'floresta_g', valdora: 'valdora_g', praia: 'praia_g' }, grande = id => PINTADO[id] || id;
@@ -103,7 +104,7 @@ const Mapas = (() => {
   }
   let raioV = 46;
   function fora(g, zn) {
-    const M = curMap(), id = mapaDe(P.x, P.z), im = typeof Terras !== 'undefined' && Terras.POR[id] ? Terras.foto(id) : foto(id), alvo = ZONA_CIDADE.has(zn) ? 36 : 48; raioV += (alvo - raioV) * .12; const k = M2 / raioV, X = x => M2 + (x - P.x) * k, Z = z => M2 + (z - P.z) * k; g.fillStyle = FUNDO[id] || '#1a1424'; g.fillRect(0, 0, N, N); g.imageSmoothingEnabled = true;
+    const M = curMap(), id = mapaDe(P.x, P.z), im = foto(id), alvo = ZONA_CIDADE.has(zn) ? 36 : 48; raioV += (alvo - raioV) * .12; const k = M2 / raioV, X = x => M2 + (x - P.x) * k, Z = z => M2 + (z - P.z) * k; g.fillStyle = FUNDO[id] || '#1a1424'; g.fillRect(0, 0, N, N); g.imageSmoothingEnabled = true;
     if (im) pedaco(g, im, [M.x0, M.z0, M.w, M.h], P.x - raioV, P.z - raioV, raioV * 2, raioV * 2, 0, 0, N, N);
     const qt = questTarget(), lim = M2 - 20; let fim = null;
     if (qt) {   /* o caminho que o AUTO vai fazer (ou a direção) e o destino */

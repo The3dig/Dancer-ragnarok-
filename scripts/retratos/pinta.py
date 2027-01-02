@@ -57,6 +57,8 @@ def corrente(m,x0,y0,x1,y1,elo,r):
 
 def fundo(b,sem):
     r=rng(sem)
+    if b[0]=='t' and b[1:].isdigit():   # as Terras: um pedaço da pintura do lugar, sempre outro
+        q=Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../3d/arte/paginas',f'a{int(b[1:]):02d}.webp')).convert('RGB'); k=1.0+r.random()*.35; h=int(540/k); w=int(h*W/H); x=int((960-w)*r.random()); y=int((540-h)*(.25+.75*r.random())); return borra(np.asarray(q.crop((x,y,x+w,y+h)).resize((W,H),Image.BICUBIC)).astype(np.float32)/255,2.2)*.92
     if b=='campo':
         im=grad([(0,0x4a3a58),(.3,0xa8644a),(.52,0xe8a860),(1,0x3a2a1c)]); im=ceu_nuvens(im,r,0x382a40,.75); im=ceu_nuvens(im,r,0xf0b070,.4,150)
         for y,c,a in ((.52,0x7a5468,.16),(.58,0x5a4048,.12)): im=poe(im,borra(serra(H*y,H*a,260,r),2),hx(c))
@@ -173,7 +175,7 @@ def fundo(b,sem):
     return grad([(0,0x202028),(1,0x101014)])
 def pinta(tipo,bioma,pasta,saida):
     cor=np.asarray(Image.open(f'{pasta}/{tipo}_cor.png').convert('RGBA')).astype(np.float32)/255; nor=np.asarray(Image.open(f'{pasta}/{tipo}_nor.png').convert('RGBA')).astype(np.float32)/255; a=cor[...,3]; r=rng(tipo)
-    bg=np.clip(fundo(bioma,tipo+bioma),0,1).astype(np.float32); bg=kuw(kuw(bg,9),6); claro=bioma=='cap5'
+    bg=np.clip(fundo(bioma,tipo+bioma),0,1).astype(np.float32); bg=kuw(kuw(bg,9),6); claro=bioma in ('cap5','t5')
     # luz atrás do bicho, para ele saltar do fundo
     yy,xx=np.mgrid[0:H,0:W]; ys,xs=np.where(a>.5); cx,cy=(xs.mean(),ys.mean()) if len(xs) else (W/2,H/2); halo=np.exp(-(((xx-cx)/(W*.46))**2+((yy-cy)/(H*.36))**2)); bg=bg*(.72+.5*halo[...,None]) if not claro else bg*(.9+.1*halo[...,None])
     c=cor[...,:3].copy(); fora=a<.5; f=c.copy(); 
@@ -196,7 +198,7 @@ def pinta(tipo,bioma,pasta,saida):
     b=borra(a,.7); d=cv2.dilate(a,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9))); d=borra(d,1); cont=np.clip(d*(.75+.4*fbm(W,H,60,r,3)),0,1)
     im=poe(bg,borra(cv2.dilate(a,np.ones((27,27),np.uint8)),15),tinta if not claro else hx(0x5a6480),.42); im=poe(im,cont,tinta,.95); im=poe(im,b,p)
     # poeira na frente, embaixo, e canto escuro
-    fr=fbm(W,H,210,r,5); base={'campo':0x5a3a20,'areia':0xa8643a,'torre':0x3a2a60,'valdora':0xc84a18,'cinzas':0xc84a18,'floresta':0x7a8a90,'praia':0x5a7a80,'vale':0xa0acc0,'submersa':0x1a6a80,'rio':0x3a6a90,'cata':0x3a7a44,'vazio':0x5a28a0,'cap1':0x2a4a90,'cap2':0x8a2a1c,'cap3':0x8a5a20,'cap4':0x5a3ab8,'cap5':0xffffff}[bioma]
+    fr=fbm(W,H,210,r,5); base={'campo':0x5a3a20,'areia':0xa8643a,'torre':0x3a2a60,'valdora':0xc84a18,'cinzas':0xc84a18,'floresta':0x7a8a90,'praia':0x5a7a80,'vale':0xa0acc0,'submersa':0x1a6a80,'rio':0x3a6a90,'cata':0x3a7a44,'vazio':0x5a28a0,'cap1':0x2a4a90,'cap2':0x8a2a1c,'cap3':0x8a5a20,'cap4':0x5a3ab8,'cap5':0xffffff}.get(bioma,L[bioma][3]//2&0x7f7f7f)
     im=poe(im,suave(.8,1.08,yy/H)*(.25+fr),hx(base),.62); v=1-suave(.62,1.25,np.hypot((xx-W/2)/(W/2),(yy-H/2)/(H/2)))*(.55 if not claro else .22); im=im*v[...,None]; im*=1+(ruido(W,H,2,r)[...,None]-.5)*.05
     im=(np.clip(im,0,1)*255).astype(np.uint8); os.makedirs(saida,exist_ok=True); q=Image.fromarray(im).resize((400,600),Image.LANCZOS); q.save(f'{saida}/{tipo}.webp',quality=80,method=6); return q
 if __name__=='__main__':

@@ -11,6 +11,8 @@ from PIL import Image, ImageDraw, ImageFilter
 SAIDA = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '3d', 'arte', 'chefes')
 # tipo: (centro x, centro y, lado do recorte do rosto, cor do fundo). As mesmas cores estão no FOTOS do 3d/mvp.js
 T = {
+    'tmSentinela': (.50, .22, .42, '6a52c0'), 'tmFuturo': (.43, .28, .46, '8a3a44'), 'tmArauto': (.49, .24, .50, '4f3aa8'), 'tmOndas': (.43, .27, .52, '1f7f8c'), 'tmCeifador': (.50, .24, .50, '7a2a58'),
+    'tmReipedra': (.46, .24, .50, '7c7448'), 'tmPrimeirorei': (.50, .22, .42, 'a8782a'), 'tmOssos': (.49, .22, .44, '8a7a5a'), 'tmMao': (.50, .42, .90, '2c2c78'), 'tmAusencia': (.46, .26, .50, '3c4a6a'),
     'larvaMae': (.47, .45, .88, '8a4fd0'), 'raizPetra': (.49, .58, .66, 'b07a34'), 'cristalizado': (.49, .25, .5, '4f6ea8'), 'larvaFogo': (.5, .5, .92, '3f7f8c'),
     'guardiao': (.5, .42, .58, '6a58d8'), 'reiCaranguejo': (.45, .47, .74, '2a93a0'), 'carrasco': (.54, .29, .54, '6c7690'), 'guardiaoBranco': (.59, .35, .54, '2f8a68'),
     'primeiroGuardiao': (.56, .43, .5, '4a62b8'), 'sombraFonte': (.5, .31, .58, '1f93ae'), 'guardiaoBrancoRio': (.57, .34, .54, '2f78c8'), 'kravenox': (.47, .28, .54, '2f9a92'),

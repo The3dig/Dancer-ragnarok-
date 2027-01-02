@@ -109,7 +109,7 @@ const TerrasMvps = (() => {
   const TEMA = { tmSentinela: ['cristal', 0x8a5aff, 1.5], tmFuturo: ['espinho', 0xcfc8d8, 1.9], tmArauto: ['cristal', 0x6a3aff, 2.1], tmOndas: [null, 0x5ad8e8, 0], tmCeifador: ['espinho', 0x9a3a8a, 1.3], tmReipedra: ['rocha', 0x8c8262, 1.7], tmPrimeirorei: ['espinho', 0xffcf60, 1.7], tmOssos: ['espinho', 0xe6dabc, 2.3], tmMao: ['cristal', 0x3a30b0, 1.6], tmAusencia: ['cristal', 0xdfe6ff, 1.2] };
   function bate(s) {
     if (s.verde) return; const [bro, cor, h] = TEMA[B.m.type], L = s.pts, leve = TOUCH; Audio8.sfx('boom'); const q = L[0], d = hypot(P.x - q[0], P.z - q[1]); TREMOR = max(TREMOR, .55 * max(0, 1 - d / 42));
-    for (let i = 0; i < L.length; i += leve && L.length > 8 ? 2 : 1) { const [x, z, r] = L[i]; if (!perto(x, z)) continue; if (r > 2.4) { ring(x, z, r, cor, .5); VFX.wave(x, z, r, cor, .45); } else if (!bro || i % 2 === 0) VFX.wave(x, z, 1.9, cor, .4);
+    for (let i = 0; i < L.length; i += leve && L.length > 8 ? 2 : 1) { const [x, z, r] = L[i]; if (!perto(x, z)) continue; if (r > 2.4) { ring(x, z, r, cor, .5); VFX.wave(x, z, r, cor, .45); } else if (i % (bro ? 6 : 3) === 0) VFX.wave(x, z, 2.4, cor, .4);   /* poucas ondas: muitas juntas embaralham a tela */
       if (bro) { const nb = r > 2.4 ? min(leve ? 5 : 9, 3 + floor(r)) : 1; for (let k = 0; k < nb; k++) { const a = k / nb * T2 + x, rr = r > 2.4 ? r * (.35 + .5 * ((k * 7 % 5) / 5)) : 0; Golpes.broto(bro, x + sin(a) * rr, z + cos(a) * rr, { h: h * (.7 + .5 * ((k * 3 % 4) / 4)), cor, life: .8, gira: a, inc: .22 }); } }
       else for (let k = 0; k < (leve ? 3 : 6); k++) { const a = k / 6 * T2; VFX.particle(new THREE.Vector3(x + sin(a) * r * .5, chao(x, z) + .3, z + cos(a) * r * .5), 0xbfeff4, { vy: 5 + k * .5, size: .9, grow: 1.4, op: .6, life: .7 }); } }
     if (s.tem(P.x, P.z) && !P.dead) { hurtPlayer(B.m, s.f); if (s.prende) { B.trava = { x: P.x, z: P.z, t: 1.1 }; falaMagia(P.x, P.y + 2.2, P.z, 'Preso nas correntes!'); } if (s.cala) silencia(3.2); }
@@ -134,7 +134,7 @@ const TerrasMvps = (() => {
     B.pare = (aviso, dur, f) => { B.pare_ = { a: aviso, t: dur, f, ac: 0, x: P.x, z: P.z }; }; B.puxar = (dur, vel) => { B.puxa = { t: dur, v: vel }; B.anelP = B.roda(m.x, m.z, B.R + 3, dur, 0, { verde: 1, so: 1 }); };
     /* só o círculo aceso escapa */
     B.salvo = (x, z, r, dur, f) => { const pts = []; for (let i = 0; i < 14; i++) { const a = i / 14 * T2, e = r + 3 + (i % 3) * 3.5; pts.push([x + sin(a) * e, z + cos(a) * e, 2]); } sinal(gPolar(x, z, r, r + B.R + 8, 0, PI), (a, b) => hypot(a - x, b - z) > r - .1 && hypot(a - X, b - Z) < B.R + 12, dur, f, pts, { seguro: { x, z } }); sinal(gPolar(x, z, 0, r - .3, 0, PI), () => false, dur, 0, [[x, z, r]], { verde: 1 }); };
-    B.corre = (x, z, dur) => { B.vai = { x0: m.x, z0: m.z, x, z, t: 0, d: dur }; };
+    B.corre = (x, z, dur) => { const e = hypot(x - X, z - Z), q = B.R * .84; if (e > q) { x = X + (x - X) * q / e; z = Z + (z - Z) * q / e; } if (blocked(x, z, 1.2)) return; B.vai = { x0: m.x, z0: m.z, x, z, t: 0, d: dur }; };
   }
   function limpa() { for (const s of S) larga(s); S.length = 0; for (const o of ONDAS) larga(o); ONDAS.length = 0; if (B) { B.fila.length = 0; B.trava = B.puxa = B.pare_ = null; } B = null; aviso(''); if (caladoAte) { caladoAte = 0; try { Som.abafa(false); } catch (e) { } document.body.classList.remove('tm-calado'); } }
 
@@ -149,7 +149,7 @@ const TerrasMvps = (() => {
     ]],
     tmFuturo: [[
       ['Rabada', B => { B.em(0, () => { B.mira(); B.cone(PI, 1.5, 11, 1.6, 1.6); }); B.em(2.1, () => B.cone(0, 1.5, 11, 1.4, 1.6)); B.em(4.2, () => B.roda(B.x, B.z, 7, 1.3, 1.6)); }],
-      ['Investida', B => { for (let k = 0; k < 3; k++) B.em(k * 2.2, () => { const a = B.mira(), L = min(18, hypot(B.alvo.x - B.x, B.alvo.z - B.z) + 6), x = B.x + sin(a) * (L - 1.5), z = B.z + cos(a) * (L - 1.5), s = B.faixa(B.x, B.z, a, L, 4.6, 1.4, 1.7); s.antes = () => { if (!blocked(x, z, 1.3)) B.corre(x, z, .32); }; }); }],
+      ['Investida', B => { for (let k = 0; k < 3; k++) B.em(k * 2.2, () => { const a = B.mira(), L = min(18, hypot(B.alvo.x - B.x, B.alvo.z - B.z) + 6), x = B.x + sin(a) * (L - 1.5), z = B.z + cos(a) * (L - 1.5), s = B.faixa(B.x, B.z, a, L, 4.6, 1.4, 1.7); s.antes = () => B.corre(x, z, .32); }); }],
     ], [
       ['Espinhos de dentro', B => { for (let k = 0; k < 6; k++) B.em(k * .85, () => B.roda(B.alvo.x, B.alvo.z, 3.3, 1.25, 1.5)); }],
       ['Absorver', B => { B.em(0, () => { B.puxar(2.5, 3.1); falaMagia(B.x, B.m.y0 + 5.6, B.z, 'Vem.'); }); B.em(2.6, () => B.roda(B.x, B.z, 9.5, 1.9, 2.1)); B.em(4.9, () => B.anel(B.x, B.z, 6, 17, 1.4, 1.7)); }],

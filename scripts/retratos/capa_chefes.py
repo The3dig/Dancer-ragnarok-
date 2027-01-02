@@ -1,0 +1,17 @@
+# Capa da novidade dos dez chefes: as figuras de costas para uma luz, metade no escuro.  python3 capa_chefes.py pasta_com_os_png saida.webp
+import sys, numpy as np
+from PIL import Image, ImageFilter
+pasta, saida = sys.argv[1:3]; W, H = 1920, 1080; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); r = np.random.default_rng(7)
+def nuvem(esc, sem):
+    a = np.zeros((H, W), np.float32); k = 1.; t = 0; g = np.random.default_rng(sem)
+    for o in range(5): n = int(esc / 2 ** o); q = Image.fromarray((g.random((max(2, H // max(1, n) + 2), max(2, W // max(1, n) + 2))) * 255).astype('u1')).resize((W, H), Image.BICUBIC); a += np.asarray(q).astype(np.float32) / 255 * k; t += k; k *= .55
+    return a / t
+d = np.hypot((xx - W * .5) / 1.35, yy - H * .47) / H; luz = np.exp(-(d / .34) ** 1.3)[..., None]; n = nuvem(420, 3)[..., None]; im = np.array([10, 7, 18]) + luz * np.array([150, 92, 190]) * (.55 + .8 * n) + np.exp(-(d / .15) ** 1.6)[..., None] * np.array([120, 110, 130]); ang = np.arctan2(yy - H * .47, xx - W * .5); raio = (.5 + .5 * np.sin(ang * 23 + 2 * np.sin(ang * 7)))[..., None] ** 3; im += raio * np.exp(-(d / .5) ** 1.5)[..., None] * 46
+tela = Image.fromarray(np.clip(im, 0, 255).astype('u1')).convert('RGBA')
+#       nome, centro x, pé y, altura, claro, cor da borda
+L = [('tmMao', .50, .86, 1.02, .34, (150, 130, 255)), ('tmOndas', .165, .99, .98, .55, (90, 220, 235)), ('tmReipedra', .835, .97, .86, .55, (230, 200, 130)), ('tmCeifador', .305, .97, .84, .62, (230, 90, 150)), ('tmArauto', .695, .97, .82, .66, (150, 110, 255)), ('tmPrimeirorei', .415, 1.0, .70, .78, (255, 205, 110)), ('tmOssos', .585, 1.0, .68, .78, (235, 220, 185)), ('tmSentinela', .235, 1.03, .58, .80, (175, 130, 255)), ('tmFuturo', .765, 1.04, .58, .84, (225, 220, 240)), ('tmAusencia', .50, 1.06, .56, .86, (190, 205, 255))]
+for nome, cx, py, alt, claro, cor in L:
+    f = Image.open(f'{pasta}/{nome}.png').convert('RGBA'); f = f.crop(f.getbbox()); h = int(H * alt); w = int(f.width * h / f.height); f = f.resize((w, h), Image.LANCZOS); a = np.asarray(f).astype(np.float32); x, y = int(W * cx - w / 2), int(H * py - h)
+    sombra = np.linspace(1.15, .30, h)[:, None, None]; c = a[..., :3] * claro * sombra; al = a[..., 3] / 255; fora = np.asarray(f.split()[3].filter(ImageFilter.GaussianBlur(7))).astype(np.float32) / 255; borda = np.clip(al - fora, 0, 1) * 2.1; cima = np.linspace(1.3, .35, h)[:, None]; c += (borda * cima)[..., None] * np.array(cor)
+    q = Image.fromarray(np.dstack([np.clip(c, 0, 255), a[..., 3]]).astype('u1'), 'RGBA'); s = Image.new('RGBA', (w + 80, h + 80)); s.putalpha(Image.new('L', (w + 80, h + 80))); m = Image.new('L', (w + 80, h + 80)); m.paste(f.split()[3], (40, 40)); s.putalpha(m.filter(ImageFilter.GaussianBlur(22)).point(lambda v: int(v * .62))); tela.alpha_composite(Image.composite(s, Image.new('RGBA', s.size), s.split()[3]), (max(0, x - 40), max(0, y - 40)), (max(0, 40 - x), max(0, 40 - y))); tela.alpha_composite(q, (max(0, x), max(0, y)), (max(0, -x), max(0, -y)))
+a = np.asarray(tela.convert('RGB')).astype(np.float32); nev = nuvem(300, 9)[..., None] * np.clip((yy / H - .70) / .30, 0, 1)[..., None]; a = a * (1 - nev * .75) + np.array([46, 30, 66]) * nev * .75; v = 1 - np.clip((np.hypot((xx - W / 2) / (W * .62), (yy - H / 2) / (H * .72)) - .55) / .6, 0, 1) ** 1.4 * .75; a *= v[..., None]; Image.fromarray(np.clip(a * 1.08, 0, 255).astype('u1')).resize((960, 540), Image.LANCZOS).save(saida, quality=84, method=6)

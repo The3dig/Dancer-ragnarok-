@@ -208,6 +208,7 @@ const Quests = (() => {
     praia: ['#2f78b8', '#123a64', 'onda'], vigilia: ['#8a2a2a', '#3a0c0c', 'chama'], refugio: ['#4a9ab0', '#1a4a5a', 'ilha'], margem: ['#4a4aa0', '#1a1a4a', 'lua'] };
   const BRASAO_CACHE = {};
   function brasaoCidade(c) {
+    { const t = typeof Terras !== 'undefined' && !BOARDS[c] && Terras.cidadeDe(c); if (t) return `${window.GAME_BASE || ''}arte/paginas/s${String(t.i + 1).padStart(2, '0')}.webp`; }
     if (typeof ARTE_CIDADE !== 'undefined' && ARTE_CIDADE[c]) return seloCidade(c);   /* o cartão-postal da cidade */
     if (BRASAO_PINT.includes(c)) return (window.GAME_BASE || '') + 'arte/cidades/' + c + '.webp';
     if (BRASAO_CACHE[c]) return BRASAO_CACHE[c];
@@ -229,18 +230,20 @@ const Quests = (() => {
     else if (simb === 'lua') { x.beginPath(); x.arc(cx + 4, cy - 12, 20, 0, TAU); x.fill(); x.fillStyle = cor; x.beginPath(); x.arc(cx + 14, cy - 18, 17, 0, TAU); x.fill(); x.lineWidth = 5; for (const dy of [16, 30]) { x.beginPath(); for (let k = 0; k <= 40; k++) { const px = cx - 30 + k * 60 / 40, py = cy + dy + Math.sin(k / 40 * TAU) * 4; k ? x.lineTo(px, py) : x.moveTo(px, py); } x.stroke(); } }
     return (BRASAO_CACHE[c] = cv.toDataURL());
   }
+  /* as cidades das Terras (terras_lugares.js) só entram na lista depois que a pessoa falou com o Guia de lá: antes disso ninguém fica sabendo que existem */
+  const terraC = c => typeof Terras !== 'undefined' && !BOARDS[c] ? Terras.cidadeDe(c) : null, nomeC = c => CITY_N[c] || (terraC(c) || { nome: c }).nome, destinos = from => [...Object.keys(BOARDS), ...Object.keys(P.warps || {}).filter(c => terraC(c))].filter(c => c !== from).sort((a, b) => !!(P.warps || {})[b] - !!(P.warps || {})[a]);   /* as que já dá para ir vêm primeiro */
   const VIAGEM = 50;   /* coroas por viagem: vale para o Guia, o Quadro de Caça e o botão do mapa */
   function viaja(c) {
     if (P.zeny < VIAGEM) { log('Coroas insuficientes!', 'bad'); Audio8.sfx('miss'); return false; }
-    P.zeny -= VIAGEM; const b = BOARDS[c], q = pontoLivre(b.x + 2.5, b.z + 2.5); P.x = q.x; P.z = q.z;   /* 31/12: no Refúgio Suspenso a chegada caía dentro de uma pedra */ P.y = groundY(P.x, P.z); P.vy = 0;
-    Audio8.sfx('buff'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x80c0ff, 30, 4, 0.9); log(`🧭 Você viajou para <b>${CITY_N[c]}</b>.`, 'sys'); return true;
+    P.zeny -= VIAGEM; const t = terraC(c), b = t || BOARDS[c], q = t ? t : pontoLivre(b.x + 2.5, b.z + 2.5); P.x = q.x; P.z = q.z;   /* 31/12: no Refúgio Suspenso a chegada caía dentro de uma pedra */ P.y = groundY(P.x, P.z); P.vy = 0;
+    Audio8.sfx('buff'); burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x80c0ff, 30, 4, 0.9); log(`🧭 Você viajou para <b>${nomeC(c)}</b>.`, 'sys'); return true;
   }
   /* 31/12 (o Rone: "Quero fazer caminhadas por ele é lento" e, sobre o botão, "Pode"): Teleportar no cartão da cidade, no mapa do mundo.
      É a mesma viagem do Guia: cidade em que a pessoa já falou com o Guia de lá, mesmo preço. O Guia só existe ao ar livre, dentro das cidades,
      então o botão também não funciona de dentro da Torre, das masmorras, do castelo, da casa e do Limiar, nem no meio de uma luta. */
   const emLuta = () => time - levouEm < 4 || (typeof PvP !== 'undefined' && PvP.state() === 'p') || mobs.some(m => !m.dead && m.state === 'chase' && Math.hypot(m.x - P.x, m.z - P.z) < 22 && (!m.nid || m === P.caca || typeof Partilha === 'undefined' || Partilha.meu(m)));
   function barraViagem(c) {   /* '' quando dá para viajar; senão, o porquê */
-    if (!BOARDS[c]) return 'Aqui não tem Guia de Viagem.';
+    if (!BOARDS[c] && !terraC(c)) return 'Aqui não tem Guia de Viagem.';
     if (!(P.warps && P.warps[c])) return 'Ainda não visitada: fale uma vez com o Guia de Viagem de lá.';
     if (P.dead) return 'Você caiu: espere o herói levantar.';
     if (inTower(P.z)) return 'O Guia não alcança aqui dentro: saia primeiro.';
@@ -255,8 +258,8 @@ const Quests = (() => {
   }
   function travel(from, nova) {
     const V = typeof VozNpc !== 'undefined' ? VozNpc : null, g = V && NPCS.find(n => n.id === 'warp' && n.city === from), q = g && V.pessoa(g.name), fala = q ? V.abre(q.v, nova ? 'novo1' : ['oi1', 'oi2'], { tom: q.tom }) : '';   /* 🗣️ o guia da cidade fala (voz_npc.js) */
-    const opts = Object.keys(BOARDS).filter(c => c !== from).map(c => P.warps[c]
-      ? { label: `🧭 ${CITY_N[c]} — 50 cr`, html: `<img class="dest-ic brasao" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${CITY_N[c]}</b><small>🪙 50 coroas</small></span>`, fn: () => { if (viaja(c) && q) setTimeout(() => V.diz(q.v, 'vai1', { tom: q.tom, folga: 60 }), 250); } }
+    const opts = destinos(from).map(c => P.warps[c]
+      ? { label: `🧭 ${nomeC(c)} — 50 cr`, html: `<img class="dest-ic brasao" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${nomeC(c)}</b><small>🪙 50 coroas</small></span>`, fn: () => { if (viaja(c) && q) setTimeout(() => V.diz(q.v, 'vai1', { tom: q.tom, folga: 60 }), 250); } }
       : { label: `🔒 ${CITY_N[c]} — fale com o Guia de lá uma vez`, html: `<img class="dest-ic brasao off" src="${brasaoCidade(c)}" alt=""><span class="dest-n"><b>${CITY_N[c]}</b><small>🔒 fale com o Guia de lá uma vez</small></span>`, fn: () => { travel(from); return true; } });
     if (typeof Central !== 'undefined' && Central) opts.unshift({ label: '🌀 Central das Masmorras (Limiar) — grátis', fn: () => { closeDialog(); Central.ir(); } });   /* Templo, Cripta, Arena e Catacumbas num lugar só (04/12) */
     opts.push({ label: 'Fechar' });
@@ -506,6 +509,6 @@ const Quests = (() => {
   }
   /* missões que chegam depois, de outros arquivos (vozes.js) */
   function junta(L) { for (const q of L) if (!byId[q.id]) { Q.push(q); byId[q.id] = q; } }
-  return { _secrets: SECRETS, nomeDo, aoNome, linhaQ, prontosQ, icAlvo, viagem: { preco: VIAGEM, tem: c => !!BOARDS[c], visitou: c => !!(P.warps && P.warps[c]), barra: barraViagem, ir: viajaMapa }, falta, pedidos, lembra, evoVai, quadroVai, junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], pronta: id => !!byId[id] && !!ready(byId[id]), segue: id => byId[id] && API().segue(byId[id]), busca: id => byId[id] && API().busca(byId[id]), passo: (id, i) => stepTxt(byId[id].steps[i], i, byId[id]), byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
+  return { _secrets: SECRETS, nomeDo, aoNome, linhaQ, prontosQ, icAlvo, viagem: { preco: VIAGEM, tem: c => !!BOARDS[c] || !!terraC(c), visitou: c => !!(P.warps && P.warps[c]), barra: barraViagem, ir: viajaMapa }, falta, pedidos, lembra, evoVai, quadroVai, junta, prog: (id, i) => byId[id] ? prog(byId[id], i) : 0, ativa: id => !!S().act[id], feita: id => !!S().done[id], pronta: id => !!byId[id] && !!ready(byId[id]), segue: id => byId[id] && API().segue(byId[id]), busca: id => byId[id] && API().busca(byId[id]), passo: (id, i) => stepTxt(byId[id].steps[i], i, byId[id]), byId, _boards: BOARDS, _baus: () => SECRETS.filter(s => s.kind === 'bau').map(s => [s.name, Math.round(s.x), Math.round(s.z), s.lv || 0]), quadroPerto, warp, readyCount, novasCount, journal, needItems, follow, talk, boardTalk, mark, onKill, html, target, build, nearest, update, migrate, TYPE };
 })();
 Quests.build();

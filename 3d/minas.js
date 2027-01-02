@@ -39,7 +39,7 @@ function criarMasmorra(C) {
   const SAIDA_IN = { x: M.x, z: M.z + R - 1.4 };
 
   // ---------------- monstros: do seu nível, das espécies dos mapas perto desse nível
-  const BASE = () => Object.keys(MOBDEF).filter(t => { const d = MOBDEF[t]; return !d.boss && !d.mini && !d.world && !d.alfa && !d.field && d.drops && t !== 'fungolino'; });
+  const BASE = () => Object.keys(MOBDEF).filter(t => { const d = MOBDEF[t]; return !d.boss && !d.mini && !d.world && !d.alfa && !d.field && !d.terra && d.drops && t !== 'fungolino'; });
   function escolher(L) { return BASE().map(t => [t, Math.abs(MOBDEF[t].lv - L)]).sort((a, b) => a[1] - b[1]).slice(0, 4).map(x => x[0]); }
   // ---------------- 5 níveis de dificuldade (pedido do Rone): o nível dos monstros é o do nível escolhido,
   // e o saque cresce junto. Vale para a Mina e a Cripta (e o Templo tem os mesmos níveis).
