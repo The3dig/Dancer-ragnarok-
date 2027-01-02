@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 02/01
 
+- **O Corcel de Cinzas renasceu**: Ele foi **esculpido de novo**, do casco à crina: carvão rachado com brasa por dentro, crina e cauda de fogo que dançam, sela, manta e armadura. Quem já tem **não precisa fazer nada**: é só montar. O fogo e a armadura crescem com o nível da montaria. Para ver de perto: **Loja do Reino**, em Raros, Montarias.
 - **Dez chefes novos**: Abra a janela dos **Chefes**: a lista cresceu. São **dez nomes novos**, do nível 25 ao 300, cada um com foto, história, a hora em que aparece e golpes só dele. Cada um solta um **chapéu que só ele tem**, que aparece na sua cabeça, cresce com você e vem com um poder próprio, e uma **Carta de Mestre**. Onde eles ficam? **Ninguém sabe dizer.**
 
 ## 01/01

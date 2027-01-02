@@ -44,7 +44,7 @@ const Montaria = (() => {
   function animar(o, dt, mov, vel) {
     if (o.disco) o.disco.visible = !(o.alto > .12);
     o.t += dt; const t = o.t, corre = (mov ? Math.min(1, vel / 6) : 0) * (1 - (o.alto || 0)); o.fase += dt * (mov ? 7 + vel * 1.1 : 0); const f = o.fase;
-    if (o.rara) { R3().animar(o, dt, mov, vel); if (!o.inteira) { const p = o.raiz.getWorldPosition(P_TRAIL), d = Math.hypot(p.x - camera.position.x, p.z - camera.position.z); Pintura3D.detalhe(o.sk, d, 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight); if (d < 45) { o.raiz.updateMatrixWorld(); R3().pinga(o, dt, mov, null, o.raiz.matrixWorld); } } if (mov && !(o.alto > .3) && typeof VFX !== 'undefined') pisa(o, f); return; }
+    if (o.rara) { R3().animar(o, dt, mov, vel); if (!o.inteira) { const p = o.raiz.getWorldPosition(P_TRAIL), d = Math.hypot(p.x - camera.position.x, p.z - camera.position.z); const px = 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight; Pintura3D.detalhe(o.sk, d, px); if (o.escul) Esculpidas.perto(o, d, px); if (d < 45) { o.raiz.updateMatrixWorld(); R3().pinga(o, dt, mov, null, o.raiz.matrixWorld); } } if (mov && !(o.alto > .3) && typeof VFX !== 'undefined') pisa(o, f); return; }
     Valtrion3D.animar(o, dt, mov, vel); o.bandeira.rotation.y = Math.PI / 2 + Math.sin(t * 3 + f) * (0.12 + corre * 0.25);
     if (!o.inteira) { const p = o.raiz.getWorldPosition(P_TRAIL); Pintura3D.detalhe(o.sk, Math.hypot(p.x - camera.position.x, p.z - camera.position.z), 2 * Math.tan(camera.fov * Math.PI / 360) / innerHeight); }
     // rastro: penas douradas e brilho nos passos (só quando corre e só para quem está perto)

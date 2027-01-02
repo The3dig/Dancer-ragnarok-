@@ -130,12 +130,15 @@ const Raras3D = (() => {
   function criar(id, n = 1) {
     const K = BICHO[id]; if (!K) return null; n = cl(Math.round(n) || 1, 1, 10); const A = assar('rara_' + id + n, K.ossos || (K.ossos = ossosQuad(K.E)), K.monta(vestida(n)), { det: 3.2, corte: [.16, .16], luz: .5 }), { sk, O } = (K.forte && !A.forte && (A.forte = 1, encorpa(K, A)), esqueleto(A, true)), raiz = new THREE.Group(); raiz.add(sk); sk.receiveShadow = false;
     const o = { raiz, sk, O, rara: id, K, n, fase: 0, t: Math.random() * 10, abre: 0, piscaT: 2, corre: 0, base: O.corpo.position.y, qz: O.quadril ? O.quadril.position.clone() : null }; if (typeof VFX !== 'undefined') { const c = o.chao = new THREE.Mesh(G_CHAO, new THREE.MeshBasicMaterial({ map: VFX.T.glow, color: (LISTA[id] || { c: [0xffffff] }).c[0], transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); c.position.y = .05; c.renderOrder = 1; raiz.add(c); }
-    if (K.arq && typeof SkinsVivas !== 'undefined') { o.arq = SkinsVivas.pega(K.arq); A.geo.boundingBox = new THREE.Box3(V(...K.caixa[0]), V(...K.caixa[1])); A.geo.boundingSphere = A.geo.boundingBox.getBoundingSphere(new THREE.Sphere()); o.pronta = () => !!o.arq.x || !!o.arq.erro; const d = sk.skeleton, sol = d.dispose.bind(d); d.dispose = () => { sol(); if (o.molde) o.molde.skeleton.dispose(); }; }
+    if (K.caixa) { A.geo.boundingBox = new THREE.Box3(V(...K.caixa[0]), V(...K.caixa[1])); A.geo.boundingSphere = A.geo.boundingBox.getBoundingSphere(new THREE.Sphere()); }   /* o corpo chega depois: o tamanho dele já vem dito */
+    if (K.arq && typeof SkinsVivas !== 'undefined') { o.arq = SkinsVivas.pega(K.arq); o.pronta = () => !!o.arq.x || !!o.arq.erro; const d = sk.skeleton, sol = d.dispose.bind(d); d.dispose = () => { sol(); if (o.molde) o.molde.skeleton.dispose(); }; }
+    if (K.escul && typeof Esculpidas !== 'undefined') { o.escul = Esculpidas.pega(K.escul); o.pronta = () => !!o.escul.x || !!o.escul.erro; const d = sk.skeleton, sol = d.dispose.bind(d); d.dispose = () => { sol(); Esculpidas.larga(o.escul); o.escul = { usos: 1 }; }; }
     o.pernas = K.pes ? K.pes(O) : [{ pe: O.a2e }, { pe: O.a2d }]; return o;
   }
   const chega = (a, b, k) => a + (b - a) * Math.min(1, k);
   function animar(o, dt, mov, vel) {
-    if (o.arq && !o.molde) o.molde = SkinsVivas.bicho(o.arq, o.n, o.sk, o.t); const O = o.O, t = o.t, c = o.corre = chega(o.corre, mov ? Math.min(1, vel / 6) : 0, dt * 7), Q = o.alto || 0; if (Q > .01) o.fase += dt * 6 * Q * (1 - c * .6);
+    if (o.arq && !o.molde) { o.molde = SkinsVivas.bicho(o.arq, o.n, o.sk, o.t); if (o.molde) o.assento = null; } if (o.escul) { Esculpidas.tempo(performance.now() / 1000); if (!o.molde && (o.molde = Esculpidas.veste(o))) o.assento = null; }   /* chegou o corpo: a sela é medida de novo */
+    const O = o.O, t = o.t, c = o.corre = chega(o.corre, mov ? Math.min(1, vel / 6) : 0, dt * 7), Q = o.alto || 0; if (Q > .01) o.fase += dt * 6 * Q * (1 - c * .6);
     o.piscaT -= dt; if (o.piscaT < 0) o.piscaT = 2 + Math.random() * 4; if (O.olhos) O.olhos.scale.y = o.piscaT < .11 ? .12 : 1; (o.K.anima || quatro)(o, dt, mov, vel, c, t, o.fase, Q); if (o.K.extra) o.K.extra(o, dt, c, t, o.fase, Q);
   }
   /* quatro patas: passo, trote e galope saem da mesma conta; g = quanto é galope (as duas de trás quase juntas, o lombo dobra) */

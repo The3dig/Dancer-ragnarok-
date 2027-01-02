@@ -2,7 +2,7 @@
 
 Última atualização: 02/01/2027 (madrugada).
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 02/01 · 512, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 02/01 · 513, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,8 +12,8 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 02/01 · 512**
-- `sw.js`: dancarina-v662 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v657
+- Tela de entrada: **versão 02/01 · 513**
+- `sw.js`: dancarina-v663 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v658
 - Último aviso em `3d/avisos.js`: o do alto da lista `NOVIDADES`
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
@@ -25,7 +25,8 @@ Ele: "Tem muita coisa pra fazer vai anotando", "Se precisar de ajuda pede pra ou
 2. ~~Janela dos chefes em três partes, na ordem do nível, com história e ícones novos~~: no ar, versão 507.
 3. **Recados do Ludi** (print do WhatsApp, 01/01; não copiar a conversa para cá, só os pedidos):
    a. ~~"a skin que eu comprei por 900 diamantes não tô mais com ela, é uma toda branca"~~: era a Rei Esqueleto (a única branca de 900). Voltou pelo nome do personagem, e as compras passam a ser anotadas à parte (507).
-   b. **Montarias**: "tá bacana ter essas diversidades, mas tão feias em questão de imagem, os monstros dos mapas tão mais bonitos que elas", "única bonita é a arraia". **EM CURSO**: pedida à conversa dos desenhos a amostra do Corcel em Blender (`kravenox-jogar`, ramo `claude/new-session-7fm2ni`, `kit-kravenox/montarias/`: corcel.glb sem osso, _cor e _brilho, com as juntas nos pontos do `E` de `raras_bichos.js`). Quando chegar: prender no esqueleto de `montarias_raras.js` (`pesosQuad`), mostrar ao Rone, e só com o sim dele fazer as outras oito.
+   b. **Montarias**: "tá bacana ter essas diversidades, mas tão feias em questão de imagem, os monstros dos mapas tão mais bonitos que elas", "única bonita é a arraia". A amostra, o **Corcel de Cinzas** esculpido, está no ar (513).
+      **Esperando o sim do Rone** para pedir à conversa dos desenhos as outras oito (lobo, cervo, carneiro, pantera, draco, tartaruga, escorpião e a própria quimera, se ele quiser). Chegou uma nova: seguir o cabeçalho de `3d/montarias_esculpidas.js`.
    c. ~~"tem muita poluição visual as skill, pode deixar mais suave?"~~: efeitos Suaves por padrão, com escolha em Mais, Tela e efeitos (508).
    d. ~~"as skins influenciar nas imagens das skill saindo"~~: as habilidades saem na cor da skin (508).
 4. **Obra grande do Rone (01/01, à noite)**: MVPs novos ("Vamos aumentar para 10 Boss no jogo") e **cem missões principais contando a história do livro**, com a ajuda da conversa dos desenhos ("que nem lá ela fez no
@@ -33,6 +34,13 @@ Ele: "Tem muita coisa pra fazer vai anotando", "Se precisar de ajuda pede pra ou
    **No ar na 512** (os dez chefes e as cem missões). O que falta está no cabeçalho de `3d/terras.js` e na lista de tarefas da conversa do MMO.
 5. Depois disto: seguir a revisão dos eventos, abaixo.
 6. Para a próxima revisão do AUTO: na Floresta Morta às vezes um bicho se enfia entre as árvores, num lugar aonde o herói não chega, e o AUTO fica uns 18 s parado olhando para ele (já era assim em 25/12; `caminhos.js floresta` mostra em `bichoRuim`).
+
+## Feito em 02/01: o Corcel de Cinzas esculpido (versão 02/01 · 513)
+O recado do Ludi sobre as montarias. A forma veio da conversa dos desenhos (`kravenox-jogar`, ramo `claude/new-session-7fm2ni`, `kit-kravenox/montarias/`).
+- **`3d/montarias_esculpidas.js`**: baixa `arte/montarias/<id>.glb`, `_cor` e `_brilho`, dá os pesos ponto a ponto (`_PARTE`), prende no mesmo esqueleto das outras e acende o fogo, que dança e cresce com o nível. Armadura por nível: testeira e peitoral no 1, caneleiras no 4.
+  Quem comprou continua com a mesma montaria, no mesmo nível. De longe entra uma lista de triângulos menor (13 mil, 9 mil, 4 mil), com os mesmos pontos.
+- O Corcel antigo, montado de peças, saiu de `raras_bichos.js` (está no histórico, até a 512).
+- Foto do cartão da loja: `node scripts/teste/loja/carta_esculpida.js corcel "5,.72"`. Capa da novidade: `scripts/retratos/montaria_foto.js` e `capa_corcel.py`.
 
 ## Feito em 02/01: dez chefes novos (versão 02/01 · 512)
 Rone: "Vamos aumentar para 10 Boss no jogo", "Coloca os Mvp na lista". Os lugares são segredo (regra dele): na janela dos chefes aparece "Lugar desconhecido" para quem ainda não achou, e é assim que fica.

@@ -1,0 +1,82 @@
+{
+ "medida": "metros; x = lado, y = para cima, z = para a frente; lado direito, o esquerdo é x negativo",
+ "ant": [
+  [
+   0.19,
+   1.34,
+   0.46
+  ],
+  [
+   0.19,
+   0.58,
+   0.52
+  ],
+  [
+   0.19,
+   0.16,
+   0.5
+  ]
+ ],
+ "post": [
+  [
+   0.2,
+   1.38,
+   -0.56
+  ],
+  [
+   0.2,
+   0.68,
+   -0.78
+  ],
+  [
+   0.2,
+   0.17,
+   -0.7
+  ]
+ ],
+ "pesc": [
+  [
+   0,
+   1.62,
+   0.64
+  ],
+  [
+   0,
+   2.02,
+   0.95
+  ],
+  [
+   0,
+   2.32,
+   1.1
+  ]
+ ],
+ "cauda": [
+  [
+   0,
+   1.6,
+   -0.9
+  ],
+  [
+   0,
+   1.42,
+   -1.18
+  ],
+  [
+   0,
+   1.05,
+   -1.36
+  ]
+ ],
+ "olho": [
+  0.123,
+  2.202,
+  1.35
+ ],
+ "focinho": [
+  0.0,
+  1.774,
+  1.746
+ ],
+ "parte": "atributo _PARTE de cada ponto: 0 pele, 1 sela, manta e peitoral (só corpo e quadril, nunca perna), 2 cabeçada e testeira (só cabeça), 3 crina e topete, 4 cauda, 5 casco e chama do casco (só o pé), 6 caneleira (só a canela), 7 olhos, 8 pele da cabeça e orelhas (só cabeça)"
+}
