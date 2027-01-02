@@ -2,7 +2,7 @@
 
 Última atualização: 02/01/2027 (madrugada).
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 02/01 · 516, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 02/01 · 517, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,8 +12,8 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 02/01 · 516**
-- `sw.js`: dancarina-v666 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v661
+- Tela de entrada: **versão 02/01 · 517**
+- `sw.js`: dancarina-v667 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v662
 - Último aviso em `3d/avisos.js`: o do alto da lista `NOVIDADES`
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
@@ -35,9 +35,10 @@ Ele: "Tem muita coisa pra fazer vai anotando", "Se precisar de ajuda pede pra ou
 5. Depois disto: seguir a revisão dos eventos, abaixo.
 6. ~~AUTO parado uns 20 s olhando para um bicho preso entre as árvores (Floresta Morta)~~: consertado na 514 (`game3d.js`, `P.cacaChk`): larga quando não existe caminho há 3 s, ou quando passou do tempo que a caminhada levaria.
 
-## Feito em 02/01: as primeiras pinturas do livro (versão 02/01 · 516)
-- Oito páginas do livro das cem missões ganharam pintura só delas (`3d/arte/paginas/pNN.webp`, NN = número da página). Ao devolver a página, a pintura toma a tela e depois o livro abre; no livro, o botão "Ver inteira" mostra sem corte.
-- **Chegando mais doze**, da conversa dos desenhos (repositório privado do livro, ramo dela, pasta das capas). Para pôr uma: copiar o arquivo e acrescentar a linha dela em `SUAS` (`3d/cem_paginas.js`), com o recorte. Conferir o número pelo texto da página, não pelo nome do arquivo.
+## Feito em 02/01: as vinte pinturas do livro (versões 02/01 · 516 e 517)
+- Vinte páginas do livro das cem missões ganharam pintura só delas, da conversa dos desenhos (`3d/arte/paginas/pNN.webp`, NN = número da página). Ao devolver a página, a pintura toma a tela e depois o livro abre; no livro, o botão "Ver inteira" mostra sem corte.
+  As outras oitenta usam pedaços da pintura do lugar. Na página 100, o título entra na hora e a festa espera a pintura sair da tela.
+- Para pôr mais uma: copiar o arquivo e acrescentar a linha dela em `SUAS` (`3d/cem_paginas.js`), com o recorte. Conferir o número pelo texto da página, não pelo nome do arquivo.
 
 ## Feito em 02/01: conferência das novidades (versão 02/01 · 515)
 - Sete guias mulheres falavam com voz de homem (`voz_npc.js`, lista `MULHER`: guia nova entra ali).
