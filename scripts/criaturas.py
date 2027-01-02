@@ -30,8 +30,13 @@ for n in nomes:
     while len(bin_) % 4: bin_.append(0)
     J['buffers'][0]['byteLength'] = len(bin_); tx = json.dumps(J, separators=(',', ':')).encode(); tx += b' ' * (-len(tx) % 4)
     open(os.path.join(saida, n + '.glb'), 'wb').write(struct.pack('<4sII', b'glTF', 2, 12 + 8 + len(tx) + 8 + len(bin_)) + struct.pack('<I4s', len(tx), b'JSON') + tx + struct.pack('<I4s', len(bin_), b'BIN\0') + bytes(bin_))
-    m = j['materials'][0]; im = lambda t: j['images'][j['textures'][t['index']]['source']]
-    for nome, t, tam in (('cor', m['pbrMetallicRoughness'].get('baseColorTexture'), COR), ('brilho', m.get('emissiveTexture'), COR // 2)):
+    m = (j.get('materials') or [{}])[0]; im = lambda t: j['images'][j['textures'][t['index']]['source']]
+    if not j.get('images'):   # kit mvps (02/01/2027): a cor e o brilho vêm ao lado do .glb
+        for e, tam in (('cor', COR), ('brilho', COR // 2)):
+            f = os.path.join(kit, f'{n}_{e}.webp'); i = Image.open(f).convert('RGB'); d = os.path.join(saida, f'{n}_{e}.webp')
+            if i.width == tam: open(d, 'wb').write(open(f, 'rb').read())
+            else: i.resize((tam, tam), Image.LANCZOS).save(d, quality=84, method=6)
+    for nome, t, tam in (('cor', m.get('pbrMetallicRoughness', {}).get('baseColorTexture'), COR), ('brilho', m.get('emissiveTexture'), COR // 2)):
         if not t: continue
         v = j['bufferViews'][im(t)['bufferView']]; o = v.get('byteOffset', 0); Image.open(io.BytesIO(B[o:o + v['byteLength']])).convert('RGB').resize((tam, tam), Image.LANCZOS).save(os.path.join(saida, f'{n}_{nome}.webp'), quality=84, method=6)
     print(n, 'triângulos', len(I) // 3, 'vértices', len(P), 'caixa', np.round(P.min(0), 2).tolist(), np.round(P.max(0), 2).tolist(), 'fator', m.get('emissiveFactor'), [f'{e} {os.path.getsize(os.path.join(saida, n + e)) // 1024} KB' for e in ('.glb', '_cor.webp', '_brilho.webp') if os.path.exists(os.path.join(saida, n + e))])

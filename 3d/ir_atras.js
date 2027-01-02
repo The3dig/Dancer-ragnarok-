@@ -99,10 +99,11 @@ const IrAtras = (() => {
     for (const l of falta) { const a = tenta(() => de(l.de), null); if (!a || !a.t || a.bt !== 'Caçar' || !MOBDEF[a.t] || MOBDEF[a.t].lv > P.lv + 12) continue; if (inTower(P.z) ? !(naTorre() && TORRE.includes(a.t)) : false) continue; return { t: a.t, ir: () => caca(a.t) }; }
     return { pronto: G.filter(g => !R.some(l => grupo(l.k) === g && l.tem < l.n)) };
   }
-  function caca(t) { if (!MOBDEF[t] || P.dead) return; if (TORRE.includes(t)) return torre(t); const L = tenta(() => Manual.lugar(t), {}); if (SPAWNS.some(s => s.type === t)) return livre(nome(t), () => { v = null; AutoCaca.cacar(t, perto(t)); volta(t); }); if (L.ir) L.ir(); }
+  function caca(t) { if (!MOBDEF[t] || P.dead) return; if (MOBDEF[t].terra) { const b = bicho(t); if (b) b.ir(); return; } if (TORRE.includes(t)) return torre(t); const L = tenta(() => Manual.lugar(t), {}); if (SPAWNS.some(s => s.type === t)) return livre(nome(t), () => { v = null; AutoCaca.cacar(t, perto(t)); volta(t); }); if (L.ir) L.ir(); }
   function bicho(t) {
     const D = MOBDEF[t]; if (!D) return null; const L = tenta(() => Manual.lugar(t), {}), solto = SPAWNS.some(s => s.type === t);
     if (TORRE.includes(t)) return { onde: `Torre do Cisma, ${faixa(t)}`, bt: 'Caçar', ir: () => torre(t), t };
+    if (D.terra && typeof Terras !== 'undefined') return { onde: Terras.nomeDe(D.terra), bt: 'Caçar', ir: () => livre(nome(t), () => { v = null; AutoCaca.cacar(t, Terras.onde(t)); }), t };   /* os bichos das Terras não estão no SPAWNS */
     if (!solto && !L.ir) return null; const n = t === 'guardiao' ? 'Ruínas das Areias, nas Areias Rubras' : L.n || ''; return { onde: n ? n[0].toUpperCase() + n.slice(1) : '', bt: solto || /^(cap_|cata|fd_)/.test(t) ? 'Caçar' : 'Ver', ir: () => caca(t), t };
   }
   /* quem solta: fora os alfas e os chefes de hora marcada, o que rende mais entre os que o jogador aguenta */
