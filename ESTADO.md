@@ -2,7 +2,7 @@
 
 Última atualização: 02/01/2027 (madrugada).
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 02/01 · 513, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 02/01 · 514, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,8 +12,8 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 02/01 · 513**
-- `sw.js`: dancarina-v663 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v658
+- Tela de entrada: **versão 02/01 · 514**
+- `sw.js`: dancarina-v664 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v659
 - Último aviso em `3d/avisos.js`: o do alto da lista `NOVIDADES`
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
@@ -33,7 +33,12 @@ Ele: "Tem muita coisa pra fazer vai anotando", "Se precisar de ajuda pede pra ou
    jogo dela"). Uma parte do pedido é **SEGREDO**, regra dele: não escrever o que é em aviso, guia, mapa, tela de ajuda, neste arquivo nem em conversa pública. Quem continuar: ler o pedido com ele e ver o código.
    **No ar na 512** (os dez chefes e as cem missões). O que falta está no cabeçalho de `3d/terras.js` e na lista de tarefas da conversa do MMO.
 5. Depois disto: seguir a revisão dos eventos, abaixo.
-6. Para a próxima revisão do AUTO: na Floresta Morta às vezes um bicho se enfia entre as árvores, num lugar aonde o herói não chega, e o AUTO fica uns 18 s parado olhando para ele (já era assim em 25/12; `caminhos.js floresta` mostra em `bichoRuim`).
+6. ~~AUTO parado uns 20 s olhando para um bicho preso entre as árvores (Floresta Morta)~~: consertado na 514 (`game3d.js`, `P.cacaChk`): larga quando não existe caminho há 3 s, ou quando passou do tempo que a caminhada levaria.
+
+## Feito em 02/01: dez músicas, AUTO que não empaca e textos do Manual (versão 02/01 · 514)
+- **Dez músicas novas** (`scripts/som/musicas7.py`, `musica/c_n1.mp4` a `c_n10.mp4`). Não foi avisado aos jogadores. Para refazer uma: `python3 scripts/som/musicas.py c_n5`; para ver o equilíbrio: `raiox c_n5`.
+- **AUTO**: bicho preso atrás de árvore ou pedra não segura mais o herói (item 6 da fila). Num teste com um bicho cercado: de 22 s parado para 7 s, já contando a caminhada.
+- **Manual do Caçador**: os chefes novos diziam "de 2 em 2 horas" (é 2h30), e "Marcar e ir caçar" abre a janela dos Chefes já no chefe certo.
 
 ## Feito em 02/01: o Corcel de Cinzas esculpido (versão 02/01 · 513)
 O recado do Ludi sobre as montarias. A forma veio da conversa dos desenhos (`kravenox-jogar`, ramo `claude/new-session-7fm2ni`, `kit-kravenox/montarias/`).

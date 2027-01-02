@@ -2746,14 +2746,19 @@ function updatePlayer(dt) {
         // contorna árvore, carroça e cerca até o bicho (antes ia em linha reta e ficava empurrando o obstáculo para sempre)
         let tx = m.x, tz = m.z; const cw = typeof Caminho !== 'undefined' ? null : capitalWp(m); if (cw) { tx = cw.x; tz = cw.z; }   // do outro lado do muro de Solmira: vai pelo portão
         if (!linhaLivre(P.x, P.z, tx, tz)) {
-          const R = P.cacaRota; if (!R || R.m !== m || time - R.t > 1.5) { const q = acharCaminho(P.x, P.z, tx, tz); P.cacaRota = { m, t: time, pts: q || [], custo: q && q.chegou ? q.custo : null }; }
+          const R = P.cacaRota; if (!R || R.m !== m || time - R.t > 1.5) { const q = acharCaminho(P.x, P.z, tx, tz); P.cacaRota = { m, t: time, pts: q || [], custo: q && q.chegou ? q.custo : null, sem: q && q.chegou ? 0 : R && R.m === m && R.sem || time }; }   /* sem: desde quando não existe caminho até ele */
           const pts = P.cacaRota.pts, pisa = Math.max(0.4, stats.speed() * dt * 0.8); while (pts.length > 1 && (Math.hypot(pts[0].x - P.x, pts[0].z - P.z) < pisa || linhaLivre(P.x, P.z, pts[1].x, pts[1].z))) pts.shift();
           if (pts[0]) { tx = pts[0].x; tz = pts[0].z; }
         }
         const dd = Math.hypot(tx - P.x, tz - P.z) || 1, sp = stats.speed(); vx = (tx - P.x) / dd * sp; vz = (tz - P.z) / dd * sp; P.face = Math.atan2(vx, vz); P.moving = true; P.sit = false;
         // não chega de jeito nenhum (outro lado do rio, cercado): larga esse e a caça automática escolhe outro
-        const C = P.cacaChk, dz2 = cw ? Math.hypot(tx - P.x, tz - P.z) : P.cacaRota && P.cacaRota.m === m && time - P.cacaRota.t < 1.6 && P.cacaRota.custo ? Math.max(d, P.cacaRota.custo) : d;   /* dando a volta, o que tem que diminuir é o caminho que falta, não a reta */ if (!C || C.m !== m) P.cacaChk = { m, t: time, d: dz2 };
-        else if (time - C.t > 3) { if (dz2 > C.d - 0.8) { m.inalcancavel = time; P.caca = null; P.cacaRota = null; } else P.cacaChk = { m, t: time, d: dz2 }; }
+        const C = P.cacaChk, dz2 = cw ? Math.hypot(tx - P.x, tz - P.z) : P.cacaRota && P.cacaRota.m === m && time - P.cacaRota.t < 1.6 && P.cacaRota.custo ? Math.max(d, P.cacaRota.custo) : d;   /* dando a volta, o que tem que diminuir é o caminho que falta, não a reta */
+        /* 02/01: bicho preso entre árvores. O vaivém dele contava como "estou chegando" e o automático ficava uns 20 s olhando. Agora também larga se não existe caminho há 3 s, ou se passou do tempo que a caminhada levaria */
+        if (!C || C.m !== m || m.hp < C.hp) P.cacaChk = { m, t: time, d: dz2, t0: time, lim: 5 + 1.8 * dz2 / sp, hp: m.hp };
+        else {
+          if (time - C.t0 < 2) C.lim = Math.max(C.lim, 5 + 1.8 * dz2 / sp); const cr = P.cacaRota, sem = cr && cr.m === m && time - cr.t < 1.6 ? cr.sem : 0;
+          if (sem && time - sem > 3 || time - C.t0 > C.lim || time - C.t > 3 && dz2 > C.d - 0.8) { m.inalcancavel = time; P.caca = null; P.cacaRota = null; P.cacaChk = null; } else if (time - C.t > 3) { C.t = time; C.d = dz2; }
+        }
       } else { P.cacaChk = null; attack(); } }
   }
   if (!ix && !iz && AUTO.on && !dialogOpen) {                      // andando sozinho até o objetivo da missão

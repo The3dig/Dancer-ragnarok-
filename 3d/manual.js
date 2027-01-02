@@ -36,7 +36,7 @@ const Manual = (() => {
   const melhor = id => { const F = fontes(id); return F.find(f => f.t === fonteDe[id]) || F[0]; };
   const dura = s => { const m = Math.max(1, Math.round(s / 60)); const h = Math.round(m / 30) / 2; return m < 55 ? `${m} min` : s < 36000 ? `${Math.floor(h)} h${h % 1 ? ' e meia' : ''}` : s < 172800 ? `${Math.round(s / 3600)} h` : `${Math.round(s / 86400)} dias`; };
   const conta = f => { const v = Math.max(1, Math.round(f.vezes)); return f.p === 1 ? `1 em cada ${num(v)} abates` : /^fd_/.test(f.t) ? `1 em cada ${num(v)} baús` : f.D.world ? `1 em cada ${num(v)} vitórias` : `1 em cada ${num(v)} lutas`; };
-  const tempo = f => f.p === 1 ? `cerca de ${dura(f.n * SEG)} de caça` : /^fd_/.test(f.t) ? 'um baú por corrida' : f.t === 'cataRei' ? 'volta em 10 min' : f.t === 'cataGuardiao' ? 'volta em 5 min' : f.t === 'devorador1' ? 'três noites por dia' : f.D.world ? 'chefe do mundo, com hora marcada' : f.D.field ? 'chefe de campo, de 2 em 2 horas' : f.D.alfa ? 'volta 10 min depois de cair' : f.D.respawn < 1e8 ? `volta ${dura(f.D.respawn)} depois de cair` : 'chefe do lugar';
+  const tempo = f => f.p === 1 ? `cerca de ${dura(f.n * SEG)} de caça` : /^fd_/.test(f.t) ? 'um baú por corrida' : f.t === 'cataRei' ? 'volta em 10 min' : f.t === 'cataGuardiao' ? 'volta em 5 min' : f.t === 'devorador1' ? 'três noites por dia' : f.D.world ? 'chefe do mundo, com hora marcada' : f.D.terraMvp ? 'chefe de campo, de 2h30 em 2h30' : f.D.field ? 'chefe de campo, de 2 em 2 horas' : f.D.alfa ? 'volta 10 min depois de cair' : f.D.respawn < 1e8 ? `volta ${dura(f.D.respawn)} depois de cair` : 'chefe do lugar';
 
   // ---------------- 🧭 onde mora e como chegar
   const TORRE = ['larva', 'verme', 'esfera', 'sentinela'], cata = () => Degraus.ir({ onde: 'cata' }), mvp = a => () => MVP.abrir(a);
@@ -49,6 +49,7 @@ const Manual = (() => {
     if (t === 'kravenox') return { n: 'topo da Torre, sábado das 20h às 2h', ir: mvp('kvx') };
     if (t === 'vermeColosso') return { n: 'fundo do Abismo da Cratera, com dia marcado', ir: mvp('verme') };
     if (t === 'devorador1') return { n: 'Noite Vermelha, às 12h, 17h e 22h', ir: mvp('noite') };
+    if (D.terraMvp) return { n: TerrasMvp.conheco(t) ? TerrasMvp.lugar(t) : 'ninguém sabe dizer onde', ir: () => MVP.abrir('mvp', t) };   /* o lugar é segredo até a pessoa achar */
     if (D.field) return { n: `${tenta(() => Chefes.BOSSES[t].where, 'chefe de campo')}`, ir: mvp('mvp') };
     if (/^cata/.test(t)) return { n: t === 'cataRei' ? 'Catacumbas do Ossário, 10º andar' : t === 'cataGuardiao' ? 'Catacumbas do Ossário, do 5º ao 9º andar' : 'Catacumbas do Ossário', ir: cata };
     if (/^fd_/.test(t)) { const z = t === 'fd_gigante' ? ['Cidade das Cinzas', 'fcinzas'] : t === 'fd_rei' ? ['Trono do Rei do Vazio', 'ftrono'] : ['Campanário do Vazio', 'fsinos']; return { n: `${z[0]}, no Limiar`, ir: () => Degraus.ir({ onde: z[1] }) }; }
@@ -70,6 +71,7 @@ const Manual = (() => {
     if (I.arcana) return { txt: '<b>Cripta das Cartas</b>, no Limiar, duas vezes por semana. Chance de 0,6% no Guardião das Cartas e 0,03% nos outros.', ir: () => Degraus.ir({ onde: 'cripta' }), bt: 'Ir para a Cripta' };
     if (NO_ABISMO.includes(id)) return { txt: 'Guardas do <b>Abismo da Cratera</b>. Chance de 6 a 15%, nos andares mais fundos.', ir: mvp('verme'), bt: 'Ver a Cratera' };
     const t = st && typeof Mochila !== 'undefined' ? Mochila.origem(st) : ''; const X = esp(id); if (t) return { txt: t + (X && X[1] ? `<br>${X[1]}` : ''), ir: st === 'vazio' ? () => Degraus.ir({ onde: nivel(id) >= 300 ? 'ftrono' : nivel(id) >= 200 ? 'fcinzas' : 'fsinos' }) : IRSET[/^ossario_/.test(st) ? 'sepulcro' : st] || null, bt: st === 'campeao' ? 'Abrir a guilda' : 'Ir para lá' };
+    if (I.kind === 'carta' && /^t\d+_/.test(I.mob || '')) return { txt: 'De um bicho que vive <b>num lugar distante</b>. Quem achou o caminho não conta.', ir: null };
     if (I.onde) return { txt: `Vem de: <b>${I.onde}</b>.`, ir: null };
     if (I.price > 0 && I.kind === 'equip') return { txt: `À venda por <b>${num(I.price)}</b> coroas nas lojas de equipamento das cidades.`, ir: null };
     return { txt: 'Vem de baús, lojas, receitas ou eventos.', ir: null };

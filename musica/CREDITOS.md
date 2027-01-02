@@ -44,6 +44,10 @@ que falta): valsa em Solmira, marcha na Cidadela, canção de ninar no Refúgio 
 | b_bandeiras.mp4 | Duas Bandeiras | Guerra e Arena das Facções |
 | b_arena.mp4 | Sangue na Areia | Arena de Solmira |
 | b_vitoria.mp4 | O Chão se Cala | Vinheta de vitória (toca uma vez) |
+## Mais dez (02/01)
+
+`c_n1.mp4` a `c_n10.mp4`, compostas e tocadas do mesmo jeito (`scripts/som/musicas7.py`, que conta a ideia de cada uma). Onde tocam é surpresa.
+
 ## As regravadas do Quadros do Cisma (24/12)
 
 As composições do RPG do Kravenox tocadas de novo, com orquestra e mais sombrias, pela sessão do **jogo casual**

@@ -219,7 +219,7 @@ const MVP = (() => {
     return w;
   }
   function fechar() { aberto = null; const w = document.getElementById('mvpwin'); if (w) w.classList.add('hidden'); }
-  function abrir(qual) { if (qual) aba = qual; const w = janela(); if (typeof fecharJanelas === 'function') fecharJanelas('mvpwin'); w.classList.remove('hidden'); aberto = 'tela'; pedir(); desenhar(); }
+  function abrir(qual, foto) { if (qual) aba = qual; if (foto) { const o = itens().find(q => q.foto === foto); if (o) { sel = o.k; rola = true; } } const w = janela(); if (typeof fecharJanelas === 'function') fecharJanelas('mvpwin'); w.classList.remove('hidden'); aberto = 'tela'; pedir(); desenhar(); }
   const render = () => desenhar();
   // ---------------- 🎯 01/01: cada pedaço do cartão. Os dados vêm do chefes_uso.js; aqui é só aparência
   const pct = ch => (ch * 100).toFixed(ch < .01 ? 2 : ch < .1 ? 1 : 0).replace('.', ',').replace(/,0$/, '') + '%', HER = { mae: 'Mãe' }, heroi = c => HER[c] || c[0].toUpperCase() + c.slice(1);

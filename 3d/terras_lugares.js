@@ -20,7 +20,7 @@
   addEventListener('terras:fichas', () => {
     const C1 = { cinza: cor(0x66656b), pedra: cor(0x44424b), trilha: cor(0x7f7b7c), praca: cor(0x6c6a6e), roxa: cor(0x3c3646) };
     ficha({ id: 't1', arq: 't1', nome: 'Vila sem Nome', lv: [5, 25], capitulo: 'Livro I, caps. 1 a 4',
-      cid: { z: 't1_vila', n: 'Vila sem Nome', mus: 'q_floresta', u: -20, v: 30, R: 34, y: .5, pu: -14, pv: 45 }, mvp: { u: -118, v: -10, R: 15 },
+      cid: { z: 't1_vila', n: 'Vila sem Nome', mus: 'c_n1', u: -20, v: 30, R: 34, y: .5, pu: -14, pv: 45 }, mvp: { u: -118, v: -10, R: 15 },
       areas: [{ z: 't1_torre', n: 'Fronteira da Ordem', mus: 'q_guerra', u: -94, v: -64, R: 46 }, { z: 't1_cristais', n: 'Campo dos Cristais', mus: 'q_vale', u: 80, v: 95, R: 52 }, { z: 't1_cinzas', n: 'Estrada das Cinzas', mus: 'q_floresta' }],
       torre: [-110, -85], cristais: [80, 95], fila: 1,
       estradas: [[[-194, 70], [-150, 66], [-100, 48], [-60, 36], [-20, 30]], [[-20, 30], [30, 18], [70, -10], [110, -40], [150, -80], [194, -110]], [[-60, 36], [-84, 0], [-102, -44], [-108, -66]], [[30, 18], [52, 50], [72, 78]], [[110, -40], [132, -6], [140, 26]]],
@@ -51,7 +51,7 @@
       const picos = [[-176, 20, .95], [-150, -20, .8], [-96, -96, 1.0], [-128, 132, .9], [-62, 48, .8], [56, 62, .85], [62, -128, 1.0], [186, -30, .8], [190, -120, 1.1], [52, 142, .9], [-182, -140, .9], [102, 58, .7], [-60, -150, .9], [188, 140, .8]];
       const C2 = { pedra: cor(0x4c5264), neve: cor(0xc2cee2), trilha: cor(0x666c80), praca: cor(0x6a7086), parede: cor(0x2c303e) };
       ficha({ id: 't2', arq: 't2', nome: 'Fortaleza dos Guardiões', lv: [30, 50], capitulo: 'Livro I, caps. 20 a 24', abU, vao, ponteU: ponte.u, ponteV: ponte.v, raizU: rz.u, raizV: rz.v, picos, lamp: [[-150, 60], [-106, 24], [-132, -58], [58, -40], [140, 6], [168, 44], [84, 96], [-66, 88]],
-        cid: { z: 't2_fortaleza', n: 'Fortaleza dos Guardiões', mus: 'c_cidadela', u: 116, v: -48, R: 35, y: 2, pu: 106, pv: -38 }, mvp: { u: 150, v: 112, R: 15 },
+        cid: { z: 't2_fortaleza', n: 'Fortaleza dos Guardiões', mus: 'c_n2', u: 116, v: -48, R: 35, y: 2, pu: 106, pv: -38 }, mvp: { u: 150, v: 112, R: 15 },
         areas: [{ z: 't2_ponte', n: 'Ponte dos Céus', mus: 'q_alem', u: -14, v: -20, R: 54 }, { z: 't2_corredor', n: 'Corredor das Imagens', mus: 'm_fundo', u: 116, v: -118, R: 24 }, { z: 't2_salao', n: 'Salão Partido', mus: 'q_guerra', u: 150, v: 112, R: 24 }, { z: 't2_montanhas', n: 'Montanhas Negras', mus: 'q_valdora' }],
         estradas: [[[-194, 90], [-150, 70], [-108, 34], [-84, 0], [-64, -20]], [[36, -20], [62, -34], [80, -48], [116, -48]], [[-194, -90], [-150, -68], [-104, -42], [-64, -20]], [[116, -48], [152, -48], [164, -16], [168, 20], [178, 44], [194, 60]], [[-108, 34], [-84, 74], [-56, curva(-56)]], [[40, curva(40)], [84, 104], [118, 106], [134, 108]], [[168, 20], [162, 62], [154, 94]]],
         planos: [[-194, 90, 7, 2], [-194, -90, 7, 2], [194, 60, 7, 2], [116, -118, 20, 2, 8], [150, 112, 17, 2, 10], [-64, -20, 7, 2], [36, -20, 7, 2]],
@@ -82,7 +82,7 @@
       const C3 = { terra: cor(0x4a3a2a), grama: cor(0x5f8a34), grama2: cor(0x8aa24a), musgo: cor(0x47662c), trilha: cor(0x8a7454), vila: cor(0x86704f), leito: cor(0x5a5040), queima: cor(0x2a2430) };
       ficha({ id: 't3', arq: 't3', nome: 'Vila das Fogueiras', lv: [50, 70], capitulo: 'Livro I, caps. 25 a 27', rio, rioU: 40, pontes: [[px, 34, pr]], velhas: [0, 1], longe: [[-122, -66], [104, 62], [-70, 128], [150, -6]],
         gigantes: [[-134, 74, 0, 1], [92, 104, 1, 1.05], [160, -58, 2, .95], [6, -98, 3, 1.12], [-96, -122, 1, 1], [-176, 140, 2, 1.1], [70, -140, 0, .9]], mvp: { u: 124, v: -122, R: 15, boca: -.35 },
-        cid: { z: 't3_vila', n: 'Vila das Fogueiras', mus: 'c_clareira', u: -40, v: 40, R: 37, y: .6, pu: -34, pv: 46 },
+        cid: { z: 't3_vila', n: 'Vila das Fogueiras', mus: 'c_n3', u: -40, v: 40, R: 37, y: .6, pu: -34, pv: 46 },
         areas: [{ z: 't3_clareira', n: 'Clareira da Estrela Negra', mus: 'q_origem', u: 124, v: -122, R: 24 }, { z: 't3_riacho', n: 'Riacho Novo', mus: 'c_clareira', u: 44, v: 84, R: 26 }, { z: 't3_floresta', n: 'Floresta que Respira', mus: 'q_aster' }],
         estradas: [[[-194, -60], [-140, -42], [-92, -2], [-40, 40]], [[-40, 40], [10, 38], [px, 34], [90, 22], [140, 34], [194, 30]], [[90, 22], [98, -30], [108, -76], [118, -106]], [[-40, 40], [-32, 90], [-22, 130], [-20, 156]]],
         planos: [[-194, -60, 7, .6], [194, 30, 7, .6], [-20, 156, 7, .6], [124, -122, 19, 1.4, 12]],
@@ -113,7 +113,7 @@
       const areia = (u, v) => { const d = costa(u, v), b = 1.45 + morro(u, v, 97) * .55; let y = lerp(b, -7.5, Math.pow(smooth(-18, 34, d), 1.25)); const a = trilhaMar(u, v) + (ru(u / 5, v / 5, 98) - .5) * 1.6, c = hypot(u - mvp.u, v - mvp.v), e = hypot(u - seg.u, v - seg.v); y = lerp(max(y, .12), y, smooth(2.4, 9, a)); y = lerp(max(y, .16), y, smooth(17, 25, c)); return lerp(max(y, .45), y, smooth(5.5, 12, e)); };
       const C4 = { campo: cor(0x4c6450), campo2: cor(0x6a7c70), terra: cor(0x44464c), trilha: cor(0x787e90), areia: cor(0x3a3a4a), seca: cor(0x5c5c6e), molhada: cor(0x1e1f2c), pedra: cor(0x52586c) };
       ficha({ id: 't4', arq: 't4', nome: 'Cais das Três Luas', lv: [70, 95], capitulo: 'Livro I, cap. 27', muroU, portaoV, pierV, pier, costa, trilhaMar, serpe: [118, 55], serpeR: -1.95, mvp,
-        cid: { z: 't4_cais', n: 'Cais das Três Luas', mus: 'c_margem', u: 34, v: 24, R: 34, y: 1.35, pu: 34, pv: 34 },
+        cid: { z: 't4_cais', n: 'Cais das Três Luas', mus: 'c_n4', u: 34, v: 24, R: 34, y: 1.35, pu: 34, pv: 34 },
         zonaDe: (u, v) => u < muroU ? 't4_fim' : naPier(u, v, -3) ? 't4_cais' : null,
         areas: [{ z: 't4_banco', n: 'Banco de Areia', mus: 'q_origem', u: mvp.u, v: mvp.v, R: 26 }, { z: 't4_buzio', n: 'Pedra do Búzio', mus: 'm_eco', u: seg.u, v: seg.v, R: 12 }, { z: 't4_fim', n: 'O Fim do Reino', mus: 'q_alem', u: -130, v: 0, R: 0 }, { z: 't4_costa', n: 'Costa Negra', mus: 'q_entre' }],
         estradas: [[[-194, 30], [-150, 36], [-104, 26], [muroU, portaoV], [-20, 20], [34, 24]], [[34, 24], [56, 30], [190, 30]], [[34, 24], [40, -30], [56, -70], [96, -96], [122, -104]], [[34, 24], [44, 70], [58, 112], [92, 123], [114, 127]]],
@@ -145,7 +145,7 @@
       const alturaP = (u, v, m = 0) => { for (const [a, b, r] of pontes) { const x = (u - a) * cos(r) - (v - b) * sin(r), z = (u - a) * sin(r) + (v - b) * cos(r); if (abs(x) < 6.9 && abs(z) < 2.55 - m) return 1.04 + max(0, sin((x + 6.2) / 12.4 * PI)) * .62; } return null; };
       const C5 = { rua: cor(0xb2aca2), rua2: cor(0x9a958b), ouro: cor(0xa07e3c), jardim: cor(0x5f8442), praca: cor(0xc6c0b4), negra: cor(0x1b151b), negra2: cor(0x322530), veia: cor(0x5a1418), trilha: cor(0x4a3a42), fundo: cor(0x5a7a88) };
       ficha({ id: 't5', arq: 't5', nome: 'Primeira Cidade', lv: [95, 125], capitulo: 'Livro I, caps. 28 a 33', agua, pontes, canalV, beira, pai: [-70, -76], torre: [140, -94], mvp: { u: 134, v: -38, R: 16, boca: -.83 },
-        cid: { z: 't5_cidade', n: 'Primeira Cidade', mus: 'c_solmira', u: U0, v: V0, R: 39, y: 1, pu: -70, pv: 20 }, zonaDe: (u, v) => u > beira ? (hypot(u - 134, v + 38) < 26 ? 't5_colheita' : 't5_planicie') : null,
+        cid: { z: 't5_cidade', n: 'Primeira Cidade', mus: 'c_n5', u: U0, v: V0, R: 39, y: 1, pu: -70, pv: 20 }, zonaDe: (u, v) => u > beira ? (hypot(u - 134, v + 38) < 26 ? 't5_colheita' : 't5_planicie') : null,
         areas: [{ z: 't5_salao', n: 'Salão das Estátuas', mus: 'm_eco', u: -156, v: -124, R: 24 }, { z: 't5_colheita', n: 'Pé da Torre da Colheita', mus: 'q_reiVazio', u: 134, v: -38, R: 26 }, { z: 't5_planicie', n: 'Planície da Colheita', mus: 'q_entre', u: 120, v: 60, R: 0 }, { z: 't5_bairros', n: 'Bairros Vazios', mus: 'q_aster' }],
         estradas: [[[-194, 14], [-150, 14], [-114, 11], [U0 - 32, V0], [U0, V0]], [[U0, V0], [U0 + 32, V0], [0, 10], [beira, 9], [78, 4], [122, 32], [160, 64], [194, 84]], [[U0, V0], [U0, V0 - 32], [U0, -54]], [[U0, V0], [U0, V0 + 32], [-70, 96], [-96, 132]], [[78, 4], [104, -14], [124, -30]], [[-114, 11], [-111, -3], [-111, -18], [-138, -58], [-152, -108]]],
         planos: [[-194, 14, 8, 1], [194, 84, 7, 1], [134, -38, 18, 1.2, 10]], rel: (u, v) => lerp(1, 1.5 + morro(u, v, 121) * 1.5 + max(0, ru(u / 26, v / 26, 125) - .6) * 7, smooth(beira - 2, beira + 20, u)),
@@ -174,7 +174,7 @@
     { const U0 = -60, V0 = 20, C6 = { terra: cor(0x4c4a44), terra2: cor(0x38383a), verde: cor(0x5a8a4e), rua: cor(0xb4aca0), rua2: cor(0x989086), trilha: cor(0x8a8074), negra: cor(0x2a2430), roda: cor(0xa09cb4) }, arv = [10, -96], roda = [60, 110];
       ficha({ id: 't6', arq: 't6', nome: 'Reino da Escolha', lv: [125, 155], capitulo: 'Livro II, caps. 1 a 8', arvore: arv, arvoreR: .35, salao: [U0, 3], roda, portoes: [-1.2, 1.571, 2.7], mvp: { u: 130, v: 60, R: 18, boca: -2.3 },
         raizes: [[38, 4, -1.144, 2, 1], [-136, 64, -.88, 0, 1], [148, -27, -1.37, 1, 1.15], [46, -86, .5, 0, 1.1], [-24, -108, 1.9, 2, 1], [30, -132, -.6, 1, 1.2], [88, -66, 1.1, 0, .9], [-96, -60, .4, 1, 1.1], [86, 142, .9, 2, .8], [-30, 104, -.5, 1, 1]],
-        cid: { z: 't6_cidade', n: 'Reino da Escolha', mus: 'c_cidadela', u: U0, v: V0, R: 40, y: 1.2, pu: -60, pv: 25 },
+        cid: { z: 't6_cidade', n: 'Reino da Escolha', mus: 'c_n6', u: U0, v: V0, R: 40, y: 1.2, pu: -60, pv: 25 },
         areas: [{ z: 't6_campo', n: 'Campo dos Reis', mus: 'q_guerra', u: 130, v: 60, R: 32 }, { z: 't6_roda', n: 'Roda das Seis Portas', mus: 'q_alem', u: 60, v: 112, R: 27 }, { z: 't6_arvore', n: 'Árvore das Quatro Marcas', mus: 'q_origem', u: -6, v: -70, R: 40 }, { z: 't6_flores', n: 'Estrada das Flores Negras', mus: 'q_entre' }],
         estradas: [[[-194, 92], [-160, 84], [-126, 56], [-100, 35.6], [-80, 28], [U0, 25]], [[U0, 25], [-38, 20], [-17, 20], [16, 14], [60, -6], [110, -20], [160, -30], [194, -30]], [[-38, 20], [-38, -2], [-41.6, -18.9], [-30, -48], [-8, -72]], [[16, 14], [34, 44], [52, 78], [58, 94]], [[60, -6], [92, 24], [114, 45], [122, 52]]],
         planos: [[-194, 92, 8, 1.4], [194, -30, 8, 1.4], [130, 60, 20, 1.2, 10], [60, 110, 24, 1.4, 9], [10, -96, 15, 1.6, 16], [-150, -130, 12, 1.4, 9]],
@@ -208,7 +208,7 @@
         torres: [[-160, -22, 1, 1.57], [-30, 62, 0, .2], [-132, 112, 2, .5], [68, -18, 2, 1], [82, 72, 0, -.6], [-20, -90, 1, .3], [-146, -112, 0, 1], [100, -122, 1, -1.2], [190, -22, 0, -1.57], [58, 112, 2, 2.6], [-188, 142, 1, 0], [178, 142, 2, 0], [14, -132, 0, .8]], altas: [[-3, -111, .89, 33], [70, 92, -2.034, 29]],
         brancas: [[-34, -6, 0, .4, 1], [102, -34, 1, 1, .95], [-116, -130, 0, 2, .9], [58, 62, 1, .3, .8], [-164, 142, 1, 1.2, 1], [172, -142, 0, .5, .9], [150, 128, 1, 2.2, .85]],
         predios: [[-46, 38, 0, PI], [-8, 36, 3, PI], [-12, -2, 1, 0], [6, 0, 2, 0], [56, 40, 1, PI], [52, 0, 0, 0], [-62, 92, 0, -2.3], [-98, 118, 2, .8], [-22, 116, 3, 0], [156, -36, 1, -.9], [110, -62, 2, .6], [172, -86, 0, -1.57], [-110, -84, 0, 1.2], [-54, -82, 3, -1.3], [-172, 32, 1, .6], [-60, -140, 2, .4], [40, -96, 0, .3], [60, -150, 3, 0], [176, 52, 0, -1.6], [172, 92, 2, -2], [92, 152, 1, PI], [30, 92, 2, 0], [-186, -96, 3, 1.3], [-184, 104, 0, 1.2]],
-        cid: { z: 't7_praca', n: 'Praça do Primeiro Dia', mus: 'c_margem', u: U0, v: V0, R: 36, y: 1, pu: U0, pv: V0 + 8 },
+        cid: { z: 't7_praca', n: 'Praça do Primeiro Dia', mus: 'c_n7', u: U0, v: V0, R: 36, y: 1, pu: U0, pv: V0 + 8 },
         areas: [{ z: 't7_trono', n: 'Salão do Primeiro Rei', mus: 'q_reiVazio', u: 140, v: 66, R: 30 }, { z: 't7_bosque', n: 'Bosque das Torres', mus: 'm_eco', u: 124, v: -40, R: 66 }, { z: 't7_rios', n: 'Ruas de Luz', mus: 'q_origem' }], estradas,
         planos: [[-194, 72, 8, 1], [194, -112, 8, 1], [140, 66, 26, 1, 8]], rel: (u, v) => 1 + morro(u, v, 171) * 1.6 * smooth(7, 24, rio(u, v)) * smooth(6, 16, hypot(u - U0, v - V0) - 36),
         pos(u, v, b) { const q = alturaP(u, v); if (q !== null) return q; const r = rio(u, v); return r < 0 ? -2.2 : r < 7 ? lerp(1, b, r / 7) : b; }, chaoY: (u, v, y) => rio(u, v) < 0 ? -2.2 : alturaP(u, v) !== null ? .9 : y, fora: (u, v, r) => rio(u, v) < r && alturaP(u, v, r * .5) === null,
@@ -237,7 +237,7 @@
       ficha({ id: 't8', arq: 't8', nome: 'Cidade que Não Existia', lv: [185, 215], capitulo: 'Livro II, caps. 9 a 11', torreR: 0, casas, rios, cacos, estradas, mapa: [-54.5, 11], mvp: { u: 120, v: -80, R: 19, boca: -.39 }, cabeca: [128, -99.5, -.39],
         soltas: [[-70, 30, 0, 15], [-104, -30, .9, 17], [-36, 14, 1.2, 16], [60, 58, .4, 20], [-22, -100, 1.1, 18]], portasS: [[-150, -52, 0, .6], [-32, 64, 1, -.4], [22, 46, 2, .3], [70, 0, 0, -1.2], [-8, -72, 1, .9], [70, 92, 2, 2.4], [-152, 34, 1, 1.2], [164, -8, 0, -1.6], [-98, -96, 2, .2]],
         lumes: beiras(estradas, (u, v) => hypot(u - U0, v - V0) > 15 && abs(u) < 186 && !casas.some(c => hypot(c[0] - u, c[1] - v) < 7) && !rios.some(c => hypot(c[0] - u, c[1] - v) < 6) && hypot(u - 120, v + 80) > 23),
-        cid: { z: 't8_cidade', n: 'Cidade que Não Existia', mus: 'c_clareira', u: U0, v: V0, R: 44, y: 1.1, pu: U0, pv: 17 },
+        cid: { z: 't8_cidade', n: 'Cidade que Não Existia', mus: 'c_n8', u: U0, v: V0, R: 44, y: 1.1, pu: U0, pv: 17 },
         areas: [{ z: 't8_luto', n: 'Campo do Luto', mus: 'q_guerra', u: 120, v: -80, R: 30 }, { z: 't8_cacos', n: 'Mar de Mundos Partidos', mus: 'q_alem', u: 130, v: 90, R: 76 }, { z: 't8_fora', n: 'Fora do Ciclo', mus: 'm_eco' }],
         planos: [[-194, -90, 8, 1.2], [194, 60, 8, 1.2], [120, -80, 24, 1.2, 10], [-176, 20, 9, 1.4, 9]], rel: (u, v) => 1.2 + morro(u, v, 191) * 2.2 + max(0, ru(u / 28, v / 28, 195) - .6) * 8 * smooth(4, 14, rios.reduce((m, c) => min(m, hypot(c[0] - u, c[1] - v)), 99)),
         mix(u, v, y, d) {
@@ -267,7 +267,7 @@
       ficha({ id: 't9', arq: 't9', nome: 'Auren', lv: [215, 255], capitulo: 'Livro II, caps. 21 a 26', rioU: 10, rioC, pontes, cinza, portoes: [-1.388, 1.677, .25], casas, templo: [-106, -4, .742], hosped: [-51, 42, -2.204], coreto: [-62, 0], moinho: [-30, 138, .9], trigal: [-106, 122], estrela: [140, -45],
         feira: [[-101, 36, 2.4], [-94, 42, 2.8], [-72, 37, -2.6], [-65, 31, -2.1], [-69, 9, -.8], [-98, 14, 1.0], [-78, 3, -.3]], varais: [[-117, 27.4, 1.53], [-45, 16.4, 1.35], [-76, 57, .2]], mvp: { u: S9[0], v: S9[1], R: 18, boca: -1.043 },
         lumes: beiras(estradas, (u, v) => hypot(u - U0, v - V0) > 12 && abs(hypot(u - U0, v - V0) - 52) > 5 && abs(u) < 186 && rio(u, v) > 5 && cinza(u, v) < .2 && !casas.some(c => hypot(c[0] - u, c[1] - v) < 5)),
-        cid: { z: 't9_cidade', n: 'Auren', mus: 'c_solmira', u: U0, v: V0, R: 50, y: 1.1, pu: -88, pv: 30 },
+        cid: { z: 't9_cidade', n: 'Auren', mus: 'c_n9', u: U0, v: V0, R: 50, y: 1.1, pu: -88, pv: 30 },
         areas: [{ z: 't9_cratera', n: 'Cratera da Estrela Negra', mus: 'q_reiVazio', u: S9[0], v: S9[1], R: 30 }, { z: 't9_cinza', n: 'Campo sem Cor', mus: 'm_eco', u: S9[0] - 30, v: S9[1] + 26, R: 62 }, { z: 't9_campos', n: 'Campos de Auren', mus: 'q_alem' }], estradas,
         planos: [[-194, 42, 8, 1.4], [194, 122, 8, 1.4], [S9[0], S9[1], 15, -1.6, 15], [-150, -128, 9, 1.6, 10], [-30, 138, 7, 5.4, 16]], rel: (u, v) => lerp(.3, 1.3 + morro(u, v, 221) * 2.8 + monte(u, v, -30, 138, 34, 2.6), smooth(3, 22, rio(u, v))) + max(0, 1 - abs(hypot(u - S9[0], v - S9[1]) - 32) / 9) * 2.0,
         pos(u, v, b) { const q = alturaP(u, v); if (q !== null) return q; const r = rio(u, v); return r < 0 ? max(-2.2, -.4 + r * .6) : r < 4 ? lerp(-.4, b, r / 4) : b; }, chaoY: (u, v, y) => alturaP(u, v) !== null && rio(u, v) < 2 ? max(-2.2, -.4 + min(0, rio(u, v)) * .6) : y, fora: (u, v, r) => rio(u, v) < r - .4 && alturaP(u, v, r * .5) === null,
@@ -296,7 +296,7 @@
       const A10 = [-2.8, -2.36, -1.96, -1.16, -.76, -.38, .42, .8, 1.16, 1.96, 2.36, 2.8], casas = A10.map((a, i) => [U0 + sin(a) * 36, V0 + cos(a) * 36, i, a + PI]), estradas = [[[-194, 20], [-160, 18], [-136, 16], [-106, 15], [-97, 21]], [[-97, 21], [U0, 27], [-74, 23], [-40, 14], [0, 8], [30, 2], [60, 2], [90, 14], [110, 27]], [[60, 2], [80, -24], [92, -46], [93, -58]], [[92, -46], [130, -70], [160, -96], [180, -109]], [[U0, 27], [-84, 70], [-60, 110], [-20, 126], [20, 128]]];
       ficha({ id: 't10', arq: 't10', nome: 'Cidade das Chamas Azuis', lv: [255, 300], capitulo: 'Livro II, caps. 27 e 36 a 41', beira, casas, torre: [U0, V0 - 39, 0], arvore: [96, -78], arco: [186, -113, -.965], escadas: [[62, -144, 3.4, 11], [150, 134, .3, 12], [190, 16, 1.5, 10]], mvp: { u: S10[0], v: S10[1], R: 18, boca: -2.18 },
         lumes: beiras(estradas, (u, v) => u < beira - 6 && hypot(u - U0, v - V0) > 13 && abs(u) < 186 && !casas.some(c => hypot(c[0] - u, c[1] - v) < 5)),
-        cid: { z: 't10_cidade', n: 'Cidade das Chamas Azuis', mus: 'c_margem', u: U0, v: V0, R: 48, y: 1.1, pu: U0, pv: V0 + 14 },
+        cid: { z: 't10_cidade', n: 'Cidade das Chamas Azuis', mus: 'c_n10', u: U0, v: V0, R: 48, y: 1.1, pu: U0, pv: V0 + 14 },
         areas: [{ z: 't10_circulo', n: 'Círculo da Ausência', mus: 'q_reiVazio', u: S10[0], v: S10[1], R: 30 }, { z: 't10_arvore', n: 'Árvore dos Nomes', mus: 'q_origem', u: 93, v: -58, R: 40 }, { z: 't10_vidro', n: 'Planície de Vidro', mus: 'q_entre', u: 120, v: 110, R: 0 }, { z: 't10_noite', n: 'Campos da Noite Azul', mus: 'q_aster' }], zonaDe: (u, v) => u > beira ? (hypot(u - S10[0], v - S10[1]) < 30 ? 't10_circulo' : hypot(u - 93, v + 62) < 40 ? 't10_arvore' : 't10_vidro') : null, estradas,
         planos: [[-194, 20, 8, 1.2], [-146, -112, 8, 1.3, 9]], rel: (u, v) => lerp(1.25 + morro(u, v, 241) * 2.4 + max(0, ru(u / 27, v / 27, 245) - .58) * 7, 1, smooth(beira - 18, beira + 3, u)), semBorda: u => u > beira,
         mix(u, v, y, d) {
@@ -319,7 +319,7 @@
   }, { once: true });
 
   /* as bocas nos mapas antigos */
-  const ABERTO = true || (/^(localhost|127)/.test(location.hostname) && /terras/.test(location.hash));   /* falso: as passagens ainda não existem para ninguém (falta terminar) */
+  const ABERTO = true;   /* 02/01: abertas para todos desde a versão 512 (falso fecha as duas sem mexer no resto) */
   if (ABERTO) FORA.push({ reg: 'valdora', x: 30, z: -838, olha: 0, chega: 8, para: 't2', porta: 1, r: 2.6, cor: 0x6ac8ff, nome: 'a plataforma de pedra, a oeste das ruínas', lv: 28, fechada: 'As runas da plataforma continuam apagadas. <b>Ainda não.</b>' });
   if (ABERTO) FORA.push({ reg: 'reino', x: -6, z: 80.5, olha: PI, chega: 7, para: 't1', porta: 0, r: 2.6, nome: 'a trilha entre as duas pedras, no sul dos Campos Dourados', lv: 0 });
   dispatchEvent(new Event('terras:fichas'));
