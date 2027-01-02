@@ -1,8 +1,8 @@
 # Estado do jogo (atualizar ao fim de cada trabalho)
 
-Última atualização: 01/01/2027 (noite).
+Última atualização: 02/01/2027 (madrugada).
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 511, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 02/01 · 512, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,8 +12,8 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 511**
-- `sw.js`: dancarina-v661 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v656
+- Tela de entrada: **versão 02/01 · 512**
+- `sw.js`: dancarina-v662 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v657
 - Último aviso em `3d/avisos.js`: o do alto da lista `NOVIDADES`
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
@@ -30,8 +30,20 @@ Ele: "Tem muita coisa pra fazer vai anotando", "Se precisar de ajuda pede pra ou
    d. ~~"as skins influenciar nas imagens das skill saindo"~~: as habilidades saem na cor da skin (508).
 4. **Obra grande do Rone (01/01, à noite)**: MVPs novos ("Vamos aumentar para 10 Boss no jogo") e **cem missões principais contando a história do livro**, com a ajuda da conversa dos desenhos ("que nem lá ela fez no
    jogo dela"). Uma parte do pedido é **SEGREDO**, regra dele: não escrever o que é em aviso, guia, mapa, tela de ajuda, neste arquivo nem em conversa pública. Quem continuar: ler o pedido com ele e ver o código.
+   **No ar na 512** (os dez chefes e as cem missões). O que falta está no cabeçalho de `3d/terras.js` e na lista de tarefas da conversa do MMO.
 5. Depois disto: seguir a revisão dos eventos, abaixo.
 6. Para a próxima revisão do AUTO: na Floresta Morta às vezes um bicho se enfia entre as árvores, num lugar aonde o herói não chega, e o AUTO fica uns 18 s parado olhando para ele (já era assim em 25/12; `caminhos.js floresta` mostra em `bichoRuim`).
+
+## Feito em 02/01: dez chefes novos (versão 02/01 · 512)
+Rone: "Vamos aumentar para 10 Boss no jogo", "Coloca os Mvp na lista". Os lugares são segredo (regra dele): na janela dos chefes aparece "Lugar desconhecido" para quem ainda não achou, e é assim que fica.
+- **`3d/terras_mvp.js`** (nome, nível, hora, prêmio) e **`3d/terras/mvps.js`** (corpo e golpes). Um chefe a cada 15 minutos, sempre na mesma ordem: cada um volta de 2h30 em 2h30 e fica 14 min. Os quatro de campo antigos não mudaram.
+  A vida é uma só para todos e conta em segundos de luta (`Forca.coletivo`), no nível de quem luta. **Não precisou publicar o servidor**: ele já guarda quem derrubou `fb:<nome>`.
+- Cada um tem golpes só dele, que saem do **relógio**: todos os aparelhos veem o mesmo passo e o mesmo golpe, sem gastar internet. Formas do chão vermelho, "Não se mexa", puxão e círculo que salva: ver o cabeçalho do arquivo. O automático desvia.
+- As esculturas são da conversa dos desenhos (`kravenox-jogar`, ramo `claude/new-session-7fm2ni`, `kit-kravenox/mvps/`). Entram pelo `scripts/criaturas.py`; `scripts/partes_criaturas.py` diz de quem é cada ponto do corpo, para um braço não esticar no outro.
+- **Só eles soltam:** dez chapéus esculpidos aqui (`3d/terras_chapeus.js`), cada um com um DOM próprio (`I.dom`) e que crescem com quem usa, e dez Cartas de Mestre. Chapéu 5% e carta 0,5% por vitória.
+- Cartas novas com retrato: `3d/terras_cartas.js` e `scripts/retratos` (o fundo de cada uma é a pintura do lugar).
+- Testado: cada luta vista de perto, derrotar e receber o prêmio, o automático, **dois jogos lutando juntos** (mesma posição, mesmo golpe, vida somada), memória estável indo e voltando. **Não testado** em iPhone, Android nem Mac de verdade.
+- `caminhos.js`: o presente de boas-vindas abria no meio do trajeto e parava o herói de teste; agora o teste começa sem ele e diz quem mandou parar.
 
 ## Feito em 01/01 à noite: voz ao vivo no grupo (versão 01/01 · 511)
 Rone: "Perguntaram agora se dá pra virar canal de voz", "entram no chat do grupo, libera o microfone e ali todo mundo conversa em tempo real sem precisar de um Discord".

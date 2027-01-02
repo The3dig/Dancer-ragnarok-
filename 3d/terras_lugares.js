@@ -319,7 +319,7 @@
   }, { once: true });
 
   /* as bocas nos mapas antigos */
-  const ABERTO = false || (/^(localhost|127)/.test(location.hostname) && /terras/.test(location.hash));   /* falso: as passagens ainda não existem para ninguém (falta terminar) */
+  const ABERTO = true || (/^(localhost|127)/.test(location.hostname) && /terras/.test(location.hash));   /* falso: as passagens ainda não existem para ninguém (falta terminar) */
   if (ABERTO) FORA.push({ reg: 'valdora', x: 30, z: -838, olha: 0, chega: 8, para: 't2', porta: 1, r: 2.6, cor: 0x6ac8ff, nome: 'a plataforma de pedra, a oeste das ruínas', lv: 28, fechada: 'As runas da plataforma continuam apagadas. <b>Ainda não.</b>' });
   if (ABERTO) FORA.push({ reg: 'reino', x: -6, z: 80.5, olha: PI, chega: 7, para: 't1', porta: 0, r: 2.6, nome: 'a trilha entre as duas pedras, no sul dos Campos Dourados', lv: 0 });
   dispatchEvent(new Event('terras:fichas'));

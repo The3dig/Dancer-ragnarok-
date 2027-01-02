@@ -81,7 +81,7 @@ const Offline = (() => {
 
   // ---------------- a conta de quando volta
   function recompensar(doServidor) {
-    const o = S(), L = o.ligado; if (!L) return;
+    const o = S(), L = o.ligado; if (!L) return; if (typeof Terras !== 'undefined') L.bichos.forEach(Terras.garante);   /* bicho de um lugar que entra no jogo só depois do login */
     const fim = Math.min(Date.now(), o.ate), ini = o.saiu || o.vivo || L.t;
     let fora = Math.max(0, (fim - ini) / 1000), seg = Math.min(fora, restaHoje());
     if (doServidor) { fora = doServidor.fora; seg = doServidor.seg; }   // ⏱️ o servidor manda: quanto tempo passou e quanto vale hoje

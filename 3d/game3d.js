@@ -1138,6 +1138,7 @@ instanced(cardGeo([0, 1, 2].map(k => [0, 0.7, 0, k * Math.PI / 3, 0, 2.0, 1.5, -
 }
 // grama que balança e flores
 const windU = { value: 0 };
+const naCinza = (x, z) => x > -9 && x < -3 && z > 66 && z < 88;   /* um pedaço dos Campos onde nada nasce. A planta fica com tamanho zero em vez de sair da lista: tirar mudaria o sorteio de tudo o que vem depois */
 {
   // trigo: tufos de espigas (textura desenhada) que ondulam com o vento, em ondas que correm pelo campo
   const c = document.createElement('canvas'); c.width = 128; c.height = 256; const g = c.getContext('2d');
@@ -1164,7 +1165,7 @@ const windU = { value: 0 };
   };
   const wg = cardGeo([0, 1, 2].map(k => [0, 0.6, 0, k * Math.PI / 3, 0, 1.2, 1.2, -0.6, true]));
   const clumps = window.WHEAT_STALKS.filter((_, i) => i % 2 === 0);
-  window.wheat = instanced(wg, wm, clumps, (o, p, q, s, c) => { p.set(o.x, height(o.x, o.z), o.z); s.set(1, o.h, 1); q.setFromEuler(new THREE.Euler(0, o.x * 2.3 + o.z, 0)); c.setHSL(0.122 + rr(-0.012, 0.012), 0.62, 0.70 + rr(-0.08, 0.07)); });
+  window.wheat = instanced(wg, wm, clumps, (o, p, q, s, c) => { p.set(o.x, height(o.x, o.z), o.z); s.set(1, o.h, 1); if (naCinza(o.x, o.z)) s.setScalar(0); q.setFromEuler(new THREE.Euler(0, o.x * 2.3 + o.z, 0)); c.setHSL(0.122 + rr(-0.012, 0.012), 0.62, 0.70 + rr(-0.08, 0.07)); });
   window.wheat.castShadow = false;
 }
 {
@@ -1180,7 +1181,7 @@ const windU = { value: 0 };
   };
   const N = TOUCH ? 3800 : 9000, list = [];   /* 23/12: era 2200 no celular; como só o de perto é desenhado, cabe mais capim */
   for (let i = 0; i < N * 3 && list.length < N; i++) { const x = rr(-WX + 6, 44), z = rr(-WZ + 6, WZ - 6); if (grassOk(x, z)) list.push({ x, z, s: rr(0.45, 0.85), r: rr(0, TAU) }); }
-  const grass = instanced(gg, gm, list, (o, p, q, s, c) => { p.set(o.x, height(o.x, o.z), o.z); s.set(o.s, o.s * rr(0.8, 1.3), o.s); q.setFromEuler(new THREE.Euler(0, o.r, 0)); c.setHSL(0.2 + rr(0, 0.05), 0.2, 0.85 + rr(-0.08, 0.08)); });
+  const grass = instanced(gg, gm, list, (o, p, q, s, c) => { p.set(o.x, height(o.x, o.z), o.z); s.set(o.s, o.s * rr(0.8, 1.3), o.s); if (naCinza(o.x, o.z)) s.setScalar(0); q.setFromEuler(new THREE.Euler(0, o.r, 0)); c.setHSL(0.2 + rr(0, 0.05), 0.2, 0.85 + rr(-0.08, 0.08)); });
   grass.castShadow = false; window.grassIM = grass;
   /* as flores são de campos.js (bosque.js pinta as figuras) */
 }

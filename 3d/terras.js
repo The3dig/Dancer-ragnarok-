@@ -251,6 +251,7 @@ const Terras = (() => {
   }
 
   return { _scripts: scripts, _sai: () => desmonta(), FI, POR, FORA, ficha, arte, de, h, out, zona, mapaDe, inTerra, estrada, cidade, rota, VELHO, luz, update, foto, criarRemoto, visto, marca, vai, registra, pessoa, onde, vagas, PERTO_DE, GLOW, ru, hsh, morro, forma, npc, aberto,
+    garante: t => { const m = /^(t\d+)_/.exec(t || ''); if (m && POR[m[1]]) registra(POR[m[1]]); },
     cidadeDe: z => { const i = FI.findIndex(q => q.cid.z === z), L = FI[i], g = L && (L.gente || []).find(q => q.id === 'warp'); return g ? { L, i, nome: L.nome, x: L.X(g.u) + 1.7, z: L.Z(g.v) + 1.7 } : null; },
     get dentro() { return M ? M.L : null; }, get M() { return M; }, casa: z => { const L = FI.find(q => q.cid.z === z); return L ? { x: L.X(L.cid.pu === undefined ? L.cid.u : L.cid.pu), z: L.Z(L.cid.pv === undefined ? L.cid.v + 4 : L.cid.pv) } : null; }, map: id => POR[id] && POR[id].map, nomeDe: id => POR[id] && POR[id].nome, coloca, carrega };
 })();
