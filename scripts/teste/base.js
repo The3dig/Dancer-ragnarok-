@@ -14,7 +14,7 @@ fs.mkdirSync(FOTOS, { recursive: true });
 
 const passo = m => { if (process.env.PASSOS) console.log('passo:', m); };
 async function abrir({ hash = '', celular = true, classe = null } = {}) {
-  const b = await chromium.launch(process.env.PORTA || process.env.DEPURA ? { args: ['--remote-debugging-port=' + (process.env.PORTA || process.env.DEPURA)] } : {});   /* PORTA: deixa outros scripts conversarem com este jogo (vivo.js) */
+  const b = await chromium.launch(process.env.PORTA || process.env.DEPURA ? { args: ['--remote-debugging-port=' + (process.env.PORTA || process.env.DEPURA), ...(process.env.VOZ ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required'] : [])] } : {});   /* VOZ=1: microfone de mentira (apita), para a voz do grupo */   /* PORTA: deixa outros scripts conversarem com este jogo (vivo.js) */
   /* TELA=1: iPhone com o app da Tela de Início medindo 59 pontos a menos (a faixa preta) */
   const ctx = await b.newContext(process.env.TELA ? { ...devices['iPhone 13 landscape'], viewport: { width: 932, height: 371 }, screen: { width: 430, height: 932 } } : celular ? { ...devices['iPhone 13 landscape'], viewport: { width: 844, height: 390 } } : { viewport: { width: 1280, height: 720 } });
   if (process.env.TELA) await ctx.addInitScript(() => { Object.defineProperty(navigator, 'standalone', { get: () => true }); });

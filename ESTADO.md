@@ -2,7 +2,7 @@
 
 Última atualização: 01/01/2027 (noite).
 
-> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 510, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
+> **AVISO PARA AS OUTRAS CONVERSAS (01/01): A PONTA CERTA É O RAMO `claude/dazzling-curie-x3vig3`** (versão 01/01 · 511, a conversa do MMO voltou a trabalhar nele). O último commit dele junta tudo o que está no ar, de todas as conversas até aqui.
 > Antes de continuar qualquer trabalho: `git fetch origin claude/dazzling-curie-x3vig3` e juntar (a fila e a ponta de agora estão em `/mnt/project-files/mmo-publicacoes.md`). Os ramos `claude/project-thread-mfexiq`, `claude/project-thread-6eb5ip`, `claude/project-thread-68jtq6`, `claude/project-thread-e3bbmb`, `claude/npcs-esculpidos-qty1pb`, `claude/grupo-skins-bots-2suxji`, `claude/project-thread-9bxi9u`, `claude/loja-de-beleza-0ie2r6`, `claude/equipamento-nivel-20-ymecvb`, `claude/defeitos-novos-mmo-bxrqap`, `claude/project-thread-9bxi9u`, `claude/ir-ate-a-missao-a5qivz`, `claude/project-thread-qyeiob`, `claude/project-thread-gjoswa`, `claude/dazzling-curie-x3vig3`, `claude/project-thread-iljspn` e `claude/project-thread-955gu7` são **antigos**: publicar a partir deles tira do ar o que veio depois.
 > Se um ramo mais novo publicar depois deste, é ele que vale: a versão maior no alto desta página ganha. Quem publicar troca o nome do ramo aqui.
 > **Para a conversa do MMO:** os **Atributos claros** que você deixou sem salvar em 26/12 foram recuperados do registro da conversa, terminados e estão no ar. Antes de juntar, guarde a sua cópia não salva
@@ -12,8 +12,8 @@
 
 ## Versões publicadas
 
-- Tela de entrada: **versão 01/01 · 510**
-- `sw.js`: dancarina-v660 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v655
+- Tela de entrada: **versão 01/01 · 511**
+- `sw.js`: dancarina-v661 · site (`kravenox-jogar/mmo/sw.js`): kravenox-mmo-v656
 - Último aviso em `3d/avisos.js`: o do alto da lista `NOVIDADES`
 
 (O `scripts/publicar.sh` sobe tudo isso sozinho; aqui é só para conferir.)
@@ -32,6 +32,14 @@ Ele: "Tem muita coisa pra fazer vai anotando", "Se precisar de ajuda pede pra ou
    jogo dela"). Uma parte do pedido é **SEGREDO**, regra dele: não escrever o que é em aviso, guia, mapa, tela de ajuda, neste arquivo nem em conversa pública. Quem continuar: ler o pedido com ele e ver o código.
 5. Depois disto: seguir a revisão dos eventos, abaixo.
 6. Para a próxima revisão do AUTO: na Floresta Morta às vezes um bicho se enfia entre as árvores, num lugar aonde o herói não chega, e o AUTO fica uns 18 s parado olhando para ele (já era assim em 25/12; `caminhos.js floresta` mostra em `bichoRuim`).
+
+## Feito em 01/01 à noite: voz ao vivo no grupo (versão 01/01 · 511)
+Rone: "Perguntaram agora se dá pra virar canal de voz", "entram no chat do grupo, libera o microfone e ali todo mundo conversa em tempo real sem precisar de um Discord".
+- **`3d/voz_grupo.js`**: a voz vai direto de um aparelho para o outro (WebRTC, até 8 pessoas). O servidor só entrega o "aperto de mão", pela mensagem `voz` que ele já repassava desde novembro (uma a cada 2 s por jogador): **não precisou publicar o servidor**.
+  Microfone na fila de botões da esquerda e no chat, só para quem está em grupo. Começa desligado. Na janela: mudo, calar uma pessoa, quem está falando, sair. A música baixa enquanto alguém fala. Sair do grupo sai da conversa.
+- A ligação é guardada pelo **nome** (o código do jogador muda quando a internet cai e volta; testado: a voz continua). Quem oferece é o de código menor. Telefone tocou ou o aplicativo foi para trás: pega o microfone de novo ao voltar (`renova`).
+- **Limite conhecido:** sem servidor de retransmissão, em algumas redes de celular a ligação direta não passa; depois de três tentativas (uns 28 s) aparece "Sem ligação direta". Se acontecer com a turma, o caminho é o serviço de retransmissão da Cloudflare (mexe na conta dele: perguntar antes).
+- Testado com dois e três jogos abertos neste computador, com microfone de mentira (`VOZ=1` no `vivo.js`). **Não testado** em iPhone, Android nem Mac de verdade.
 
 ## Feito em 01/01 à noite: boas-vindas, caderninho de amigos e a caça da missão (versão 01/01 · 510)
 - **Presente de boas-vindas** (o Rone: "Prepara prêmio de boas vindas vai entrar uma galera pra jogar"): `3d/boasvindas.js`. Personagem novo (ou até o nível 10) recebe a caixa do céu na praça (a do `gorro.js`, com `coisa`), já vestido, e mais seis

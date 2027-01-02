@@ -338,7 +338,7 @@ const Grupo = (() => {
   }
   function tocar(id) { const u = VOZES.get(id); if (!u) return; const au = new window.Audio(u); au.play().catch(() => log('🎤 Toque no ▶ do recado no chat para ouvir.', 'sys')); }
   function recebeu(m) {
-    if (!m || !m.a || !doGrupo(m.de)) return;
+    if (!m || !m.a || !doGrupo(m.de)) return; if (m.mime === 'rtc1') { if (typeof VozGrupo !== 'undefined') VozGrupo.sinal(m); return; }   /* 02/01: o aperto de mão da voz ao vivo (voz_grupo.js) */
     try {
       const bin = atob(m.a), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
       const url = guardar(new Blob([u8], { type: m.mime || 'audio/webm' }), m.n || '?', m.seg);
