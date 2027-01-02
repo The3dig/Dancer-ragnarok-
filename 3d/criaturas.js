@@ -167,7 +167,7 @@ const Criaturas3D = (() => {
   function material(nome, X, u) {
     const D = F[nome], m = new THREE.MeshLambertMaterial({ map: X.cor, emissiveMap: X.brilho, emissive: 0xffffff, side: THREE.DoubleSide });
     m.onBeforeCompile = sh => { Object.assign(sh.uniforms, u);
-      sh.vertexShader = GLSL + `void mexe(inout vec3 p, inout vec3 n){ ${D.mexe} }\n` + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 pM = position, nM = normal; mexe(pM, nM); vec3 objectNormal = nM;').replace('#include <begin_vertex>', 'vec3 transformed = pM;');
+      sh.vertexShader = (D.parte ? 'attribute vec4 _parte;\n' : '') + GLSL + `void mexe(inout vec3 p, inout vec3 n){ ${D.mexe} }\n` + sh.vertexShader.replace('#include <beginnormal_vertex>', 'vec3 pM = position, nM = normal; mexe(pM, nM); vec3 objectNormal = nM;').replace('#include <begin_vertex>', 'vec3 transformed = pM;');
       sh.fragmentShader = 'uniform float uPulso, uDor, uSat; uniform vec3 uBorda, uTom, uBri;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>\n { float l0 = dot(diffuseColor.rgb, vec3(.3, .59, .11)); diffuseColor.rgb = mix(vec3(l0), diffuseColor.rgb, uSat) * uTom * ${(D.luz || (D.comum ? 2.1 : 1.45)).toFixed(2)}; }`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= uPulso * uBri;')
         .replace('#include <output_fragment>', '{ float fr = 1. - saturate(abs(dot(normalize(vViewPosition), normalize(normal)))); outgoingLight += uBorda * pow(fr, 3.6) * .24; outgoingLight += vec3(.85, .30, .22) * uDor * (.30 + fr); }\n#include <output_fragment>'); };
     m.customProgramCacheKey = () => 'criatura' + nome; return m;
@@ -176,7 +176,7 @@ const Criaturas3D = (() => {
 
   // ---------------- pendurar no bicho: r.g, r.h e r.anim, como os outros modelos (modelos3d.js)
   function pendura(nome, type, r, H, antigo, V = {}) {
-    const D = F[nome], k = H / D.h, u = novoU(D, V), corpo = new THREE.Group(), ph = Math.random() * 10; r.g.add(corpo); r.m3 = true; r.mats = []; r.body = corpo; r.h = H + (D.voa || 0) * k * .5; let malha = null, ult = null, passo = ph, mv = 0, fora = false, velho = null, ax = null, az = 0;
+    const D = F[nome], k = H / D.h, u = novoU(D, V), corpo = new THREE.Group(), ph = Math.random() * 10; r.g.add(corpo); r.m3 = true; r.mats = []; r.body = corpo; r.u = u; r.h = H + (D.voa || 0) * k * .5; let malha = null, ult = null, passo = ph, mv = 0, fora = false, velho = null, ax = null, az = 0;
     r.g.addEventListener('removed', () => { fora = true; if (malha) malha.material.dispose(); });
     /* enquanto baixa, o modelo de antes */
     const espera = setTimeout(() => { if (malha || fora || !antigo) return; velho = { g: new THREE.Group() }; try { antigo(type, velho); r.g.add(velho.g); } catch (e) { velho = null; } }, 500);
@@ -187,7 +187,7 @@ const Criaturas3D = (() => {
       if (D.volta) { const an = ax === null ? 0 : Math.hypot(m.x - ax, m.z - az), p0 = passo; ax = m.x; az = m.z; if (an < 2) passo += 6.28318 * an / (D.volta * k * (r.g.scale.x || 1)); if (V.peso && mv > .5 && Math.floor(passo / PI) !== Math.floor(p0 / PI)) pisada(m, r, k, Math.floor(passo / PI) % 2 ? -1 : 1); }
       else passo += dt * (1.2 + (D.h > 5 ? 3.2 : 4.6) * mv);
       u.uT.value = (time + ph) % 1000; u.uPasso.value = passo; u.uMv.value = mv; u.uGolpe.value = Math.sin(sw * PI) * (sw > .5 ? 1 : .96); /* 25/12: a dor pisca, não fica acesa (no automático o Gigante passava a luta inteira rosa e branco) */ if (m.flash > 0 && !(r.dorT > time)) { const ch = m.d && (m.d.boss || m.d.mini); u.uDor.value = ch ? .3 : .8; r.dorT = time + (ch ? .6 : .26); } else u.uDor.value = Math.max(0, u.uDor.value - dt * 5); u.uPulso.value = D.ac * (.82 + .22 * Math.sin(time * 2 + ph) + .8 * u.uGolpe.value);
-      corpo.position.y = D.voa ? (D.voa + Math.sin(time * 1.6 + ph) * .14) * k : D.afunda ? -D.afunda * H * (1 - .25 * mv) : 0;
+      corpo.position.y = D.voa ? (D.voa + Math.sin(time * 1.6 + ph) * .14) * k : D.afunda ? -D.afunda * H * (1 - .25 * mv) : D.mergulha ? -(m.fundo || 0) * H * 1.06 : 0;
     };
     return r;
   }

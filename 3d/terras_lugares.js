@@ -20,7 +20,7 @@
   addEventListener('terras:fichas', () => {
     const C1 = { cinza: cor(0x66656b), pedra: cor(0x44424b), trilha: cor(0x7f7b7c), praca: cor(0x6c6a6e), roxa: cor(0x3c3646) };
     ficha({ id: 't1', arq: 't1', nome: 'Vila sem Nome', lv: [5, 25], capitulo: 'Livro I, caps. 1 a 4',
-      cid: { z: 't1_vila', n: 'Vila sem Nome', mus: 'q_floresta', u: -20, v: 30, R: 34, y: .5, pu: -14, pv: 45 },
+      cid: { z: 't1_vila', n: 'Vila sem Nome', mus: 'q_floresta', u: -20, v: 30, R: 34, y: .5, pu: -14, pv: 45 }, mvp: { u: -118, v: -10, R: 15 },
       areas: [{ z: 't1_torre', n: 'Fronteira da Ordem', mus: 'q_guerra', u: -94, v: -64, R: 46 }, { z: 't1_cristais', n: 'Campo dos Cristais', mus: 'q_vale', u: 80, v: 95, R: 52 }, { z: 't1_cinzas', n: 'Estrada das Cinzas', mus: 'q_floresta' }],
       torre: [-110, -85], cristais: [80, 95], fila: 1,
       estradas: [[[-194, 70], [-150, 66], [-100, 48], [-60, 36], [-20, 30]], [[-20, 30], [30, 18], [70, -10], [110, -40], [150, -80], [194, -110]], [[-60, 36], [-84, 0], [-102, -44], [-108, -66]], [[30, 18], [52, 50], [72, 78]], [[110, -40], [132, -6], [140, 26]]],

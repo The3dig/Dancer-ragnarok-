@@ -1483,7 +1483,7 @@ const Vida = (() => {
     const linhas = [];
     if (I.kind === 'equip') {
       linhas.push(`Nv ${nivelItem(id)} · ${RARITY[I.rar || 0].n} · ${I.slot === 'anel' ? 'Anel' : SLOTS[I.slot] || I.slot}`);
-      if (I.mods) linhas.push(`<b>${cTxt(I)}</b>${cresceTxt(I)}${I.kind === 'carta' && I.efeito ? `<br>✨ ${I.efeito}` : ''}`);
+      if (I.mods) linhas.push(`<b>${cTxt(I)}</b>${cresceTxt(I)}${I.kind === 'carta' && I.efeito ? `<br>✨ ${I.efeito}` : ''}${I.dom ? `<br>✨ ${Poderes.txt(I.dom)}` : ''}`);
       if (I.set && SETS[I.set]) linhas.push(`🔗 ${SETS[I.set].name} (${SETS[I.set].pecas || '?'} peças)`);
     } else if (I.desc) linhas.push(I.desc);
     if (I.desafio) linhas.push(I.preso ? '🔒 Só de quem fez a aventura do amigo: não troca nem vende.' : '🏆 Só se ganha num desafio.');

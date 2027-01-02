@@ -82,7 +82,7 @@ const Terras = (() => {
     for (const t of M.tufos) fazTufos(t); particulas(M); gente(M); portais(M); M.pronto = true; if (typeof Caminho !== 'undefined') Caminho.limpa(P.x, P.z); return M;
   }
   function desmonta() {
-    if (!M) return; const { G, L } = M; limpaBichos(); for (const n of M.gente) { n.fora = true; scene.remove(n.g); if (n.povo && typeof Povo3D !== 'undefined') try { Povo3D.some(n); } catch (e) { } const i = NPCS.indexOf(n); if (i >= 0) NPCS.splice(i, 1); }
+    if (!M) return; const { G, L } = M; if (typeof TerrasMvp !== 'undefined') TerrasMvp.some(''); limpaBichos(); for (const n of M.gente) { n.fora = true; scene.remove(n.g); if (n.povo && typeof Povo3D !== 'undefined') try { Povo3D.some(n); } catch (e) { } const i = NPCS.indexOf(n); if (i >= 0) NPCS.splice(i, 1); }
     for (const [x, z, r] of M.obs) tiraOb(x, z, r); for (const ma of M.matas) { const i = Bosque.MATAS.indexOf(ma); if (i >= 0) Bosque.MATAS.splice(i, 1); for (const g of ma.G) for (const im of [g.tronco, g.copa, g.longe, g.sombra]) if (im) { im.dispose(); if (typeof FOLIAGE !== 'undefined') { const k = FOLIAGE.indexOf(im); if (k >= 0) FOLIAGE.splice(k, 1); } } }
     for (const f of M.fogos) f.life = 0; Pintura3D.larga(G); const guarda = new Set([Pintura3D.LITM, Pintura3D.LITC, Pintura3D.LITT, Pintura3D.LITF, window.TERRAIN_MAT]), deMata = new Set(M.matas.flatMap(ma => ma.G.flatMap(g => [g.tronco, g.copa, g.longe, g.sombra])).filter(Boolean));
     G.traverse(o => { if (deMata.has(o)) return; if (o.geometry && !o.geometry.userData.dividida) o.geometry.dispose(); for (const m of [].concat(o.material || [])) if (!guarda.has(m) && !m.userData.dividido) { for (const k of ['map', 'alphaMap']) if (m[k] && m[k].userData_terra) m[k].dispose(); m.dispose(); } if (o.isInstancedMesh) o.dispose(); });
@@ -188,7 +188,7 @@ const Terras = (() => {
     const L = POR[para]; if (!L || pedindo) return; const p = L.portas[k] || L.portas[0]; fade(1); Audio8.sfx('warp'); pedindo = { L, p, t: time }; if (typeof autoStop === 'function') autoStop(''); P.caca = null; P.qGo && !P.qGo.reg && (P.qGo = null);
     carrega(L).then(() => { pedindo = null; if (P.dead) { fade(0); return; } if (M) desmonta(); const c = caiNaPorta(p); coloca(c.x, c.z, c.face); entra(L); fade(0); }).catch(e => { pedindo = null; fade(0); log('A passagem não abriu: a internet falhou. Tente de novo.', 'bad'); console.warn(e); });
   }
-  const carrega = L => Promise.all([script(base() + 'terras/pecas.js'), script(base() + 'terras/bichos.js'), script(base() + 'terras/gente.js')]).then(() => script(base() + 'terras/' + L.arq + '.js'));
+  const carrega = L => Promise.all([script(base() + 'terras/pecas.js'), script(base() + 'terras/bichos.js'), script(base() + 'terras/gente.js'), script(base() + 'terras/mvps.js')]).then(() => script(base() + 'terras/' + L.arq + '.js'));
   function coloca(x, z, face) { const q = pontoLivre(x, z); P.x = q.x; P.z = q.z; P.y = groundY(P.x, P.z); P.vy = 0; if (face !== undefined) { P.face = face; camS.yaw = face + PI; } camS.x = P.x; camS.z = P.z; camS.y = P.y; camS.dist = min(camS.dist, 13); camS.cur = 6; if (typeof AUTO !== 'undefined') { AUTO.cx = P.x; AUTO.cz = P.z; AUTO.chk = 0; AUTO.tgT = 0; } }
   function entra(L) {
     registra(L); monta(L); cool = 2; armada = false; if (marca(L.id)) { if (L.chegada) setTimeout(() => { if (M && M.L === L) log(L.chegada, 'gold'); }, 900); try { save(); } catch (e) { } } if (typeof TerrasPaginas !== 'undefined') TerrasPaginas.chegou(L); setTimeout(() => povoa(L), 900);
@@ -235,7 +235,7 @@ const Terras = (() => {
     const L = de(P.x, P.z); if (!M && L && !pedindo) { pedindo = { L }; fade(1); carrega(L).then(() => { pedindo = null; if (de(P.x, P.z) === L && !M) { const q = pontoLivre(P.x, P.z); P.x = q.x; P.z = q.z; P.y = groundY(P.x, P.z); entra(L); } fade(0); }).catch(e => { pedindo = null; fade(0); console.warn(e); const c = homeVelha(); coloca(c.x, c.z); }); return; }   /* entrou no jogo já aqui dentro */
     if (M && L !== M.L) { desmonta(); if (!L) return; }   /* teleporte para outro lugar (guia, morte, convite) */
     passaPorta(dt); if (!M) return; M.t += dt; M.tempo.value = time % 3600; const s1 = skyMat.uniforms.horizon.value; for (const m of M.serras) m.material.color.copy(s1); M.ceu.position.set(camera.position.x, 0, camera.position.z);
-    for (const t of M.tufos) poeTufos(t); sopra(dt); acende(); for (const f of M.vivos) f(dt, M.t); if (M.A.vive) M.A.vive(M, dt); cuidaBichos(dt); segredo(dt); if (typeof TerrasMvp !== 'undefined') TerrasMvp.passo(M, dt);
+    for (const t of M.tufos) poeTufos(t); sopra(dt); acende(); for (const f of M.vivos) f(dt, M.t); if (M.A.vive) M.A.vive(M, dt); cuidaBichos(dt); segredo(dt); if (typeof TerrasMvp !== 'undefined' && typeof TerrasMvps !== 'undefined') { TerrasMvp.passo(M, dt); TerrasMvps.vive(dt); }
   }
   const homeVelha = () => ({ x: VIL.x, z: VIL.z + 10 });
   function acende() { if (typeof Golpes === 'undefined') return; for (const f of M.fogos) if (!f.aceso && f.life) { f.aceso = true; const eu = M; Golpes.luz('fogo', { x: f.x, y: f.y, z: f.z, w: f.a, h: f.b, cor: f.cor, life: 1e9, p: [f.tipo, 1, 1], frente: .1, upd: (k, d, q) => { if (M !== eu || !f.life) { q.m.visible = false; q.life = 0; return; } q.m.visible = hypot(P.x - f.x, P.z - f.z) < 62; q.u.uK.value = .4; } }); } }

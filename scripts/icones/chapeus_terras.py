@@ -1,0 +1,10 @@
+"""Acabamento do ícone de chapéu: recorta, dá contraste de foto de vitrine, nitidez e a sombra escura em volta (igual aos outros ícones de peça)."""
+import sys, numpy as np
+from PIL import Image, ImageFilter
+i = Image.open(sys.argv[1]).convert('RGBA'); cx = i.getbbox(); i = i.crop(cx); L = max(i.size); q = Image.new('RGBA', (int(L * 1.08),) * 2); q.paste(i, ((q.width - i.width) // 2, (q.height - i.height) // 2)); i = q.resize((576, 576), Image.LANCZOS)
+a = np.asarray(i).astype(float) / 255; c, al = a[..., :3], a[..., 3:]; c = np.where(al > .01, c / np.maximum(al, .01), 0).clip(0, 1); g = c @ [.3, .59, .11]; alvo = np.clip((g + .012) / 1.02, 0, 1) ** .88; alvo = alvo * alvo * (3 - 2 * alvo) * .40 + alvo * .60; c = np.clip(c * (alvo / np.maximum(g, .02))[..., None], 0, 1); m = c.mean(-1, keepdims=True); c = np.clip(m + (c - m) * 1.12, 0, 1)
+b = Image.fromarray((np.concatenate([c, al], -1) * 255).astype('u1'), 'RGBA'); rgb = b.convert('RGB').filter(ImageFilter.UnsharpMask(3, 90, 2)); b = Image.merge('RGBA', (*rgb.split(), b.split()[3]))
+s = b.split()[3].filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(5)).point(lambda v: int(v * .80)); f = Image.new('RGBA', b.size, (10, 7, 14, 0)); f.putalpha(s); f = Image.alpha_composite(f, b)
+if len(sys.argv) > 3:   # o que é feito de luz ganha um halo na cor pedida
+    br = np.asarray(b).astype(float) / 255; k = (br[..., :3].min(-1) > .86) * br[..., 3]; h = np.asarray(Image.fromarray((k * 255).astype('u1')).filter(ImageFilter.GaussianBlur(13))).astype(float) / 255; h = np.clip(h * 1.5, 0, .85); cor = [int(sys.argv[3][q:q + 2], 16) for q in (0, 2, 4)]; hl = Image.new('RGBA', b.size, (*cor, 0)); hl.putalpha(Image.fromarray((h * 255).astype('u1'))); f = Image.alpha_composite(Image.alpha_composite(hl, f), Image.blend(Image.new('RGBA', b.size, (0, 0, 0, 0)), hl, .0)); hl.putalpha(Image.fromarray((h * 110).astype('u1'))); f = Image.alpha_composite(f, hl)
+f.resize((192, 192), Image.LANCZOS).save(sys.argv[2], quality=90, method=6)

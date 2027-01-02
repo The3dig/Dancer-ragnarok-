@@ -126,5 +126,5 @@ const CartasPoder = (() => {
     .ico-carta.c-mestre::after { content: ''; position: absolute; inset: 3% 5%; z-index: 4; pointer-events: none; border-radius: 6%; mix-blend-mode: color-dodge; opacity: .55; background: linear-gradient(115deg, transparent 18%, rgba(255,90,140,.55) 32%, rgba(255,210,90,.6) 42%, rgba(110,255,170,.5) 52%, rgba(90,170,255,.6) 62%, rgba(200,110,255,.55) 72%, transparent 86%); background-size: 260% 100%; background-position: 40% 0; }
     .carta-g .ico-carta.c-mestre::after { animation: cpholo 4.5s ease-in-out infinite alternate; } @keyframes cpholo { from { background-position: 100% 0; } to { background-position: 0 0; } } .ico-carta.c-fusao::before { background-image: url(${G0}arte/ui/carta_arcana.webp); filter: hue-rotate(-60deg) saturate(1.25); } .ico-carta.c-fusao { padding: 19% 13.9% 34%; } .ico-carta .icc-2 { position: absolute; inset: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); } .ico-carta .icc-2 img { width: 100%; height: 100%; object-fit: cover; }`;
   document.head.appendChild(css);
-  return { modsDe, poderDe, PODER, MESTRES, tenta, ganhou, mesa, cria };
+  return { vivo, modsDe, poderDe, PODER, MESTRES, tenta, ganhou, mesa, cria };
 })();

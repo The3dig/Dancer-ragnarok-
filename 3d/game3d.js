@@ -1963,7 +1963,7 @@ function dmgMob(m, base, crit, magic, color) {
   if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') Verme.addDmg(dmg);
   if (m.type === 'kravenox') { Kvx.addDmg(dmg); if (typeof Desafios !== 'undefined') Desafios.danoKvx(dmg); }
   if (m.d.facLado && typeof ArenaFac !== 'undefined') ArenaFac.addDmg(m, dmg);
-  if (m.d.field && typeof Chefes !== 'undefined') Chefes.addDmg(dmg);
+  if (m.tmvp) TerrasMvp.bate(m, dmg); else if (m.d.field && typeof Chefes !== 'undefined') Chefes.addDmg(dmg);
   if (typeof Ranking !== 'undefined') Ranking.dano(dmg);
   if (typeof Tarefas !== 'undefined') Tarefas.evento('dano', dmg);                // 🏆 dano da corrida (masmorras, Templo, Torre, Abismo)
   floater(m.x, groundY(m.x, m.z) + m.model.h, m.z, dmg, crit ? 'crit' : magic ? 'mag' : '');
@@ -2045,7 +2045,7 @@ function killMob(m, o = {}) {
   if (typeof Loja !== 'undefined') Loja.onKill(m); if (typeof Desafios !== 'undefined') Desafios.onKill(m);
   if (typeof Evo !== 'undefined') Evo.onKill(m);
   if (typeof Quests !== 'undefined') Quests.onKill(m);
-  if (typeof Chefes !== 'undefined') Chefes.onKill(m);
+  if (typeof Chefes !== 'undefined') Chefes.onKill(m); if (m.tmvp) TerrasMvp.onKill(m);
   if (typeof Alfas !== 'undefined') Alfas.onKill(m);
   gainXp(xp);
   const q = QUESTS[P.quest];
@@ -2150,7 +2150,7 @@ function bossBar(dt) {
   bar.querySelector('.kt b').style.width = pct + '%';
   bar.querySelector('.kt em').textContent = best.type === 'vermeColosso' || best.devora || best.fbSlot !== undefined ? `${Math.max(1, Math.ceil(pct))}%` : `${Math.max(0, Math.ceil(best.hp)).toLocaleString('pt-BR')} / ${best.maxHp.toLocaleString('pt-BR')} (${pct < 1 && pct > 0 ? '<1' : Math.round(pct)}%)`;
   bar.classList.toggle('alfa', !!best.d.alfa); bar.classList.remove('hidden');
-  const ke = bar.querySelector('.kesc'), et = best.type === 'vermeColosso' && typeof Verme !== 'undefined' ? Verme.txtLuta() : best.devora ? Devorador.txtLuta() : best.fbSlot !== undefined ? Chefes.txtLuta() : '';
+  const ke = bar.querySelector('.kesc'), et = best.type === 'vermeColosso' && typeof Verme !== 'undefined' ? Verme.txtLuta() : best.devora ? Devorador.txtLuta() : best.tmvp ? TerrasMvp.txtLuta() : best.fbSlot !== undefined ? Chefes.txtLuta() : '';
   if (ke.dataset.t !== et) { ke.dataset.t = et; ke.innerHTML = et; }
   const ev = $('evocard'), er = ev && !ev.classList.contains('hidden') && !ev.classList.contains('mini') ? ev.getBoundingClientRect() : null;
   bar.style.top = er && er.height ? (er.bottom + 4) + 'px' : '';                       // não fica embaixo do aviso grande de evolução
@@ -2738,8 +2738,9 @@ function updatePlayer(dt) {
     const limite = typeof AutoCaca !== 'undefined' && AutoCaca.on ? 140 : 45;   // na caça automática o raio pode ser grande (antes largava o bicho a 45 m, escolhia de novo e ficava parado)
     if (m.dead || !mobs.includes(m) || d > limite || P.dead) P.caca = null;
     else { P.face = Math.atan2(m.x - P.x, m.z - P.z); const alc = CLS().range - (CLS().ranged ? 0.3 : 0.6) + (m.d.rad ?? (m.d.boss ? 1.6 : 0));   // chega um pouco DENTRO do alcance (antes parava 20 cm fora e batia no vento para sempre)
-      const sv = typeof Desvio !== 'undefined' && AutoCaca.on ? Desvio.para(m, alc) : null;   /* no automático, sai do círculo antes de bater */
-      if (sv) { const e = Math.hypot(sv.x - P.x, sv.z - P.z), sp = stats.speed(); if (e > .35) { vx = (sv.x - P.x) / e * sp; vz = (sv.z - P.z) / e * sp; P.face = Math.atan2(vx, vz); P.moving = true; P.sit = false; } else if (d <= alc) attack(); }
+      const pare = typeof TerrasMvps !== 'undefined' && AutoCaca.on && TerrasMvps.parado(), sv = !pare && typeof Desvio !== 'undefined' && AutoCaca.on ? Desvio.para(m, alc) : null;   /* no automático, sai do círculo antes de bater */
+      if (pare) { if (d <= alc) attack(); }
+      else if (sv) { const e = Math.hypot(sv.x - P.x, sv.z - P.z), sp = stats.speed(); if (e > .35) { vx = (sv.x - P.x) / e * sp; vz = (sv.z - P.z) / e * sp; P.face = Math.atan2(vx, vz); P.moving = true; P.sit = false; } else if (d <= alc) attack(); }
       else if (d > alc) {
         // contorna árvore, carroça e cerca até o bicho (antes ia em linha reta e ficava empurrando o obstáculo para sempre)
         let tx = m.x, tz = m.z; const cw = typeof Caminho !== 'undefined' ? null : capitalWp(m); if (cw) { tx = cw.x; tz = cw.z; }   // do outro lado do muro de Solmira: vai pelo portão
@@ -2867,6 +2868,7 @@ function updateMob(m, dt) {
     if (noite !== m.noite) { m.noite = noite; const b = MOBDEF.fungolino; m.d = noite ? { ...b, aggro: 9, speed: 2.0, xp: Math.round(b.xp * 1.5) } : { ...b, speed: 0.01 }; const sp = m.lab.querySelector('span'); if (sp) sp.innerHTML = `${b.name}${noite ? ' 🌙' : ' 💤'} <small>Nv ${b.lv}</small>`; }
   }
   if (m.d.objeto) { m.state = 'idle'; m.timer = 9; m.tx = m.x; m.tz = m.z; m.atkCd = 9; }   /* 🧱 objeto que quebra (jogos.js): não anda nem ataca */
+  if (m.tmvp) { TerrasMvps.roteiro(m, dt); return; }   /* 👑 os chefes das Terras seguem o relógio (terras/mvps.js) */
   if (m.type === 'kravenox') Kvx.ai(m, dt);
   else if (m.type === 'vermeColosso' && typeof Verme !== 'undefined') Verme.ai(m, dt);
   // chefe e mini-chefe que ficam presos (ex.: Primeiro Guardião na entrada da ponte) pulam até o jogador em vez de parar de atacar
@@ -4315,7 +4317,7 @@ $('btn-gestos').onclick = () => { if (typeof Gestos !== 'undefined') Gestos.abre
 let SAVE_KEY = 'reino-slot-0';   // uma chave por vaga de personagem (contas.js)
 function save() {
   if (!running || (typeof Nuvem !== 'undefined' && Nuvem.parado)) return;   /* 27/12: a conta entrou em outro lugar: esta aba não grava mais por cima */
-  const keep = ['degrau', 'prova', 'formaMin', 'fundador', 'encanto', 'loja', 'offline', 'ptsExtra', 'ptsRen', 'ciclo', 'renasceu', 'cataTroca', 'cataFundo', 'cataZerou', 'dgSemana', 'ecoOuro', 'forjaSemAnim', 'tarefas', 'festa', 'bars', 'barIdx', 'usouSkill', 'dicaSkill', 'dicaSkill2', 'grupoLider', 'dueloBars', 'tempo', 'resetUsos', 'mortes', 'bestCard', 'presenca', 'pets', 'petAtivo', 'grupo', 'botsGrupo', 'grRec', 'dsfFoco', 'kvxDmg', 'vermeDmg', 'vermeCiclo', 'vermeKills', 'abismoCp', 'abismoBest', 'casaSeen', 'cidadeSeen', 'florestaSeen', 'praiaSeen', 'valdoraSeen', 'valeSeen', 'nosfe', 'pesca', 'statV', 'dsf', 'bar', 'towerCp', 'towerBest', 'qs', 'qFocus', 'evoMini', 'ui', 'hot', 'qGo', 'grave', 'graves', 'casa', 'cos', 'flag', 'pvpOn', 'pkCount', 'alfaKills', 'alfas', 'fbL', 'fbDone', 'fieldKills', 'cards', 'refine', 'warps', 'secrets', 'tier', 'evo', 'bestiary', 'equip', 'qSeen', 'farmSeen', 'skillLv', 'skillPts', 'kvxWeek', 'kvxKills', 'title', 'name', 'race', 'cls', 'gender', 'hair', 'skin', 'dex', 'luk', 'lv', 'xp', 'zeny', 'statPts', 'str', 'agi', 'vit', 'int', 'hp', 'sp', 'inv', 'x', 'z', 'face', 'home', 'quest', 'qcount', 'best',
+  const keep = ['tmF', 'tmL', 'tmQ', 'degrau', 'prova', 'formaMin', 'fundador', 'encanto', 'loja', 'offline', 'ptsExtra', 'ptsRen', 'ciclo', 'renasceu', 'cataTroca', 'cataFundo', 'cataZerou', 'dgSemana', 'ecoOuro', 'forjaSemAnim', 'tarefas', 'festa', 'bars', 'barIdx', 'usouSkill', 'dicaSkill', 'dicaSkill2', 'grupoLider', 'dueloBars', 'tempo', 'resetUsos', 'mortes', 'bestCard', 'presenca', 'pets', 'petAtivo', 'grupo', 'botsGrupo', 'grRec', 'dsfFoco', 'kvxDmg', 'vermeDmg', 'vermeCiclo', 'vermeKills', 'abismoCp', 'abismoBest', 'casaSeen', 'cidadeSeen', 'florestaSeen', 'praiaSeen', 'valdoraSeen', 'valeSeen', 'nosfe', 'pesca', 'statV', 'dsf', 'bar', 'towerCp', 'towerBest', 'qs', 'qFocus', 'evoMini', 'ui', 'hot', 'qGo', 'grave', 'graves', 'casa', 'cos', 'flag', 'pvpOn', 'pkCount', 'alfaKills', 'alfas', 'fbL', 'fbDone', 'fieldKills', 'cards', 'refine', 'warps', 'secrets', 'tier', 'evo', 'bestiary', 'equip', 'qSeen', 'farmSeen', 'skillLv', 'skillPts', 'kvxWeek', 'kvxKills', 'title', 'name', 'race', 'cls', 'gender', 'hair', 'skin', 'dex', 'luk', 'lv', 'xp', 'zeny', 'statPts', 'str', 'agi', 'vit', 'int', 'hp', 'sp', 'inv', 'x', 'z', 'face', 'home', 'quest', 'qcount', 'best',
     /* 25/12: estas nunca tinham entrado na lista e se perdiam a cada entrada (as ★ do Despertar, desde 22/11; os trajes, os pontos da Oficina, o Livro das Regiões...) */
     'ave', 'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'manual', 'leilao', 'chap', 'livro', 'cam', 'camV', 'camAv', 'camAnt', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso', 'rel', 'relEq', 'relNova', 'asc', 'carm', 'invas', 'orlo', 'boas', 'terras', 'paginas', 'amizade'];
   const src = P._duelo ? { ...P, ...P._duelo } : P;   // ⚖️ no Duelo da Guilda salva o personagem de verdade, não o igualado
