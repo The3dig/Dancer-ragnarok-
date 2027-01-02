@@ -303,7 +303,7 @@ function autoWaypoint(T) {
     const naBoca = Math.abs(P.x - e.x) < 2.5 && P.z < e.z + 1.5;          // já na frente da passagem, entrando: segue
     if (a !== b && (a || (Math.hypot(P.x - e.x, P.z - e.z) > 2 && !naBoca))) return { x: e.x, z: e.z }; }
   const sp = Math.sign(P.x - riverX(P.z)), st = Math.sign(T.x - riverX(T.z));
-  if (sp === st || sp === 0 || inTower(P.z) || inTower(T.z) || inVal(P.z) || inVal(T.z)) return { x: T.x, z: T.z, end: true };
+  if (sp === st || sp === 0 || inTower(P.z) || inTower(T.z) || inNorte(P.z) || inNorte(T.z)) return { x: T.x, z: T.z, end: true };
   const bz = BRIDGES.reduce((a, b) => Math.abs(b - (P.z + T.z) / 2) + Math.abs(b - P.z) * 0.5 < Math.abs(a - (P.z + T.z) / 2) + Math.abs(a - P.z) * 0.5 ? b : a), bx = riverX(bz);
   if (Math.abs(P.z - bz) > 1.4 || Math.abs(P.x - bx) > 8) return { x: bx + sp * 7.5, z: bz };
   return { x: bx - sp * 8, z: bz };
@@ -614,7 +614,7 @@ function registrarEnfeites() {
 let decorT = 0;
 function decorTick(dt) {
   if ((decorT -= dt) > 0) return; decorT = 0.5;
-  const fora = inTower(P.z) || inVal(P.z);
+  const fora = inTower(P.z) || inNorte(P.z);
   for (const g of DECOR) g.visible = !fora && Math.hypot(g.userData.dc.x - P.x, g.userData.dc.z - P.z) < scene.fog.far + 10 + g.userData.df;   /* 23/12: era 190 fixo; além da névoa não se vê nada */
 }
 // ---------------------------------------------------------------- mundo
@@ -629,15 +629,16 @@ const CIT = { x: 188, z: 4 }, TOWER = { x: 196, z: -30 };
 // Valdora (livro I, caps. 14–15): mapa novo ao norte, fora do Reino (z < -300), ligado pela Passagem do Norte
 const VCAMP = { x: -110, z: -668 }, VHILL = { x: -12, z: -735 }, VCITY = { x: 85, z: -795 };
 const VGATE_R = { x: 84, z: -84 }, VGATE_V = { x: -110, z: -645 };            // passagem no Reino (Areias Rubras) e chegada em Valdora
-const inVal = z => z < -300;
+const emTerra = z => z < -1250, inNorte = z => z < -300;   /* emTerra: as terras de longe (terras.js); inNorte: qualquer mapa fora do Reino */
+const inVal = z => z < -300 && z > -1250;
 // Floresta Morta e Templo da Primeira Raiz (livro I, caps. 4 e 5): mapa a leste de Valdora (x > 250), níveis 40–55
 const FGATE = { x: 318, z: -760 }, VGATE_VF = { x: 138, z: -705 };              // chegada na Floresta e passagem em Valdora
 const FCLAR = { x: 362, z: -748 }, FGUARD = { x: 470, z: -772 }, FWALL = { x: 545, z: -812 }, FHALL = { x: 545, z: -850 };
-const inFlo = (x, z) => z < -300 && x > 250 && x < 650;
+const inFlo = (x, z) => inVal(z) && x > 250 && x < 650;
 // Vale dos Mortos e Ponte dos Mortos (livro I, cap. 8): a leste da Floresta Morta (x > 650), níveis 55–72
 const FGATE_V = { x: 586, z: -742 }, VALE_GATE = { x: 714, z: -742 };          // passagem no leste da Floresta e chegada no Vale
 const VIGIL = { x: 742, z: -742 }, VPONTE = { x0: -836, z1: -872, x: 900 }, VGUARD = { x: 900, z: -868 };
-const inVale = (x, z) => z < -300 && x > 650 && x < 1000;
+const inVale = (x, z) => inVal(z) && x > 650 && x < 1000;
 // Cidade Submersa (livro I, caps. 9 e 10): ilhas de uma cidade suspensa no vazio (x > 1000), níveis 70–86
 const VGATE_C = { x: 900, z: -873 }, CGATE = { x: 1070.9, z: -758.4 };           // a queda no fim da Ponte dos Mortos e a chegada na Cidade
 const CREF = { x: 1084, z: -760 };
@@ -645,12 +646,12 @@ const CREF = { x: 1084, z: -760 };
 const CILHAS = [{ x: 1084, z: -760, r: 16, n: 'Refúgio Suspenso' }, { x: 1140, z: -712, r: 19, n: 'Praça Quebrada' }, { x: 1190, z: -800, r: 17, n: 'Torres Rachadas' },
   { x: 1250, z: -716, r: 19, n: 'Jardim de Cristais' }, { x: 1300, z: -806, r: 16, n: 'O Fundo' }];
 const CPONTES = [[0, 1], [1, 2], [1, 3], [3, 4], [2, 4, 'invisivel']];
-const inCidade = (x, z) => z < -300 && x > 1000 && x < 1400;
+const inCidade = (x, z) => inVal(z) && x > 1000 && x < 1400;
 // Rio das Memórias (livro I, cap. 11): lago subterrâneo depois da Cidade Submersa, a leste dela (memorias.js). Níveis 86 a 110.
 const MILHAS = [{ x: 1452, z: -760, r: 16, n: 'Margem das Memórias' }, { x: 1515, z: -702, r: 21, n: 'Rio das Memórias (norte)' }, { x: 1520, z: -822, r: 19, n: 'Rio das Memórias (sul)' },
   { x: 1594, z: -760, r: 22, n: 'Galerias Afogadas' }, { x: 1672, z: -760, r: 19, n: 'Porta dos Três Espinhos' }];
 const MPONTES = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4]];
-const inMem = (x, z) => z < -300 && x >= 1400;
+const inMem = (x, z) => inVal(z) && x >= 1400;
 const MGATE_C = { x: 1312, z: -797 }, MGATE = { x: 1444, z: -760 }, MREF = MILHAS[0];   // a queda em O Fundo e a chegada na Margem
 let MEM_H = null, MEM_OUT = null, MEM_ZONA = null;
 // Praia de Cômodo: lugar tranquilo, criado para o jogo (não está no livro), a oeste (x < -250), sem monstros
@@ -666,10 +667,10 @@ function portalTravado() {
   return true;
 }
 const PVILA = { x: -440, z: -760 }, PPIER = { z: -792 }, PFAROL = { x: -505, z: -858 }, PGATE = { x: -318, z: -760 }, RGATE_P = { x: -36, z: -80 };   /* pedido do Rone (01/12): saiu do meio do campo das Larvas (-50,-16), onde o AUTO caçando entrava nele; agora fica ao sul da Cratera do Cisma, na beira do campo */   // (pedido do Rone: no oeste, atrás do muro de Solmira, o "seguir" e o AUTO empacavam no portão; agora fica a LESTE da cidade, fora do muro, perto do Guarda Tobias; antes: -162,-26 e -206,-40)            // chegada na praia e passagem no Reino (oeste)
-const inPraia = (x, z) => z < -300 && x < -250;
+const inPraia = (x, z) => inVal(z) && x < -250;
 let PRAIA_H = null, PRAIA_OUT = null, PRAIA_ZONA = null, VALE_H = null, VALE_OUT = null, VALE_ZONA = null, CID_H = null, CID_OUT = null, CID_ZONA = null;   // praia.js e vale.js preenchem                     // praia.js preenche (antes de construir o mapa)
 // em que mapa está um ponto (para setas de missão, mapa e passagens)
-const mapaDe = (x, z) => inTower(z) ? 'torre' : z < -300 ? (x >= 1400 ? 'memorias' : x > 1000 ? 'cidade' : x > 650 ? 'vale' : x > 250 ? 'floresta' : x < -250 ? 'praia' : 'valdora') : 'reino';
+const mapaDe = (x, z) => inTower(z) ? 'torre' : emTerra(z) ? (typeof Terras !== 'undefined' ? Terras.mapaDe(x, z) : 'reino') : z < -300 ? (x >= 1400 ? 'memorias' : x > 1000 ? 'cidade' : x > 650 ? 'vale' : x > 250 ? 'floresta' : x < -250 ? 'praia' : 'valdora') : 'reino';
 const TZ = 420;                                                   // andares da torre ficam fora do mapa (z ~ 420)
 // Torre do Cisma: 90 andares + topo (eram 30; Rone 06/12 pediu +60). Do 41º em diante os andares ficam nas colunas 10 a 19.
 // Cada andar é um salão redondo e grande; colada na parede, uma
@@ -745,6 +746,7 @@ function dRoad(x, z) {
 }
 function zoneOf(x, z) {
   if (inTower(z)) { const f = floorAt(x, z); return f && f.casa ? 'casa' : f && f.zona ? f.zona : f && f.fundo ? 'abfundo' : f && f.ab ? 'abismo' : f && f.i === TOP ? 'topo' : 'torre'; }
+  if (emTerra(z)) return typeof Terras !== 'undefined' ? Terras.zona(x, z) : 'campos';
   if (z < -300 && x >= 1400) return MEM_ZONA ? MEM_ZONA(x, z) : 'rio';
   if (z < -300 && x > 1000) return CID_ZONA ? CID_ZONA(x, z) : 'cidade';
   if (z < -300 && x > 650) return VALE_ZONA ? VALE_ZONA(x, z) : 'vale';
@@ -765,6 +767,7 @@ function duna(x, z) {
   return c * (3.1 + 2.3 * Math.sin(x * 0.041 - z * 0.067 + 1.3)) * (0.62 + 0.38 * Math.sin(z * 0.052 + x * 0.018)) - 0.5;
 }
 function height(x, z) {
+  if (emTerra(z)) return typeof Terras !== 'undefined' ? Terras.h(x, z) : 0;
   if (z < -300 && x >= 1400) return MEM_H ? MEM_H(x, z) : 0;
   if (z < -300 && x > 1000) return CID_H ? CID_H(x, z) : 0;
   if (z < -300 && x > 650) return VALE_H ? VALE_H(x, z) : 0;
@@ -932,6 +935,9 @@ function groundMix(x, z, y) {
         emC += (vec3(0.26, 0.06, 0.80) * fd.g * 0.45 + vec3(0.72, 0.48, 1.0) * fd.r) * pt * (0.7 + 0.3 * sin(uT * 1.4 + g3 * 9.0)); emC *= clamp(vW.w, 0.0, 1.0);
       }
       c = mix(c, rk, clamp(vW.w, 0.0, 1.0));
+      if (vWXZ.y < -1250.0) {   /* as terras de longe: a foto só dá o desenho (sem cor própria); a cor do chão é a da ficha do lugar */
+        vec3 k3 = vec3(0.30, 0.55, 0.15); float m0 = mix(0.20, 0.064, clamp(vW.x, 0.0, 1.0)); m0 = mix(m0, 0.50, clamp(vW.y, 0.0, 1.0)); m0 = mix(m0, 0.173, clamp(vW.z, 0.0, 1.0)); m0 = mix(m0, 0.148, clamp(vW.w, 0.0, 1.0)); c = vec3(clamp(dot(c, k3) / m0, 0.25, 2.1));
+      }
       float dA = texture2D(detailMap, vWXZ * 0.031).r;
       diffuseColor.rgb *= c * mix(0.8 + 0.4 * dA, 1.0, clamp(vW.z, 0.0, 1.0));`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += emC;');
   };
@@ -1015,7 +1021,8 @@ function pontoLivre(x, z) {
 }
 function blocked(x, z, r = 0.45) {
   if (inTower(z)) { const f = floorAt(x, z); if (f && f.templo && typeof Templo !== 'undefined') return Templo.bloqueia(f, x, z, r); if (f && f.cata) return Catacumba.bloqueia(f, x, z, r); if (f && f.bloq && f.bloq(x - f.x, z - f.z, r)) return true;   /* bloq: o que fecha a passagem num lugar (a fortaleza do Abismo Carmesim) */ if (!f || (f.casa ? casaFora(f, x, z, r) : Math.hypot(x - f.x, z - f.z) > f.r - 0.5 - r) || (typeof Tower !== 'undefined' && Tower.selada(f, x, z))) return true; const l = OB.get(Math.floor(x / CELL) + ',' + Math.floor(z / CELL)); if (l) for (const o of l) if (Math.hypot(x - o.x, z - o.z) < o.r + r) return true; return false; }
-  if (z < -300 && x >= 1400) { if (!MEM_OUT || MEM_OUT(x, z, r)) return true; }
+  if (emTerra(z)) { if (typeof Terras === 'undefined' || Terras.out(x, z, r)) return true; }
+  else if (z < -300 && x >= 1400) { if (!MEM_OUT || MEM_OUT(x, z, r)) return true; }
   else if (z < -300 && x > 1000) { if (!CID_OUT || CID_OUT(x, z, r)) return true; }
   else if (z < -300 && x > 650) { if (!VALE_OUT || VALE_OUT(x, z, r)) return true; }
   else if (z < -300 && x > 250) { if (typeof Floresta === 'undefined' || Floresta.out(x, z, r)) return true; }
@@ -2073,6 +2080,7 @@ function makeDrop(id, n, x, z) {
 function gainXp(n) {
   if (typeof Renascer !== 'undefined' && n > 0) n = Math.max(1, Math.round(n * Renascer.xpMul()));   // 🔥 renascido: o XP vale 40%
   if (typeof Faccoes !== 'undefined' && n > 0) n = Math.round(n * Faccoes.bonus());   /* ⚖️ lado que venceu a última batalha: +10% */
+  if (typeof BoasVindas !== 'undefined' && n > 0) n *= BoasVindas.xp();   /* 🎁 quem acabou de chegar: XP em dobro até o nível 30 */
   if (P.lv < LV_MAX && P.xp >= xpNeed(P.lv)) P.xp = xpNeed(P.lv) - 1;   // XP que sobrou do tempo do máximo 200 (save da nuvem também passa aqui)
   P.xp += n;
   while (P.xp >= xpNeed(P.lv) && P.lv < LV_MAX) {
@@ -2617,7 +2625,7 @@ function update(dt) {
   if (typeof Quests !== 'undefined') Quests.update(dt);
   if ((ambAcc += dt) > 0.25) { ambAcc = 0; const zz = zoneOf(P.x, P.z); Audio8.ambient(zz === 'areias' || zz === 'kharum' ? 'deserto' : zz === 'torre' || zz === 'topo' || zz === 'cidadela' || zz === 'lair' ? 'torre' : zz === 'solmira' || zz === 'sitio' ? 'vila' : 'campo', (LASTDAY ? LASTDAY.night : 0) > 0.5); }
   if (P.moving && P.onGround && !P.dead && (stepAcc += dt * stats.speed() / 6.2) > 0.34) { stepAcc = 0; Audio8.step(P.x > 48); }
-  updateFx(dt); updateProjs(dt); updateMinions(dt); Tower.update(dt); Cisma.update(dt); Campos.update(dt); if (typeof Valdora !== 'undefined') Valdora.update(dt); if (typeof Floresta !== 'undefined') Floresta.update(dt); if (typeof Praia !== 'undefined') Praia.update(dt); if (typeof Vale !== 'undefined') Vale.update(dt); if (typeof Cidade !== 'undefined') Cidade.update(dt); if (typeof Memorias !== 'undefined') Memorias.update(dt); if (typeof Solmira !== 'undefined' && Solmira.update) Solmira.update(dt); if (typeof Cidades !== 'undefined') Cidades.update(dt); if (typeof Festas !== 'undefined') Festas.update(dt); if (typeof Conversas !== 'undefined') Conversas.update(dt); Kvx.update(dt); decorTick(dt); Net.update(dt); if (typeof Partilha !== 'undefined') Partilha.update(dt); if (typeof Guilda !== 'undefined') Guilda.update(dt); if (typeof Grupo !== 'undefined') Grupo.update(dt); if (typeof Verme !== 'undefined') Verme.update(dt); if (typeof Mascotes !== 'undefined') Mascotes.update(dt); if (typeof Presenca !== 'undefined') Presenca.update(dt); if (typeof Jornada !== 'undefined') Jornada.update(dt); Net.tickMyBubble(dt);
+  updateFx(dt); updateProjs(dt); updateMinions(dt); Tower.update(dt); Cisma.update(dt); Campos.update(dt); if (typeof Valdora !== 'undefined') Valdora.update(dt); if (typeof Floresta !== 'undefined') Floresta.update(dt); if (typeof Praia !== 'undefined') Praia.update(dt); if (typeof Vale !== 'undefined') Vale.update(dt); if (typeof Cidade !== 'undefined') Cidade.update(dt); if (typeof Memorias !== 'undefined') Memorias.update(dt); if (typeof Terras !== 'undefined') Terras.update(dt); if (typeof BoasVindas !== 'undefined') BoasVindas.update(dt); if (typeof Solmira !== 'undefined' && Solmira.update) Solmira.update(dt); if (typeof Cidades !== 'undefined') Cidades.update(dt); if (typeof Festas !== 'undefined') Festas.update(dt); if (typeof Conversas !== 'undefined') Conversas.update(dt); Kvx.update(dt); decorTick(dt); Net.update(dt); if (typeof Partilha !== 'undefined') Partilha.update(dt); if (typeof Guilda !== 'undefined') Guilda.update(dt); if (typeof Grupo !== 'undefined') Grupo.update(dt); if (typeof Verme !== 'undefined') Verme.update(dt); if (typeof Mascotes !== 'undefined') Mascotes.update(dt); if (typeof Presenca !== 'undefined') Presenca.update(dt); if (typeof Jornada !== 'undefined') Jornada.update(dt); Net.tickMyBubble(dt);
   for (const c of corpses) { c.t -= dt; if (c.inst) c.inst.update(dt); else if (c.spr) c.spr.update(dt, { dead: true, face: c.face, fade: Math.min(1, c.t * 1.5) }); else if (c.m3) { c.m3.rotation.z = Math.min(Math.PI / 2, c.m3.rotation.z + dt * 6); } if (c.t < 0.5) c.g.position.y -= dt * 2; if (c.t <= 0) scene.remove(c.g); }
   corpses = corpses.filter(c => c.t > 0);
   for (const n of NPCS) if (n.inst) n.inst.update(dt); else if (n.spr) n.spr.update(dt, { face: Math.hypot(P.x - n.x, P.z - n.z) < 7 ? Math.atan2(P.x - n.x, P.z - n.z) : n.face0 });
@@ -2656,7 +2664,7 @@ function update(dt) {
   /* 23/12: luar também no mapa do Reino (Solmira, campos, deserto), mais leve: no celular a noite ficava preta */
   else if (!inTower(P.z) && DAY.night > 0) { hemi.intensity = Math.max(hemi.intensity, 0.42 + 0.5 * DAY.night); hemi.color.lerp(LUAR, 0.45 * DAY.night); sun.intensity = Math.max(sun.intensity, 0.45 * DAY.night); sun.color.lerp(LUAR, 0.9 * DAY.night); }
   const des = inTower(P.z) ? 0 : smooth(40, 70, P.x);
-  skyMat.uniforms.horizon.value.copy(SKY_GREEN).lerp(SKY_DESERT, des); skyMat.uniforms.top.value.copy(SKY_TOP_G).lerp(SKY_TOP_D, des); const dark = inTower(P.z) ? 1 : inVal(P.z) ? 0 : Math.max(smooth(150, 166, P.x), typeof Cisma !== 'undefined' ? 0.86 * Cisma.perto() : 0);
+  skyMat.uniforms.horizon.value.copy(SKY_GREEN).lerp(SKY_DESERT, des); skyMat.uniforms.top.value.copy(SKY_TOP_G).lerp(SKY_TOP_D, des); const dark = inTower(P.z) ? 1 : inNorte(P.z) ? 0 : Math.max(smooth(150, 166, P.x), typeof Cisma !== 'undefined' ? 0.86 * Cisma.perto() : 0);
   skyMat.uniforms.horizon.value.lerp(DAY.horizon, DAY.mixH); skyMat.uniforms.top.value.lerp(DAY.top, DAY.mixT);
   if (des > 0 && dark < 1) { const k = des * (1 - dark) * DAY.light; sun.intensity *= 1 + 0.12 * k; sun.color.lerp(SOL_DESERTO, 0.45 * k); hemi.color.lerp(CEU_DESERTO, 0.5 * k); }   /* sol forte e quente no deserto */
   if (dark > 0) { skyMat.uniforms.horizon.value.lerp(DARK_H, dark); skyMat.uniforms.top.value.lerp(DARK_T, dark); }
@@ -2672,8 +2680,9 @@ function update(dt) {
   { const k = inFlo(P.x, P.z) && typeof Floresta !== 'undefined' && Floresta.escuro ? Floresta.escuro(P.x, P.z) : 0, n = 1 - 0.55 * DAY.night;
     if (k > 0) { floFog = true; sun.intensity *= 1 - 0.68 * k * n; sun.color.lerp(FRIO_SOL, 0.8 * k); hemi.intensity *= 1 - 0.4 * k * n; hemi.color.lerp(FRIO_CEU, 0.75 * k); scene.fog.near = lerp(FOG_N, 8, k); scene.fog.far = lerp(FOG_F, TOUCH ? 74 : 92, k); }
     else if (floFog) { floFog = false; scene.fog.near = FOG_N; scene.fog.far = FOG_F; } }
+  if (typeof Terras !== 'undefined') Terras.luz(skyMat.uniforms, sun, hemi, scene.fog, DAY);
   if (typeof Biblioteca !== 'undefined') Biblioteca.luz(hemi, sun);
-  if (typeof Devorador !== 'undefined') Devorador.ceu(skyMat.uniforms, hemi, sun);   /* 🌑 Noite Vermelha */
+  if (typeof Devorador !== 'undefined' && !emTerra(P.z)) Devorador.ceu(skyMat.uniforms, hemi, sun);   /* 🌑 Noite Vermelha */
   if (typeof Props !== 'undefined' && Props.setNight) Props.setNight(DAY.night);
   mountains.material.color.copy(skyMat.uniforms.horizon.value).multiplyScalar(1 - 0.45 * dark).lerp(MOUNT_C, 0.10 * (1 - des)).lerp(SERRA_DESERTO, 0.16 * des * (1 - dark) * (1 - DAY.night)); mountains.scale.y = 1 - 0.6 * des * (1 - dark);   /* no deserto o fundo é serra avermelhada na poeira, não um paredão marrom */
   updateFireflies(dt, DAY.night * (1 - dark));
@@ -2686,7 +2695,7 @@ function updatePlayer(dt) {
     P.deadT -= dt;
     if (P.deadT <= 0) {
       P.dead = false; P.hp = Math.round(stats.maxHp() * 0.5); P.sp = Math.round(stats.maxSp() * 0.5);
-      const h = P.voltaFac ? ArenaFac.volta() : P.voltaCastelo && typeof Castelo !== 'undefined' ? Castelo.volta() : P.voltaForte && typeof Guerra !== 'undefined' ? Guerra.volta() : P.voltaArena && typeof Arena !== 'undefined' ? Arena.volta() : typeof Carmesim !== 'undefined' && Carmesim && Carmesim.dentro() ? Carmesim.volta() : inMem(P.x, P.z) ? { x: MREF.x + 3, z: MREF.z + 7 } : inCidade(P.x, P.z) ? { x: CREF.x + 3, z: CREF.z + 7 } : homePos();   /* nas terras do fundo, volta para a cidade de lá */
+      const h = P.voltaFac ? ArenaFac.volta() : P.voltaCastelo && typeof Castelo !== 'undefined' ? Castelo.volta() : P.voltaForte && typeof Guerra !== 'undefined' ? Guerra.volta() : P.voltaArena && typeof Arena !== 'undefined' ? Arena.volta() : typeof Carmesim !== 'undefined' && Carmesim && Carmesim.dentro() ? Carmesim.volta() : emTerra(P.z) && typeof Terras !== 'undefined' && Terras.dentro ? Terras.casa(Terras.dentro.cid.z) : inMem(P.x, P.z) ? { x: MREF.x + 3, z: MREF.z + 7 } : inCidade(P.x, P.z) ? { x: CREF.x + 3, z: CREF.z + 7 } : homePos();   /* nas terras do fundo, volta para a cidade de lá */
       if (P.voltaForte) { P.voltaForte = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); }
       if (P.voltaFac) { P.voltaFac = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); }
       if (P.voltaCastelo) { P.voltaCastelo = false; P.hp = stats.maxHp(); P.sp = stats.maxSp(); }   /* 22/12: esta linha estava dentro do comentário: quem morria no Duelo uma vez voltava sempre para o castelo */
@@ -3194,6 +3203,7 @@ const BigMap = (() => {
   const regDe = () => inTower(P.z) ? 'torre' : mapaDe(P.x, P.z);
   // o próximo passo do caminho até um lugar (passagem ou porta)
   function rota(de, para) {
+    if (typeof Terras !== 'undefined' && (Terras.POR[de] || Terras.POR[para])) { const r = Terras.rota(de, para); if (r && !r.velho) return r; if (r) para = r.velho; }
     if (de === 'praia') return { x: PGATE.x - 4, z: PGATE.z, name: 'o arco de volta ao Reino' };
     if (de === 'memorias') return { x: MGATE.x + 3, z: MGATE.z, name: 'a luz de volta à Cidade Submersa' };
     if (de === 'cidade') return para === 'memorias' ? { x: MGATE_C.x, z: MGATE_C.z, name: 'a queda em O Fundo (Rio das Memórias)' } : { x: CGATE.x + 3, z: CGATE.z, name: 'a luz de volta ao Vale' };
@@ -3512,7 +3522,8 @@ function questTarget() {
     if (inTower(t.z)) { const e = entradaDe(t); if (!e) return null;
       if (t === P.qGo && Math.hypot(P.x - e.x, P.z - e.z) < 4) { log(`🧭 Você chegou: <b>${e.name}</b>. Entre para encontrar.`, 'sys'); P.qGo = null; return null; }
       t = e; }
-    const aqui = mapaDe(P.x, P.z), la = mapaDe(t.x, t.z); if (aqui === la || la === 'torre') return t;
+    const aqui = mapaDe(P.x, P.z); let la = mapaDe(t.x, t.z); if (aqui === la || la === 'torre') return t;
+    if (emTerra(P.z) || emTerra(t.z)) { const r = typeof Terras !== 'undefined' && Terras.rota(aqui, la); if (!r) return t; if (!r.velho) return r; la = r.velho; }
     // o caminho entre os mapas: Reino ↔ Valdora ↔ Floresta Morta
     if (aqui === 'praia') return { x: PGATE.x - 4, z: PGATE.z, name: 'Passagem para o Reino' };
     if (aqui === 'reino') return la === 'praia' ? { x: RGATE_P.x, z: RGATE_P.z, name: 'Passagem para a Praia' } : { x: VGATE_R.x, z: VGATE_R.z - 4, name: 'Passagem do Norte' };   // (antes ia sempre para o norte, mesmo querendo a Praia)
@@ -3554,7 +3565,7 @@ function updateQuestArrow() {
   qArrow.material.opacity = 0.55 + 0.45 * Math.sin(slide * Math.PI);
 }
 const REINO_MAP = { x0: -WX, z0: -WZ, w: WX * 2, h: WZ * 2 };
-function curMap() { return inMem(P.x, P.z) && typeof Memorias !== 'undefined' ? Memorias.map : inCidade(P.x, P.z) && typeof Cidade !== 'undefined' ? Cidade.map : inVale(P.x, P.z) && typeof Vale !== 'undefined' ? Vale.map : inPraia(P.x, P.z) && typeof Praia !== 'undefined' ? Praia.map : inFlo(P.x, P.z) && typeof Floresta !== 'undefined' ? Floresta.map : inVal(P.z) && typeof Valdora !== 'undefined' ? Valdora.map : REINO_MAP; }
+function curMap() { const T = emTerra(P.z) && typeof Terras !== 'undefined' && Terras.map(mapaDe(P.x, P.z)); return T ? T : inMem(P.x, P.z) && typeof Memorias !== 'undefined' ? Memorias.map : inCidade(P.x, P.z) && typeof Cidade !== 'undefined' ? Cidade.map : inVale(P.x, P.z) && typeof Vale !== 'undefined' ? Vale.map : inPraia(P.x, P.z) && typeof Praia !== 'undefined' ? Praia.map : inFlo(P.x, P.z) && typeof Floresta !== 'undefined' ? Floresta.map : inVal(P.z) && typeof Valdora !== 'undefined' ? Valdora.map : REINO_MAP; }
 function drawMinimap() { if (typeof Mapas !== 'undefined') Mapas.mini(); }
 function useHot(id) {
   if (!(P.inv[id] > 0)) { log(`Sem ${ITEMS[id].name}.`, 'bad'); return; }
@@ -3573,7 +3584,7 @@ function useWing(id) {
   if (id === 'asa_mosca') {
     let tx = null, tz = null;
     if (inTower(P.z)) { const f = floorAt(P.x, P.z); for (let i = 0; i < 40 && f; i++) { const a = rand(0, TAU), r = rand(2, f.r - 3), x = f.x + Math.cos(a) * r, z = f.z + Math.sin(a) * r; if (!blocked(x, z) && !rampa(f, x, z)) { tx = x; tz = z; break; } } }
-    else for (let i = 0; i < 60; i++) { const a = rand(0, TAU), r = rand(15, 55), x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r; if ((inVal(P.z) ? inVal(z) : Math.abs(x) < WX - 8 && Math.abs(z) < WZ - 8) && !blocked(x, z) && !isWater(x, z) && zoneOf(x, z) === zn) { tx = x; tz = z; break; } }
+    else for (let i = 0; i < 60; i++) { const a = rand(0, TAU), r = rand(15, 55), x = P.x + Math.cos(a) * r, z = P.z + Math.sin(a) * r; if ((inNorte(P.z) ? mapaDe(x, z) === mapaDe(P.x, P.z) : Math.abs(x) < WX - 8 && Math.abs(z) < WZ - 8) && !blocked(x, z) && !isWater(x, z) && zoneOf(x, z) === zn) { tx = x; tz = z; break; } }
     if (tx === null) { log('A Asa de Mosca não achou lugar para pousar. Tente de novo.', 'sys'); return; }
     P.inv[id]--; burst(new THREE.Vector3(P.x, P.y + 1, P.z), 0x9ad0ff, 24, 3, 0.6);
     P.x = tx; P.z = tz; P.y = groundY(tx, tz); P.vy = 0; camS.x = P.x; camS.z = P.z;
@@ -3599,6 +3610,7 @@ function wingTick(dt) {
   }
 }
 function homePos() {
+  const T = typeof Terras !== 'undefined' && Terras.casa(P.home); if (T) return T;
   return P.home === 'kharum' ? { x: OAS.x - 4, z: OAS.z - 22 } : P.home === 'cidadela' ? { x: CIT.x - 6, z: CIT.z + 8 } : P.home === 'acampamento' ? { x: VCAMP.x, z: VCAMP.z + 4 } : { x: VIL.x, z: VIL.z + 10 };
 }
 function breakCast() { if (P.wingT > 0) { P.wingT = 0; log('🦋 A conjuração da Asa de Borboleta foi interrompida!', 'bad'); Audio8.sfx('miss'); } }
@@ -4305,7 +4317,7 @@ function save() {
   if (!running || (typeof Nuvem !== 'undefined' && Nuvem.parado)) return;   /* 27/12: a conta entrou em outro lugar: esta aba não grava mais por cima */
   const keep = ['degrau', 'prova', 'formaMin', 'fundador', 'encanto', 'loja', 'offline', 'ptsExtra', 'ptsRen', 'ciclo', 'renasceu', 'cataTroca', 'cataFundo', 'cataZerou', 'dgSemana', 'ecoOuro', 'forjaSemAnim', 'tarefas', 'festa', 'bars', 'barIdx', 'usouSkill', 'dicaSkill', 'dicaSkill2', 'grupoLider', 'dueloBars', 'tempo', 'resetUsos', 'mortes', 'bestCard', 'presenca', 'pets', 'petAtivo', 'grupo', 'botsGrupo', 'grRec', 'dsfFoco', 'kvxDmg', 'vermeDmg', 'vermeCiclo', 'vermeKills', 'abismoCp', 'abismoBest', 'casaSeen', 'cidadeSeen', 'florestaSeen', 'praiaSeen', 'valdoraSeen', 'valeSeen', 'nosfe', 'pesca', 'statV', 'dsf', 'bar', 'towerCp', 'towerBest', 'qs', 'qFocus', 'evoMini', 'ui', 'hot', 'qGo', 'grave', 'graves', 'casa', 'cos', 'flag', 'pvpOn', 'pkCount', 'alfaKills', 'alfas', 'fbL', 'fbDone', 'fieldKills', 'cards', 'refine', 'warps', 'secrets', 'tier', 'evo', 'bestiary', 'equip', 'qSeen', 'farmSeen', 'skillLv', 'skillPts', 'kvxWeek', 'kvxKills', 'title', 'name', 'race', 'cls', 'gender', 'hair', 'skin', 'dex', 'luk', 'lv', 'xp', 'zeny', 'statPts', 'str', 'agi', 'vit', 'int', 'hp', 'sp', 'inv', 'x', 'z', 'face', 'home', 'quest', 'qcount', 'best',
     /* 25/12: estas nunca tinham entrado na lista e se perdiam a cada entrada (as ★ do Despertar, desde 22/11; os trajes, os pontos da Oficina, o Livro das Regiões...) */
-    'ave', 'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'manual', 'leilao', 'chap', 'livro', 'cam', 'camV', 'camAv', 'camAnt', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso', 'rel', 'relEq', 'relNova', 'asc', 'carm', 'invas', 'orlo'];
+    'ave', 'desp', 'despDev', 'oficina', 'kills', 'trajes', 'colReg', 'jogos', 'festas', 'tutorial', 'devorou', 'facDmg', 'gEv', 'gwFeito', 'fendaRun', 'fendaBau', 'autoCfg', 'manual', 'leilao', 'chap', 'livro', 'cam', 'camV', 'camAv', 'camAnt', 'larAte', 'bonecoLv', 'voltaLim', 'memSeen', 'montouVez', 'leechAviso3', 'apoioAviso', 'rel', 'relEq', 'relNova', 'asc', 'carm', 'invas', 'orlo', 'boas', 'terras', 'paginas', 'amizade'];
   const src = P._duelo ? { ...P, ...P._duelo } : P;   // ⚖️ no Duelo da Guilda salva o personagem de verdade, não o igualado
   const o = Object.fromEntries(keep.map(k => [k, src[k]])); if (typeof Nuvem !== 'undefined' && Nuvem.base) o._b = Nuvem.base(+SAVE_KEY.slice(-1));   /* de qual salvamento do servidor este continua (nuvem.js) */
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(o)); } catch (e) { }

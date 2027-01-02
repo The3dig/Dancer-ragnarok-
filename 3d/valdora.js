@@ -245,7 +245,7 @@ const Valdora = (() => {
   function update(dt) {
     cool -= dt;
     const v = inVal(P.z) && P.x < 250 && P.x > -250; if (v !== inside) setInside(v);          // x > 250 é a Floresta Morta
-    esconderReino(inVal(P.z) || inTower(P.z));
+    esconderReino(inNorte(P.z) || inTower(P.z));
     fumosUpdate(dt);
     Portais.update(dt);
     // a passagem só funciona de novo depois que a pessoa se afasta dela

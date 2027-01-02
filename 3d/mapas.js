@@ -103,7 +103,7 @@ const Mapas = (() => {
   }
   let raioV = 46;
   function fora(g, zn) {
-    const M = curMap(), id = mapaDe(P.x, P.z), im = foto(id), alvo = ZONA_CIDADE.has(zn) ? 36 : 48; raioV += (alvo - raioV) * .12; const k = M2 / raioV, X = x => M2 + (x - P.x) * k, Z = z => M2 + (z - P.z) * k; g.fillStyle = FUNDO[id] || '#1a1424'; g.fillRect(0, 0, N, N); g.imageSmoothingEnabled = true;
+    const M = curMap(), id = mapaDe(P.x, P.z), im = typeof Terras !== 'undefined' && Terras.POR[id] ? Terras.foto(id) : foto(id), alvo = ZONA_CIDADE.has(zn) ? 36 : 48; raioV += (alvo - raioV) * .12; const k = M2 / raioV, X = x => M2 + (x - P.x) * k, Z = z => M2 + (z - P.z) * k; g.fillStyle = FUNDO[id] || '#1a1424'; g.fillRect(0, 0, N, N); g.imageSmoothingEnabled = true;
     if (im) pedaco(g, im, [M.x0, M.z0, M.w, M.h], P.x - raioV, P.z - raioV, raioV * 2, raioV * 2, 0, 0, N, N);
     const qt = questTarget(), lim = M2 - 20; let fim = null;
     if (qt) {   /* o caminho que o AUTO vai fazer (ou a direção) e o destino */

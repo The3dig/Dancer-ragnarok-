@@ -306,7 +306,7 @@ const Quests = (() => {
   }
   /* o que o Diário e o Quadro de Caça (quadro.js) precisam saber */
   const API = () => ({ Q, byId, S, prog, need, ready, stepTxt, available, giverPos, colorOf, LIM: LIM_CACA, usadas: cacasUsadas, BOARDS, CITY_N,
-      segue: q => { largaCaca(); follow(q.id); if (typeof Encomendas !== 'undefined' && Encomendas && Encomendas.leva(q)) { $('quest').dataset.h = ''; return; }   /* Torre, Catacumbas e Fendas têm caminho próprio */ if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = null; $('quest').dataset.h = ''; andar(); },
+      segue: q => { largaCaca(); follow(q.id); if (typeof Encomendas !== 'undefined' && Encomendas && Encomendas.leva(q)) { $('quest').dataset.h = ''; return; }   /* Torre, Catacumbas e Fendas têm caminho próprio */ { const a = cacaDe(q); if (a) { P.qGo = null; $('quest').dataset.h = ''; a.ir(); return; } } if (q.cap && zoneOf(P.x, P.z) !== q.cap) { vaiCap(q); return; } P.qGo = null; $('quest').dataset.h = ''; andar(); },
       /* 🧭 31/12: ir atrás de UMA das tarefas da missão (ela vira a missão da seta e o herói sai andando; bicho: já chega caçando) */
       passo: (q, i) => { const st = q.steps[i]; largaCaca(); if (q.cap && zoneOf(P.x, P.z) !== q.cap) { P.qFocus = q.id; vaiCap(q); return; } const a = !st.reach && !q.cap && IrAtras.de(st); if (!a) { API().segue(q); return; } P.qFocus = q.id; P.qGo = null; $('quest').dataset.h = ''; log(`🧭 Seguindo <b style="color:${colorOf(q)}">${q.title}</b>.`, 'sys'); a.ir(); },
       onde: (q, i) => { const st = q.steps[i]; if (st.reach) return ''; const a = IrAtras.de(st); return a ? a.onde : ''; },
@@ -337,8 +337,13 @@ const Quests = (() => {
     Audio8.sfx('click'); if (k === 'm') { Degraus.ateMorvan(); return; } const D = Evo.diario(), l = D && D.L[+k], a = l && (l.ir ? l : IrAtras.de(l.de)); largaCaca(); if (a) a.ir(); evT = 0;
   }
   /* toque numa missão do quadro: na rua anda até o lugar, como sempre; dentro da Torre, do Limiar ou de uma masmorra, pergunta se quer sair e ir (antes só dizia que não tinha lugar) */
+  /* 02/01 (o Rone: "eu clicava pra ir atacar o guarda dos ossos, ela já chega atacando", "ela tá parando"): a missão pede bicho (ou coisa que um bicho solta)? O toque vai CAÇAR, não só andar até lá.
+     Chegar caçando acontecia por acaso, com a caça velha que ficava esperando; quando ela foi consertada (492), o toque passou a largar o herói parado ao lado do bicho */
+  function cacaDe(q) { if (q.cap || ready(q)) return null; const st = q.steps.find((s, k) => prog(q, k) < need(s)); if (!st || st.reach) return null; const a = IrAtras.de(st); return a && a.t && a.bt === 'Caçar' ? a : null; }
+  /* a caça ligada agora já é desta missão? */
+  const cacando = q => { const t = typeof AutoCaca !== 'undefined' && AutoCaca.on && AutoCaca.tarefa; return !!t && !ready(q) && q.steps.some((s, k) => prog(q, k) < need(s) && (s.kill === t || (s.item && (IrAtras.de(s) || {}).t === t))); };
   function quadroVai(id) {
-    const q = byId[id]; if (!q) return; Audio8.sfx('click'); if (inTower(P.z) && !q.cap) { const i = ready(q) ? -1 : q.steps.findIndex((s, k) => prog(q, k) < need(s)), n = i < 0 && !q.board && npcByName(q.to || q.giver); if (i >= 0 && !q.steps[i].reach && IrAtras.de(q.steps[i])) return API().passo(q, i); if (n) { P.qFocus = q.id; return IrAtras.livre(n.name, () => IrAtras.anda(n.x, n.z, n.name)); } }
+    const q = byId[id]; if (!q) return; Audio8.sfx('click'); if (cacando(q)) { P.qFocus = q.id; log(`🤖 Já está caçando para <b style="color:${colorOf(q)}">${q.title}</b>. Mexa o personagem para parar.`, 'sys'); return; } if (inTower(P.z) && !q.cap) { const i = ready(q) ? -1 : q.steps.findIndex((s, k) => prog(q, k) < need(s)), n = i < 0 && !q.board && npcByName(q.to || q.giver); if (i >= 0 && !q.steps[i].reach && IrAtras.de(q.steps[i])) return API().passo(q, i); if (n) { P.qFocus = q.id; return IrAtras.livre(n.name, () => IrAtras.anda(n.x, n.z, n.name)); } }
     API().segue(q);
   }
   function html(compact) {

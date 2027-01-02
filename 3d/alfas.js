@@ -55,7 +55,7 @@ const Alfas = (() => {
   const vivos = () => BASE.filter(vivo);
   /* o melhor para ir agora: no mapa em que você está, o mais perto; fora dele, o mapa mais perto e, nele, o do seu nível */
   function melhor(fora) {
-    const aqui = inTower(P.z) ? 'reino' : mapaDe(P.x, P.z), i0 = ORDEM.indexOf(aqui); let b = null, bn = 1e9;
+    const aqui = inTower(P.z) || emTerra(P.z) ? 'reino' : mapaDe(P.x, P.z), i0 = ORDEM.indexOf(aqui); let b = null, bn = 1e9;
     for (const t of BASE) { if (t === fora || !aguenta(t) || !vivo(t)) continue; const o = pos(t), r = toca(t).reg, h = Math.abs(ORDEM.indexOf(r) - i0), n = h * 1e4 + (h || inTower(P.z) ? Math.abs(P.lv - D(t).lv) : dist(o, P)); if (n < bn) { bn = n; b = t; } }
     return b;
   }

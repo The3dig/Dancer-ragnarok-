@@ -1,6 +1,6 @@
 // 🚶 Os mapas acertam o caminho do AUTO e da caça automática? (pedido do Rone, 24/12)
 //   node scripts/teste/caminhos.js [nome,nome]     (precisa do sobe.sh ligado; abre um jogo próprio). Nomes: reino, praia, valdora,
-//     floresta, vale, cidade, memorias, masmorras, viagem, limiar, escadas. Sem nome roda tudo (~3 min): em segundo plano.
+//     floresta, vale, cidade, memorias, t1, t2..., masmorras, viagem, limiar, escadas. Sem nome roda tudo (~3 min): em segundo plano.
 //   PORTA=9333 node scripts/teste/caminhos.js vale   (usa o jogo já aberto pelo vivo.js)
 //   SO=catacumbas node scripts/teste/caminhos.js masmorras   (só as masmorras com esse nome: capítulo, catacumbas, torre, abismo, fenda, mina, cripta)
 //   TRAVA=1 ... mostra por onde o herói passou quando ele não chega
@@ -22,10 +22,10 @@ const dentro = async ([nome, M]) => {
       P.lv = 250; const poe = (x, z) => { P.x = x; P.z = z; P.y = groundY(x, z); P.vy = 0; camS.x = x; camS.z = z; camS.y = P.y; P.caca = null; P.qGo = null; }; const cura = () => { dialogOpen = false; /* janela que abre sozinha (presença, aviso) para o herói e o teste ficava preso para sempre */ P.hp = P.maxHp = Math.max(P.maxHp || 0, 9e6); P.hp = stats.maxHp(); P.dead = false; P.sp = stats.maxSp(); };
       poe(...M.ini); await espera(900);
       /* 1. chão alcançável, com a mesma folga do AUTO (0,5 m, grade de 1 m) */
-      const vis = new Set(), k = (a, c) => a * 100000 + c, f0 = [Math.floor(M.ini[0]), Math.floor(M.ini[1])], fila = [f0]; vis.add(k(...f0)); const lim = { reino: 420 }[nome] || 330;
-      for (let i = 0; i < fila.length; i++) { const [a, c] = fila[i]; for (const [d, e] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = a + d, z = c + e; if (vis.has(k(x, z)) || Math.abs(x - f0[0]) > lim || Math.abs(z - f0[1]) > 260 || blocked(x + 0.5, z + 0.5, 0.5)) continue; vis.add(k(x, z)); fila.push([x, z]); } }
+      const vis = new Set(), k = (a, c) => a * 100000 + c, f0 = [Math.floor(M.ini[0]), Math.floor(M.ini[1])], fila = [f0]; vis.add(k(...f0)); const lim = /^t\d/.test(nome) ? 420 : { reino: 420 }[nome] || 330;
+      for (let i = 0; i < fila.length; i++) { const [a, c] = fila[i]; for (const [d, e] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = a + d, z = c + e; if (vis.has(k(x, z)) || Math.abs(x - f0[0]) > lim || Math.abs(z - f0[1]) > 340 || blocked(x + 0.5, z + 0.5, 0.5)) continue; vis.add(k(x, z)); fila.push([x, z]); } }
       const chega = (x, z, r) => { for (let a = -Math.ceil(r); a <= r; a++) for (let c = -Math.ceil(r); c <= r; c++) if (Math.hypot(a, c) <= r && vis.has(k(Math.floor(x) + a, Math.floor(z) + c))) return true; return false; };
-      const daqui = (x, z) => !inTower(z) && zonaMapa(x, z) === zonaMapa(...M.ini); function zonaMapa(x, z) { return z > -300 ? 'r' : x < -250 ? 'p' : x < 250 ? 'v' : x < 650 ? 'f' : x < 1000 ? 'va' : x < 1400 ? 'c' : 'm'; }
+      const daqui = (x, z) => !inTower(z) && zonaMapa(x, z) === zonaMapa(...M.ini); function zonaMapa(x, z) { return z < -1250 ? mapaDe(x, z) : z > -300 ? 'r' : x < -250 ? 'p' : x < 250 ? 'v' : x < 650 ? 'f' : x < 1000 ? 'va' : x < 1400 ? 'c' : 'm'; }
       R.chao = vis.size; R.npcRuim = NPCS.filter(n => daqui(n.x, n.z) && !chega(n.x, n.z, 2.6)).map(n => n.name + '@' + n.x.toFixed(0) + ',' + n.z.toFixed(0)); const ms = mobs.filter(m => !m.dead && daqui(m.x, m.z)); R.bichos = ms.length; R.bichoRuim = ms.filter(m => !chega(m.x, m.z, 1.5)).map(m => m.type + '@' + m.x.toFixed(0) + ',' + m.z.toFixed(0)).slice(0, 12); R.nascRuim = ms.filter(m => m.sx !== undefined && !chega(m.sx, m.sz, 1.5)).map(m => m.type + '@' + m.sx.toFixed(0) + ',' + m.sz.toFixed(0)).slice(0, 12);
       /* 2. andar sozinho, com o relógio acelerado (sem bicho por perto) */
       const passo = (n, dt) => { for (let i = 0; i < n; i++) passoJogo(dt); }; const guarda = mobs.splice(0); R.andar = [];
@@ -83,6 +83,10 @@ return [bons + ' de ' + ordem.length + ' chegaram', ...out].join('\n');
   if (process.env.SO) await p.evaluate(s => { window.__SO = s; }, process.env.SO);
   if (process.env.TRAVA) await p.evaluate(() => { window.__TRAVA = 1; });
   for (const [n, f] of [['masmorras', masmorras], ['viagem', viagem], ['limiar', limiar], ['escadas', escadas]]) if (!so || so.split(',').includes(n)) console.log('RES ' + n + '\n' + await p.evaluate(f).catch(e => 'FALHOU ' + String(e.message || e).slice(0, 300)));
-  for (const n of nomes) { const t = Date.now(), r = await p.evaluate(dentro, [n, MAPAS[n]]).catch(e => ({ nome: n, falha: String(e.message || e).slice(0, 400) })); console.log('RES', JSON.stringify(r, null, process.env.TRAVA ? 1 : 0), Math.round((Date.now() - t) / 1000) + 's'); }
+  /* as terras de longe (t1, t2...): entra, espera os bichos nascerem e monta a lista de pontos pela ficha do lugar */
+  for (const n of (so || '').split(',').filter(q => /^t\d+$/.test(q))) { nomes.push(n); MAPAS[n] = null; }
+  const entraTerra = async n => { const espera = ms => new Promise(f => setTimeout(f, ms)), L = Terras.POR[n]; P.lv = 300; P.protT = time + 9e5; if (!Terras.dentro || Terras.dentro.id !== n) Terras.vai(n, 0); for (let i = 0; i < 90 && !(Terras.dentro === L && L.vagas && L.vagas.filter(s => s.m).length >= L.vagas.length * .98); i++) { await espera(400); for (let k = 0; k < 12; k++) passoJogo(.05); }
+    const X = (u, v) => { const q = pontoLivre(L.X(u), L.Z(v)); return [q.x, q.z]; }, c = L.cid; return { ini: X(c.pu === undefined ? c.u : c.pu, c.pv === undefined ? c.v + 4 : c.pv), ir: [...L.portas.map(p => X(p.u + Math.sin(p.olha) * 8, p.v + Math.cos(p.olha) * 8)), ...L.areas.filter(a => a.R).map(a => X(a.u, a.v)), ...(L.segredo ? [X(L.segredo.u, L.segredo.v)] : []), ...(L.mvp ? [X(L.mvp.u, L.mvp.v)] : [])], caca: L.bichos.slice(0, 3).map(b => X(b.onde[0][0], b.onde[0][1])) }; };
+  for (const n of nomes) { if (/^t\d/.test(n)) MAPAS[n] = await p.evaluate(entraTerra, n); const t = Date.now(), r = await p.evaluate(dentro, [n, MAPAS[n]]).catch(e => ({ nome: n, falha: String(e.message || e).slice(0, 400) })); console.log('RES', JSON.stringify(r, null, process.env.TRAVA ? 1 : 0), Math.round((Date.now() - t) / 1000) + 's'); }
   await fim(); process.exit(0);
 })().catch(e => { console.log('FALHOU', e.message.slice(0, 500)); process.exit(1); });

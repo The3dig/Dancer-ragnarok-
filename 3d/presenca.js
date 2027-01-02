@@ -101,6 +101,7 @@ const Presenca = (() => {
   function update(dt) {
     if (!running || mostrou) return; if (!t) t = Date.now(); if (Date.now() - t < 4000) return;                // depois de entrar no mundo, abre sozinho uma vez se tiver prêmio
     const av = document.getElementById('avisos'); if (dialogOpen || (av && !av.classList.contains('hidden') && av.style.display !== 'none')) return;   // espera o aviso de novidades fechar
+    if (typeof BoasVindas !== 'undefined' && BoasVindas.chegando()) return;   /* 🎁 quem acabou de chegar abre primeiro o presente de boas-vindas */
     mostrou = true; if (podeHoje()) abrir();
   }
   return { abrir, update, podeHoje, FEST_IMG };

@@ -386,5 +386,7 @@ const Povo3D = (() => {
       n.povo.t = (n.povo.t || 0) + dt; if (d > 24 && n.povo.t < .07) continue; const dc = Math.hypot(cp.x - n.g.position.x, cp.z - n.g.position.z), vis = d < LONGE + 8; q.g.visible = vis; if (!vis) continue; const dx = P.x - n.g.position.x, dz = P.z - n.g.position.z, pr = n.povo; { let al = pr.base; if (d < 6.5) { const q = atan2(dx, dz) - n.g.rotation.y - pr.base, e = atan2(sin(q), cos(q)); al += max(-1.9, min(1.9, abs(e) > .7 ? e - Math.sign(e) * .5 : 0)); } const e = atan2(sin(al - pr.gira), cos(al - pr.gira)); pr.gira += e * min(1, pr.t * 2.6); q.g.rotation.y = pr.gira; } const a = n.g.rotation.y + pr.gira, c = cos(a), s = sin(a); q.update(min(.12, n.povo.t), dx * c - dz * s, dx * s + dz * c, dc + .1); n.povo.t = 0; }
     if (nova && vez <= 0) { vez = TOUCH ? .22 : .10; nasce(nova); }   /* um por vez: montar uma pessoa leva alguns milésimos */
   }
-  return { POVO, TIPO, tem, prepara, update, ator, IT, CHA, CAB, SEG, some, get soltas() { return soltas.size; } };
+  /* as ferramentas de vestir, para a gente dos lugares que descem depois (terras/gente.js) */
+  const kit = { ficha, guia, cura, mascate, ROU, capa, xale, lencoNo, avental, mochila, bolsa, oculos, brincos, cicatriz, colar, mecha, pano, metal, couro, OURO, VID, PELES: { CLARA, MEDIA, MOREN, PARDA, NEGRA, RETIN } };
+  return { POVO, TIPO, tem, prepara, update, ator, IT, CHA, CAB, SEG, some, kit, get soltas() { return soltas.size; } };
 })();

@@ -130,6 +130,8 @@ const AutoCaca = (() => {
   function vigiaMissao() {
     if (!missao || on) return; if (P.dead || mexeu()) { missao = null; return; }
     const andando = typeof AUTO !== 'undefined' && AUTO.on;
+    /* 02/01: apanhando pelo caminho, bebe a poção antes de a vida chegar aos 30% em que a caminhada para */
+    if (andando && time - potT > .8 && P.hp < stats.maxHp() * Math.max(40, cfg().hp || 0) / 100) { const id = pocao('hp'); if (id) { usePotion(id); potT = time; } }
     if (P.caca && P.caca.type === missao.t) { if (!naCidade()) chegou(); return; }
     /* outro destino, outro bicho ou uma conversa: a pessoa mudou de ideia. Parou no meio do caminho (botão de parar, vida baixa, caminho fechado): também */
     if ((P.qGo && P.qGo !== missao.go) || (andando && !P.qGo) || P.caca || P.falarCom || P.falarPovo || (typeof Jogadores !== 'undefined' && Jogadores.seguindo) || (!andando && Date.now() - missao.at > 1500 && missao.x != null && Math.hypot(P.x - missao.x, P.z - missao.z) > 20)) { missao = null; return; }
@@ -170,6 +172,22 @@ const AutoCaca = (() => {
     if (!cam || !best || bd < 0 || best.inv && !best.evento /* invasão: o alvo fica atrás do escudo, mas dá para bater daqui */ || linhaLivre(P.x, P.z, best.x, best.z)) return best;
     const p = Caminho.maisPerto(P.x, P.z, lista, (lider ? 12 : C.raio) * 1.6 + 25); if (p) return p.o; best.inalcancavel = time; return null;
   }
+  /* 02/01 (o Rone: "ela não tá caçando sozinha, ela tá parando"): completou o bicho da vez. Falta outro bicho na mesma missão? Vai até ele e continua. Não falta mais nada? Continua caçando ali
+     mesmo, avisa que a missão está pronta e oferece ir entregar. Antes desligava a caça e o herói ficava parado no meio dos bichos */
+  function completou() {
+    const t = tarefa.t, f = tarefa.falta, S = typeof IrAtras !== 'undefined' && IrAtras.seguinte ? IrAtras.seguinte(f) : {}; Audio8.sfx('level');
+    if (S.t && S.t !== t) { log(`✅ <b>${MOBDEF[t].name}</b>: completo. Agora <b>${MOBDEF[S.t].name}</b>.`, 'gold'); parar(''); S.ir(); return true; }
+    tarefa.falta = null; if (S.pronto && S.pronto.length) pronta(S.pronto[0]); else log(`✅ <b>${MOBDEF[t].name}</b>: completo. A caça continua até você mexer o personagem.`, 'gold'); return false;
+  }
+  let avP = null;
+  function pronta(g) {
+    const q = g[0] === 'q' && typeof Quests !== 'undefined' && Quests.byId ? Quests.byId[g.slice(2)] : null, nome = q ? q.title : g === 'e' ? 'A provação do Vigia Morvan' : 'O desafio', quem = q ? (q.board ? 'o Quadro de Caça' : q.to || q.giver) : g === 'e' ? 'o Vigia Morvan' : '';
+    const vai = () => { if (on) parar(''); if (q) { Quests.segue(q.id); const n = !q.board && NPCS.find(o => o.name === (q.to || q.giver)); if (n) P.falarCom = n; /* chegou, a conversa já abre */ } else if (g === 'e') Degraus.ateMorvan(); else Desafios.abrirFoco(); };
+    log(`✅ <b>${nome}</b>: tudo pronto! ${quem ? `Entregue a <b>${quem}</b> quando quiser.` : 'O prêmio já pode ser recebido.'} A caça continua.`, 'gold'); if (avP) { clearTimeout(avP.t); avP.el.remove(); }
+    const el = document.createElement('div'); el.className = 'seg-pedido'; el.innerHTML = `<img src="${G0()}arte/ui/btn_missoes2.webp" alt=""><span><b>${nome}</b>: tudo pronto! ${quem ? `Quer ir entregar a <b>${quem}</b>?` : 'Quer ver o prêmio?'}</span><button data-n>Continuar caçando</button><button data-s>${quem ? 'Ir entregar' : 'Ver'}</button>`; document.body.appendChild(el);
+    const fim = () => { clearTimeout(avP.t); el.remove(); avP = null; }; avP = { el, t: setTimeout(fim, 25000) };
+    el.addEventListener('pointerdown', e => { if (e.target.closest('[data-n]')) { e.preventDefault(); Audio8.sfx('click'); fim(); } else if (e.target.closest('[data-s]')) { e.preventDefault(); Audio8.sfx('click'); fim(); vai(); } });
+  }
   function tick() {
     if (missao && running) vigiaMissao();
     if (!on || !running) return;
@@ -178,7 +196,7 @@ const AutoCaca = (() => {
     if (dialogOpen) return;
     if (tarefa) {
       if (ux !== null && Math.hypot(P.x - ux, P.z - uz) > 40 && !inTower(P.z) && !segue()) { parar('🤖 Você mudou de lugar: caça automática parada.'); return; } ux = P.x; uz = P.z;   /* teleporte: ficava ligada, parada na outra cidade */
-      if (tarefa.falta && time - tarT > 1) { tarT = time; if (!tarefa.falta()) { const n = MOBDEF[tarefa.t].name; parar(`✅ Você já tem o que foi pedido de <b>${n}</b>. Caça automática parada.`); Audio8.sfx('level'); return; } }
+      if (tarefa.falta && time - tarT > 1) { tarT = time; if (!tarefa.falta()) { if (completou()) return; } }
     }
     const C = cfg(), hp = P.hp / stats.maxHp() * 100, sp = P.sp / stats.maxSp() * 100;
     // poções (no máximo uma a cada 0,8 s)

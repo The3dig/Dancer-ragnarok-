@@ -4,6 +4,7 @@ Tudo o que mudou no jogo, da mais nova para a mais antiga (são as mesmas novida
 
 ## 01/01
 
+- **Presente para quem chega e caderninho de amigos**: **Chegou agora?** Uma caixa cai do céu na praça com roupa, poções, coroas e uma isca para o primeiro mascote. Outros **seis presentes** esperam até o nível 40, e o **XP vale o dobro até o nível 30**. **Amigos:** toque no nome de um jogador e escolha **Adicionar amigo**. Em **☰ Mais** está o **Caderninho de amigos**: quem está no Reino agora, onde está, e um toque para ir até lá. **Missões:** tocar na missão do quadro já leva você caçando. Completou um bicho, o herói segue sozinho para o próximo e, no fim, oferece ir entregar.
 - **Os eventos agora são do seu nível**: O Devorador, os chefes de campo e a Invasão ficam do seu nível: qualquer um pode lutar, e quem luta ganha. A Invasão tem três metas com prêmio, o Mercador Raro ganhou tenda e loja novas, e os presentes da festa do dia acompanham o seu nível.
 - **Suas habilidades na cor da skin**: Vestiu uma skin, as **habilidades saem na cor dela**. E os efeitos ficaram **mais suaves**: o golpe aparece bem, o resto fica discreto, e os danos do mesmo instante viram um número só. Prefere tudo aceso, ou quase nada? Escolha em **Mais**, **Tela e efeitos**.
 - **A janela dos chefes mudou**: Agora são três partes: o **bicho com a história dele** e as informações, a lista **na ordem do nível** e, no fim, as **missões que pedem aquele chefe**, com o rosto de quem pediu. O **!** dourado na aba mostra onde uma missão sua precisa de você. Abra pelo botão **MVP**.

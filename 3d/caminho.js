@@ -15,7 +15,7 @@ const Caminho = (() => {
      o destino seja lá (24/12: o AUTO cruzava a Cratera pelo meio e abria a conversa do Abismo) */
   let EV = null; function evita() {
     if (!EV) { EV = []; const p = (f, r) => { try { const q = f(); if (q) EV.push({ x: q.x, z: q.z, r }); } catch (e) { } };
-      p(() => LAIR, 3.9); p(() => ({ x: TOWER.x, z: TOWER.z + 11.8 }), 4.2); for (const f of [() => VGATE_R, () => RGATE_P, () => VGATE_V, () => PGATE, () => VGATE_VF, () => FGATE, () => FGATE_V, () => VALE_GATE, () => VGATE_C, () => CGATE, () => MGATE_C, () => MGATE]) p(f, 4.2); }
+      p(() => LAIR, 3.9); p(() => ({ x: TOWER.x, z: TOWER.z + 11.8 }), 4.2); for (const f of [() => VGATE_R, () => RGATE_P, () => VGATE_V, () => PGATE, () => VGATE_VF, () => FGATE, () => FGATE_V, () => VALE_GATE, () => VGATE_C, () => CGATE, () => MGATE_C, () => MGATE]) p(f, 4.2); if (typeof Terras !== 'undefined') for (const q of [...Terras.FORA, ...Terras.FI.flatMap(L => L.portas)]) p(() => q, 4.2); }
     return EV;
   }
   function cruza(ax, az, bx, bz) {
@@ -29,6 +29,7 @@ const Caminho = (() => {
   /* a região (mapa ou andar) de um ponto: [nome, x0, z0, largura, altura] */
   function caixa(x, z) {
     if (inTower(z)) { const f = floorAt(x, z); if (!f) return null; const r = Math.ceil(f.r) + 2; return ['a' + Math.round(f.x) + ',' + Math.round(f.z), Math.floor(f.x) - r, Math.floor(f.z) - r, r * 2, r * 2]; }
+    if (z < -1250) { const L = typeof Terras !== 'undefined' && Terras.de(x, z); return L ? [L.id, L.x0, L.z0, L.w, L.h_] : null; }
     if (z > -300) return ['reino', -WX, -WZ, WX * 2, WZ * 2];
     const M = mapaXZ(x), m = M && M.map; return m ? ['m' + m.x0, m.x0, m.z0, m.w, m.h] : null;
   }

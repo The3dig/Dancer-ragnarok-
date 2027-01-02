@@ -89,7 +89,15 @@ const IrAtras = (() => {
   function pede(t) {
     const L = () => { const e = tenta(() => Evo.diario(), null); return [...tenta(() => Quests.pedidos(), []), ...((e && e.L) || []).map((l, i) => ({ ...l, k: `e:${e.title}:${i}` })), ...tenta(() => Desafios.seguido(), [])]; };
     const K = new Set(L().filter(l => l.tem < l.n && l.de && (l.de.kill === t || (l.de.g === 'alfa' && t.startsWith('alfa_')) || (l.de.item && (tenta(() => de(l.de), null) || {}).t === t))).map(l => l.k)); if (!K.size) return null;
-    return () => L().some(l => K.has(l.k) && l.tem < l.n);
+    const ainda = () => L().some(l => K.has(l.k) && l.tem < l.n); ainda.K = K; ainda.L = L; return ainda;
+  }
+  /* 02/01 (o Rone: "ela não tá caçando sozinha, ela tá parando"): completou um bicho, o que MAIS pede a mesma missão (ou a mesma evolução, o mesmo desafio)? Devolve { t, ir } do próximo bicho;
+     sem nenhum, { pronto: [grupos que terminaram] }. Só vai sozinho a bicho de caçar: nada de abrir janela. Dentro da Torre só serve outro bicho da Torre (fora dela, a conversa de sair prenderia o herói parado) */
+  const grupo = k => k[0] === 'e' ? 'e' : k.split(':').slice(0, 2).join(':');
+  function seguinte(f) {
+    const G = [...new Set([...f.K].map(grupo))], R = f.L().filter(l => G.includes(grupo(l.k))), falta = R.filter(l => l.tem < l.n && l.de && !l.trava);
+    for (const l of falta) { const a = tenta(() => de(l.de), null); if (!a || !a.t || a.bt !== 'Caçar' || !MOBDEF[a.t] || MOBDEF[a.t].lv > P.lv + 12) continue; if (inTower(P.z) ? !(naTorre() && TORRE.includes(a.t)) : false) continue; return { t: a.t, ir: () => caca(a.t) }; }
+    return { pronto: G.filter(g => !R.some(l => grupo(l.k) === g && l.tem < l.n)) };
   }
   function caca(t) { if (!MOBDEF[t] || P.dead) return; if (TORRE.includes(t)) return torre(t); const L = tenta(() => Manual.lugar(t), {}); if (SPAWNS.some(s => s.type === t)) return livre(nome(t), () => { v = null; AutoCaca.cacar(t, perto(t)); volta(t); }); if (L.ir) L.ir(); }
   function bicho(t) {
@@ -132,5 +140,5 @@ const IrAtras = (() => {
     .ia-lem { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.14); } .ia-lem > small { font-weight: 800; color: #ffd98a; }
     @media (max-height: 520px) { .ia { gap: 4px; margin-top: 5px; } .ia-l { min-height: 38px; padding: 3px 7px 3px 5px; gap: 8px; } .ia-l.ok { min-height: 32px; } .ia-f { width: 30px; height: 30px; } .ia-l .ia-f img, .ia-l .ia-f canvas { width: 30px !important; height: 30px !important; } .ia-l > i { padding: 4px 11px; } }`;
   document.head.appendChild(css);
-  return { pede, bicho, item, de, linhas, linha, caca, torre, naPorta, chegouPorta, livre, anda, faixa, TORRE, get viagem() { return v; } };
+  return { pede, seguinte, bicho, item, de, linhas, linha, caca, torre, naPorta, chegouPorta, livre, anda, faixa, TORRE, get viagem() { return v; } };
 })();

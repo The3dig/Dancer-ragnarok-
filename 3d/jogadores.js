@@ -35,18 +35,21 @@ const Jogadores = (() => {
   }, 700);
   /* 31/12: a mesma madeira e ouro da janela do grupo, com a pessoa desenhada como está vestida (grupo.js, janelinha) */
   function quadroDe(r, titulo, h, opts, ic, menu) { Grupo.janelinha(titulo, h, opts.map(o => o.ic ? { ...o, html: `<img src="${window.GAME_BASE || ''}arte/ui/${o.ic}.webp" alt=""><span>${o.label}</span>` } : o), { ic, r }); if (menu) $('dialog').classList.add('menu'); }
+  const seguir = r => { if (fechado(r)) { naoDa(r, fechado(r)); return; } seguindo = r.peer; log(`🚶 Seguindo <b>${esc(r.n)}</b>. Mexa o personagem para parar.`, 'sys'); };
+  const irAte = r => { if (fechado(r)) { naoDa(r, fechado(r)); return; } P.qGo = { x: r.x, z: r.z, name: r.n }; if (typeof autoStart === 'function') autoStart(); };
   function menu(peer) {
     const r = achar(peer); if (!r) return; const s = r.s || {}, d = Math.round(Math.hypot(r.x - P.x, r.z - P.z));
     const meuGrupo = P.grupo && s.gp === P.grupo, minhaG = typeof Guilda !== 'undefined' && Guilda.minha();
     const opts = [
       { ic: 'btn_heroi', label: 'Ver perfil', fn: () => { perfil(peer); return true; } },
-      { ic: 'ic_pegada', label: seguindo === peer ? 'Parar de seguir' : 'Seguir', fn: () => { if (seguindo === peer) parar('🚶 Você parou de seguir.'); else if (fechado(r)) naoDa(r, fechado(r)); else { seguindo = peer; log(`🚶 Seguindo <b>${esc(r.n)}</b>. Mexa o personagem para parar.`, 'sys'); } } },
+      ...(typeof Amizade !== 'undefined' ? [Amizade.amigo(r.n) ? { ic: 'btn_amizade', label: 'Caderninho de amigos', fn: () => { Amizade.abre(r.n); } } : { ic: 'btn_amizade', label: 'Adicionar amigo', fn: () => { Amizade.pede(r); } }] : []),   /* 02/01, o Rone com a foto deste cartão: "dava pra mandar amigo e ter um" */
+      { ic: 'ic_pegada', label: seguindo === peer ? 'Parar de seguir' : 'Seguir', fn: () => { if (seguindo === peer) parar('🚶 Você parou de seguir.'); else seguir(r); } },
       ...(meuGrupo && typeof Grupo !== 'undefined' && Grupo.souLider && Grupo.souLider() ? [{ ic: 'ic_trombeta', label: 'Chamar para me seguir', fn: () => { chamarSeguir([peer]); } }, { ic: 'ic_coroa', label: 'Passar a liderança', fn: () => { Grupo.passarLider(r); } }] : []),
       { ic: 'btn_trocar', label: 'Trocar itens', fn: () => { if (typeof Vida !== 'undefined' && Vida.trocarCom) Vida.trocarCom(peer); return true; } },
       { ic: 'btn_chat', label: 'Mandar emoji', fn: () => { emojis(peer); return true; } },
       ...(!meuGrupo && typeof Grupo !== 'undefined' ? [{ ic: 'btn_grupo', label: 'Chamar para o grupo', fn: () => { Grupo.convidar(r); } }] : []),
       ...(minhaG && !s.gid && typeof Guilda !== 'undefined' && Guilda.podeConvidar() ? [{ ic: 'btn_guild', label: 'Convidar para a guilda', fn: () => { Guilda.convidarNome(r.n); } }] : []),
-      { ic: 'ic_mapa', label: 'Ir até', fn: () => { if (fechado(r)) { naoDa(r, fechado(r)); return; } P.qGo = { x: r.x, z: r.z, name: r.n }; if (typeof autoStart === 'function') autoStart(); } },
+      { ic: 'ic_mapa', label: 'Ir até', fn: () => { irAte(r); } },
       { label: 'Fechar' }];
     quadroDe(r, esc(r.n), `${medalha(s)}Nv <b>${s.lv || '?'}</b> · ${esc(classe(s))}${s.gt ? ` · <b>[${esc(s.gt)}]</b>` : ''}${s.title ? `<br><small>« ${esc(s.title)} »</small>` : ''}<br><small>${d} m daqui · vida ${s.hp ?? '?'}%${meuGrupo ? ' · do seu grupo' : ''}</small>`, opts, 'btn_amigos', true);
   }
@@ -159,5 +162,5 @@ const Jogadores = (() => {
   const presAura = () => temAura() ? { aura: 1 } : {};
   // tocar no nome do jogador abre o menu
   document.addEventListener('pointerdown', e => { const l = e.target.closest && e.target.closest('.plabel[data-peer]'); if (!l) return; e.preventDefault(); e.stopPropagation(); Audio8.sfx('click'); menu(l.dataset.peer); }, true);
-  return { menu, pres, fechado, naoDa, chamarSeguir, get seguindo() { return seguindo; } };
+  return { menu, pres, fechado, naoDa, seguir, irAte, emojis, chamarSeguir, get seguindo() { return seguindo; } };
 })();

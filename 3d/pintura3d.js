@@ -250,6 +250,8 @@ const Pintura3D = (() => {
       CANTEIRO.push({ x, z, R, pai, *faz() { for (const p of b) { const c = p[0] + '|' + p[1]; if (!F.has(c)) { F.set(c, forma(p[0], p[1])); yield; } }
         const d = new THREE.Matrix4().makeTranslation(-x, 0, -z), m = new THREE.Mesh(soldar(b.map(p => [{ geometry: F.get(p[0] + '|' + p[1]) }, d.clone().multiply(p[4])])), LITM); m.position.set(x - (pai ? pai.position.x : 0), 0, z - (pai ? pai.position.z : 0)); m.castShadow = !TOUCH; m.receiveShadow = true; (pai || scene).add(m); if (pai) CEN.push(m); else decor(m, folga);   /* com pai (o Limiar, uma sala): some junto com ele */ if (pronto) pronto(m); } }); }
   }
+  /* as obras que faltam de um grupo que saiu do jogo (terras.js) */
+  function larga(pai) { for (let i = CANTEIRO.length - 1; i >= 0; i--) if (CANTEIRO[i].pai === pai) CANTEIRO.splice(i, 1); for (let i = CEN.length - 1; i >= 0; i--) { let o = CEN[i]; while (o && o !== pai) o = o.parent; if (o) CEN.splice(i, 1); } obraAtual = null; }
   function obras(px, pz) {
     if (obraAtual) { if (obraAtual.next().done) obraAtual = null; return; } if (!CANTEIRO.length || ++contaObra % 5) return;
     let k = -1, dm = 1e9; CANTEIRO.forEach((c, i) => { const d = Math.hypot(c.x - px, c.z - pz); if (d < c.R && d < dm && (!c.pai || c.pai.visible)) { dm = d; k = i; } }); if (k >= 0) obraAtual = CANTEIRO.splice(k, 1)[0].faz();
@@ -294,5 +296,5 @@ const Pintura3D = (() => {
     return { sk, O };
   }
   const pisca = (malha, m) => { const mt = m.flash > 0 ? LITF : LITM; if (malha.material !== mt) malha.material = mt; };
-  return { TX, NOITE, HEROI, CIMA, verHeroi, M, B, GEO, DET, LITM, LITF, LITC, LITT, CENARIO: CEN, txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, emBlocos, obras, assar, esqueleto, pisca, detalhe, reduz, vagas, liso, sorteio, forma, get pendentes() { return fila.length; } };
+  return { TX, NOITE, HEROI, CIMA, verHeroi, M, B, GEO, DET, LITM, LITF, LITC, LITT, CENARIO: CEN, txDe, V, afila, rocha, domo, aro, faixa, torno, placa, molda, pano, juntar, obra, soldar, emBlocos, obras, larga, assar, esqueleto, pisca, detalhe, reduz, vagas, liso, sorteio, forma, get pendentes() { return fila.length; } };
 })();
